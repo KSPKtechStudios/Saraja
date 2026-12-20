@@ -258,65 +258,120 @@ export class Terrain {
   }
 
   // ---------- Kalliojyrkänteet ----------
-  // Metsissä ja vesistöjen äärellä silloin tällöin graniittinen kallioporras: pystysuora seinämä (6–13 m),
-  // jonka päällä tasanne loivenee taaksepäin ja päät madaltuvat luiskiksi. Seinämä katsoo alarinteeseen päin,
-  // joten järven rannalla se nousee suoraan vedestä. Yksi mahdollinen jyrkänne CLIFF_CELL-ruudussa, keskipiste
-  // ruudun sisäosassa, joten korkeutta laskettaessa riittää katsoa oma ruutu.
+  // Metsissä ja vesistöjen äärellä silloin tällöin graniittinen kallioporras (jäätikön repimä jyrkkä kylki):
+  // seinämä koostuu rakoilun rajaamista pystylohkoista ("pilareista"), jotka ovat eri syvyydessä ja hieman eri
+  // kulmissa (tahkot). Osassa pilareista on hylly (vaakarako, ylempi osa porrastuu taaksepäin). Seinän päällä
+  // tasanne, jonka reunalla paljasta jäkäläistä kalliota; juurella louhikko. Vesirajassa seinä on sileämpi
+  // (leveät, yhtenäiset laatat, ei hyllyjä). Korkeuskenttä seuraa pilareita, joten lohkot ja maasto täsmäävät.
   cliffSite(i, j) {
     const key = i * 100003 + j;
     let c = this.cliffMemo.get(key);
     if (c !== undefined) return c;
     c = null;
     if (this.hash(i, j, 41) < CLIFF_P) {
-      const x = (i + 0.3 + 0.4 * this.hash(i, j, 42)) * CLIFF_CELL, z = (j + 0.3 + 0.4 * this.hash(i, j, 43)) * CLIFF_CELL;
+      let x = (i + 0.3 + 0.4 * this.hash(i, j, 42)) * CLIFF_CELL, z = (j + 0.3 + 0.4 * this.hash(i, j, 43)) * CLIFF_CELL;
       this.noCliff = true;
       const h0 = this.height(x, z);
       const ok = Math.hypot(x, z) > 260 && Math.hypot(x, z) < WORLD_RADIUS * 0.78 && h0 > 0.8 && h0 < 40 &&
         this.mountainMask(x, z) < 0.3 && this.bogMask(x, z) < 0.2 && this.regions(x, z).a.biome !== BIOME.NIITTY;
       if (ok) {
-        // seinämä katsoo alarinteeseen (n = ylärinteen suunta)
         const e = 10;
         let nx = this.height(x + e, z) - this.height(x - e, z), nz = this.height(x, z + e) - this.height(x, z - e);
         let l = Math.hypot(nx, nz);
         if (l < 0.05) { const a = this.hash(i, j, 44) * Math.PI * 2; nx = Math.cos(a); nz = Math.sin(a); l = 1; }
         nx /= l; nz /= l;
+        // vesistön äärellä seinä käännetään veteen päin ja siirretään rantaan (nousee suoraan vedestä)
+        let best = null;
+        for (let a = 0; a < 16 && !best; a++) for (const r of [14, 26, 40]) {
+          const ang = a / 16 * Math.PI * 2, wx = x + Math.cos(ang) * r, wz = z + Math.sin(ang) * r;
+          if (this.height(wx, wz) < -0.6) { best = { ang, r }; break; }
+        }
+        if (best && this.hash(i, j, 50) < 0.85) {
+          nx = -Math.cos(best.ang); nz = -Math.sin(best.ang);
+          x -= nx * (best.r - 6); z -= nz * (best.r - 6);
+        }
+        const water = this.height(x - nx * 7, z - nz * 7) < 0.6;          // seinä nousee vedestä
         c = {
-          i, j, x, z, nx, nz, ux: -nz, uz: nx,
-          H: 6 + this.hash(i, j, 45) * 7,                 // seinämän korkeus
-          L1: 20 + this.hash(i, j, 46) * 22,              // puolipituudet kumpaankin suuntaan
-          L2: 20 + this.hash(i, j, 47) * 22,
-          D: 14 + this.hash(i, j, 48) * 18,               // tasanteen syvyys ennen loivenemista
+          i, j, x, z, nx, nz, ux: -nz, uz: nx, water,
+          H: (water ? 5 : 6) + this.hash(i, j, 45) * 7,
+          L1: 18 + this.hash(i, j, 46) * 24, L2: 18 + this.hash(i, j, 47) * 24,
+          D: 14 + this.hash(i, j, 48) * 18,
           s: this.hash(i, j, 49) * 1000,
         };
+        c.talus = water ? 3 : 5 + c.H * 0.75;                                  // louhikon ulottuma seinästä
+        // kallistus taaksepäin (tan): osa jyrkänteistä on loivia ja porrastuneita, rantalaatat hieman kaltevia
+        const lr = this.hash(i, j, 51);
+        c.loiva = !water && lr < 0.4;
+        c.lean = water ? 0.04 + lr * 0.12 : c.loiva ? 0.25 + this.hash(i, j, 52) * 0.3 : 0.03 + this.hash(i, j, 52) * 0.1;
+        // pilarit: leveys, syvyys (off: + = taaempana), kulma (tan) ja mahdollinen hylly (t1 = alaosan osuus, b = askel)
+        const cols = [];
+        let u = -c.L1 - 4, n = 0;
+        while (u < c.L2 + 4) {
+          const r = (k) => this.hash(i * 7 + n, j * 13 - n, 60 + k);
+          const w = water ? 5 + r(1) * 9 : 1.8 + r(1) ** 1.7 * 7.5;
+          const deep = !water && r(2) < 0.12;                                 // syvä rako / rotko pilarien välissä
+          cols.push({
+            u0: u, u1: u + w, uc: u + w / 2,
+            off: (r(3) - 0.5) * (water ? 1.1 : 1.5) + (deep ? 1.4 + r(4) * 1.4 : 0),
+            tan: (r(5) - 0.5) * (water ? 0.2 : 0.5),
+            t1: !water && r(6) < (c.loiva ? 0.8 : 0.45) ? 0.3 + r(7) * 0.4 : 0,
+            ln: c.lean * (0.75 + r(9) * 0.5),
+            k: n,
+          });
+          // hylly alkaa vasta alaosan kaltevan seinän takaa
+          const cl = cols[cols.length - 1];
+          cl.b = 0.6 + cl.t1 * c.H * 1.1 * cl.ln + 0.6 + r(8) * (c.loiva ? 2.2 : 1.5);
+          u += w; n++;
+        }
+        c.cols = cols;
       }
       this.noCliff = false;
     }
     this.cliffMemo.set(key, c);
     return c;
   }
-  // paikallinen kehys: u seinämän suuntaan, d seinämästä ylärinteeseen päin (positiivinen = tasanteella)
+  // paikallinen kehys: u seinämän suuntaan, d pilarin alaosan etupinnasta ylärinteeseen (+ = kallion sisällä),
+  // dt ylimmän osan etupinnasta. ends häivyttää päät luiskiksi.
   cliffAt(x, z) {
-    const c = this.cliffSite(Math.floor(x / CLIFF_CELL), Math.floor(z / CLIFF_CELL));
-    if (!c) return null;
+    const ci = Math.floor(x / CLIFF_CELL), cj = Math.floor(z / CLIFF_CELL);
+    // jyrkänne voi ulottua naapuriruutuun (rantaan siirretty keskipiste): katsotaan myös viereiset ruudut
+    const fx = x / CLIFF_CELL - ci, fz = z / CLIFF_CELL - cj;
+    const i0 = fx < 0.5 ? -1 : 0, j0 = fz < 0.5 ? -1 : 0;
+    for (let dj = j0; dj <= j0 + 1; dj++) for (let di = i0; di <= i0 + 1; di++) {
+      const c = this.cliffSite(ci + di, cj + dj);
+      if (!c) continue;
+      const k = this.cliffLocal(c, x, z);
+      if (k) return k;
+    }
+    return null;
+  }
+  cliffLocal(c, x, z) {
     const dx = x - c.x, dz = z - c.z;
     if (Math.abs(dx) > 95 || Math.abs(dz) > 95) return null;
     const u = dx * c.ux + dz * c.uz, d0 = dx * c.nx + dz * c.nz;
     const L = u < 0 ? c.L1 : c.L2;
-    if (Math.abs(u) > L + 4 || d0 < -14 || d0 > c.D + 34) return null;
-    // seinämän rosoisuus: lohkojen porrastus (askelmainen) + pehmeä mutka
-    const jag = this.nDetail(u * 0.09 + c.s, c.s) * 2.4 + (this.hash(Math.floor(u / 3.1), c.i * 7 + c.j, 51) - 0.5) * 1.1;
-    const d = d0 + jag;
-    const ends = 1 - smooth(L - 13, L, Math.abs(u));
-    return { c, u, d, ends };
+    if (Math.abs(u) > L + 4 || d0 < -c.talus - 6 || d0 > c.D + 34) return null;
+    const cols = c.cols;
+    let lo = 0, hi = cols.length - 1;
+    while (lo < hi) { const m = (lo + hi) >> 1; if (cols[m].u1 < u) lo = m + 1; else hi = m; }
+    const col = cols[lo];
+    const off = col.off + (u - col.uc) * col.tan;
+    const d = d0 - off, dt = col.t1 ? d - col.b : d;
+    const ends = 1 - smooth(L - 12, L, Math.abs(u));
+    const dc = dt - c.H * (col.t1 ? 1 - col.t1 : 1) * col.ln;   // etäisyys kaltevan seinän yläreunasta
+    return { c, u, d, dt, dc, col, ends };
   }
   cliffRaise(x, z) {
     const k = this.cliffAt(x, z);
-    if (!k) return 0;
-    const { c, d, ends } = k;
-    if (ends <= 0) return 0;
-    const top = 1 + this.nDetail(x * 0.05 + c.s, z * 0.05) * 0.12;
-    const face = smooth(-0.7, 0.7, d) * (1 - smooth(c.D, c.D + 30, d)) * top;   // pystyseinä ja loivenava tasanne
-    const apron = smooth(-12, -0.5, d) * (1 - smooth(-0.7, 0.7, d)) * 0.1;      // louhikon kumpu seinän juurella
+    if (!k || k.ends <= 0) return 0;
+    const { c, d, dt, col, ends } = k;
+    // harjan korkeus aaltoilee seinän suunnassa (pyöristyneet olkapäät ja notkot), ei suoraa muurinreunaa
+    const top = 1 + this.nDetail(k.u * 0.035 + c.s, c.s * 0.7) * 0.3 + this.nDetail(x * 0.05 + c.s, z * 0.05) * 0.06;
+    // nousu alkaa hieman laattojen etupinnan takaa, ettei maastoverkon kolmiot pistä seinästä läpi
+    // kaltevalla seinällä nousu levenee samassa suhteessa kuin laatat kallistuvat
+    const t1 = col.t1 || 1, sb = smooth(0, 0.6 + c.H * t1 * col.ln, d), st = smooth(0, 0.6 + c.H * (1 - t1) * col.ln, dt);
+    const face = (col.t1 ? col.t1 * sb + (1 - col.t1) * st : sb) * (1 - smooth(c.D, c.D + 30, d)) * top;
+    const apron = smooth(-c.talus, -0.5, d) * (1 - sb) * (c.water ? 0 : 0.11);   // louhikon kumpu juurella
     return c.H * ends * (face + apron);
   }
 

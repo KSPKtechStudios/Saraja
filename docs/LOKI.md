@@ -2668,3 +2668,36 @@ Käyttäjän palaute v0.30.9:stä (ohje 81):
 - `world.js`: `buildCliffs` = seinän graniittipilarit (`M.makeCliffBlock`, yksi verkko lohkossa, kivimateriaalin sammal ylätahkoilla) ja `lohkare`-esineet (louhittavia). Tavallinen kasvillisuus ja jättipuut väistävät seinää ja louhikkoa. `surface()`: punertava graniitti, reunan sammal/jäkälä, louhikon sammal.
 - `models.js`: `makeCliffBlock` (tahkoittainen jäkälä-, vaalea- ja rapautumasävy).
 - Testi `cliff.cjs`: noin 40–50 jyrkännettä 3,5 km × 3,5 km alueella; `height()` ~2 µs / kutsu.
+
+## v0.82.0 — kalliojyrkänteet uusiksi
+- Havainnot referensseistä:
+  - punertavanharmaa graniitti, isot tasaiset rakopinnat;
+  - pysty- ja vaakarakoilu tekee pilareita ja hyllyjä;
+  - jäkälät ryhminä, napajäkälä pystypinnoilla, tummat valumajuovat;
+  - sammal ja poronjäkälä harjalla ja hyllyillä;
+  - louhikko kulmikkaista lohkareista;
+  - rantakallio sileä ja massiivinen.
+- `terrain.js`:
+  - `cliffSite`: pilarit (`cols`: leveys, `off`, `tan`, hylly `t1`/`b`, kallistus `ln`), loivat jyrkänteet (`loiva`, `lean` 0,25–0,55) sekä vesihaku, jolla seinä käännetään veteen ja siirretään rantaan;
+  - `cliffAt` katsoo 2×2 naapuriruutua;
+  - `cliffLocal` palauttaa `d`, `dt` ja `dc` (etäisyys kaltevan seinän yläreunasta);
+  - `cliffRaise`: nousu alkaa laattojen etupinnan takaa ja levenee kallistuksen mukaan, harjan korkeus aaltoilee.
+- `models.js`: `makeCliffSlab` (laatta, etuyläreunan lohkeama, kallistus) ja `makeAngularRock` (kulmikas lohkare).
+- `materials.js`: `makeCliffMaterial`, oma sävytin:
+  - graniittisävyt ja rae;
+  - jäkäläryhmät;
+  - suorat raot;
+  - napajäkälä;
+  - valumajuovat ja ruoste;
+  - vesirajan tumma vyöhyke;
+  - sammal;
+  - normaalin kumpuilu.
+- `world.js`: `buildCliffs`:
+  - laatat yhdeksi verkoksi;
+  - harjan irtolohkareet;
+  - kitukasvuiset puut (`KH` hylly, `KT` harja: suomänty, pieni kuusi, kataja, taimi);
+  - louhikko `lohkare{,2,3}`;
+  - vesat (`KV`).
+- `grass.js`: louhikkoon saniaisia.
+- Korjattu: maastoverkon kolmiot pistivät seinästä läpi (tummat sahalaidat).
+- Testit: `cliffv.cjs` (siemen kallio7: 44 jyrkännettä, 8 rannalla, 21 loivaa), `tprobe.cjs` (hyllyjen ja harjan puut syntyvät, ei virheitä).

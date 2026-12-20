@@ -75,7 +75,9 @@ export const TYPES = {
   rantakivikko: { geo: 'shoreStones', mats: ['shoreRock'], r: 0, sink: 0.04, near: 1 },
   rantakivi: { geo: 'rock', mats: ['shoreRock'], r: 0.85, hp: 3, drop: ['kivi', 1], rock: true },
   // kalliojyrkänteen juurelle vierinyt sammaloitunut lohkare (louhikko)
-  lohkare: { geo: 'rock', mats: ['rock'], r: 0.85, hp: 8, drop: ['kivi', 3, 4], rock: true },
+  lohkare: { geo: 'lohko1', mats: ['cliffRock'], r: 0.75, hp: 8, drop: ['kivi', 3, 4], rock: true },
+  lohkare2: { geo: 'lohko2', mats: ['cliffRock'], r: 0.75, hp: 8, drop: ['kivi', 3, 4], rock: true },
+  lohkare3: { geo: 'lohko3', mats: ['cliffRock'], r: 0.75, hp: 8, drop: ['kivi', 3, 4], rock: true },
 };
 
 // Ruoho hoidetaan grass.js:ssä, joten taulukossa on vain esineet
@@ -101,7 +103,7 @@ const C = (hex) => new THREE.Color(hex);
 const COL = {
   sand: C(0xcdb98a), wetsand: C(0x8a7c5c), grass: C(0x6a9636), grass2: C(0x93ab46), dry: C(0xa8a050),
   forest: C(0x4c5a2c), lehto: C(0x6aa032), lehto2: C(0x88b040), needles: C(0x6e5a38), moss: C(0x6f8236), peat: C(0x5a4630),
-  granite: C(0x9a8680), rock: C(0x8a8884), deepMoss: C(0x48662a), lichen: C(0x9a9670), snow: C(0xf0f4f8), under: C(0x5e5442),
+  granite: C(0xa08c84), reindeer: C(0xc8c8a8), rock: C(0x8a8884), deepMoss: C(0x48662a), lichen: C(0x9a9670), snow: C(0xf0f4f8), under: C(0x5e5442),
   // suo: rahkasammalen vihreä, okra ja ruosteenpunainen, märkä tumma turve lampien reunoilla
   sphGreen: C(0x7a9234), sphOchre: C(0xa88e3e), sphRed: C(0x8e4428), wetPeat: C(0x3e3422), bogIsle: C(0x5a6a2e),
 };
@@ -142,10 +144,16 @@ export function surface(T, x, z, h, ny, out) {
     const ck = T.cliffAt(x, z);
     if (ck && ck.ends > 0.1) {
       if (rw > 0) out.lerp(COL.granite, rw * 0.7 * ck.ends);                                   // punertava graniitti
-      const edge = smooth(0.3, 1.6, ck.d) * (1 - smooth(3, 8, ck.d)) * ck.ends;                 // sammal ja jäkälä reunalla
-      if (edge > 0) { out.lerp(n1 > 0.5 ? COL.lichen : COL.deepMoss, edge * 0.75); g *= 1 - edge * 0.6; r = r + (1 - r) * edge * 0.4; }
-      const foot = smooth(-11, -3, ck.d) * (1 - smooth(-1, 0.5, ck.d)) * ck.ends;              // louhikon sammaloitunut maa
-      if (foot > 0) out.lerp(COL.deepMoss, foot * 0.55);
+      // harjalla ja hyllyillä paljasta kalliota: jäkälää, sammalmättäitä ja poronjäkälää laikkuina
+      const bare = Math.max(smooth(0.1, 0.8, ck.dc) * (1 - smooth(2.5, 7 + n1 * 3, ck.dc)), ck.col.t1 ? smooth(0.1, 0.4, ck.d) * (1 - smooth(-0.4, 0, ck.dc)) : 0) * ck.ends;
+      if (bare > 0) {
+        const patch = T.nDetail(x * 0.33 + 7, z * 0.33) * 0.5 + 0.5;
+        const tone = patch < 0.42 ? COL.granite : patch < 0.62 ? COL.lichen : patch < 0.85 ? COL.deepMoss : COL.reindeer;
+        out.lerp(tone, bare * 0.85); const rk = patch < 0.62 ? bare : bare * 0.3;
+        r = r + (1 - r) * rk; g *= 1 - bare * 0.8; s *= 1 - bare * 0.5;
+      }
+      const foot = smooth(-ck.c.talus - 1, -ck.c.talus * 0.4, ck.d) * (1 - smooth(-0.6, 0, ck.d)) * ck.ends;   // louhikon sammaloitunut, kivinen maa
+      if (foot > 0) { out.lerp(COL.deepMoss, foot * 0.6); r = r + (1 - r) * foot * 0.35; g *= 1 - foot * 0.5; }
     }
   }
   out.multiplyScalar(0.92 + n2 * 0.14);
@@ -179,6 +187,7 @@ export class World {
       taimi: M.treeModels.taimi || M.makeSpruce(), taimiLod: M.treeModels.taimi_lod || M.treeModels.taimi || M.makeSpruce(),
       tupas: M.treeModels.tupas || M.makeBush(0x4a6a2a), osmankaami: M.treeModels.osmankaami || M.makeBush(0x5c3a1e), ruoko: M.treeModels.ruoko || M.makeBush(0x8a8a50), varpu: M.treeModels.varpu || M.makeBush(0x7a3a2a),
       honka: M.treeModels.honka || M.makeHonka(27), honkaLod: M.treeModels.honka_lod || M.treeModels.honka || M.makeHonka(27),
+      lohko1: M.makeAngularRock(1), lohko2: M.makeAngularRock(2), lohko3: M.makeAngularRock(3),
       spruceLod: M.treeModels.kuusi_lod || M.makeSpruce(), pineLod: M.treeModels.manty_lod || M.makePine(),
       bigSpruceLod: M.treeModels.aarnikuusi_lod || M.treeModels.aarnikuusi || M.makeSpruce({ h: 26, w: 3.2, tiers: 22, bare: 7, dead: 10 }), bigSpruce: M.treeModels.aarnikuusi || M.makeSpruce({ h: 26, w: 3.2, tiers: 22, bare: 7, dead: 10 }),
     };
@@ -266,7 +275,7 @@ export class World {
     if (hash2(ggx, ggz, seed) > (GIANT_P[b] || 0)) return null;
     if (T.normal(x, z).y < 0.82) return null;
     const ck = T.cliffAt(x, z);
-    if (ck && ck.ends > 0.15 && ck.d > -11 && ck.d < 3) return null;
+    if (ck && ck.ends > 0.1 && ck.d > -ck.c.talus - 2 && ck.dc < 3.5) return null;
     return { x, z, h, b, type: hash2(ggx, ggz, seed + 3) < 0.45 ? 'honka' : 'aarnikuusi', id: 'G' + ggx + ':' + ggz, ggx, ggz };
   }
 
@@ -410,7 +419,7 @@ export class World {
       const h = T.height(x, z);
       if (h < -1.35) continue;
       const ck = T.cliffAt(x, z);
-      if (ck && ck.ends > 0.15 && ck.d > -11 && ck.d < 2.5) continue;   // jyrkänne ja louhikko omana kerroksenaan
+      if (ck && ck.ends > 0.1 && ck.d > -ck.c.talus - 1.5 && ck.dc < 2.5) continue;   // jyrkänne ja louhikko omana kerroksenaan
       const b = T.biome(x, z, h);
       let acc = 0, type = null;
       // Koivulehdon aluskasvillisuus omana kerroksenaan (ei vie paikkaa puilta): horsmaa ja villivadelmaa tiheästi
@@ -701,78 +710,135 @@ export class World {
     return Math.max(Math.abs(cx - this.centerC[0]), Math.abs(cz - this.centerC[1])) > 1;
   }
 
-  // Kalliojyrkänteet lohkossa: seinämä lohkeilleista graniittisärmiöistä (yksi verkko) ja juurelle vierineet
-  // lohkareet (louhittavia esineitä). Vedessä seinämä jatkuu pinnan alle eikä louhikkoa ole kuin matalassa.
+  // Kalliojyrkänteet lohkossa: seinämä rakoilun rajaamista graniittilohkoista (yksi verkko) sekä juurelle vierinyt
+  // kulmikas louhikko (louhittavia lohkareita), jonka väleissä pihlajan ja pajun vesoja, kuusentaimia ja koivuja.
+  // Hyllyille kasvaa pieniä kuusia. Vesirajassa seinä jatkuu pinnan alle eikä louhikkoa ole kuin matalassa.
   buildCliffs(cx, cz, lists, items) {
     const T = this.terrain, seed = this.seed, x0 = cx * CHUNK, z0 = cz * CHUNK;
     const inChunk = (x, z) => Math.floor(x / CHUNK) === cx && Math.floor(z / CHUNK) === cz;
-    const GRANITE = [0xe2cec4, 0xd6c4bc, 0xcabcb6, 0xe8d4c8, 0xbcb4ae, 0xd8c2b2, 0xc8c0b8];
+    const GRANITE = [0xbca59a, 0xb09e94, 0xa89c96, 0xc0a89a, 0x9e9690, 0xb6a294];
     const geos = [];
     const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), s3 = new THREE.Vector3(), p3 = new THREE.Vector3();
+    const addItem = (type, id, x, z, y, sc, syc, rx, ry, rz, tint, extra) => {
+      e.set(rx, ry, rz);
+      m4.compose(p3.set(x, y, z), q.setFromEuler(e), s3.set(sc[0], syc, sc[1]));
+      const def = TYPES[type];
+      const item = { type, x, y: T.height(x, z), z, r: (def.r || 0) * Math.max(sc[0], sc[1]), hp: def.hp || 1, id, alive: true, ...extra };
+      (lists[type] ||= []).push({ m: m4.clone(), c: tint, item });
+      items.push(item);
+    };
     for (let cj = Math.floor((z0 - 100) / CLIFF_CELL); cj <= Math.floor((z0 + CHUNK + 100) / CLIFF_CELL); cj++)
       for (let ci = Math.floor((x0 - 100) / CLIFF_CELL); ci <= Math.floor((x0 + CHUNK + 100) / CLIFF_CELL); ci++) {
         const c = T.cliffSite(ci, cj);
         if (!c) continue;
         const rot = Math.atan2(-c.uz, c.ux);
-        // seinämän kohta (d = 0) akselin kohdassa u
-        const faceAt = (u) => { const ax = c.x + c.ux * u, az = c.z + c.uz * u, k = T.cliffAt(ax, az); return k ? { x: ax - c.nx * k.d, z: az - c.nz * k.d, ends: k.ends } : null; };
-        // pystysuuntaiset lohkopilarit vaihtelevan levyisinä; pilarit eri syvyydessä -> varjoisat raot väleihin
-        let u = -c.L1, n = 0;
-        while (u < c.L2) {
-          const rc = (k) => hash2(n, ci * 31 + cj, seed + 880 + k);
-          const w = 1.5 + rc(1) ** 1.4 * 3.6;
-          const uc = u + w / 2; u += w * (0.82 + rc(2) * 0.12); n++;
-          const f = faceAt(uc);
-          if (!f || f.ends < 0.35 || !inChunk(f.x, f.z)) continue;
-          const hTop = T.height(f.x + c.nx * 2.4, f.z + c.nz * 2.4), hBot = T.height(f.x - c.nx * 2.6, f.z - c.nz * 2.6);
-          if (hTop - hBot < 1.4) continue;
-          const colOut = (rc(3) - 0.35) * 1.3, colTilt = (rc(4) - 0.5) * 0.16, endK = 0.7 + 0.3 * f.ends;
-          const top = hTop + (rc(5) - 0.45) * 2.2;
-          let y = Math.min(hBot, WATER_LEVEL) - 1.2, row = 0;
-          while (y < top - 0.2 && row < 7) {
-            const r = (k) => hash2(n * 13 + row, ci * 31 + cj, seed + 900 + k);
-            // isoja yhtenäisiä laattoja (koko seinän korkuisia) ja välillä vaakasaumaisia lohkoja
-            const ph = Math.min(top + 0.3 - y, r(1) < 0.35 ? 8 : 1.6 + r(1) * 3.4);
-            if (ph < 0.6) break;
-            const ww = w * (0.95 + r(2) * 0.25) * endK, dep = 2.2 + r(3) * 1.8, out = colOut + (r(4) - 0.5) * 0.35 - row * 0.12;
-            const ox = f.x + c.nx * (dep / 2 - out) + c.ux * (r(5) - 0.5) * 0.5, oz = f.z + c.nz * (dep / 2 - out) + c.uz * (r(5) - 0.5) * 0.5;
-            geos.push(M.makeCliffBlock(ww, ph, dep, GRANITE[Math.floor(r(6) * GRANITE.length)], {
-              rx: colTilt + (r(9) - 0.5) * 0.08, rz: (r(7) - 0.5) * 0.14, ry: rot + (r(8) - 0.5) * 0.3, tx: ox, ty: y + ph / 2, tz: oz, seed: 700 + n * 7 + row,
-            }));
-            y += ph - 0.15; row++;
+        for (const col of c.cols) {
+          const R = (k) => hash2(col.k, ci * 31 + cj, seed + 880 + k);
+          const w = col.u1 - col.u0, uc = col.uc;
+          const L = uc < 0 ? c.L1 : c.L2, ends = 1 - smooth(L - 12, L, Math.abs(uc));
+          if (ends < 0.12) continue;
+          // pilarin alaosan etupinnan keskikohta
+          const fx = c.x + c.ux * uc + c.nx * col.off, fz = c.z + c.uz * uc + c.nz * col.off;
+          if (!inChunk(fx, fz)) continue;
+          const yaw = rot - Math.atan(col.tan);
+          const hBot = T.height(fx - c.nx * 1.4, fz - c.nz * 1.4);
+          const hTop = T.height(fx + c.nx * ((col.t1 ? col.b : 0) + 2.6), fz + c.nz * ((col.t1 ? col.b : 0) + 2.6));
+          if (hTop - hBot < 1.0) continue;
+          const yb = Math.min(hBot, WATER_LEVEL) - 1.6;
+          const ww = w * (1.02 + R(1) * 0.06) / Math.cos(Math.atan(col.tan));
+          const lean = -(Math.atan(col.ln) + R(2) * 0.03);
+          // osat: [etupinnan syvyys, alareuna, yläreuna]
+          const parts = [];
+          if (col.t1) {
+            const hL = T.height(fx + c.nx * (col.b - 0.3), fz + c.nz * (col.b - 0.3));   // hyllyn pinta
+            parts.push([0, yb, hL], [col.b, hL - 0.6, hTop]);
+          } else parts.push([0, yb, hTop]);
+          parts.forEach(([dOff, y0, y1], pi) => {
+            const yG = pi ? y0 + 0.6 : hBot;   // osan juuren maanpinta: siitä ylöspäin etupinta kallistuu taaksepäin
+            const top = y1 + (pi === parts.length - 1 ? (R(3 + pi) - 0.35) * (c.water ? 0.3 : 0.9) : 0.05);
+            // korkea osa jaetaan vaakaraoilla 1–2 kertaan (laatat hieman eri linjassa)
+            const nSplit = c.water ? 1 : top - y0 > 6 ? 1 + Math.floor(R(5 + pi) * (c.loiva ? 3.2 : 2.2)) : 1;
+            let ya = y0;
+            for (let s2 = 0; s2 < nSplit; s2++) {
+              const yz = s2 === nSplit - 1 ? top : ya + (top - ya) * (0.35 + R(10 + s2) * 0.3);
+              const h = yz - ya, dep = 3.2 + R(12 + s2) * 1.6, out = 0.75 + (R(14 + s2) - 0.5) * 0.2;
+              const sx = (R(16 + s2) - 0.5) * 0.3;
+              const dc = dOff + dep / 2 - out + Math.max(0, ya + h / 2 - yG) * col.ln;
+              const px = fx + c.nx * dc + c.ux * sx, pz = fz + c.nz * dc + c.uz * sx;
+              const last = s2 === nSplit - 1 && pi === parts.length - 1;
+              geos.push(M.makeCliffSlab(ww * (0.96 + R(18 + s2) * 0.06), h + 0.1, dep, GRANITE[Math.floor(R(20 + s2) * GRANITE.length)], {
+                rx: lean, ry: yaw + (R(22 + s2) - 0.5) * 0.05, rz: (R(24 + s2) - 0.5) * 0.04,
+                tx: px, ty: ya + h / 2, tz: pz, seed: 700 + col.k * 11 + s2 + pi * 5, chip: last && R(26) < (c.water ? 0.9 : 0.5) ? (c.water ? 0.8 + R(27) * 1.6 : 0.4 + R(27) * 1.2) : 0,
+              }));
+              ya = yz - 0.05;
+            }
+          });
+          // reunan irtolohkareet ja lohkeamat harjalla
+          if (!c.water && R(30) < 0.35) {
+            const crest = (col.t1 ? col.b : 0) + c.H * (1 - (col.t1 || 0)) * col.ln;
+            const bs = 0.7 + R(31) * 1.2, bx = fx + c.nx * (crest + 0.8 + R(32) * 1.5) + c.ux * (R(33) - 0.5) * w;
+            const bz = fz + c.nz * (crest + 0.8 + R(32) * 1.5) + c.uz * (R(33) - 0.5) * w;
+            geos.push(M.makeCliffSlab(bs * 1.5, bs, bs * 1.2, GRANITE[Math.floor(R(34) * GRANITE.length)], { ry: R(35) * 6, rz: (R(36) - 0.5) * 0.3, tx: bx, ty: T.height(bx, bz) + bs * 0.3, tz: bz, seed: 980 + col.k }));
           }
-          // irronnut laatta nojaa seinään (silloin tällöin)
-          if (rc(6) < 0.08 && hBot > WATER_LEVEL) {
-            const sh = 2 + rc(7) * 2.5;
-            geos.push(M.makeCliffBlock(w * 0.8, sh, 0.9, GRANITE[Math.floor(rc(8) * GRANITE.length)], {
-              rx: -0.35, ry: rot, tx: f.x - c.nx * 1.6, ty: hBot + sh / 2 - 0.3, tz: f.z - c.nz * 1.6, seed: 990 + n,
-            }));
+          // hyllyillä ja harjalla kitukasvuista puustoa: kitumäntyjä, pieniä kuusia, katajaa ja taimia
+          const stunt = (id, x, z, kind, k0) => {
+            if (this.removed.has(id) || !inChunk(x, z)) return;
+            const h = T.height(x, z);
+            if (kind < 0.35) {
+              const sc = 0.55 + R(k0) * 0.4;
+              addItem('suomanty', id, x, z, h - 0.3, [sc, sc], sc * (0.7 + R(k0 + 1) * 0.35), 0, R(k0 + 2) * 6.28, 0, new THREE.Color(1, 1, 1));
+            } else if (kind < 0.6) {
+              const sc = 0.3 + R(k0) * 0.16;
+              addItem('kuusi', id, x, z, h - 0.3, [sc, sc], sc * (0.85 + R(k0 + 1) * 0.2), 0, R(k0 + 2) * 6.28, 0, new THREE.Color(1, 1, 1),
+                { small: true, tier: 1, hp: Math.max(3, Math.round(TYPES.kuusi.hp * 0.4)) });
+            } else {
+              const t = kind < 0.8 ? 'taimi' : 'kataja', sc = t === 'taimi' ? 0.55 + R(k0) * 0.5 : 0.7 + R(k0) * 0.5;
+              addItem(t, id, x, z, h - 0.1, [sc, sc], sc, 0, R(k0 + 2) * 6.28, 0, new THREE.Color(1, 1, 1));
+            }
+          };
+          if (col.t1 && w > 1.6 && R(40) < (c.loiva ? 0.75 : 0.45)) {
+            const dd = col.b * 0.75 + 0.2, uu = (R(41) - 0.5) * w * 0.6;
+            stunt('KH' + ci + ':' + cj + ':' + col.k, fx + c.nx * dd + c.ux * uu, fz + c.nz * dd + c.uz * uu, R(42), 43);
           }
-        }
-        // louhikko: lohkareita seinän juurella, isoimmat lähimpänä seinää
-        const cnt = Math.round((c.L1 + c.L2) * 0.75);
-        for (let k = 0; k < cnt; k++) {
-          const id = 'K' + ci + ':' + cj + ':' + k;
-          if (this.removed.has(id)) continue;
-          const r = (t) => hash2(k, ci * 131 + cj, seed + 950 + t);
-          const u = -c.L1 + r(1) * (c.L1 + c.L2), f = faceAt(u);
-          if (!f || f.ends < 0.3) continue;
-          const dd = 0.9 + r(2) ** 1.7 * 10;
-          const x = f.x - c.nx * dd + c.ux * (r(3) - 0.5) * 2, z = f.z - c.nz * dd + c.uz * (r(3) - 0.5) * 2;
-          if (!inChunk(x, z)) continue;
-          const h = T.height(x, z);
-          if (h < -0.9) continue;
-          const s = (0.55 + r(4) * 1.25) * (1.25 - dd / 14) * (0.6 + f.ends * 0.4), sy = s * (0.6 + r(5) * 0.45);
-          e.set((r(6) - 0.5) * 0.5, r(7) * 6.28, (r(8) - 0.5) * 0.5);
-          m4.compose(p3.set(x, h - 0.2 * sy, z), q.setFromEuler(e), s3.set(s * (0.9 + r(9) * 0.4), sy, s));
-          const t = 0.8 + r(10) * 0.25;
-          const item = { type: 'lohkare', x, y: h, z, r: TYPES.lohkare.r * s, hp: TYPES.lohkare.hp, id, alive: true, s, sy };
-          (lists.lohkare ||= []).push({ m: m4.clone(), c: new THREE.Color(t * 1.02, t * 0.97, t * 0.93), item });
-          items.push(item);
+          if (!c.water && R(46) < (c.loiva ? 0.5 : 0.3)) {
+            const dd = (col.t1 ? col.b : 0) + c.H * (1 - (col.t1 || 0)) * col.ln + 1.6 + R(47) * 2.5, uu = (R(48) - 0.5) * w * 0.8;
+            stunt('KT' + ci + ':' + cj + ':' + col.k, fx + c.nx * dd + c.ux * uu, fz + c.nz * dd + c.uz * uu, R(49) * 0.8, 50);
+          }
+          // louhikko pilarin edessä: lohkareet tiheimmillään seinän juurella, isoimmat lähellä seinää
+          if (c.water && hBot < -0.3) continue;
+          const cnt = Math.round(w * (hTop - hBot) * 0.11 * ends);
+          for (let k = 0; k < cnt; k++) {
+            const id = 'K' + ci + ':' + cj + ':' + col.k + ':' + k;
+            if (this.removed.has(id)) continue;
+            const r = (t) => hash2(col.k * 61 + k, ci * 131 + cj, seed + 950 + t);
+            const dd = 1.1 + r(2) ** 1.6 * c.talus;
+            const uu = (r(1) - 0.5) * w;
+            const x = fx - c.nx * dd + c.ux * uu, z = fz - c.nz * dd + c.uz * uu;
+            if (!inChunk(x, z)) continue;
+            const h = T.height(x, z);
+            if (h < -0.7) continue;
+            const huge = r(3) < 0.05;
+            const s = huge ? 2.2 + r(4) * 1.6 : (0.35 + r(4) ** 1.8 * 2.0) * (1.15 - 0.6 * dd / c.talus);
+            const v = 1 + Math.floor(r(9) * 3);
+            const t = 0.86 + r(10) * 0.2;
+            addItem('lohkare' + (v > 1 ? v : ''), id, x, z, h - s * 0.22, [s * (0.85 + r(5) * 0.4), s * (0.85 + r(6) * 0.4)], s * (0.75 + r(7) * 0.4),
+              (r(11) - 0.5) * (huge ? 0.9 : 0.6), r(8) * 6.28, (r(12) - 0.5) * (huge ? 0.9 : 0.6), new THREE.Color(t * 1.02, t * 0.98, t * 0.95), { s, sy: s * 0.75 });
+          }
+          // vesat ja taimet louhikon reunoilla
+          for (let k = 0; k < 2; k++) {
+            const id = 'KV' + ci + ':' + cj + ':' + col.k + ':' + k, r = (t) => hash2(col.k * 17 + k, ci * 7 + cj, seed + 990 + t);
+            if (this.removed.has(id) || r(1) > 0.4 * ends) continue;
+            const dd = 1.5 + r(2) * (c.talus + 3), uu = (r(3) - 0.5) * w;
+            const x = fx - c.nx * dd + c.ux * uu, z = fz - c.nz * dd + c.uz * uu, h = T.height(x, z);
+            if (!inChunk(x, z) || h < 0.4) continue;
+            const t = r(4) < 0.5 ? 'pensas' : r(4) < 0.75 ? 'taimi' : 'ohutkoivu';
+            const sc = t === 'pensas' ? 0.9 + r(5) * 0.7 : t === 'taimi' ? 0.6 + r(5) * 0.6 : 0.7 + r(5) * 0.4;
+            addItem(t, id, x, z, h - (t === 'ohutkoivu' ? 0.3 : 0.1), [sc, sc], sc, 0, r(6) * 6.28, 0, new THREE.Color(1, 1, 1));
+          }
         }
       }
     if (!geos.length) return null;
-    const mesh = new THREE.Mesh(mergeGeometries(geos), this.mats.rock);
+    const mesh = new THREE.Mesh(mergeGeometries(geos), this.mats.cliffRock);
     mesh.castShadow = mesh.receiveShadow = true;
     this.scene.add(mesh);
     return mesh;

@@ -137,7 +137,8 @@ export class Grass {
       const nrm = T.normal(x, z);
       if (nrm.y < 0.78) continue;
       // Saniaiset arvotaan ruohosta riippumatta (metsän harva ruoho ei harvenna saniaisia)
-      if (FERNS[b] && hash2(gx, gz, seed + 9) < FERNS[b]) {
+      const ck = T.cliffAt(x, z), talus = ck && ck.ends > 0.2 && ck.d < -0.4 && ck.d > -ck.c.talus - 1 && h > 0.3;   // louhikossa saniaisia tiheästi
+      if ((FERNS[b] || talus) && hash2(gx, gz, seed + 9) < (talus ? 0.32 : FERNS[b])) {
         const fs = (0.85 + hash2(gx, gz, seed + 10) * 0.6) * (b === BIOME.LEHTO ? 1.45 : 1);   // lehdossa rehevät, isot saniaiset
         q.setFromAxisAngle(up, hash2(gx, gz, seed + 11) * 6.28);
         m4.compose(pos.set(x, h - 0.05, z), q, scl.set(fs, fs, fs));

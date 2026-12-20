@@ -411,21 +411,32 @@ export function makeLilyPads() {
   return mergeGeometries(parts);
 }
 
-// Kalliojyrkänteen lohko: lohkeillut graniittisärmiö (tahkot jäävät teräviksi, sammal kasvaa ylätahkoille materiaalissa)
-// rx = kallistus seinästä ulos/sisään; osa tahkoista saa jäkälän (harmaanvihreä) tai rapautuman (tumma juova) sävyn
-export function makeCliffBlock(w, h, d, color, o) {
-  const g0 = new THREE.BoxGeometry(w, h, d, 3, 4, 3);
-  if (o.rx) g0.rotateX(o.rx);
-  const g = prep(g0, color, { jitter: 0.18 + Math.min(w, h, d) * 0.14, jitterY: 0.5, vary: 0.09, boxuv: 0.3, ...o });
-  const col = g.attributes.color, lichen = [0.74, 0.77, 0.62], pale = [0.9, 0.88, 0.84], dark = [0.46, 0.43, 0.42];
-  for (let f = 0; f < col.count / 3; f++) {
-    const r = hash2(f, o.seed || 1, 311);
-    const t = r < 0.16 ? lichen : r < 0.24 ? pale : r < 0.3 ? dark : null;
-    if (!t) continue;
-    const k = 0.55 + hash2(f, o.seed || 1, 312) * 0.35;
-    for (let v = 0; v < 3; v++) { const i = f * 3 + v; col.setXYZ(i, col.getX(i) * (1 - k) + t[0] * k, col.getY(i) * (1 - k) + t[1] * k, col.getZ(i) * (1 - k) + t[2] * k); }
+// Kalliojyrkänteen lohko: rakoilun rajaama graniittisärmiö. Tasaiset, terävät tahkot (pieni nurkkien heitto),
+// Paikallinen +z = ulospäin (seinän etupinta). rx < 0 = seinä nojaa taaksepäin, chip = lohkeama etuyläreunassa.
+export function makeCliffSlab(w, h, d, color, o) {
+  const g0 = new THREE.BoxGeometry(w, h, d, 1, 1, 1);
+  if (o.chip) {
+    const p = g0.attributes.position;
+    for (let i = 0; i < p.count; i++) if (p.getY(i) > 0 && p.getZ(i) > 0) p.setY(i, p.getY(i) - o.chip * (0.4 + hash2(Math.round(p.getX(i) * 10), o.seed || 1, 77) * 0.6));
   }
-  return g;
+  if (o.rx) g0.rotateX(o.rx);
+  return prep(g0, color, { jitter: 0.06, jitterY: 0.5, vary: 0.04, ...o, rx: undefined, chip: undefined });
+}
+
+// Louhikon kulmikas lohkare (rakoilun mukaan lohjennut): särmiö, josta on lohkaistu 1–2 nurkkaa
+export function makeAngularRock(seed) {
+  const g0 = new THREE.BoxGeometry(1.4 + hash2(seed, 1, 5) * 0.6, 0.8 + hash2(seed, 2, 5) * 0.5, 1.1 + hash2(seed, 3, 5) * 0.5, 2, 2, 2);
+  const p = g0.attributes.position;
+  const cuts = [0, 1].map((k) => ({ x: hash2(seed, k, 6) < 0.5 ? 1 : -1, y: 1, z: hash2(seed, k, 7) < 0.5 ? 1 : -1, a: 0.35 + hash2(seed, k, 8) * 0.35 }));
+  for (let i = 0; i < p.count; i++) {
+    let x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+    for (const c of cuts) {   // nurkan lohkaisu: tasoleikkaus kohti keskustaa
+      const t = (x * c.x + y * c.y + z * c.z) - (1.1 - c.a);
+      if (t > 0) { x -= c.x * t * 0.4; y -= c.y * t * 0.4; z -= c.z * t * 0.4; }
+    }
+    p.setXYZ(i, x, y, z);
+  }
+  return prep(g0, 0xb8aaa2, { jitter: 0.04, jitterY: 0.7, vary: 0.05, seed: 600 + seed, ty: 0.2 });
 }
 
 export function makeRock() {

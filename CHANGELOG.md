@@ -2,6 +2,19 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
+## [0.82.0] — 2026-12-20
+### Muutettu
+- **Kalliojyrkänteet tehty uudelleen** referenssikuvien pohjalta (graniittiseinät, louhikot, rantakalliot):
+  - seinä koostuu rakoilun rajaamista isoista, tasapintaisista graniittilaatoista, jotka ovat hieman eri syvyydessä ja kulmassa. Korkeat laatat jakautuvat vaakaraoilla, ja osassa on hylly, jolla kasvaa sammalta;
+  - **osa jyrkänteistä on loivia ja porrastuneita**: laatat kallistuvat taaksepäin, hyllyjä on enemmän ja sammal peittää loivia pintoja;
+  - hyllyillä ja harjalla kasvaa **kitukasvuisia mäntyjä ja pieniä kuusia** sekä katajaa ja taimia, louhikon reunoilla vesoja ja koivuja;
+  - kiven pinnassa on punertavan ja harmaan graniitin sävyvaihtelua, karttajäkälälaikkuja ryhminä, napajäkälän tummia läikkiä, suoria pysty- ja vinorakoja sekä tummia ja ruosteenruskeita **valumajuovia**. Vesirajassa kivi on tumma ja märkä;
+  - louhikko on **kulmikkaita lohkareita** (ei pyöreitä kiviä), tiheimmillään seinän juurella. Isoimmat ovat lähimpänä seinää ja osa vinossa. Välissä kasvaa runsaasti saniaisia;
+  - harjan korkeus aaltoilee, joten reunasta ei tule suoraa muurinreunaa;
+  - vesistön äärellä jyrkänne kääntyy veteen päin ja nousee suoraan vedestä leveinä, sileämpinä laattoina.
+### Korjattu
+- Seinän juurelle ei enää piirry tummia sahalaitakolmioita: maasto nousee laattojen takana.
+
 ## [0.81.0] — 2026-12-20
 ### Lisätty
 - **Kalliojyrkänteet.** Metsissä ja vesistöjen äärellä on silloin tällöin graniittinen kallioporras:

@@ -336,6 +336,89 @@ function baseMoss(mat, share) {
   return mat;
 }
 
+// Kalliojyrkänteen graniitti (seinän lohkot ja louhikon lohkareet), kokonaan proseduraalinen maailman koordinaateissa:
+// punertavan ja harmaan graniitin laajat sävyvaihtelut, rae (maasälpä, kiille), karttajäkälän vaaleat laikut,
+// napajäkälän tummat läikät pystypinnoilla, valumajuovat (tummat pystyviirut) ja sammal + poronjäkälä
+// ylöspäin katsovilla tahkoilla ja hyllyillä. Alaspäin katsovat pinnat ja raot tummempia.
+export function makeCliffMaterial() {
+  const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
+  mat.onBeforeCompile = (sh) => {
+    sh.vertexShader = 'varying vec3 vCP;\nvarying vec3 vCN;\n' + sh.vertexShader.replace('#include <worldpos_vertex>', `#include <worldpos_vertex>
+      mat4 cm = modelMatrix;
+      #ifdef USE_INSTANCING
+        cm = modelMatrix * instanceMatrix;
+      #endif
+      vCN = normalize(mat3(cm) * objectNormal);
+      vCP = (cm * vec4(transformed, 1.0)).xyz;`);
+    sh.fragmentShader = `varying vec3 vCP;
+varying vec3 vCN;
+float ch3(vec3 p) { return fract(sin(dot(p, vec3(12.9898, 78.233, 37.719))) * 43758.5453); }
+float cn3(vec3 p) {
+  vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(mix(ch3(i), ch3(i + vec3(1,0,0)), f.x), mix(ch3(i + vec3(0,1,0)), ch3(i + vec3(1,1,0)), f.x), f.y),
+             mix(mix(ch3(i + vec3(0,0,1)), ch3(i + vec3(1,0,1)), f.x), mix(ch3(i + vec3(0,1,1)), ch3(i + vec3(1,1,1)), f.x), f.y), f.z);
+}
+` + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+      {
+        vec3 P = vCP, N = normalize(vCN);
+        float vert = 1.0 - abs(N.y);
+        vec3 c = diffuseColor.rgb;
+        // laaja sävy: punertava graniitti <-> harmaa
+        float big = cn3(P * 0.07 + 3.1) * 0.6 + cn3(P * 0.23) * 0.4;
+        c *= mix(vec3(0.86, 0.86, 0.88), vec3(1.04, 0.94, 0.9), smoothstep(0.3, 0.7, big));
+        // rae ja kide
+        float g1 = cn3(P * 1.3), g2 = cn3(P * 5.0), sp = ch3(floor(P * 34.0));
+        c *= 0.74 + 0.3 * g1; c *= 0.86 + 0.22 * g2;
+        c = mix(c, c * vec3(1.14, 0.92, 0.84), step(0.72, sp) * 0.5);   // maasälpä
+        c *= mix(1.0, 0.8, step(0.96, sp));                              // kiille (ei betonimaisia huokosia)
+        // karttajäkälä: vaaleat harmaanvihreät laikut, reunoilla tumma raja
+        // (kasvaa ryhminä: iso maski, reunat vääristetty, ettei synny tasaisia pilkkuja)
+        vec3 wp = vec3(cn3(P * 1.7), cn3(P * 1.7 + 5.0), cn3(P * 1.7 + 9.0)) - 0.5;
+        float lc = cn3((P + wp * 0.9) * 1.4 + 7.0) * 0.6 + cn3(P * 6.0 + 1.3) * 0.4;
+        float lm = smoothstep(0.5, 0.72, cn3(P * 0.16 + 2.0));
+        float lich = smoothstep(0.58, 0.62, lc) * lm;
+        c = mix(c, c * 0.3 + mix(vec3(0.46, 0.49, 0.36), vec3(0.6, 0.62, 0.46), cn3(P * 7.0)), lich * 0.35);
+        c *= 1.0 - (smoothstep(0.55, 0.58, lc) - smoothstep(0.58, 0.62, lc)) * 0.3 * lm;
+        // rakoilu: pitkät lähes pystysuorat raot ja vinot raot (ei kiemuroita); vain pystypinnoilla
+        float hc0 = P.x * N.z - P.z * N.x;
+        float cr1 = abs(cn3(vec3(hc0 * 0.42, P.y * 0.035, 3.0)) - 0.5);
+        float cr2 = abs(cn3(vec3((hc0 + P.y * 0.9) * 0.22, (P.y - hc0 * 0.4) * 0.03, 8.0)) - 0.5);
+        float crk = max(1.0 - smoothstep(0.0, 0.014, cr1), (1.0 - smoothstep(0.0, 0.011, cr2)) * step(0.5, cn3(P * 0.12 + 4.0)));
+        c *= 1.0 - crk * 0.5 * smoothstep(0.4, 0.85, vert);
+        // napajäkälä: tummat läikät pystypinnoilla
+        float bl = smoothstep(0.78, 0.8, cn3(P * 3.2 + 11.0) * 0.65 + cn3(P * 9.0) * 0.35) * smoothstep(0.4, 0.8, vert);
+        c = mix(c, vec3(0.12, 0.11, 0.1), bl * 0.75);
+        // valumajuovat: pitkät tummat pystyviirut, osa ruosteenruskeita; voimakkaimmat harjan alla
+        float hc = hc0;
+        float st = cn3(vec3(hc * 1.3, P.y * 0.05, 0.5)) * 0.8 + cn3(vec3(hc * 3.0, P.y * 0.1, 2.0)) * 0.2;
+        float stk = smoothstep(0.56, 0.66, st) * smoothstep(0.4, 0.62, cn3(vec3(hc * 0.12, P.y * 0.04, 6.0))) * smoothstep(0.5, 0.9, vert);
+        float rust = smoothstep(0.6, 0.7, cn3(vec3(hc * 0.5, P.y * 0.04, 12.0)));
+        c = mix(c, mix(c * 0.2 + vec3(0.02), c * vec3(0.6, 0.4, 0.26), rust), stk * 0.9);
+        // vesirajan tumma vyöhyke (märkä kivi, levä ja jäkälä)
+        float wl = 1.0 - smoothstep(0.2, 1.3 + cn3(vec3(hc * 0.3, 0.0, 1.0)) * 1.8, P.y);
+        c = mix(c, c * 0.15 + vec3(0.025, 0.03, 0.025), wl * 0.9 * smoothstep(0.4, 0.8, vert));
+        // alaspäin katsovat pinnat ja ulokkeiden aluset tummempia (varjoisa rako)
+        c *= mix(1.0, 0.55, smoothstep(0.0, -0.6, N.y));
+        // sammal ja poronjäkälä ylätahkoilla
+        float mn = cn3(P * 1.1) * 0.6 + cn3(P * 3.7) * 0.4;
+        float moss = smoothstep(0.42, 0.62, N.y + (mn - 0.5) * 0.7);
+        vec3 mossCol = mix(vec3(0.11, 0.19, 0.05), vec3(0.25, 0.35, 0.1), cn3(P * 2.2 + 4.0));
+        mossCol = mix(mossCol, vec3(0.7, 0.7, 0.6), smoothstep(0.7, 0.74, cn3(P * 1.3 + 9.0)) * 0.6);
+        c = mix(c, mossCol, moss);
+        diffuseColor.rgb = c;
+      }`).replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+      {
+        // pinnan kumpuilu: laatat eivät ole täysin tasaisia levyjä
+        vec3 Q = vCP;
+        vec3 pb = (vec3(cn3(Q * 0.55), cn3(Q * 0.55 + 17.0), cn3(Q * 0.55 + 33.0)) - 0.5) * 0.45
+                + (vec3(cn3(Q * 2.1 + 5.0), cn3(Q * 2.1 + 23.0), cn3(Q * 2.1 + 41.0)) - 0.5) * 0.14;
+        normal = normalize(normal + (viewMatrix * vec4(pb, 0.0)).xyz);
+      }`);
+  };
+  mat.customProgramCacheKey = () => 'cliffrock';
+  return mat;
+}
+
 export function makeVegetationMaterials() {
   const lam = (o) => new THREE.MeshLambertMaterial({ vertexColors: true, ...o });
   const needleTex = TX.katajaTexture();   // katajan oksasuihku (läpikuultava, ei levymäinen)
@@ -362,6 +445,7 @@ export function makeVegetationMaterials() {
     birchLeaves: windify(lam({ map: TX.birchLeafCardTexture(), alphaTest: 0.5, side: THREE.DoubleSide }), TREE_SWAY * 1.6, 0.05, 'birch'),
     bushLeaves: windify(lam({ map: bushLeaf, alphaTest: 0.5, side: THREE.DoubleSide }), 0.08, 0.02, 'bush', 1.1),
     rock: mossify(lam({ map: TX.boulderTexture() }), 0.6, 'rock'),
+    cliffRock: makeCliffMaterial(),
     shoreRock: lam({ map: TX.boulderTexture() }),   // rantakivet: veden huuhtomia, ei sammalta
     blueberryLeaves: windify(lam({ map: TX.blueberryTexture(), alphaTest: 0.5, side: THREE.DoubleSide }), 0.12, 0.01, 'blueb', 0.6),
     cloudberryLeaves: windify(lam({ map: TX.cloudberryLeafTexture(), alphaTest: 0.5, side: THREE.DoubleSide }), 0.05, 0.01, 'cloudb'),
