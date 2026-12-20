@@ -78,6 +78,7 @@ export const TYPES = {
   lohkare: { geo: 'lohko1', mats: ['cliffRock'], r: 0.75, hp: 8, drop: ['kivi', 3, 4], rock: true },
   lohkare2: { geo: 'lohko2', mats: ['cliffRock'], r: 0.75, hp: 8, drop: ['kivi', 3, 4], rock: true },
   lohkare3: { geo: 'lohko3', mats: ['cliffRock'], r: 0.75, hp: 8, drop: ['kivi', 3, 4], rock: true },
+  lohkare4: { geo: 'lohko4', mats: ['cliffRock'], r: 0.75, hp: 8, drop: ['kivi', 3, 4], rock: true },
   irtokivi: { geo: 'lohko2', mats: ['cliffRock'], r: 0, sink: 0.03, pick: ['kivi', 1], near: 2 },   // louhikon irtokivi (poimittava)
 };
 
@@ -175,7 +176,7 @@ export class World {
       taimi: M.treeModels.taimi || M.makeSpruce(), taimiLod: M.treeModels.taimi_lod || M.treeModels.taimi || M.makeSpruce(),
       tupas: M.treeModels.tupas || M.makeBush(0x4a6a2a), osmankaami: M.treeModels.osmankaami || M.makeBush(0x5c3a1e), ruoko: M.treeModels.ruoko || M.makeBush(0x8a8a50), varpu: M.treeModels.varpu || M.makeBush(0x7a3a2a),
       honka: M.treeModels.honka || M.makeHonka(27), honkaLod: M.treeModels.honka_lod || M.treeModels.honka || M.makeHonka(27),
-      lohko1: M.makeTalusRock(1), lohko2: M.makeTalusRock(2), lohko3: M.makeTalusRock(3),
+      lohko1: M.makeTalusRock(1), lohko2: M.makeTalusRock(2), lohko3: M.makeTalusRock(3), lohko4: M.makeTalusRock(4),
       spruceLod: M.treeModels.kuusi_lod || M.makeSpruce(), pineLod: M.treeModels.manty_lod || M.makePine(),
       bigSpruceLod: M.treeModels.aarnikuusi_lod || M.treeModels.aarnikuusi || M.makeSpruce({ h: 26, w: 3.2, tiers: 22, bare: 7, dead: 10 }), bigSpruce: M.treeModels.aarnikuusi || M.makeSpruce({ h: 26, w: 3.2, tiers: 22, bare: 7, dead: 10 }),
     };
@@ -703,7 +704,14 @@ export class World {
     const T = this.terrain, seed = this.seed, x0 = cx * CHUNK, z0 = cz * CHUNK;
     const inChunk = (x, z) => Math.floor(x / CHUNK) === cx && Math.floor(z / CHUNK) === cz;
     const GRANITE = [0xf2e6e0, 0xe8e0dc, 0xe2e0de, 0xf4e4d8, 0xdcdad8, 0xece0d6, 0xe6d8d0];
-    const pool = this.cragPool ||= Array.from({ length: 14 }, (_, i) => M.makeCragRock(i + 1, { p: 3.6 + (i % 5) * 0.4, cuts: 2 + (i % 2), n: 34 + (i % 4) * 4, front: 0.28 + (i % 3) * 0.05, soft: 0.5 }));
+    // muotoperheet: pyöreät (siirtolohkaremaiset), kantikkaat särmiöt, laakeat laatat ja välimuodot
+    const pool = this.cragPool ||= {
+      round: Array.from({ length: 6 }, (_, i) => M.makeCragRock(i + 1, { p: 2 + (i % 3) * 0.3, cuts: i % 2, n: 30, soft: 0.75 })),
+      box: Array.from({ length: 7 }, (_, i) => M.makeCragRock(20 + i, { box: 0.12 + (i % 4) * 0.07, soft: 0.25 })),
+      slab: Array.from({ length: 5 }, (_, i) => M.makeCragRock(40 + i, { p: 4.5, cuts: 2, n: 34, front: 0.3, soft: 0.45 })),
+      mid: Array.from({ length: 6 }, (_, i) => M.makeCragRock(60 + i, { p: 3 + (i % 3) * 0.5, cuts: 2 + (i % 2), n: 36, front: 0.3 + (i % 2) * 0.06, soft: 0.5 })),
+    };
+    const pick = (r, r2) => { const P = r < 0.28 ? pool.round : r < 0.6 ? pool.box : r < 0.78 ? pool.slab : pool.mid; return P[Math.floor(r2 * P.length)]; };
     const geos = [], cols = [];
     const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), s3 = new THREE.Vector3(), p3 = new THREE.Vector3();
     const tc = new THREE.Color(), va = new THREE.Vector3(), vb = new THREE.Vector3(), vc = new THREE.Vector3();
@@ -783,13 +791,16 @@ export class World {
         const own = inChunk(x, z);
         if (own) {
           const key = gx * 7919 + gz * 131 + seed;
-          const bw = sp * (edge ? 0.8 + R(4) * 0.5 : 1.5 + R(4) * 0.9);
-          const hr = Math.min(mtn ? 8 : 6, Math.max(edge ? 0.8 : 1.4, sp * sl * (1.2 + R(5) * 0.7) + 0.7));
-          const dep = (edge ? 1.6 : 2.2) + R(6) * 1.4;
+          // kokoluokka: pieni (35 %), tavallinen, iso monoliitti (15 %); mittasuhteet vaihtelevat lohkareittain
+          const cr = R(40), size = cr < 0.35 ? 0.45 + R(41) * 0.35 : cr < 0.85 ? 0.85 + R(41) * 0.4 : 1.5 + R(41) * 1.1;
+          const bw = sp * (edge ? 0.8 + R(4) * 0.5 : 1.3 + R(4) * 0.9) * size * (0.7 + R(42) * 0.7);
+          const hr = Math.min(mtn ? 9 : 7, Math.max(edge ? 0.6 : 0.9, (sp * sl * (1.2 + R(5) * 0.7) + 0.7) * size * (0.7 + R(43) * 0.6)));
+          const dep = ((edge ? 1.6 : 2.2) + R(6) * 1.4) * Math.max(0.7, size);
           const ccx = x - dx * dep * 0.3, ccz = z - dz * dep * 0.3, yc = h + hr * (edge ? -0.05 : 0.1);
           tc.set(GRANITE[Math.floor(R(7) * GRANITE.length)]);
-          const yaw = Math.atan2(dx, dz) + (R(8) - 0.5) * 0.35;
-          addBlock(pool[Math.floor(R(9) * pool.length)], ccx, yc, ccz, bw, hr, dep, yaw, -0.05 + (R(10) - 0.5) * 0.2, (R(11) - 0.5) * 0.2,
+          const yaw = Math.atan2(dx, dz) + (R(8) - 0.5) * (cr < 0.35 ? 1.6 : 0.4);   // pienet lohkareet missä asennossa vain
+          addBlock(pick(size > 1.4 ? 0.28 + R(44) * 0.72 : R(44), R(9)),   // isot monoliitit kantikkaita tai laattoja
+            ccx, yc, ccz, bw, hr, dep, yaw, -0.05 + (R(10) - 0.5) * 0.3, (R(11) - 0.5) * 0.3,
             tc.multiplyScalar(0.92 + R(12) * 0.1).getHex(), key);
           cols.push({ x: ccx, z: ccz, fx: Math.sin(yaw), fz: Math.cos(yaw), hw: bw * 0.42, hd: dep * 0.42, top: yc + hr * 0.42 });
           // reunalle kitukasvuinen puu, rinteen yläpuolelle
@@ -809,9 +820,9 @@ export class World {
             const id = 'K' + gx + ':' + gz + ':' + k;
             if (this.removed.has(id)) continue;
             const huge = r(3) < 0.04;
-            const s = huge ? 1.8 + r(4) * 1.4 : 0.35 + r(4) ** 1.8 * 1.5;
-            const v = 1 + Math.floor(r(9) * 3), t = 0.9 + r(10) * 0.16;
-            addItem('lohkare' + (v > 1 ? v : ''), id, tx, tz, th - s * 0.22, [s * (0.85 + r(5) * 0.4), s * (0.85 + r(6) * 0.4)], s * (0.75 + r(7) * 0.4),
+            const s = huge ? 1.8 + r(4) * 1.4 : 0.3 + r(4) ** 1.8 * 1.6;
+            const v = 1 + Math.floor(r(9) * 4), t = 0.88 + r(10) * 0.2;
+            addItem('lohkare' + (v > 1 ? v : ''), id, tx, tz, th - s * 0.22, [s * (0.7 + r(5) * 0.7), s * (0.7 + r(6) * 0.7)], s * (0.55 + r(7) * 0.7),
               (r(11) - 0.5) * 0.5, r(8) * 6.28, (r(12) - 0.5) * 0.5, new THREE.Color(t * 1.02, t * 0.98, t * 0.95), { s, sy: s * 0.75 });
           } else if (r(3) < 0.55) {
             const id = 'KI' + gx + ':' + gz + ':' + k;

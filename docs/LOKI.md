@@ -2729,3 +2729,12 @@ Käyttäjän palaute v0.30.9:stä (ohje 81):
 - `surface()`: jyrkät rinteet punertavaksi graniitiksi.
 - `grass.js`: rinteissä saniaisia. Devtools: lähin jyrkkä reuna (ei tunturi).
 - Mittaukset (siemen kallio7): 5 % maasta on jyrkkää, siitä 4,5 % tuntureilla. Näkyvissä noin 30 kalliolohkoa, yhteensä noin 87 000 kolmiota ja 1 340 törmäyslaatikkoa; `buildCliffs` noin 6 ms / lohko. Törmäystesti: 515/523 pistettä työntyy ulos (loput limittäisten lohkareiden välissä).
+
+## v0.85.0 — lohkareiden vaihtelu
+- `makeCragRock`: uusi `box`-tila (laatikon nurkkapisteet ja lohkeamat, kuten v0.83:ssa) superellipsoidin rinnalle.
+- `buildCliffs`:
+  - pooli `{round: 6, box: 7, slab: 5, mid: 6}`, valinta 28/32/18/22 %. Isot (koko > 1,4) valitaan vain kantikkaista, laatoista ja välimuodoista;
+  - kokoluokka `size`: 0,45–0,8 (35 %), 0,85–1,25, 1,5–2,6 (15 %); leveys ×0,7–1,4 ja korkeus ×0,7–1,3 erikseen;
+  - pienten kääntö ±0,8 rad.
+- Louhikko: `lohkare4` ja `makeTalusRock(1–4)` eri muotoperheistä.
+- Kolmioita vähemmän kuin v0.84:ssa (noin 65 000 / 28 lohkoa), koska pienet lohkareet ovat kevyempiä.

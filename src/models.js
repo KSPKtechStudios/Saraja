@@ -416,10 +416,18 @@ export function makeLilyPads() {
 // p ~ 3–4 pyöristetty särmiö) ja 1–2 tasoleikkausta (rakopinnat), joten muoto on pyöreähkö mutta lohkeillut.
 // Normaalit puoliksi pehmeät: tahkot erottuvat hennosti, särmät eivät ole teräviä. Yksikkökoko (-0,5…0,5).
 export function makeCragRock(seed, o = {}) {
-  const { p = 3, n = 34, cuts = 2, jit = 0.08, soft = 0.6, front = 0 } = o;
+  const { p = 3, n = 34, cuts = 2, jit = 0.08, soft = 0.6, front = 0, box = 0 } = o;
   const R = (k) => hash2(seed, k, 777);
   const pts = [];
-  for (let i = 0; i < n; i++) {
+  if (box) {   // kantikas särmiö: nurkat lohjenneet vinoiksi tahkoiksi (box = lohkeaman koko)
+    let k = 900;
+    for (const sx of [-1, 1]) for (const sy of [-1, 1]) for (const sz of [-1, 1]) {
+      const c = box * (0.3 + R(k++) * 1.4);
+      const bx = sx * 0.5 + (R(k++) - 0.5) * 0.12, by = sy * 0.5 + (R(k++) - 0.5) * 0.12, bz = sz * 0.5 + (R(k++) - 0.5) * 0.12;
+      if (R(k++) < 0.7) pts.push(new THREE.Vector3(bx - sx * c, by, bz), new THREE.Vector3(bx, by - sy * c * 0.8, bz), new THREE.Vector3(bx, by, bz - sz * c));
+      else pts.push(new THREE.Vector3(bx, by, bz));
+    }
+  } else for (let i = 0; i < n; i++) {
     const y = 1 - 2 * (i + 0.5) / n, r = Math.sqrt(1 - y * y), th = i * 2.39996 + R(i * 3) * 0.6;
     const dx = Math.cos(th) * r, dz = Math.sin(th) * r;
     const k = Math.pow(Math.abs(dx) ** p + Math.abs(y) ** p + Math.abs(dz) ** p, -1 / p) * 0.5 * (1 + (R(i * 3 + 1) - 0.5) * jit * 2);
@@ -453,8 +461,10 @@ export function makeCragRock(seed, o = {}) {
 
 // Louhikon lohkare (InstancedMesh-esine): kulmikas, pohja hieman maan alla
 export function makeTalusRock(seed) {
-  const g = makeCragRock(300 + seed, { p: 2.6 + (seed % 3) * 0.4, cuts: 2 + (seed % 2) });
-  g.scale(1.5, 0.95, 1.2);
+  // 1 pyöreä, 2 kantikas, 3 laakea laatta, 4 lohkeillut välimuoto
+  const o = [{ p: 2.1, cuts: 1, soft: 0.75 }, { box: 0.2, soft: 0.25 }, { p: 4.5, cuts: 2, soft: 0.45 }, { p: 3.2, cuts: 3, soft: 0.5 }][(seed - 1) % 4];
+  const g = makeCragRock(300 + seed, o);
+  g.scale(...[[1.3, 1.0, 1.15], [1.5, 0.95, 1.2], [1.7, 0.6, 1.3], [1.4, 0.9, 1.1]][(seed - 1) % 4]);
   g.translate(0, 0.22, 0);
   const cols = new Float32Array(g.attributes.position.count * 3).fill(0.86);
   g.setAttribute('color', new THREE.BufferAttribute(cols, 3));

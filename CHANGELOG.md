@@ -2,6 +2,12 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
+## [0.85.0] — 2026-12-20
+### Muutettu
+- **Kalliolohkareet ovat erinäköisiä ja -kokoisia.** Muotoperheitä on neljä: pyöreät möhkäleet, kantikkaat särmiöt, joissa on lohjenneet nurkat, laakeat laatat ja lohkeilleet välimuodot. Muotoja on yhteensä 24.
+- Kokoluokkia on kolme: pieniä kiviä (35 %), tavallisia ja isoja monoliitteja (15 %, kantikkaita tai laattoja). Leveyden ja korkeuden suhde vaihtelee lohkareittain, ja pienet lohkareet ovat missä asennossa tahansa.
+- Louhikossa on neljä lohkaremuotoa (pyöreä, kantikas, laakea ja lohkeillut), ja niiden mittasuhteet vaihtelevat enemmän.
+
 ## [0.84.0] — 2026-12-20
 ### Muutettu
 - **Kalliot syntyvät maaston omiin jyrkkiin reunoihin.** Erillisiä, kallion takia luotuja mäennyppylöitä ja tasanteita ei enää ole, eikä maaston muotoa muuteta.
