@@ -18,27 +18,30 @@ const LOG = { half: 3.5, axisY: 0.3, rad: 0.36, taper: 0.25 };      // puolipitu
 
 // drop = [esine, vähintään, enintään] (pelkkä määrä: +0–1 satunnaisesti), extra = [[esine, vähintään, enintään,
 // todennäköisyys, kirveen vähimmäistaso, enimmäistaso], ...]. Määrät puun koon mukaan: iso kuusi tai mänty ~12,
-// aarnikuusi ja honka 15–20, koivu 6–8, tervaleppä 4–5, nuoret ja kitukasvuiset suopuut 1–3. tier = kaatoon vaadittu kirveen taso (kovat puut: 2 = rautakausi).
+// aarnikuusi ja honka 15–20, koivu 6–8, tervaleppä 4–5, nuoret ja kitukasvuiset suopuut 1–3. tier = kaatoon vaadittu kirveen taso.
+// Kivikirves (taso 1) kaataa vain pienet puut: ohutkoivu, tervaleppä, taimi, suomänty, pökkelö sekä nuoret
+// kuuset ja männyt ja pienet (tunturin, suon) koivut (item.small, item.tier = 1). Isot kuuset, männyt ja koivut
+// sekä aarnikuusi, honka ja kelo vaativat tason 2 kirveen (kvartsi / hiottu kivi).
 // hp = kestopisteet (kivikirves 2 / isku): pienet 2 iskua, tervaleppä 4, koivu 5, kuusi ja mänty 6, aarnikuusi 9.
 // soft = pehmeä taimi tai kitukasvuinen suopuu: kaatuu nyrkilläkin. Muihin nyrkki ja muut kuin kirveet
-// tekevät vain naarmun (0,02), ja koskematon puu toipuu 30 s:ssa.
+// tekevät vain naarmun (WEAPONS.tree), eikä puu toivu.
 // Puulaadut: männyn sydänpuu (honka, kelo, mänty paremmalla kirveellä) -> ydinpuu; muu -> tavallinen puu.
 // Jalopuu veistetään Höyläpenkillä (koivun puu ja tuohi).
 export const TYPES = {
-  kuusi: { geo: 'spruce', lod: 'spruceLod', mats: ['bark', 'spruceCards'], r: 0.42, hp: 12, drop: ['puu', 10, 13], tree: true, top: 12 },
-  koivu: { geo: 'birch', lod: 'birchLod', mats: ['birchBark', 'birchLeaves'], r: 0.28, hp: 10, drop: ['puu', 6, 8], tree: true, top: 9, birch: true },
+  kuusi: { geo: 'spruce', lod: 'spruceLod', mats: ['bark', 'spruceCards'], r: 0.42, hp: 12, drop: ['puu', 10, 13], tier: 2, tree: true, top: 12 },
+  koivu: { geo: 'birch', lod: 'birchLod', mats: ['birchBark', 'birchLeaves'], r: 0.28, hp: 10, drop: ['puu', 6, 8], tier: 2, tree: true, top: 9, birch: true },
   // koivun muunnelmat: hieskoivu (oksat ylöspäin, tiheä latvus) ja kaksirunkoinen koivu
-  hieskoivu: { geo: 'birchH', lod: 'birchHLod', mats: ['birchBark', 'birchLeaves'], r: 0.26, hp: 8, drop: ['puu', 5, 7], tree: true, top: 8, birch: true },
-  haarakoivu: { geo: 'birchK', lod: 'birchKLod', mats: ['birchBark', 'birchLeaves'], r: 0.36, hp: 14, drop: ['puu', 9, 12], tree: true, top: 9, birch: true },
+  hieskoivu: { geo: 'birchH', lod: 'birchHLod', mats: ['birchBark', 'birchLeaves'], r: 0.26, hp: 8, drop: ['puu', 5, 7], tier: 2, tree: true, top: 8, birch: true },
+  haarakoivu: { geo: 'birchK', lod: 'birchKLod', mats: ['birchBark', 'birchLeaves'], r: 0.36, hp: 14, drop: ['puu', 9, 12], tier: 2, tree: true, top: 9, birch: true },
   // Koivulehto: ohut nuori koivu, tervaleppä ja pajupuska rannoilla, villivadelma aluskasvina
   ohutkoivu: { geo: 'ohutkoivu', lod: 'ohutkoivuLod', mats: ['birchBark', 'birchLeaves'], r: 0.14, hp: 4, drop: ['puu', 2, 3], tree: true, top: 8, birch: true },
   tervaleppa: { geo: 'tervaleppa', lod: 'tervaleppaLod', mats: ['alderBark', 'alderLeaves'], r: 0.3, hp: 8, drop: ['puu', 4, 5], tree: true, top: 8, dark: true },
   horsma: { geo: 'horsma', mats: ['horsmaStem', 'horsmaLeaf', 'horsmaFlower'], r: 0, sink: 0, near: 2 },   // maitohorsma: heilahtaa läpi kuljettaessa
   pajupuska: { geo: 'pajupuska', mats: ['bigShrubBirchBark', 'bigBushLeaves'], r: 0, near: 2 },
   vadelma: { geo: 'vadelma', mats: ['bigShrubBark', 'bigBushLeaves', 'berryRed'], r: 0, pick: ['vadelma', 3], near: 2 },
-  manty: { geo: 'pine', lod: 'pineLod', mats: ['pineBark', 'pineTufts'], r: 0.36, hp: 12, drop: ['puu', 8, 10], extra: [['puu', 4, 5, 1, 1, 1], ['ydinpuu', 4, 6, 1, 2]], tree: true, top: 11 },
+  manty: { geo: 'pine', lod: 'pineLod', mats: ['pineBark', 'pineTufts'], r: 0.36, hp: 12, drop: ['puu', 8, 10], extra: [['puu', 4, 5, 1, 1, 1], ['ydinpuu', 4, 6, 1, 2]], tier: 2, tree: true, top: 11 },
   honka: { geo: 'honka', lod: 'honkaLod', mats: ['pineBark', 'pineTufts'], r: 0.55, hp: 20, drop: ['ydinpuu', 8, 10], extra: [['puu', 6, 8, 1]], tier: 2, tree: true, top: 28 },
-  aarnikuusi: { geo: 'bigSpruce', lod: 'bigSpruceLod', mats: ['bark', 'spruceCards', 'naava'], r: 0.6, hp: 18, drop: ['puu', 16, 20], tree: true, top: 26 },
+  aarnikuusi: { geo: 'bigSpruce', lod: 'bigSpruceLod', mats: ['bark', 'spruceCards', 'naava'], r: 0.6, hp: 18, drop: ['puu', 16, 20], tier: 2, tree: true, top: 26 },
   lahopuu: { geo: 'log', mats: ['mossBark', 'stumpTop', 'moss'], r: 0, hp: 6, drop: ['puu', 2, 3], log: true },
   kivi: { geo: 'rock', mats: ['rock'], r: 0.85, hp: 4, drop: ['kivi', 2], rock: true },
   mustikka: { geo: 'bush', mats: ['berryBlue', 'blueberryLeaves'], r: 0, pick: ['mustikka', 3], near: 2 },
@@ -554,6 +557,10 @@ export class World {
       if (type === 'ruoko' || type === 'osmankaami') { s = 0.8 + hash2(gx, gz, seed + 3) * 0.45; sy = s * (0.85 + hash2(gx, gz, seed + 5) * 0.3); }
       if (type === 'tupas' || type === 'varpu') { s = 0.75 + hash2(gx, gz, seed + 3) * 0.6; sy = s * (0.8 + hash2(gx, gz, seed + 5) * 0.4); }
       if (type === 'kataja' || type === 'pensas') { s = 0.7 + hash2(gx, gz, seed + 3) * 0.6; sy = s * (0.85 + hash2(gx, gz, seed + 5) * 0.35); }
+      // nuoret kuuset ja männyt (noin kolmannes): selvästi pienempiä, kaatuvat kivikirveellä
+      let small = false;
+      if ((type === 'kuusi' || type === 'manty') && hash2(gx, gz, seed + 71) < 0.38) { s = 0.42 + hash2(gx, gz, seed + 72) * 0.2; sy = s * (0.9 + hash2(gx, gz, seed + 73) * 0.2); small = true; }
+      if (def.birch && type !== 'ohutkoivu' && s < 0.66) small = true;   // tunturin ja suon pienet koivut
       q.setFromAxisAngle(up, hash2(gx, gz, seed + 4) * Math.PI * 2);
       // Konkelo: kuollut puu nojaa vinossa (tuettuna naapuriin)
       if (def.lean) q.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), 0.55 + hash2(gx, gz, seed + 9) * 0.35));
@@ -562,6 +569,7 @@ export class World {
       m4.compose(p3, q, s3);
       const item = { type, x, y: h, z, r: (def.r || 0) * s, hp: def.hp || 1, id, alive: true };
       if (def.rock) { item.s = s; item.sy = sy; }                    // kiven kupolipinta (rockSurface)
+      if (small) { item.small = true; item.tier = 1; item.hp = Math.max(3, Math.round(def.hp * 0.4)); }
       if (type === 'kanto') item.cyl = { R: STUMP.R * s, top: p3.y + STUMP.top * sy };   // kanto: kiinteä lieriö, päälle voi hypätä
       // suon aivan pienten kitumäntyjen (alle ~2,5 m) läpi kävellään ja ne taittuvat alta; kaataa ne silti voi.
       // Isot kuusentaimet (2-4 m) ovat kiinteitä.

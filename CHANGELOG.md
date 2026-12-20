@@ -2,6 +2,14 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
+## [0.80.0] — 2026-12-20
+### Muutettu
+- **Kivikirves kaataa vain nuoret ja pienet puut:** nuoret kuuset ja männyt (noin kolmannes kaikista, selvästi pienempiä), ohuet koivut, tervalepät, taimet, suomännyt, pökkelöt sekä tunturin ja suon pienet koivut.
+- **Järeät kuuset, männyt ja koivut** (koivu, hieskoivu, haarakoivu), aarnikuuset, hongat ja kelot vaativat paremman kirveen (taso 2: kvartsi / hiottu kivi, tulossa). Kivikirves kimpoaa niistä ja ilmoittaa, että puu on liian järeä.
+- Nuoresta puusta saa noin kolmanneksen täysikasvuisen puun määrästä, ja sen kestopisteet ovat pienemmät.
+### Lisätty
+- Kehitystyökaluihin valinta "Kirves kaataa kaikki puut (taso 2, testiin)".
+
 ## [0.79.0] — 2026-12-20
 ### Poistettu
 - **Nälkäpalkki.** Syöminen ei ole enää pakko vaan palkinto: ruoat pidentävät edelleen elinvoima- ja kestävyyspalkkia neljäksi minuutiksi (enintään kolme eri ruokaa kerrallaan). Elinvoima palautuu aina, kun osumasta on hetki, ja kestävyys normaalisti.

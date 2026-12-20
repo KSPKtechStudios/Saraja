@@ -2655,3 +2655,9 @@ Käyttäjän palaute v0.30.9:stä (ohje 81):
 - `inventory.js`: `WEAPONS.tree` (nuija 0,08, vasara 0,06, nyrkki/keihäs 0,02, soihtu 0,01); `resolveSwing` käyttää sitä. Puun 30 s:n toipuminen (`hitT`) poistettu.
 - Devtools: nälkänapit pois.
 - Testi `hunger.cjs`: 10 iskua kuuseen → nyrkki 0,2, nuija 0,8, vasara 0,6, keihäs 0,2, soihtu 0,1; paisti + mustikka → maxHp 80, maxSt 75; HUDissa kaksi palkkia.
+
+## v0.80.0 — kivikirves vain pienille puille
+- `world.js`: `tier: 2` kuuselle, männylle, koivulle, hieskoivulle, haarakoivulle ja aarnikuuselle. Noin 38 % kuusista ja männyistä on nuoria (skaala 0,42–0,62, `item.small`, `item.tier = 1`, hp 40 %); myös koivut, joiden skaala on alle 0,66 (tunturi, suo), ovat pieniä.
+- `main.js`: tasovaatimus `best.tier ?? def.tier`; nuoren puun saalis ×0,35; uusi ilmoitus "liian järeä / liian kova"; latausvinkki.
+- Devtools: `axe2` = kirves tasolla 2 (testiin, koska tason 2 kirvestä ei vielä ole).
+- Testi `tier3.cjs` (kivikirves): iso kuusi, mänty ja koivu pysyvät; nuori kuusi 4 puuta, nuori mänty 5, ohutkoivu 2 + tuohi, tervaleppä 5; devtools-tasolla 2 iso kuusi kaatuu. Lähistöllä 83 nuorta kuusta ja 165 isoa.

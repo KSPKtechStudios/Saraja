@@ -33,6 +33,7 @@ const LOAD_TIPS = [
   'Metsästä keihäällä tai jousella. Nylje kaatunut eläin (E) ja paista liha nuotiolla.',
   'Kartta (M) piirtyy vasta, kun olet kulkenut siellä. Merkitse tärkeät paikat omilla merkeillä.',
   'Poimi maasta risuja ja pikkukiviä: niistä saa puuta ja kiveä ensimmäiseen kivikirveeseen ja vasaraan.',
+  'Kivikirves kaataa vain nuoria ja pieniä puita: nuoria kuusia ja mäntyjä, ohuita koivuja ja tervaleppiä. Järeät puut vaativat paremman kirveen.',
   'Pikkukiviä löytyy eniten rantakivikoista, mutta niitä on siellä täällä metsissäkin.',
   'Nuotio (B) pitää hiidet loitolla yön pimeydessä. Siihen tarvitaan viisi puuta ja kolme kiveä.',
   'Seitakivien valopylväät näkyvät kauas. Herätä kaikki viisi seitaa.',
@@ -594,9 +595,9 @@ class Game {
     }
     if (!best) return;
     const def = TYPES[best.type];
-    if (W.axe && (def.tier || 1) > (W.tier || 1)) {   // kova puu: kivikauden terä kimpoaa
+    if (W.axe && (best.tier ?? def.tier ?? 1) > (this.dev?.axe2 ? 2 : W.tier || 1)) {   // järeä tai kova puu: kivikauden terä kimpoaa
       this.sfx.stone(); this.particles.emit(best.x, Math.max(best.y, p.pos.y) + 1, best.z, 5, 0xd8d0b8, { speed: 2, up: 2 });
-      if (!(this.hardT > performance.now())) { this.hardT = performance.now() + 4000; this.ui.toast(`Terä kimpoaa kovasta ${best.type === 'honka' ? 'hongasta' : 'kelosta'}. Tarvitset paremman kirveen.`, 'bad'); }
+      if (!(this.hardT > performance.now())) { this.hardT = performance.now() + 4000; this.ui.toast(`Terä kimpoaa. ${def.tier >= 2 && ['honka', 'kelo', 'konkelo'].includes(best.type) ? 'Puu on liian kova' : 'Puu on liian järeä'} kivikirveelle: tarvitset paremman kirveen. Kivikirveellä kaatuvat nuoret ja pienet puut.`, 'bad'); }
       return;
     }
     // kirves kaataa puuta, vasara louhii kiveä; nyrkki ja muut välineet kaatavat vain pehmeät taimet ja suopuut,
@@ -610,9 +611,10 @@ class Game {
     if (best.hp <= 0) {
       this.world.removeItem(best);
       const roll = (lo, hi) => lo + Math.floor(Math.random() * (hi - lo + 1));
-      const [k, n, nMax] = def.drop, tier = W.tier || 1;
+      const [k, n, nMax] = def.drop, tier = this.dev?.axe2 && W.axe ? 2 : W.tier || 1;
       const got = { [k]: nMax == null ? n + (Math.random() < 0.5 ? 1 : 0) : roll(n, nMax) };
       for (const [xk, lo, hi, ch, t0 = 0, t1 = 9] of def.extra || []) if (tier >= t0 && tier <= t1 && Math.random() < ch) got[xk] = (got[xk] || 0) + roll(lo, hi);
+      if (best.small) for (const gk in got) got[gk] = Math.max(1, Math.round(got[gk] * 0.35));   // nuori puu: vähemmän puuta
       for (const [gk, gn] of Object.entries(got)) this.gain(gk, gn);
       // koivusta tuohta, havupuusta joskus pihkaa
       if (def.birch) this.gain('tuohi', 1 + (Math.random() < 0.5 ? 1 : 0));

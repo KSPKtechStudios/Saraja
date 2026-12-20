@@ -31,6 +31,7 @@ export class DevTools {
       </section>
       <section><h4>Pelaaja</h4>
         <label><input type="checkbox" id="dv-god"> Kuolemattomuus (+ loputon kestävyys)</label>
+        <label><input type="checkbox" id="dv-axe2"> Kirves kaataa kaikki puut (taso 2, testiin)</label>
         <label><input type="checkbox" id="dv-fly"> Lentotila (välilyönti ylös, Ctrl alas)</label>
         <label><input type="checkbox" id="dv-speed"> Nopeus 3×</label>
         <div class="row"><button id="dv-heal">Paranna</button><button id="dv-res">+20 materiaaleja</button></div>
@@ -59,6 +60,7 @@ export class DevTools {
     el.querySelectorAll('[data-t]').forEach((b) => b.onclick = () => { game.sky.t = parseFloat(b.dataset.t); });
     el.querySelectorAll('[data-ts]').forEach((b) => b.onclick = () => { this.timeScale = parseFloat(b.dataset.ts); this.mark('[data-ts]', b); });
     $('dv-god').onchange = (e) => { this.god = e.target.checked; };
+    $('dv-axe2').onchange = (e) => { this.axe2 = e.target.checked; };
     $('dv-fly').onchange = (e) => { this.fly = e.target.checked; };
     $('dv-speed').onchange = (e) => { this.speed = e.target.checked ? 3 : 1; };
     $('dv-heal').onclick = () => { const p = game.player; p.hp = p.maxHp; p.stamina = p.maxSt; };

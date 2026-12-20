@@ -13,10 +13,11 @@ raaka-aineen saaminen vaatii edellisen tason työkaluilla tehtyä työtä, ei pe
 | Taso | Työkalut | Kaatuu | Puutyyppi |
 |---|---|---|---|
 | 0 Nyrkki | – | taimet, suopuut | vähän puuta |
-| 1 Lohkottu kivi | nuija, kivikirves, keihäs | kuusi, mänty, koivu, leppä | puu |
-| 2 Kvartsi / hiottu kivi | hiottu kirves, kvartsiveitsi, jousi | + honka, kelo | ydinpuu, jalopuu |
+| 1 Lohkottu kivi | nuija, kivikirves, keihäs | vain pienet: nuoret kuuset ja männyt, ohutkoivu, tervaleppä, taimet, suopuut | puu |
+| 2 Kvartsi / hiottu kivi | hiottu kirves, kvartsiveitsi, jousi | + järeät kuuset, männyt ja koivut, aarnikuusi, honka, kelo | ydinpuu, jalopuu |
 | 3 Rauta (suomalmi) | rautakirves, puukko | kaikki | myöhemmin |
 
+- **[PÄÄTETTY]** Kivikirves kaataa vain pienet puut (puutyypeittäin: pienet variantit); kaikki järeät kuuset, männyt ja koivut vaativat vähintään kvartsityökalun. (v0.80)
 - **[PÄÄTETTY]** Liian kovia puita (honka, kelo) ei voi kaataa alemman tason kirveellä lainkaan:
   terä kimpoaa ja peli ilmoittaa, että puulaji on liian kova tälle työkalulle. (Toteutettu v0.74.)
 - **[PÄÄTETTY]** Kelo ei anna omaa puutyyppiä, vaan ydinpuuta.
