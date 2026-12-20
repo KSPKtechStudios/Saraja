@@ -34,7 +34,7 @@ Ongelma: jos kvartsia voi vain hakata tai poimia, pelaaja ohittaa kivikauden het
 
 ### Ehdotettu ketju [AUKI, odottaa hyväksyntää]
 
-0. **[TEHTY v0.81, uusittu v0.82 ja v0.83 (lohkareista koottu karhea seinä, irtokivet, siirtolohkareet, sammalmatto)]** Kalliojyrkänteet (graniittilaatat, loivat porrastetut jyrkänteet, rantakalliot, kulmikas louhikko, sammal ja kitukasvuinen puusto) maastoon kvartsisuonten paikoiksi. Kvartsisuoni sopii luontevasti laatan pystyrakoon tai hyllyn reunaan.
+0. **[TEHTY v0.81, uusittu v0.82–v0.84: maaston omat jyrkät reunat muuttuvat lohkareisiksi kalliojyrkänteiksi, joissa on irtokiviä, siirtolohkareita ja sammalmattoa]** Kalliojyrkänteet (graniittilaatat, loivat porrastetut jyrkänteet, rantakalliot, kulmikas louhikko, sammal ja kitukasvuinen puusto) maastoon kvartsisuonten paikoiksi. Kvartsisuoni sopii luontevasti laatan pystyrakoon tai hyllyn reunaan.
 1. **Kvartsisuoni kallion kyljessä.** Näkyy, mutta kivityökaluilla siihen ei pysty (kvartsi on kovempaa kuin työkalu).
    Hiekkakankailta ei saa valmiita työkalukiviä, korkeintaan kvartsihiekkaa (hiontaan).
 2. **Hirven sarvi (pudotus).** Hirvi kaadetaan tason 1 keihäällä. Vaarallinen ja hidas metsästys, ja juuri se

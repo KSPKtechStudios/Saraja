@@ -2,6 +2,17 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
+## [0.84.0] — 2026-12-20
+### Muutettu
+- **Kalliot syntyvät maaston omiin jyrkkiin reunoihin.** Erillisiä, kallion takia luotuja mäennyppylöitä ja tasanteita ei enää ole, eikä maaston muotoa muuteta.
+  - Jyrkät rinteet (yli noin 37°), kuten rantatörmät, mäkien reunat ja tunturien rinteet, peittyvät rinteeseen upotetuilla graniittilohkareilla, joten ne näyttävät porrastuneilta kalliojyrkänteiltä.
+  - Loivemmilla jyrkähköillä rinteillä pistää siellä täällä esiin yksittäisiä lohkareita.
+- **Lohkareet ovat pyöreämpiä:** pyöristyneitä, lohkeilleita graniittimöhkäleitä, joissa on tasainen etupinta ja pehmeät särmät.
+- Alarinteessä on louhikkoa, irtokiviä ja sammalmättäitä, ja välillä iso siirtolohkare. Reunoilla kasvaa kitukasvuisia puita, ja rinteissä on saniaisia.
+- Lohkareet ovat kiinteitä: niiden läpi ei kävellä.
+- Kivitekstuurista on poistettu mustat läikät.
+- Kehitystyökalujen "Lähin kallio" vie lähimmän jyrkänteen juurelle.
+
 ## [0.83.0] — 2026-12-20
 ### Muutettu
 - **Kalliot rakennettu kokonaan uudella tavalla.** Seinä ei ole enää tasaisia levyjä, vaan se kootaan sadoista kulmikkaista, lohjenneista graniittilohkareista:

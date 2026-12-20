@@ -82,17 +82,20 @@ export class DevTools {
     el.querySelectorAll('[data-b]').forEach((b) => b.onclick = () => this.toBiome(parseInt(b.dataset.b, 10)));
     $('dv-spawn').onclick = () => this.teleport(game.spawnPoint.x, game.spawnPoint.z);
     $('dv-cliff').onclick = () => {
-      const p = game.player.pos, T = game.world.terrain, C = 210;
-      let best = null;
-      for (let r = 0; r < 14 && !best; r++) for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) {
-        if (Math.max(Math.abs(i), Math.abs(j)) !== r) continue;
-        const c = T.cliffSite(Math.floor(p.x / C) + i, Math.floor(p.z / C) + j);
-        if (c && (!best || Math.hypot(c.x - p.x, c.z - p.z) < Math.hypot(best.x - p.x, best.z - p.z))) best = c;
+      // lähin jyrkkä maastonreuna (ei tunturi), pelaaja sen alapuolelle
+      const p = game.player.pos, T = game.world.terrain;
+      for (let r = 20; r < 1200; r += 8) for (let a = 0; a < 64; a++) {
+        const x = p.x + Math.cos(a / 64 * 6.283) * r, z = p.z + Math.sin(a / 64 * 6.283) * r, h = T.height(x, z);
+        if (h < 0.5 || T.mountainMask(x, z) > 0.3) continue;
+        const n = T.normal(x, z);
+        if (n.y > 0.72) continue;
+        const l = Math.hypot(n.x, n.z);
+        this.teleport(x + n.x / l * 12, z + n.z / l * 12);
+        game.player.facing = Math.atan2(-n.x, -n.z);
+        game.ui.toast('Teleportattu jyrkänteen juurelle.');
+        return;
       }
-      if (!best) { game.ui.toast('Kalliota ei löytynyt läheltä.'); return; }
-      this.teleport(best.x - best.nx * 16, best.z - best.nz * 16);   // seinän eteen
-      game.player.facing = Math.atan2(best.nx, best.nz);
-      game.ui.toast('Teleportattu kalliojyrkänteelle (korkeus ' + best.H.toFixed(1) + ' m).');
+      game.ui.toast('Jyrkännettä ei löytynyt läheltä.');
     };
     $('dv-seita').onclick = () => {
       const p = game.player.pos;

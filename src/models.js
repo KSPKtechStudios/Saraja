@@ -412,37 +412,56 @@ export function makeLilyPads() {
   return mergeGeometries(parts);
 }
 
-// Kalliolohkare: rakoilun rajaama graniittisärmiö kuperana kuorena. Nurkat lohjenneet vinoiksi tahkoiksi
-// (chip), sivuilla loivia taitteita (extra), joten tahkot ovat isoja ja kulmikkaita mutta eivät laatikkomaisen
-// suoria. Yksikkökoko (-0,5…0,5), tasavarjostus. Kallion seinä kootaan näistä (world.buildCliffs).
+// Kalliolohkare: pyöristynyt graniittimöhkäle kuperana kuorena. Pisteet superellipsoidin pinnalla (p = 2 pallo,
+// p ~ 3–4 pyöristetty särmiö) ja 1–2 tasoleikkausta (rakopinnat), joten muoto on pyöreähkö mutta lohkeillut.
+// Normaalit puoliksi pehmeät: tahkot erottuvat hennosti, särmät eivät ole teräviä. Yksikkökoko (-0,5…0,5).
 export function makeCragRock(seed, o = {}) {
-  const { chip = 0.25, jit = 0.1, extra = 6, cut = 0.75 } = o;
+  const { p = 3, n = 34, cuts = 2, jit = 0.08, soft = 0.6, front = 0 } = o;
   const R = (k) => hash2(seed, k, 777);
   const pts = [];
-  let k = 0;
-  for (const sx of [-1, 1]) for (const sy of [-1, 1]) for (const sz of [-1, 1]) {
-    const c = chip * (0.4 + R(k++) * 1.2);
-    const bx = sx * 0.5 + (R(k++) - 0.5) * jit, by = sy * 0.5 + (R(k++) - 0.5) * jit, bz = sz * 0.5 + (R(k++) - 0.5) * jit;
-    if (R(k++) < cut) pts.push(new THREE.Vector3(bx - sx * c, by, bz), new THREE.Vector3(bx, by - sy * c * 0.8, bz), new THREE.Vector3(bx, by, bz - sz * c));
-    else pts.push(new THREE.Vector3(bx, by, bz));
+  for (let i = 0; i < n; i++) {
+    const y = 1 - 2 * (i + 0.5) / n, r = Math.sqrt(1 - y * y), th = i * 2.39996 + R(i * 3) * 0.6;
+    const dx = Math.cos(th) * r, dz = Math.sin(th) * r;
+    const k = Math.pow(Math.abs(dx) ** p + Math.abs(y) ** p + Math.abs(dz) ** p, -1 / p) * 0.5 * (1 + (R(i * 3 + 1) - 0.5) * jit * 2);
+    pts.push(new THREE.Vector3(dx * k, y * k, dz * k));
   }
-  for (let e = 0; e < extra; e++) {   // sivujen taitteet: piste tahkon keskiosassa hieman ulompana
-    const ax = Math.floor(R(k++) * 3), sg = R(k++) < 0.5 ? -1 : 1, u = (R(k++) - 0.5) * 0.7, v = (R(k++) - 0.5) * 0.7;
-    const out = 0.5 + (R(k++) - 0.25) * 0.1;
-    const q = [u, v]; q.splice(ax, 0, sg * out);
-    pts.push(new THREE.Vector3(q[0], q[1], q[2]));
+  if (front) {   // etupinta (+z): lähes pystysuora rakopinta, kallioseinän näkyvä tahko
+    const nn = new THREE.Vector3((R(190) - 0.5) * 0.3, (R(191) - 0.5) * 0.3, 1).normalize();
+    for (const q of pts) { const t = q.dot(nn) - front; if (t > 0) q.addScaledVector(nn, -t); }
   }
-  const g = new ConvexGeometry(pts);
+  for (let c = 0; c < cuts; c++) {   // rakopinta: vino taso leikkaa palan pois
+    const nn = new THREE.Vector3(R(200 + c) - 0.5, (R(210 + c) - 0.5) * 0.8, R(220 + c) - 0.5).normalize(), d = 0.3 + R(230 + c) * 0.12;
+    for (const q of pts) { const t = q.dot(nn) - d; if (t > 0) q.addScaledVector(nn, -t); }
+  }
+  let g = new ConvexGeometry(pts);
   for (const key of Object.keys(g.attributes)) if (key !== 'position') g.deleteAttribute(key);
   g.computeVertexNormals();
+  const pos = g.attributes.position, nrm = g.attributes.normal, acc = new Map(), kf = (i) => `${Math.round(pos.getX(i) * 1e4)},${Math.round(pos.getY(i) * 1e4)},${Math.round(pos.getZ(i) * 1e4)}`;
+  const a = new THREE.Vector3(), b = new THREE.Vector3(), cc = new THREE.Vector3();
+  for (let f = 0; f < pos.count / 3; f++) {
+    a.fromBufferAttribute(pos, f * 3); b.fromBufferAttribute(pos, f * 3 + 1).sub(a); cc.fromBufferAttribute(pos, f * 3 + 2).sub(a);
+    b.cross(cc);
+    for (let k = 0; k < 3; k++) { const key = kf(f * 3 + k), v = acc.get(key); if (v) v.add(b); else acc.set(key, b.clone()); }
+  }
+  for (let i = 0; i < pos.count; i++) {
+    const sm = acc.get(kf(i)).clone().normalize();
+    a.fromBufferAttribute(nrm, i).multiplyScalar(1 - soft).addScaledVector(sm, soft).normalize();
+    nrm.setXYZ(i, a.x, a.y, a.z);
+  }
   return g;
 }
 
 // Louhikon lohkare (InstancedMesh-esine): kulmikas, pohja hieman maan alla
 export function makeTalusRock(seed) {
-  const g = makeCragRock(300 + seed, { chip: 0.36, cut: 0.9, extra: 10, jit: 0.16 });
+  const g = makeCragRock(300 + seed, { p: 2.6 + (seed % 3) * 0.4, cuts: 2 + (seed % 2) });
   g.scale(1.5, 0.95, 1.2);
-  return prep(g, 0xe0d6d0, { ty: 0.22, vary: 0.05, seed: 600 + seed, boxuv: 0.16 });
+  g.translate(0, 0.22, 0);
+  const cols = new Float32Array(g.attributes.position.count * 3).fill(0.86);
+  g.setAttribute('color', new THREE.BufferAttribute(cols, 3));
+  const p = g.attributes.position, uv = new Float32Array(p.count * 2);
+  for (let i = 0; i < p.count; i++) { uv[i * 2] = (p.getX(i) + p.getZ(i) * 0.7) * 0.32; uv[i * 2 + 1] = (p.getY(i) + p.getZ(i) * 0.4) * 0.32; }
+  g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+  return g;
 }
 
 export function makeRock() {

@@ -2717,3 +2717,15 @@ Käyttäjän palaute v0.30.9:stä (ohje 81):
 - `resolveCollisions`: kallioseinän työntö (`cliffAt`: d tai hyllyllä dt; työnnetään kohtaan −0,95 − r, kun 1,2 m edessä maasto on > 1,4 m korkeammalla).
 - `terrain.js`: hyllyt leveämmiksi (+1 m).
 - Mittaus: 3 kalliolohkoa ≈ 11 300 kolmiota, `buildCliffs` ≈ 3 ms / lohko. Törmäystesti: pelaaja seinän sisältä (d −0,3) siirtyy kohtaan −1,35.
+
+## v0.84.0 — kalliot maaston jyrkkiin reunoihin
+- Poistettu `terrain.js`:stä `cliffSite`, `cliffAt`, `cliffLocal` ja `cliffRaise`. `height()` ei enää muutu kallioiden takia.
+- `world.js buildCliffs`:
+  - näyteruudukko 2,6 m (tunturilla 5,2 m) lohkon ja 10 m reunuksen alueelta;
+  - gradientti neljällä korkeuskutsulla. Jyrkkä, kun ny < 0,8: rinteeseen upotettu lohkare (keskipiste 0,3 × syvyys ylärinteeseen, etupinta alarinteeseen, korkeus kaltevuuden mukaan 1,4–6 m, tunturilla 8 m). Kun ny on 0,8–0,86, 30 %:iin kohdista tulee pienempi esiin pistävä lohkare;
+  - louhikko, irtokivet ja mättäät heitetään alarinteeseen (vain kohtiin, jotka ovat näytettä alempana). Siirtolohkare 1,2 % jyrkistä näytteistä, kitupuu 5 %;
+  - törmäyslaatikot `mesh.userData.cols`, jotka `resolveCollisions` tarkistaa 3×3 lohkosta.
+- `models.js makeCragRock`: superellipsoidin pinnalta 30–46 pistettä (p 3,6–5,2), 2–3 vinoa rakoleikkausta ja etupinnan leikkaus; normaalit 50 % pehmeät.
+- `surface()`: jyrkät rinteet punertavaksi graniitiksi.
+- `grass.js`: rinteissä saniaisia. Devtools: lähin jyrkkä reuna (ei tunturi).
+- Mittaukset (siemen kallio7): 5 % maasta on jyrkkää, siitä 4,5 % tuntureilla. Näkyvissä noin 30 kalliolohkoa, yhteensä noin 87 000 kolmiota ja 1 340 törmäyslaatikkoa; `buildCliffs` noin 6 ms / lohko. Törmäystesti: 515/523 pistettä työntyy ulos (loput limittäisten lohkareiden välissä).
