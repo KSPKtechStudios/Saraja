@@ -7,6 +7,7 @@ export const BIOME = { RANTA: 0, NIITTY: 1, HAVU: 2, SUO: 3, TUNTURI: 4, MERI: 5
 export const BIOME_NAMES = ['Ranta', 'Niitty', 'Havumetsä', 'Suo', 'Tunturi', 'Meri', 'Aarnimetsä', 'Järvi', 'Koivulehto'];
 
 // Biomialueet: keskimäärin noin 850 m kokoisia (vaihtelevat), rajat mutkittelevat
+export const CLIFF_CELL = 210, CLIFF_P = 0.42;   // kalliojyrkänteiden ruutu ja todennäköisyys
 const REGION = 460;   // biomisolujen väli: tyypillinen biomi ~300-500 m (kävellen ~2 min), painojen ansiosta 150 m ... 1 km
 
 // pehmeä minimi (polynominen), k = pyöristyksen leveys
@@ -35,6 +36,7 @@ export class Terrain {
     this.rmemo = { x: NaN, z: NaN, c: 0, on: 0, d: 1e9, hw: 0 };
     this.cells = new Map();
     this.memo = { x: NaN, z: NaN, r: null };
+    this.cliffMemo = new Map(); this.noCliff = false;
   }
 
   fbm(n, x, z, oct, f) {
@@ -251,7 +253,71 @@ export class Terrain {
     if (riv.on > 0) h = lerp(h, smin(h, this.riverCarve(riv), 1.5), riv.on);               // joet ja jokilaaksot, häipyvät latvoilla
     const c = this.startArea(x, z);
     if (c > 0) h = lerp(h, 4 + this.nDetail(x * 0.02, z * 0.02) * 1.5, c * 0.85);          // aloitusniitty
+    if (!this.noCliff) h += this.cliffRaise(x, z);                                         // kalliojyrkänteet
     return h * island - 16 * (1 - island);
+  }
+
+  // ---------- Kalliojyrkänteet ----------
+  // Metsissä ja vesistöjen äärellä silloin tällöin graniittinen kallioporras: pystysuora seinämä (6–13 m),
+  // jonka päällä tasanne loivenee taaksepäin ja päät madaltuvat luiskiksi. Seinämä katsoo alarinteeseen päin,
+  // joten järven rannalla se nousee suoraan vedestä. Yksi mahdollinen jyrkänne CLIFF_CELL-ruudussa, keskipiste
+  // ruudun sisäosassa, joten korkeutta laskettaessa riittää katsoa oma ruutu.
+  cliffSite(i, j) {
+    const key = i * 100003 + j;
+    let c = this.cliffMemo.get(key);
+    if (c !== undefined) return c;
+    c = null;
+    if (this.hash(i, j, 41) < CLIFF_P) {
+      const x = (i + 0.3 + 0.4 * this.hash(i, j, 42)) * CLIFF_CELL, z = (j + 0.3 + 0.4 * this.hash(i, j, 43)) * CLIFF_CELL;
+      this.noCliff = true;
+      const h0 = this.height(x, z);
+      const ok = Math.hypot(x, z) > 260 && Math.hypot(x, z) < WORLD_RADIUS * 0.78 && h0 > 0.8 && h0 < 40 &&
+        this.mountainMask(x, z) < 0.3 && this.bogMask(x, z) < 0.2 && this.regions(x, z).a.biome !== BIOME.NIITTY;
+      if (ok) {
+        // seinämä katsoo alarinteeseen (n = ylärinteen suunta)
+        const e = 10;
+        let nx = this.height(x + e, z) - this.height(x - e, z), nz = this.height(x, z + e) - this.height(x, z - e);
+        let l = Math.hypot(nx, nz);
+        if (l < 0.05) { const a = this.hash(i, j, 44) * Math.PI * 2; nx = Math.cos(a); nz = Math.sin(a); l = 1; }
+        nx /= l; nz /= l;
+        c = {
+          i, j, x, z, nx, nz, ux: -nz, uz: nx,
+          H: 6 + this.hash(i, j, 45) * 7,                 // seinämän korkeus
+          L1: 20 + this.hash(i, j, 46) * 22,              // puolipituudet kumpaankin suuntaan
+          L2: 20 + this.hash(i, j, 47) * 22,
+          D: 14 + this.hash(i, j, 48) * 18,               // tasanteen syvyys ennen loivenemista
+          s: this.hash(i, j, 49) * 1000,
+        };
+      }
+      this.noCliff = false;
+    }
+    this.cliffMemo.set(key, c);
+    return c;
+  }
+  // paikallinen kehys: u seinämän suuntaan, d seinämästä ylärinteeseen päin (positiivinen = tasanteella)
+  cliffAt(x, z) {
+    const c = this.cliffSite(Math.floor(x / CLIFF_CELL), Math.floor(z / CLIFF_CELL));
+    if (!c) return null;
+    const dx = x - c.x, dz = z - c.z;
+    if (Math.abs(dx) > 95 || Math.abs(dz) > 95) return null;
+    const u = dx * c.ux + dz * c.uz, d0 = dx * c.nx + dz * c.nz;
+    const L = u < 0 ? c.L1 : c.L2;
+    if (Math.abs(u) > L + 4 || d0 < -14 || d0 > c.D + 34) return null;
+    // seinämän rosoisuus: lohkojen porrastus (askelmainen) + pehmeä mutka
+    const jag = this.nDetail(u * 0.09 + c.s, c.s) * 2.4 + (this.hash(Math.floor(u / 3.1), c.i * 7 + c.j, 51) - 0.5) * 1.1;
+    const d = d0 + jag;
+    const ends = 1 - smooth(L - 13, L, Math.abs(u));
+    return { c, u, d, ends };
+  }
+  cliffRaise(x, z) {
+    const k = this.cliffAt(x, z);
+    if (!k) return 0;
+    const { c, d, ends } = k;
+    if (ends <= 0) return 0;
+    const top = 1 + this.nDetail(x * 0.05 + c.s, z * 0.05) * 0.12;
+    const face = smooth(-0.7, 0.7, d) * (1 - smooth(c.D, c.D + 30, d)) * top;   // pystyseinä ja loivenava tasanne
+    const apron = smooth(-12, -0.5, d) * (1 - smooth(-0.7, 0.7, d)) * 0.1;      // louhikon kumpu seinän juurella
+    return c.H * ends * (face + apron);
   }
 
   normal(x, z) {

@@ -2,6 +2,15 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
+## [0.81.0] — 2026-12-20
+### Lisätty
+- **Kalliojyrkänteet.** Metsissä ja vesistöjen äärellä on silloin tällöin graniittinen kallioporras:
+  - 6–13 m korkea pystyseinämä lohkeilleista graniittipilareista, joissa on rakoja, jäkälää ja välillä seinään nojaava irronnut laatta;
+  - seinän päällä tasanne, jonka reunalla kasvaa sammalta ja jäkälää, ja päissä luiskat, joita pitkin pääsee ylös;
+  - juurella **louhikko**: sammaloituneita lohkareita, isoimmat lähimpänä seinää. Lohkareista voi louhia kiveä (3–4 kpl).
+  - Seinämä katsoo aina alarinteeseen päin, joten järven tai lammen rannalla se nousee suoraan vedestä eikä louhikkoa ole syvässä vedessä.
+- Kehitystyökaluihin "Lähin kallio" -siirto.
+
 ## [0.80.0] — 2026-12-20
 ### Muutettu
 - **Kivikirves kaataa vain nuoret ja pienet puut:** nuoret kuuset ja männyt (noin kolmannes kaikista, selvästi pienempiä), ohuet koivut, tervalepät, taimet, suomännyt, pökkelöt sekä tunturin ja suon pienet koivut.

@@ -2661,3 +2661,10 @@ Käyttäjän palaute v0.30.9:stä (ohje 81):
 - `main.js`: tasovaatimus `best.tier ?? def.tier`; nuoren puun saalis ×0,35; uusi ilmoitus "liian järeä / liian kova"; latausvinkki.
 - Devtools: `axe2` = kirves tasolla 2 (testiin, koska tason 2 kirvestä ei vielä ole).
 - Testi `tier3.cjs` (kivikirves): iso kuusi, mänty ja koivu pysyvät; nuori kuusi 4 puuta, nuori mänty 5, ohutkoivu 2 + tuohi, tervaleppä 5; devtools-tasolla 2 iso kuusi kaatuu. Lähistöllä 83 nuorta kuusta ja 165 isoa.
+
+## v0.81.0 — kalliojyrkänteet
+- Ratkaisu: ei oma biomi vaan maastoon generoituva muodostelma (toimii kaikissa metsäbiomeissa ja rannoilla).
+- `terrain.js`: `cliffSite(i, j)` (210 m ruutu, 42 %, kelpoisuus: ei aloitusalue, tunturi, suo tai niittysolu, pohjakorkeus 0,8–40), `cliffAt` (paikallinen kehys u/d, rosoinen seinälinja, päiden häivytys), `cliffRaise` lisätään `height()`:iin. Seinä katsoo alarinteeseen (pohjamaaston gradientti).
+- `world.js`: `buildCliffs` = seinän graniittipilarit (`M.makeCliffBlock`, yksi verkko lohkossa, kivimateriaalin sammal ylätahkoilla) ja `lohkare`-esineet (louhittavia). Tavallinen kasvillisuus ja jättipuut väistävät seinää ja louhikkoa. `surface()`: punertava graniitti, reunan sammal/jäkälä, louhikon sammal.
+- `models.js`: `makeCliffBlock` (tahkoittainen jäkälä-, vaalea- ja rapautumasävy).
+- Testi `cliff.cjs`: noin 40–50 jyrkännettä 3,5 km × 3,5 km alueella; `height()` ~2 µs / kutsu.

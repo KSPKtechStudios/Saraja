@@ -48,7 +48,7 @@ export class DevTools {
       </section>
       <section><h4>Maailma</h4>
         <div class="row">${BIOMES.map(([n, b]) => `<button data-b="${b}">${n}</button>`).join('')}</div>
-        <div class="row"><button id="dv-spawn">Aloituspaikka</button><button id="dv-seita">Lähin seita</button><button id="dv-awake">Herätä seidat</button></div>
+        <div class="row"><button id="dv-spawn">Aloituspaikka</button><button id="dv-seita">Lähin seita</button><button id="dv-cliff">Lähin kallio</button><button id="dv-awake">Herätä seidat</button></div>
         <div class="row"><button id="dv-hiisi">Kutsu hiisi</button><button id="dv-clear">Poista hiidet</button></div>
         <div class="row"><button id="dv-hirvi">Kutsu hirvi</button><button id="dv-peura">Kutsu peuroja</button><button id="dv-noanim">Poista eläimet</button></div>
       </section>`;
@@ -81,6 +81,19 @@ export class DevTools {
     fog.oninput = () => { this.fogMul = parseFloat(fog.value); $('dv-fogv').textContent = this.fogMul.toFixed(2); };
     el.querySelectorAll('[data-b]').forEach((b) => b.onclick = () => this.toBiome(parseInt(b.dataset.b, 10)));
     $('dv-spawn').onclick = () => this.teleport(game.spawnPoint.x, game.spawnPoint.z);
+    $('dv-cliff').onclick = () => {
+      const p = game.player.pos, T = game.world.terrain, C = 210;
+      let best = null;
+      for (let r = 0; r < 14 && !best; r++) for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) {
+        if (Math.max(Math.abs(i), Math.abs(j)) !== r) continue;
+        const c = T.cliffSite(Math.floor(p.x / C) + i, Math.floor(p.z / C) + j);
+        if (c && (!best || Math.hypot(c.x - p.x, c.z - p.z) < Math.hypot(best.x - p.x, best.z - p.z))) best = c;
+      }
+      if (!best) { game.ui.toast('Kalliota ei löytynyt läheltä.'); return; }
+      this.teleport(best.x - best.nx * 16, best.z - best.nz * 16);   // seinän eteen
+      game.player.facing = Math.atan2(best.nx, best.nz);
+      game.ui.toast('Teleportattu kalliojyrkänteelle (korkeus ' + best.H.toFixed(1) + ' m).');
+    };
     $('dv-seita').onclick = () => {
       const p = game.player.pos;
       const s = game.world.seitas.filter((x) => !x.awake).sort((a, b) => Math.hypot(a.x - p.x, a.z - p.z) - Math.hypot(b.x - p.x, b.z - p.z))[0] || game.world.seitas[0];
