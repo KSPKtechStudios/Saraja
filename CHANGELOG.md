@@ -2,6 +2,23 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
+## [0.83.0] — 2026-12-20
+### Muutettu
+- **Kalliot rakennettu kokonaan uudella tavalla.** Seinä ei ole enää tasaisia levyjä, vaan se kootaan sadoista kulmikkaista, lohjenneista graniittilohkareista:
+  - pinta jakautuu rakoja pitkin satunnaisesti isoihin monoliitteihin ja pienempiin lohkareisiin. Lohkareet ovat eri verran ulkona ja hieman eri kulmissa, joten seinä on karhea ja rakoileva;
+  - seinään on kiinnittyneenä pieniä lohkeamia ja särmiä;
+  - harjalla ja lohkareiden päällä on sammalmatto;
+  - uusi pikselitekstuuri samaan tyyliin kuin pelin muissa kivissä: punertavanharmaa graniitti, rae, ohuet raot ja jäkäläkuoret;
+  - rantakallio on suuria, kokonaisia pystylaattoja, jotka ovat vesirajasta märkinä tummia.
+- **Louhikko:** kulmikkaammat lohkareet ja enemmän niitä.
+### Lisätty
+- **Irtokivet:** louhikossa on poimittavia irtokiviä (1 kivi).
+- **Siirtolohkareet:** kallion harjalla tai louhikon laidalla on välillä iso pyöreä siirtolohkare.
+- **Sammalmättäät** harjalla ja louhikossa.
+- Pelaaja ja eläimet eivät enää kävele kallioseinän sisään.
+### Poistettu
+- Edellisen version varjostinpohjainen kalliotekstuuri, jossa olivat valumajuovat ja pilkut.
+
 ## [0.82.0] — 2026-12-20
 ### Muutettu
 - **Kalliojyrkänteet tehty uudelleen** referenssikuvien pohjalta (graniittiseinät, louhikot, rantakalliot):

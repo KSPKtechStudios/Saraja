@@ -320,7 +320,7 @@ export class Terrain {
           });
           // hylly alkaa vasta alaosan kaltevan seinän takaa
           const cl = cols[cols.length - 1];
-          cl.b = 0.6 + cl.t1 * c.H * 1.1 * cl.ln + 0.6 + r(8) * (c.loiva ? 2.2 : 1.5);
+          cl.b = 0.6 + cl.t1 * c.H * 1.1 * cl.ln + 1.6 + r(8) * (c.loiva ? 2.4 : 1.8);
           u += w; n++;
         }
         c.cols = cols;

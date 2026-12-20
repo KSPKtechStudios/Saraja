@@ -2701,3 +2701,19 @@ Käyttäjän palaute v0.30.9:stä (ohje 81):
 - `grass.js`: louhikkoon saniaisia.
 - Korjattu: maastoverkon kolmiot pistivät seinästä läpi (tummat sahalaidat).
 - Testit: `cliffv.cjs` (siemen kallio7: 44 jyrkännettä, 8 rannalla, 21 loivaa), `tprobe.cjs` (hyllyjen ja harjan puut syntyvät, ei virheitä).
+
+## v0.83.0 — kalliot lohkareista
+- Syy: v0.82:n laatat (yksi laatikko pilaria kohden) näyttivät betonilevyiltä, ja varjostintekstuuri (sileä kohina, juovat, pilkut) ei sopinut pelin pikselityyliin.
+- `models.js`:
+  - `makeCragRock(seed, {chip, cut, extra, jit})` = kupera kuori (`ConvexGeometry`): laatikon nurkat lohjenneina tahkoina ja sivuilla taitteita;
+  - `makeTalusRock` louhikon esineille.
+- `textures.js`: `cliffTexture()` 128 px ≈ 6 m, pikselitekstuuri (rae, raot, karttajäkälä, harvat tummat läikät). `materials.js`: `cliffRock = mossify(lam({map}))`.
+- `world.js buildCliffs`:
+  - pilarin osa jaetaan rekursiivisesti pysty- ja vaakaraoin lehtiin (kohdekoko maalla 1,8–5,2 m, 25 % monoliitteja; vedessä 4–8 m ja vain pystyjakoja);
+  - jokainen lehti on lohkare (kokoskaala, kulmavaihtelu, ulkonema −0,25…0,8 m, syvyys koon mukaan);
+  - verteksiväreinä AO alapinnoille ja märkä vesiraja;
+  - tekstuuri-UV maailmakoordinaateista tahkoittain, satunnainen siirto per lohkare (ilman pystysiirtoa raot asettuivat samalle korkeudelle vaakavyöksi);
+  - lisäksi seinän lohkeamat, harjan irtolohkareet, `KM` sammalmättäät, `KS` siirtolohkare (kivi-tyyppi, s 1,4–2,9), `KI` irtokivet (uusi tyyppi `irtokivi`, poimittava) ja louhikko ×1,2.
+- `resolveCollisions`: kallioseinän työntö (`cliffAt`: d tai hyllyllä dt; työnnetään kohtaan −0,95 − r, kun 1,2 m edessä maasto on > 1,4 m korkeammalla).
+- `terrain.js`: hyllyt leveämmiksi (+1 m).
+- Mittaus: 3 kalliolohkoa ≈ 11 300 kolmiota, `buildCliffs` ≈ 3 ms / lohko. Törmäystesti: pelaaja seinän sisältä (d −0,3) siirtyy kohtaan −1,35.

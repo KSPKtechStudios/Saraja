@@ -94,6 +94,32 @@ export function boulderTexture() {
   return genTex(W, H, (x, y) => { const i = (y * W + x) * 3; return [cl(pix[i]), cl(pix[i + 1]), cl(pix[i + 2])]; });
 }
 
+// Kallioseinän graniitti (128 px ~ 6 m): punertavanharmaa karhea pinta, isot sävylaikut, rae (maasälpä, kiille,
+// kvartsi), suorahkot raot vaalealla reunalla, karttajäkälän harmaanvihreät kuorilaikut ja napajäkälän mustat läikät
+export function cliffTexture() {
+  const W = 128, H = 128;
+  const n1 = pnoise(W, H, 32, 181), n3 = pnoise(W, H, 64, 183), n4 = pnoise(W, H, 8, 192), grain = pnoise(W, H, 2, 187), warm = pnoise(W, H, 32, 188);
+  const cr = pnoise(W, H, 64, 182), cr2 = pnoise(W, H, 32, 189), crm = pnoise(W, H, 64, 193);
+  const lich = pnoise(W, H, 16, 185), lich2 = pnoise(W, H, 4, 186), dark = pnoise(W, H, 8, 190), r = rng(184);
+  return genTex(W, H, (x, y) => {
+    let l = 0.8 + (n1(x, y) - 0.5) * 0.22 + (n3(x, y) - 0.5) * 0.2 + (n4(x, y) - 0.5) * 0.1 + (grain(x, y) - 0.5) * 0.16 + (r() - 0.5) * 0.09;
+    const c1 = Math.abs(cr(x, y) - 0.5), c2 = Math.abs(cr2(x, y) - 0.5);
+    const cm = crm(x, y);
+    if ((c1 < 0.007 && cm < 0.45) || (c2 < 0.007 && cm > 0.6)) l *= 0.62;       // ohut rako (vain osalla pinnasta)
+    else if ((c1 < 0.013 && cm < 0.45) || (c2 < 0.013 && cm > 0.6)) l *= 1.07;  // raon lohjennut reuna
+    const w = (warm(x, y) - 0.5) * 0.5;
+    let col = [l * (224 + w * 40), l * (208 + w * 10), l * (202 - w * 26)];
+    const q = r();
+    if (q < 0.1) col = col.map((v, i) => v * [1.14, 0.95, 0.9][i]);              // maasälpä
+    else if (q < 0.16) col = col.map((v) => v * 0.62);                            // kiille
+    else if (q < 0.19) col = col.map((v) => v * 1.16);                            // kvartsi
+    const lv = lich(x, y) * 0.7 + lich2(x, y) * 0.3;
+    if (lv > 0.73) col = lv > 0.765 ? (lich2(x, y) > 0.5 ? [170, 176, 132] : [186, 188, 170]) : [118, 116, 96];   // karttajäkälä ja tumma reunus
+    else if (dark(x, y) > 0.84 && lich2(x, y) > 0.62) col = [70, 64, 60];        // napajäkälä
+    return [cl(col[0]), cl(col[1]), cl(col[2])];
+  });
+}
+
 export function terrainRockTexture() {
   const n1 = pnoise(64, 64, 16, 21), n2 = pnoise(64, 64, 8, 22), n3 = pnoise(64, 64, 4, 23), r = rng(24);
   return genTex(64, 64, (x, y) => {

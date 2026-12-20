@@ -78,6 +78,7 @@ export const TYPES = {
   lohkare: { geo: 'lohko1', mats: ['cliffRock'], r: 0.75, hp: 8, drop: ['kivi', 3, 4], rock: true },
   lohkare2: { geo: 'lohko2', mats: ['cliffRock'], r: 0.75, hp: 8, drop: ['kivi', 3, 4], rock: true },
   lohkare3: { geo: 'lohko3', mats: ['cliffRock'], r: 0.75, hp: 8, drop: ['kivi', 3, 4], rock: true },
+  irtokivi: { geo: 'lohko2', mats: ['cliffRock'], r: 0, sink: 0.03, pick: ['kivi', 1], near: 2 },   // louhikon irtokivi (poimittava)
 };
 
 // Ruoho hoidetaan grass.js:ssä, joten taulukossa on vain esineet
@@ -143,7 +144,7 @@ export function surface(T, x, z, h, ny, out) {
     if (rw > 0) { out.lerp(COL.rock, rw); r = r + (1 - r) * rw; g *= 1 - rw; s *= 1 - rw; }
     const ck = T.cliffAt(x, z);
     if (ck && ck.ends > 0.1) {
-      if (rw > 0) out.lerp(COL.granite, rw * 0.7 * ck.ends);                                   // punertava graniitti
+      if (rw > 0) { out.lerp(COL.granite, rw * 0.7 * ck.ends); out.multiplyScalar(1 - rw * 0.35 * ck.ends); }   // lohkareiden välin raot: tumma
       // harjalla ja hyllyillä paljasta kalliota: jäkälää, sammalmättäitä ja poronjäkälää laikkuina
       const bare = Math.max(smooth(0.1, 0.8, ck.dc) * (1 - smooth(2.5, 7 + n1 * 3, ck.dc)), ck.col.t1 ? smooth(0.1, 0.4, ck.d) * (1 - smooth(-0.4, 0, ck.dc)) : 0) * ck.ends;
       if (bare > 0) {
@@ -153,7 +154,7 @@ export function surface(T, x, z, h, ny, out) {
         r = r + (1 - r) * rk; g *= 1 - bare * 0.8; s *= 1 - bare * 0.5;
       }
       const foot = smooth(-ck.c.talus - 1, -ck.c.talus * 0.4, ck.d) * (1 - smooth(-0.6, 0, ck.d)) * ck.ends;   // louhikon sammaloitunut, kivinen maa
-      if (foot > 0) { out.lerp(COL.deepMoss, foot * 0.6); r = r + (1 - r) * foot * 0.35; g *= 1 - foot * 0.5; }
+      if (foot > 0) { out.lerp(COL.deepMoss, foot * 0.85); r = r + (1 - r) * foot * 0.35; g *= 1 - foot * 0.5; }
     }
   }
   out.multiplyScalar(0.92 + n2 * 0.14);
@@ -187,7 +188,7 @@ export class World {
       taimi: M.treeModels.taimi || M.makeSpruce(), taimiLod: M.treeModels.taimi_lod || M.treeModels.taimi || M.makeSpruce(),
       tupas: M.treeModels.tupas || M.makeBush(0x4a6a2a), osmankaami: M.treeModels.osmankaami || M.makeBush(0x5c3a1e), ruoko: M.treeModels.ruoko || M.makeBush(0x8a8a50), varpu: M.treeModels.varpu || M.makeBush(0x7a3a2a),
       honka: M.treeModels.honka || M.makeHonka(27), honkaLod: M.treeModels.honka_lod || M.treeModels.honka || M.makeHonka(27),
-      lohko1: M.makeAngularRock(1), lohko2: M.makeAngularRock(2), lohko3: M.makeAngularRock(3),
+      lohko1: M.makeTalusRock(1), lohko2: M.makeTalusRock(2), lohko3: M.makeTalusRock(3),
       spruceLod: M.treeModels.kuusi_lod || M.makeSpruce(), pineLod: M.treeModels.manty_lod || M.makePine(),
       bigSpruceLod: M.treeModels.aarnikuusi_lod || M.treeModels.aarnikuusi || M.makeSpruce({ h: 26, w: 3.2, tiers: 22, bare: 7, dead: 10 }), bigSpruce: M.treeModels.aarnikuusi || M.makeSpruce({ h: 26, w: 3.2, tiers: 22, bare: 7, dead: 10 }),
     };
@@ -710,30 +711,69 @@ export class World {
     return Math.max(Math.abs(cx - this.centerC[0]), Math.abs(cz - this.centerC[1])) > 1;
   }
 
-  // Kalliojyrkänteet lohkossa: seinämä rakoilun rajaamista graniittilohkoista (yksi verkko) sekä juurelle vierinyt
-  // kulmikas louhikko (louhittavia lohkareita), jonka väleissä pihlajan ja pajun vesoja, kuusentaimia ja koivuja.
-  // Hyllyille kasvaa pieniä kuusia. Vesirajassa seinä jatkuu pinnan alle eikä louhikkoa ole kuin matalassa.
+  // Kalliojyrkänne lohkossa. Seinä kootaan sadoista kulmikkaista graniittilohkareista (M.makeCragRock) riveinä:
+  // lohkareet ovat eri kokoisia, hieman eri kulmissa ja eri verran ulkona, joten pinta on karhea ja rakoileva
+  // eikä tasainen levy. Ylin rivi nousee harjan yli (sammaloitunut, pyöristynyt reuna). Juurella kulmikas
+  // louhikko (louhittavia lohkareita), irtokiviä, sammalmättäitä ja välillä iso siirtolohkare; hyllyillä ja
+  // harjalla kitukasvuista puustoa. Vesirajassa isot, pyöristyneet ja märkänä tummat lohkot.
   buildCliffs(cx, cz, lists, items) {
     const T = this.terrain, seed = this.seed, x0 = cx * CHUNK, z0 = cz * CHUNK;
     const inChunk = (x, z) => Math.floor(x / CHUNK) === cx && Math.floor(z / CHUNK) === cz;
-    const GRANITE = [0xbca59a, 0xb09e94, 0xa89c96, 0xc0a89a, 0x9e9690, 0xb6a294];
+    const GRANITE = [0xf2e6e0, 0xe8e0dc, 0xe2e0de, 0xf4e4d8, 0xdcdad8, 0xece0d6, 0xe6d8d0];
+    const pool = this.cragPool ||= {
+      block: Array.from({ length: 10 }, (_, i) => M.makeCragRock(i + 1, { chip: 0.14 + (i % 4) * 0.05, extra: 4 + (i % 3) * 3 })),
+      round: Array.from({ length: 6 }, (_, i) => M.makeCragRock(60 + i, { chip: 0.38 + (i % 3) * 0.05, cut: 1, extra: 10 })),
+    };
     const geos = [];
     const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), s3 = new THREE.Vector3(), p3 = new THREE.Vector3();
+    const tc = new THREE.Color(), va = new THREE.Vector3(), vb = new THREE.Vector3(), vc = new THREE.Vector3();
     const addItem = (type, id, x, z, y, sc, syc, rx, ry, rz, tint, extra) => {
-      e.set(rx, ry, rz);
+      e.set(rx, ry, rz, 'XYZ');
       m4.compose(p3.set(x, y, z), q.setFromEuler(e), s3.set(sc[0], syc, sc[1]));
       const def = TYPES[type];
       const item = { type, x, y: T.height(x, z), z, r: (def.r || 0) * Math.max(sc[0], sc[1]), hp: def.hp || 1, id, alive: true, ...extra };
       (lists[type] ||= []).push({ m: m4.clone(), c: tint, item });
       items.push(item);
     };
+    // lohkare seinään: alapinta varjoisampi (AO), märkä vyöhyke vesirajassa, tekstuuri maailmakoordinaateista tahkoittain
+    const addBlock = (geo, x, y, z, sx, sy, sz, yaw, rx, rz, color, wet, key) => {
+      const g = geo.clone(), p = g.attributes.position, n = p.count;
+      const col = new Float32Array(n * 3);
+      tc.set(color);
+      for (let f = 0; f < n / 3; f++) {
+        const fv = 0.95 + hash2(f, key, 91) * 0.1;
+        for (let k = 0; k < 3; k++) {
+          const i = f * 3 + k, ao = (0.7 + 0.3 * (p.getY(i) + 0.5)) * fv;
+          col[i * 3] = tc.r * ao; col[i * 3 + 1] = tc.g * ao; col[i * 3 + 2] = tc.b * ao;
+        }
+      }
+      e.set(rx, yaw, rz, 'YXZ');
+      g.applyMatrix4(m4.compose(p3.set(x, y, z), q.setFromEuler(e), s3.set(sx, sy, sz)));
+      const uv = new Float32Array(n * 2), ox = hash2(key, 3, 92), oy = hash2(key, 4, 92), S = 0.16;
+      for (let f = 0; f < n / 3; f++) {
+        va.fromBufferAttribute(p, f * 3); vb.fromBufferAttribute(p, f * 3 + 1).sub(va); vc.fromBufferAttribute(p, f * 3 + 2).sub(va);
+        vb.cross(vc);
+        const ax = Math.abs(vb.x), ay = Math.abs(vb.y), az = Math.abs(vb.z);
+        for (let k = 0; k < 3; k++) {
+          const i = f * 3 + k, px = p.getX(i), py = p.getY(i), pz = p.getZ(i);
+          if (ay >= ax && ay >= az) { uv[i * 2] = px * S + ox; uv[i * 2 + 1] = pz * S + oy; }
+          else if (ax >= az) { uv[i * 2] = pz * S + ox; uv[i * 2 + 1] = py * S + oy; }
+          else { uv[i * 2] = px * S + ox; uv[i * 2 + 1] = py * S + oy; }
+          if (wet && py < wet) { const wf = 0.45 + 0.55 * smooth(wet - 1.2, wet, py); col[i * 3] *= wf; col[i * 3 + 1] *= wf; col[i * 3 + 2] *= wf; }
+        }
+      }
+      g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+      g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+      geos.push(g);
+    };
+    const white = new THREE.Color(1, 1, 1);
     for (let cj = Math.floor((z0 - 100) / CLIFF_CELL); cj <= Math.floor((z0 + CHUNK + 100) / CLIFF_CELL); cj++)
       for (let ci = Math.floor((x0 - 100) / CLIFF_CELL); ci <= Math.floor((x0 + CHUNK + 100) / CLIFF_CELL); ci++) {
         const c = T.cliffSite(ci, cj);
         if (!c) continue;
-        const rot = Math.atan2(-c.uz, c.ux);
+        const rot = Math.atan2(-c.uz, c.ux), site = ci * 31 + cj;
         for (const col of c.cols) {
-          const R = (k) => hash2(col.k, ci * 31 + cj, seed + 880 + k);
+          const R = (k) => hash2(col.k, site, seed + 880 + k);
           const w = col.u1 - col.u0, uc = col.uc;
           const L = uc < 0 ? c.L1 : c.L2, ends = 1 - smooth(L - 12, L, Math.abs(uc));
           if (ends < 0.12) continue;
@@ -742,43 +782,71 @@ export class World {
           if (!inChunk(fx, fz)) continue;
           const yaw = rot - Math.atan(col.tan);
           const hBot = T.height(fx - c.nx * 1.4, fz - c.nz * 1.4);
-          const hTop = T.height(fx + c.nx * ((col.t1 ? col.b : 0) + 2.6), fz + c.nz * ((col.t1 ? col.b : 0) + 2.6));
+          const crest = (col.t1 ? col.b : 0) + c.H * (1 - (col.t1 || 0)) * col.ln;   // harjan etäisyys etupinnasta
+          const hTop = T.height(fx + c.nx * (crest + 1.6), fz + c.nz * (crest + 1.6));
           if (hTop - hBot < 1.0) continue;
           const yb = Math.min(hBot, WATER_LEVEL) - 1.6;
-          const ww = w * (1.02 + R(1) * 0.06) / Math.cos(Math.atan(col.tan));
-          const lean = -(Math.atan(col.ln) + R(2) * 0.03);
-          // osat: [etupinnan syvyys, alareuna, yläreuna]
+          const wet = c.water ? 0.6 + R(1) * 0.8 : 0;
+          // osat: [etupinnan syvyys, alareuna, yläreuna, juuren maanpinta]
           const parts = [];
           if (col.t1) {
             const hL = T.height(fx + c.nx * (col.b - 0.3), fz + c.nz * (col.b - 0.3));   // hyllyn pinta
-            parts.push([0, yb, hL], [col.b, hL - 0.6, hTop]);
-          } else parts.push([0, yb, hTop]);
-          parts.forEach(([dOff, y0, y1], pi) => {
-            const yG = pi ? y0 + 0.6 : hBot;   // osan juuren maanpinta: siitä ylöspäin etupinta kallistuu taaksepäin
-            const top = y1 + (pi === parts.length - 1 ? (R(3 + pi) - 0.35) * (c.water ? 0.3 : 0.9) : 0.05);
-            // korkea osa jaetaan vaakaraoilla 1–2 kertaan (laatat hieman eri linjassa)
-            const nSplit = c.water ? 1 : top - y0 > 6 ? 1 + Math.floor(R(5 + pi) * (c.loiva ? 3.2 : 2.2)) : 1;
-            let ya = y0;
-            for (let s2 = 0; s2 < nSplit; s2++) {
-              const yz = s2 === nSplit - 1 ? top : ya + (top - ya) * (0.35 + R(10 + s2) * 0.3);
-              const h = yz - ya, dep = 3.2 + R(12 + s2) * 1.6, out = 0.75 + (R(14 + s2) - 0.5) * 0.2;
-              const sx = (R(16 + s2) - 0.5) * 0.3;
-              const dc = dOff + dep / 2 - out + Math.max(0, ya + h / 2 - yG) * col.ln;
-              const px = fx + c.nx * dc + c.ux * sx, pz = fz + c.nz * dc + c.uz * sx;
-              const last = s2 === nSplit - 1 && pi === parts.length - 1;
-              geos.push(M.makeCliffSlab(ww * (0.96 + R(18 + s2) * 0.06), h + 0.1, dep, GRANITE[Math.floor(R(20 + s2) * GRANITE.length)], {
-                rx: lean, ry: yaw + (R(22 + s2) - 0.5) * 0.05, rz: (R(24 + s2) - 0.5) * 0.04,
-                tx: px, ty: ya + h / 2, tz: pz, seed: 700 + col.k * 11 + s2 + pi * 5, chip: last && R(26) < (c.water ? 0.9 : 0.5) ? (c.water ? 0.8 + R(27) * 1.6 : 0.4 + R(27) * 1.2) : 0,
-              }));
-              ya = yz - 0.05;
+            parts.push([0, yb, hL, hBot], [col.b, hL - 0.8, hTop, hL]);
+          } else parts.push([0, yb, hTop, hBot]);
+          parts.forEach(([dOff, y0, y1, yG], pi) => {
+            // pinta jaetaan rakoja pitkin satunnaisesti (vuorotellen pysty- ja vaakaraoin) eri kokoisiksi lohkoiksi:
+            // isoja monoliitteja ja pienempiä lohkareita sekaisin, ei tiilimäisiä rivejä
+            const leaves = [];
+            const split = (ua, ub, ya, yb2, dpt, key) => {
+              const Rs = (k) => hash2(key, site + pi * 7, seed + 1200 + k);
+              const W = ub - ua, Hh = yb2 - ya, tgt = c.water ? 4 + Rs(0) * 4 : 1.8 + Rs(0) * 3.4;
+              const mono = !c.water && dpt > 0 && W < 6 && Hh < 7 && Rs(1) < 0.25;
+              if (dpt > 8 || mono || (W < tgt * 1.3 && (Hh < tgt || c.water))) { leaves.push([ua, ub, ya, yb2, key]); return; }
+              const vert = c.water ? !(Hh > 7 && Rs(2) < 0.3) : W / Math.max(Hh, 0.1) > (0.7 + Rs(2) * 0.9);   // rantakallio: kokonaisia pystylaattoja
+              const t = 0.3 + Rs(3) * 0.4;
+              if (vert) { const m = ua + W * t; split(ua, m, ya, yb2, dpt + 1, key * 2 + 1); split(m, ub, ya, yb2, dpt + 1, key * 2 + 2); }
+              else { const m = ya + Hh * t; split(ua, ub, ya, m, dpt + 1, key * 2 + 1); split(ua, ub, m, yb2, dpt + 1, key * 2 + 2); }
+            };
+            split(-w / 2, w / 2, y0, y1, 0, col.k * 4 + 1);
+            for (const [ua, ub2, ya, yb2, lk] of leaves) {
+              const key = (lk * 7 + pi) * 131 + site;
+              const Rb = (k) => hash2(key, seed, 1300 + k);
+              const top = yb2 >= y1 - 0.01;
+              const bw = ub2 - ua, ub = (ua + ub2) / 2;
+              const hr = yb2 - ya + (top ? (c.water ? 0.1 + Rb(11) * 0.3 : 0.2 + Rb(11) * 0.55) : 0);
+              const yc = ya + hr / 2;
+              const prot = c.water ? Rb(0) * 0.25 : -0.25 + Rb(0) ** 1.3 * 1.05;
+              const dep = Math.min(5, (c.water ? 3 : 1.8) + Math.max(bw, hr) * 0.5 + Rb(1));
+              const dc = dOff - 0.95 - prot + Math.max(0, yc - yG) * col.ln + dep / 2 + ub * col.tan;
+              const round = c.water ? Rb(7) < 0.35 : top && Rb(7) < 0.6;
+              const P = round ? pool.round : pool.block;
+              tc.set(GRANITE[Math.floor(Rb(9) * GRANITE.length)]);
+              addBlock(P[Math.floor(Rb(8) * P.length)], fx + c.ux * ub + c.nx * dc, yc, fz + c.uz * ub + c.nz * dc,
+                bw * ((c.water ? 1.2 : 1.06) + Rb(2) * 0.14), hr * (1.06 + Rb(3) * 0.12), dep,
+                yaw + (Rb(4) - 0.5) * 0.12, -Math.atan(col.ln) + (Rb(5) - 0.5) * (c.water ? 0.05 : 0.1), (Rb(6) - 0.5) * (c.water ? 0.04 : 0.08),
+                tc.multiplyScalar(0.92 + Rb(10) * 0.1).getHex(), wet, key);
+            }
+            // pienet lohkeamat ja särmät seinän pinnassa (karheus)
+            if (!c.water) {
+              const nch = Math.round((y1 - y0) * w / 7 * (0.5 + R(60 + pi)));
+              for (let k = 0; k < nch; k++) {
+                const key = (col.k * 53 + k) * 5 + pi + site * 173, Rk = (t) => hash2(key, seed, 1400 + t);
+                const s = 0.35 + Rk(0) * 0.8, yy = Math.max(yG + 0.3, y0 + 1.6) + Rk(1) * (y1 - Math.max(yG + 0.3, y0 + 1.6) - 0.4);
+                if (yy > y1 - 0.3) continue;
+                const ub = (Rk(2) - 0.5) * w;
+                const dc = dOff - 0.95 - 0.5 - Rk(3) * 0.45 + Math.max(0, yy - yG) * col.ln + s * 0.4 + ub * col.tan;
+                tc.set(GRANITE[Math.floor(Rk(4) * GRANITE.length)]);
+                addBlock(pool.block[Math.floor(Rk(5) * pool.block.length)], fx + c.ux * ub + c.nx * dc, yy, fz + c.uz * ub + c.nz * dc,
+                  s * (1.1 + Rk(6) * 0.8), s, s * 1.2, yaw + (Rk(7) - 0.5) * 0.8, (Rk(8) - 0.5) * 0.5, (Rk(9) - 0.5) * 0.5, tc.getHex(), 0, key);
+              }
             }
           });
-          // reunan irtolohkareet ja lohkeamat harjalla
-          if (!c.water && R(30) < 0.35) {
-            const crest = (col.t1 ? col.b : 0) + c.H * (1 - (col.t1 || 0)) * col.ln;
-            const bs = 0.7 + R(31) * 1.2, bx = fx + c.nx * (crest + 0.8 + R(32) * 1.5) + c.ux * (R(33) - 0.5) * w;
-            const bz = fz + c.nz * (crest + 0.8 + R(32) * 1.5) + c.uz * (R(33) - 0.5) * w;
-            geos.push(M.makeCliffSlab(bs * 1.5, bs, bs * 1.2, GRANITE[Math.floor(R(34) * GRANITE.length)], { ry: R(35) * 6, rz: (R(36) - 0.5) * 0.3, tx: bx, ty: T.height(bx, bz) + bs * 0.3, tz: bz, seed: 980 + col.k }));
+          // irtolohkareita harjalla
+          if (!c.water && R(30) < 0.45) {
+            const bs = 0.7 + R(31) * 1.3, dd = crest + 0.6 + R(32) * 2.0, ub = (R(33) - 0.5) * w;
+            const bx = fx + c.nx * dd + c.ux * ub, bz = fz + c.nz * dd + c.uz * ub;
+            tc.set(GRANITE[Math.floor(R(34) * GRANITE.length)]);
+            addBlock(pool.round[Math.floor(R(35) * pool.round.length)], bx, T.height(bx, bz) + bs * 0.3, bz, bs * 1.5, bs, bs * 1.2, R(36) * 6.28, (R(37) - 0.5) * 0.2, (R(38) - 0.5) * 0.2, tc.getHex(), 0, col.k * 7 + site);
           }
           // hyllyillä ja harjalla kitukasvuista puustoa: kitumäntyjä, pieniä kuusia, katajaa ja taimia
           const stunt = (id, x, z, kind, k0) => {
@@ -786,43 +854,80 @@ export class World {
             const h = T.height(x, z);
             if (kind < 0.35) {
               const sc = 0.55 + R(k0) * 0.4;
-              addItem('suomanty', id, x, z, h - 0.3, [sc, sc], sc * (0.7 + R(k0 + 1) * 0.35), 0, R(k0 + 2) * 6.28, 0, new THREE.Color(1, 1, 1));
+              addItem('suomanty', id, x, z, h - 0.3, [sc, sc], sc * (0.7 + R(k0 + 1) * 0.35), 0, R(k0 + 2) * 6.28, 0, white);
             } else if (kind < 0.6) {
               const sc = 0.3 + R(k0) * 0.16;
-              addItem('kuusi', id, x, z, h - 0.3, [sc, sc], sc * (0.85 + R(k0 + 1) * 0.2), 0, R(k0 + 2) * 6.28, 0, new THREE.Color(1, 1, 1),
+              addItem('kuusi', id, x, z, h - 0.3, [sc, sc], sc * (0.85 + R(k0 + 1) * 0.2), 0, R(k0 + 2) * 6.28, 0, white,
                 { small: true, tier: 1, hp: Math.max(3, Math.round(TYPES.kuusi.hp * 0.4)) });
             } else {
               const t = kind < 0.8 ? 'taimi' : 'kataja', sc = t === 'taimi' ? 0.55 + R(k0) * 0.5 : 0.7 + R(k0) * 0.5;
-              addItem(t, id, x, z, h - 0.1, [sc, sc], sc, 0, R(k0 + 2) * 6.28, 0, new THREE.Color(1, 1, 1));
+              addItem(t, id, x, z, h - 0.1, [sc, sc], sc, 0, R(k0 + 2) * 6.28, 0, white);
             }
           };
           if (col.t1 && w > 1.6 && R(40) < (c.loiva ? 0.75 : 0.45)) {
-            const dd = col.b * 0.75 + 0.2, uu = (R(41) - 0.5) * w * 0.6;
+            const dd = col.b - 0.4, uu = (R(41) - 0.5) * w * 0.6;
             stunt('KH' + ci + ':' + cj + ':' + col.k, fx + c.nx * dd + c.ux * uu, fz + c.nz * dd + c.uz * uu, R(42), 43);
           }
           if (!c.water && R(46) < (c.loiva ? 0.5 : 0.3)) {
-            const dd = (col.t1 ? col.b : 0) + c.H * (1 - (col.t1 || 0)) * col.ln + 1.6 + R(47) * 2.5, uu = (R(48) - 0.5) * w * 0.8;
+            const dd = crest + 2.2 + R(47) * 2.5, uu = (R(48) - 0.5) * w * 0.8;
             stunt('KT' + ci + ':' + cj + ':' + col.k, fx + c.nx * dd + c.ux * uu, fz + c.nz * dd + c.uz * uu, R(49) * 0.8, 50);
           }
-          // louhikko pilarin edessä: lohkareet tiheimmillään seinän juurella, isoimmat lähellä seinää
+          // sammalmättäitä harjalle
+          if (!c.water) for (let k = 0; k < 2; k++) {
+            const id = 'KM' + ci + ':' + cj + ':' + col.k + ':' + k;
+            if (R(70 + k) > 0.6) continue;
+            const dd = crest + 1.2 + R(72 + k) * 4, uu = (R(74 + k) - 0.5) * w, x = fx + c.nx * dd + c.ux * uu, z = fz + c.nz * dd + c.uz * uu;
+            if (!inChunk(x, z) || this.removed.has(id)) continue;
+            const sc = 0.8 + R(76 + k) * 0.7;
+            addItem('matas', id, x, z, T.height(x, z) - 0.05, [sc, sc], sc * 0.8, 0, R(78 + k) * 6.28, 0, white);
+          }
+          // siirtolohkare harjalle tai louhikon ulkoreunalle
+          if (!c.water && R(80) < 0.1) {
+            const id = 'KS' + ci + ':' + cj + ':' + col.k, top = R(81) < 0.4;
+            const dd = top ? crest + 4 + R(82) * 6 : -(c.talus * 0.7 + R(82) * 5), uu = (R(83) - 0.5) * w;
+            const x = fx + c.nx * dd + c.ux * uu, z = fz + c.nz * dd + c.uz * uu;
+            if (inChunk(x, z) && !this.removed.has(id)) {
+              const s = 1.4 + R(84) * 1.5, sy = s * (0.75 + R(85) * 0.3), t = 0.85 + R(86) * 0.2;
+              addItem('kivi', id, x, z, T.height(x, z) - s * 0.25, [s, s * (0.85 + R(87) * 0.3)], sy, 0, R(88) * 6.28, 0, new THREE.Color(t, t, t * 0.98), { s, sy });
+            }
+          }
+          // louhikko pilarin edessä: kulmikkaat lohkareet tiheimmillään seinän juurella, isoimmat lähellä seinää
           if (c.water && hBot < -0.3) continue;
-          const cnt = Math.round(w * (hTop - hBot) * 0.11 * ends);
+          const cnt = Math.round(w * (hTop - hBot) * 0.13 * ends);
           for (let k = 0; k < cnt; k++) {
             const id = 'K' + ci + ':' + cj + ':' + col.k + ':' + k;
             if (this.removed.has(id)) continue;
             const r = (t) => hash2(col.k * 61 + k, ci * 131 + cj, seed + 950 + t);
-            const dd = 1.1 + r(2) ** 1.6 * c.talus;
+            const dd = 1.5 + r(2) ** 1.6 * c.talus;
             const uu = (r(1) - 0.5) * w;
             const x = fx - c.nx * dd + c.ux * uu, z = fz - c.nz * dd + c.uz * uu;
             if (!inChunk(x, z)) continue;
             const h = T.height(x, z);
             if (h < -0.7) continue;
-            const huge = r(3) < 0.05;
-            const s = huge ? 2.2 + r(4) * 1.6 : (0.35 + r(4) ** 1.8 * 2.0) * (1.15 - 0.6 * dd / c.talus);
+            const huge = r(3) < 0.06;
+            const s = huge ? 2.0 + r(4) * 1.6 : (0.35 + r(4) ** 1.8 * 1.9) * (1.15 - 0.6 * dd / c.talus);
             const v = 1 + Math.floor(r(9) * 3);
-            const t = 0.86 + r(10) * 0.2;
+            const t = 0.9 + r(10) * 0.16;
             addItem('lohkare' + (v > 1 ? v : ''), id, x, z, h - s * 0.22, [s * (0.85 + r(5) * 0.4), s * (0.85 + r(6) * 0.4)], s * (0.75 + r(7) * 0.4),
               (r(11) - 0.5) * (huge ? 0.9 : 0.6), r(8) * 6.28, (r(12) - 0.5) * (huge ? 0.9 : 0.6), new THREE.Color(t * 1.02, t * 0.98, t * 0.95), { s, sy: s * 0.75 });
+          }
+          // irtokiviä louhikossa (poimittavia)
+          const nIrto = Math.round(w * 0.9 * ends);
+          for (let k = 0; k < nIrto; k++) {
+            const id = 'KI' + ci + ':' + cj + ':' + col.k + ':' + k, r = (t) => hash2(col.k * 29 + k, ci * 17 + cj, seed + 1500 + t);
+            if (this.removed.has(id)) continue;
+            const dd = 0.9 + r(1) * (c.talus + 2), uu = (r(2) - 0.5) * w;
+            const x = fx - c.nx * dd + c.ux * uu, z = fz - c.nz * dd + c.uz * uu;
+            if (!inChunk(x, z)) continue;
+            const h = T.height(x, z), s = 0.12 + r(3) ** 2 * 0.22;
+            if (h < -0.3) continue;
+            addItem('irtokivi', id, x, z, h - s * 0.15, [s * (0.9 + r(4) * 0.5), s], s * (0.7 + r(5) * 0.5), (r(6) - 0.5) * 0.8, r(7) * 6.28, (r(8) - 0.5) * 0.8, white);
+          }
+          // louhikon sammalmättäät
+          if (!c.water && R(90) < 0.5) {
+            const id = 'KM' + ci + ':' + cj + ':' + col.k + ':t', dd = 2 + R(91) * c.talus, uu = (R(92) - 0.5) * w;
+            const x = fx - c.nx * dd + c.ux * uu, z = fz - c.nz * dd + c.uz * uu;
+            if (inChunk(x, z) && !this.removed.has(id)) { const sc = 0.9 + R(93) * 0.8; addItem('matas', id, x, z, T.height(x, z) - 0.05, [sc, sc], sc * 0.8, 0, R(94) * 6.28, 0, white); }
           }
           // vesat ja taimet louhikon reunoilla
           for (let k = 0; k < 2; k++) {
@@ -833,7 +938,7 @@ export class World {
             if (!inChunk(x, z) || h < 0.4) continue;
             const t = r(4) < 0.5 ? 'pensas' : r(4) < 0.75 ? 'taimi' : 'ohutkoivu';
             const sc = t === 'pensas' ? 0.9 + r(5) * 0.7 : t === 'taimi' ? 0.6 + r(5) * 0.6 : 0.7 + r(5) * 0.4;
-            addItem(t, id, x, z, h - (t === 'ohutkoivu' ? 0.3 : 0.1), [sc, sc], sc, 0, r(6) * 6.28, 0, new THREE.Color(1, 1, 1));
+            addItem(t, id, x, z, h - (t === 'ohutkoivu' ? 0.3 : 0.1), [sc, sc], sc, 0, r(6) * 6.28, 0, white);
           }
         }
       }
@@ -946,6 +1051,15 @@ export class World {
   }
 
   resolveCollisions(pos, radius) {
+    // kallioseinä: lohkareiden etupinta on noin metrin maaston jyrkänteen edessä -> pelaaja ei kävele kiven sisään
+    const ck = this.terrain.cliffAt(pos.x, pos.z);
+    if (ck && ck.ends > 0.25) {
+      const c = ck.c, ledge = ck.col.t1 && ck.d > 0.4, dd = ledge ? ck.dt : ck.d, lim = -0.95 - radius;
+      if (dd > lim && dd < 0.6) {
+        const ax = pos.x + c.nx * (0.6 - dd + 1.2), az = pos.z + c.nz * (0.6 - dd + 1.2);
+        if (this.terrain.height(ax, az) - pos.y > 1.4) { pos.x += c.nx * (lim - dd); pos.z += c.nz * (lim - dd); }
+      }
+    }
     for (const it of this.nearbyItems(pos.x, pos.z, radius)) {
       if (!it.r || it.pass || it.s || it.cyl || it.log) continue;   // kivet, kannot ja maapuut käsitellään pelaajan liikkeessä (pinnat)
       const dx = pos.x - it.x, dz = pos.z - it.z;
