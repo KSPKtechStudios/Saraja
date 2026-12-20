@@ -4,7 +4,7 @@ import { WATER_LEVEL, WORLD_RADIUS, smooth } from './terrain.js';
 import { PLAYER_TEX } from './textures.js';
 import { playerModel, playerRP } from './models.js';
 import { wetU, wetify } from './wet.js';
-import { hpRegen, stRegenMul } from './food.js';
+import { HP_REGEN } from './food.js';
 import { swimBody, swimLimbs, swimSurge, swimDepth, wipeFace } from './swim.js';
 import { fightBody, fightArms, fists, bones, punchDrive, twistSplit, PUNCH_T, PUNCH_HIT, PUNCH_RATE } from './fight.js';
 import { makeAxe, attachTool, restoreTools, swingBody, swingArms, swingDrive, swingDip, swingPhase, SWING_T, SWING_HIT } from './axe.js';
@@ -526,8 +526,7 @@ export class Player {
     game.sfx.swish();
   }
 
-  // tyhjällä vatsalla juoksu ja iskut vievät 25 % enemmän kestävyyttä
-  weak() { return (this.hunger ?? 100) <= 0 ? 1.25 : 1; }
+  weak() { return 1; }   // (nälkä poistettu v0.79)
 
   // from = hyökkääjän paikka: suojassa edestä tuleva isku vaimenee neljännekseen ja vie kestävyyttä; hahmo säpsähtää
   damage(amount, game, from = null) {
@@ -824,7 +823,6 @@ export class Player {
     else {
       let regen = 18;
       if (this.blocking) regen *= 0.5;
-      regen *= stRegenMul(this.hunger ?? 100);   // nälkäisenä hitaammin, tyhjällä vatsalla puolella nopeudella   // suojassa kestävyys ei kulu (vain osumat vievät), mutta palautuu hitaammin
       if (this.wetT > 0) regen *= 0.85;   // märkänä epämukava olo: kestävyys palautuu hieman hitaammin
       if (game.blessed.has('tapio') && game.biome === 2) regen *= 1.5;
       this.stamina += regen * dt;
@@ -835,9 +833,7 @@ export class Player {
       this.drownT = (this.drownT ?? 0.6) + dt;
       if (this.drownT >= 1) { this.drownT = 0; this.damage(5, game); }
     } else this.drownT = 0.6;
-    if (this.lastHurt > 6) this.hp += hpRegen(this.hunger ?? 100) * dt;   // kylläisenä paranee, nälkäisenä ei
-    // nälän kulutus: juoksu ja uinti 1,6×, taistelu 1,3×, paikallaan 0,6×
-    this.hungerMul = this.sprinting || (this.swimming && this.moving) ? 1.6 : (this.swingT >= 0 || this.punch || this.blocking) ? 1.3 : this.moving ? 1 : 0.6;
+    if (this.lastHurt > 6) this.hp += HP_REGEN * dt;   // paranee, kun osumasta on hetki
     // märkä iho ja vaatteet kiiltävät (heikkenee kuivuessa)
     if (playerRP?.mats) { wetify(playerRP.mats); wetU.uWet.value = Math.min(1, (this.wetT || 0) / 60); wetU.uWT.value = this.time; wetU.uLegW.value = Math.min(1, (this.legWetT || 0) / 40); wetU.uLine.value = this.wetLine || 0; wetU.uFeet.value = this.pos.y; }   // märkä pinta: norot, pisarat, tummuus
     this.hp = Math.min(this.maxHp, this.hp);

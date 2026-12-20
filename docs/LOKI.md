@@ -2646,3 +2646,12 @@ Käyttäjän palaute v0.30.9:stä (ohje 81):
   - oikea kirstun 10 puun päällä → käteen 5, vasen tyhjään → 5;
   - Ctrl 13/50 → käteen 13, oikea → 1 kirstuun;
   - sulku palauttaa 12 lähtöruutuun.
+
+## v0.79.0 — nälkäpalkki pois, työkalujen vahinko puihin
+- `food.js`: `HUNGER_T`, `HUNGRY`, `hpRegen`, `stRegenMul` ja `slow` pois; tilalle `HP_REGEN` 1,5/s.
+- `player.js`: kestävyyden palautuminen ei riipu nälästä; `weak()` palauttaa aina 1; `hungerMul` pois.
+- `main.js`: `updateFood`/`eatItem` ilman nälkää, tallennuksesta `hunger` ja `slowT` pois (vanhat tallennukset latautuvat, kentät ohitetaan); vinkit päivitetty.
+- `hud.js`: kolmas palkki (`ROWS.fd`) pois, `VH` 71 → 48, kierukkanauha kestävyyspalkin alle.
+- `inventory.js`: `WEAPONS.tree` (nuija 0,08, vasara 0,06, nyrkki/keihäs 0,02, soihtu 0,01); `resolveSwing` käyttää sitä. Puun 30 s:n toipuminen (`hitT`) poistettu.
+- Devtools: nälkänapit pois.
+- Testi `hunger.cjs`: 10 iskua kuuseen → nyrkki 0,2, nuija 0,8, vasara 0,6, keihäs 0,2, soihtu 0,1; paisti + mustikka → maxHp 80, maxSt 75; HUDissa kaksi palkkia.

@@ -426,16 +426,15 @@ function tube(u, v, ax, ay, bx, by, r0, r1) {
 const sdPolyLocal = (x, y, P) => sdPoly(x, y, P);
 
 // ---------- asettelu (yksiköissä) ----------
-// Kolme samanmittaista ja -paksuista palkkia. Ruokabonus näkyy palkin loppuosana (kultareunainen bonusosa,
+// Kaksi samanmittaista ja -paksuista palkkia (nälkäpalkki poistettu v0.79). Ruokabonus näkyy palkin loppuosana (kultareunainen bonusosa,
 // lovi sen alussa): ilman ruokaa palkki on täynnä, syödessä bonusosa ilmestyy ja täyttyy palautumisen myötä.
 const FR = 3.2;      // puukehyksen paksuus
 const CAP = 9;       // lautanauhapäädyn leveys
 const ROWS = {
   hp: { cy: 12, r: 11, x0: 20, x1: 140, y0: 4.5, y1: 19.5 },
   st: { cy: 35, r: 11, x0: 20, x1: 140, y0: 27.5, y1: 42.5 },
-  fd: { cy: 58, r: 11, x0: 20, x1: 140, y0: 50.5, y1: 65.5 },
 };
-const VW = 142, VH = 71;
+const VW = 142, VH = 48;
 const BONUS_ICON = 17;   // bonuskuvakkeen halkaisija yksiköissä (kaikki samankokoisia)
 const MED_X = 10.5;  // soljen keskipisteen x
 const NPER = 48;     // nesteen kohinan jakso yksiköissä
@@ -501,8 +500,8 @@ export class PixelHud {
     const P = this.PV, b = new Canvas();
     b.size(this.v.w, this.v.h);
     // pronssikierukkanauha kestävyyspalkin alla (kierteinen putki)
-    const yc = ROWS.fd.y1 + 2.3, rr = 1.4;
-    b.paint(P, ROWS.fd.x0 + 2, yc - rr - 1, ROWS.fd.x1 - 1, yc + rr + 1, (u, v, e) => {
+    const yc = ROWS.st.y1 + 2.3, rr = 1.4;
+    b.paint(P, ROWS.st.x0 + 2, yc - rr - 1, ROWS.st.x1 - 1, yc + rr + 1, (u, v, e) => {
       const t = (v - yc) / rr;
       if (Math.abs(t) >= 1 + e / rr) return null;
       const tc = clamp(t, -1, 1), nz = Math.sqrt(1 - tc * tc), ph = ((u * 0.95 + tc * 0.55) % 1.35 + 1.35) % 1.35;
@@ -511,7 +510,7 @@ export class PixelHud {
       return [...c, clamp((1 - Math.abs(t)) * rr / e + 0.5)];
     });
     for (const [key, R] of Object.entries(ROWS)) {
-      this.frame(b, R, key === 'hp' ? 3 : key === 'st' ? 11 : 7);
+      this.frame(b, R, key === 'hp' ? 3 : 11);
       this.medallion(b, MED_X, R.cy, R.r, key);
     }
     pixelize(b.d, b.w, 0, 0, b.w, b.h, true);
@@ -568,9 +567,7 @@ export class PixelHud {
     });
     const symH = key === 'hp'
       ? (dx, dy) => { const d = tursasSDF(dx / s, dy / s, 2.0, 1.75) - 0.75; return d < 0 ? 0.32 + clamp(-d * 0.6) * 0.15 : 0; }
-      : key === 'st' ? (dx, dy) => { const d = boltSDF(dx / s + 0.3, dy / s) - 0.15; return d < 0 ? 0.3 + clamp(-d) * 0.12 : 0; }
-      // nälkä: ruisreikäleipä (rengas, jossa pinnan viillot)
-      : (dx, dy) => { const x = dx / s, y = dy / s, d = Math.abs(Math.hypot(x, y) - 3.6) - 2.1; const cut = Math.abs(((Math.atan2(y, x) / Math.PI * 4) % 1 + 1) % 1 - 0.5) < 0.07; return d < 0 && !cut ? 0.3 + clamp(-d * 0.7) * 0.14 : 0; };
+      : (dx, dy) => { const d = boltSDF(dx / s + 0.3, dy / s) - 0.15; return d < 0 ? 0.3 + clamp(-d) * 0.12 : 0; };
     const h = brooch(cx, cy, R, symH);
     const hc = (uu, vv) => Math.max(-0.4, h(uu, vv));
     b.paint(P, cx - R - 1, cy - R - 1, cx + R + 1, cy + R + 1, (u, v, e) => {
@@ -581,7 +578,7 @@ export class PixelHud {
       let c;
       if (sym) {
         // emaliupotus: kiiltävä, syvä väri (elinvoima puolukanpunainen, kestävyys punamulta)
-        const base = key === 'hp' ? [176, 26, 32] : key === 'st' ? [196, 92, 38] : [232, 196, 128];
+        const base = key === 'hp' ? [176, 26, 32] : [196, 92, 38];
         c = shade(mixc(base, base.map((x) => x * 0.6), fbm(u * 2.2, v * 2.2, 2) * 0.5), n[0] * 0.4, n[1] * 0.4, 1, 0.8, 50, 0.5);
       } else if (hv < -0.1) {
         // painunut kenttä: tumma patina ja vihertävää kuparikarstaa
@@ -595,20 +592,20 @@ export class PixelHud {
 
   // elinvoima ja kestävyys; dt animaatioihin (vahingon viive, kuplat, kiilto, heikon elinvoiman syke)
   // baseHp/baseSt = enimmäisarvo ilman ruokabonusta (bonusosan alku)
-  vitalsUpdate(hp, maxHp, st, maxSt, hunger, dt, baseHp = maxHp, baseSt = maxSt) {
+  vitalsUpdate(hp, maxHp, st, maxSt, dt, baseHp = maxHp, baseSt = maxSt) {
     this.t += dt; this.acc += dt;
     // enimmäisarvo liukuu (bonusosa avautuu ja haihtuu pehmeästi, lovi liikkuu)
     this.mHp ??= maxHp; this.mSt ??= maxSt;
     this.mHp += (maxHp - this.mHp) * Math.min(1, dt * 4); if (Math.abs(maxHp - this.mHp) < 0.3) this.mHp = maxHp;
     this.mSt += (maxSt - this.mSt) * Math.min(1, dt * 4); if (Math.abs(maxSt - this.mSt) < 0.3) this.mSt = maxSt;
     const bh = clamp(baseHp / this.mHp), bs = clamp(baseSt / this.mSt);
-    const fh = clamp(hp / this.mHp), fs = clamp(st / this.mSt), ff = clamp(hunger / 100);
+    const fh = clamp(hp / this.mHp), fs = clamp(st / this.mSt);
     if (fh < this.prevHp - 1e-4) this.lagT = 0.55;
     this.prevHp = fh;
     if (this.lag < fh) this.lag = fh;
     if ((this.lagT -= dt) <= 0) this.lag += (fh - this.lag) * Math.min(1, dt * 3.5);
     // piirretään enintään ~30 kertaa sekunnissa (pinnan aaltoilu ja kiilto liikkuvat hitaasti)
-    const key = `${Math.ceil(hp)}|${bh.toFixed(3)}|${bs.toFixed(3)}|${fh.toFixed(3)}|${fs.toFixed(3)}|${ff.toFixed(3)}|${this.lag.toFixed(3)}`;
+    const key = `${Math.ceil(hp)}|${bh.toFixed(3)}|${bs.toFixed(3)}|${fh.toFixed(3)}|${fs.toFixed(3)}|${this.lag.toFixed(3)}`;
     if (this.acc < 1 / 30 && key === this.vKey) return;
     this.acc = 0; this.vKey = key;
     const p = this.v;
@@ -616,10 +613,8 @@ export class PixelHud {
     const low = fh < 0.25 && fh > 0 ? 0.5 + 0.5 * Math.sin(this.t * 7) : 0;
     this.fill(ROWS.hp, fh, this.lag, [[60, 6, 12], [120, 16, 24], [176, 30, 38], [226, 84, 80], [255, 200, 190]], low, false);
     this.fill(ROWS.st, fs, fs, [[78, 40, 6], [150, 86, 14], [214, 144, 36], [246, 202, 92], [255, 240, 196]], 0, true);
-    const hl = hunger < 25 ? 0.5 + 0.5 * Math.sin(this.t * 5) : 0;   // nälkäisenä palkki sykkii
-    this.fill(ROWS.fd, ff, ff, [[40, 20, 8], [98, 52, 20], [154, 92, 40], [204, 140, 72], [240, 204, 150]], hl, false);
     this.bonusZone(ROWS.hp, bh, fh); this.bonusZone(ROWS.st, bs, fs);
-    for (const R of [ROWS.hp, ROWS.st, ROWS.fd]) pixelize(p.d, p.w, Math.floor((R.x0 + FR) * this.PV), Math.floor((R.y0 + FR) * this.PV), Math.ceil((R.x1 - CAP) * this.PV), Math.ceil((R.y1 - FR) * this.PV), false);
+    for (const R of [ROWS.hp, ROWS.st]) pixelize(p.d, p.w, Math.floor((R.x0 + FR) * this.PV), Math.floor((R.y0 + FR) * this.PV), Math.ceil((R.x1 - CAP) * this.PV), Math.ceil((R.y1 - FR) * this.PV), false);
     p.flush();
     const g = p.g, P = this.PV, R = ROWS.hp;
     // elinvoima numeroina DOM-tekstinä (terävä fontti myös tarkoilla näytöillä)

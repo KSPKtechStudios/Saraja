@@ -2,6 +2,14 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
+## [0.79.0] — 2026-12-20
+### Poistettu
+- **Nälkäpalkki.** Syöminen ei ole enää pakko vaan palkinto: ruoat pidentävät edelleen elinvoima- ja kestävyyspalkkia neljäksi minuutiksi (enintään kolme eri ruokaa kerrallaan). Elinvoima palautuu aina, kun osumasta on hetki, ja kestävyys normaalisti.
+### Muutettu
+- **Puut eivät enää toivu iskuista.** Aloitettu puu pysyy vahingoittuneena.
+- **Työkalut tekevät isoihin puihin eri verran vahinkoa** (naarmu, ei kaatamiseen): nuija 0,08, vasara 0,06, nyrkki ja keihäs 0,02, soihtu 0,01 iskulta. Kirves kaataa kuten ennenkin.
+- Ruoan tietoruudussa "Kylläisyys" on vaihtunut riviksi "Parantaa heti".
+
 ## [0.78.0] — 2026-12-18
 ### Muutettu
 - **Kirstun ikkunassa kirstu ja reppu ovat päällekkäin:** ylhäällä kirstu (8 × 3), alla reppu (8 × 3) ja pikavalikko.

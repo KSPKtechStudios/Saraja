@@ -56,8 +56,16 @@ Näin tason 2 vaatimukset ovat paljon puuta, hirven metsästys, astia, nuotio ja
 
 ## Muut avoimet
 
-- Nuija, keihäs, vasara ja soihtu eivät kaada puita. Halutaanko pieni vahinko? [AUKI]
+- **[PÄÄTETTY]** Kaikki työkalut tekevät isoihin puihin pienen, työkalun mukaan vaihtelevan vahingon; käytännössä vain kirves kaataa. Puut eivät toivu iskuista. (v0.79)
 - Jousi: varsi katajasta tai ydinpuusta, jänne nahasta, nuolet kvartsikärjillä. [AUKI]
 - Jalopuu: veisto höyläpenkillä vaatisi kvartsiveitsen. [AUKI]
-- Nälkäpalkin hyöty. [AUKI]
+- **[PÄÄTETTY]** Nälkäpalkki poistettu; ruoka on palkinto (palkkibonukset), ei pakko. (v0.79)
 - Lahoaminen ja tervanpoltto (tason 3 jälkeen). [AUKI]
+
+## Toteutusjärjestys (ehdotus)
+
+1. Pohja: rakentamisen hinnat noin 3x, hirvi pudottaa sarven, uudet esineet (sarvi, kvartsimöhkäle, kvartsi-iskos, kvartsihiekka).
+2. Kvartsisuonet kallioihin (kivityökalu kimpoaa), kvartsihiekka kankailta, sarvikuokka ja sarvipainin.
+3. Tulenteko: nuotio suonen viereen, kallio kuumenee, tuohiastialla vettä, suoni halkeaa, sarvikuokalla möhkäleitä.
+4. Iskostaminen (taito), hiomakivi, hiottu kirves (honka, kelo, ydinpuu), kvartsiveitsi (jalopuun veisto).
+5. Myöhemmin: jousi, ukonvaaja, tarina.

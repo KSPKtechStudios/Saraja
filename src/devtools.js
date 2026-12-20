@@ -37,7 +37,7 @@ export class DevTools {
         <div class="row"><select id="dv-item">${Object.keys(ITEMS).map((k) => `<option value="${k}">${ITEMS[k].name}</option>`).join('')}</select>
           <input id="dv-n" type="number" min="1" max="999" value="10" style="width:52px"> <button id="dv-give">Anna</button></div>
         <div class="row"><button id="dv-foods">Kaikki ruoat</button><button id="dv-tools">Kaikki työkalut</button><button id="dv-all">Kaikki esineet</button><button id="dv-empty">Tyhjennä reppu</button></div>
-        <div class="row">Nälkä: <button data-h="100">Täysi</button><button data-h="50">50</button><button data-h="20">20</button><button data-h="0">Tyhjä</button><button id="dv-nobuff">Poista bonukset</button></div>
+        <div class="row">Ruoka: <button id="dv-nobuff">Poista bonukset</button></div>
       </section>
       <section><h4>Sää</h4>
         <div class="row" id="dv-weather"><button data-w="auto">Auto</button>${Object.entries(PRESETS).map(([k, p]) => `<button data-w="${k}">${p.name}</button>`).join('')}</div>
@@ -69,8 +69,7 @@ export class DevTools {
     $('dv-tools').onclick = () => Object.keys(ITEMS).forEach((k) => (WEAPONS[k] || ['jousi', 'vasara', 'soihtu'].includes(k)) && give(k, 1) || (k === 'puunuoli' && give(k, 50)));
     $('dv-all').onclick = () => Object.keys(ITEMS).forEach((k) => give(k, Math.min(10, ITEMS[k].stack || 1)));
     $('dv-empty').onclick = () => { game.inv.slots.fill(null); game.inv.changed?.(); game.ui.inv(game.inv); };
-    el.querySelectorAll('[data-h]').forEach((b) => b.onclick = () => { game.player.hunger = parseFloat(b.dataset.h); game.updateFood(0); });
-    $('dv-nobuff').onclick = () => { game.player.buffs = []; game.player.slowT = 0; game.updateFood(0); };
+    $('dv-nobuff').onclick = () => { game.player.buffs = []; game.updateFood(0); };
     el.querySelectorAll('[data-w]').forEach((b) => b.onclick = () => { game.weather.set(b.dataset.w); this.mark('[data-w]', b); });
     const wind = $('dv-wind');
     wind.oninput = () => { this.windOverride = Math.max(0, parseFloat(wind.value)); $('dv-windv').textContent = this.windOverride.toFixed(2); };

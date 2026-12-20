@@ -13,7 +13,7 @@ export const ITEMS = {
   mustikka: { tag: 'Siniset sormet ja kevyt askel.', kind: 'Ruoka', name: 'Mustikka', stack: 30, desc: 'Kevyt välipala. Pidentää kestävyyspalkkia +15 neljäksi minuutiksi.' },
   vadelma: { tag: 'Makea palkinto piikkien keskeltä.', kind: 'Ruoka', name: 'Vadelma', stack: 30, desc: 'Villivadelmat koivulehdosta. Pidentää kestävyyspalkkia +15 neljäksi minuutiksi.' },
   lakka: { tag: 'Suon kultaa, harvinaista herkkua.', kind: 'Ruoka', name: 'Lakka', stack: 30, desc: 'Suon kulta. Pidentää kestävyyspalkkia +30 neljäksi minuutiksi.' },
-  paisti: { tag: 'Nuotion lämpö vatsan pohjalla.', kind: 'Ruoka', name: 'Paisti', stack: 20, desc: 'Nuotiolla paistettu liha. Täyttää vatsan, pidentää elinvoimapalkkia +30 neljäksi minuutiksi ja sulaa hitaasti.' },
+  paisti: { tag: 'Nuotion lämpö vatsan pohjalla.', kind: 'Ruoka', name: 'Paisti', stack: 20, desc: 'Nuotiolla paistettu liha. Pidentää elinvoimapalkkia +30 neljäksi minuutiksi.' },
   raakaliha: { tag: 'Ei vielä ruokaa. Tuli tekee siitä sellaista.', kind: 'Materiaali', name: 'Raaka liha', stack: 20, desc: 'Paista nuotiolla (E nuotion vieressä) ennen syömistä.' },
   nahka: { tag: 'Lämmin, sitkeä ja aina tarpeen.', kind: 'Materiaali', name: 'Nahka', stack: 20, desc: 'Saaliseläimen nahka. Jousen jänteisiin ja vaatteisiin.' },
   luu: { tag: 'Mikään saaliista ei mene hukkaan.', kind: 'Materiaali', name: 'Luu', stack: 30, desc: 'Luusta tehdään kärkiä ja työkaluja.' },
@@ -34,12 +34,13 @@ export const ITEMS = {
 // (iskun vähentämät kestopisteet; ilman axe-merkintää puihin osuu vain pehmeisiin taimiin), t = iskun kesto (s), tier = työkalutaso: kovat puut (honka, kelo) vaativat
 // tason 2 kirveen (rautakausi, tulossa). Kivikauden välineet ovat tasoa 1.
 export const WEAPONS = {
-  _nyrkki: { dmg: 6, foe: 9, reach: 2.4, chop: 1, mine: 1, t: 0.55, tier: 1 },
+  // tree = vahinko isoon puuhun muulla kuin kirveellä (naarmu; taimet ja suopuut kaatuvat chop-arvolla)
+  _nyrkki: { dmg: 6, foe: 9, reach: 2.4, chop: 1, mine: 1, t: 0.55, tier: 1, tree: 0.02 },
   kivikirves: { dmg: 14, foe: 25, reach: 2.4, chop: 2, mine: 1, t: 1.25, tier: 1, axe: true },
-  nuija: { dmg: 18, foe: 25, reach: 2.4, chop: 1, mine: 1, t: 1.25 },
-  keihas: { dmg: 26, foe: 25, reach: 3.3, chop: 1, mine: 1, t: 1.25 },
-  soihtu: { dmg: 6, foe: 25, reach: 2.4, chop: 1, mine: 1, t: 1.25 },
-  vasara: { dmg: 6, foe: 9, reach: 2.4, chop: 1, mine: 2, t: 0.55 },
+  nuija: { dmg: 18, foe: 25, reach: 2.4, chop: 1, mine: 1, t: 1.25, tree: 0.08 },
+  keihas: { dmg: 26, foe: 25, reach: 3.3, chop: 1, mine: 1, t: 1.25, tree: 0.02 },
+  soihtu: { dmg: 6, foe: 25, reach: 2.4, chop: 1, mine: 1, t: 1.25, tree: 0.01 },
+  vasara: { dmg: 6, foe: 9, reach: 2.4, chop: 1, mine: 2, t: 0.55, tree: 0.06 },
 };
 
 // Tietoruudun speksit: [nimi, arvo tekstinä, palkin täyttö 0-1 tai null]
@@ -54,11 +55,9 @@ export function itemStats(k, foods, arrowDmg) {
     out.push(['Hyökkäys', arrowDmg + ' / nuoli', arrowDmg / 30], ['Vahinko hiisiin', '20 / nuoli', 20 / 30], ['Kantama', 'pitkä', 1], ['Ammukset', 'puunuolet', null]);
   } else if (foods[k]) {
     const f = foods[k];
-    out.push(['Kylläisyys', '+' + f.fill, f.fill / 40]);
+    out.push(['Parantaa heti', '+' + Math.round((f.heal || 0) + f.fill * 0.25), ((f.heal || 0) + f.fill * 0.25) / 30]);
     if (f.st) out.push(['Kestävyysbonus', '+' + f.st + ' (4 min)', f.st / 30]);
     if (f.hp) out.push(['Elinvoimabonus', '+' + f.hp + ' (4 min)', f.hp / 30]);
-    if (f.heal) out.push(['Parantaa', '+' + f.heal, f.heal / 30]);
-    if (f.slow) out.push(['Sulaa hitaasti', Math.round(f.slow / 60) + ' min', null]);
   }
   if (k === 'soihtu') out.push(['Valo', 'kädessä', null]);
   const it = ITEMS[k];
