@@ -12,6 +12,7 @@ import { WOOD_MODELS } from './woodmodels.js';
 import { makeClub } from './club.js';
 import { ITEM_MODELS } from './itemmodels.js';
 import { BERRY_MODELS } from './berrymodels.js';
+import { makeSpear } from './spear.js';
 
 const _c = new THREE.Color();
 // Kokoaja: lisätään geometrioita värifunktiolla (tahkon normaali, keskipiste, tahkon numero) -> [r, g, b] 0-255
@@ -221,6 +222,8 @@ MODELS.sarvi = () => makeAntler();
 Object.assign(MODELS, WOOD_MODELS);
 // v0.90.7: marjat omina malleinaan (berrymodels.js)
 Object.assign(MODELS, BERRY_MODELS);
+// v0.90.9: keihäs omana mallinaan (spear.js)
+MODELS.keihas = () => makeSpear();
 
 // kuvakkeen asento: pitkät esineet vinottain (varsi vasemmalta alhaalta oikealle ylös)
 const POSE = {
