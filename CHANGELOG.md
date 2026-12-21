@@ -2,6 +2,10 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
+## [0.88.2] — 2026-12-21
+### Muutettu
+- Nimikyltti on lähempänä olentoa: se on nyt heti selän yläpuolella eikä sarvien yläpuolella. Hirvellä ero on noin metri. Jäniksen ja hiiden kyltit laskettiin samalla tavalla.
+
 ## [0.88.1] — 2026-12-21
 ### Muutettu
 - **Elinvoimapalkki on siromman näköinen:** se on nyt ohut, kahden pikselin viiva (42 px leveä) ilman paksua kehystä. Nimi ja silmä ovat vähän pienempiä, ja kyltti on lähempänä eläimen selkää.

@@ -2,6 +2,12 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
+## 2026-12-21 — Kyltti lähemmäs olentoa (v0.88.2)
+- Kyltin korkeus:
+  - eläimet: uusi lajikohtainen `plateY * s` (hirvi 1,6, peura 1,15). Mitattu: hirven luurangon yläpää on 1,35 * s ja peuran 0,81 * s, kun vanha kyltti oli `labelY * s * 0.9` (hirvellä noin 3,1 m). Hirven kyltti on nyt noin 2,2 m:ssä, eli noin metrin alempana.
+  - jänis: 0,5 m;
+  - hiisi: 2,2 * s.
+
 ## 2026-12-21 — Siromampi kyltti ja katseella laukaisu (v0.88.1)
 - **Palkki:** 42 × 2 px, ei reunusta (vain 1 px tumma varjo), tasavärinen täyttö. Nimi 10 px, silmä 18 px. Eläimen kyltin korkeus on nyt `labelY * s * 0.9`.
 - **`Plates.pick`:** kameran keskisäteen kohtisuoraa etäisyyttä olennon keskipisteeseen verrataan sen kokoon (koko + 0,15 m). Koot: eläimellä `max(half, labelY*0.32)*s`, jäniksellä 0,32 ja hiidellä 0,75*s. Jo näkyvällä kyltillä raja on 1,5-kertainen, ettei se välky. Vanha ruudun keskeltä laskettu väljä raja poistettiin.

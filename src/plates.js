@@ -42,9 +42,9 @@ export class Plates {
 
   // Olennon tiedot yhteiseen muotoon: nimi, kyltin korkeus, elinvoima ja havaintotila
   info(kind, o) {
-    if (kind === 'animal') return { name: o.S.name, y: o.pos.y + o.S.labelY * o.s * 0.9, hp: o.hp, max: o.maxHp || o.S.hp, seen: o.seen, sus: !o.seen && o.aw > 0.3 };
-    if (kind === 'hare') return { name: 'Jänis', y: o.pos.y + 0.62, hp: o.hp, max: 8, seen: o.state === 'flee', sus: !(o.state === 'flee') && o.aw > 0.3 };
-    return { name: 'Hiisi', y: o.pos.y + 2.45 * o.s, hp: o.hp, max: 60, seen: o.noticed, sus: false };
+    if (kind === 'animal') return { name: o.S.name, y: o.pos.y + (o.S.plateY || o.S.labelY * 0.7) * o.s, hp: o.hp, max: o.maxHp || o.S.hp, seen: o.seen, sus: !o.seen && o.aw > 0.3 };
+    if (kind === 'hare') return { name: 'Jänis', y: o.pos.y + 0.5, hp: o.hp, max: 8, seen: o.state === 'flee', sus: !(o.state === 'flee') && o.aw > 0.3 };
+    return { name: 'Hiisi', y: o.pos.y + 2.2 * o.s, hp: o.hp, max: 60, seen: o.noticed, sus: false };
   }
 
   // Lyöty olento pysyy kyltissä 4 s
