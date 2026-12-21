@@ -88,7 +88,7 @@ void main(){
   if (night > 0.01 && dot(d, mdir) > 0.95) {
     const float MR = 0.042;
     vec3 me = normalize(cross(vec3(0.0, 1.0, 0.0), mdir)), mn = cross(mdir, me);
-    vec2 muv = vec2(0.5 + dot(d, me) / (2.0 * MR), 0.5 - dot(d, mn) / (2.0 * MR));
+    vec2 muv = vec2(0.5 - dot(d, me) / (2.0 * MR), 0.5 - dot(d, mn) / (2.0 * MR));   // me osoittaa ruudulla vasemmalle
     float ang = acos(clamp(dot(d, mdir), -1.0, 1.0));
     float veil = 1.0 - cloudC * 0.85;
     float pulse = 0.94 + 0.06 * sin(time * 0.35);
@@ -99,7 +99,7 @@ void main(){
     if (r < 1.0) {
       float disk = smoothstep(1.0, 0.93, r);                     // pehmeä reuna
       vec3 nrm = vec3(q.x, -q.y, sqrt(max(0.0, 1.0 - r * r)));
-      float lit = smoothstep(-0.06, 0.1, dot(nrm, vec3(-sin(ph), 0.0, -cos(ph))));   // kasvava kuu valaistu oikealta
+      float lit = smoothstep(-0.06, 0.1, dot(nrm, vec3(sin(ph), 0.0, -cos(ph))));   // kasvava kuu valaistu oikealta
       vec3 mt = texture2D(moonTex, muv).rgb;
       moonA = disk * veil;
       col = mix(col, mt * (1.35 * pulse * lit + 0.022 * (1.0 - lit)), disk * night * veil);

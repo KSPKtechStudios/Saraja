@@ -1,4 +1,4 @@
-# Kuu 128 x 128: pehmeät meret (kehrääjäneito rukin ääressä), kraatterit ja säteet, hienojakoinen pinta
+# Kuu 128 x 128: tavallinen kuu (meret lähipuolen mukaan), kraatterit ja säteet, hienojakoinen pinta. Tulostaa b64.txt:n src/moon.js:ään.
 import math, base64, numpy as np
 from PIL import Image
 N=128; S=N/32.0
@@ -17,51 +17,51 @@ def fbm(x,y,seed,o=5):
     return v
 def seg(ax,ay,bx,by):
     vx,vy=bx-ax,by-ay; t=np.clip(((px-ax)*vx+(py-ay)*vy)/(vx*vx+vy*vy),0,1); return np.hypot(px-ax-vx*t,py-ay-vy*t)
-n=(fbm(px*0.45,py*0.45,3)-0.5)*2.2
+n=(fbm(px*0.5,py*0.5,3)-0.5)*2.4
 L=np.zeros((N,N))
 def put(mask,v):
     global L; L=np.where(mask,np.maximum(L,v),L)
-for (cx,cy,r) in [(25.5,7.5,3.4),(27.5,12,2.2),(7.5,26,2.6),(23.5,26.5,2.6),(5.2,13,1.8),(16,26.5,1.8)]:
-    put(np.hypot(px-cx,py-cy)<r+n,0.8)
-put(np.hypot(px-11.8,py-8.2)<2.6+n*0.4,1.0)                       # pää
-for t in [i/24 for i in range(25)]:                                  # hiukset
-    hx=10.6-4.2*t-1.2*math.sin(t*3.0); hy=9.0+13.0*t
-    put(np.hypot(px-hx,py-hy)<1.5+0.5*t+n*0.4,0.92)
-put(seg(12.2,11.0,12.9,18.0)<2.0+n*0.4,0.75)                         # vartalo
-put(((px-13.4)/6.0)**2+((py-21.0)/3.1)**2<1+n*0.2,0.75)              # helma
-put(seg(13.2,13.2,18.3,15.2)<0.75,0.75)                              # käsi
-d=np.hypot(px-22.0,py-16.5)
-put(np.abs(d-4.5)<0.6,0.9); put(d<1.0,0.9)                           # rukin pyörä
-for a in (0.35,1.4,2.45):
-    put((d<4.3)&(seg(22-math.cos(a)*4.3,16.5-math.sin(a)*4.3,22+math.cos(a)*4.3,16.5+math.sin(a)*4.3)<0.32),0.65)
-put((seg(22,16.5,19.6,25.0)<0.45)|(seg(22,16.5,24.8,24.6)<0.45),0.65)
-put(seg(17.6,15.8,16.4,6.0)<0.4,0.6)                                 # kuontalo
-put(np.hypot(px-16.4,py-6.2)<1.5+n*0.3,0.45)
+# meret oikean kuun lähipuolen mukaan (pohjoinen ylhäällä)
+def ell(cx,cy,rx,ry,v,k=1.0):
+    put(((px-cx)/rx)**2+((py-cy)/ry)**2<1+n*0.35*k,v)
+ell(11,9,4.2,3.6,0.9)          # Sadesateiden meri (Imbrium)
+ell(18.6,9.6,2.6,2.4,0.85)     # Serenitatis
+ell(21.2,14.2,3.3,2.7,0.85)    # Tranquillitatis
+ell(27.2,10.6,1.6,2.0,0.9)     # Crisium
+ell(25.4,17.8,1.9,2.6,0.75)    # Fecunditatis
+ell(22.2,20.4,1.4,1.4,0.7)     # Nectaris
+ell(15.6,12.3,1.7,1.3,0.7)     # Vaporum
+ell(13.2,21.2,3.0,2.4,0.7)     # Nubium
+ell(8.2,21.8,1.6,1.6,0.75)     # Humorum
+for t in [i/20 for i in range(21)]:   # Myrskyjen valtameri (Procellarum)
+    ell(4.8+3.0*t+1.2*math.sin(t*4),9.5+12*t,3.0-0.6*t,2.6,0.85)
+for t in [i/14 for i in range(15)]:   # Frigoris, kapea vyö pohjoisessa
+    ell(7+16*t,5.2+0.8*math.sin(t*3+1),1.6,0.7,0.45)
 # pehmeät reunat: gaussinen sumennus
 def blur(a,s):
     k=np.exp(-0.5*(np.arange(-3*int(s+1),3*int(s+1)+1)/s)**2); k/=k.sum()
     a=np.apply_along_axis(lambda r: np.convolve(r,k,'same'),1,a)
     return np.apply_along_axis(lambda r: np.convolve(r,k,'same'),0,a)
-M=blur(L,1.6)
+M=blur(L,2.2)
 r=np.hypot(xx-N/2,yy-N/2)/(N/2)
-base=0.9-0.33*M*(0.85+0.3*fbm(xx*0.08,yy*0.08,11))
+base=0.92-0.42*M*(0.85+0.3*fbm(xx*0.08,yy*0.08,11))
 base+= (fbm(xx*0.12,yy*0.12,21)-0.5)*0.12 + (fbm(xx*0.5,yy*0.5,31)-0.5)*0.05
 # kraatterit: kuoppa varjoon ylävasemmalta valaistuna, kirkas reunus; muutamalla säteet
-cr=[(26,20.5,1.7,1),(8,4.8,1.3,0),(19,27.5,1.3,0),(4.5,18.5,1.1,0),(28.3,15.5,1.0,0),(13.5,28.5,1.0,0),(24.5,3.8,1.0,0),(6.5,9.5,0.9,0),(29,9,0.8,0),(10.5,24.5,0.8,0)]
-for i in range(18):
-    a=rng.random()*6.283; rr=rng.random()**0.6*14.5
-    cr.append((16+math.cos(a)*rr,16+math.sin(a)*rr,0.2+rng.random()*0.35,0))
-cr.append((20.5,24.0,0.9,1))
+cr=[(14.2,26.6,1.0,1),(11.2,14.2,0.8,1),(8.6,12.2,0.5,0),(20.5,26,0.9,0),(24,24.5,0.7,0),(17.5,29,0.8,0),(9.5,27.5,0.7,0),(26.5,22.5,0.6,0)]
+for i in range(34):
+    a=rng.random()*6.283; rr=rng.random()**0.5*14.3
+    cx,cy=16+math.cos(a)*rr,16+math.sin(a)*rr
+    cr.append((cx,cy,0.18+rng.random()**2*0.6,0))
 sh=np.zeros((N,N))
 for (cx,cy,R,ray) in cr:
     dx,dy=px-cx,py-cy; dd=np.hypot(dx,dy)/R
     t=(dx+dy)/(R*1.414)                                  # -1 ylävasen ... 1 alaoikea (valo ylävasemmalta)
     bowl=np.clip(1-dd,0,1)**0.35*(dd<1)
     sh+= bowl*(-0.10*np.clip(-t,0,1)+0.06*np.clip(t,0,1)-0.03)
-    sh+= 0.05*np.exp(-((dd-1.05)/0.2)**2)                 # matala reunavalli
+    sh+= 0.025*np.exp(-((dd-1.05)/0.2)**2)                 # matala reunavalli
     if ray:
         ang=np.arctan2(dy,dx); rays=np.clip(np.sin(ang*5+cx)*0.5+np.sin(ang*11+cy)*0.5,0,1)**6
-        sh+=0.045*rays*np.exp(-np.maximum(dd-1,0)/2.5)*(dd>1.1)
+        sh+=0.035*rays*np.exp(-np.maximum(dd-1,0)/6.0)*(dd>1.1)
 v=np.clip(base+sh,0,1.1)
 v*=1-0.22*np.clip(r,0,1)**3                                          # reunan tummuminen
 rim=np.clip((r-0.9)/0.1,0,1)                                         # kultainen reunus
