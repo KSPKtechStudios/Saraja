@@ -3,13 +3,13 @@
 //  - Raaka liha: paksu, epäsäännöllinen pala. Leikkuupinnassa tummanpunainen lihas, vinot syyt, kaartuvat
 //    marmorirasvajuovat ja yksi kalvosauma; kyljellä paksu kermanvalkoinen rasvakerros, muualla hopeakalvo.
 //    Märät kiiltopisteet.
-//  - Paisti: sama pala nuotiolla vartaassa. Kutistunut pulleammaksi, ruskea paistokuori, hiiltyneet kulmat ja
-//    reunat, rasva kiiltää kullanruskeana. Varras on vuoltu oksa, jonka päät ovat hiiltyneet.
+//  - Paisti: sama pala nuotiolla paistettuna. Kutistunut pulleammaksi, ruskea paistokuori, hiiltyneet kulmat ja
+//    reunat, rasva kiiltää kullanruskeana. Ei vartaasta (käyttäjän toive).
 // Tekstuuri (kummallakin oma): yläpinta x 0-31 / y 0-31, alapinta x 32-63 / y 0-31, kylki x 0-63 / y 32-47
-// (u palan ympäri), varras x 0-63 / y 48-63.
+// (u palan ympäri); y 48-63 jää käyttämättä.
 import * as THREE from 'three';
 import { canvasTex } from './textures.js';
-import { flatGeo, hash, bent } from './axe.js';
+import { flatGeo, hash } from './axe.js';
 
 const RAW = {
   m: [[92, 16, 22], [128, 26, 32], [160, 40, 44], [192, 62, 62], [222, 104, 98]],                // lihas
@@ -20,7 +20,6 @@ const COOK = {
   c: [[34, 16, 10], [70, 30, 18], [108, 48, 28], [142, 70, 40], [174, 98, 56], [206, 136, 80]],  // paistokuori (punaruskea)
   g: [[236, 184, 96], [252, 226, 150]],                                                          // kiiltävä rasva
 };
-const WOOD = { b: [[46, 34, 24], [74, 56, 38], [104, 82, 58]], w: [[150, 118, 80], [190, 156, 108], [222, 192, 140]], ch: [[18, 14, 12], [40, 30, 24]] };
 
 function meatTexture(cooked) {
   return canvasTex(64, 64, (g) => {
@@ -78,14 +77,6 @@ function meatTexture(cooked) {
       }
       put(x, y, c);
     }
-    // varras: kuori, vuoltu puu, hiiltyneet päät
-    for (let y = 48; y < 64; y++) for (let x = 0; x < 64; x++) {
-      const ly = y - 48;
-      let c = x < 10 || x > 53 ? WOOD.ch[(x + ly) % 3 === 0 ? 1 : 0]
-        : x < 14 || x > 49 ? WOOD.b[0]
-        : ((x + ly * 3) % 13 < 9 ? WOOD.w[ly < 5 ? 2 : ly < 11 ? 1 : 0] : WOOD.b[1 + (ly % 2)]);
-      put(x, y, c);
-    }
     g.putImageData(img, 0, 0);
   }, { mip: false });
 }
@@ -134,14 +125,8 @@ export function makeRoast() {
     const tex = meatTexture(true);
     const geo = flatGeo(slab(0.11, 0.082, 0.072, 0.012, true));
     geo.translate(0, -0.042, 0);
-    // varras palan läpi pituussuunnassa, hieman vino; tekstuurin alin kaista
-    const stick = bent([[-0.17, -0.004, 0.004, 0.0095], [-0.1, -0.002, 0.002, 0.01], [0, 0, 0, 0.0105], [0.1, 0.003, -0.002, 0.01], [0.16, 0.005, -0.004, 0.0065], [0.178, 0.006, -0.004, 0.002]],
-      6, 0, 1, 1 - 48 / 64, 0, 0.3, 0.1, 21);
-    // kierretään varren uv: bent antaa u kehän ympäri ja v pituussuunnassa -> vaihdetaan (pituus x-suuntaan tekstuurissa)
-    for (const t of stick) for (const v of t) { const [u, w] = v.uv; v.uv = [(1 - (w / (1 - 48 / 64))) * 63.5 / 64 + 0.25 / 64, 1 - (48 + u * 15) / 64]; }
     const grp = new THREE.Group();
     grp.add(new THREE.Mesh(geo, new THREE.MeshPhongMaterial({ map: tex, flatShading: true, shininess: 55, specular: 0x3a2410 })));
-    grp.add(new THREE.Mesh(flatGeo(stick), new THREE.MeshLambertMaterial({ map: tex, flatShading: true })));
     _roast = grp;
   }
   const g = _roast.clone(); g.traverse((o) => { if (o.isMesh) o.castShadow = true; }); g.name = 'paisti';
