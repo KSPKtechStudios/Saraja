@@ -225,15 +225,17 @@
   #inv canvas.ic { display:block; }
   #inv .slot canvas.ic, #inv .ghost canvas.ic, #inv .info canvas.ic { position:absolute; }
   #inv .slot canvas.ic, #inv .ghost canvas.ic { filter:drop-shadow(0 1px 1px rgba(0,0,0,.6)); }
-  #inv .slot.sel canvas.ic, #inv .ghost.on canvas.ic { animation:invFlick 1.8s ease-in-out infinite; }
+  /* valittu esine: pieni, rauhallinen hehku, joka himmenee ja voimistuu hitaasti (ennen kirkkaus hyppi silmille) */
+  #inv .slot.sel canvas.ic, #inv .ghost.on canvas.ic { animation:invGlow 3s ease-in-out infinite; }
   #inv .slot.src canvas, #inv .slot.src .n { opacity:.45; }
   #inv canvas.pop { animation:invPop .32s ease-out; }
-  #inv .slot.sel canvas.pop { animation:invPop .32s ease-out, invFlick 1.4s ease-in-out .32s infinite; }
+  #inv .slot.sel canvas.pop { animation:invPop .32s ease-out, invGlow 3s ease-in-out .32s infinite; }
   /* siirretty esine: selvä ponnahdus ja kultainen välähdys (ennen tuskin näkyi) */
   @keyframes invPop { 0% { transform:scale(.78); filter:brightness(1.9) drop-shadow(0 0 6px rgba(255,214,140,.95)); }
     45% { transform:scale(1.16); filter:brightness(1.35) drop-shadow(0 0 4px rgba(255,214,140,.7)); }
     75% { transform:scale(.97); } 100% { transform:scale(1); filter:none; } }
   @keyframes invFlick { 0%,100% { filter:drop-shadow(0 1px 1px rgba(0,0,0,.6)) brightness(1); } 50% { filter:drop-shadow(0 0 4px rgba(255,210,130,.75)) brightness(1.28); } }
+  @keyframes invGlow { 0%,100% { filter:drop-shadow(0 1px 1px rgba(0,0,0,.6)) brightness(1); } 50% { filter:drop-shadow(0 0 2px rgba(255,214,150,.4)) brightness(1.07); } }
   #inv .n, #inv .hk { position:absolute; pointer-events:none; line-height:1; }
   #inv .slot.active .hk { color:#e2b878 !important; }
   #inv .ghost { position:fixed; left:-999px; top:0; pointer-events:none; display:none; transform:scale(1.04); opacity:.92; z-index:31; }

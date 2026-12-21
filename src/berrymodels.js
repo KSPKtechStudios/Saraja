@@ -66,56 +66,67 @@ function mustikka() {
 }
 
 // ---------- Vadelma ja lakka: kerrosmarja ----------
-// Nystyrä x 0-15 / y 0-15 (pallo, v = 0 ylhäällä): kiiltävä yläreuna ja valopiste, tumma alapuoli.
+// Kerrosmarja koostuu nystyröistä (luumarjoista), jotka on pakattu tiiviisti kukkapohjan muotoiselle pinnalle.
+// Jokainen nystyrä on hieman litistetty pallo, jonka napa osoittaa pinnan normaalin suuntaan.
+// Nystyrän tekstuuri x 0-15 / y 0-15 (v = 0 napa): vaalea, mehukas keskus, värikylläinen reuna, valopiste.
 // Sisäpinta x 16-31 / y 0-15.
-function drupePaint(put, P, core) {
+function drupePaint(put, P, core, hairs) {
   for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
-    let k = y < 3 ? 3 : y < 8 ? 2 : y < 12 ? 1 : 0;
-    if (y >= 3 && y <= 5 && x >= 3 && x <= 5) k = 4;
+    let k = hairs ? (y < 2 ? 4 : y < 4 ? 3 : y < 6 ? 2 : y < 8 ? 1 : 0) : (y < 3 ? 3 : y < 6 ? 2 : y < 8 ? 1 : 0);
+    if (y >= 1 && y <= 2 && (x === 2 || x === 3)) k = 5;                                 // valopiste
+    if (hairs && y >= 3 && y <= 6 && (x * 7 + y * 3) % 13 === 0) k = 4;                  // vadelman hienot karvat
     put(x, y, P[k]);
     put(16 + x, y, core[(x + y) % 5 === 0 ? 0 : 1]);
   }
 }
-// Kerrosmarja: nystyrät riveittäin pinnalla, jonka säde on prof(t) (t 0 = pohja, 1 = kärki), sisällä täyte
-function aggregate(prof, H, rows, dr, seed) {
+const UP = new THREE.Vector3(0, 1, 0);
+// Kerrosmarja: rows = [[t, n, koko], ...] (t 0 = pohja, 1 = kärki), pinnan säde prof(t), korkeus H.
+// open = ontto pohja (vadelma irtoaa kukkapohjasta): sisäpinta on avoin kuori, jonka onkalo näkyy pohjasta.
+function aggregate(prof, H, rows, dr, seed, flat, open, seg = 8) {
   const tris = [];
-  tris.push(...apply(sphere(8, 5, [16, 0, 32, 16], ([x, y, z]) => { const t = 1 - (y + 1) / 2; const r = prof(1 - t) * 0.82; return [x * r, (1 - t) * H, z * r]; }), mat4()));
-  for (let i = 0; i < rows; i++) {
-    const t = (i + 0.5) / rows, r = prof(t), n = Math.max(1, Math.round((Math.PI * 2 * r) / (dr * 1.9)));
-    for (let k = 0; k < n; k++) {
-      const a = (k + (i % 2) * 0.5) / n * Math.PI * 2 + hash(i, seed) * 0.4, s = dr * (0.9 + hash(i * 17 + k, seed + 1) * 0.25);
-      tris.push(...apply(sphere(6, 4, [0, 0, 16, 16]), mat4([Math.cos(a) * r, t * H, Math.sin(a) * r], [0, -a, 0], s)));
+  const core = sphere(10, 6, [16, 0, 32, 16], ([x, y, z]) => { const t = (y + 1) / 2, r = prof(t) * 0.8; return [x * r, t * H, z * r]; });
+  tris.push(...(open ? core.filter((tri) => tri.some((q) => q.p[1] > H * 0.1)) : core));
+  const pos = new THREE.Vector3(), n = new THREE.Vector3(), q = new THREE.Quaternion(), m = new THREE.Matrix4();
+  for (const [i, [t, cnt, sz]] of rows.entries()) {
+    const r = prof(t), dt = 0.01, slope = (prof(t + dt) - prof(t - dt)) / (2 * dt) / H;      // dr/dy
+    for (let k = 0; k < cnt; k++) {
+      const a = ((k + (i % 2) * 0.5) / cnt) * Math.PI * 2 + hash(i, seed) * 0.5;
+      pos.set(Math.cos(a) * r, t * H, Math.sin(a) * r);
+      n.set(Math.cos(a), -slope, Math.sin(a)).normalize();
+      if (t > 0.97) n.copy(UP); else if (t > 0.8) n.lerp(UP, 0.4).normalize();
+      q.setFromUnitVectors(UP, n);
+      const s = dr * sz * (0.92 + hash(i * 17 + k, seed + 1) * 0.16);
+      m.compose(pos, q, new THREE.Vector3(s, s * flat, s));
+      tris.push(...apply(sphere(seg, Math.round(seg * 0.75), [0, 0, 16, 16]), m));
     }
   }
-  const top = dr * 1.1; tris.push(...apply(sphere(6, 4, [0, 0, 16, 16]), mat4([0, H * 0.98, 0], [0, 0, 0], top)));
   return tris;
 }
 
-const RED = [[96, 12, 32], [150, 22, 48], [200, 42, 66], [236, 104, 120], [255, 214, 220]];
+// Vadelma: kirkkaan vaaleanpunertavan punainen, noin sata pientä nystyrää, pinta himmeä hienojen karvojen takia.
+// Muoto on pyöreähkö kartio (hieman pidempi kuin leveä), leveimmillään lähellä pohjaa, ja pohja on ontto.
+const RED = [[100, 10, 30], [156, 20, 46], [200, 36, 66], [222, 72, 98], [240, 128, 150], [255, 222, 228]];
 function vadelma() {
-  const tex = paint((put) => {
-    drupePaint(put, RED, [[212, 168, 140], [236, 204, 176]]);
-  });
+  const tex = paint((put) => drupePaint(put, RED, [[226, 176, 168], [242, 206, 196]], true));
   const tris = [];
-  // sormustin: leveä pohja, pyöreä kärki
-  const prof = (t) => 0.048 * Math.sqrt(Math.max(0, 1 - t ** 2.4)) + 0.004;
-  const berry = aggregate(prof, 0.085, 5, 0.0135, 3);
-  tris.push(...apply(berry, mat4([-0.04, -0.04, 0.02], [0.1, 0, 0.12])));
-  // toinen kyljellään, ontto pohja kohti katsojaa
-  tris.push(...apply(berry, mat4([0.075, -0.035, 0.03], [1.25, 0.3, -0.7], 0.95)));
-  const g = new THREE.Group(); g.add(mesh(tris, tex, 50)); return g;
+  const prof = (t) => { t = Math.min(1, Math.max(0, t)); return 0.046 * Math.sqrt(1 - t ** 1.7) * (1 - 0.2 * t) * (0.86 + 0.14 * Math.min(1, t / 0.2)) + 0.003; };   // kartiomainen, pyöreä kärki, pohjan aukko hieman kapeampi
+  const rows = [];
+  for (let i = 0; i < 8; i++) { const t = 0.04 + i * 0.125, r = prof(t); rows.push([Math.min(1, t), Math.max(1, Math.round((Math.PI * 2 * r) / 0.0165)), 1]); }
+  const berry = aggregate(prof, 0.105, rows, 0.0105, 3, 0.8, true);
+  tris.push(...apply(berry, mat4([-0.045, -0.05, 0], [0.12, 0, 0.1])));
+  // toinen marja kallistettuna, ontto pohja katsojaan päin
+  tris.push(...apply(berry, mat4([0.07, -0.02, 0.06], [-1.15, 0.4, -0.35], 0.95)));
+  const g = new THREE.Group(); g.add(mesh(tris, tex, 8)); return g;
 }
 
-const AMBER = [[168, 78, 18], [218, 120, 30], [242, 162, 56], [252, 204, 110], [255, 244, 200]];
+// Lakka: pehmeä, pyöreähkö marja, jossa on vain 5-25 isoa, mehukkaan läpikuultavaa nystyrää. Kypsänä
+// meripihkan kullankeltainen, nystyröiden reunoilla ja pohjassa punertava punastus.
+const AMBER = [[196, 92, 48], [228, 134, 56], [246, 172, 72], [252, 200, 104], [255, 220, 140], [255, 246, 214]];
 function lakka() {
-  const tex = paint((put) => {
-    drupePaint(put, AMBER, [[198, 116, 36], [222, 150, 60]]);
-  });
-  const tris = [];
-  // pyöreähkö, harvoin nystyröin
-  const prof = (t) => 0.05 * Math.sqrt(Math.max(0, 1 - ((t - 0.35) / 0.68) ** 2)) + 0.012;
-  tris.push(...aggregate(prof, 0.085, 4, 0.019, 7));
-  const g = new THREE.Group(); g.add(mesh(tris, tex, 40)); return g;
+  const tex = paint((put) => drupePaint(put, AMBER, [[196, 102, 46], [220, 138, 62]], false));
+  const prof = (t) => 0.03 * Math.sqrt(Math.max(0, 1 - ((t - 0.42) / 0.62) ** 2)) + 0.006;
+  const tris = aggregate(prof, 0.075, [[0.14, 7, 1], [0.52, 7, 1.04], [0.88, 3, 0.95]], 0.0235, 7, 0.9, false, 10);
+  const g = new THREE.Group(); g.add(mesh(tris, tex, 60)); return g;
 }
 
 export const BERRY_MODELS = { mustikka, vadelma, lakka };
