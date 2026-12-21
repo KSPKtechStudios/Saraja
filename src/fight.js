@@ -279,14 +279,15 @@ export function torchArm(rp, facing, w, tool) {
   const FB = new THREE.Vector3().crossVectors(side, _U);
   _F.set(Math.sin(facing), 0, Math.cos(facing));
   if (FB.dot(_F) < 0) FB.negate();
-  // Ote kuin vasarassa: varsi on kohtisuorassa kyynärvartta vastaan, joten pystysoihtua pidetään kyynärvarsi
-  // lähes vaakasuorassa eteen ja sisään päin, kyynärpää ulkona sivulla. Ranne pysyy suorana (ennen ranne
-  // väänsi koko pystyyn käännön ja käsi tarttui varteen väärältä puolelta).
+  // Luonteva soihdun kanto: olkavarsi alas ja hieman eteen ja ulos (kyynärpää rinnan korkeudella sivussa),
+  // kyynärvarsi viistosti eteen ja ylös, nyrkki olan edessä leuan korkeudella. Varsi nousee nyrkin peukalopuolelta
+  // pystyyn pään sivulla; kyynärvarsi ei kulje kasvojen edestä.
   const la = up.getWorldPosition(_v1).distanceTo(lo.getWorldPosition(_v2)), lb = _v2.distanceTo(hand.getWorldPosition(_v1));
-  const E = new THREE.Vector3().copy(_SR).addScaledVector(side, la * 0.78).addScaledVector(_U, la * 0.5).addScaledVector(FB, la * 0.2);
-  const fd = new THREE.Vector3().copy(FB).multiplyScalar(0.8).addScaledVector(side, -0.5).addScaledVector(_U, 0.12).normalize();
+  const ed = new THREE.Vector3().copy(FB).multiplyScalar(0.45).addScaledVector(side, 0.32).addScaledVector(_U, -0.83).normalize();
+  const E = new THREE.Vector3().copy(_SR).addScaledVector(ed, la);
+  const fd = new THREE.Vector3().copy(FB).multiplyScalar(0.72).addScaledVector(side, -0.08).addScaledVector(_U, 0.69).normalize();
   const T = new THREE.Vector3().copy(E).addScaledVector(fd, lb);
-  const pole = new THREE.Vector3().subVectors(E, _SR).normalize();
+  const pole = new THREE.Vector3().copy(ed).addScaledVector(FB, -0.3);
   armIK(up, lo, hand, T, pole);
   hand.quaternion.copy(save[2]); hand.updateMatrixWorld(true);
   if (tool) {

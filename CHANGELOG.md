@@ -2,6 +2,21 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
+## [0.91.5] — 2026-12-21
+### Lisätty
+- **Savu on fysiikkasimulaatio.** Lämmin savu nousee ensin kapeana patsaana, hidastuu jäähtyessään ja leviää. Tuuli ja pyörteet kiertävät sen kiehkuroiksi, ja kun kävelet savun läpi, se pyörähtää ilmavirran mukana. Savu laajenee ja haihtuu pehmeästi, ja se on ditheröity pikselitaiteeksi. Yöllä nuotion valo hehkuu savun alapinnassa. Kun soihtu sammuu veteen, siitä nousee valkoista höyryä.
+- **Kuu on kalevalainen.** Kultahopeisena hehkuvan kuun pinnalla on kraattereita, ja sen tummat alueet muodostavat kehrääjäneidon rukin ääressä.
+### Muutettu
+- **Tähdet liukuvat sulavasti** eivätkä enää hypi pikselistä toiseen. Ne ovat himmeämpiä, ja vain harva tuikkii, ja silloinkin hyvin hennosti.
+- **Kun katsoo suoraan ylös, taivas on terävä** (DOF ei sumenna sitä).
+- **Linnunrata himmenee selvästi revontulten aikana.**
+- **Soihtua pidetään luontevasti:** kyynärvarsi tulee eteen sivulta, ranne on suora ja nyrkki kiertää varren.
+- **Kartta on kaksi kertaa tarkempi** (1,5 m pikseli), ja sitä voi zoomata lähemmäs.
+- **Olentojen nimet ja elinvoimapalkit ovat isompia, ja vahinkonumerot ovat isompia ja kirkkaampia.**
+- **Hahmon joutilaat pikkuliikkeet ovat repussa rauhallisempia.**
+### Korjattu
+- **Liekki ei enää katoa**, kun sitä katsoo ylhäältä, eikä se enää lepata hullun nopeasti. Liekki näkyy nyt myös kirkasta taivasta vasten.
+
 ## [0.91.4] — 2026-12-21
 ### Muutettu
 - **Yötaivas on hillitympi.** Tähtiä on vähemmän ja ne ovat himmeämpiä, Linnunrata on rauhallisempi, ja revontulet ovat hieman himmeämmät.

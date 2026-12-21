@@ -2,6 +2,13 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
+## 2026-12-21 — Savufysiikka, kalevalainen kuu, liekkikorjaukset (v0.91.5)
+- `src/smoke.js` (uusi): hiukkanen on lämmin ilmapaketti. Noste on heat · 2,4, ja heat jäähtyy eksponentiaalisesti. Ilmanvastus vetää nopeutta kohti ilman nopeutta, joka on tuuli + curl-kohina (kahden sinipotentiaalin roottori, siis lähteetön) + pelaajan vanavesi ja työntö (`setStirrer`). Koko kasvaa neliöjuuren tahdissa ja peittävyys laskee. Piirto: ShaderMaterial-pisteet, rosoinen pehmeä pallo ja alfa porrastettuna Bayer 4×4 -kuviolla. `Campfires.puff(x, y, z, 'fire' | 'torch' | 'steam')`.
+- `flame.js`: kohinan vaihe `uPhase` kertyy CPU:lla (`dt · (1 + 1,5 · turb)`). Aiemmin `t · sp` hyppäsi koko kuluneen ajan verran, kun pyörteisyys muuttui, ja syntyi hullu lepatus. Billboard käyttää kameran oikeaa ja ylös-akselia, koska pystyakselin ympäri kääntyvä taso katosi ylhäältä katsottaessa. Sekoitus on premultiplied (alfa 0,55) eikä additiivinen, joten liekki näkyy kirkasta taivasta vasten.
+- `fight.js torchArm`: olkavarsi alas ja eteen-ulos, kyynärvarsi eteen ja ylös. Varsi käännetään pystyyn ensin kyynärvarren kierrolla (pronaatio), ja vain pieni loppu tehdään ranteella.
+- `sky.js`: tähdet piirretään tasaisesti liukuvina pikselineliöinä tangenttikehyksessä, ja vain 6 % tuikkii ±8 %. Kuu (`moon.js`) on 32×32-pikselitekstuuri, jossa on kehrääjäneito rukin ääressä, ja siinä on kultahopea halo. Linnunradan kerroin on `1 − 0,75 · aurora`. `post.skyLook` poistaa DOF:n katsottaessa ylös.
+- Kartta: `SUB = 4` piirtopikseliä solua kohden (1,5 m), ja zoomin enimmäisarvo on 3. Inventaariossa `player.calmRate = 0,4` hidastaa joutilaita katseita ja eleitä.
+
 ## 2026-12-21 — Hillitympi yötaivas, taivaskamera, kehittäjätyökalut (v0.91.4)
 - `starField()`: tähti sytyttää vain sen taivasruudun, jossa sen piste on. Ruutu lasketaan `pixCell(transpose(starRot) * sp)` -kutsulla, ja kirkkaimmilla on ristinaapurit. Aiemmin testinä oli säde 0,5 PX keskipisteestä, jolloin kiertyvä tähti saattoi pudota ruutujen väliin ja välkkyä. Tuikkii vain 15 %.
 - Tähtien määrää ja vahvistusta pienennettiin (räikeys). Revontulten kerroin 0,2 → 0,16.
