@@ -17,6 +17,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import * as SkeletonUtils from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { BIOME } from './terrain.js';
 import { windState } from './materials.js';
+import { buildLegRig, animateIK } from './gait.js';
 import hirviGlb from '../assets/models/hirvi.glb';
 import peuraGlb from '../assets/models/peura.glb';
 
@@ -29,6 +30,14 @@ export const SPECIES = {
     name: 'Hirvi', glb: hirviGlb, herd: [1, 2], scale: [1.25, 1.42], walk: 0.95, trot: 4.2, flee: 5.6, cruise: 4.3, fleeGait: 'trot', stride: 1.35, lift: 1.7, hp: 90, loot: { raakaliha: 5, nahka: 2, luu: 2, sarvi: 1 },
     legLen: 1.32, r: 0.55, half: 0.95, labelY: 2.45, plateY: 1.6, sight: 44, hear: 1.0, smell: 70, fleeDist: 24, run: [70, 170], turn: 1.7, zig: 0.08, antler: 0.55,
     graze: [0.5, 0.4, 0.45], weight: 0.45,
+    // jalkojen IK-askellajit (gait.js); pituudet mallin yksiköissä (lavan korkeus 1,32), kulmat radiaaneina.
+    // Parit [käynti, ravi]. tip = sorkan kärki vuohisesta Blender-solmuina ja säären pituus solmuina.
+    ik: {
+      tip: { f: [0.08, -0.115, 0.4305], b: [0.07, -0.115, 0.4925] },
+      walkF: 0.69, trotF: 1.5, duty: [0.66, 0.4, 0.35], crouch: 0.1,
+      liftF: [0.08, 0.16], liftB: [0.09, 0.19], foldF: [0.62, 0.92], foldB: [0.28, 0.4], reachF: 0.32, reachB: 0.3,
+      bulgeF: [0.06, 0.2], bulgeB: [0.03, 0.09], bob: [0.024, 0.055], roll: [0.035, 0.012], nod: [0.07, 0.02],
+    },
   },
   peura: {
     name: 'Peura', glb: peuraGlb, herd: [2, 4], scale: [0.88, 1.06], walk: 0.9, trot: 3.2, flee: 7.4, cruise: 5.0, fleeGait: 'gallop', stride: 1.2, lift: 1.1, bound: [1.6, 3.4], hp: 45, loot: { raakaliha: 3, nahka: 1, luu: 1 },
@@ -102,7 +111,8 @@ function makeAnimal(kind) {
     const iq = o.getWorldQuaternion(new THREE.Quaternion()).invert();
     B[o.name] = { b: o, q0: o.quaternion.clone(), ax: X.clone().applyQuaternion(iq), ay: Y.clone().applyQuaternion(iq), p0: o.position.clone() };
   });
-  return { group, inner, root, B, antlers };
+  const rig = SPECIES[kind].ik ? buildLegRig(B, LEGS, SPECIES[kind].ik.tip) : null;
+  return { group, inner, root, B, antlers, rig };
 }
 
 // luun kierto lepoasennosta: ax = mallin sivuakselin ympäri (+ = eteen/alas tai jalka taakse), ay = pystyakselin ympäri
@@ -463,15 +473,21 @@ export class AnimalManager {
       }
       if (a.unstuckT > 0) { a.unstuckT -= dt; want = a.unstuckDir; }
     }
-    const turnMax = (a.state === 'flee' ? S.turn : 1.3) * dt;
-    const dA = Math.max(-turnMax, Math.min(turnMax, wrap(want - a.facing)));
-    a.facing = wrap(a.facing + dA);
-    a.yawRate = dA / dt;
+    // Kääntyminen kulmakiihtyvyydellä: käännös alkaa ja loppuu pehmeästi (ei vakionopeudella nykien).
+    // Kävellessä reitti kaartelee hieman (eläin ei kulje viivasuoraan).
+    if (a.state === 'walk' && !a.leaving) want += Math.sin(performance.now() * 0.00031 + a.herd * 2.1 + a.s * 9) * 0.16;
+    const flee = a.state === 'flee';
+    const maxRate = flee ? S.turn : 1.3, err = wrap(want - a.facing);
+    const desired = Math.max(-maxRate, Math.min(maxRate, err * (flee ? 3.2 : 2.2)));
+    const yAcc = (flee ? 7 : 2.6) * dt;
+    a.yawVel = (a.yawVel || 0) + Math.max(-yAcc, Math.min(yAcc, desired - (a.yawVel || 0)));
+    a.facing = wrap(a.facing + a.yawVel * dt);
+    a.yawRate = a.yawVel;
     // hidastus jyrkässä käännöksessä
     const turnSlow = Math.abs(wrap(want - a.facing)) > 1.2 ? 0.35 : 1;
     const acc = a.state === 'flee' || a.state === 'startle' ? 7 : 1.6;
     const ts = a.tgtSpeed * turnSlow;
-    a.speed += Math.max(-acc * 1.5 * dt, Math.min(acc * dt, ts - a.speed));
+    a.speed += Math.max(-acc * 1.5 * dt, Math.min(acc * dt, (ts - a.speed) * Math.min(1, dt * 3)));   // pehmeä lähtö ja pysähdys
     if (a.speed > 0.01) {
       a.pos.x += Math.sin(a.facing) * a.speed * dt;
       a.pos.z += Math.cos(a.facing) * a.speed * dt;
@@ -508,6 +524,16 @@ export class AnimalManager {
   }
 
   animate(a, dt) {
+    const S = a.S, B = a.B;
+    // Hirvi: jalat IK:lla (gait.js): sorkat pysyvät maassa, runko keinuu ja pää nyökkää askelten tahdissa
+    let moveW, gi = null;
+    if (a.rig) { gi = animateIK(a, dt, this.T, rot); moveW = gi.w; }
+    else moveW = this.animateFK(a, dt);
+    this.animateHead(a, dt, moveW, gi);
+  }
+
+  // vanha kulmapohjainen askellaji (peura); palauttaa liikkeen määrän 0..1
+  animateFK(a, dt) {
     const S = a.S, B = a.B;
     // askellaji nopeudesta
     const v = a.speed, turning = Math.abs(a.yawRate) > 0.3 && v < 0.5;
@@ -548,6 +574,12 @@ export class AnimalManager {
     a.root.position.y = -bob * (0.5 + 0.5 * Math.cos(a.phase * Math.PI * 4)) + leapH / a.s;
     const flex = a.gw.gallop * moveW * Math.sin(a.phase * Math.PI * 2) * 0.12;
     rot(B.pelvis, -flex * 0.5); rot(B.spine, flex); rot(B.chest, flex * 0.5);
+    return moveW;
+  }
+
+  // pää, kaula, korvat ja häntä. gi = IK-askellajin tiedot (hirvi) tai null
+  animateHead(a, dt, moveW, gi) {
+    const S = a.S, B = a.B;
     // pää: laidunnus, valppaus ja katse
     const grazing = a.state === 'graze' && a.speed < 0.2;
     const alerted = a.state === 'alert' || a.state === 'look' || a.state === 'startle' || a.state === 'lookback';
@@ -558,7 +590,22 @@ export class AnimalManager {
     else if ((a.state === 'alert' || a.state === 'startle') && this.playerPos) yaw = Math.max(-1.3, Math.min(1.3, wrap(Math.atan2(this.playerPos.x - a.pos.x, this.playerPos.z - a.pos.z) - a.facing)));
     else if (a.state === 'look') yaw = a.lookYawT || 0;
     a.lookYaw += (yaw - a.lookYaw) * Math.min(1, dt * 3);
-    const gz = S.graze, gr = a.graze, al = a.alert, nod = Math.sin(a.phase * Math.PI * 4) * 0.05 * moveW * a.gw.walk;
+    const gz = S.graze, gr = a.graze, al = a.alert;
+    let nod = gi ? 0 : Math.sin(a.phase * Math.PI * 4) * 0.05 * moveW * a.gw.walk, neckBase = 0, headBase = 0;
+    if (gi) {
+      // Pää jää hieman jälkeen rungon pystyliikkeestä (jousi) ja tasaa sen: ravissa pää kulkee tasaisena ojossa,
+      // käynnissä se nyökkää alas aina kun etujalka ottaa painon.
+      const K = S.ik;
+      a.hy = a.hy ?? gi.shY; a.hv = a.hv ?? 0;
+      a.hv += ((gi.shY - a.hy) * 90 - a.hv * 11) * Math.min(dt, 0.05);
+      a.hy += a.hv * Math.min(dt, 0.05);
+      nod = gi.nod * (K.nod[0] + (K.nod[1] - K.nod[0]) * gi.g) - gi.pitch * 0.7 + (a.hy - gi.shY) * 2.2 * gi.g;
+      neckBase = -0.06 * gi.g * moveW;                      // ravissa kaula ojentuu eteen
+      headBase = 0.1 * gi.g * moveW;                        // ja turpa osoittaa eteen
+      if (a.state !== 'flee') nod += Math.sin(a.phase * Math.PI * 2 + a.herd) * 0.015 * moveW;
+      const yr = Math.max(-1, Math.min(1, a.yawRate));       // käännöksessä pää kääntyy edeltä
+      a.turnLook = (a.turnLook || 0) + (yr * 0.35 - (a.turnLook || 0)) * Math.min(1, dt * 4);
+    }
     // Syöminen: pää maassa nyppien (pieniä nykäyksiä, välillä kiskaisu kun lehti tai juuri irtoaa), sitten pää
     // nousee puoliväliin ja eläin märehtii (leuka jauhaa) ja vilkuilee; taas alas
     let chew = 0, lift = 0;
@@ -575,9 +622,10 @@ export class AnimalManager {
     } else a.chewing = false;
     a.eatLift = (a.eatLift || 0) + (lift - (a.eatLift || 0)) * Math.min(1, dt * 3);
     const gl = gr * (1 - a.eatLift);
-    rot(B.neck1, gz[0] * gl - 0.32 * al + nod + (a.state === 'flee' ? -0.15 : 0), a.lookYaw * 0.4);
-    rot(B.neck2, gz[1] * gl - 0.18 * al, a.lookYaw * 0.3);
-    rot(B.head, gz[2] * gl + 0.28 * al + chew, a.lookYaw * 0.3);
+    const tl = gi ? a.turnLook : 0;
+    rot(B.neck1, gz[0] * gl - 0.32 * al + nod + neckBase + (a.state === 'flee' ? -0.15 : 0), a.lookYaw * 0.4 + tl * 0.5);
+    rot(B.neck2, gz[1] * gl - 0.18 * al - (gi ? nod * 0.3 : 0), a.lookYaw * 0.3 + tl * 0.3);
+    rot(B.head, gz[2] * gl + 0.28 * al + chew + headBase - (gi ? nod * 0.4 : 0), a.lookYaw * 0.3 + tl * 0.2);
     // korvat: valppaana eteen, muuten välillä heilahdus
     a.earT -= dt;
     if (a.earT < 0) { a.earT = rnd(1.5, 6); a.ear = 1; }

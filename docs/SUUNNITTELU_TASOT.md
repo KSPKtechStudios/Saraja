@@ -121,6 +121,14 @@ Kuu on kalevalainen tulkinta: kultainen tai hopeinen, "kumottava" elävä kiekko
 - **Yöllä ei liian kirkas (käyttäjä):** pylväs on yöllä tumma ja juhlallinen siluetti. Hehku on vain hillitty korostus, ei valonheitin.
 - **Tekniikka (kokeiltu):** verkko seuraa kameraa kuten taivaskupu (aina äärettömän kaukana). Kolmiot lajitellaan kaukaisimmasta lähimpään, eikä syvyyttä kirjoiteta, joten jälkikäsittely näkee pylvään taivaana ja maasto piirtyy sen päälle. Utu, pilvet ja vuorokauden valo lasketaan samoista arvoista kuin taivaskuvussa.
 
+## Eläinten liike: hirvi ensin (tulossa)
+
+- Reitinhaku on kunnossa, liikkeen pitää näyttää elävältä eikä robotilta. Hirvi tehdään ensin, muut eläimet sen jälkeen samalla pohjalla (`src/gait.js`).
+- Sorkka pysyy tukivaiheessa paikallaan maassa ja keho kulkee sen yli. Jalat seuraavat maaston muotoa.
+- Käynti on nelitahtinen (vasen taka, vasen etu, oikea taka, oikea etu), ja pää nyökkää askeleen mukana. Pakoaskel on ravi, jossa ristikkäiset jalat liikkuvat yhdessä. Laukkaa hirvellä ei ole.
+- Hirven tunnistaa korkealle nousevasta etupolvesta, pitkälle taakse työntävistä takajaloista, tasaisesta selästä ja ravissa ojossa pysyvästä päästä.
+- Lapa liukuu askeleen mukana ja keho painuu sen verran, että jalat yltävät. Jokainen askel on hieman erilainen.
+
 ## Esineiden tyyli (v0.89.1)
 
 - **Mallityö on kivikirves.** Esineet ovat low poly -malleja (litteä varjostus, vähän tahkoja). Tekstuuri on pieni ja käsin harkittu pikselitekstuuri (64 × 64 px), ja siinä on rajattu väriportaikko.
