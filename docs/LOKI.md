@@ -2,6 +2,13 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
+## 2026-12-21 — Yötaivas (v0.91.3)
+- `src/sky.js`: yötaivas lasketaan pikseliruudukossa `pixDir()`/`pixCell()` (PX 0,0042 rad, eli noin 2,5 näyttöpikseliä atsimuutti- ja korkeusruudukossa, kiinni taivaassa, joten ruudukko ei väreile). Tähdet tulevat `starField()`-funktiosta: piste solussa, ja pikseli syttyy, jos sen keskusta on alle 0,5 PX:n päässä. Kerroksille annetaan oma siemen (seed). Vektorin siirto vakiolla rikkoi etäisyyden normalisoinnin, ja tämä selitti, miksi tähdet katosivat.
+- Linnunrata: tiheät tähtikerrokset (`dens` 230 ja 150), joiden kynnys riippuu vyöstä, tähtipilvistä ja pölykaistaleesta, sekä himmeä ditheröity usva (Bayer 4 × 4). Pelkkä usva näytti käyttäjästä huonolta.
+- Revontulet: 34 korkeuskerrosta, kaksi verhoa pohjoisessa (-z). Ohut verho (exp(-d²·14)) poisti viuhkamaiset säteet, jotka johtuivat paksusta verhosta. Valo on sileä. Pikseleitä on vain osassa reunojen ruutuja (ditheröinti) ja harvoina kipinöinä, koska täysi pikselöinti pilasi kokonaisuuden. Tapahtuma `startAurora()` käynnistyy todennäköisyydellä dt/900 syvänä yönä. Kun `auroraBoost` on päällä (voitto tai seita), revontulet ovat aina 0,6:n voimalla.
+- Tähdenlento: `met` (alku, suunta, pituus, kesto), joka piirretään janana pikselisuunnasta.
+- Taivas jätetään post.js:n yönäön ulkopuolelle syvyyden perusteella (depth > 0,99992).
+
 ## 2026-12-21 — Soihtu, fysiikkaliekki ja yönäkö (v0.91.2)
 - Uusi `src/flame.js`: `makeFlame(w, h, {seed, bright})` on pystyyn kääntyvä tasoliekki (ShaderMaterial, lisäävä sekoitus), jossa kaksi nousevaa fbm-kenttää repivät reunat. Fysiikka `stepFlame()` ajetaan liekin `onBeforeRender`-kutsussa: keskikohta ja kärki ovat jousia (k 160 / 55), joiden tavoite on ilmavirta = tuuli − tyven nopeus. Pystykiihtyvyys venyttää tai litistää liekkiä (`uStretch`), ja nopeus lisää pyörteisyyttä (`uTurb`). Jouset lasketaan alivaiheina (1/120 s), jotta ne ovat vakaat myös hitaalla ruudunpäivityksellä. Kloonattu liekki tarvitsee `resetFlame()`-kutsun (oma materiaali ja oma tila), koska `Material.clone()` kopioi yhteiset uniformit.
 - `src/torch.js` tehtiin uudelleen: umpinainen ydin ja yhdeksän litteää sälettä leveä puoli ulospäin. Ensimmäisessä versiossa säleet olivat säteittäin, jolloin ne näyttivät viuhkalta, ja käyttäjä hylkäsi sen. `makeTorch(false)` on sammunut soihtu.

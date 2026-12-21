@@ -2,6 +2,16 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
+## [0.91.3] — 2026-12-21
+### Lisätty
+- **Linnunrata.** Taivaalla kulkee tähtijoki, jossa on tuhansia pikselitähtiä, tähtipilviä, hentoa usvaa ja tumma pölykaistale.
+- **Revontulet ovat nyt satunnainen tapahtuma**, noin joka toinen tai kolmas yö. Ne kestävät 2–5 minuuttia. Pystysuorissa, säteilevissä verhoissa on vihreä alareuna ja purppurainen yläpää, ja ne vihertävät maisemaa hieman. Valo on sileä ja realistinen, mutta reunoilla on siellä täällä pikseleitä ja kirkkaimmissa kohdissa kipinöiviä pikseleitä.
+- **Tähdenlennot.** Selkeänä yönä taivaan halki kiitää silloin tällöin ohut juova.
+### Muutettu
+- **Yötaivas on pimeämpi, ja tähtiä on enemmän.** Tähdet ovat pikselitaidetta: niiden kirkkaus ja värisävy vaihtelevat, ja kirkkaimmilla on pieni reunus. Tähtitaivas kiertyy hitaasti Pohjantähden ympäri.
+- **Pilvet peittävät nyt tähdet, Linnunradan ja revontulet.** Aiemmin tähdet näkyivät pilvien läpi.
+- **Yönäön harmaannus ei enää koske taivasta**, joten revontulten värit säilyvät.
+
 ## [0.91.2] — 2026-12-21
 ### Muutettu
 - **Soihdulla on uusi malli: tervaspäresoihtu.** Kuorellisen männynoksan päähän on sidottu kahdella narukierroksella tiivis nippu pihkaisia tervaspäreitä. Päreiden latvat ovat eri pituisia ja hiiltyneet mustiksi, ja hiiltymän rajalla hehkuu kekäle. Nipusta on valunut pihkaa varteen. Tuohta ei enää ole.

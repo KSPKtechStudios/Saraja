@@ -583,3 +583,8 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
     - "Nuo tulen kipinät ovat liian suuria partikkeleita, ja niitä tulee liikaa."
     - "Onko tuo ruoho yöllä ehkä hieman vihreää? Vaikka liikakaan pimeys ei toki ole hyväksi, niin siellä on aika valoisaa yöaikaankin."
     - "Julkaise vain."
+261. "Ja sitten teet sellaisen seuraavaksi, että tuo yötaivas sellaiseksi kunnon pimeäksi, silloin tällöin sään mukaan pilviseksi, Linnunrata näkyviin, silloin tällöin siistit ja henkeäsalpaavat revontulet (ei aina, satunnainen tapahtuma), ja joskus, kun katsoo taivaalle, niin voi nähdä pienen tähdenlennon."
+    - "Nuo näyttävät nyt jo tosi hienoilta. Tee nuo ensin, ja sitten muista, että sekoittele siihenkin vienosti sitä sellaista pikselitaidemeininkiä, että sieltä voi erotella pikseleitä."
+    - "Tuo Linnunrata ei näytä hyvältä, kun se on vain usvaa. Jotenkin pitäisi ratkaista se, että se olisi valtava määrä tähtiä (ilman että koko peli lagaa viidensadan miljoonan pikselin takia)."
+    - "Siellä Linnunradassa saa kuitenkin olla pientä usvaa seassa, niin kuin siellä oikeastikin vähän on. Ja revontulissa älä tee niin pikselimäistä, kun se menee pilalle. Tämä on kuitenkin realismin ja pikselitaiteen fuusio. Mieluiten niin, että se on samaan aikaan tosi realistinen, mutta vähän pikseleitä siellä täällä."
+    - "Sen jälkeen julkaiset vain."

@@ -107,6 +107,9 @@ Uudelle saavutukselle piirretään oma kuvake `ACH_ICONS`-listaan. Ilman sitä k
 - Minikartan koko alue on aina paljastettu (näkösäde 92 m).
 - Tilavaikutukset ovat pyöreinä kuvakkeina kartan ulkokehällä: ensimmäinen vasemmalla hieman keskilinjan alapuolella, ja seuraavat kasautuvat vuorotellen ylös ja alas. Nimi näkyy hetken alkaessa ja osoittimen ollessa päällä.
 
+## Yötaivas (v0.91.3)
+Realismin ja pikselitaiteen fuusio: tähdet ja Linnunrata ovat pikseleitä (Linnunrata on rakennettu tähdistä, ja seassa on hentoa usvaa). Revontulet ovat sileitä ja realistisia, ja niissä on vain siellä täällä pikseleitä. Revontulet ovat satunnainen tapahtuma (ei joka yö), ja tähdenlentoja näkyy silloin tällöin. Pilvet peittävät taivaan.
+
 ## Esineiden tyyli (v0.89.1)
 
 - **Mallityö on kivikirves.** Esineet ovat low poly -malleja (litteä varjostus, vähän tahkoja). Tekstuuri on pieni ja käsin harkittu pikselitekstuuri (64 × 64 px), ja siinä on rajattu väriportaikko.

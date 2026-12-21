@@ -2,6 +2,7 @@
 // Yötaivas (v0.91.3): kaksi tähtikerrosta (himmeät tiheät ja kirkkaat, värilämpö vaihtelee), Linnunrata pölyvöineen,
 // taivas kiertyy vuorokaudessa Pohjantähden ympäri (napa 62° korkeudella pohjoisessa, -z). Revontulet ovat satunnainen
 // tapahtuma: pystysuorat verhot lasketaan 34 korkeuskerroksena (alhaalla vihreä, ylhäällä purppura, pystysäteet).
+// Tähdet ja Linnunrata ovat pikselitaidetta; revontulet ovat sileitä, ja niissä on pikseleitä vain siellä täällä.
 // Tähdenlento silloin tällöin. Pilvet peittävät tähdet, Linnunradan ja revontulet.
 import * as THREE from 'three';
 import { smooth } from './terrain.js';
@@ -87,7 +88,7 @@ void main(){
     float band = exp(-pow((b + wob) / (0.065 + 0.045 * core), 2.0));
     float cloudy = fbm3(sd * 7.0 + 2.0);
     float rift = smoothstep(0.03 + 0.02 * fbm3(sd * 6.0), 0.0, abs(b - 0.012 * sin(ang * 3.0) - (fbm3(sd * 3.0) - 0.5) * 0.07)) * smoothstep(0.3, 0.65, fbm3(sd * 7.0 + 4.0));
-    vec3 mw = mix(vec3(0.45, 0.52, 0.75), vec3(0.85, 0.76, 0.62), core * 0.7) * band * (0.25 + 0.75 * cloudy * cloudy) * (1.0 - 0.75 * rift) * (0.05 + 0.08 * core) * 0.4;   // vain himmeä pohjahehku
+    vec3 mw = mix(vec3(0.45, 0.52, 0.75), vec3(0.85, 0.76, 0.62), core * 0.7) * band * (0.25 + 0.75 * cloudy * cloudy) * (1.0 - 0.75 * rift) * (0.05 + 0.08 * core) * 0.75;   // hento usva tähtien seassa
     // tähdet: tiheä himmeä kerros (Linnunradassa tiheämpi) ja harva kirkas kerros
     // tähdet: himmeitä paljon (Linnunradassa tiheämmin), kirkkaita harvakseltaan
     vec2 c = pixCell(dq);
@@ -108,7 +109,6 @@ void main(){
   }
   // ---------- Revontulet: pystysuorat verhot korkeuskerroksina ----------
   if (aurora > 0.001 && d.y > 0.02) {
-    vec3 d = pixDir(d);
     float vis = (1.0 - cloudC) * (1.0 - cloud * 0.8) * smoothstep(0.02, 0.12, d.y);
     vec3 acc = vec3(0.0);
     float T = time;
@@ -127,7 +127,15 @@ void main(){
       acc += c * cur * rays * lw;
     }
     float pulse = 0.8 + 0.2 * sin(T * 0.7) * sin(T * 0.23 + 1.0);
-    col += dither(acc * 0.2 * aurora * pulse * vis, pixCell(d), 28.0);   // ditheroitu sävy
+    // realistinen, sileä valo; pikseleitä vain siellä täällä: osa haalistuvan reunan ruuduista porrastuu
+    // ditheroinnilla ja harvat ruudut kipinöivät valon kirkkaimmissa kohdissa
+    vec3 au = acc * 0.2 * aurora * pulse * vis;
+    vec2 ac = pixCell(d);
+    float lum = dot(au, vec3(0.3, 0.55, 0.15));
+    float fringe = smoothstep(0.004, 0.03, lum) * (1.0 - smoothstep(0.06, 0.16, lum)) * step(0.8, hash(vec3(floor(ac / 3.0), 3.0)));
+    au = mix(au, dither(au, ac, 30.0), fringe);
+    float glint = step(0.985, hash(vec3(ac, floor(time * 1.5)))) * smoothstep(0.05, 0.2, lum);
+    col += au * (1.0 + glint * 0.8);
   }
   gl_FragColor = vec4(col, 1.0);
   #include <colorspace_fragment>
