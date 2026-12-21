@@ -31,9 +31,10 @@ const PAL = {
   w: [[118, 88, 56], [158, 124, 82], [194, 162, 114], [222, 196, 148]],                      // paljas puu
   s: [[42, 42, 40], [66, 64, 60], [90, 88, 82], [116, 112, 104], [144, 140, 130], [184, 178, 166]],   // rae-kivi
   c: [[52, 42, 28], [92, 76, 50], [130, 110, 76], [166, 146, 104], [198, 180, 136]],          // kuitunaru
+  g: [[26, 32, 28], [40, 50, 44], [56, 68, 60], [84, 100, 90], [126, 142, 130], [196, 206, 196]],   // hiottu viherkivi
 };
 export const hash = (x, y) => { let h = (x * 374761393 + y * 668265263) ^ 0x5bd1e995; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
-export function axeTexture() {
+export function axeTexture(ground = false) {
   return canvasTex(64, 64, (g) => {
     const img = g.createImageData(64, 64);
     const put = (x, y, c) => { const i = (y * 64 + x) * 4; img.data[i] = c[0]; img.data[i + 1] = c[1]; img.data[i + 2] = c[2]; img.data[i + 3] = 255; };
@@ -60,7 +61,17 @@ export function axeTexture() {
     // Pyöristynyt harmaa rae-kivi: sävy tummenee perää kohti, rakeina harvat vaaleat ja tummat pilkut.
     // Terä on lohkottu kolmella iskulla: koverat kaaret, joiden reuna tumma ja sisäpinta vaaleampi, särmä vaalea.
     const scars = [[33, 5, 8], [34, 16, 8.5], [33, 27, 7.5]];
-    for (let sy = 0; sy < 32; sy++) for (let sx = 0; sx < 32; sx++) {
+    // Hiottu kirves: tumma vihertävä viherkivi (sitkeä emäksinen kivi), pinta hiottu sileäksi: tasainen sävy,
+    // harvat vaaleat rakeet, terä hiottu kirkkaaksi viisteeksi ja särmä melkein valkoinen.
+    if (ground) for (let sy = 0; sy < 32; sy++) for (let sx = 0; sx < 32; sx++) {
+      let k = sx < 4 ? 1 : sx < 22 ? 2 : sx < 29 ? 3 : 4;
+      if ((sy < 3 || sy > 28) && k > 1) k--;
+      if (sx > 6 && sx < 20 && (sy === 9 || sy === 10)) k = 3;   // kiilto
+      if (hash(sx + 90, sy + 7) > 0.975) k = Math.min(5, k + 1);
+      if (sx === 31) k = 5;
+      put(32 + sx, sy, PAL.g[k]);
+    }
+    else for (let sy = 0; sy < 32; sy++) for (let sx = 0; sx < 32; sx++) {
       let k = sx < 3 ? 2 : 3;
       if (sy < 3 || sy > 28) k = Math.max(1, k - 1);
       const hh = hash(sx + 90, sy + 7);
@@ -167,6 +178,47 @@ export function makeAxe() {
   const m = new THREE.Mesh(_axeGeo, _axeMat);
   m.castShadow = true;
   m.name = 'kivikirves';
+  return m;
+}
+
+// Hiottu kirves: sama muoto kuin kivikirveessä, mutta terä on hiottua viherkiveä
+let _gAxeMat = null;
+export function makeGroundAxe() {
+  makeAxe();
+  _gAxeMat ||= new THREE.MeshLambertMaterial({ map: axeTexture(true), flatShading: true, side: THREE.DoubleSide });
+  const m = new THREE.Mesh(_axeGeo, _gAxeMat);
+  m.castShadow = true;
+  m.name = 'hiottukirves';
+  return m;
+}
+
+// Sarvikuokka: risuvarsi (kivikirveen tekstuuri) ja sen päähän sidottu hirvensarven piikki, joka kaartuu terän
+// suuntaan (+x) ja alas. Lyhyt sarventynkä toisella puolella. Sarvi: kerma-ruskea, pituusuurteinen.
+let _pick = null;
+export function makePick() {
+  if (!_pick) {
+    makeAxe();
+    const U = (px) => px / 64, Vv = (px) => 1 - px / 64;
+    const haft = [], horn = [];
+    haft.push(...prism([[-0.15, 0.021, 0.004, 0.001], [-0.04, 0.022, -0.002, 0.002], [0.16, 0.023, 0.005, 0], [0.34, 0.023, 0.004, 0], [0.47, 0.02, 0.002, 0]], 7, U(0), U(32), Vv(0), Vv(64) + 0.001, 0.2));
+    haft.push(...xf(prism([[-0.018, 0.027], [0.018, 0.027]], 7, U(32), U(64), Vv(32), Vv(44), 0.5), { rz: 0.1, t: [0.003, 0.42, 0] }));
+    // piikki: renkaat [pituus, säde, kaari], kierretään osoittamaan +x
+    const tine = prism([[0, 0.03, 0, 0], [0.06, 0.028, 0.004, 0], [0.13, 0.022, 0.014, 0], [0.2, 0.016, 0.03, 0], [0.26, 0.009, 0.05, 0], [0.3, 0.003, 0.068, 0]], 7, 0, 1, 0, 1, 0.3);
+    horn.push(...xf(tine, { rz: -Math.PI / 2 + 0.1, t: [0.01, 0.42, 0] }));
+    horn.push(...xf(prism([[0, 0.03], [0.05, 0.027], [0.075, 0.018]], 7, 0, 1, 0, 1), { rz: Math.PI / 2, t: [-0.01, 0.42, 0] }));
+    const tex = canvasTex(16, 32, (g) => {
+      for (let y = 0; y < 32; y++) for (let x = 0; x < 16; x++) {
+        const k = (x % 3 === 0 ? 0.86 : 1) * (1 - y / 70) * (0.94 + hash(x, y) * 0.12);
+        g.fillStyle = `rgb(${(214 * k) | 0},${(196 * k) | 0},${(160 * k) | 0})`; g.fillRect(x, y, 1, 1);
+      }
+    }, { mip: false });
+    const grp = new THREE.Group();
+    grp.add(new THREE.Mesh(flatGeo(haft), _axeMat), new THREE.Mesh(flatGeo(horn), new THREE.MeshLambertMaterial({ map: tex, flatShading: true, side: THREE.DoubleSide })));
+    _pick = grp;
+  }
+  const m = _pick.clone();
+  m.traverse((o) => { if (o.isMesh) o.castShadow = true; });
+  m.name = 'sarvikuokka';
   return m;
 }
 

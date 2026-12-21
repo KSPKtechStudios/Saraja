@@ -192,6 +192,10 @@ export class Sfx {
   swish() { this.noise(0.15, 1800, 0.8, 0.12, 'bandpass'); }
   chop() { this.noise(0.12, 900, 1.2, 0.7); this.tone(140, 0.08, 'square', 0.12); }
   stone() { this.noise(0.09, 2600, 2, 0.6); this.tone(900, 0.05, 'square', 0.06); }
+  // tulenteko: vesi kuumalle kivelle sihisee höyrynä, ja kallio halkeaa ritisten ja paukahtaen
+  hiss() { this.noise(1.6, 4200, 0.5, 0.55, 'highpass'); this.noise(0.5, 600, 0.6, 0.4, 'lowpass'); }
+  crack() { for (let i = 0; i < 5; i++) this.noise(0.05 + i * 0.01, 1800 - i * 220, 2.5, 0.7 - i * 0.08, 'bandpass', 0.25 + i * 0.09 + Math.random() * 0.05); this.tone(70, 0.5, 'triangle', 0.35, 35, 0.3); }
+  pour() { this.noise(0.7, 900, 0.8, 0.35, 'lowpass'); this.noise(0.5, 2400, 1, 0.12, 'bandpass', 0.1); }
   fell() { this.noise(0.9, 300, 0.7, 0.6, 'lowpass'); this.tone(90, 0.6, 'triangle', 0.25, 40); }
   hit() { this.tone(220, 0.15, 'sawtooth', 0.22, 70); this.noise(0.1, 700, 1, 0.4); }
   splat() { this.noise(0.5, 320, 0.6, 1.1, 'lowpass'); this.noise(0.28, 1400, 1.2, 0.6, 'bandpass', 0.03); this.tone(62, 0.35, 'sine', 0.5, 28); this.noise(0.35, 700, 2.5, 0.35, 'bandpass', 0.12); }   // läts

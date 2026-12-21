@@ -188,6 +188,59 @@ export function pixelBird(h, mirror = false, grey = false) {
   return r;
 }
 
+// Saavutusten omat kuvakkeet samalla kullatulla pikselityylillä kuin joutsen: piirretään 256 x 256 -ruutuun
+// viivoina ja täyttöinä, ja aukot (halkeama, kiteen särmät) leikataan pois. Tuntematon tunniste = joutsen.
+const cut = (c, fn) => { c.save(); c.globalCompositeOperation = 'destination-out'; fn(); c.restore(); };
+const ACH_ICONS = {
+  // kalliomaalauksen hirvi: pitkä runko, hoikat jalat, kaula eteen ja ylös, iso roikkuva turpa ja korva
+  muinaismuistoja: (c) => {
+    c.beginPath(); c.ellipse(114, 130, 66, 24, -0.04, 0, Math.PI * 2); c.fill();
+    c.stroke(new Path2D('M70 144L62 214M94 150L92 216M140 150L144 216M162 140L174 210M52 124L36 140'));
+    c.stroke(new Path2D('M166 118L194 78'));
+    c.fill(new Path2D('M184 66L226 80L238 106L224 110L208 96L188 92Z'));
+    c.stroke(new Path2D('M186 72L170 52'));
+  },
+  // tulta ja vettä: liekki halkeavan kiven päällä ja putoava vesipisara
+  tulenteko: (c, sw) => {
+    c.fill(new Path2D('M24 226Q34 186 96 180Q172 174 228 206Q238 228 214 234L44 236Q24 236 24 226Z'));
+    cut(c, () => { c.lineWidth = sw * 0.5; c.stroke(new Path2D('M128 178L140 200L124 216L134 238')); });
+    c.fill(new Path2D('M130 160C80 156 76 112 98 76C102 98 112 102 114 88C112 62 126 40 130 16C148 48 162 64 158 94C166 86 170 76 168 64C196 100 190 156 130 160Z'));
+    c.fill(new Path2D('M52 40C32 78 30 102 54 106C78 102 74 78 52 40Z'));
+  },
+  // kvartsi: kolme kuusikulmaista, teräväkärkistä kidettä kivimukulasta; särmät leikattu ohuina viivoina
+  kvartsi: (c, sw) => {
+    const crystal = (x, y, a, hgt, wd) => {
+      c.save(); c.translate(x, y); c.rotate(a);
+      c.fill(new Path2D(`M0 ${-hgt}L${wd} ${-hgt + wd * 1.4}L${wd} 0L${-wd} 0L${-wd} ${-hgt + wd * 1.4}Z`));
+      cut(c, () => { c.lineWidth = sw * 0.45; c.stroke(new Path2D(`M${wd * 0.15} ${-hgt + 10}L${wd * 0.15} -8M${-wd + 4} ${-hgt + wd * 1.4 + 2}L${wd * 0.15} ${-hgt + wd * 1.4 + 14}L${wd - 4} ${-hgt + wd * 1.4 + 2}`)); });
+      c.restore();
+    };
+    crystal(84, 206, -0.5, 120, 22); crystal(176, 206, 0.5, 110, 20); crystal(128, 210, 0, 186, 26);
+    c.beginPath(); c.ellipse(128, 218, 96, 22, 0, 0, Math.PI * 2); c.fill();
+  },
+};
+const iconCache = new Map();
+export function achIcon(id, h, grey = false) {
+  const draw = ACH_ICONS[id];
+  if (!draw) return pixelBird(h, false, grey);
+  const key = id + h + (grey ? 'g' : '');
+  if (iconCache.has(key)) return iconCache.get(key);
+  const s = h / 256, w = h, sw = Math.max(15, 1.3 / s);
+  const cov = coverage(w, h, (c) => { c.scale(s, s); c.lineWidth = sw; c.lineCap = 'round'; c.lineJoin = 'round'; draw(c, sw); });
+  const m = new Uint8Array(w * h); for (let i = 0; i < w * h; i++) m[i] = cov[i] > 0.42 ? 1 : 0;
+  const cv = document.createElement('canvas'); cv.width = w + 3; cv.height = h + 3;
+  gild(m, w, h, cv, 1, 1);
+  if (grey) greyOut(cv);
+  const r = { cv };
+  iconCache.set(key, r);
+  return r;
+}
+function greyOut(cv) {
+  const c = cv.getContext('2d'), d = c.getImageData(0, 0, cv.width, cv.height);
+  for (let i = 0; i < d.data.length; i += 4) { const g = (d.data[i] * 0.3 + d.data[i + 1] * 0.59 + d.data[i + 2] * 0.11) * 0.5; d.data[i] = d.data[i + 1] = d.data[i + 2] = g; }
+  c.putImageData(d, 0, 0);
+}
+
 // Kopio kankaasta (välimuistin kuvaa ei saa liittää DOMiin useaan paikkaan)
 export function cloneCv(src) { const cv = document.createElement('canvas'); cv.width = src.width; cv.height = src.height; cv.getContext('2d').drawImage(src, 0, 0); return cv; }
 

@@ -6,7 +6,7 @@
 // Kirves ja nuija käyttävät pelin omia malleja (axe.js, club.js). Muut esineet on koottu tässä yksinkertaisista
 // low poly -muodoista, joiden tahkoilla on oma väri (litteä varjostus, kiinteä hajautus eikä satunnaisuutta).
 import * as THREE from 'three';
-import { makeAxe, hash } from './axe.js';
+import { makeAxe, makeGroundAxe, makePick, hash } from './axe.js';
 import { makeClub } from './club.js';
 
 const _c = new THREE.Color();
@@ -65,6 +65,33 @@ const capCol = (side, cap, axis = new THREE.Vector3(0, 1, 0)) => (n) => (Math.ab
 
 const MODELS = {
   kivikirves: () => makeAxe().clone(),
+  hiottukirves: () => makeGroundAxe().clone(),
+  sarvikuokka: () => makePick(),
+  // hirvensarvi: leveä lapio ja reunan piikit, kerma-ruskea
+  sarvi: () => {
+    const b = new Build(), col = (n) => (n.z > 0.3 ? [222, 204, 168] : n.z < -0.3 ? [150, 124, 92] : [190, 166, 128]);
+    b.add(lumpy(new THREE.IcosahedronGeometry(0.2, 1), 0.2, 5), col, { m: M(0.02, 0.02, 0, 0, 0, 0.3, 1.3, 0.75, 0.22), jitter: 0.12 });
+    b.add(cyl(0.035, 0.045, 0.22, 6), [176, 150, 112], { m: M(-0.24, -0.15, 0, 0, 0, 1.0) });
+    for (let i = 0; i < 5; i++) b.add(new THREE.ConeGeometry(0.03, 0.14, 5), col, { m: M(-0.1 + i * 0.075, 0.16 + Math.sin(i) * 0.02, 0, 0, 0, -0.3 + i * 0.12) });
+    return b.mesh();
+  },
+  // maitokvartsi: särmikäs valkoinen möhkäle ja pari kidettä
+  kvartsi: () => {
+    const b = new Build(), col = (n) => (n.y > 0.5 ? [250, 250, 248] : n.x > 0.3 ? [222, 226, 232] : n.y < -0.3 ? [150, 156, 166] : [196, 202, 212]);
+    b.add(lumpy(new THREE.OctahedronGeometry(0.17, 1), 0.35, 7), col, { m: M(0, -0.02, 0, 0.3, 0.5, 0.1, 1.2, 0.8, 1), jitter: 0.08 });
+    b.add(new THREE.ConeGeometry(0.045, 0.2, 6), col, { m: M(0.1, 0.12, 0.02, 0, 0, -0.35) });
+    b.add(new THREE.ConeGeometry(0.035, 0.14, 6), col, { m: M(0.02, 0.13, -0.04, 0.2, 0, 0.15) });
+    return b.mesh();
+  },
+  // tuohirove: valkoinen, mustat korkkiraot, ruskea reuna; vettä täynnä sininen pinta
+  tuohiastia: (water = false) => {
+    const b = new Build();
+    b.add(cyl(0.15, 0.12, 0.2, 10).toNonIndexed(), (n, p) => (n.y > 0.85 ? [70, 48, 30] : n.y < -0.85 ? [168, 120, 80] : Math.abs((p.y * 45) % 2) < 0.3 ? [44, 40, 36] : [236, 232, 220]), { jitter: 0.06 });
+    b.add(new THREE.TorusGeometry(0.15, 0.015, 4, 12), [150, 104, 64], { m: M(0, 0.1, 0, Math.PI / 2) });
+    if (water) b.add(new THREE.CircleGeometry(0.135, 12), [96, 168, 214], { m: M(0, 0.104, 0, -Math.PI / 2) });
+    return b.mesh();
+  },
+  vesiastia: () => MODELS.tuohiastia(true),
   nuija: () => makeClub().clone(),
   puu: (bark = [[92, 66, 42], [70, 50, 32]], end = [214, 176, 118], ring = [176, 132, 82]) => {
     const b = new Build();
@@ -184,7 +211,7 @@ const MODELS = {
 
 // kuvakkeen asento: pitkät esineet vinottain (varsi vasemmalta alhaalta oikealle ylös)
 const POSE = {
-  kivikirves: [0, 0.5, -0.75], nuija: [0, 0.5, -0.75], vasara: [0, 0.5, -0.75], soihtu: [0, 0.4, -0.6],
+  kivikirves: [0, 0.5, -0.75], hiottukirves: [0, 0.5, -0.75], sarvikuokka: [0, 0.5, -0.75], nuija: [0, 0.5, -0.75], vasara: [0, 0.5, -0.75], soihtu: [0, 0.4, -0.6],
   keihas: [0, 0.3, -0.785], puunuoli: [0, 0.3, -0.785], jousi: [0, 0.2, 0.75],
 };
 

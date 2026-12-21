@@ -1,6 +1,6 @@
 // Saraja — pääsilmukka ja pelilogiikka.
 import * as THREE from 'three';
-import { World, TYPES } from './world.js';
+import { World, TYPES, CRACKED } from './world.js';
 import { WATER_LEVEL, BIOME_NAMES, BIOME } from './terrain.js';
 import { Player } from './player.js';
 import { HiisiManager } from './hiisi.js';
@@ -58,6 +58,8 @@ import { Achievements } from './achievements.js';
 const SAVE_KEY = 'saraja-save-v1';
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const hex = (c) => '#' + c.toString(16).padStart(6, '0');
+const VEIN_HEAT = 30;   // s tulen vieressä, kunnes kvartsisuonen kallio on tulikuuma
+const _veinCol = new THREE.Color(), _artV = new THREE.Vector3();
 
 class Game {
   constructor() {
@@ -145,7 +147,7 @@ class Game {
     const p = this.player;
     const data = {
       v: 1, seed: this.world.seed, pos: [p.pos.x, p.pos.y, p.pos.z], hp: p.hp, inv: this.inv.toJSON(),
-      removed: [...this.world.removed], fires: this.campfires.list.map((f) => [f.x, f.z]),
+      removed: [...this.world.removed], cracked: [...this.world.cracked], fires: this.campfires.list.map((f) => [f.x, f.z]),
       awake: this.world.seitas.filter((s) => s.awake).map((s) => s.god.id),
       t: this.sky.t, day: this.sky.day, respawn: this.respawn, won: this.won,
       buffs: (p.buffs || []).map((b) => [b.k, Math.round(b.t)]), markers: this.map?.markers || [], builds: this.builds?.toJSON() || [],
@@ -177,7 +179,7 @@ class Game {
     this.weather = new Weather(this.scene);
     this.sky.weather = this.weather.cur;
     this.debris = new Particles(this.scene, 500, 0.17); // tuulessa lentävät lehdet ja roskat
-    this.world = new World(this.scene, seed, new Set(save?.removed || []));
+    this.world = new World(this.scene, seed, new Set(save?.removed || []), new Set(save?.cracked || []));
     this.gore?.clear(); this.gore = new Gore(this.scene, this.world.terrain);
     if (this.waterfx) this.waterfx.T = this.world.terrain;
     this.player = new Player(this.scene, this.world);
@@ -595,6 +597,7 @@ class Game {
     }
     if (!best) return;
     const def = TYPES[best.type];
+    if (def.vein) { this.hitVein(best, W); return; }
     if (W.axe && (best.tier ?? def.tier ?? 1) > (this.dev?.axe2 ? 2 : W.tier || 1)) {   // järeä tai kova puu: kivikauden terä kimpoaa
       this.sfx.stone(); this.particles.emit(best.x, Math.max(best.y, p.pos.y) + 1, best.z, 5, 0xd8d0b8, { speed: 2, up: 2 });
       if (!(this.hardT > performance.now())) { this.hardT = performance.now() + 4000; this.ui.toast(`Terä kimpoaa. ${def.tier >= 2 && ['honka', 'kelo', 'konkelo'].includes(best.type) ? 'Puu on liian kova' : 'Puu on liian järeä'} kivikirveelle: tarvitset paremman kirveen. Kivikirveellä kaatuvat nuoret ja pienet puut.`, 'bad'); }
@@ -628,6 +631,107 @@ class Game {
     }
   }
 
+  // ---------- Kvartsi: suoni -> tulenteko -> sarvikuokka ----------
+  // Suoni kuumenee, kun nuotio palaa sen vieressä (VEIN_HEAT s). Kuumaan kallioon kaadettu vesi halkaisee sen
+  // (tallessa world.cracked), ja haljennut kvartsi väännetään irti sarvikuokalla. Kivityökalu ja nyrkki kimpoavat.
+  veinState(v) {
+    if (this.world.cracked.has(v.id)) return 'cracked';
+    const h = this.world.veinHeat.get(v.id) || 0;
+    return h >= VEIN_HEAT ? 'hot' : h > 0.5 && this.veinFire(v) ? 'heating' : 'cold';
+  }
+  veinFire(v) { return this.campfires.list.some((f) => Math.hypot(f.x - v.x, f.z - v.z) < 3.4); }
+  veinPos(v, out = 0.12) { return [v.x + (v.nx || 0) * out, v.y, v.z + (v.nz || 0) * out]; }
+
+  hitVein(v, W) {
+    const now = performance.now(), [x, y, z] = this.veinPos(v), st = this.veinState(v);
+    this.sfx.stone();
+    if (st !== 'cracked' || !W.pry) {
+      this.particles.emit(x, y, z, 6, 0xfff6e0, { speed: 2.5, up: 2, life: 0.35, glow: 0.6 });   // kipinät: terä kimpoaa
+      if (!(this.veinT > now)) {
+        this.veinT = now + 5000;
+        this.ui.toast(st === 'cracked' ? 'Halkeama on tiukka. Haljennut kvartsi väännetään irti sarvikuokalla (hirvensarvi, 2 puuta ja nahka).'
+          : st === 'hot' ? 'Kallio on tulikuuma! Kaada siihen kylmää vettä tuohiastiasta (E).'
+          : 'Valkoinen kvartsi on kovempaa kuin kivi: terä kimpoaa. Vanhat louhijat haljaisivat kallion tulella ja vedellä: sytytä nuotio suonen viereen (B).', st === 'cracked' || st === 'hot' ? '' : 'bad');
+      }
+      return;
+    }
+    v.hp -= W.mine || 1;
+    this.particles.emit(x, y, z, 10, 0xeeeeea, { speed: 3, up: 3, life: 0.6 });
+    if (v.hp > 0) return;
+    this.world.removeItem(v);
+    this.world.cracked.delete(v.id);
+    this.particles.emit(x, y, z, 30, 0xf2f2ee, { speed: 4, up: 4, spread: 1 });
+    this.sfx.fell();
+    this.gain('kvartsi', 2 + (Math.random() < 0.5 ? 1 : 0));
+    this.gain('kivi', 1);
+    this.ach.unlock('kvartsi');
+    this.save();
+  }
+
+  douseVein(v) {
+    const [x, y, z] = this.veinPos(v, 0.25);
+    this.inv.remove('vesiastia', 1); this.inv.add('tuohiastia', 1); this.ui.inv(this.inv);
+    this.world.cracked.add(v.id); this.world.veinHeat.delete(v.id);
+    v.mesh.setColorAt(v.index, CRACKED); v.mesh.instanceColor.needsUpdate = true;
+    this.sfx.pour(); this.sfx.hiss(); this.sfx.crack();
+    this.particles.emit(x, y, z, 50, 0xf4f4f2, { speed: 1.6, up: 3.5, grav: -1.5, life: 2.2, spread: 0.8 });   // höyry
+    this.particles.emit(x, y, z, 14, 0xd8d4cc, { speed: 3.5, up: 2.5, life: 0.6 });                              // sirpaleet
+    this.ach.unlock('tulenteko');
+    this.ui.toast('Kylmä vesi kohtaa kuuman kiven: kallio halkeaa ritisten! Väännä kvartsi irti sarvikuokalla.' +
+      (this.inv.count('sarvikuokka') ? '' : ' Sarvikuokka tehdään hirvensarvesta, puusta ja nahasta.'), 'good');
+    this.save();
+  }
+
+  // kuumeneminen ja jäähtyminen 4 kertaa sekunnissa: väri hehkuu oranssina, savu ja kipinät
+  updateVeins(dt) {
+    this.veinAcc = (this.veinAcc || 0) + dt;
+    if (this.veinAcc < 0.25) return;
+    const st = this.veinAcc, p = this.player, Wd = this.world;
+    this.veinAcc = 0;
+    for (const v of Wd.nearbyItems(p.pos.x, p.pos.z, 45)) {
+      if (v.type !== 'kvartsisuoni' || Wd.cracked.has(v.id)) continue;
+      const fire = this.veinFire(v), was = Wd.veinHeat.get(v.id) || 0;
+      if (!fire && was === 0) continue;
+      const h = fire ? Math.min(VEIN_HEAT * 1.5, was + st) : Math.max(0, was - st * 0.4);
+      Wd.veinHeat.set(v.id, h);
+      const k = Math.min(1, h / VEIN_HEAT) ** 1.5;
+      _veinCol.setRGB(1 + k * 1.3, 1 + k * 0.05, 1 - k * 0.5);
+      v.mesh.setColorAt(v.index, _veinCol); v.mesh.instanceColor.needsUpdate = true;
+      const [x, y, z] = this.veinPos(v, 0.2), near = Math.hypot(v.x - p.pos.x, v.z - p.pos.z) < 25;
+      if (fire && Math.random() < 0.6) this.particles.emit(x, y + 0.3, z, 1, 0x9a948c, { speed: 0.3, up: 1.2, grav: -0.3, life: 2, spread: 0.5 });
+      if (h >= VEIN_HEAT && Math.random() < 0.8) this.particles.emit(x, y, z, 2, 0xffa040, { speed: 0.8, up: 1.4, life: 0.6, spread: 0.6, glow: 1 });
+      if (near && fire && was < 1 && h >= 1) this.ui.toast('Tuli alkaa kuumentaa kalliota…');
+      if (near && was < VEIN_HEAT && h >= VEIN_HEAT) this.ui.toast('Kallio on tulikuuma! Kaada siihen kylmää vettä.' +
+        (this.inv.count('vesiastia') ? '' : this.inv.count('tuohiastia') ? ' Täytä tuohiastia rannassa (E).' : ' Tuohiastia tehdään 2 tuohesta ja pihkasta, ja se täytetään rannassa.'), 'good');
+    }
+  }
+
+  // Muinaismuistoja: kalliomaalauksen löytää, kun on alle 5 m päässä tai katsoo sitä läheltä (alle 16 m,
+  // maalaus kuvan keskellä ja kääntynyt kameraan päin).
+  updateRockArt(dt) {
+    if (this.ach.has('muinaismuistoja')) return;
+    this.artAcc = (this.artAcc || 0) + dt;
+    if (this.artAcc < 0.3) return;
+    this.artAcc = 0;
+    const p = this.player, W = this.world, cam = this.camera, cx = Math.floor(p.pos.x / 48), cz = Math.floor(p.pos.z / 48);
+    const fwd = cam.getWorldDirection(_artV);
+    for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) {
+      const ap = W.chunks.get(W.key(cx + i, cz + j))?.cliff?.userData.artPos;
+      if (!ap) continue;
+      for (const a of ap) {
+        const dP = Math.hypot(a.p.x - p.pos.x, a.p.y - p.pos.y - 1.2, a.p.z - p.pos.z);
+        const tx = a.p.x - cam.position.x, ty = a.p.y - cam.position.y, tz = a.p.z - cam.position.z, dC = Math.hypot(tx, ty, tz);
+        const look = dC < 16 && (tx * fwd.x + ty * fwd.y + tz * fwd.z) / dC > 0.96 && -(tx * a.n.x + ty * a.n.y + tz * a.n.z) / dC > 0.25;
+        if (dP < 5 || look) { this.ach.unlock('muinaismuistoja'); return; }
+      }
+    }
+  }
+
+  nearWater() {
+    const p = this.player, T = this.world.terrain, fx = Math.sin(p.facing), fz = Math.cos(p.facing);
+    return p.swimming || T.height(p.pos.x, p.pos.z) < WATER_LEVEL - 0.05 || T.height(p.pos.x + fx * 1.3, p.pos.z + fz * 1.3) < WATER_LEVEL - 0.15;
+  }
+
   findFocus() {
     const p = this.player;
     let best = null, bd = Infinity;
@@ -636,6 +740,14 @@ class Game {
       if (d < 4.5 && d < bd) { bd = d; best = { kind: 'seita', target: s }; }
     }
     if (best) return best;
+    {
+      const fx = Math.sin(p.facing), fz = Math.cos(p.facing);
+      for (const it of this.world.nearbyItems(p.pos.x, p.pos.z, 2.2)) {
+        if (it.type !== 'kvartsisuoni') continue;
+        const dx = it.x - p.pos.x, dz = it.z - p.pos.z, d = Math.hypot(dx, dz);
+        if (d < 2.8 && (dx * fx + dz * fz) / Math.max(d, 0.01) > 0.2 && Math.abs(it.y - p.pos.y - 1) < 1.8) return { kind: 'vein', target: it };
+      }
+    }
     for (const it of this.world.nearbyItems(p.pos.x, p.pos.z, 2.2)) {
       if (!TYPES[it.type]?.pick) continue;
       const d = Math.hypot(it.x - p.pos.x, it.z - p.pos.z);
@@ -648,6 +760,7 @@ class Game {
     if (car) return { kind: 'carcass', target: car };
     const nf = this.campfires.nearest(p.pos.x, p.pos.z);
     if (nf && nf.dist < 3.2 && this.inv.count('raakaliha') && !this.cook) return { kind: 'cook', target: nf };
+    if (this.inv.count('tuohiastia') && this.nearWater()) return { kind: 'fill' };
     const fx = Math.sin(p.facing), fz = Math.cos(p.facing);
     for (const it of this.world.nearbyItems(p.pos.x + fx * 1.1, p.pos.z + fz * 1.1, 0.9)) {
       const def = TYPES[it.type];
@@ -678,6 +791,18 @@ class Game {
       this.cook = { t: 0, dur: 6, x: focus.target.x, z: focus.target.z };
       this.sfx.fire();
       this.ui.inv(this.inv);
+    } else if (focus.kind === 'vein') {
+      const v = focus.target, st = this.veinState(v);
+      if (st === 'hot' && this.inv.count('vesiastia')) this.douseVein(v);
+      else if (st === 'hot') this.ui.toast(this.inv.count('tuohiastia') ? 'Tuohiastia on tyhjä: täytä se rannassa (E).' : 'Tarvitset vettä: tuohiastia (2 tuohta ja pihka), joka täytetään rannassa.', 'bad');
+      else if (st === 'cracked') this.ui.toast('Haljennut kvartsi väännetään irti sarvikuokalla: lyö sitä sarvikuokka kädessä.');
+      else this.ui.toast(st === 'heating' ? 'Anna tulen kuumentaa kalliota. Kun se on tulikuuma, kaada siihen kylmää vettä.' : 'Kvartsi on liian kovaa kivityökaluille. Sytytä nuotio suonen viereen (B): tuli kuumentaa kallion, ja kylmä vesi halkaisee sen.');
+    } else if (focus.kind === 'fill') {
+      this.inv.remove('tuohiastia', 1); this.inv.add('vesiastia', 1); this.ui.inv(this.inv);
+      this.sfx.pour();
+      const p = this.player;
+      this.particles.emit(p.pos.x + Math.sin(p.facing) * 0.8, WATER_LEVEL + 0.1, p.pos.z + Math.cos(p.facing) * 0.8, 10, 0xcfe4ec, { speed: 1, up: 1.5, life: 0.5 });
+      this.ui.toast('Tuohiastia on täynnä vettä.', 'good');
     } else if (focus.kind === 'pick') {
       const it = focus.target;
       const [k, n] = TYPES[it.type].pick;
@@ -786,7 +911,9 @@ class Game {
     const p = this.player;
     const puu = this.inv.count('puu'), kivi = this.inv.count('kivi');
     if (puu < 5 || kivi < 3) { this.ui.toast(`Nuotioon tarvitaan 5 puuta ja 3 kiveä (sinulla ${puu} ja ${kivi}).`, 'bad'); return; }
-    const x = p.pos.x + Math.sin(p.facing) * 2.2, z = p.pos.z + Math.cos(p.facing) * 2.2;
+    let x = p.pos.x + Math.sin(p.facing) * 2.2, z = p.pos.z + Math.cos(p.facing) * 2.2;
+    const f = this.findFocus();   // kvartsisuonen edessä tuli sytytetään kallion juurelle suonen alle
+    if (f?.kind === 'vein') { x = f.target.x + (f.target.nx || 0) * 1.0; z = f.target.z + (f.target.nz || 0) * 1.0; }
     if (this.world.terrain.height(x, z) < 0.3) { this.ui.toast('Et voi sytyttää tulta veteen.', 'bad'); return; }
     this.inv.remove('puu', 5); this.inv.remove('kivi', 3);
     this.campfires.add(x, z);
@@ -893,11 +1020,19 @@ class Game {
 
     let prompt = '';
     if (focus?.kind === 'seita') prompt = focus.target.awake ? `<b>[E]</b> Kuuntele: ${focus.target.god.name}` : `<b>[E]</b> Herätä seita: <span style="color:${hex(focus.target.god.color)}">${focus.target.god.name}</span>`;
-    else if (focus?.kind === 'pick') prompt = `<b>[E]</b> Poimi ${{ lakka: 'lakat', mustikka: 'mustikat', vadelma: 'vadelmat', sieni: 'sienet', risu: 'risu', kelorisu: 'risu', pikkukivi: 'kivi' }[focus.target.type]}`;
+    else if (focus?.kind === 'pick') prompt = `<b>[E]</b> Poimi ${{ lakka: 'lakat', mustikka: 'mustikat', vadelma: 'vadelmat', sieni: 'sienet', risu: 'risu', kelorisu: 'risu', pikkukivi: 'kivi', irtokivi: 'kivi' }[focus.target.type] || 'esine'}`;
     else if (focus?.kind === 'build') prompt = `<b>[E]</b> ${this.builds.label(focus.target)}`;
     else if (focus?.kind === 'carcass') prompt = `<b>[E]</b> Nylje: ${focus.target.S ? focus.target.S.name.toLowerCase() : 'jänis'}`;
     else if (focus?.kind === 'cook') prompt = `<b>[E]</b> Paista liha (${this.inv.count('raakaliha')})`;
     else if (this.cook) prompt = `Liha paistuu… ${Math.ceil(this.cook.dur - this.cook.t)} s`;
+    else if (focus?.kind === 'vein') {
+      const st = this.veinState(focus.target), pct = Math.round(100 * Math.min(1, (this.world.veinHeat.get(focus.target.id) || 0) / VEIN_HEAT));
+      prompt = st === 'cracked' ? (this.ui.selectedItem() === 'sarvikuokka' ? '<b>[Hiiri]</b> Väännä kvartsi irti' : 'Haljennut kvartsisuoni: väännä irti sarvikuokalla')
+        : st === 'hot' ? (this.inv.count('vesiastia') ? '<b>[E]</b> Kaada vettä kuumaan kallioon' : 'Kallio on tulikuuma: kaada siihen vettä (tuohiastia)')
+        : st === 'heating' ? `Tuli kuumentaa kalliota… ${pct} %`
+        : 'Kvartsisuoni: liian kova kivityökalulle. <b>[B]</b> Sytytä nuotio viereen';
+    }
+    else if (focus?.kind === 'fill') prompt = '<b>[E]</b> Täytä tuohiastia vedellä';
     else if (focus?.kind === 'chop') prompt = '<b>[Hiiri]</b> Kaada puu';
     else if (focus?.kind === 'mine') prompt = '<b>[Hiiri]</b> Louhi kiveä';
     if (!this.building) this.ui.prompt(prompt);
@@ -908,6 +1043,8 @@ class Game {
     if (warm) p.hp = Math.min(p.maxHp, p.hp + 3 * dt);
     if (warm && p.wetT > 0) p.wetT = Math.max(0, p.wetT - 5 * dt);   // tuli kuivattaa nopeasti
     this.updateFood(dt);
+    this.updateVeins(dt);
+    this.updateRockArt(dt);
     this.arrows.update(dt, this);
     // soihtu kädessä: lämmin lepattava valo ja kipinöitä
     const torch = this.ui.selectedItem() === 'soihtu' && !p.swimming && p.alive;

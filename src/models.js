@@ -3,7 +3,7 @@
 // Puut koostuvat kahdesta ryhmästä: 0 = runko, 1 = lehvästö (eri materiaalit).
 import * as THREE from 'three';
 import { mergeVertices, mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { hash2 } from './noise.js';
+import { hash2, makeRng } from './noise.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { ConvexGeometry } from 'three/examples/jsm/geometries/ConvexGeometry.js';
 import kuusiGlb from '../assets/models/kuusi.glb';
@@ -505,6 +505,34 @@ export function makeTalusRock(seed) {
   const p = g.attributes.position, uv = new Float32Array(p.count * 2);
   for (let i = 0; i < p.count; i++) { uv[i * 2] = (p.getX(i) + p.getZ(i) * 0.7) * 0.32; uv[i * 2 + 1] = (p.getY(i) + p.getZ(i) * 0.4) * 0.32; }
   g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+  return g;
+}
+
+// Kvartsisuoni: kallion kylkeen upotettu maitokvartsin juoni. Paikallisakselit: x = juonen suunta (noin 1,8 m),
+// y = leveys (0,2–0,35 m), z = ulos kalliosta (pullistuu 5–10 cm pinnasta). Pääjuoni on pitkä, kapeneva linssi,
+// ja sen vieressä on pari pienempää kvartsipahkaa. Kärjet karhennettu, väri tekstuurista (maitomainen ja harmaa läikkä).
+export function makeQuartzVein() {
+  const r = makeRng(4711), parts = [];
+  const lens = (cx, cy, L, W, T, n) => {
+    const pts = [];
+    for (let i = 0; i < n; i++) {
+      const t = r() * 2 - 1, a = r() * Math.PI * 2, taper = Math.pow(1 - t * t, 0.55);
+      pts.push(new THREE.Vector3(cx + t * L, cy + Math.cos(a) * W * taper * (0.75 + r() * 0.35) + t * L * 0.08, Math.sin(a) * T * taper * (0.7 + r() * 0.4)));
+    }
+    return new ConvexGeometry(pts);
+  };
+  // pääjuoni kuutena limittäisenä, aaltoilevana jaksona (leveys vaihtelee 5–13 cm) ja pari sivuhaaraa
+  for (let i = 0; i < 6; i++) {
+    const x = -0.85 + i * 0.34, y = Math.sin(i * 1.3) * 0.05;
+    parts.push(lens(x, y, 0.24 + r() * 0.08, 0.06 + r() * 0.07, 0.09 + r() * 0.04, 22));
+  }
+  parts.push(lens(0.25, 0.13, 0.2, 0.04, 0.07, 14), lens(-0.45, -0.12, 0.16, 0.035, 0.06, 12), lens(0.62, -0.1, 0.12, 0.05, 0.08, 12));
+  const g = roughen(mergeGeometries(parts.map((q) => (q.index ? q.toNonIndexed() : q))), 9, 0.025);
+  g.computeVertexNormals();
+  const P = g.attributes.position, uv = new Float32Array(P.count * 2), col = new Float32Array(P.count * 3).fill(1);
+  for (let i = 0; i < P.count; i++) { uv[i * 2] = P.getX(i) * 0.45 + 0.5; uv[i * 2 + 1] = P.getY(i) * 0.45 + P.getZ(i) * 0.3 + 0.5; }
+  g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+  g.setAttribute('color', new THREE.BufferAttribute(col, 3));
   return g;
 }
 

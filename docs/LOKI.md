@@ -2,6 +2,35 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
+## 2026-12-21 — Kvartsiketju, Muinaismuistoja ja saavutusikonit (v0.87.0)
+- **Kvartsisuoni** on uusi TYPES-tyyppi `kvartsisuoni` (`vein: true`, `rock: true`, hp 4, `pass: true`).
+  - Malli: `makeQuartzVein` (kuusi limittäistä aaltoilevaa linssiä ja kolme sivuhaaraa); tekstuuri `quartzTexture`.
+  - Sijoitus: `buildCliffs`-silmukan jälkeen kevyen muodon (`tgOf`) pinnalle `castOut`-säteellä. Tahkon pitää olla pystyhkö (|n.y| < 0.5) ja korkeus maasta 0,35–1,9 m. Suonen suunta kallistuu ±46°, kolme pistettä tarkistetaan pinnalla, eikä suoni saa osua toisen lohkareen sisään.
+  - Tunniste on `KQ<gx>:<gz>`.
+- **Tila:**
+  - `world.cracked` tallennetaan Settinä (`save.cracked`).
+  - `veinHeat` on Map: kuumenee 30 s nuotion (3,4 m) vieressä ja jäähtyy 0,4/s.
+  - `updateVeins` käy 0,25 s välein 45 m säteellä ja hoitaa sävyn valkoisesta oranssiin, savun, kipinät ja ilmoitukset.
+- **Toiminnot:**
+  - `hitVein`: kivityökalu kimpoaa ja kehote kertoo seuraavan askeleen. Haljennut suoni ja `W.pry` (sarvikuokka) tuottavat vahinkoa.
+  - `douseVein`: vesiastia → tuohiastia, halkeama, äänet `hiss`, `crack` ja `pour`, höyry.
+  - `findFocus` sai uudet tyypit `vein` (2,8 m edessä) ja `fill` (tuohiastia veden lähellä).
+  - B tähdättäessä suonta asettaa nuotion suonen normaalin suuntaan.
+- **Esineet:**
+  - sarvi (hirven saalis), kvartsi, tuohiastia, vesiastia, sarvikuokka (`pry`) ja hiottukirves (tier 2, `axe`);
+  - kädessä pidettävät mallit `makeGroundAxe` (vihreäkivi, hiottu) ja `makePick` (risuvarsi ja sarvenpiikki);
+  - kuvakkeet tehty. Tuohiastian kansi tummaksi ja vesipinta kannen päälle (vesi jäi ennen piiloon).
+- **Muinaismuistoja:** `buildCliffs` tallentaa `mesh.userData.artPos`. `updateRockArt` (0,3 s) avaa saavutuksen, kun pelaaja on alle 5 m päässä tai kamera on alle 16 m päässä ja katsoo maalausta (dot > 0,96, maalaus kameraan päin).
+- **Saavutusikonit:** `achIcon(id, h, grey)` tiedostossa `logo.js` piirtää `ACH_ICONS`-muodot (Path2D, aukot destination-outilla) `coverage`- ja `gild`-funktioilla. Tuntematon tunniste piirtää joutsenen. `achievements.next()` vaihtaa kuvakkeen ilmoituksittain, ja `menu.renderAch` käyttää samaa funktiota.
+- **Korjaus:** irtokiven poimintakehote näytti `undefined`.
+- **Devtools:** napit "Lähin kvartsisuoni" ja "Lähin kalliomaalaus".
+- **Testit** (Playwright, siemen kallio7):
+  - 9 suonta 52 kalliolohkossa;
+  - kivikirves kimpoaa, nuotio kuumentaa (33 s), vesi halkaisee, sarvikuokka irrottaa (2 kvartsia);
+  - hiottu kirves kaatoi hongan 7 iskulla, kivikirves ei;
+  - Muinaismuistoja avautui maalauksen edessä;
+  - ei sivuvirheitä.
+
 ## 2026-12-17 — Rakennustilan hiiriohjaus (v0.67.0)
 - Jatkettiin haarassa `claude/gallant-knuth-qv8irj`.
 - `BuildSystem.update`: hiiren rulla kiertää valittua rakennuspalaa 90° per pykälä; R säilyy vaihtoehtoisena kiertokomentona.

@@ -25,7 +25,7 @@ export const SPECIES = {
   hirvi: {
     // hirvi: suuri ja raskas; käynti hidas ja pitkin askelin, pakoon raskas ravi polvet korkealla (stride = askelpituus,
     // lift = jalan nosto). Peura: kevyempi, pakenee laukaten ja välillä loikaten (bound = loikkien väli s).
-    name: 'Hirvi', glb: hirviGlb, herd: [1, 2], scale: [1.25, 1.42], walk: 0.95, trot: 4.2, flee: 5.6, cruise: 4.3, fleeGait: 'trot', stride: 1.35, lift: 1.7, hp: 90, loot: { raakaliha: 5, nahka: 2, luu: 2 },
+    name: 'Hirvi', glb: hirviGlb, herd: [1, 2], scale: [1.25, 1.42], walk: 0.95, trot: 4.2, flee: 5.6, cruise: 4.3, fleeGait: 'trot', stride: 1.35, lift: 1.7, hp: 90, loot: { raakaliha: 5, nahka: 2, luu: 2, sarvi: 1 },
     legLen: 1.32, r: 0.55, half: 0.95, labelY: 2.45, sight: 44, hear: 1.0, smell: 70, fleeDist: 24, run: [70, 170], turn: 1.7, zig: 0.08, antler: 0.55,
     graze: [0.5, 0.4, 0.45], weight: 0.45,
   },

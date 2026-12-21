@@ -1,8 +1,11 @@
 // Saavutukset: avataan kerran (tallessa selaimessa), avautuessa ruudun yläreunaan liukuu ilmoitus ja soi ääni.
-import { pixelBird, cloneCv, place, pxDev } from './logo.js';
+import { achIcon, cloneCv, place, pxDev } from './logo.js';
 
 export const ACHIEVEMENTS = [
   { id: 'tervetuloa', name: 'Tervetuloa Sarajaan', desc: 'Synnyit maailmaan. Mitään et vielä osaa, mutta hengität jo erinomaisesti.' },
+  { id: 'muinaismuistoja', name: 'Muinaismuistoja', desc: 'Löysit punamullalla maalatun kalliomaalauksen. Joku seisoi tässä tuhansia vuosia ennen sinua.' },
+  { id: 'tulenteko', name: 'Tulta ja vettä', desc: 'Kuumensit kallion nuotiolla ja halkaisit sen kylmällä vedellä, niin kuin vanhat louhijat.' },
+  { id: 'kvartsi', name: 'Kiveä kovempi', desc: 'Väänsit sarvikuokalla irti ensimmäisen kvartsisi.' },
 ];
 const KEY = 'saraja-saavutukset';
 const SHOW_MS = 5200;
@@ -13,8 +16,10 @@ export class Achievements {
     try { this.got = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { this.got = {}; }
     this.queue = [];
     this.el = document.getElementById('ach');
-    // pikselijoutsen samassa pikselikoossa kuin valikon koristeet
-    const icon = () => { const ic = this.el.querySelector('.ach-icon'); ic.innerHTML = ''; ic.append(place(cloneCv(pixelBird(Math.round(44 / (pxDev() / (devicePixelRatio || 1)))).cv))); };
+    // saavutuksen oma kuvake (joutsen, hirvi, tuli ja vesi, kvartsi...) samassa pikselikoossa kuin valikon koristeet
+    this.iconId = 'tervetuloa';
+    const icon = () => { const ic = this.el.querySelector('.ach-icon'); ic.innerHTML = ''; ic.append(place(cloneCv(achIcon(this.iconId, Math.round(44 / (pxDev() / (devicePixelRatio || 1)))).cv))); };
+    this.icon = icon;
     icon(); addEventListener('resize', icon);
   }
   has(id) { return !!this.got[id]; }
@@ -36,6 +41,7 @@ export class Achievements {
     const a = this.queue.shift();
     if (!a) { this.busy = false; return; }
     this.busy = true;
+    this.iconId = a.id; this.icon();
     this.el.querySelector('.ach-name').textContent = a.name;
     this.el.querySelector('.ach-desc').textContent = a.desc;
     this.el.classList.remove('hidden', 'out');

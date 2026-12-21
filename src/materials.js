@@ -408,7 +408,8 @@ export function makeVegetationMaterials() {
     bushLeaves: windify(lam({ map: bushLeaf, alphaTest: 0.5, side: THREE.DoubleSide }), 0.08, 0.02, 'bush', 1.1),
     rock: mossify(lam({ map: TX.boulderTexture() }), 0.6, 'rock'),
     cliffRock: cliffMoss(lam({ map: TX.cliffTexture() }), 'cliff'),   // kallioseinä ja louhikko: sammal ylätahkoilla
-    shoreRock: lam({ map: TX.boulderTexture() }),   // rantakivet: veden huuhtomia, ei sammalta
+    shoreRock: lam({ map: TX.boulderTexture() }),
+    quartz: lam({ map: TX.quartzTexture() }),   // kvartsisuoni (instanssiväri: kuumuus ja halkeama)   // rantakivet: veden huuhtomia, ei sammalta
     blueberryLeaves: windify(lam({ map: TX.blueberryTexture(), alphaTest: 0.5, side: THREE.DoubleSide }), 0.12, 0.01, 'blueb', 0.6),
     cloudberryLeaves: windify(lam({ map: TX.cloudberryLeafTexture(), alphaTest: 0.5, side: THREE.DoubleSide }), 0.05, 0.01, 'cloudb'),
     sedge: windify(lam({ map: TX.sedgeTexture(), alphaTest: 0.5, side: THREE.DoubleSide }), 0.16, 0.015, 'sedge', 0.8),

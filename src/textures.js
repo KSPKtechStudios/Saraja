@@ -1124,3 +1124,19 @@ export function rockArtTexture() {
     g.putImageData(img, 0, 0);
   }, { mip: false });
 }
+
+// Maitokvartsi: lähes valkoinen, kylmä sävy, harmaat läpikuultavat läikät ja ruosteenruskeat rautasaostumat
+// raoissa. 64 px.
+export function quartzTexture() {
+  const W = 64, H = 64, n1 = pnoise(W, H, 16, 701), n2 = pnoise(W, H, 4, 702), rs = pnoise(W, H, 32, 703), r = rng(704);
+  return genTex(W, H, (x, y) => {
+    let l = 0.9 + (n1(x, y) - 0.5) * 0.16 + (n2(x, y) - 0.5) * 0.1 + (r() - 0.5) * 0.05;
+    let c = [236 * l, 238 * l, 240 * l];
+    if (n1(x, y) < 0.33) c = [176 * l, 182 * l, 190 * l];                         // harmaa, läpikuultava
+    const q = Math.abs(rs(x, y) - 0.5);
+    if (q < 0.02) c = [168, 108, 62];                                             // rautasaostuma raossa
+    else if (q < 0.035) c = [212, 176, 140];
+    if (r() < 0.03) c = [255, 255, 255];                                          // kide kimmeltää
+    return [cl(c[0]), cl(c[1]), cl(c[2])];
+  });
+}

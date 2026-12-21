@@ -37,8 +37,11 @@ Ongelma: jos kvartsia voi vain hakata tai poimia, pelaaja ohittaa kivikauden het
 0. **[TEHTY v0.81, uusittu v0.82–v0.84: maaston omat jyrkät reunat muuttuvat lohkareisiksi kalliojyrkänteiksi, joissa on irtokiviä, siirtolohkareita ja sammalmattoa]** Kalliojyrkänteet (graniittilaatat, loivat porrastetut jyrkänteet, rantakalliot, kulmikas louhikko, sammal ja kitukasvuinen puusto) maastoon kvartsisuonten paikoiksi. Kvartsisuoni sopii luontevasti laatan pystyrakoon tai hyllyn reunaan.
    - v0.86: karheat lohkareet, graniittirae, enemmän sammalta, kalliosta kasvavat kitumännyt ja -koivut.
    - **Kalliomaalaukset (v0.86, pääsiäismuna):** harvinaisia, haaleita punamultamaalauksia pystyhköissä seinissä, useimmiten veden äärellä. Aiheina hirvet, veneet, sarvipäinen hahmo, kämmenet, aurinko ja ihmisrivit.
-     - Ideoita jatkoon: maalauksen löytäminen voisi olla saavutus tai antaa tarinan palan (lore), jonkin jumalan siunauksen tai vihjeen kvartsisuonen paikasta.
+     - **[TEHTY v0.87]** Maalauksen löytäminen (alle 5 m päässä tai katsoo sitä) avaa saavutuksen **Muinaismuistoja**.
+     - Ideoita jatkoon: tarinan pala (lore), jonkin jumalan siunaus tai vihje kvartsisuonen paikasta.
      - Pelaaja voisi myöhemmin itse maalata punamullalla (rautaokra ja rasva) omia merkkejään kallioon.
+**[TEHTY v0.87, yksinkertaistettu versio: kohdat 1–3 ja hiottu kirves. Iskostaminen, sarvipainin, hiomakivi ja kvartsihiekka odottavat.]**
+
 1. **Kvartsisuoni kallion kyljessä.** Näkyy, mutta kivityökaluilla siihen ei pysty (kvartsi on kovempaa kuin työkalu).
    Hiekkakankailta ei saa valmiita työkalukiviä, korkeintaan kvartsihiekkaa (hiontaan).
 2. **Hirven sarvi (pudotus).** Hirvi kaadetaan tason 1 keihäällä. Vaarallinen ja hidas metsästys, ja juuri se
@@ -50,6 +53,14 @@ Ongelma: jos kvartsia voi vain hakata tai poimia, pelaaja ohittaa kivikauden het
 4. **Iskostaminen.** Möhkäle + vasarakivi + sarvipainin → kvartsi-iskos. Epäonnistumisen mahdollisuus pienenee
    taidon kasvaessa (taito kasvaa kivityökalujen käytöstä, eli taas syy olla kivikaudessa).
 5. **Hiomakivi** (työpiste): hiottu kirves = kivi + varsi + kvartsihiekka + nahkahihna, hiominen vie aikaa.
+
+**Näin se toimii v0.87:ssä:**
+- Kvartsisuoni on valkoinen, aaltoileva juoni kallion pystytahkossa (noin joka kahdeksas sopiva korkea lohkare). Kivityökalut kimpoavat siitä kipinöiden kera, ja kehote kertoo seuraavan askeleen.
+- Nuotio (B) suonen viereen: suoni kuumenee 30 sekunnissa ja hehkuu oranssina. Kuuma suoni jäähtyy, jos nuotio sammuu.
+- Tuohiastia (2 tuohta + pihka) täytetään vedestä (E vedenrajassa). Vesi kuumaan suoneen (E) sihisee ja halkaisee kallion; haljennut suoni jää harmaaksi ja tallentuu.
+- Sarvikuokka (hirvensarvi + 2 puuta + nahka): hirvi pudottaa sarven. Haljennut suoni irtoaa sarvikuokalla: 2–3 kvartsia ja kivi.
+- Hiottu kirves (3 puuta, 2 kiveä, 2 kvartsia, nahka) on tason 2 kirves: kvartsi toimii hiomahiekkana. Se kaataa järeät puut, hongat ja kelot.
+- Saavutukset: Tulta ja vettä (suoni halkeaa) ja Kiveä kovempi (ensimmäinen kvartsi).
 
 Näin tason 2 vaatimukset ovat paljon puuta, hirven metsästys, astia, nuotio ja taito, eli kaikki tason 1 työtä.
 
@@ -70,8 +81,19 @@ Näin tason 2 vaatimukset ovat paljon puuta, hirven metsästys, astia, nuotio ja
 
 ## Toteutusjärjestys (ehdotus)
 
-1. Pohja: rakentamisen hinnat noin 3x, hirvi pudottaa sarven, uudet esineet (sarvi, kvartsimöhkäle, kvartsi-iskos, kvartsihiekka).
+1. Pohja [osin tehty v0.87: sarvi, kvartsi, tuohiastia]: rakentamisen hinnat noin 3x, hirvi pudottaa sarven, uudet esineet (sarvi, kvartsimöhkäle, kvartsi-iskos, kvartsihiekka).
 2. Kvartsisuonet kallioihin (kivityökalu kimpoaa), kvartsihiekka kankailta, sarvikuokka ja sarvipainin.
-3. Tulenteko: nuotio suonen viereen, kallio kuumenee, tuohiastialla vettä, suoni halkeaa, sarvikuokalla möhkäleitä.
-4. Iskostaminen (taito), hiomakivi, hiottu kirves (honka, kelo, ydinpuu), kvartsiveitsi (jalopuun veisto).
+3. [TEHTY v0.87] Tulenteko: nuotio suonen viereen, kallio kuumenee, tuohiastialla vettä, suoni halkeaa, sarvikuokalla möhkäleitä.
+4. Iskostaminen (taito), hiomakivi, hiottu kirves [kirves tehty v0.87 ilman hiomakiveä] (honka, kelo, ydinpuu), kvartsiveitsi (jalopuun veisto).
 5. Myöhemmin: jousi, ukonvaaja, tarina.
+
+## Saavutusten kuvakkeet (v0.87)
+
+Jokaisella saavutuksella on oma kullattu pikselikuvake samaan tyyliin kuin valikon joutsen (`achIcon` tiedostossa `logo.js`). Avaamaton saavutus näkyy harmaana.
+- Tervetuloa Sarajaan: joutsen (pelin tunnus).
+- Muinaismuistoja: kalliomaalauksen hirvi.
+- Tulta ja vettä: liekki, halkeava kivi ja vesipisara.
+- Kiveä kovempi: kvartsikiteet.
+
+Uudelle saavutukselle piirretään oma kuvake `ACH_ICONS`-listaan. Ilman sitä kuvakkeena on joutsen.
+

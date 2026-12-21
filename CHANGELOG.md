@@ -2,6 +2,23 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
+## [0.87.0] — 2026-12-21
+### Lisätty
+- **Kvartsi ja tulenteko (taso 2).** Kalliojyrkänteissä on nyt valkoisia kvartsisuonia. Kvartsi on kivityökaluille liian kovaa, joten se irrotetaan niin kuin kivikauden louhijat tekivät:
+  1. Sytytä nuotio (B) suonen viereen. Kallio kuumenee noin puolessa minuutissa ja alkaa hehkua.
+  2. Tee tuohiastia (2 tuohta + pihka) ja täytä se vedestä (E rannassa).
+  3. Kaada vesi kuumaan suoneen (E). Kallio sihisee ja halkeaa.
+  4. Väännä haljennut suoni irti sarvikuokalla. Saat 2–3 kvartsia.
+- **Hirvensarvi.** Hirvi pudottaa sarven. Siitä tehdään sarvikuokka (sarvi + 2 puuta + nahka).
+- **Hiottu kirves** (3 puuta, 2 kiveä, 2 kvartsia, nahka): tason 2 kirves, joka kaataa järeät männyt, kuuset ja koivut sekä hongat ja kelot.
+- **Uudet saavutukset:**
+  - Muinaismuistoja: löydä kalliomaalaus;
+  - Tulta ja vettä: halkaise kvartsisuoni;
+  - Kiveä kovempi: ensimmäinen kvartsi.
+- **Jokaisella saavutuksella on oma kuvake.** Ennen kaikissa oli joutsen. Nyt kuvakkeina ovat hirvi, liekki ja vesipisara sekä kvartsikiteet, ja avaamaton saavutus näkyy harmaana.
+### Korjattu
+- Kallioiden irtokiven kohdalla kehote näytti "Poimi undefined".
+
 ## [0.86.0] — 2026-12-21
 ### Muutettu
 - **Kalliot ovat realistisemmat.** Lähellä olevien lohkareiden pinta on kupruileva ja karhea, ei enää sileä. Kauempana käytetään kevyempää muotoa, ja tarkkuus vaihtuu, kun pelaaja liikkuu.

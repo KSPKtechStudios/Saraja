@@ -13,6 +13,7 @@ const RES = 1.0;        // maastoverkon pisteväli kauempana (m)
 const RES_NEAR = 0.5;   // pelaajan lohkossa ja viereisissä: pehmeät muodot ja värisiirtymät läheltä
 const CELL = 3;
 const ZERO = new THREE.Matrix4().makeScale(0, 0, 0);
+export const CRACKED = new THREE.Color(0.58, 0.55, 0.52);   // haljennut kvartsisuoni: likaisen harmaa, halkeamien tummentama
 // Kannon ja maapuun mallien mitat (tools/blender/make_trees.py) törmäyksiä varten
 const STUMP = { R: 0.33, top: 0.6, step: 0.2 };                       // katkaisupinnan säde ja korkeus mallin tyvestä; askel kannolle
 const LOG = { half: 3.5, axisY: 0.3, rad: 0.36, taper: 0.25 };      // puolipituus, keskilinjan korkeus, tyven säde, kapeneminen latvaan
@@ -78,6 +79,9 @@ export const TYPES = {
   lohkare: { geo: 'lohko1', mats: ['cliffRock'], r: 0.75, hp: 8, drop: ['kivi', 3, 4], rock: true },
   lohkare2: { geo: 'lohko2', mats: ['cliffRock'], r: 0.75, hp: 8, drop: ['kivi', 3, 4], rock: true },
   lohkare3: { geo: 'lohko3', mats: ['cliffRock'], r: 0.75, hp: 8, drop: ['kivi', 3, 4], rock: true },
+  // Kvartsisuoni kallion kyljessä: kivityökalu kimpoaa. Tulenteko (nuotio viereen, sitten vettä kuumaan kallioon)
+  // halkaisee sen, ja haljennut kvartsi väännetään irti sarvikuokalla (main.js: vein*).
+  kvartsisuoni: { geo: 'quartzVein', mats: ['quartz'], r: 0.6, hp: 4, drop: ['kvartsi', 2, 3], rock: true, vein: true },
   lohkare4: { geo: 'lohko4', mats: ['cliffRock'], r: 0.75, hp: 8, drop: ['kivi', 3, 4], rock: true },
   irtokivi: { geo: 'lohko2', mats: ['cliffRock'], r: 0, sink: 0.03, pick: ['kivi', 1], near: 2 },   // louhikon irtokivi (poimittava)
 };
@@ -150,8 +154,10 @@ export function surface(T, x, z, h, ny, out) {
 }
 
 export class World {
-  constructor(scene, seed, removed = new Set()) {
+  constructor(scene, seed, removed = new Set(), cracked = new Set()) {
     this.scene = scene;
+    this.cracked = cracked;   // tulella haljaistut kvartsisuonet (tallessa)
+    this.veinHeat = new Map();   // suonen kuumuus (s tulen vieressä), ei tallenneta
     this.seed = seed;
     this.terrain = new Terrain(seed);
     this.removed = removed;
@@ -176,7 +182,7 @@ export class World {
       taimi: M.treeModels.taimi || M.makeSpruce(), taimiLod: M.treeModels.taimi_lod || M.treeModels.taimi || M.makeSpruce(),
       tupas: M.treeModels.tupas || M.makeBush(0x4a6a2a), osmankaami: M.treeModels.osmankaami || M.makeBush(0x5c3a1e), ruoko: M.treeModels.ruoko || M.makeBush(0x8a8a50), varpu: M.treeModels.varpu || M.makeBush(0x7a3a2a),
       honka: M.treeModels.honka || M.makeHonka(27), honkaLod: M.treeModels.honka_lod || M.treeModels.honka || M.makeHonka(27),
-      lohko1: M.makeTalusRock(1), lohko2: M.makeTalusRock(2), lohko3: M.makeTalusRock(3), lohko4: M.makeTalusRock(4),
+      quartzVein: M.makeQuartzVein(), lohko1: M.makeTalusRock(1), lohko2: M.makeTalusRock(2), lohko3: M.makeTalusRock(3), lohko4: M.makeTalusRock(4),
       spruceLod: M.treeModels.kuusi_lod || M.makeSpruce(), pineLod: M.treeModels.manty_lod || M.makePine(),
       bigSpruceLod: M.treeModels.aarnikuusi_lod || M.treeModels.aarnikuusi || M.makeSpruce({ h: 26, w: 3.2, tiers: 22, bare: 7, dead: 10 }), bigSpruce: M.treeModels.aarnikuusi || M.makeSpruce({ h: 26, w: 3.2, tiers: 22, bare: 7, dead: 10 }),
     };
@@ -794,7 +800,7 @@ export class World {
       if (n.dot(d) < 0) n.negate();
       return { t: tmax, tmin, hits, n };
     };
-    const art = [], artC = [];   // kalliomaalaukset: [kulmapisteet, normaali, kuva] ja ehdokkaat
+    const art = [], artC = [], veinC = [];   // kalliomaalaukset: [kulmapisteet, normaali, kuva] ja ehdokkaat
     const grad = (x, z) => {
       const gx = (T.height(x + 1, z) - T.height(x - 1, z)) / 2, gz = (T.height(x, z + 1) - T.height(x, z - 1)) / 2;
       return { gx, gz, ny: 1 / Math.sqrt(1 + gx * gx + gz * gz) };
@@ -843,9 +849,15 @@ export class World {
           const bg = addBlock(pick(fr, R(9)), ccx, yc, ccz, bw, hr, dep, yaw, brx, brz, tc.multiplyScalar(0.92 + R(12) * 0.1).getHex(), key);
           // harvinainen punamultainen kalliomaalaus pystyhkölle seinälle (pääsiäismuna), useimmiten veden äärellä
           // kuten oikeat kalliomaalaukset; paikka ratkaistaan vasta kun kaikki lohkareet ovat valmiina (ks. alla)
+          let tgc = null;
+          const tgOf = () => tgc ||= lo ? bg : xform(pick(fr, R(9), pools.lo), ccx, yc, ccz, bw, hr, dep, yaw, brx, brz);
           if (steep && hr > 1.2 && bw > 1.3 && R(60) < (h < 3.5 ? 0.1 : 0.03)) {
-            const tg = lo ? bg : xform(pick(fr, R(9), pools.lo), ccx, yc, ccz, bw, hr, dep, yaw, brx, brz);
-            artC.push({ bg, tg, o: new THREE.Vector3(ccx, yc + hr * 0.05, ccz), d: new THREE.Vector3(dx, 0, dz), sz: Math.min(2, 0.8 + hr * 0.35), k: Math.floor(R(61) * 8) });
+            artC.push({ bg, tg: tgOf(), o: new THREE.Vector3(ccx, yc + hr * 0.05, ccz), d: new THREE.Vector3(dx, 0, dz), sz: Math.min(2, 0.8 + hr * 0.35), k: Math.floor(R(61) * 8) });
+          }
+          // kvartsisuoni seinän juureen ulottuvalle korkeudelle (paikka ratkaistaan alla, kuten kalliomaalauksissa)
+          const qid = 'KQ' + gx + ':' + gz;
+          if (!meshOnly && steep && hr > 1.0 && bw > 1.2 && R(70) < 0.12 && !this.removed.has(qid)) {
+            veinC.push({ id: qid, bg, tg: tgOf(), x: ccx, z: ccz, yc, hr, dep, d: new THREE.Vector3(dx, 0, dz), a: R(71), s1: R(72), s2: R(73) });
           }
           cols.push({ x: ccx, z: ccz, fx: Math.sin(yaw), fz: Math.cos(yaw), hw: bw * 0.42, hd: dep * 0.42, top: yc + hr * 0.42 });
           // kallion raosta kasvava kitumänty tai koivu lohkareen päällä
@@ -944,6 +956,32 @@ export class World {
         break;
       }
     }
+    // Kvartsisuonet: pinnalle 0,35–1,9 m maasta (lyöntikorkeus), juonen kumpikin pää kiinni pinnassa eikä
+    // naapurilohkareen sisällä. Juoni kulkee vinosti (±46°), kuten raoissa kulkevat kvartsijuonet.
+    const ve = new THREE.Euler(), vm = new THREE.Matrix4(), V3 = THREE.Vector3;
+    for (const C of veinC) {
+      const gy = T.height(C.x + C.d.x * (C.dep * 0.5 + 0.8), C.z + C.d.z * (C.dep * 0.5 + 0.8));
+      for (const oy of [1.0, 0.7, 1.35]) {
+        const y = gy + oy;
+        if (Math.abs(y - C.yc) > C.hr * 0.45) continue;
+        const o = new V3(C.x, y, C.z), hit = castOut(C.tg, o, C.d);
+        if (!hit || Math.abs(hit.n.y) > 0.5) continue;
+        const n = hit.n, pt = o.addScaledVector(C.d, hit.t), above = pt.y - T.height(pt.x + n.x * 0.8, pt.z + n.z * 0.8);
+        if (above < 0.35 || above > 1.9) continue;
+        const side = new V3().crossVectors(new V3(0, 1, 0), n).normalize(), up2 = new V3().crossVectors(n, side);
+        const ang = (C.a - 0.5) * 1.6, vd = side.clone().multiplyScalar(Math.cos(ang)).addScaledVector(up2, Math.sin(ang));
+        const ok = [-0.75, 0, 0.75].every((k) => {
+          const q = pt.clone().addScaledVector(vd, k).addScaledVector(n, -0.6), h2 = castOut(C.tg, q, n);
+          return h2 && Math.abs(h2.t - 0.6) < 0.25 && !inOther(C.bg, q.addScaledVector(n, h2.t + 0.03), n);
+        });
+        if (!ok) continue;
+        vm.makeBasis(vd, new V3().crossVectors(n, vd), n);
+        ve.setFromRotationMatrix(vm, 'XYZ');
+        const c = pt.addScaledVector(n, -0.03), L = 0.85 + C.s1 * 0.4, W = 0.9 + C.s2 * 0.6;
+        addItem('kvartsisuoni', C.id, c.x, c.z, c.y, [L, 1], W, ve.x, ve.y, ve.z, this.cracked.has(C.id) ? CRACKED : white, { y: c.y, pass: true, nx: n.x, nz: n.z });
+        break;
+      }
+    }
     if (art.length) {
       const pos = [], uvs = [], nor = [];
       for (const [cs, n, k] of art) {
@@ -960,6 +998,7 @@ export class World {
       const am = new THREE.Mesh(ag, this.rockArtMat);
       am.receiveShadow = true; am.renderOrder = 1;
       mesh.add(am); mesh.userData.art = art.length;
+      mesh.userData.artPos = art.map(([cs, n]) => ({ p: cs[(cs.length - 1) / 2], n }));   // keskipisteet (saavutus)
     }
     this.scene.add(mesh);
     return mesh;

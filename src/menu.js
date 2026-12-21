@@ -22,7 +22,7 @@ const fontsReady = Promise.all(FONTS.map(([n, u, d]) => {
   const f = new FontFace(n, `url(${u}) format("woff2")`, d); document.fonts.add(f); return f.load();
 })).catch(() => {});
 
-import { FONT, textMask, pxDev, place, stoneText, birdSvg, makeLogo, pixelBird, pixelRule, pixelDash, cloneCv } from './logo.js';
+import { FONT, textMask, pxDev, place, stoneText, birdSvg, makeLogo, pixelBird, achIcon, pixelRule, pixelDash, cloneCv } from './logo.js';
 export { birdSvg, makeLogo };
 
 // koristeviiva: lintu - kaksoislinja - vinoneliö - kaksoislinja - lintu (päät ulospäin; leveys venyy CSS:llä)
@@ -149,7 +149,7 @@ export class Menu {
       const got = ach.got[a.id], row = document.createElement('div');
       row.className = 'achrow' + (got ? ' got' : '');
       row.innerHTML = '<span class="ai"></span><span class="at"><b></b><i></i></span>';
-      row.querySelector('.ai').append(place(cloneCv(pixelBird(Math.round(40 / (pxDev() / (devicePixelRatio || 1))), false, !got).cv)));
+      row.querySelector('.ai').append(place(cloneCv(achIcon(a.id, Math.round(40 / (pxDev() / (devicePixelRatio || 1))), !got).cv)));
       row.querySelector('b').textContent = a.name;
       row.querySelector('i').textContent = got ? `${a.desc} · ${new Date(got).toLocaleDateString('fi-FI')}` : 'Ei vielä avattu.';
       box.append(row);

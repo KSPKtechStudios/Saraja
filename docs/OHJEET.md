@@ -516,3 +516,5 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
 234. "Nyt taas noi kivenlohkareet on kaikki samannäköisiä ja -kokoisia. Pyöreitä, kantikkaita, pieniä, suuria..."
 235. "Tee niistä nyt vähän vielä realistisempia ja paremmat tekstuurit sekä sammalta, ja välillä muutama kitukasvuinen mänty tai koivu itämään sieltä kalliosta."
     - "Olisiko pieni easter egg -tyyppinen homma, että joskus silloin tällöin jossakin pystysuorahkossa seinämässä voi olla sellaisia haaleasti erottuvia, punamultamaalilla piirrettyjä kalliomaalauksia, missä on jotain tikku-ukkoja ja erilaisia symboleita ja piirroksia."
+236. "Kalliomaalausten löytämisestä (eli tyyliin alle 5 m niiden läheisyydessä oleminen tai niiden katsominen) voisi avata saavutuksen, jonka nimi olisi tyyliin joku 'Muinaismuistoja'. Nojoo, mutta tosiaan teepäs jotenkin fiksusti ja siististi sitten se kvartsi tai ainakin sun näkemys siitä."
+    - "Voisiko jokaisessa saavutuksessa olla oma, persoonallinen ikoni? Ettei aina tuo sama joutsen joka ikisessä."

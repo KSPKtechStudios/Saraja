@@ -48,7 +48,7 @@ export class DevTools {
       </section>
       <section><h4>Maailma</h4>
         <div class="row">${BIOMES.map(([n, b]) => `<button data-b="${b}">${n}</button>`).join('')}</div>
-        <div class="row"><button id="dv-spawn">Aloituspaikka</button><button id="dv-seita">Lähin seita</button><button id="dv-cliff">Lähin kallio</button><button id="dv-awake">Herätä seidat</button></div>
+        <div class="row"><button id="dv-spawn">Aloituspaikka</button><button id="dv-seita">Lähin seita</button><button id="dv-cliff">Lähin kallio</button><button id="dv-vein">Lähin kvartsisuoni</button><button id="dv-art">Lähin kalliomaalaus</button><button id="dv-awake">Herätä seidat</button></div>
         <div class="row"><button id="dv-hiisi">Kutsu hiisi</button><button id="dv-clear">Poista hiidet</button></div>
         <div class="row"><button id="dv-hirvi">Kutsu hirvi</button><button id="dv-peura">Kutsu peuroja</button><button id="dv-noanim">Poista eläimet</button></div>
       </section>`;
@@ -96,6 +96,26 @@ export class DevTools {
         return;
       }
       game.ui.toast('Jyrkännettä ei löytynyt läheltä.');
+    };
+    // lähin ladatuista lohkoista löytyvä kvartsisuoni / kalliomaalaus: pelaaja eteen kasvot sitä kohti
+    const nearestIn = (list) => { const p = game.player.pos; return list.sort((a, b) => Math.hypot(a.x - p.x, a.z - p.z) - Math.hypot(b.x - p.x, b.z - p.z))[0]; };
+    const faceTo = (x, z, nx, nz, d) => { this.teleport(x + nx * d, z + nz * d); game.player.facing = Math.atan2(-nx, -nz); game.camYaw = Math.atan2(nx, nz); };
+    $('dv-vein').onclick = () => {
+      const L = [];
+      for (const ch of game.world.chunks.values()) for (const it of ch.items) if (it.alive && it.type === 'kvartsisuoni') L.push(it);
+      const v = nearestIn(L);
+      if (!v) { game.ui.toast('Ladatuilta alueilta ei löytynyt kvartsisuonta.'); return; }
+      faceTo(v.x, v.z, v.nx, v.nz, 1.7);
+      game.ui.toast('Teleportattu kvartsisuonen eteen.');
+    };
+    $('dv-art').onclick = () => {
+      const L = [];
+      for (const ch of game.world.chunks.values()) for (const a of ch.cliff?.userData.artPos || []) L.push({ x: a.p.x, z: a.p.z, n: a.n });
+      const a = nearestIn(L);
+      if (!a) { game.ui.toast('Ladatuilta alueilta ei löytynyt kalliomaalausta.'); return; }
+      const l = Math.hypot(a.n.x, a.n.z) || 1;
+      faceTo(a.x, a.z, a.n.x / l, a.n.z / l, 4);
+      game.ui.toast('Teleportattu kalliomaalauksen eteen.');
     };
     $('dv-seita').onclick = () => {
       const p = game.player.pos;
