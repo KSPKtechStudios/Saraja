@@ -2,6 +2,11 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
+## 2026-12-21 — Sarvihakku: yksi haara ja naava (v0.89.3)
+- Kulmapiikki poistettiin, ja jäljelle jäänyt haara lyheni (kärki y 0,508).
+- Naava: ristikkäisistä tasoista tehtyjä tupsuja `tuft(th, y0, len, w)` ja 16 × 32 px alfatekstuuri, jossa on eripituisia harmaanvihreitä säikeitä (alphaTest 0,5).
+- Tuohinauha varren keskeltä ja roikkuvat tuohisuikaleet poistettiin.
+
 ## 2026-12-21 — Sarvihakku kivikirveen tyyliin (v0.89.2)
 - `axe.js` `makePick` ja `pickTexture` (64 × 64 px):
   - tekstuurin alueet: varsi x 0–31 (oksankohdat listana: tumma sydän, vaalea puurengas, kuoren pullistuma), sarvi x 32–63 / y 0–47 (v 0 = tyvi, 47 = kärki) ja tuohi x 32–63 / y 48–63.

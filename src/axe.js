@@ -266,9 +266,9 @@ export function makeGroundAxe() {
 }
 
 // Sarvihakku (avain sarvikuokka): alkeellinen työkalu. Varsi on oksainen karahka (kuori päällä, oksankohtia ja
-// katkaistuja oksantynkiä, kahvan kohdalta kulunut). Sen päähän on sidottu tuohisuikaleilla pala hirvensarven runkoa:
-// taaempi pää on katkaistu (huokoinen ydin näkyy), etupää kaartuu eteen ja alas hakun piikiksi, ja piikin tyvestä
-// nousee toinen, lyhyempi haara. Sarven pinta on uurteinen ja helmeinen, kärjet kuluneet sileiksi ja vaaleiksi.
+// katkaistuja oksantynkiä, kahvan kohdalta kulunut). Sen päähän on sidottu tuohisuikaleilla pala hirvensarven runkoa (varresta roikkuu harmaata naavaa):
+// taaempi pää on katkaistu (huokoinen ydin näkyy), etupää kaartuu eteen ja alas hakun piikiksi, ja rungosta
+// nousee yksi lyhyt haara. Sarven pinta on uurteinen ja helmeinen, kärjet kuluneet sileiksi ja vaaleiksi.
 // Tekstuuri 64 x 64 px: varsi x 0-31, sarvi x 32-63 / y 0-47, tuohi x 32-63 / y 48-63.
 const PP = {
   b: [[40, 33, 26], [62, 51, 40], [86, 72, 57], [110, 95, 76], [132, 116, 94]],                 // karahkan kuori
@@ -366,11 +366,9 @@ export function makePick() {
       const an = (i / 9) * Math.PI * 2 + 0.2, r = 0.029 + (i % 3) * 0.002;
       horn.push(...xf(prism([[-0.008, 0.006], [0, 0.009 + (i % 2) * 0.002], [0.008, 0.005]], 5, U(32), U(64), Vv(2), Vv(8), i), { rz: -Math.PI / 2, t: [-0.078, 0.44 + Math.cos(an) * r, Math.sin(an) * r] }));
     }
-    // kaksi piikkiä: kulmapiikki tyven lähellä ja toinen keskellä; molemmat nousevat ylös ja kaartuvat kärjestä eteen
-    horn.push(...bent([[-0.045, 0.45, 0.002, 0.015], [-0.038, 0.48, 0.004, 0.013], [-0.024, 0.51, 0.006, 0.011], [-0.004, 0.535, 0.008, 0.0085], [0.02, 0.552, 0.009, 0.005], [0.04, 0.56, 0.009, 0.0012]],
-      6, U(32), U(64), Vv(16), Vv(48), 0.6));
-    horn.push(...bent([[0.05, 0.44, -0.002, 0.015], [0.062, 0.468, 0.002, 0.0135], [0.08, 0.497, 0.005, 0.011], [0.103, 0.52, 0.008, 0.0085], [0.128, 0.535, 0.01, 0.005], [0.15, 0.541, 0.01, 0.0012]],
-      6, U(32), U(64), Vv(16), Vv(48), 0.3));
+    // yksi lyhyt haara: nousee rungosta ylös ja kaartuu kärjestä eteen
+    horn.push(...bent([[0.035, 0.442, -0.002, 0.014], [0.046, 0.466, 0.002, 0.012], [0.062, 0.488, 0.005, 0.009], [0.081, 0.502, 0.007, 0.0055], [0.098, 0.508, 0.008, 0.0012]],
+      6, U(32), U(64), Vv(22), Vv(48), 0.3));
     // tuohisuikaleet: vinot kierrokset varren ympäri sarven ala- ja yläpuolella sekä ristiin sarven yli
     const band = (h, r) => prism([[-h, r], [h, r + 0.001]], 7, U(32), U(64), Vv(48), Vv(64), 0.3);
     bark.push(...xf(band(0.014, 0.024), { rz: 0.16, rx: 0.12, t: [0.002, 0.398, 0] }));
@@ -379,25 +377,37 @@ export function makePick() {
       const strap = prism([[-0.05, 0.006], [0.05, 0.006]], 4, U(32), U(64), Vv(48), Vv(64), 0.785).map((tr) => tr.map((q) => ({ p: [q.p[0], q.p[1], q.p[2] * 5.4], uv: q.uv })));
       bark.push(...xf(strap, { rz, t: [dx, 0.425, 0] }));
     }
-    // tuohinauha varressa kahvan yläpuolella ja siitä roikkuvat, käpristyvät suikaleet; kaksi suikaletta myös sidonnasta
-    bark.push(...xf(band(0.009, 0.0225), { rz: 0.1, rx: -0.08, t: [0.0, 0.2, 0] }));
-    // suikale lähtee varren pinnasta kulmassa th; leveys varren pinnan suuntaan, käpristyy ulospäin
-    const strip = (th, y0, len, w, curl, r = 0.024) => {
-      const cx = Math.cos(th), cz = Math.sin(th), tx = -cz, tz = cx;
-      const tris = [], N = 5, P = (i, e) => { const t = i / N, a = curl * t * t, out = r + Math.sin(a) * len * 0.3 + t * 0.004;
-        return [cx * out + tx * e * w, y0 - t * len * (1 - 0.2 * t) + Math.cos(a) * 0 , cz * out + tz * e * w * (1 - t * 0.3)]; };
-      for (let i = 0; i < N; i++) {
-        const v0 = Vv(48 + (i / N) * 15), v1 = Vv(48 + ((i + 1) / N) * 15);
-        const a = { p: P(i, -0.5), uv: [U(33), v0] }, b = { p: P(i, 0.5), uv: [U(52), v0] }, c = { p: P(i + 1, 0.5), uv: [U(52), v1] }, d = { p: P(i + 1, -0.5), uv: [U(33), v1] };
-        tris.push([a, b, c], [a, c, d]);
+    // naava: harmaat, riippuvat jäkälätupsut (ristikkäiset tasot, läpinäkyvä pikselitekstuuri) sidonnan alla ja varressa
+    const naava = [];
+    const tuft = (th, y0, len, w, r = 0.023) => {
+      const cx = Math.cos(th), cz = Math.sin(th);
+      for (const rot of [0, Math.PI / 2]) {
+        const ex = Math.cos(th + rot + Math.PI / 2), ez = Math.sin(th + rot + Math.PI / 2), N = 3;
+        const P = (i, e) => { const t = i / N, out = r + 0.004 + t * t * 0.012, ww = w * (1 - t * 0.35); return [cx * out + ex * e * ww, y0 - t * len, cz * out + ez * e * ww]; };
+        for (let i = 0; i < N; i++) {
+          const v0 = 1 - i / N, v1 = 1 - (i + 1) / N;
+          const a = { p: P(i, -0.5), uv: [0, v0] }, b = { p: P(i, 0.5), uv: [1, v0] }, c = { p: P(i + 1, 0.5), uv: [1, v1] }, d = { p: P(i + 1, -0.5), uv: [0, v1] };
+          naava.push([a, b, c], [a, c, d]);
+        }
       }
-      return tris;
     };
-    bark.push(...strip(0.9, 0.195, 0.085, 0.02, 1.6), ...strip(2.1, 0.192, 0.06, 0.017, 2.0), ...strip(-0.4, 0.196, 0.07, 0.018, 1.8), ...strip(3.6, 0.194, 0.05, 0.016, 2.2));
-    bark.push(...strip(1.3, 0.368, 0.06, 0.018, 1.8, 0.026), ...strip(-1.8, 0.366, 0.045, 0.016, 2.2, 0.026));
+    tuft(0.9, 0.372, 0.1, 0.036, 0.026); tuft(-2.0, 0.368, 0.075, 0.032, 0.026); tuft(2.4, 0.2, 0.08, 0.034); tuft(-0.5, 0.1, 0.06, 0.028);
+    const naavaTex = canvasTex(16, 32, (g) => {
+      const img = g.createImageData(16, 32), NP = [[78, 86, 72], [108, 118, 100], [136, 146, 126], [162, 170, 150]];
+      for (let x = 0; x < 16; x++) {
+        const len = 12 + ((hash(x, 21) * 20) | 0), sway = hash(x, 22) < 0.5 ? 1 : -1;     // jokainen säie on eri pituinen
+        for (let y = 0; y < len; y++) {
+          const xx = (x + (y > len * 0.6 ? sway : 0) + 16) % 16, i = (y * 16 + xx) * 4, k = y < 3 ? 1 : (x + (y >> 2)) % 4 === 0 ? 3 : 2;
+          const c = y === len - 1 ? NP[0] : NP[k];
+          img.data[i] = c[0]; img.data[i + 1] = c[1]; img.data[i + 2] = c[2]; img.data[i + 3] = 255;
+        }
+      }
+      g.putImageData(img, 0, 0);
+    }, { mip: false });
     const mat = new THREE.MeshLambertMaterial({ map: tex, flatShading: true, side: THREE.DoubleSide });
     const grp = new THREE.Group();
-    grp.add(new THREE.Mesh(flatGeo([...wood, ...bark]), mat), new THREE.Mesh(flatGeo(horn), mat));
+    grp.add(new THREE.Mesh(flatGeo([...wood, ...bark]), mat), new THREE.Mesh(flatGeo(horn), mat),
+      new THREE.Mesh(flatGeo(naava), new THREE.MeshLambertMaterial({ map: naavaTex, alphaTest: 0.5, side: THREE.DoubleSide })));
     _pick = grp;
   }
   const m = _pick.clone();

@@ -2,6 +2,13 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
+## [0.89.3] — 2026-12-21
+### Muutettu
+- **Sarvihakku:**
+  - Sarvessa on nyt vain yksi, lyhyempi haara.
+  - Roikkuvien tuohenpalojen tilalla varresta riippuu vähän harmaata naavaa: tupsu sidonnan alla ja pari varressa.
+  - Sidonta on yhä tuohta.
+
 ## [0.89.2] — 2026-12-21
 ### Muutettu
 - **Sarvihakku on tehty uudelleen kivikirveen tyyliin**, ja se on nyt selvästi alkeellinen työkalu.
