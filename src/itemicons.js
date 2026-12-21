@@ -235,11 +235,12 @@ MODELS.puunuoli = () => makeArrow();
 // v0.91.2: soihtu omana mallinaan (torch.js)
 MODELS.soihtu = () => makeTorch();
 MODELS.sammunutsoihtu = () => makeTorch(false);
+// v0.91.7: kivi omana mallinaan (stone.js, ITEM_MODELS.kivi)
 
 // kuvakkeen asento: pitkät esineet vinottain (varsi vasemmalta alhaalta oikealle ylös)
 const POSE = {
   kivikirves: [0, 0.5, -0.75], hiottukirves: [0, 0.5, -0.75], sarvikuokka: [0, 0.5, -0.75], nuija: [0, 0.5, -0.75], vasara: [0, 0.5, -0.75], soihtu: [0, 0.4, -0.6], sammunutsoihtu: [0, 0.4, -0.6],
-  sarvi: [0, 0.6, -0.35],
+  sarvi: [0, 0.6, -0.35], kivi: [0.2, -0.35, 0],
   puu: [0.55, 0.3, -1.05], ydinpuu: [0.5, 0.45, -1.1], jalopuu: [0.45, -1.2, -1.0],
   keihas: [0, 0.3, -0.785], puunuoli: [0, 0.3, -0.785], jousi: [0, 0.2, -0.6],
 };

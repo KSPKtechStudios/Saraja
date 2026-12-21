@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { hash } from './axe.js';
+import { makeStone } from './stone.js';
 
 // ---------- Pikselimaalari ----------
 const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
@@ -476,7 +477,7 @@ export const ITEM_MODELS = {
   ydinpuu: logs(pineBark, () => endGrain('endP', { r: 0.62, pal: PAL.heart }, [160, 100, 60], PAL.pine)),
   jalopuu: logs(() => birchBark(), () => endGrain('endB', { r: 0, pal: PAL.heart }, [206, 182, 138], PAL.birch)),
 
-  kivi: () => grp([lump(0.15, { seed: 3, amt: 0.3, scale: [1.15, 0.78, 1], facets: 4 }), lam(granite())]),
+  kivi: () => makeStone(),   // v0.91.7: louhittu graniittilohkare (stone.js)
 
   kvartsi: () => {
     const g = grp([lump(0.12, { seed: 7, amt: 0.35, scale: [1.3, 0.62, 1], facets: 5 }), phong(quartzMass(), { shininess: 60 })]);
