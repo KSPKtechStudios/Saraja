@@ -200,13 +200,6 @@ const ACH_ICONS = {
     c.fill(new Path2D('M184 66L226 80L238 106L224 110L208 96L188 92Z'));
     c.stroke(new Path2D('M186 72L170 52'));
   },
-  // tulta ja vettä: liekki halkeavan kiven päällä ja putoava vesipisara
-  tulenteko: (c, sw) => {
-    c.fill(new Path2D('M24 226Q34 186 96 180Q172 174 228 206Q238 228 214 234L44 236Q24 236 24 226Z'));
-    cut(c, () => { c.lineWidth = sw * 0.5; c.stroke(new Path2D('M128 178L140 200L124 216L134 238')); });
-    c.fill(new Path2D('M130 160C80 156 76 112 98 76C102 98 112 102 114 88C112 62 126 40 130 16C148 48 162 64 158 94C166 86 170 76 168 64C196 100 190 156 130 160Z'));
-    c.fill(new Path2D('M52 40C32 78 30 102 54 106C78 102 74 78 52 40Z'));
-  },
   // kvartsi: kolme kuusikulmaista, teräväkärkistä kidettä kivimukulasta; särmät leikattu ohuina viivoina
   kvartsi: (c, sw) => {
     const crystal = (x, y, a, hgt, wd) => {

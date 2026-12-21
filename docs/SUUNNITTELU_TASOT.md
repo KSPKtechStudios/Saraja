@@ -60,7 +60,7 @@ Ongelma: jos kvartsia voi vain hakata tai poimia, pelaaja ohittaa kivikauden het
 - Tuohiastia (2 tuohta + pihka) täytetään vedestä (E vedenrajassa). Vesi kuumaan suoneen (E) sihisee ja halkaisee kallion; haljennut suoni jää harmaaksi ja tallentuu.
 - Sarvikuokka (hirvensarvi + 2 puuta + nahka): hirvi pudottaa sarven. Haljennut suoni irtoaa sarvikuokalla: 2–3 kvartsia ja kivi.
 - Hiottu kirves (3 puuta, 2 kiveä, 2 kvartsia, nahka) on tason 2 kirves: kvartsi toimii hiomahiekkana. Se kaataa järeät puut, hongat ja kelot.
-- Saavutukset: Tulta ja vettä (suoni halkeaa) ja Kiveä kovempi (ensimmäinen kvartsi).
+- Saavutus: Kiveä kovempi (ensimmäinen kvartsi). Tulta ja vettä poistettiin v0.88:ssa (ei oleellinen).
 
 Näin tason 2 vaatimukset ovat paljon puuta, hirven metsästys, astia, nuotio ja taito, eli kaikki tason 1 työtä.
 
@@ -92,7 +92,6 @@ Näin tason 2 vaatimukset ovat paljon puuta, hirven metsästys, astia, nuotio ja
 Jokaisella saavutuksella on oma kullattu pikselikuvake samaan tyyliin kuin valikon joutsen (`achIcon` tiedostossa `logo.js`). Avaamaton saavutus näkyy harmaana.
 - Tervetuloa Sarajaan: joutsen (pelin tunnus).
 - Muinaismuistoja: kalliomaalauksen hirvi.
-- Tulta ja vettä: liekki, halkeava kivi ja vesipisara.
 - Kiveä kovempi: kvartsikiteet.
 
 Uudelle saavutukselle piirretään oma kuvake `ACH_ICONS`-listaan. Ilman sitä kuvakkeena on joutsen.

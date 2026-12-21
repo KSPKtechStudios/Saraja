@@ -136,17 +136,28 @@
   /* HUD */
   #hud { position:fixed; inset:0; pointer-events:none; z-index:10; }
   /* eläimen nimi ja havaintosilmä */
-  #animal-label { position:absolute; left:0; top:0; opacity:0; transition:opacity .3s; text-align:center; pointer-events:none; will-change:transform; }
-  #animal-label.on { opacity:1; }
-  #animal-label .al-name { font-family:var(--cinzel); font-weight:600; font-size:15px; letter-spacing:.16em; text-transform:uppercase; color:#efe4c8;
-    text-shadow:0 1px 2px #000, 0 0 8px rgba(0,0,0,.75); white-space:nowrap; }
-  #animal-label .al-eye { display:block; margin:3px auto 0; opacity:0; transform:scale(.6); transition:opacity .25s, transform .25s; filter:drop-shadow(0 1px 2px rgba(0,0,0,.9)); }
-  #animal-label.sus .al-eye { opacity:.8; transform:scale(.85); }
-  #animal-label.seen .al-eye { opacity:1; transform:scale(1); animation:al-pulse 1.4s ease-in-out infinite; }
-  #animal-label .al-lid { fill:#efe4c8; stroke:#1d140d; stroke-width:1.6; }
-  #animal-label .al-iris { fill:#8a6a3a; } #animal-label .al-pupil { fill:#140d08; }
-  #animal-label .al-half { fill:#3b2c1f; stroke:#1d140d; stroke-width:1.4; }
-  #animal-label.seen .al-half { display:none; } #animal-label.seen .al-iris { fill:#e0682c; }
+  /* olentojen nimikyltti: pieni nimi, ohut elinvoimapalkki ja havainnon silmä */
+  #mob-plate { position:absolute; left:0; top:0; opacity:0; transition:opacity .25s; display:flex; flex-direction:column; align-items:center; pointer-events:none; will-change:transform; }
+  #mob-plate.on { opacity:1; }
+  #mob-plate .mp-name { font-family:var(--cinzel); font-weight:600; font-size:10.5px; letter-spacing:.14em; text-transform:uppercase; color:#efe4c8;
+    text-shadow:0 1px 1px #000, 0 0 5px rgba(0,0,0,.8); white-space:nowrap; line-height:1.1; }
+  #mob-plate .mp-bar { position:relative; width:52px; height:4px; margin-top:3px; background:rgba(14,9,5,.72); border:1px solid rgba(214,184,128,.55); box-shadow:0 1px 2px rgba(0,0,0,.6); }
+  #mob-plate .mp-bar i { position:absolute; left:0; top:0; bottom:0; }
+  #mob-plate .mp-fill { background:linear-gradient(#e06a4c, #a32c1e); transition:width .12s ease-out; }
+  #mob-plate .mp-ghost { background:rgba(240,214,170,.55); transition:width .5s ease-in .35s; }
+  #mob-plate.snap .mp-bar i { transition:none; }
+  #mob-plate.low .mp-fill { background:linear-gradient(#f08a5c, #c0321c); }
+  #mob-plate .mp-eye { display:block; margin:3px auto 0; opacity:0; transform:scale(.6); transition:opacity .25s, transform .25s; filter:drop-shadow(0 1px 2px rgba(0,0,0,.9)); }
+  #mob-plate.sus .mp-eye { opacity:.8; transform:scale(.85); }
+  #mob-plate.seen .mp-eye { opacity:1; transform:scale(1); animation:al-pulse 1.4s ease-in-out infinite; }
+  #mob-plate .al-lid { fill:#efe4c8; stroke:#1d140d; stroke-width:1.6; }
+  #mob-plate .al-iris { fill:#8a6a3a; } #mob-plate .al-pupil { fill:#140d08; }
+  #mob-plate .al-half { fill:#3b2c1f; stroke:#1d140d; stroke-width:1.4; }
+  #mob-plate.seen .al-half { display:none; } #mob-plate.seen .al-iris { fill:#e0682c; }
+  /* vahinkoluvut: hento, läpikuultava luku nousee iskusta ja häipyy */
+  #dmg-layer { position:absolute; inset:0; pointer-events:none; overflow:hidden; }
+  #dmg-layer .dmg-num { position:absolute; left:0; top:0; opacity:0; font-family:var(--cinzel); font-weight:600; font-size:13px; color:#fbefd6;
+    text-shadow:0 1px 2px rgba(0,0,0,.7); white-space:nowrap; will-change:transform, opacity; }
   @keyframes al-pulse { 50% { filter:drop-shadow(0 0 5px rgba(255,120,60,.9)) drop-shadow(0 1px 2px #000); } }
   /* pikselitaide-HUD (hud.js): canvasit skaalataan kokonaisluvulla ilman pehmennystä */
   #vitals { position:absolute; left:16px; bottom:14px; filter:drop-shadow(0 2px 3px rgba(0,0,0,.55)); }
@@ -575,7 +586,7 @@
     </nav>
     <p class="intro" id="intro"></p>
   </div>
-  <div class="ver">versio 0.87.0</div>
+  <div class="ver">versio 0.88.0</div>
 </div>
 <div id="ach" class="hidden"><div class="ach-icon"></div><div class="ach-text"><div class="ach-k">Saavutus avattu</div><div class="ach-name"></div><div class="ach-desc"></div></div></div>
 <div id="bye" class="hidden">

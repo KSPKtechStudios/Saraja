@@ -1,4 +1,5 @@
 // Saraja — pääsilmukka ja pelilogiikka.
+import { Plates } from './plates.js';
 import * as THREE from 'three';
 import { World, TYPES, CRACKED } from './world.js';
 import { WATER_LEVEL, BIOME_NAMES, BIOME } from './terrain.js';
@@ -188,6 +189,7 @@ class Game {
     this.hiisi = new HiisiManager(this.scene, this.world, this.particles, this.sfx);
     this.animals = new AnimalManager(this.scene, this.world);
     this.hares = new HareManager(this.scene, this.world);
+    this.plates = new Plates(this);
     this.arrows?.clear(); this.arrows = new Arrows(this.scene, this.world);
     this.map ||= new GameMap(this);
     this.map.load(save?.markers);
@@ -676,7 +678,6 @@ class Game {
     this.sfx.pour(); this.sfx.hiss(); this.sfx.crack();
     this.particles.emit(x, y, z, 50, 0xf4f4f2, { speed: 1.6, up: 3.5, grav: -1.5, life: 2.2, spread: 0.8 });   // höyry
     this.particles.emit(x, y, z, 14, 0xd8d4cc, { speed: 3.5, up: 2.5, life: 0.6 });                              // sirpaleet
-    this.ach.unlock('tulenteko');
     this.ui.toast('Kylmä vesi kohtaa kuuman kiven: kallio halkeaa ritisten! Väännä kvartsi irti sarvikuokalla.' +
       (this.inv.count('sarvikuokka') ? '' : ' Sarvikuokka tehdään hirvensarvesta, puusta ja nahasta.'), 'good');
     this.save();
@@ -1005,6 +1006,7 @@ class Game {
     this.hiisi.update(dt, p, this.sky.isNight, this.campfires.list, this);
     this.animals.update(dt, p, this.camera, this);
     this.hares.update(dt, p);
+    this.plates.update(dt, p, this.camera);
 
     const focus = open ? null : this.findFocus();
     if (open) {

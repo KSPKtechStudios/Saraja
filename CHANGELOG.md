@@ -2,6 +2,14 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
+## [0.88.0] — 2026-12-21
+### Muutettu
+- **Uudet nimikyltit olennoille.** Hirvillä, peuroilla, jäniksillä ja nyt myös hiisillä on pään päällä pieni nimi ja sen alla ohut elinvoimapalkki, josta näkee, paljonko elämää on jäljellä. Havainnon silmä säilyi kyltissä. Lyöty olento pysyy kyltissä hetken, vaikka katse lipsuisi sivuun.
+### Lisätty
+- **Vahinkoluvut.** Kun lyöt tai ammut olentoa, osumakohdasta välähtää pieni, läpikuultava luku, joka kertoo iskun vahingon. Se nousee vähän ja häipyy alle sekunnissa.
+### Poistettu
+- Saavutus "Tulta ja vettä" (ei ollut oleellinen).
+
 ## [0.87.0] — 2026-12-21
 ### Lisätty
 - **Kvartsi ja tulenteko (taso 2).** Kalliojyrkänteissä on nyt valkoisia kvartsisuonia. Kvartsi on kivityökaluille liian kovaa, joten se irrotetaan niin kuin kivikauden louhijat tekivät:

@@ -1,5 +1,6 @@
 // Hiidet: yöllä korvesta nousevat pahat metsänhenget.
 import * as THREE from 'three';
+import { floatDamage } from './plates.js';
 import { BIOME } from './terrain.js';
 import { hiisiSkinTexture, barkTexture, leafTexture } from './textures.js';
 
@@ -97,6 +98,7 @@ export class HiisiManager {
   damage(h, amount, kx, kz) {
     if (h.dead) return;
     h.hp -= amount;
+    floatDamage('hiisi', h, h.pos.x, h.pos.y + 2.0 * h.s, h.pos.z, amount);
     h.flash = 0.15;
     h.kx = kx * 7; h.kz = kz * 7;
     this.sfx.hit();

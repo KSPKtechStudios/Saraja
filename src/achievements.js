@@ -4,7 +4,6 @@ import { achIcon, cloneCv, place, pxDev } from './logo.js';
 export const ACHIEVEMENTS = [
   { id: 'tervetuloa', name: 'Tervetuloa Sarajaan', desc: 'Synnyit maailmaan. Mitään et vielä osaa, mutta hengität jo erinomaisesti.' },
   { id: 'muinaismuistoja', name: 'Muinaismuistoja', desc: 'Löysit punamullalla maalatun kalliomaalauksen. Joku seisoi tässä tuhansia vuosia ennen sinua.' },
-  { id: 'tulenteko', name: 'Tulta ja vettä', desc: 'Kuumensit kallion nuotiolla ja halkaisit sen kylmällä vedellä, niin kuin vanhat louhijat.' },
   { id: 'kvartsi', name: 'Kiveä kovempi', desc: 'Väänsit sarvikuokalla irti ensimmäisen kvartsisi.' },
 ];
 const KEY = 'saraja-saavutukset';

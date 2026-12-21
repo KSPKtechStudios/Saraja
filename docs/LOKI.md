@@ -2,6 +2,19 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
+## 2026-12-21 — Nimikyltit, elinvoimapalkit ja vahinkoluvut (v0.88.0)
+- Uusi moduuli `src/plates.js` (`Plates`, `floatDamage`) korvaa `animals.js`:n oman `#animal-label`-kyltin.
+- **Kyltti:**
+  - lähin katsottu olento enintään 28 m päässä: eläimet, jänikset ja hiidet;
+  - lyöty olento pysyy kyltissä 4 s (`hitBy`);
+  - sisältö: nimi 10,5 px Cinzel, palkki 52 × 4 px ja haamupalkki, joka valuu viiveellä perään; silmä 20 px;
+  - `info()` hakee kunkin olennon nimen, korkeuden, elinvoiman ja maksimielinvoiman. Eläimille tallennetaan nyt `maxHp`, jäniksen maksimi on 8 ja hiiden 60.
+- **Vahinkoluvut:**
+  - `floatDamage(kind, o, x, y, z, amount)` kutsutaan `damage()`-funktioista (animals, hares, hiisi), joten lyönnit ja nuolet näkyvät samalla tavalla;
+  - luvut ovat `#dmg-layer`-tasolla, ja ne projisoidaan joka ruudussa;
+  - elinaika 0,75 s: välähdys 1,25 → 1, nousu 26 px, häivytys, peittävyys enintään 0,78.
+- Saavutus `tulenteko` ja sen kuvake poistettiin. Vanhojen tallennusten merkintä jää käyttämättä, koska laskuri lukee vain ACHIEVEMENTS-listaa.
+
 ## 2026-12-21 — Kvartsiketju, Muinaismuistoja ja saavutusikonit (v0.87.0)
 - **Kvartsisuoni** on uusi TYPES-tyyppi `kvartsisuoni` (`vein: true`, `rock: true`, hp 4, `pass: true`).
   - Malli: `makeQuartzVein` (kuusi limittäistä aaltoilevaa linssiä ja kolme sivuhaaraa); tekstuuri `quartzTexture`.

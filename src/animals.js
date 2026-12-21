@@ -12,6 +12,7 @@
 // pelaajan: se jähmettyy tuijottamaan, ja jos pelaaja on liian lähellä tai tulee lähemmäs, se pakenee (lauma mukana).
 // Kun pelaaja katsoo eläintä läheltä, sen päälle tulee nimi ja havainnon silmä.
 import * as THREE from 'three';
+import { floatDamage } from './plates.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import * as SkeletonUtils from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { BIOME } from './terrain.js';
@@ -116,22 +117,6 @@ export class AnimalManager {
   constructor(scene, world) {
     this.scene = scene; this.world = world; this.T = world.terrain;
     this.list = []; this.spawnT = 1; this.herdId = 0; this.wind = windState;
-    this.label = this.makeLabel();
-    this.labelFor = null;
-  }
-
-  makeLabel() {
-    const hud = document.getElementById('hud');
-    if (!hud) return null;
-    const old = document.getElementById('animal-label');
-    if (old) { old.classList.remove('on'); return old; }
-    const el = document.createElement('div');
-    el.id = 'animal-label';
-    el.innerHTML = '<div class="al-name"></div><svg class="al-eye" viewBox="0 0 32 18" width="30" height="17">'
-      + '<path class="al-lid" d="M2 9 Q16 -3 30 9 Q16 21 2 9 Z"/><circle class="al-iris" cx="16" cy="9" r="4.6"/><circle class="al-pupil" cx="16" cy="9" r="2"/>'
-      + '<path class="al-half" d="M1 9 Q16 -4 31 9 L31 0 L1 0 Z"/></svg>';
-    hud.appendChild(el);
-    return el;
   }
 
   clear() {
@@ -163,7 +148,7 @@ export class AnimalManager {
         ...m, kind, S, s, herd: id, lead, pos: new THREE.Vector3(px, this.T.height(px, pz), pz), facing: rnd(-Math.PI, Math.PI),
         speed: 0, tgtSpeed: 0, state: 'graze', t: rnd(2, 10), target: null, aw: 0, seen: false, phase: Math.random(),
         gw: { walk: 1, trot: 0, gallop: 0 }, graze: 1, alert: 0, look: 0, lookYaw: 0, pitch: 0, ear: 0, earT: rnd(1, 5),
-        tail: 0, fleeT: 0, alarmT: -1, lastD: 999, yawRate: 0, hp: S.hp * (0.8 + s * 0.2),
+        tail: 0, fleeT: 0, alarmT: -1, lastD: 999, yawRate: 0, hp: S.hp * (0.8 + s * 0.2), maxHp: S.hp * (0.8 + s * 0.2),
       };
       m.antlers && (a.antlerOn = m.antlers.visible);
       if (!lead) lead = a;
@@ -363,6 +348,7 @@ export class AnimalManager {
     a.hp -= amount;
     game?.sfx.hit();
     const hy = a.pos.y + a.S.legLen * a.s * 1.1;
+    floatDamage('animal', a, a.pos.x, a.pos.y + a.S.labelY * a.s * 0.8, a.pos.z, amount);
     game?.particles.emit(a.pos.x, hy, a.pos.z, 10, 0x7a1414, { speed: 2.5, up: 1.5, grav: -9, life: 0.8 });
     if (a.hp <= 0) { this.kill(a, game); return; }
     a.seen = true; a.aw = 1.2;
@@ -372,7 +358,6 @@ export class AnimalManager {
   kill(a, game) {
     a.dead = true; a.deadT = 0; a.state = 'dead'; a.speed = 0; a.tgtSpeed = 0; a.leap = null;
     a.fallSide = Math.random() < 0.5 ? 1 : -1;
-    if (this.label && this.labelFor === a) { this.label.classList.remove('on'); this.labelFor = null; }
     for (const b of this.list) if (b !== a && !b.dead && b.herd === a.herd && b.state !== 'flee') { b.alarmT = rnd(0.05, 0.3); b.alarmFrom = { x: a.pos.x, z: a.pos.z }; }
     game?.ui.toast(`${a.S.name} kaatui. Nylje se (E).`, 'good');
   }
@@ -605,28 +590,6 @@ export class AnimalManager {
     rot(B.tail, a.tail + Math.sin(performance.now() * 0.006 + a.herd) * 0.05);
   }
 
-  // nimi ja silmä: lähin eläin, jota pelaaja katsoo (ruudun keskellä), enintään 28 m päässä
-  updateLabel(player, camera, dt) {
-    this.playerPos = player.pos;
-    const el = this.label;
-    if (!el || !camera) return;
-    let best = null, bs = 1e9;
-    for (const a of this.list) {
-      if (a.dead) continue;
-      const d = Math.hypot(a.pos.x - player.pos.x, a.pos.z - player.pos.z);
-      if (d > 28) continue;
-      _ndc.set(a.pos.x, a.pos.y + a.S.labelY * a.s * 0.75, a.pos.z).project(camera);
-      if (_ndc.z > 1 || _ndc.z < -1) continue;
-      const sc = Math.abs(_ndc.x) + Math.abs(_ndc.y - 0.05) * 0.6;
-      if (sc < 0.32 + 4 / Math.max(d, 4) * 0.12 && sc < bs) { bs = sc; best = a; }
-    }
-    if (!best) { if (this.labelFor) { el.classList.remove('on'); this.labelFor = null; } return; }
-    if (this.labelFor !== best) { el.querySelector('.al-name').textContent = best.S.name; this.labelFor = best; }
-    el.classList.add('on');
-    _ndc.set(best.pos.x, best.pos.y + best.S.labelY * best.s + 0.15, best.pos.z).project(camera);
-    const W = innerWidth, H = innerHeight;
-    el.style.transform = `translate(${((_ndc.x + 1) / 2 * W).toFixed(1)}px, ${((1 - _ndc.y) / 2 * H).toFixed(1)}px) translate(-50%, -100%)`;
-    el.classList.toggle('seen', best.seen);
-    el.classList.toggle('sus', !best.seen && best.aw > 0.3);
-  }
+  // nimikyltti on siirretty plates.js:ään (kaikki olennot); tässä vain pelaajan sijainti talteen
+  updateLabel(player) { this.playerPos = player.pos; }
 }

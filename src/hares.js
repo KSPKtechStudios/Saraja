@@ -4,6 +4,7 @@
 // Kun pelaaja tulee lähelle (juosten kauempaa, hiipien tuskin lainkaan), se säikähtää, jähmettyy hetkeksi
 // ja pinkaisee pakoon siksakaten.
 import * as THREE from 'three';
+import { floatDamage } from './plates.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import * as SkeletonUtils from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { BIOME } from './terrain.js';
@@ -134,6 +135,7 @@ export class HareManager {
     if (h.dead) return;
     h.hp -= amount;
     game?.sfx.hit();
+    floatDamage('hare', h, h.pos.x, h.pos.y + 0.45, h.pos.z, amount);
     game?.particles.emit(h.pos.x, h.pos.y + 0.2, h.pos.z, 6, 0x7a1414, { speed: 2, up: 1.5, grav: -9, life: 0.6 });
     if (h.hp <= 0) {
       h.dead = true; h.deadT = 0; h.speed = 0; h.fallSide = Math.random() < 0.5 ? 1 : -1; h.act.paused = true;
