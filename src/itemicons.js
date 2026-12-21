@@ -13,6 +13,7 @@ import { makeClub } from './club.js';
 import { ITEM_MODELS } from './itemmodels.js';
 import { BERRY_MODELS } from './berrymodels.js';
 import { makeSpear } from './spear.js';
+import { makeHammer } from './hammer.js';
 
 const _c = new THREE.Color();
 // Kokoaja: lisätään geometrioita värifunktiolla (tahkon normaali, keskipiste, tahkon numero) -> [r, g, b] 0-255
@@ -224,6 +225,8 @@ Object.assign(MODELS, WOOD_MODELS);
 Object.assign(MODELS, BERRY_MODELS);
 // v0.90.9: keihäs omana mallinaan (spear.js)
 MODELS.keihas = () => makeSpear();
+// v0.91.0: vasara omana mallinaan (hammer.js)
+MODELS.vasara = () => makeHammer();
 
 // kuvakkeen asento: pitkät esineet vinottain (varsi vasemmalta alhaalta oikealle ylös)
 const POSE = {

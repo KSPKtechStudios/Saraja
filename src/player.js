@@ -15,9 +15,10 @@ const SWING_RATE = 1.2, SWING_ST = 18, PUNCH_ST = 7;   // kestävyyden hinta: ki
 // Pikavalikon esineet, joilla lyödään heilauttamalla (muuten nyrkit); vasara ja jousi ovat omia toimintojaan
 import { makeClub } from './club.js';
 import { makeSpear } from './spear.js';
+import { makeHammer } from './hammer.js';
 // v0.89: keihäs, soihtu ja vasara näkyvät nyt kädessä (itemmodels.js: varsi +Y, ote origossa kuten kirveessä)
 const held = (k) => () => { const g = ITEM_MODELS[k](); g.traverse((o) => { if (o.isMesh) o.castShadow = true; }); g.name = k; return g; };
-const HELD_MODELS = { kivikirves: makeAxe, hiottukirves: makeGroundAxe, sarvikuokka: makePick, nuija: makeClub, keihas: makeSpear, soihtu: held('soihtu'), vasara: held('vasara') };
+const HELD_MODELS = { kivikirves: makeAxe, hiottukirves: makeGroundAxe, sarvikuokka: makePick, nuija: makeClub, keihas: makeSpear, soihtu: held('soihtu'), vasara: makeHammer };
 const SWING_ITEMS = ['kivikirves', 'hiottukirves', 'sarvikuokka', 'nuija', 'keihas', 'soihtu'];
 import { Ragdoll } from './ragdoll.js';
 import * as SkeletonUtils from 'three/examples/jsm/utils/SkeletonUtils.js';
