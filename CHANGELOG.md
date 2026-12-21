@@ -2,6 +2,14 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
+## [0.91.4] — 2026-12-21
+### Muutettu
+- **Yötaivas on hillitympi.** Tähtiä on vähemmän ja ne ovat himmeämpiä, Linnunrata on rauhallisempi, ja revontulet ovat hieman himmeämmät.
+- **Tähdet eivät enää välky.** Vain osa tähdistä tuikkii. Tähdet eivät myöskään katoa hetkeksi taivaan kiertyessä.
+- **Kameralla voi katsoa suoraan taivaalle.** Kamera pysyy maanpinnan yläpuolella, mutta katse kääntyy ylös aina zeniittiin asti.
+### Lisätty
+- **Kehittäjätyökaluihin tuli kaksi valintaa:** revontulet päälle tai pois sekä ei vihollisia (hiidet pois).
+
 ## [0.91.3] — 2026-12-21
 ### Lisätty
 - **Linnunrata.** Taivaalla kulkee tähtijoki, jossa on tuhansia pikselitähtiä, tähtipilviä, hentoa usvaa ja tumma pölykaistale.

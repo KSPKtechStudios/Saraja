@@ -2,6 +2,12 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
+## 2026-12-21 — Hillitympi yötaivas, taivaskamera, kehittäjätyökalut (v0.91.4)
+- `starField()`: tähti sytyttää vain sen taivasruudun, jossa sen piste on. Ruutu lasketaan `pixCell(transpose(starRot) * sp)` -kutsulla, ja kirkkaimmilla on ristinaapurit. Aiemmin testinä oli säde 0,5 PX keskipisteestä, jolloin kiertyvä tähti saattoi pudota ruutujen väliin ja välkkyä. Tuikkii vain 15 %.
+- Tähtien määrää ja vahvistusta pienennettiin (räikeys). Revontulten kerroin 0,2 → 0,16.
+- Kamera: `camPitch` voi olla jopa −1,75. Kiertorata käyttää kulmaa max(pitch, −0,25), ja ylimenevä osa kääntää vain katsesuuntaa (`skyLook`) oikean akselin ympäri, korkeintaan pystysuoraan asti.
+- Kehittäjätyökalut: `dv-nofoes` (main: `hiisi.clearAll()` ja `spawnT` 1e9) sekä `dv-aurora` (`sky.startAurora(1, 1e9)` tai `aur = null`).
+
 ## 2026-12-21 — Yötaivas (v0.91.3)
 - `src/sky.js`: yötaivas lasketaan pikseliruudukossa `pixDir()`/`pixCell()` (PX 0,0042 rad, eli noin 2,5 näyttöpikseliä atsimuutti- ja korkeusruudukossa, kiinni taivaassa, joten ruudukko ei väreile). Tähdet tulevat `starField()`-funktiosta: piste solussa, ja pikseli syttyy, jos sen keskusta on alle 0,5 PX:n päässä. Kerroksille annetaan oma siemen (seed). Vektorin siirto vakiolla rikkoi etäisyyden normalisoinnin, ja tämä selitti, miksi tähdet katosivat.
 - Linnunrata: tiheät tähtikerrokset (`dens` 230 ja 150), joiden kynnys riippuu vyöstä, tähtipilvistä ja pölykaistaleesta, sekä himmeä ditheröity usva (Bayer 4 × 4). Pelkkä usva näytti käyttäjästä huonolta.

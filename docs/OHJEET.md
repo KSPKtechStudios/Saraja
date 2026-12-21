@@ -588,3 +588,8 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
     - "Tuo Linnunrata ei näytä hyvältä, kun se on vain usvaa. Jotenkin pitäisi ratkaista se, että se olisi valtava määrä tähtiä (ilman että koko peli lagaa viidensadan miljoonan pikselin takia)."
     - "Siellä Linnunradassa saa kuitenkin olla pientä usvaa seassa, niin kuin siellä oikeastikin vähän on. Ja revontulissa älä tee niin pikselimäistä, kun se menee pilalle. Tämä on kuitenkin realismin ja pikselitaiteen fuusio. Mieluiten niin, että se on samaan aikaan tosi realistinen, mutta vähän pikseleitä siellä täällä."
     - "Sen jälkeen julkaiset vain."
+262. "Tähdet välkkyvät liikaa. Osa saa välkkyä, mutta suurin osa ei."
+    - "Hmm, tuo yötaivas on hieno, mutta uskaltaisin väittää, että se on liian räikeä."
+    - "Kehittäjätyökaluihin päälle ja pois kytkettävät revontulet ja viholliset pois."
+    - "Ja haluan sellaisen, että kameran maksimikulma ei rajoitu noin matalalle, vaan pelaaja pystyy katsomaan ja ihailemaan tähtitaivasta suoraan ylhäältä päin. Se kamera vain niin, että se seuraa maanpintaa, ettei se mene siitä läpi."
+    - "Julkaise, niin testailen."
