@@ -132,20 +132,55 @@ function worldSign(b, P, cx, cy) {
   });
 }
 
-// Pienet kultaiset kuvakkeet maailmanmerkin kyljissä (ilman pohjaa): tumma ääriviiva erottaa ne taustasta.
-// inside(x, y) paikallisissa yksiköissä; kulta varjostetaan kevyesti ylhäältä vasemmalta.
-function goldGlyph(b, P, ox, oy, R, inside) {
-  const O = 0.45, near = (x, y) => { for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4; if (inside(x + Math.cos(a) * O, y + Math.sin(a) * O)) return true; } return false; };
-  b.paint(P, ox - R - 1, oy - R - 1, ox + R + 1, oy + R + 1, (u, v) => {
-    const x = u - ox, y = v - oy;
-    if (inside(x, y)) return [...shade([238, 190, 92], -0.35, -0.35 - y * 0.08, 0.85, 0.8, 30, 0.55), 1];
-    return near(x, y) ? [40, 24, 10, 0.9] : null;
-  });
+// Pienet kultaiset kuvakkeet maailmanmerkin kyljissä: käsin piirretty pikselitaide (1 solu = 1 HUD-yksikkö),
+// piirretään rasteroinnin jälkeen kokonaisina soluina. o = ääriviiva, w = kiilto, h = vaalea kulta,
+// g = kulta, s = varjokulta. Kuunsirppi avautuu kohti keskimerkkiä.
+const MOON = [
+  '...oooo..',
+  '..ohhggo.',
+  '.ohgoooo.',
+  'ohgo.....',
+  'ohgo.....',
+  'owgo.....',
+  'ohgo.....',
+  'osgo.....',
+  '.osgoooo.',
+  '..ossggo.',
+  '...oooo..',
+];
+// Pohjantähti: neljäsakarainen tähti, jonka kyljet kaartuvat sisään; valo vasemmalta ylhäältä, keskellä kiilto
+const STAR = (() => {
+  const W = [0, 1, 1, 3, 5, 9, 5, 3, 1, 1, 0], N = 11, c = 5, cell = [];
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const w = W[y], inn = w > 0 && Math.abs(x - c) <= (w - 1) / 2, vert = Math.abs(x - c) === 0 && W[y] >= 1;
+    cell.push(inn || vert ? (x === c && y === c ? 'w' : x + y < 10 ? 'h' : x + y === 10 ? 'g' : 's') : '.');
+  }
+  const at = (x, y) => (x < 0 || y < 0 || x >= N || y >= N ? '.' : cell[y * N + x]);
+  const rows = [];
+  for (let y = 0; y < N; y++) {
+    let r = '';
+    for (let x = 0; x < N; x++) { const q = at(x, y); r += q !== '.' ? q : [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => at(x + dx, y + dy) !== '.') ? 'o' : '.'; }
+    rows.push(r);
+  }
+  rows[0] = rows[0].replace('o', '.'); rows[N - 1] = rows[N - 1].replace('o', '.');   // kärjet terävämmiksi
+  return rows;
+})();
+const GOLD = { o: [44, 24, 8], w: [255, 248, 214], h: [255, 222, 128], g: [226, 168, 62], s: [164, 104, 34] };
+// px = laitepikseliä / taidepikseli (kokonaisluku), x0, y0 laitepikseleinä
+function sprite(b, px, rows, x0, y0) {
+  const put = (i, j, c, a) => {
+    const X0 = x0 + i * px, X1 = X0 + px, Y0 = y0 + j * px, Y1 = Y0 + px;
+    for (let y = Y0; y < Y1; y++) for (let x = X0; x < X1; x++) {
+      if (x < 0 || y < 0 || x >= b.w || y >= b.h) continue;
+      const k = (y * b.w + x) * 4, d = b.d;
+      for (let q = 0; q < 3; q++) d[k + q] = d[k + q] * (1 - a) + c[q] * a;
+      d[k + 3] = Math.max(d[k + 3], a * 255);
+    }
+  };
+  const on = (i, j) => rows[j] && rows[j][i] && rows[j][i] !== '.';
+  for (let j = 0; j < rows.length + 1; j++) for (let i = 0; i < rows[0].length + 1; i++) if (!on(i, j) && on(i - 1, j - 1)) put(i, j, [0, 0, 0], 0.4);   // varjo
+  rows.forEach((r, j) => [...r].forEach((ch, i) => { if (ch !== '.') put(i, j, GOLD[ch], 1); }));
 }
-// kuunsirppi (kahden ympyrän erotus)
-const moonIn = (x, y) => Math.hypot(x, y) < 2.1 && Math.hypot(x - 0.95, y - 0.45) > 1.75;
-// Pohjantähti: neljäsakarainen tähti, jonka kyljet kaartuvat sisään (|x|^p + |y|^p < R^p, p < 1)
-const poleIn = (x, y) => Math.abs(x) ** 0.45 + Math.abs(y * 0.9) ** 0.45 < 3.1 ** 0.45;
 
 export class MiniMap {
   constructor(game, fxIcon) {
@@ -202,13 +237,15 @@ export class MiniMap {
         return [...c, clamp((1 - q) * HW / e + 0.5)];
       });
     }
-    // maailmanmerkin kyljissä, kulmassa jossa se kohtaa kehyksen: vasemmalla kuunsirppi, oikealla Pohjantähti
-    const my = CY - RO - 2.4;
-    goldGlyph(b, P, C - ME - 3.1, my + 2.0, 3, moonIn);
-    goldGlyph(b, P, C + ME + 3.2, my + 1.6, 3.8, poleIn);
     // pohjoisessa maailmanmerkki: halkaistu muna ja taivaannaula
     worldSign(b, P, C, CY - RO - 2.4);
     pixelize(b.d, b.w, 0, 0, b.w, b.h, true);
+    // maailmanmerkin kyljissä kiinni sen reunassa: vasemmalla kuunsirppi, oikealla Pohjantähti
+    // taidepikseli = yksi CSS-pikseli (suurilla näytöillä kaksi), laitepikseleinä kokonaisluku
+    const sp = Math.max(1, Math.round(P / this.K * Math.max(1, Math.round(this.K / 2)))), cu = sp / P;   // solu yksiköissä
+    const my = CY - RO - 2.4, ey = 3.4, ex = Math.sqrt(ME * ME - ey * ey) - 0.3;   // merkin reuna korkeudella my + ey
+    sprite(b, sp, MOON, Math.round((C - ex - MOON[0].length * cu) * P) + sp, Math.round((my + ey - MOON.length * cu / 2) * P));
+    sprite(b, sp, STAR, Math.round((C + ex) * P) - sp, Math.round((my + ey - STAR.length * cu / 2) * P));
     b.flush();
     return b.c;
   }
