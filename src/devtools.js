@@ -34,6 +34,8 @@ export class DevTools {
         <label><input type="checkbox" id="dv-axe2"> Kirves kaataa kaikki puut (taso 2, testiin)</label>
         <label><input type="checkbox" id="dv-fly"> Lentotila (välilyönti ylös, Ctrl alas)</label>
         <label><input type="checkbox" id="dv-speed"> Nopeus 3×</label>
+        <label><input type="checkbox" id="dv-nofoes"> Ei vihollisia (hiidet pois)</label>
+        <label><input type="checkbox" id="dv-aurora"> Revontulet päällä</label>
         <div class="row"><button id="dv-heal">Paranna</button><button id="dv-res">+20 materiaaleja</button></div>
         <div class="row"><select id="dv-item">${Object.keys(ITEMS).map((k) => `<option value="${k}">${ITEMS[k].name}</option>`).join('')}</select>
           <input id="dv-n" type="number" min="1" max="999" value="10" style="width:52px"> <button id="dv-give">Anna</button></div>
@@ -63,6 +65,8 @@ export class DevTools {
     $('dv-axe2').onchange = (e) => { this.axe2 = e.target.checked; };
     $('dv-fly').onchange = (e) => { this.fly = e.target.checked; };
     $('dv-speed').onchange = (e) => { this.speed = e.target.checked ? 3 : 1; };
+    $('dv-nofoes').onchange = (e) => { this.noFoes = e.target.checked; if (this.noFoes) game.hiisi.clearAll(); };
+    $('dv-aurora').onchange = (e) => { if (e.target.checked) game.sky.startAurora(1, 1e9); else game.sky.aur = null; };
     $('dv-heal').onclick = () => { const p = game.player; p.hp = p.maxHp; p.stamina = p.maxSt; };
     const give = (k, n) => { game.inv.add(k, n ?? ITEMS[k].stack ?? 1); game.ui.inv(game.inv); };
     $('dv-res').onclick = () => { for (const k of Object.keys(ITEMS)) if (ITEMS[k].kind === 'Materiaali') give(k, 20); };

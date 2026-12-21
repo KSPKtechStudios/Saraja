@@ -1011,6 +1011,8 @@ class Game {
     document.body.classList.toggle('bow', this.ui.selectedItem() === 'jousi' && !this.invOpen && !this.buildOpen && !this.mapOpen);
     const open = this.invOpen || this.buildOpen || this.mapOpen, ci = open ? NULL_INPUT : inp;
     p.update(dt, ci, this.camYaw, this);
+    if (this.dev?.noFoes) { this.hiisi.clearAll(); this.hiisi.spawnT = 1e9; }   // kehittäjätyökalut: ei vihollisia
+    else if (this.hiisi.spawnT > 1e8) this.hiisi.spawnT = 3;
     this.hiisi.update(dt, p, this.sky.isNight, this.campfires.list, this);
     this.animals.update(dt, p, this.camera, this);
     this.hares.update(dt, p);
@@ -1206,16 +1208,20 @@ class Game {
       this.camPitch = 0.28; this.camDist = 13;
     } else {
       this.camYaw -= inp.mouseDX * 0.0028;
-      this.camPitch = clamp(this.camPitch + inp.mouseDY * 0.0028, -0.25, 1.25);
+      this.camPitch = clamp(this.camPitch + inp.mouseDY * 0.0028, -1.75, 1.25);
       this.camDist = clamp(this.camDist + inp.wheel * 0.8, 2.5, 14);
       if (inp.down('ArrowLeft')) this.camYaw += dt * 2;
       if (inp.down('ArrowRight')) this.camYaw -= dt * 2;
-      if (inp.down('ArrowUp')) this.camPitch = clamp(this.camPitch + dt, -0.25, 1.25);
-      if (inp.down('ArrowDown')) this.camPitch = clamp(this.camPitch - dt, -0.25, 1.25);
+      if (inp.down('ArrowUp')) this.camPitch = clamp(this.camPitch + dt, -1.75, 1.25);
+      if (inp.down('ArrowDown')) this.camPitch = clamp(this.camPitch - dt, -1.75, 1.25);
     }
     const p = this.player.pos, T = this.world.terrain;
     const tx = p.x, ty = p.y + 1.6, tz = p.z;
-    const cp = Math.cos(this.camPitch), sp = Math.sin(this.camPitch);
+    // Taivaan katselu: kun katse käännetään matalan rajan (-0,25) ohi, kamera pysyy radallaan maanpinnan yläpuolella
+    // (liukuu hieman lähemmäs), mutta katse kääntyy ylöspäin aina suoraan yläpuolelle asti
+    const skyLook = Math.max(0, -0.25 - this.camPitch);
+    const pitchO = Math.max(this.camPitch, -0.25);
+    const cp = Math.cos(pitchO), sp = Math.sin(pitchO);
     const ox = Math.sin(this.camYaw) * cp, oy = sp, oz = Math.cos(this.camYaw) * cp;
     let dist = this.camDist;
     for (let i = 1; i <= 10; i++) {
@@ -1242,6 +1248,12 @@ class Game {
     cam.set(tx + ox * this.curDist, ty + oy * this.curDist, tz + oz * this.curDist);
     cam.y = Math.max(cam.y, Math.max(T.height(cam.x, cam.z), WATER_LEVEL) + 0.35);
     this.camera.lookAt(tx, ty, tz);
+    if (skyLook > 0) {
+      const v = (this._skyV ||= new THREE.Vector3()).set(tx - cam.x, ty - cam.y, tz - cam.z).normalize();
+      const right = (this._skyR ||= new THREE.Vector3()).set(-v.z, 0, v.x).normalize();
+      v.applyAxisAngle(right, Math.min(skyLook, Math.PI / 2 - Math.asin(Math.max(-1, Math.min(1, v.y))) - 0.02));
+      this.camera.lookAt(cam.x + v.x, cam.y + v.y, cam.z + v.z);
+    }
     if (this.camHook) this.camHook(this.camera);   // testit ja kehitystyökalut: vapaa kamera
   }
 
