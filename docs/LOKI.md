@@ -2,6 +2,11 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
+## 2026-12-21 — Keihäs (v0.90.9)
+- Uusi `src/spear.js` ja `makeSpear()`, jota käyttävät sekä itemicons (MODELS.keihas) että player.js (HELD_MODELS). Mitat ovat samat kuin vanhassa: varsi -0,55 ... 1,0 ja kärjen huippu noin 1,17.
+- Varsi on kolme `bent()`-osaa, jotta 64 px tekstuuri toistuu tasaisesti. Kärki on `stonePoint()`: ääriviivaprofiili ja harjanne, jolloin pinta on fasetoitu. Pihkakaulus on prisma, ja sidonta on neljä vinoa kierrosta.
+- Kokeiltiin ristiin meneviä jännelenkkejä kärjen yli. Ne näyttivät irtonaisilta tikuilta, joten ne poistettiin. Kiven satunnaiset lohkeamalaikut näyttivät kohinalta, joten tilalle tuli rinnakkainen, vino lohkeamakuvio.
+
 ## 2026-12-21 — Vadelma, lakka ja inventaarion välke (v0.90.8)
 - Lähteet: vadelmassa on noin 100 nystyrää, se on kartiomainen ja ontto. Lakassa on 5-25 isoa nystyrää, se on pyöreähkö ja meripihkan värinen, ja verhiö jää usein marjaan.
 - `aggregate()`: nystyrät ovat litistettyjä palloja, joiden napa osoittaa pinnan normaalin suuntaan (`setFromUnitVectors`), ja rivit annetaan listana [t, määrä, koko].

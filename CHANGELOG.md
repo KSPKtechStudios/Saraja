@@ -2,6 +2,14 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
+## [0.90.9] — 2026-12-21
+### Muutettu
+- **Keihäällä on uusi malli ja tekstuuri**, ja sama malli näkyy sekä esinekuvassa että pelaajan kädessä.
+  - Varsi on suora, kuorittu kuusentaimi. Pinnassa näkyvät pitkät vuolulastut, vuolletut oksankohdat ja yksi jäljelle jäänyt kuorisuikale.
+  - Kärki on lehdenmuotoinen kivi, joka on lohkottu molemmilta puolilta. Sen keskellä on harjanne, reunat ovat ohuet ja terävät, ja kapeat lohkeamat kulkevat vinosti reunoilta harjanteelle.
+  - Kärki on kiilattu varren halkaistuun päähän. Sauma on tiivistetty mustalla pihkalla, ja sen alla on jännesidonta.
+  - Tyyli on sama kuin kivikirveessä: low poly, litteä varjostus ja 64 × 64 px pikselitekstuuri ilman kohinaa.
+
 ## [0.90.8] — 2026-12-21
 ### Muutettu
 - **Vadelma ja lakka on tehty uudelleen oikeiden marjojen mukaan.**
