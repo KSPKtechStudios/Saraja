@@ -7,12 +7,11 @@
 // aina, kun osoitin on kuvakkeen päällä.
 import { Canvas, clamp, shade, bronzeCol, woodCol, normalOf, pixelize } from './hud.js';
 import { WORLD_RADIUS } from './terrain.js';
-import { drawMark } from './map.js';
+import { drawMark, FCELL, TILE } from './map.js';
 
 const RI = 35, FRW = 5.6, RO = RI + FRW;    // kartan säde ja kehyksen leveys (HUD-yksikköä)
 const TOP = 15;                              // tila kehyksen yläpuolella maailmanmerkille
 const SPAN = 75;                            // kartan säde maailmassa (m)
-const FCELL = 3, TILE = 500;                // map.js: piirtopikseli 3 m, ruutu 500 px
 
 // Pyöreä kehys kuten HUDin palkeissa: tervattu puu, jonka syyt kiertävät kehää, pronssiset helmilistat
 // sisä- ja ulkoreunalla ja pronssinastat. Varjo kehyksen alle.

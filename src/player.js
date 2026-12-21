@@ -850,6 +850,7 @@ export class Player {
       const target = Math.atan2(vel.x, vel.z);
       this.facing += wrapAngle(target - this.facing) * Math.min(1, dt * 12);
     }
+    this.calmRate = game.invOpen ? 0.4 : 1;   // repussa hahmo on lähikuvassa: joutilaat pikkuliikkeet rauhallisemmin
     this.animate(dt, hs, sprinting);
   }
 
@@ -1113,7 +1114,8 @@ export class Player {
     const L = rp.look;
     const calm = this.idleTime > 1.5 && this.onGround && !this.swimming && (rp.sneakW || 0) < 0.1 && !this.getup && !(this.knockT > 0) && this.swingT < 0;
     if (calm) {
-      L.next -= dt;
+      const cr = this.calmRate || 1;
+      L.next -= dt * cr;
       if (L.next <= 0) {
         const big = this.idleTime > 6 && Math.random() < 0.22;   // välillä pidempi vilkaisu sivulle tai maahan
         L.ty = big ? (Math.random() * 2 - 1) * 0.7 : L.ty * 0.4 + (Math.random() - 0.5) * 0.36;
@@ -1121,7 +1123,7 @@ export class Player {
         L.fast = !big;
         L.next = big ? 2.2 + Math.random() * 3 : 0.5 + Math.random() * 2.2;
       }
-      rp.actCd = (rp.actCd ?? 7 + Math.random() * 5) - dt;
+      rp.actCd = (rp.actCd ?? 7 + Math.random() * 5) - dt * cr;
       if (!rp.act && rp.actCd <= 0 && this.idleTime > 5) {
         // vuorottelu: sama liike ei toistu peräkkäin, ja rapsutus tulee vähintään joka toisella kerralla
         // (ennen puhdas arpa: pitkä tympääntyminen saattoi toistua monesti ja rapsutus jäädä näkemättä)
@@ -1137,7 +1139,7 @@ export class Player {
       L.ty = 0; L.tp = 0; L.next = 0.6 + Math.random(); rp.actCd = null;
       if (rp.act && rp.act.out === undefined && !rp.act.force) rp.act.out = 0;   // liikkeelle lähtiessä joutilas asento häivytetään (ei hetkessä)
     }
-    const le = Math.min(1, dt * (L.fast ? 7 : 2.2));
+    const le = Math.min(1, dt * (L.fast ? 7 : 2.2) * (this.calmRate || 1));
     L.yaw += (L.ty - L.yaw) * le; L.pitch += (L.tp - L.pitch) * le;
     // pään hento keinunta ja toiminnot: [kierto, nyökkäys, kallistus]
     rp.calmW = (rp.calmW || 0) + ((calm ? 1 : 0) - (rp.calmW || 0)) * Math.min(1, dt * 1.5);
@@ -1145,7 +1147,7 @@ export class Player {
     let aP = Math.sin(t * 0.29 + 2) * 0.02 * rp.calmW, aR = Math.sin(t * 0.21) * 0.03 * rp.calmW, scr = 0, bor = 0, sky = 0, wipe = 0;
     const A = rp.act;
     if (A) {
-      A.t += dt;
+      A.t += dt * (A.type !== 'shake' && this.calmRate < 1 ? 0.7 : 1);
       let fo = 1;
       if (A.out !== undefined) { A.out += dt; fo = 1 - sstep01(A.out / 0.4); }   // häivytys 0,4 s
       const e = sstep01(A.t / 0.5) * sstep01((A.dur - A.t) / 0.7) * fo;

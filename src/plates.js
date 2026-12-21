@@ -119,7 +119,7 @@ export class Plates {
       const sx = (_ndc.x + 1) / 2 * W + n.jx, sy = (1 - _ndc.y) / 2 * H + n.jy - 26 * (1 - (1 - k) * (1 - k));
       const op = k < 0.1 ? k / 0.1 : 1 - Math.max(0, (k - 0.35) / 0.65);
       const sc = k < 0.1 ? 1.25 - k * 2.5 : 1;
-      n.el.style.opacity = (op * 0.78).toFixed(3);
+      n.el.style.opacity = op.toFixed(3);
       n.el.style.transform = `translate(${sx.toFixed(1)}px, ${sy.toFixed(1)}px) translate(-50%, -50%) scale(${sc.toFixed(3)})`;
     }
   }

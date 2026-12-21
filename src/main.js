@@ -1071,7 +1071,7 @@ class Game {
       if (under) {
         const s = this.inv.slots[this.ui.sel]; s.k = 'sammunutsoihtu'; this.inv.changed(); this.ui.inv(this.inv);
         this.sfx.hiss();
-        for (let i = 0; i < 8; i++) this.campfires.puff(p.pos.x + (Math.random() - 0.5) * 0.6, p.pos.y + 1.2 + Math.random() * 0.4, p.pos.z + (Math.random() - 0.5) * 0.6, 0.9);
+        for (let i = 0; i < 10; i++) this.campfires.puff(p.pos.x + (Math.random() - 0.5) * 0.5, p.pos.y + 1.0 + Math.random() * 0.4, p.pos.z + (Math.random() - 0.5) * 0.5, 'steam');
         this.ui.toast('Soihtu sammui veteen. Sytytä se uudelleen nuotiosta.', 'bad');
       }
     }
@@ -1088,7 +1088,7 @@ class Game {
       this.torchLight.position.set(tp.x, tp.y + 0.1, tp.z);
       const wv = windState.value, ws = wv.z * 2.2;
       if (torch && Math.random() < dt * 2.5) this.campfires.sparks.emit(tp.x, tp.y + 0.05, tp.z, 1, Math.random() < 0.5 ? 0xffc060 : 0xff7a24, { speed: 0.25, up: 1.3, grav: 0.3, life: 0.5 + Math.random() * 0.5, spread: 0.03, glow: 1, vel: [wv.x * ws, 0, wv.y * ws] });
-      if (torch && Math.random() < dt * 4) this.campfires.puff(tp.x, tp.y + 0.2, tp.z, 0.6);   // ohut pikselisavu
+      if (torch && Math.random() < dt * 6) this.campfires.puff(tp.x, tp.y + 0.3, tp.z, 'torch');   // ohut savunauha (smoke.js)
     }
     if (this.cook) {
       this.cook.t += dt;
@@ -1220,6 +1220,7 @@ class Game {
     // Taivaan katselu: kun katse käännetään matalan rajan (-0,25) ohi, kamera pysyy radallaan maanpinnan yläpuolella
     // (liukuu hieman lähemmäs), mutta katse kääntyy ylöspäin aina suoraan yläpuolelle asti
     const skyLook = Math.max(0, -0.25 - this.camPitch);
+    if (this.post) this.post.skyLook = Math.min(1, skyLook / 0.45);
     const pitchO = Math.max(this.camPitch, -0.25);
     const cp = Math.cos(pitchO), sp = Math.sin(pitchO);
     const ox = Math.sin(this.camYaw) * cp, oy = sp, oz = Math.cos(this.camYaw) * cp;
@@ -1300,7 +1301,7 @@ class Game {
     this.post.bogMap = this.bogMap;
     this.post.terrain = this.world?.terrain;
     this.debris.update(dt);
-    this.campfires.update(dt, this.player.pos.x, this.player.pos.z, this.sky.night);
+    this.campfires.update(dt, this.player.pos.x, this.player.pos.z, this.sky.night, this.player.pos);
     for (let i = this.effects.length - 1; i >= 0; i--) {
       const e = this.effects[i];
       e.t -= dt;

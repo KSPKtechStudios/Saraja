@@ -18,7 +18,8 @@ import { buttonArt, burntEdge, scrollRoll, Embers } from './mapui.js';
 const CELL = 6;                                    // m / kartan solu
 const N = Math.ceil(WORLD_RADIUS * 2 / CELL);      // 2000 x 2000 solua
 const REVEAL = 92;                                 // näkösäde (m): koko minikartta (75 m) paljastuu aina, reunan häivytys sen ulkopuolella
-const FX = N * 2, FCELL = CELL / 2, TILE = 500, NT = Math.ceil(FX / TILE);   // piirtotarkkuus 3 m, 500 px ruuduissa
+export const SUB = 4, FCELL = CELL / SUB, TILE = 500;                           // piirtotarkkuus 1,5 m, 500 px ruuduissa
+const FX = N * SUB, NT = Math.ceil(FX / TILE);
 const CLOSE_T = 0.3;                               // sulkemisanimaation kesto (s)
 const OLD_CELL = 12, OLD_N = Math.ceil(WORLD_RADIUS * 2 / OLD_CELL);
 
@@ -145,10 +146,10 @@ export class GameMap {
     if (!this.tiles[t]) { const cv = document.createElement('canvas'); cv.width = cv.height = TILE; const ctx = cv.getContext('2d'); this.tiles[t] = { cv, ctx, data: ctx.createImageData(TILE, TILE), dirty: false }; }
     return this.tiles[t];
   }
-  // solun (6 m) neljä piirtopikseliä: [ruutu, indeksi]
+  // solun (6 m) SUB x SUB piirtopikseliä: [ruutu, indeksi]
   *fine(k) {
-    const ix = (k % N) * 2, iz = ((k / N) | 0) * 2;
-    for (let b = 0; b < 2; b++) for (let a = 0; a < 2; a++) {
+    const ix = (k % N) * SUB, iz = ((k / N) | 0) * SUB;
+    for (let b = 0; b < SUB; b++) for (let a = 0; a < SUB; a++) {
       const x = ix + a, z = iz + b, T = this.tile(((z / TILE) | 0) * NT + ((x / TILE) | 0));
       yield [T, ((z % TILE) * TILE + (x % TILE)) * 4, x, z];
     }
@@ -193,12 +194,12 @@ export class GameMap {
 
   paintCell(k) {
     const T = this.g.world.terrain, al = this.fog[k] || 255;
-    const ix = (k % N) * 2, iz = ((k / N) | 0) * 2;
-    // korkeudet 3 x 3 pisteessä (neljä pikseliä ja niiden itä- ja eteläpuoli)
+    const ix = (k % N) * SUB, iz = ((k / N) | 0) * SUB, S1 = SUB + 1;
+    // korkeudet (SUB+1)^2 pisteessä (solun pikselit ja niiden itä- ja eteläpuoli)
     const H = [];
-    for (let b = 0; b < 3; b++) for (let a = 0; a < 3; a++) H.push(T.height((ix + a + 0.5) * FCELL - WORLD_RADIUS, (iz + b + 0.5) * FCELL - WORLD_RADIUS));
+    for (let b = 0; b < S1; b++) for (let a = 0; a < S1; a++) H.push(T.height((ix + a + 0.5) * FCELL - WORLD_RADIUS, (iz + b + 0.5) * FCELL - WORLD_RADIUS));
     for (const [Tl, o, fx, fz] of this.fine(k)) {
-      const a = fx - ix, b = fz - iz, h = H[b * 3 + a], hE = H[b * 3 + a + 1], hS = H[(b + 1) * 3 + a];
+      const a = fx - ix, b = fz - iz, h = H[b * S1 + a], hE = H[b * S1 + a + 1], hS = H[(b + 1) * S1 + a];
       const x = (fx + 0.5) * FCELL - WORLD_RADIUS, z = (fz + 0.5) * FCELL - WORLD_RADIUS;
       const c = this.cellColor(T, x, z, h, hE, hS, fx, fz), d = Tl.data.data;
       d[o] = c[0]; d[o + 1] = c[1]; d[o + 2] = c[2]; d[o + 3] = al;
@@ -223,11 +224,12 @@ export class GameMap {
       const b = T.biome(x, z, h);
       const pal = b === BIOME.RANTA ? PAL.sand : b === BIOME.NIITTY ? PAL.niitty : b === BIOME.HAVU ? PAL.havu : b === BIOME.AARNI ? PAL.aarni
         : b === BIOME.SUO ? PAL.suo : b === BIOME.TUNTURI ? (h > 46 ? PAL.snow : PAL.tunturi) : b === BIOME.LEHTO ? PAL.lehto : PAL.niitty;
-      const n = hash2(ix >> 2, iz >> 2) * 0.5 + hash2(ix >> 1, iz >> 1) * 0.3 + rnd * 0.2;
+      const n = hash2(ix >> 3, iz >> 3) * 0.5 + hash2(ix >> 2, iz >> 2) * 0.3 + hash2(ix >> 1, iz >> 1) * 0.12 + rnd * 0.08;
       let t = 0.5 + sh * 0.42 + (n - 0.5) * 0.16;
       // metsän latvukset pehmeinä tummina täplinä, joiden luoteisreuna saa valon
-      const tr = hash2(ix >> 1, iz >> 1);
-      if ((b === BIOME.HAVU && tr < 0.32) || (b === BIOME.AARNI && tr < 0.5) || (b === BIOME.LEHTO && tr < 0.22)) t -= ((ix & 1) || (iz & 1)) ? 0.22 : 0.06;
+      // (6 m latvus = 4 x 4 pikseliä: kulmat jäävät pois, joten latvus on pyöreä)
+      const tr = hash2(ix >> 2, iz >> 2), lx = ix & 3, lz = iz & 3, corner = (lx === 0 || lx === 3) && (lz === 0 || lz === 3);
+      if (!corner && ((b === BIOME.HAVU && tr < 0.32) || (b === BIOME.AARNI && tr < 0.5) || (b === BIOME.LEHTO && tr < 0.22))) t -= (lx + lz <= 2) ? 0.07 : 0.24;
       else if (b === BIOME.SUO && rnd < 0.1) t += 0.18;
       c = lerp3(pal, t);
     }
@@ -290,7 +292,7 @@ export class GameMap {
       pts.set(e.pointerId, { x: (e.clientX - this.R.x), y: (e.clientY - this.R.y) });
       if (pinch && pts.size === 2) {
         const [a, b] = [...pts.values()], d = Math.hypot(a.x - b.x, a.y - b.y);
-        this.view.zoom = Math.min(1.5, Math.max(0.04, pinch.z * d / Math.max(10, pinch.d)));
+        this.view.zoom = Math.min(3, Math.max(0.04, pinch.z * d / Math.max(10, pinch.d)));
         return;
       }
       if (!last) return;
@@ -405,7 +407,7 @@ export class GameMap {
   }
   zoomAt(sx, sy, f) {
     const w = this.toWorld(sx, sy);
-    this.view.zoom = Math.min(1.5, Math.max(0.04, this.view.zoom * f));
+    this.view.zoom = Math.min(3, Math.max(0.04, this.view.zoom * f));
     const w2 = this.toWorld(sx, sy);
     this.view.x += w.x - w2.x; this.view.z += w.z - w2.z;
   }

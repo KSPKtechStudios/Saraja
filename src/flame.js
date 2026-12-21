@@ -1,6 +1,6 @@
 // Realistinen liekki kaikkiin tulisiin (soihtu, nuotio). Kipinät ja savu pysyvät pikselimäisinä hiukkasina.
 //
-// Liekki on pystyyn kääntyvä tasoliekki (kääntyy kameraa kohti vain pystyakselin ympäri). Varjostin piirtää
+// Liekki on kameraa kohti kääntyvä tasoliekki (taivutus maailman koordinaateissa). Varjostin piirtää
 // kyynelen muotoisen liekin, jonka sisällä kaksi nousevaa kohinakenttää repii reunat lepattaviksi kielekkeiksi.
 // Väri kulkee tyven sinertävästä hehkusta keltaiseen ytimeen, oranssiin ja punaiseen reunaan.
 //
@@ -24,19 +24,21 @@ const VERT = /* glsl */`
     vUv = uv;
     vec3 c = (modelMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
     float sx = length(modelMatrix[0].xyz), sy = length(modelMatrix[1].xyz);
-    vec3 r = vec3(viewMatrix[0][0], viewMatrix[1][0], viewMatrix[2][0]);   // kameran oikea suunta maailmassa
-    r = normalize(vec3(r.x, 0.0, r.z) + vec3(1e-5, 0.0, 0.0));
+    // kameran oikea ja ylös -suunta maailmassa: taso on aina kohtisuorassa katsetta vastaan (ennen se kääntyi vain
+    // pystyakselin ympäri ja katosi näkyvistä, kun liekkiä katsottiin ylhäältä)
+    vec3 r = vec3(viewMatrix[0][0], viewMatrix[1][0], viewMatrix[2][0]);
+    vec3 u = vec3(viewMatrix[0][1], viewMatrix[1][1], viewMatrix[2][1]);
     float h = uv.y;
     float t = uTime + uSeed;
     float sway = (sin(t * 2.3) * 0.06 + sin(t * 5.7) * 0.035 + sin(t * 11.0) * 0.015) * (1.0 + 2.0 * uTurb);
     float H = position.y / max(h, 1e-3) * sy;                     // liekin korkeus maailmassa
     vec3 bend = (2.0 * h * (1.0 - h)) * uMid + (h * h) * uTip;   // toisen asteen käyrä: tyvi paikallaan, keskikohta ja kärki jousina
-    vec3 p = c + r * position.x * sx / sqrt(uStretch) + vec3(0.0, position.y * sy * uStretch, 0.0) + (bend + r * sway * h * h) * H;
+    vec3 p = c + r * position.x * sx / sqrt(uStretch) + u * (position.y * sy * uStretch) + (bend + r * sway * h * h) * H;
     gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0);
   }`;
 
 const FRAG = /* glsl */`
-  uniform float uTime, uSeed, uBright;
+  uniform float uTime, uSeed, uBright, uPhase;
   varying vec2 vUv;
   varying float vTurb;
   float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -47,10 +49,10 @@ const FRAG = /* glsl */`
   float fbm(vec2 p) { float v = 0.0, a = 0.5; for (int i = 0; i < 4; i++) { v += a * noise(p); p = p * 2.03 + 1.7; a *= 0.5; } return v; }
   void main() {
     vec2 uv = vUv;
-    float t = uTime + uSeed;
-    float sp = 1.0 + vTurb * 1.5;
-    float n = fbm(vec2(uv.x * 3.2 + uSeed, uv.y * 2.0 - t * 2.4 * sp));
-    float n2 = fbm(vec2(uv.x * 7.0 - uSeed, uv.y * 4.5 - t * 4.2 * sp) + 7.3);
+    // uPhase kertyy CPU:lla (nopeus kasvaa pyörteisyyden mukana); ennen t * sp hyppäsi koko kuluneen ajan verran,
+    // kun pyörteisyys muuttui, ja liekki lepatti hulluna
+    float n = fbm(vec2(uv.x * 3.2 + uSeed, uv.y * 2.0 - uPhase * 2.4));
+    float n2 = fbm(vec2(uv.x * 7.0 - uSeed, uv.y * 4.5 - uPhase * 4.2) + 7.3);
     float x = (uv.x - 0.5) + (n - 0.5) * (0.4 + 0.35 * vTurb) * uv.y;
     float width = 0.42 * pow(1.0 - uv.y, 0.8) * smoothstep(0.0, 0.22, uv.y + 0.06);
     float d = abs(x) / max(width, 1e-3);
@@ -62,7 +64,7 @@ const FRAG = /* glsl */`
     col = mix(col, vec3(1.0, 0.88, 0.58), smoothstep(0.88, 1.0, inten) * (1.0 - uv.y) * 0.7);
     col = mix(col, vec3(0.25, 0.4, 1.0), (1.0 - smoothstep(0.0, 0.14, uv.y)) * 0.45 * smoothstep(0.3, 0.8, inten));   // sininen tyvi
     float a = smoothstep(0.0, 0.3, inten);
-    gl_FragColor = vec4(col * a * uBright, a);
+    gl_FragColor = vec4(col * a * uBright, a * 0.55);   // osittain peittävä: näkyy myös kirkasta taivasta vasten
   }`;
 
 // ---------- Fysiikka ----------
@@ -102,6 +104,7 @@ function stepFlame(mesh) {
   U.uMid.value.copy(S.mid); U.uTip.value.copy(S.tip);
   U.uStretch.value = S.st;
   U.uTurb.value += (Math.min(1, sp / 6 + Math.abs(S.st - 1) * 0.8) - U.uTurb.value) * (1 - Math.exp(-dt * 6));
+  U.uPhase.value = (U.uPhase.value + dt * (1 + U.uTurb.value * 1.5)) % 5000;
 }
 
 // Liekki leveydeltään w ja korkeudeltaan h; tyvi mallin origossa. seed erottaa liekit toisistaan.
@@ -114,10 +117,10 @@ export function makeFlame(w, h, { seed = Math.random() * 50, bright = 1.4 } = {}
 }
 export function flameMaterial(seed, bright) {
   return new THREE.ShaderMaterial({
-    uniforms: { uTime: flameTime, uSeed: { value: seed }, uBright: { value: bright }, uStretch: { value: 1 }, uTurb: { value: 0 },
+    uniforms: { uTime: flameTime, uSeed: { value: seed }, uBright: { value: bright }, uStretch: { value: 1 }, uTurb: { value: 0 }, uPhase: { value: seed },
       uMid: { value: new THREE.Vector3() }, uTip: { value: new THREE.Vector3() } },
     vertexShader: VERT, fragmentShader: FRAG,
-    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, toneMapped: false,
+    transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, side: THREE.DoubleSide, toneMapped: false,
   });
 }
 // Kloonatulle liekille (soihtu kädessä) oma materiaali ja oma fysiikkatila

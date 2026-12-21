@@ -6,6 +6,7 @@
 // Tähdenlento silloin tällöin. Pilvet peittävät tähdet, Linnunradan ja revontulet.
 import * as THREE from 'three';
 import { smooth } from './terrain.js';
+import { moonTexture } from './moon.js';
 
 const VERT = `
 varying vec3 vDir;
@@ -19,6 +20,7 @@ void main(){
 const FRAG = `
 uniform vec3 top; uniform vec3 hor; uniform vec3 sunDir;
 uniform float night; uniform float time; uniform float aurora; uniform float cloud;
+uniform sampler2D moonTex;
 uniform mat3 starRot; uniform vec3 mHead; uniform vec3 mTail; uniform float mA;
 varying vec3 vDir;
 float hash(vec3 p){ p = fract(p*0.3183099 + 0.1); p *= 17.0; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
@@ -42,19 +44,19 @@ float bayer(vec2 c){ vec2 a = mod(c, 4.0); float b2 = mod(a.x, 2.0) * 2.0 + mod(
   vec2 h = floor(a / 2.0); float b1 = h.x * 2.0 + h.y; b1 = b1 == 1.0 ? 2.0 : b1 == 2.0 ? 3.0 : b1 == 3.0 ? 1.0 : 0.0; return (b2 * 4.0 + b1 + 0.5) / 16.0; }
 vec3 dither(vec3 c, vec2 cell, float levels){ return floor(c * levels + bayer(cell)) / levels; }
 // tähdet: pisteitä kiertyvässä tähtitaivaassa; pikseli syttyy, jos sen keskusta osuu tähteen (kirkkaimmilla himmeä reunus)
-// Tähdet: pisteitä kiertyvässä tähtitaivaassa. Tähti sytyttää aina tasan sen näyttöpikselin (taivasruudun), jonka
-// alueella se on, joten se ei katoa eikä välky kiertyessään ruutujen välissä. Kirkkaimmilla on pikseliristi.
-// Vain osa tähdistä (noin 15 %) tuikkii; muut palavat tasaisesti.
-vec3 starField(vec3 sd, float dens, float thr, float gain, float seed){
+// Tähdet: pisteitä kiertyvässä tähtitaivaassa. Jokainen tähti on taivasruudun kokoinen neliö (pikselitaide), joka
+// liukuu taivaan mukana pehmeästi (ei hypi ruudusta toiseen). Kirkkaimmilla on himmeä pikseliristi.
+// Vain harva tähti (noin 6 %) tuikkii, ja hyvin hennosti, kuten oikeasti.
+vec3 starField(vec3 sd, vec3 d, float dens, float thr, float gain, float seed){
   vec3 cell = floor(sd * dens); float hs = hash(cell + seed);
   if (hs < thr) return vec3(0.0);
-  vec3 sp = normalize((cell + 0.5 + (vec3(hash(cell + 1.7), hash(cell + 3.1), hash(cell + 5.3)) - 0.5) * 0.5) / dens);
-  mat3 Ri = transpose(starRot);
-  vec2 dc = abs(pixCell(Ri * sp) - pixCell(Ri * sd));
+  vec3 sp = transpose(starRot) * normalize((cell + 0.5 + (vec3(hash(cell + 1.7), hash(cell + 3.1), hash(cell + 5.3)) - 0.5) * 0.5) / dens);
+  vec3 east = normalize(cross(vec3(0.0, 1.0, 0.0), sp) + vec3(1e-5, 0.0, 0.0)), north = cross(sp, east);
+  vec2 o = abs(vec2(dot(d - sp, east), dot(d - sp, north))) / PX;
   float br = pow(hash(cell + 9.1), 2.5) * 0.85 + 0.15;
-  float on = (dc.x + dc.y < 0.5 ? 1.0 : 0.0) + (dc.x + dc.y < 1.5 && br > 0.85 ? 0.22 : 0.0);
-  float tw = hash(cell + 6.6) > 0.85 ? 0.65 + 0.35 * sin(time * (2.0 + hash(cell + 4.4) * 3.0) + hs * 60.0) : 1.0;
-  vec3 tint = mix(vec3(0.72, 0.84, 1.0), vec3(1.0, 0.84, 0.62), hash(cell + 2.2));
+  float on = (max(o.x, o.y) < 0.5 ? 1.0 : 0.0) + (br > 0.85 && min(o.x, o.y) < 0.5 && max(o.x, o.y) < 1.5 ? 0.2 : 0.0);
+  float tw = hash(cell + 6.6) > 0.94 ? 0.92 + 0.08 * sin(time * (1.2 + hash(cell + 4.4) * 1.5) + hs * 60.0) : 1.0;
+  vec3 tint = mix(vec3(0.74, 0.84, 1.0), vec3(1.0, 0.86, 0.66), hash(cell + 2.2));
   return tint * br * gain * tw * on;
 }
 void main(){
@@ -79,13 +81,28 @@ void main(){
     col = mix(col, cc, c * 0.75);
     cloudC = c * (0.6 + cloud * 0.4);
   }
-  float m = max(dot(pixDir(d), -sunDir), 0.0);
-  col += vec3(0.85,0.9,1.0) * smoothstep(0.9988, 0.9994, m) * night;
+  // Kuu: pikselikuva (moon.js), hopeankultainen hehku "kumottaa" hitaasti; pilvet himmentävät
+  vec3 mdir = -sunDir;
+  float moonA = 0.0;
+  if (night > 0.01 && dot(d, mdir) > 0.95) {
+    const float MR = 0.042;
+    vec3 me = normalize(cross(vec3(0.0, 1.0, 0.0), mdir)), mn = cross(mdir, me);
+    vec2 muv = vec2(0.5 + dot(d, me) / (2.0 * MR), 0.5 - dot(d, mn) / (2.0 * MR));
+    float ang = acos(clamp(dot(d, mdir), -1.0, 1.0));
+    float veil = 1.0 - cloudC * 0.85;
+    float pulse = 0.94 + 0.06 * sin(time * 0.35);
+    col += mix(vec3(1.0, 0.86, 0.6), vec3(0.8, 0.86, 1.0), 0.5) * (exp(-max(ang - MR, 0.0) / 0.03) * 0.09 + exp(-max(ang - MR, 0.0) / 0.08) * 0.025) * smoothstep(0.31, 0.18, ang) * night * veil * pulse;
+    if (muv.x > 0.0 && muv.x < 1.0 && muv.y > 0.0 && muv.y < 1.0) {
+      vec4 mt = texture2D(moonTex, muv);
+      moonA = mt.a * veil;
+      col = mix(col, mt.rgb * 1.35 * pulse, mt.a * night * veil);
+    }
+  }
   // ---------- Yötaivas ----------
   vec3 dq = pixDir(d);
-  float clear = (1.0 - cloudC) * (1.0 - cloud * 0.7) * smoothstep(0.0, 0.22, d.y) * night;   // pilvet ja horisontin utu peittävät
+  float clear = (1.0 - moonA) * (1.0 - cloudC) * (1.0 - cloud * 0.7) * smoothstep(0.0, 0.22, d.y) * night;   // pilvet ja horisontin utu peittävät
   if (clear > 0.001) {
-    vec3 sd = starRot * dq;                                  // tähtitaivas kiertyy navan ympäri
+    vec3 sd = starRot * d;                                  // tähtitaivas kiertyy navan ympäri
     // Linnunrata: vyö kallistetun ison ympyrän ympärillä, kirkkain keskustan suunnassa, tummat pölykaistaleet
     vec3 mwN = normalize(vec3(0.42, 0.55, 0.72)), mwU = normalize(cross(mwN, vec3(0.0, 0.0, 1.0))), mwV = cross(mwN, mwU);
     float b = dot(sd, mwN), ang = atan(dot(sd, mwV), dot(sd, mwU));
@@ -98,13 +115,13 @@ void main(){
     // tähdet: tiheä himmeä kerros (Linnunradassa tiheämpi) ja harva kirkas kerros
     // tähdet: himmeitä paljon (Linnunradassa tiheämmin), kirkkaita harvakseltaan
     vec2 c = pixCell(dq);
-    vec3 st = starField(sd, 95.0, 0.966, 0.38, 0.0) + starField(sd, 38.0, 0.962, 1.15, 37.0);
+    vec3 st = starField(sd, d, 95.0, 0.966, 0.28, 0.0) + starField(sd, d, 38.0, 0.962, 0.85, 37.0);
     // Linnunrata tähdistä: vyön sisällä pikselikokoisia tähtiä moninkertaisesti tiheämmin, tähtipilvissä tiheimmin,
     // pölykaistaleessa ei juuri lainkaan. Tähtiä ei tallenneta: hajautusfunktio päättää pikseli kerrallaan.
     float md = band * (0.25 + 0.75 * cloudy * cloudy) * (1.0 - 0.92 * rift);
-    st += starField(sd, 230.0, 1.0 - 0.5 * md, 0.38 + 0.3 * core, 13.0) + starField(sd, 150.0, 1.0 - 0.25 * md, 0.55 + 0.25 * core, 29.0);
+    vec3 mws = starField(sd, d, 230.0, 1.0 - 0.5 * md, 0.3 + 0.22 * core, 13.0) + starField(sd, d, 150.0, 1.0 - 0.25 * md, 0.42 + 0.2 * core, 29.0);
     mw = dither(mw, c, 90.0);                                // porrastettu sävy (pikselitaide)
-    col += (mw + st) * clear;
+    col += ((mw + mws) * (1.0 - 0.75 * aurora) + st) * clear;   // revontulten aikana Linnunrata väistyy
     // tähdenlento: ohut juova, kirkkain päässä
     if (mA > 0.0) {
       vec3 ab = mHead - mTail; float tt = clamp(dot(dq - mTail, ab) / max(dot(ab, ab), 1e-8), 0.0, 1.0);
@@ -163,7 +180,7 @@ export class Sky {
     this.uniforms = {
       top: { value: new THREE.Color() }, hor: { value: new THREE.Color() }, sunDir: { value: new THREE.Vector3() },
       night: { value: 0 }, time: { value: 0 }, aurora: { value: 0 }, cloud: { value: 0 },
-      starRot: { value: new THREE.Matrix3() }, mHead: { value: new THREE.Vector3() }, mTail: { value: new THREE.Vector3() }, mA: { value: 0 },
+      starRot: { value: new THREE.Matrix3() }, moonTex: { value: moonTexture() }, mHead: { value: new THREE.Vector3() }, mTail: { value: new THREE.Vector3() }, mA: { value: 0 },
     };
     this.aur = null;       // revontulitapahtuma { t, dur, peak }
     this.auroraLevel = 0;

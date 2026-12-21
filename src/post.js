@@ -630,7 +630,7 @@ export class Post {
     cu.near.value = camera.near; cu.far.value = camera.far;
 
     this.dofMat.uniforms.focus.value = this.focus;
-    this.dofMat.uniforms.maxR.value = 2.5 * this.renderer.getPixelRatio();
+    this.dofMat.uniforms.maxR.value = 2.5 * this.renderer.getPixelRatio() * (1 - (this.skyLook || 0));   // taivaalle katsottaessa terävä
     const gr = this.grade.uniforms;
     gr.night.value = sky.night; gr.forest.value = sky.forest; gr.lehto.value = sky.lehto || 0; gr.time.value = sky.elapsed % 100;
     gr.grain.value = this.gfx.grain ? 1 : 0; gr.ca.value = this.gfx.grain ? 1 : 0;

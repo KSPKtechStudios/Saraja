@@ -7,11 +7,12 @@ import { terrainRockTexture } from './textures.js';
 import { makeFlame } from './flame.js';
 import { Particles } from './particles.js';
 import { windState } from './materials.js';
+import { Smoke } from './smoke.js';
 
 export class Campfires {
   constructor(scene, world, particles) {
     this.scene = scene; this.world = world; this.particles = particles;
-    this.smoke = new Particles(scene, 400, 0.14);   // savu: isompia, harmaita pikseleitä
+    this.smoke = new Smoke(scene, 700);             // savu: oma fysiikka (smoke.js)
     this.sparks = new Particles(scene, 200, 0.028); // kipinät: pieniä hehkuvia pikseleitä (myös soihdun kipinät)
     this.list = [];
     this.lights = [];
@@ -51,22 +52,30 @@ export class Campfires {
     return best ? { fire: best, dist: bd } : null;
   }
 
-  // Savupöllähdys: harmaa pikseli nousee hitaasti ja ajautuu tuulen mukana. Yöllä tummempi (savu ei hehku).
-  puff(x, y, z, amount = 1) {
-    const w = windState.value, s = 0.4 + w.z * 3;
-    const g = (0.55 - this.night * 0.35) * (0.85 + Math.random() * 0.3);
-    this.smoke.emit(x, y, z, 1, new THREE.Color(0.62 * g, 0.6 * g, 0.58 * g), { speed: 0.12 * amount, up: 0.5, grav: 0.18, life: 2.6 * amount + 0.6, spread: 0.2 * amount, vel: [w.x * s, 0, w.y * s] });
+  // Savu: kind 'fire' (nuotio), 'torch' (soihtu: ohut nauha) tai 'steam' (sammuva soihtu: valkoinen höyry,
+  // joka nousee nopeasti ja haihtuu pian). Yöllä savu on tumma, mutta nuotion yläpuolella sen alapinta hehkuu.
+  puff(x, y, z, kind = 'fire', vel = null) {
+    const g = (0.6 - this.night * 0.3) * (0.9 + Math.random() * 0.2);
+    if (kind === 'steam') {
+      const v = 0.85 - this.night * 0.45;
+      this.smoke.emit(x, y, z, { size: 0.12, grow: 0.9, life: 1.8, heat: 1.6, cool: 1.2, alpha: 0.45, color: new THREE.Color(v, v, v * 1.02), drag: 3, vel });
+    } else if (kind === 'torch') {
+      this.smoke.emit(x, y, z, { size: 0.04, grow: 0.45, life: 3.2, heat: 0.9, cool: 0.7, alpha: 0.3, color: new THREE.Color(0.5 * g, 0.48 * g, 0.46 * g), glow: this.night * 0.35, drag: 2.6, vel });
+    } else {
+      this.smoke.emit(x, y, z, { size: 0.08, grow: 0.8, life: 6.5, heat: 1.4, cool: 0.45, alpha: 0.24, color: new THREE.Color(0.56 * g, 0.54 * g, 0.52 * g), glow: this.night * 0.9, drag: 2.2, vel });
+    }
   }
 
-  update(dt, px, pz, night) {
+  update(dt, px, pz, night, ppos = null) {
     this.t += dt; this.night = night;
     const w = windState.value, ws = 0.6 + w.z * 3;
     for (const f of this.list) {
       if (Math.hypot(f.x - px, f.z - pz) < 70) {
         if (Math.random() < dt * 3) this.sparks.emit(f.x + (Math.random() - 0.5) * 0.3, f.y + 0.5 + Math.random() * 0.4, f.z + (Math.random() - 0.5) * 0.3, 1, Math.random() < 0.5 ? 0xffc050 : 0xff7a24, { speed: 0.4, up: 2.2, grav: 0.3, life: 0.8 + Math.random() * 0.8, spread: 0.1, glow: 1, vel: [w.x * ws, 0, w.y * ws] });
-        if (Math.random() < dt * 7) this.puff(f.x + (Math.random() - 0.5) * 0.2, f.y + 1.2, f.z + (Math.random() - 0.5) * 0.2, 1);
+        if (Math.random() < dt * 15) this.puff(f.x + (Math.random() - 0.5) * 0.25, f.y + 1.05, f.z + (Math.random() - 0.5) * 0.25, 'fire');
       }
     }
+    this.smoke.setStirrer(ppos);
     this.smoke.update(dt);
     this.sparks.update(dt);
     const sorted = [...this.list].sort((a, b) => Math.hypot(a.x - px, a.z - pz) - Math.hypot(b.x - px, b.z - pz));

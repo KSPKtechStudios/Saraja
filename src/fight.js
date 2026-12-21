@@ -279,14 +279,31 @@ export function torchArm(rp, facing, w, tool) {
   const FB = new THREE.Vector3().crossVectors(side, _U);
   _F.set(Math.sin(facing), 0, Math.cos(facing));
   if (FB.dot(_F) < 0) FB.negate();
-  const T = new THREE.Vector3().copy(_SR).addScaledVector(FB, 0.2).addScaledVector(side, 0.1).addScaledVector(_U, 0.14);
-  const pole = new THREE.Vector3().copy(side).multiplyScalar(0.7).addScaledVector(_U, -0.7);
+  // Ote kuin vasarassa: varsi on kohtisuorassa kyynärvartta vastaan, joten pystysoihtua pidetään kyynärvarsi
+  // lähes vaakasuorassa eteen ja sisään päin, kyynärpää ulkona sivulla. Ranne pysyy suorana (ennen ranne
+  // väänsi koko pystyyn käännön ja käsi tarttui varteen väärältä puolelta).
+  const la = up.getWorldPosition(_v1).distanceTo(lo.getWorldPosition(_v2)), lb = _v2.distanceTo(hand.getWorldPosition(_v1));
+  const E = new THREE.Vector3().copy(_SR).addScaledVector(side, la * 0.78).addScaledVector(_U, la * 0.5).addScaledVector(FB, la * 0.2);
+  const fd = new THREE.Vector3().copy(FB).multiplyScalar(0.8).addScaledVector(side, -0.5).addScaledVector(_U, 0.12).normalize();
+  const T = new THREE.Vector3().copy(E).addScaledVector(fd, lb);
+  const pole = new THREE.Vector3().subVectors(E, _SR).normalize();
   armIK(up, lo, hand, T, pole);
   hand.quaternion.copy(save[2]); hand.updateMatrixWorld(true);
-  if (tool) {   // soihtu pystyyn: käännetään rannetta, kunnes mallin +Y osoittaa ylös (hieman eteen kallellaan)
+  if (tool) {
+    _v2.copy(_U).addScaledVector(FB, 0.1).normalize();   // tavoite: varsi pystyyn, hieman eteen kallellaan
+    // 1) kyynärvarren kierto (pronaatio) oman akselinsa ympäri: varsi niin lähelle pystyä kuin kierrolla pääsee
+    lo.getWorldPosition(_SL); hand.getWorldPosition(_SR);
+    const ax = new THREE.Vector3().subVectors(_SR, _SL).normalize();
     tool.updateMatrixWorld(true);
     _v1.set(0, 1, 0).transformDirection(tool.matrixWorld);
-    _v2.copy(_U).addScaledVector(FB, 0.12).addScaledVector(side, 0.05).normalize();
+    const p1 = _v1.clone().addScaledVector(ax, -_v1.dot(ax)), p2 = _v2.clone().addScaledVector(ax, -_v2.dot(ax));
+    if (p1.lengthSq() > 1e-6 && p2.lengthSq() > 1e-6) {
+      p1.normalize(); p2.normalize();
+      rotW(lo, _rq.setFromAxisAngle(ax, Math.atan2(_F.crossVectors(p1, p2).dot(ax), p1.dot(p2))));
+    }
+    // 2) loppu pienenä ranteen taivutuksena
+    tool.updateMatrixWorld(true);
+    _v1.set(0, 1, 0).transformDirection(tool.matrixWorld);
     rotW(hand, _rq.setFromUnitVectors(_v1, _v2));
   }
   [up, lo, hand].forEach((b, i) => { const r = b.quaternion.clone(); b.quaternion.copy(save[i]).slerp(r, w); });
