@@ -582,7 +582,7 @@ export const ITEM_MODELS = {
   },
 
   tuohiastia: () => GOODS_MODELS.tuohiastia(),
-  vesiastia: () => GOODS_MODELS.vesiastia(),
+  'tuohiastia.vesi': () => GOODS_MODELS.vesiastia(),
 };
 
 // Vadelma / lakka: nystyrät kupolin pinnalla (sisältä ontto kuin sormustin), lehdet alla

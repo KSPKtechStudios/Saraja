@@ -9,7 +9,7 @@
 // ja joiden läpi ei pääse (askel enintään 0,55 m, joten portaat nousevat).
 import * as THREE from 'three';
 import { PIECES, WOOD, pieceWood } from './building.js';
-import { ITEMS, CHEST_N } from './inventory.js';
+import { ITEMS, CHEST_N, readCell, writeCell } from './inventory.js';
 import { makeFireStones } from './models.js';
 
 const G = 2;                 // ruudukko (m)
@@ -139,12 +139,12 @@ export class BuildSystem {
 
   // ---------- tallennus: kierto asteina (7. kenttä = 1); vanhat tallennukset 90°:n askelina ----------
   // 8. kenttä: kirstun sisältö [[esine, määrä] | 0, ...]
-  toJSON() { return this.list.map((b) => { const a = [b.id, +b.x.toFixed(2), +b.y.toFixed(3), +b.z.toFixed(2), b.rot, b.open ? 1 : 0, 1]; if (b.items) a.push(b.items.map((s) => (s ? [s.k, s.n] : 0))); return a; }); }
+  toJSON() { return this.list.map((b) => { const a = [b.id, +b.x.toFixed(2), +b.y.toFixed(3), +b.z.toFixed(2), b.rot, b.open ? 1 : 0, 1]; if (b.items) a.push(b.items.map(writeCell)); return a; }); }
   load(arr) {
     this.clear();
     for (const a of arr || []) if (BP[a[0]]) {
       const b = this.add(a[0], a[1], a[2], a[3], a[6] ? a[4] : a[4] * 90, !!a[5], false);
-      if (b.items && Array.isArray(a[7])) a[7].slice(0, CHEST_N).forEach((s, i) => { if (s && ITEMS[s[0]]) b.items[i] = { k: s[0], n: s[1] }; });
+      if (b.items && Array.isArray(a[7])) a[7].slice(0, CHEST_N).forEach((s, i) => { const c = readCell(s); if (c) b.items[i] = c; });
     }
   }
   clear() { for (const b of this.list) this.scene.remove(b.obj); this.list = []; this.dirty = true; }

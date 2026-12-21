@@ -1,5 +1,5 @@
 import { FOODS, BONUS_T } from './food.js';
-import { ITEMS } from './inventory.js';
+import { ITEMS, vkey } from './inventory.js';
 const ITEMS_NAME = (k) => ITEMS[k]?.name || k;
 // HUD ja valikot (DOM-pohjainen käyttöliittymä).
 import { setLabel } from './menu.js';
@@ -92,7 +92,7 @@ export class UI {
   }
   // pikavalikko = repun paikat 0–7
   inv(inv) {
-    const items = inv.slots.slice(0, HOTBAR_N).map((s) => (s ? { key: s.k, count: s.n } : null));
+    const items = inv.slots.slice(0, HOTBAR_N).map((s) => (s ? { key: vkey(s), count: s.n } : null));
     this.hud.hotbarUpdate(items, this.sel);
     if (this.invui.open) this.invui.render();
   }

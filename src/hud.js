@@ -12,7 +12,7 @@
 // Pikavalikko on kevyt: läpikuultavat ruudut, ohut puureuna, narusidokset kulmissa ja naru ruutujen välissä.
 
 import { itemIcon } from './itemicons.js';
-import { ITEMS, HOTBAR_N } from './inventory.js';
+import { ITEMS, HOTBAR_N, FILL_KEYS, itemInfoKey } from './inventory.js';
 export { HOTBAR_N };
 
 // ---------- apufunktiot ----------
@@ -475,7 +475,7 @@ export class PixelHud {
     for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) this.noise.a[y * cols + x] = pfbm(x / cols * 16, (y / PV) * 0.9, 16, 3) - 0.5;
     this.icons = {};
     const ip = P * ICON / 16;
-    for (const k of Object.keys(ITEMS)) {
+    for (const k of [...Object.keys(ITEMS), ...FILL_KEYS]) {
       const m = itemIcon(k, Math.round(16 * ip)); if (m) { this.icons[k] = { c: m }; continue; }
       const c = new Canvas(); c.size(Math.round(16 * ip), Math.round(16 * ip)); c.paint(ip, 0, 0, 16, 16, iconPainter(k)); c.flush(); this.icons[k] = c;
     }
@@ -749,7 +749,7 @@ export class PixelHud {
 
   showName(it) {
     if (!this.nameEl) return;
-    this.nameEl.textContent = it ? ITEMS[it.key]?.name || '' : '';
+    this.nameEl.textContent = it ? itemInfoKey(it.key).name || '' : '';
     this.nameEl.classList.remove('fade');
     clearTimeout(this.nameT);
     this.nameT = setTimeout(() => this.nameEl.classList.add('fade'), 1600);

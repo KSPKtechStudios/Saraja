@@ -10,7 +10,8 @@
 // samaan pinoutuu, muuten vaihtaa paikkaa). Painike pohjassa raahaaminen siirtää vetämällä. Shift+napsautus on
 // pikasiirto pikavalikon ja repun välillä. Numeronäppäin kursorin ollessa ruudun päällä vie esineen pikavalikkoon.
 import { itemIcon } from './itemicons.js';
-import { ITEMS, RECIPES, HOTBAR_N, INV_N, CHEST_N, itemStats } from './inventory.js';
+import { ITEMS, RECIPES, HOTBAR_N, INV_N, CHEST_N, itemStats, vkey, itemInfo, itemInfoKey } from './inventory.js';
+const cellOf = (h, n) => (h.f ? { k: h.k, n, f: h.f } : { k: h.k, n });
 import { clamp, mixc, sstep, fbm, hash, shade, Canvas, pixelize, BAYER, bronzeCol, iconPainter } from './hud.js';
 import { GODS } from './lore.js';
 import { MENU_VOL } from './audio.js';
@@ -584,9 +585,9 @@ export class InvUI {
           : 'Shift + napsautus: pikasiirto  ·  oikea: puolet käteen  ·  Ctrl + vasen: valitse määrä', 's', C.faint);
       }
       Array.from({ length: INV_N + (chest ? CHEST_N : 0) }, (_, i) => inv.at(i)).forEach((s, i) => {
-        const S2 = this.slots[i], key = s ? s.k + ':' + s.n : '';
+        const S2 = this.slots[i], key = s ? vkey(s) + ':' + s.n : '';
         if (key === S2.key) return;
-        this.drawIcon(S2.cv, s?.k);
+        this.drawIcon(S2.cv, vkey(s));
         S2.key = key;
         this.txt(S2.n, s && (s.n > 1 || ITEMS[s.k].stack > 1) ? String(s.n) : '', 'c', '#f2e6d0', 0, '#000');
       });
@@ -656,10 +657,10 @@ export class InvUI {
   renderInfo() {
     const inv = this.inv, I = this.info;
     const di = this.drag ? this.drag.i : this.hover ?? this.sel;
-    let icon = null, nm = '', kd = '', ds = '';
+    let icon = null, base = null, nm = '', kd = '', ds = '';
     if (typeof di === 'number' && inv.at(di)) {
-      const s = inv.at(di), it = ITEMS[s.k];
-      icon = s.k; nm = it.name;
+      const s = inv.at(di), it = itemInfo(s);
+      icon = vkey(s); base = s.k; nm = it.name;
       kd = it.stack > 1 ? `${it.kind} · ${s.n} / ${it.stack}` : it.kind;
       ds = it.desc + (di < HOTBAR_N ? ` Pikavalikossa paikalla ${di + 1}.` : '');
     } else { nm = ''; kd = ''; ds = this.touch ? 'Napauta esinettä nähdäksesi sen tiedot.' : 'Vie osoitin esineen päälle nähdäksesi sen tiedot.'; }
@@ -668,11 +669,11 @@ export class InvUI {
     this.txt(I.nm, nm, 'b', C.text);
     this.txt(I.kd, kd, 'n', C.dim);
     this.txt(I.ds, ds, 'n', icon ? C.text : C.faint, w);
-    this.txt(I.tg, icon ? '“' + (ITEMS[icon].tag || '') + '”' : '', 'n', C.dim, w);
+    this.txt(I.tg, icon ? '“' + (itemInfoKey(icon).tag || '') + '”' : '', 'n', C.dim, w);
     const sk = (icon || '') + '|' + this.sc;
     if (I.sp._k !== sk) {
       I.sp._k = sk; I.sp.replaceChildren();
-      if (icon) for (const [a, v, f] of itemStats(icon, FOODS, 30)) {
+      if (icon) for (const [a, v, f] of itemStats(base, FOODS, 30)) {
         const row = document.createElement('div'); row.className = 'st';
         row.innerHTML = '<span class="a"></span><span class="v"></span>' + (f != null ? `<i style="--p:${Math.round(Math.min(1, f) * 100)}%"></i>` : '');
         this.txt(row.children[0], a, 'n', C.dim); this.txt(row.children[1], v, 'n', C.text);
@@ -793,7 +794,7 @@ export class InvUI {
       // raahaus alkaa: esine irtoaa ruudusta ja seuraa osoitinta
       const i = this.press.i, s = this.inv.at(i);
       this.drag = { i }; this.sel = null;
-      this.drawIcon(this.ghost.querySelector('canvas'), s.k);
+      this.drawIcon(this.ghost.querySelector('canvas'), vkey(s));
       this.txt(this.ghost.querySelector('.n'), s.n > 1 ? String(s.n) : '', 'c', '#f4e8d0', 0, '#120a04');
       this.ghost.classList.add('on');
       this.tick(true);
@@ -850,7 +851,7 @@ export class InvUI {
   showHand(x, y) {
     const h = this.hand;
     if (!h) { if (!this.drag) this.ghost.classList.remove('on'); return; }
-    this.drawIcon(this.ghost.querySelector('canvas'), h.k);
+    this.drawIcon(this.ghost.querySelector('canvas'), vkey(h));
     this.txt(this.ghost.querySelector('.n'), h.n > 1 ? String(h.n) : '', 'c', '#f4e8d0', 0, '#120a04');
     this.ghost.classList.add('on');
     if (x != null) Object.assign(this.ghost.style, { left: x - 7 * this.sc + 'px', top: y - 7 * this.sc + 'px' });
@@ -860,7 +861,7 @@ export class InvUI {
     if (!s || n <= 0) return;
     n = Math.min(n, s.n);
     s.n -= n; if (s.n <= 0) this.inv.put(i, null);
-    this.hand = { k: s.k, n, from: i }; this.sel = null;
+    this.hand = { k: s.k, n, from: i, f: s.f }; this.sel = null;
     this.inv.changed(); this.pop(i); this.tick(true);
     this.showHand(x, y); this.render();
   }
@@ -869,9 +870,9 @@ export class InvUI {
     const h = this.hand, inv = this.inv, t = inv.at(i), max = ITEMS[h.k]?.stack || 1;
     if (i >= INV_N && !inv.ext) return;
     const n = one ? 1 : h.n;
-    if (!t) { inv.put(i, { k: h.k, n }); h.n -= n; }
-    else if (t.k === h.k) { const m = Math.min(n, max - t.n); t.n += m; h.n -= m; }
-    else if (!one) { inv.put(i, { k: h.k, n: h.n }); this.hand = { k: t.k, n: t.n, from: i }; }
+    if (!t) { inv.put(i, cellOf(h, n)); h.n -= n; }
+    else if (t.k === h.k && (t.f || null) === (h.f || null)) { const m = Math.min(n, max - t.n); t.n += m; h.n -= m; }
+    else if (!one) { inv.put(i, cellOf(h, h.n)); this.hand = { k: t.k, n: t.n, from: i, f: t.f }; }
     if (this.hand.n <= 0) this.hand = null;
     inv.changed(); this.pop(i); this.tick(false);
     this.showHand(); this.render();
@@ -881,10 +882,11 @@ export class InvUI {
     const h = this.hand; if (!h) return;
     this.hand = null;
     const inv = this.inv, t = inv.at(h.from), max = ITEMS[h.k]?.stack || 1;
-    if (!t) { inv.put(h.from, { k: h.k, n: h.n }); h.n = 0; }
-    else if (t.k === h.k) { const m = Math.min(h.n, max - t.n); t.n += m; h.n -= m; }
-    if (h.n > 0) h.n = inv.add(h.k, h.n);
-    if (h.n > 0 && inv.ext) for (let j = 0; j < inv.ext.length && h.n > 0; j++) if (!inv.ext[j]) { inv.ext[j] = { k: h.k, n: h.n }; h.n = 0; }
+    if (!t) { inv.put(h.from, cellOf(h, h.n)); h.n = 0; }
+    else if (t.k === h.k && (t.f || null) === (h.f || null)) { const m = Math.min(h.n, max - t.n); t.n += m; h.n -= m; }
+    if (h.n > 0 && !h.f) h.n = inv.add(h.k, h.n);
+    if (h.n > 0 && h.f) for (let j = 0; j < INV_N && h.n > 0; j++) if (!inv.slots[j]) { inv.slots[j] = cellOf(h, h.n); h.n = 0; }
+    if (h.n > 0 && inv.ext) for (let j = 0; j < inv.ext.length && h.n > 0; j++) if (!inv.ext[j]) { inv.ext[j] = cellOf(h, h.n); h.n = 0; }
     inv.changed(); this.showHand();
   }
   openQty(i, x, y) {

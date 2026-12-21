@@ -675,7 +675,7 @@ class Game {
 
   douseVein(v) {
     const [x, y, z] = this.veinPos(v, 0.25);
-    this.inv.remove('vesiastia', 1); this.inv.add('tuohiastia', 1); this.ui.inv(this.inv);
+    this.inv.setFill('tuohiastia', 'vesi', null); this.ui.inv(this.inv);
     this.world.cracked.add(v.id); this.world.veinHeat.delete(v.id);
     v.mesh.setColorAt(v.index, CRACKED); v.mesh.instanceColor.needsUpdate = true;
     this.sfx.pour(); this.sfx.hiss(); this.sfx.crack();
@@ -706,7 +706,7 @@ class Game {
       if (h >= VEIN_HEAT && Math.random() < 0.8) this.particles.emit(x, y, z, 2, 0xffa040, { speed: 0.8, up: 1.4, life: 0.6, spread: 0.6, glow: 1 });
       if (near && fire && was < 1 && h >= 1) this.ui.toast('Tuli alkaa kuumentaa kalliota…');
       if (near && was < VEIN_HEAT && h >= VEIN_HEAT) this.ui.toast('Kallio on tulikuuma! Kaada siihen kylmää vettä.' +
-        (this.inv.count('vesiastia') ? '' : this.inv.count('tuohiastia') ? ' Täytä tuohiastia rannassa (E).' : ' Tuohiastia tehdään 2 tuohesta ja pihkasta, ja se täytetään rannassa.'), 'good');
+        (this.inv.countFill('tuohiastia', 'vesi') ? '' : this.inv.countFill('tuohiastia', null) ? ' Täytä tuohiastia rannassa (E).' : ' Tuohiastia tehdään 2 tuohesta ja pihkasta, ja se täytetään rannassa.'), 'good');
     }
   }
 
@@ -765,7 +765,7 @@ class Game {
     const nf = this.campfires.nearest(p.pos.x, p.pos.z);
     if (nf && nf.dist < 3.2 && this.ui.selectedItem() === 'sammunutsoihtu') return { kind: 'relight', target: nf };
     if (nf && nf.dist < 3.2 && this.inv.count('raakaliha') && !this.cook) return { kind: 'cook', target: nf };
-    if (this.inv.count('tuohiastia') && this.nearWater()) return { kind: 'fill' };
+    if (this.inv.countFill('tuohiastia', null) && this.nearWater()) return { kind: 'fill' };
     const fx = Math.sin(p.facing), fz = Math.cos(p.facing);
     for (const it of this.world.nearbyItems(p.pos.x + fx * 1.1, p.pos.z + fz * 1.1, 0.9)) {
       const def = TYPES[it.type];
@@ -802,12 +802,12 @@ class Game {
       this.ui.inv(this.inv);
     } else if (focus.kind === 'vein') {
       const v = focus.target, st = this.veinState(v);
-      if (st === 'hot' && this.inv.count('vesiastia')) this.douseVein(v);
-      else if (st === 'hot') this.ui.toast(this.inv.count('tuohiastia') ? 'Tuohiastia on tyhjä: täytä se rannassa (E).' : 'Tarvitset vettä: tuohiastia (2 tuohta ja pihka), joka täytetään rannassa.', 'bad');
+      if (st === 'hot' && this.inv.countFill('tuohiastia', 'vesi')) this.douseVein(v);
+      else if (st === 'hot') this.ui.toast(this.inv.countFill('tuohiastia', null) ? 'Tuohiastia on tyhjä: täytä se rannassa (E).' : 'Tarvitset vettä: tuohiastia (2 tuohta ja pihka), joka täytetään rannassa.', 'bad');
       else if (st === 'cracked') this.ui.toast('Haljennut kvartsi väännetään irti sarvihakulla: lyö sitä sarvihakku kädessä.');
       else this.ui.toast(st === 'heating' ? 'Anna tulen kuumentaa kalliota. Kun se on tulikuuma, kaada siihen kylmää vettä.' : 'Kvartsi on liian kovaa kivityökaluille. Sytytä nuotio suonen viereen (B): tuli kuumentaa kallion, ja kylmä vesi halkaisee sen.');
     } else if (focus.kind === 'fill') {
-      this.inv.remove('tuohiastia', 1); this.inv.add('vesiastia', 1); this.ui.inv(this.inv);
+      this.inv.setFill('tuohiastia', null, 'vesi'); this.ui.inv(this.inv);
       this.sfx.pour();
       const p = this.player;
       this.particles.emit(p.pos.x + Math.sin(p.facing) * 0.8, WATER_LEVEL + 0.1, p.pos.z + Math.cos(p.facing) * 0.8, 10, 0xcfe4ec, { speed: 1, up: 1.5, life: 0.5 });
@@ -1041,7 +1041,7 @@ class Game {
     else if (focus?.kind === 'vein') {
       const st = this.veinState(focus.target), pct = Math.round(100 * Math.min(1, (this.world.veinHeat.get(focus.target.id) || 0) / VEIN_HEAT));
       prompt = st === 'cracked' ? (this.ui.selectedItem() === 'sarvikuokka' ? '<b>[Hiiri]</b> Väännä kvartsi irti' : 'Haljennut kvartsisuoni: väännä irti sarvihakulla')
-        : st === 'hot' ? (this.inv.count('vesiastia') ? '<b>[E]</b> Kaada vettä kuumaan kallioon' : 'Kallio on tulikuuma: kaada siihen vettä (tuohiastia)')
+        : st === 'hot' ? (this.inv.countFill('tuohiastia', 'vesi') ? '<b>[E]</b> Kaada vettä kuumaan kallioon' : 'Kallio on tulikuuma: kaada siihen vettä (tuohiastia)')
         : st === 'heating' ? `Tuli kuumentaa kalliota… ${pct} %`
         : 'Kvartsisuoni: liian kova kivityökalulle. <b>[B]</b> Sytytä nuotio viereen';
     }

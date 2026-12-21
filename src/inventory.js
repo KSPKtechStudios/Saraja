@@ -1,5 +1,5 @@
 // Reppu: 32 paikkaa. Paikat 0–7 ovat pikavalikko (repun alarivi), 8–31 repun kolme riviä.
-// Jokainen paikka on null tai { k: esineen tunniste, n: määrä }. Esineet pinoutuvat esinekohtaiseen enimmäismäärään.
+// Jokainen paikka on null tai { k: esineen tunniste, n: määrä, f?: astian sisältö (FILLS) }. Esineet pinoutuvat esinekohtaiseen enimmäismäärään.
 
 export const HOTBAR_N = 8;
 export const INV_N = 32;
@@ -32,7 +32,6 @@ export const ITEMS = {
   sarvi: { tag: 'Metsän kuninkaan kruunu.', kind: 'Materiaali', name: 'Hirvensarvi', stack: 10, desc: 'Kaadetun hirven sarvi. Sitkeää ja kovaa: siitä tehdään sarvihakku, jolla haljennutta kalliota väännetään irti.' },
   kvartsi: { tag: 'Valkoista kuin jää, kovempaa kuin kivi.', kind: 'Materiaali', name: 'Kvartsi', stack: 30, desc: 'Maitokvartsia kallion suonesta. Kivityökalu ei siihen pysty: kallio haljaistaan tulella ja vedellä ja kvartsi väännetään irti sarvihakulla. Murskatusta kvartsista tulee hiomahiekkaa.' },
   tuohiastia: { tag: 'Kevyt, tiivis ja aina mukana.', kind: 'Työkalu', name: 'Tuohiastia', stack: 1, desc: 'Pihkalla tiivistetty tuohirove. Täytä se vedellä rannassa (E veden äärellä).' },
-  vesiastia: { tag: 'Kylmää vettä kuumalle kivelle.', kind: 'Työkalu', name: 'Tuohiastia (vettä)', stack: 1, desc: 'Vedellä täytetty tuohiastia. Tulella kuumennettuun kallioon kaadettuna vesi halkaisee kiven.' },
   sarvikuokka: { tag: 'Siitä, mihin kivi ei pysty.', kind: 'Työkalu', name: 'Sarvihakku', stack: 1, desc: 'Hirvensarvesta tehty hakku. Tulella haljennut kvartsi väännetään sillä irti kalliosta.' },
   hiottukirves: { tag: 'Kärsivällisyyden terä.', kind: 'Työkalu', name: 'Kvartsikirves', stack: 1, desc: 'Kvartsista lohkottu ja kvartsihiekalla teräväksi hiottu kirves. Kovempi kuin mikään kivi: kaataa järeät kuuset, männyt ja koivut sekä kovat hongat ja kelot.' },
 };
@@ -96,6 +95,30 @@ export const ANY_WOOD = ['puu', 'jalopuu', 'ydinpuu'];
 const ADD_ORDER = Array.from({ length: INV_N }, (_, i) => i);                 // pikavalikko ensin, sitten reppu
 const TAKE_ORDER = [...Array.from({ length: INV_N - HOTBAR_N }, (_, i) => INV_N - 1 - i), ...Array.from({ length: HOTBAR_N }, (_, i) => HOTBAR_N - 1 - i)];
 
+// Täyttö: astia on yksi esine, jonka paikalla voi olla sisältö f (paikka { k, n, f }). Sisältöjä voi lisätä
+// tähän tauluun (nimi, tunnuslause ja kuvaus korvaavat esineen omat). Kuvake ja malli: avain "k.f" (vkey).
+export const FILLS = {
+  tuohiastia: {
+    vesi: { tag: 'Kylmää vettä kuumalle kivelle.', name: 'Tuohiastia (vettä)', desc: 'Vedellä täytetty tuohiastia. Tulella kuumennettuun kallioon kaadettuna vesi halkaisee kiven.' },
+  },
+};
+export const FILL_KEYS = Object.entries(FILLS).flatMap(([k, o]) => Object.keys(o).map((f) => `${k}.${f}`));
+export const vkey = (s) => (s ? (s.f ? `${s.k}.${s.f}` : s.k) : undefined);
+export const itemInfo = (s) => ({ ...ITEMS[s.k], ...(s.f ? FILLS[s.k]?.[s.f] : null) });
+export const itemInfoKey = (key) => { const [k, f] = (key || '').split('.'); return itemInfo({ k, f }); };
+const same = (a, b) => a.k === b.k && (a.f || null) === (b.f || null);
+const cell = (s) => (s ? (s.f ? [s.k, s.n, s.f] : [s.k, s.n]) : 0);
+// tallennuksesta: vanha "vesiastia" oli oma esineensä (v0.91.7 asti) -> tuohiastia, jossa on vettä
+export function readCell(s) {
+  if (!s) return null;
+  if (s[0] === 'vesiastia') return { k: 'tuohiastia', n: s[1], f: 'vesi' };
+  if (!ITEMS[s[0]]) return null;
+  const c = { k: s[0], n: s[1] };
+  if (s[2] && FILLS[s[0]]?.[s[2]]) c.f = s[2];
+  return c;
+}
+export const writeCell = cell;
+
 export class Inventory {
   constructor() {
     this.slots = new Array(INV_N).fill(null);
@@ -113,6 +136,19 @@ export class Inventory {
     return n <= 0;
   }
   count(k) { let n = 0; for (const s of this.slots) if (s && s.k === k) n += s.n; return n; }
+  // astioiden määrä, joissa on sisältö f (null = tyhjä)
+  countFill(k, f = null) { let n = 0; for (const s of this.slots) if (s && s.k === k && (s.f || null) === f) n += s.n; return n; }
+  // vaihtaa yhden astian sisällön from -> to (null = tyhjä); palauttaa false, jos sopivaa astiaa ei ollut
+  setFill(k, from, to) {
+    for (const i of TAKE_ORDER) {
+      const s = this.slots[i];
+      if (!s || s.k !== k || (s.f || null) !== from) continue;
+      if (to) s.f = to; else delete s.f;
+      this.changed();
+      return true;
+    }
+    return false;
+  }
 
   // lisää esineitä; palauttaa määrän, joka ei mahtunut
   add(k, n, slots = this.slots) {
@@ -120,7 +156,7 @@ export class Inventory {
     for (const i of ADD_ORDER) {
       const s = slots[i];
       if (n <= 0) break;
-      if (s && s.k === k && s.n < max) { const m = Math.min(n, max - s.n); s.n += m; n -= m; }
+      if (s && s.k === k && !s.f && s.n < max) { const m = Math.min(n, max - s.n); s.n += m; n -= m; }
     }
     for (const i of ADD_ORDER) {
       if (n <= 0) break;
@@ -183,7 +219,7 @@ export class Inventory {
     if (a === b || (!this.ext && Math.max(a, b) >= INV_N)) return [];
     const A = this.at(a), B = this.at(b);
     if (!A) return [];
-    if (B && B.k === A.k) {
+    if (B && same(B, A)) {
       const max = ITEMS[A.k]?.stack || 1, m = Math.min(A.n, max - B.n);
       if (m <= 0) { this.put(a, B); this.put(b, A); }
       else { B.n += m; A.n -= m; if (A.n <= 0) this.put(a, null); }
@@ -203,25 +239,25 @@ export class Inventory {
     for (const j of target) {
       const t = this.at(j);
       if (s.n <= 0) break;
-      if (t && t.k === s.k && t.n < max) { const m = Math.min(s.n, max - t.n); t.n += m; s.n -= m; hit.push(j); }
+      if (t && same(t, s) && t.n < max) { const m = Math.min(s.n, max - t.n); t.n += m; s.n -= m; hit.push(j); }
     }
     for (const j of target) {
       if (s.n <= 0) break;
-      if (!this.at(j)) { this.put(j, { k: s.k, n: s.n }); s.n = 0; hit.push(j); }
+      if (!this.at(j)) { this.put(j, s.f ? { k: s.k, n: s.n, f: s.f } : { k: s.k, n: s.n }); s.n = 0; hit.push(j); }
     }
     if (s.n <= 0) this.put(i, null);
     if (hit.length) this.changed();
     return hit;
   }
 
-  toJSON() { return { slots: this.slots.map((s) => (s ? [s.k, s.n] : 0)), found: [...this.found] }; }
+  toJSON() { return { slots: this.slots.map(cell), found: [...this.found] }; }
   load(data) {
     this.slots.fill(null);
-    this.found = new Set((data && data.found) || []);
+    this.found = new Set(((data && data.found) || []).filter((k) => ITEMS[k]));
     if (data && Array.isArray(data.slots)) {
       // v0.37.0:n risut olivat oma esineensä; nyt risusta saa puuta
       data.slots.forEach((s) => { if (s && s[0] === 'risu') s[0] = 'puu'; });
-      data.slots.forEach((s, i) => { if (s && ITEMS[s[0]] && i < INV_N) { this.slots[i] = { k: s[0], n: s[1] }; this.found.add(s[0]); } });
+      data.slots.forEach((s, i) => { const c = readCell(s); if (c && i < INV_N) { this.slots[i] = c; this.found.add(c.k); } });
     } else if (data) {
       // vanha tallennus: { puu: 12, kivi: 3, ... } -> pinotaan paikkoihin
       for (const k of ['puu', 'kivi', 'mustikka', 'lakka']) if (data[k] > 0) this.add(k, data[k]);

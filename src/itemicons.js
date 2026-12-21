@@ -99,7 +99,7 @@ const MODELS = {
     if (water) b.add(new THREE.CircleGeometry(0.135, 12), [96, 168, 214], { m: M(0, 0.104, 0, -Math.PI / 2) });
     return b.mesh();
   },
-  vesiastia: () => MODELS.tuohiastia(true),
+  'tuohiastia.vesi': () => MODELS.tuohiastia(true),
   nuija: () => makeClub().clone(),
   puu: (bark = [[92, 66, 42], [70, 50, 32]], end = [214, 176, 118], ring = [176, 132, 82]) => {
     const b = new Build();
@@ -240,7 +240,7 @@ MODELS.sammunutsoihtu = () => makeTorch(false);
 // kuvakkeen asento: pitkät esineet vinottain (varsi vasemmalta alhaalta oikealle ylös)
 const POSE = {
   kivikirves: [0, 0.5, -0.75], hiottukirves: [0, 0.5, -0.75], sarvikuokka: [0, 0.5, -0.75], nuija: [0, 0.5, -0.75], vasara: [0, 0.5, -0.75], soihtu: [0, 0.4, -0.6], sammunutsoihtu: [0, 0.4, -0.6],
-  sarvi: [0, 0.6, -0.35], kivi: [0.2, -0.35, 0], raakaliha: [0.6, 2.2, 0], paisti: [0.6, 2.2, 0], nahka: [0.75, 0.3, 0], luu: [0, 0.4, -0.85],
+  sarvi: [0, 0.6, -0.35], kivi: [0.2, -0.35, 0], raakaliha: [0.6, 2.2, 0], paisti: [0.6, 2.2, 0], nahka: [0.75, 0.3, 0], luu: [0, 0.4, -0.85], tuohi: [0.95, 0.35, 0], kvartsi: [0.55, 0.7, 0.35],
   puu: [0.55, 0.3, -1.05], ydinpuu: [0.5, 0.45, -1.1], jalopuu: [0.45, -1.2, -1.0],
   keihas: [0, 0.3, -0.785], puunuoli: [0, 0.3, -0.785], jousi: [0, 0.2, -0.6],
 };

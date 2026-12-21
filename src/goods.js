@@ -3,14 +3,14 @@
 //
 // Sieni: herkkutatti. Ruskea, kupera lakki, jonka reuna on vaaleampi; alla kellertävä pillistö; paksu,
 //   pullea valkoinen jalka, jonka yläosassa on verkkokuvio ja tyvessä multaa.
-// Tuohi: rullalle kiertynyt koivuntuohilevy (puolitoista kierrosta). Ulkopinta valkoinen tummin vaakasuorin
-//   huokosviiruin ja kuoriutuvin reunoin, sisäpinta oranssinruskea.
+// Tuohi: kevyesti kaartuva tuohikappale, jonka reunat ovat repaleiset ja päät hieman käpristyneet. Ulkopinta
+//   valkoinen tummin vaakasuorin huokosviiruin, sisäpinta oranssinruskea.
 // Pihka: pelkkä kullankeltainen, valunut pihkamöhkäle; vaaleita kiiltoja ja muutama tumma roska.
-// Kvartsi: maitokvartsimöhkäle, jossa on tasaisia murtopintoja, ruosteenruskea rautaläikkä ja kaksi pientä
-//   kuusikulmaista kidekärkeä.
+// Kvartsi: yksi särmikäs maitokvartsin sirpale; tuoreet murtopinnat kirkkaat, alapinnassa ruostetahra.
 // Tuohiastia: tuohirove. Pyöreähkö, ylöspäin levenevä astia, suulla vitsavanne, joka on sidottu juurella;
 //   ulkona valkoinen tuohi, sisällä oranssinruskea. Vesiastiassa pinnalla vesi, jossa heijastuu valoa.
 import * as THREE from 'three';
+import { ConvexGeometry } from 'three/examples/jsm/geometries/ConvexGeometry.js';
 import { canvasTex } from './textures.js';
 import { flatGeo, xf, hash } from './axe.js';
 
@@ -95,7 +95,7 @@ const mushroom = once('sieni', () => {
   return grp(new THREE.Mesh(flatGeo(all), mat(tex, { sh: 14 })));
 });
 
-// ---------- Tuohi: rulla ----------
+// ---------- Tuohi: tuohikappale ----------
 const BB = { w: [[176, 168, 150], [208, 202, 186], [232, 228, 214], [246, 244, 234]], k: [[40, 34, 30], [80, 70, 60]], i: [[150, 74, 34], [186, 104, 50], [214, 136, 74]] };
 function barkTex() {
   return pixTex((put) => {
@@ -116,18 +116,25 @@ function barkTex() {
   });
 }
 const tuohi = once('tuohi', () => {
-  const tex = barkTex(), tris = [], W = 0.13, N = 22, turns = 1.55;
-  // spiraali: säde kasvaa kulman mukana; leveys x-suunnassa. Ulko- ja sisäpinta erillisinä (pieni väli).
-  const pt = (t, x, off) => { const a = t * turns * Math.PI * 2, r = 0.028 + t * 0.03 + off; return [x, Math.sin(a) * r, Math.cos(a) * r]; };
-  for (let i = 0; i < N; i++) {
-    const t0 = i / N, t1 = (i + 1) / N;
-    for (const [off, y0, y1] of [[0.0012, 0, 31], [-0.0012, 32, 63]]) {
-      const u0 = t0 * 63, u1 = t1 * 63;
-      const a = { p: pt(t0, -W / 2, off), uv: UV(u0, y1) }, b = { p: pt(t1, -W / 2, off), uv: UV(u1, y1) }, c = { p: pt(t1, W / 2, off), uv: UV(u1, y0) }, d = { p: pt(t0, W / 2, off), uv: UV(u0, y0) };
-      tris.push([a, b, c], [a, c, d]);
+  // tuohikappale: kevyesti kaartuva levy (kaari leveyssuunnassa), repaleiset reunat, päät hieman käpristyneet.
+  // Ruudukko NX x NZ; reunapisteitä siirretään tiivistetyllä hashilla sisäänpäin, jolloin reunasta tulee rosoinen.
+  const tex = barkTex(), tris = [], L = 0.19, W = 0.12, NX = 9, NZ = 5, RB = 0.085;
+  const pos = (i, j, off) => {
+    let x = (i / NX - 0.5) * L, z = (j / NZ - 0.5) * W;
+    if (j === 0 || j === NZ) z -= Math.sign(z) * hash(i + 3, j + 17) * 0.012;
+    if (i === 0 || i === NX) x -= Math.sign(x) * hash(i + 41, j + 5) * 0.014;
+    const t = z / RB, ex = Math.max(0, Math.abs(x) - L * 0.32);
+    const y = RB * (1 - Math.cos(t)) + ex * ex * 9 + off * Math.cos(t), zz = RB * Math.sin(t) - off * Math.sin(t);
+    return { p: [x, y - 0.02, zz], uv: [i / NX, j / NZ] };
+  };
+  for (let i = 0; i < NX; i++) for (let j = 0; j < NZ; j++) {
+    for (const [off, y0] of [[0.0013, 0], [-0.0013, 32]]) {
+      const q = [pos(i, j, off), pos(i + 1, j, off), pos(i + 1, j + 1, off), pos(i, j + 1, off)];
+      for (const v of q) v.uv = UV(v.uv[0] * 63, y0 + v.uv[1] * 31);
+      tris.push([q[0], q[1], q[2]], [q[0], q[2], q[3]]);
     }
   }
-  return grp(new THREE.Mesh(flatGeo(xf(tris, { rz: 0.0, t: [0, 0, 0] })), mat(tex, { sh: 10 })));
+  return grp(new THREE.Mesh(flatGeo(tris), mat(tex, { sh: 10 })));
 });
 
 // ---------- Pihka: pisarat kaarnalla ----------
@@ -156,47 +163,38 @@ const pihka = once('pihka', () => {
   return grp(new THREE.Mesh(flatGeo([...blob, ...lump]), mat(tex, { sh: 90, sp: 0x806030, extra: { emissive: 0x2a1400 } })));
 });
 
-// ---------- Kvartsi: maitokvartsimöhkäle ----------
+// ---------- Kvartsi: sirpale ----------
 const QP = { q: [[150, 156, 164], [186, 192, 198], [214, 218, 222], [236, 238, 240], [252, 252, 252]], r: [[150, 82, 40], [190, 120, 66]] };
 function quartzTex() {
   return pixTex((put) => {
     // x 0-63 / y 0-31 vanha (rapautunut) pinta: maitomainen, rautaläikkä; y 32-63 murtopinta: kirkkaampi, kiiltävät harjat
     for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) {
       const fr = y >= 32, ly = y % 32;
-      let k = fr ? ((x + ly) % 9 === 0 ? 4 : ly < 16 ? 3 : 2) : (ly < 12 ? 2 : ly < 24 ? 1 : 0) + ((x + y) % 7 === 0 ? 1 : 0);
+      let k = fr ? (ly < 10 ? 4 : ly < 22 ? 3 : 2) : (ly < 12 ? 2 : ly < 24 ? 1 : 0) + ((x + y) % 7 === 0 ? 1 : 0);
       let c = QP.q[Math.min(4, k)];
       if (!fr && Math.hypot((x - 20) / 4, (ly - 18) / 2.5) < 1) c = QP.r[(x + ly) % 3 === 0 ? 1 : 0];   // rautaläikkä
       if (!fr && Math.hypot((x - 50) / 3, (ly - 8) / 2) < 1) c = QP.r[1];
-      if (fr && (x - ly * 2 + 64) % 13 === 0) c = QP.q[1];                                           // simpukkamaiset harjat
+      if (fr && Math.abs(Math.hypot(x - 6, ly - 40) - 30) < 0.7) c = QP.q[2];                          // simpukkamainen harja
       put(x, y, c);
     }
   });
 }
 const kvartsi = once('kvartsi', () => {
-  const tex = quartzTex();
-  const ico = new THREE.IcosahedronGeometry(1, 1).toNonIndexed(), P = ico.attributes.position;
-  const cuts = [{ n: new THREE.Vector3(0.5, 0.4, 0.77).normalize(), c: 0.55 }, { n: new THREE.Vector3(-0.8, 0.1, 0.3).normalize(), c: 0.7 }, { n: new THREE.Vector3(0.1, -1, 0).normalize(), c: 0.55 }];
-  const vtx = new Map(), a = new THREE.Vector3();
-  const get = (i) => {
-    a.fromBufferAttribute(P, i); const key = `${a.x.toFixed(3)},${a.y.toFixed(3)},${a.z.toFixed(3)}`;
-    if (!vtx.has(key)) {
-      const s = 1 + (hash(Math.round(a.x * 91) + 200, Math.round(a.y * 83 + a.z * 57) + 9) - 0.5) * 0.2;
-      const p = new THREE.Vector3(a.x * 1.15 * s, a.y * 0.8 * s, a.z * 0.95 * s);
-      for (const C of cuts) { const d = p.dot(C.n); if (d > C.c) p.addScaledVector(C.n, C.c - d); }
-      vtx.set(key, p);
-    }
-    return vtx.get(key);
-  };
-  const R = 0.1, tris = [];
+  // yksi särmikäs sirpale: kourallinen käsin asetettuja pisteitä, joista kupera kuori; litteähkö, pitkä ja terävä.
+  // Alaspäin katsovat tahot ovat vanhaa, rapautunutta pintaa (ruostetahra), muut tuoreita murtopintoja.
+  const pts = [[-0.11, 0.0, 0.0], [0.1, 0.012, -0.01], [0.085, -0.008, 0.02], [-0.02, 0.045, 0.012], [0.03, 0.038, -0.018],
+    [-0.05, -0.022, 0.034], [0.02, -0.025, 0.03], [-0.04, -0.018, -0.03], [0.04, -0.02, -0.026], [-0.075, 0.026, -0.006], [0.06, 0.03, 0.01]]
+    .map((q) => new THREE.Vector3(...q));
+  const geo = new ConvexGeometry(pts).toNonIndexed(), P = geo.attributes.position, tris = [];
+  const A = new THREE.Vector3(), B = new THREE.Vector3(), C = new THREE.Vector3(), n = new THREE.Vector3();
   for (let t = 0; t < P.count; t += 3) {
-    const V = [get(t), get(t + 1), get(t + 2)];
-    const onCut = cuts.some((C) => V.every((v) => Math.abs(v.dot(C.n) - C.c) < 1e-4));
-    tris.push(V.map((v) => ({ p: [v.x * R, v.y * R, v.z * R], uv: UV(32 + v.x * 26, (onCut ? 48 : 16) + v.z * 14) })));
+    A.fromBufferAttribute(P, t); B.fromBufferAttribute(P, t + 1); C.fromBufferAttribute(P, t + 2);
+    n.subVectors(C, B).cross(new THREE.Vector3().subVectors(A, B)).normalize();
+    const old = n.y < -0.5, ax = Math.abs(n.x) > Math.abs(n.z) ? 'z' : 'x';
+    tris.push([A, B, C].map((v) => ({ p: [v.x, v.y, v.z], uv: UV(32 + v[ax] * 250, (old ? 16 : 48) + v.y * 250) })));
   }
-  // kaksi pientä kidekärkeä (kuusikulmainen särmiö + kärki)
-  const crystal = (len, rad) => lathe([[0, rad], [len * 0.7, rad], [len, 0.0005]], 6, [0, 64, 32, 63], null, [32, 48, 6]);
-  tris.push(...xf(crystal(0.1, 0.022), { rz: -0.35, rx: 0.2, t: [0.02, 0.03, -0.01] }), ...xf(crystal(0.075, 0.017), { rz: 0.45, rx: -0.15, t: [-0.035, 0.03, 0.01] }));
-  return grp(new THREE.Mesh(flatGeo(tris), mat(tex, { sh: 70, sp: 0x666666 })));
+  return grp(new THREE.Mesh(flatGeo(tris), mat(tex(), { sh: 70, sp: 0x666666 })));
+  function tex() { return quartzTex(); }
 });
 
 // ---------- Tuohiastia ----------
