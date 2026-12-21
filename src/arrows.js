@@ -1,6 +1,7 @@
 // Jousen nuolet: lentävät painovoiman kaarella, osuvat eläimiin, jäniksiin ja hiisiin; maahan osuessaan jäävät
 // pystyyn hetkeksi. Tähtäys kameran keskeltä (pelaajan rinnalta kohti kameran säteen pistettä).
 import * as THREE from 'three';
+import { makeArrow } from './bow.js';
 
 const SPEED = 36, GRAV = 9.8, LIFE_STUCK = 25, DMG = 30;
 const _v = new THREE.Vector3(), _d = new THREE.Vector3(), _q = new THREE.Quaternion(), _z = new THREE.Vector3(0, 0, 1);
@@ -8,12 +9,11 @@ const _v = new THREE.Vector3(), _d = new THREE.Vector3(), _q = new THREE.Quatern
 export class Arrows {
   constructor(scene, world) {
     this.scene = scene; this.T = world.terrain; this.list = [];
-    const g = new THREE.Group();
-    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.78, 5).rotateX(Math.PI / 2), new THREE.MeshLambertMaterial({ color: 0x9a6e44 }));
-    const tip = new THREE.Mesh(new THREE.ConeGeometry(0.03, 0.09, 4).rotateX(Math.PI / 2).translate(0, 0, 0.43), new THREE.MeshLambertMaterial({ color: 0x77736c }));
-    const fl = new THREE.Mesh(new THREE.PlaneGeometry(0.05, 0.14).rotateY(Math.PI / 2).translate(0, 0.02, -0.33), new THREE.MeshLambertMaterial({ color: 0xb04a30, side: THREE.DoubleSide }));
-    const fl2 = fl.clone(); fl2.rotation.z = Math.PI / 2;
-    g.add(shaft, tip, fl, fl2);
+    // sama puunuoli kuin esinekuvassa (bow.js): malli kulkee +Y:hen, lennossa +Z:hen. Hieman paksunnettu, jotta
+    // ohut oksa erottuu lennossa.
+    const g = new THREE.Group(), a = makeArrow();
+    a.rotation.x = Math.PI / 2; a.scale.set(1.6, 1.05, 1.6);
+    g.add(a);
     this.proto = g;
   }
 

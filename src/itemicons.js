@@ -14,7 +14,7 @@ import { ITEM_MODELS } from './itemmodels.js';
 import { BERRY_MODELS } from './berrymodels.js';
 import { makeSpear } from './spear.js';
 import { makeHammer } from './hammer.js';
-import { makeBow } from './bow.js';
+import { makeBow, makeArrow } from './bow.js';
 
 const _c = new THREE.Color();
 // Kokoaja: lisätään geometrioita värifunktiolla (tahkon normaali, keskipiste, tahkon numero) -> [r, g, b] 0-255
@@ -230,6 +230,7 @@ MODELS.keihas = () => makeSpear();
 MODELS.vasara = () => makeHammer();
 // v0.91.1: jousi omana mallinaan (bow.js)
 MODELS.jousi = () => makeBow();
+MODELS.puunuoli = () => makeArrow();
 
 // kuvakkeen asento: pitkät esineet vinottain (varsi vasemmalta alhaalta oikealle ylös)
 const POSE = {

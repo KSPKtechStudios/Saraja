@@ -5,7 +5,11 @@
 // pituiset ja hieman vinossa, ja kyljessä on katkaistuja oksantynkiä. Keskellä kahva on kääritty raakanahkasuikaleella
 // sinne tänne. Jänne on kierretty kuitunaru, joka on solmittu kärkiin muutamalla kierroksella; toisessa päässä roikkuu
 // pätkä ylimääräistä narua. Malli on vain esinekuvaa varten (kaari y-akselilla, selkä -x, jänne +x).
-// Tekstuuri: kaari x 0-31 (toistuu kahdesti), naru x 32-63 / y 0-15, nahka x 32-63 / y 16-31.
+// Tekstuuri: kaari x 0-31 (toistuu kahdesti), naru x 32-63 / y 0-15, nahka x 32-63 / y 16-31,
+// nuolen vuoltu kärki x 32-63 / y 32-47.
+//
+// Puunuoli (samassa tiedostossa, sama tekstuuri): suora, ohut kuorellinen oksa, jonka pää on vuoltu teräväksi ja
+// karrastettu tulessa tummaksi. Ei kivikärkeä eikä sulkia. Malli kulkee +Y-suuntaan (kärki ylhäällä).
 import * as THREE from 'three';
 import { canvasTex } from './textures.js';
 import { flatGeo, prism, xf, hash, bent } from './axe.js';
@@ -47,9 +51,18 @@ function bowTexture() {
       if (k > 1 && (x * 5 + ly * 3) % 23 === 0) k--;
       put(x, y, PAL.l[k]);
     }
+    // --- Nuolen kärki (y 32 = tyvi, 47 = kärki): vaalea vuoltu puu viistoin lastuin, kärki tulessa karrastettu ---
+    for (let y = 32; y < 48; y++) for (let x = 32; x < 64; x++) {
+      const ly = y - 32; let c = PAL.w[(x + ly) % 4 === 0 ? 1 : (x & 3) === 1 ? 3 : 2];
+      if (ly === 0) c = PAL.b[1];                                                                // kuoren reuna
+      if (ly > 11) c = [[62, 44, 28], [44, 32, 22], [30, 22, 16], [20, 16, 12]][ly - 12];     // karrastettu kärki
+      put(x, y, c);
+    }
     g.putImageData(img, 0, 0);
   }, { mip: false });
 }
+let _tex = null;
+const tex = () => (_tex ||= bowTexture());
 
 let _bow = null;
 export function makeBow() {
@@ -87,11 +100,32 @@ export function makeBow() {
     }
     tris.push(...bent([[A[0] + 0.006, A[1] + 0.004, A[2], 0.0018], [A[0] + 0.02, A[1] - 0.03, A[2] + 0.004, 0.0018], [A[0] + 0.016, A[1] - 0.06, A[2] + 0.01, 0.0015]], 4, U(32), U(64), V(0), V(16)));
     const grp = new THREE.Group();
-    grp.add(new THREE.Mesh(flatGeo(tris), new THREE.MeshLambertMaterial({ map: bowTexture(), flatShading: true, side: THREE.DoubleSide })));
+    grp.add(new THREE.Mesh(flatGeo(tris), new THREE.MeshLambertMaterial({ map: tex(), flatShading: true, side: THREE.DoubleSide })));
     _bow = grp;
   }
   const m = _bow.clone();
   m.traverse((o) => { if (o.isMesh) o.castShadow = true; });
   m.name = 'jousi';
+  return m;
+}
+
+let _arrow = null;
+export function makeArrow() {
+  if (!_arrow) {
+    const U = (px) => px / 64, V = (px) => 1 - px / 64;
+    const tris = [];
+    // varsi: ohut, lähes suora oksa, pienet oksankohdan pullistumat; perä katkaistu
+    const pts = [[-0.36, 0.0068], [-0.24, 0.0066], [-0.1, 0.0072], [0.04, 0.0066], [0.18, 0.0064], [0.3, 0.0062]]
+      .map(([y, r], i) => [0.0016 * Math.sin(i * 1.9), y, 0.0012 * Math.sin(i * 2.7 + 1), r]);
+    tris.push(...bent(pts, 5, U(0), U(32), V(64), V(0), 0.2, 0.1, 6));
+    // vuoltu kärki: viisi tahkoa suippenee terävään, tummaksi karrastettuun päähän
+    tris.push(...xf(prism([[0, 0.0062], [0.03, 0.0046], [0.06, 0.0022], [0.085, 0.0004]], 5, U(32), U(64), V(32), V(48), 0.2), { t: [pts[5][0], 0.3, pts[5][2]] }));
+    const grp = new THREE.Group();
+    grp.add(new THREE.Mesh(flatGeo(tris), new THREE.MeshLambertMaterial({ map: tex(), flatShading: true, side: THREE.DoubleSide })));
+    _arrow = grp;
+  }
+  const m = _arrow.clone();
+  m.traverse((o) => { if (o.isMesh) o.castShadow = true; });
+  m.name = 'puunuoli';
   return m;
 }
