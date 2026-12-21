@@ -2,6 +2,14 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
+## [0.90.5] — 2026-12-21
+### Muutettu
+- **Minikartan kehyksen päällä on nyt pelin oma maailmanmerkki: halkaistu muna ja taivaannaula.** Se korvaa kaksipäisen hevosen.
+  - Merkki on pyöreä pronssilaatta. Sen yläpuolisko on tummansininen taivas tähtineen, alapuolisko vihreä maa aaltoviivoineen, ja halkeaman kohdalla on kultainen aurinko.
+  - Aiheena on Kalevalan luomiskertomus, jossa maailma syntyy sotkan munasta: alakuoresta maa, yläkuoresta taivas, keltuaisesta aurinko ja kirjavista kohdista tähdet.
+  - Laatan päältä nousee taivaannaula, jonka kanta on kahdeksansakarainen pronssitähti. Kansanuskossa taivas pyörii pohjoisen naulan ympäri, joten se toimii myös pohjoismerkkinä.
+  - Merkin kyljissä ovat pienet kultaiset kuvakkeet: vasemmalla kuunsirppi ja oikealla Pohjantähti. Ne on piirretty käsin pikseli kerrallaan.
+
 ## [0.90.4] — 2026-12-21
 ### Muutettu
 - **Minikartan kehyksen päällä on pronssinen kaksipäinen hevonen** rautakautisten hevosriipusten tapaan. Kaksi hevosenpäätä katsoo eri suuntiin, ja kaulat yhtyvät kehyksen yläreunaan. Hevonen korvaa pohjoisnuolen.

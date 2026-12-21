@@ -102,7 +102,8 @@ Uudelle saavutukselle piirretään oma kuvake `ACH_ICONS`-listaan. Ilman sitä k
 
 ## HUD: minikartta ja tilavaikutukset (v0.90.0)
 - Oikeassa yläkulmassa on pyöreä minikartta pienellä puu- ja pronssikehyksellä (sama tyyli kuin palkeissa). Pohjoinen on ylhäällä.
-- Kehyksen päällä on pronssinen kaksipäinen hevonen (muinaissuomalainen hevosriipus). Hannunvaakunaa ei käytetä tässä, koska se on jo muualla pelissä.
+- Kehyksen päällä on pelin oma **maailmanmerkki: halkaistu muna ja taivaannaula** (Kalevalan sotkan muna: taivas, maa, aurinko, tähdet; pohjoisen taivaannaula). Kyljissä ovat pienet kultaiset pikselikuvakkeet: kuunsirppi vasemmalla ja Pohjantähti oikealla. Hannunvaakunaa ei käytetä, koska se on jo muualla pelissä. Hevonen kokeiltiin ja hylättiin rumana.
+- **Periaate:** pienet HUD-symbolit piirretään käsin pikseli kerrallaan (kaavoista lasketut hajoavat).
 - Minikartan koko alue on aina paljastettu (näkösäde 92 m).
 - Tilavaikutukset ovat pyöreinä kuvakkeina kartan ulkokehällä: ensimmäinen vasemmalla hieman keskilinjan alapuolella, ja seuraavat kasautuvat vuorotellen ylös ja alas. Nimi näkyy hetken alkaessa ja osoittimen ollessa päällä.
 

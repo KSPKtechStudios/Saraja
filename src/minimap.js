@@ -136,17 +136,15 @@ function worldSign(b, P, cx, cy) {
 // piirretään rasteroinnin jälkeen kokonaisina soluina. o = ääriviiva, w = kiilto, h = vaalea kulta,
 // g = kulta, s = varjokulta. Kuunsirppi avautuu kohti keskimerkkiä.
 const MOON = [
-  '...oooo..',
-  '..ohhggo.',
-  '.ohgoooo.',
-  'ohgo.....',
-  'ohgo.....',
-  'owgo.....',
-  'ohgo.....',
-  'osgo.....',
-  '.osgoooo.',
-  '..ossggo.',
-  '...oooo..',
+  '..ooo..',
+  '.ohhgo.',
+  'ohgoo..',
+  'ohgo...',
+  'owgo...',
+  'osgo...',
+  'osgoo..',
+  '.ossgo.',
+  '..ooo..',
 ];
 // Pohjantähti: neljäsakarainen tähti, jonka kyljet kaartuvat sisään; valo vasemmalta ylhäältä, keskellä kiilto
 const STAR = (() => {

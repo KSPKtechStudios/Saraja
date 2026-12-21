@@ -2,6 +2,13 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
+## 2026-12-21 — Maailmanmerkki, kuunsirppi ja Pohjantähti (v0.90.5)
+- Hevonen oli pienessä koossa ruma: pehmennetty bittikartta teki kauloista nuudeleita. Se poistettiin.
+- `worldSign()`: oma symboli, halkaistu sotkan muna ja taivaannaula (Kalevalan luomiskertomus ja Pohjantähti kansanuskossa). Laatan säde on ME 7,6. Taivasemalissa on 6 tähteä ja maaemalissa 2 aaltoviivaa, auringon kohdalla on kultanuppi ja halkeama on siksak-pronssilista. Naula ja 8-sakarainen tähti ovat kannassa, ja TOP on 15.
+- Kulmasymbolien kokeilut: (1) emalilaatat kuulla ja Otavalla ("rumia"), (2) kaavoilla piirretyt kultaiset kuvakkeet ("huonolaatuisia"). Kaavoista lasketut pienet muodot hajoavat rasteroinnissa.
+- Lopullinen ratkaisu on `sprite()`: käsin piirretyt pikselikartat (MOON 7 × 9, STAR 11 × 11, generoitu sisäänkaartuva 4-sakarainen tähti). Ne piirretään `pixelize`n jälkeen kokonaisina laitepikselilohkoina, ja taidepikseli on yksi CSS-pikseli (`sp`). Sijainti on keskimerkin reunan kohdalla (ey = 3,4).
+- Opetus: pienet HUD-symbolit piirretään käsin pikseli kerrallaan, ei kaavoista.
+
 ## 2026-12-21 — Kaksipäinen hevonen ja minikartan paljastus (v0.90.4)
 - Symbolivaihtoehdot haettiin verkosta: hannunvaakuna (on jo pelissä), kaksipäinen hevosriipus (rautakautiset löydöt Noormarkusta ja Kaukolan Kekomäestä), karhunhammasriipus, vesilintu ja ukonkirves. Käyttäjä valitsi hevosen. Malli on oma pikselisiluetti, ei kopio mistään korumallista.
 - `minimap.js` `horse()`: bittikartta (vasen puolisko peilataan, 31 × 12 solua, 1,15 yksikköä / solu). Kerran pehmennetty täyttö luetaan bilineaarisesti, joten ääriviivat ovat pyöreät. Pinnassa on pronssin korkeusvarjostus, silmä on tumma solu ja alla rasteroitu varjo.
