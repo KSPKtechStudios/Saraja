@@ -426,6 +426,10 @@ const GRADE_FS = `
     c = mix(c, c * vec3(1.1, 1.0, 0.86), smoothstep(0.35, 1.4, l) * 0.16 * (1.0 - night));
     c = mix(vec3(l), c, 1.06 - night * 0.18 - forest * 0.1 + lehto * 0.16);
     c = mix(c, c * vec3(0.92, 1.0, 0.97), forest * 0.4);
+    // yönäkö: hämärässä silmä ei erota värejä -> pimeät kohdat sinertävän harmaiksi ja hieman tummemmiksi;
+    // soihdun ja nuotion valaisemat kirkkaat kohdat säilyttävät lämpimän värinsä
+    float sc = night * (1.0 - smoothstep(0.05, 0.32, l));
+    c = mix(c, vec3(l) * vec3(0.78, 0.9, 1.22) * 0.85, sc * 0.65);
     c *= 1.0 - 0.22 * pow(length(dc * vec2(1.1, 1.3)), 2.4);
     float n = fract(sin(dot(vUv * 1000.0 + time, vec2(12.9898, 78.233))) * 43758.5453) - 0.5;
     c += n * grain * 0.018 * (0.4 + l);

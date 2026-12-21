@@ -185,12 +185,12 @@ export class Sky {
     } else {
       this.sun.position.set(cx - sd.x * 170, center.y - sd.y * 170, cz - sd.z * 170);
       this.sun.color.setRGB(0.55, 0.65, 1.0);
-      this.sun.intensity = 0.6 * smooth(0.04, 0.4, -sd.y);
+      this.sun.intensity = 0.45 * smooth(0.04, 0.4, -sd.y);
     }
     this.sun.target.position.set(cx, center.y, cz);
     this.flash = Math.max(0, this.flash - dt * 4);
-    this.hemi.intensity = (1.0 - night * 0.62) * (1 - this.forest * 0.2 - this.deep * 0.5) * (1 - W.cloud * 0.2) * (1 + this.lehto * 0.18) + this.flash * 3;
-    this.hemi.color.setRGB(0.75, 0.84, 1.0).lerp(new THREE.Color(0.3, 0.4, 0.75), night);
+    this.hemi.intensity = (1.0 - night * 0.72) * (1 - this.forest * 0.2 - this.deep * 0.5) * (1 - W.cloud * 0.2) * (1 + this.lehto * 0.18) + this.flash * 3;
+    this.hemi.color.setRGB(0.75, 0.84, 1.0).lerp(new THREE.Color(0.26, 0.34, 0.72), night);
     this.hemi.groundColor.setRGB(0.3, 0.26, 0.18).lerp(new THREE.Color(0.05, 0.06, 0.1), night);
     if (camera) this.dome.position.copy(camera.position);
   }

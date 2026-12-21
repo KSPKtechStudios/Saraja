@@ -1075,10 +1075,10 @@ class Game {
     }
     // soihtu kädessä: lämmin lepattava valo ja kipinöitä
     const torch = this.ui.selectedItem() === 'soihtu' && !p.swimming && p.alive;
-    if (torch && !this.torchLight) { this.torchLight = new THREE.PointLight(0xffa24a, 0, 16, 1.4); this.scene.add(this.torchLight); }
+    if (torch && !this.torchLight) { this.torchLight = new THREE.PointLight(0xffa24a, 0, 20, 1.3); this.scene.add(this.torchLight); }
     if (this.torchLight) {
       const fl = 0.85 + Math.sin(this.sky.elapsed * 13) * 0.08 + Math.sin(this.sky.elapsed * 31) * 0.05;
-      this.torchLight.intensity += ((torch ? 7 * fl : 0) - this.torchLight.intensity) * Math.min(1, dt * 8);
+      this.torchLight.intensity += ((torch ? 11 * fl : 0) - this.torchLight.intensity) * Math.min(1, dt * 8);
       // valo ja kipinät soihdun liekistä (mallin pää 0,57 m varren otteesta), muuten olan vierestä
       const tm = p.model?.rp?.tools?.soihtu, tp = (this._tp ||= new THREE.Vector3());
       if (tm?.visible) { tm.updateWorldMatrix(true, false); tm.localToWorld(tp.set(0, 0.6, 0)); }
