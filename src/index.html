@@ -31,11 +31,8 @@
   #menu canvas { image-rendering:pixelated; image-rendering:crisp-edges; display:block; }
   #mtitle canvas { filter: drop-shadow(0 8px 30px rgba(0,0,0,.65)); }
   #menu, #bye { --cinzel:'Cinzel', 'Trajan Pro', 'Palatino Linotype', Palatino, Georgia, serif; --garamond:'EB Garamond', 'Palatino Linotype', Palatino, Georgia, serif; }
-  #msub { margin:var(--subtop, 4px) 0 0 var(--lx, 0); width:var(--lw, auto); text-align:center; padding-left:.2em; box-sizing:border-box; line-height:1;
-    font-family:var(--cinzel); font-weight:600; font-size:var(--subfs, 18px); letter-spacing:.2em; white-space:nowrap;
-    color:#cdd5da; text-shadow:0 2px 3px rgba(0,0,0,.9), 0 0 14px rgba(0,0,0,.7); }
   /* koristeviiva: lintu - kaksoislinja - vinoneliö - kaksoislinja - lintu, keskitetty logon kirjaimiin */
-  #menu .mrule { display:block; width:var(--lw, 320px); margin:clamp(6px, 1.3vh, 14px) 0 clamp(14px, 3.2vh, 32px) var(--lx, 0); }
+  #menu .mrule { display:block; width:var(--lw, 320px); margin:calc(var(--ruletop, 0px) + clamp(6px, 1.3vh, 14px)) 0 clamp(14px, 3.2vh, 32px) var(--lx, 0); }
   #menu .mrule canvas { display:block; }
   .mlist { display:flex; flex-direction:column; align-items:flex-start; gap:clamp(2px, 0.9vh, 10px); }
   /* painike: viiva - teksti - viiva; viivat ja hehku häivytetään esiin valittaessa */
@@ -182,6 +179,21 @@
   #effects .fx img { width:24px; height:28px; image-rendering:pixelated; filter:drop-shadow(0 1px 1px rgba(0,0,0,.8)); }
   #effects .fx i { font-style:normal; color:#b8ad92; letter-spacing:.05em; margin-left:4px; }
   body.inv-open #effects { visibility:hidden; }
+  /* minikartta oikeassa yläkulmassa; tilavaikutukset pyöreinä sen vasemmalla alakaarella (minimap.js) */
+  #minimap { position:absolute; right:14px; top:12px; pointer-events:none; filter:drop-shadow(0 2px 3px rgba(0,0,0,.5)); }
+  #minimap canvas.mm { position:absolute; inset:0; image-rendering:pixelated; }
+  #minimap .mfx { position:absolute; width:var(--fxs); height:var(--fxs); transform:translate(-50%, -50%); border-radius:50%; pointer-events:auto;
+    background:var(--fxf) center / 100% 100% no-repeat; image-rendering:pixelated; }
+  #minimap .mfx i { position:absolute; left:50%; top:50%; width:var(--fxi); height:var(--fxi); transform:translate(-50%, -50%); border-radius:50%;
+    background:conic-gradient(rgba(222,186,110,.9) calc(var(--p, 0) * 1%), rgba(0,0,0,.25) 0);
+    -webkit-mask:radial-gradient(closest-side, transparent 80%, #000 83%); mask:radial-gradient(closest-side, transparent 80%, #000 83%); }
+  #minimap .mfx.low i { background:conic-gradient(rgba(222,110,80,.95) calc(var(--p, 0) * 1%), rgba(0,0,0,.25) 0); }
+  #minimap .mfx img { position:absolute; left:50%; top:50%; height:44%; transform:translate(-50%, -50%); image-rendering:pixelated; filter:drop-shadow(0 1px 1px rgba(0,0,0,.8)); }
+  #minimap .mfxl { position:absolute; transform:translateY(-50%); white-space:nowrap; opacity:0; pointer-events:none;
+    font:600 11px 'Cinzel', Georgia, serif; letter-spacing:.1em; text-transform:uppercase; color:#e8dcc0; text-shadow:0 1px 0 #000, 0 0 3px #000, 0 0 6px #000; }
+  #minimap .mfxl.on, #minimap .mfxl.hov { opacity:1; }
+  #effects { display:none; }
+  body.inv-open #minimap { visibility:hidden; }
   body.touch #effects { top:44px; }   /* palkkien yläpuoli jätetään tuleville tilavaikutuksille */
   #hotbar { position:absolute; bottom:14px; left:50%; transform:translateX(-50%); filter:drop-shadow(0 1px 2px rgba(0,0,0,.5)); }
   body.inv-open #hotbar, body.inv-open #hb-name, body.inv-open #prompt, body.inv-open #info, body.inv-open #vitals,
@@ -358,13 +370,13 @@
   #inv .stats { pointer-events:none; }
   #inv .cr { display:flex; flex-direction:column; align-items:stretch; gap:2px; overflow:hidden; }
   #inv .cr .ttl, #inv .det .nm { text-align:center; }
-  #inv .cr .ttl { margin-bottom:9px; }
-  #inv .recs { display:flex; flex-direction:column; }
+  #inv .cr .ttl { margin-bottom:0; }
+  #inv .recs { display:flex; flex-direction:column; flex:1 1 auto; min-height:0; overflow-y:auto; scrollbar-width:thin; scrollbar-color:#8a6436 transparent; }
   #inv .rec { display:flex; align-items:center; gap:6px; padding:0 4px; cursor:pointer; flex:none; }
   #inv .rec:not(.can) canvas.ic { opacity:.5; }
   #inv .rec:hover { background:rgba(255,236,200,.06); }
   #inv .rec.on { background:rgba(120,80,36,.18); box-shadow:inset 1px 0 0 #c49658; }
-  #inv .det { display:flex; flex-direction:column; align-items:center; gap:3px; margin-top:auto; }
+  #inv .det { display:flex; flex-direction:column; align-items:center; gap:3px; margin-top:auto; flex:none; padding-top:4px; }
   #inv .cr.none .det canvas.ic { display:none; }
   #inv .need { display:flex; flex-direction:column; gap:1px; align-self:stretch; }
   #inv .nd { display:flex; align-items:center; gap:5px; }
@@ -382,7 +394,7 @@
   #inv .card { display:flex; flex-direction:column; align-items:center; gap:4px; text-align:center; pointer-events:none; }
   #inv .card .tt { font-style:italic; }
   #inv .card .vs { font-style:italic; white-space:pre-line; margin-top:6px; }
-  #blessings { position:absolute; right:18px; top:18px; display:flex; flex-direction:column; gap:4px; align-items:flex-end; }
+  #blessings { position:absolute; right:18px; top:200px; display:flex; flex-direction:column; gap:4px; align-items:flex-end; }
   .chip { font-size:12px; font-weight:bold; padding:3px 8px; background:rgba(12,14,20,.8); border:2px solid; letter-spacing:.1em; }
   #prompt { position:absolute; left:50%; top:62%; transform:translateX(-50%); padding:7px 14px; font-size:14px; font-weight:bold; }
   #prompt b { color:var(--gold); }
@@ -485,6 +497,7 @@
   body.touch #status { left:64px; top:72px; bottom:auto; }
   body.touch #info { font-size:10px; }
   body.touch #blessings { top:auto; bottom:250px; }
+  body.touch #minimap { top:calc(8px + env(safe-area-inset-top)); right:calc(10px + env(safe-area-inset-right)); }
   body.touch #hotbar { bottom:6px; }
   body.touch #hb-name { bottom:52px; font-size:11px; }
   body.touch #prompt { top:auto; bottom:64px; font-size:12px; }
@@ -564,7 +577,6 @@
   <div id="mcap"><div id="mcap-name"></div><div id="mcap-tip"></div></div>
   <div class="mpanel">
     <div id="mtitle"></div>
-    <div id="msub"></div>
     <div class="mrule" id="mrule"></div>
     <nav class="mlist" id="mmain">
       <button class="pbtn" id="btn-play"></button>
@@ -586,7 +598,7 @@
     </nav>
     <p class="intro" id="intro"></p>
   </div>
-  <div class="ver">versio 0.89.9</div>
+  <div class="ver">versio 0.90.0</div>
 </div>
 <div id="ach" class="hidden"><div class="ach-icon"></div><div class="ach-text"><div class="ach-k">Saavutus avattu</div><div class="ach-name"></div><div class="ach-desc"></div></div></div>
 <div id="bye" class="hidden">

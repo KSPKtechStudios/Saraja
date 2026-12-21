@@ -540,3 +540,7 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
 248. "Okei, sitten puutyypit. Ensinnäkin niissä pitää olla aina vain yksi puunpala siinä kuvassa. Siinä paskapuussa voisi minun mielestäni olla se puun kuva semmoinen vähän keloutuneen näköinen ja vähän halkeileva puunpala, ydinpuussa olisi sellainen kunnon tukeva hirrenpätkä, jalopuussa taas voisi olla sellainen hienostunut halko."
     - "Huonossa puussa voisi olla vaikka sellaiset oksan paikat vähän koholla."
     - "Ja ydinpuunkin nimen voisi koko pelissä muuttaa vaikka hirsipuuksi tms."
+249. "Okei, tuo käy. Sitten pari juttua, jotka ovat ahdistaneet minua jo pitkään: en tykkää päävalikossa siitä tekstistä 'Muinaisten jumalten saari', ota se pois kokonaan. Sitten valmistusvalikossa aina se ylin asia, jonka voi valmistaa, menee vielä osittain sen otsikon päälle. Oikeaan yläkulmaan haluan pyöreän minikartan joillakin pienillä kehyksillä. Sitten sen ympärille tulevat pyöreinä (kuten ruoka) mahdolliset efektit (esim. märkyys). Sitä tosin en sitten tiedä, kuinka sinne saadaan mahtumaan efektien nimet, mutta no."
+    - "Vielä vain menee tuon ikonin päälle tuo kirveen valmistus."
+    - (Kuva, johon on piirretty kaari minikartan vasemmalle ulkokehälle ja aloituskohta) "Voisiko se olla niin, että ne efektit menevät tuohon niin kuin ulkokehälle, ja suunnilleen jostakin tuosta kohdalta lähtisivät sitten nuo efektit kasautumaan vuorotellen eri puolille?"
+    - "Ja jotkut kehykset tuolle kartalle ja efekteille, kuten ruokapalkissa on."

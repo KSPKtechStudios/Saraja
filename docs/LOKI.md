@@ -2,6 +2,14 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
+## 2026-12-21 — Minikartta, efektit kehällä ja valikkokorjaukset (v0.90.0)
+- Uusi `src/minimap.js` (`MiniMap`) piirtää ison kartan (`map.js`) paljastetut 500 px ruudut 15 kertaa sekunnissa ympyrään leikattuna. Likaiset ruudut viedään canvakseen samalla tavalla kuin isossa kartassa. Tuntematon alue on samaa pergamenttia.
+- `ringFrame()` piirtää pyöreän kehyksen palkkien tyyliin (`woodCol`, `bronzeCol`, `pixelize`): puu, pronssiset helmilistat sisä- ja ulkoreunalla ja nastat. Sama pienempänä on efektikuvakkeen kehys (`fxFrame`, dataURL CSS-taustaksi).
+- Efektit (`main.js` fx-lista) menevät nyt `minimap.update()`-kutsulle, ja vanha `#effects` on piilotettu. Paikat kehällä: kulma 153° ja siitä ±24° vuorotellen (käyttäjän piirtämä kaari).
+- Efektin nimi on oma elementtinsä (`.mfxl`) kuvakkeen vasemmalla puolella. Huom. testauksessa swiftshader-kuvakaappaukset ovat niin hitaita, että 3,5 s näkyvä nimi ehtii häipyä ennen kuvaa: testeissä nimi pakotetaan näkyviin `hov`-luokalla.
+- Päävalikon alaotsikko (`#msub`) on poistettu. Koristeviivan paikka lasketaan nyt logon alareunasta (`--ruletop`).
+- Valmistusvalikon otsikon korkeus on paneeliyksiköissä (`px(16)`), joten reseptilista alkaa aina koristeviivan alta. Lista vierii (`.recs` flex + overflow), ja tiedot pysyvät alhaalla.
+
 ## 2026-12-21 — Puulaatujen mallit ja Hirsipuu (v0.89.9)
 - Uusi `src/woodmodels.js` (`WOOD_MODELS`): kelo (puu), hirsi (ydinpuu) ja koivuhalko (jalopuu). Kukin malli on yksi pala, jossa on kaksi Lambert-meshiä (kylki ja päätypinta).
 - `extrude()` tekee kyljen uv:n vakiotiheydellä (D = 230 px/m) toistuvaan 64×64-tekstuuriin. Aiempi atlas venytti kuvioita kehän suunnassa.

@@ -353,6 +353,8 @@ export class InvUI {
     this.iconCv(this.info.ic, 20, 0, 1);
     Object.assign(this.info.hd.style, { marginLeft: px(24), minHeight: px(23) });
     this.place(this.cr.el, CRP.x0 + 6, CRP.y0 + 3, CRP.x1 - CRP.x0 - 12, BTN.y0 - CRP.y0 - 6);
+    // otsikko ja koristeviiva (CRP.y0 + 15) skaalautuvat paneelin mukana: lista alkaa aina viivan alta
+    Object.assign(this.cr.ttl.style, { height: px(16), flex: 'none', boxSizing: 'border-box' });
     this.iconCv(this.cr.ic, 22);
     this.place(this.btn, BTN.x0, BTN.y0, BTN.x1 - BTN.x0, BTN.y1 - BTN.y0);
     this.place(this.ch.ttl, KT.x0, KT.y0 + 3, KT.x1 - KT.x0, 10);

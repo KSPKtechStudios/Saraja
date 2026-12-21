@@ -100,6 +100,10 @@ Uudelle saavutukselle piirretään oma kuvake `ACH_ICONS`-listaan. Ilman sitä k
 
 - Sarvikuokka on nyt **Sarvihakku** ja hiottu kirves **Kvartsikirves**. Kvartsikirveen terä on maitokvartsia. Koodin avaimet ovat edelleen `sarvikuokka` ja `hiottukirves` (tallennusten vuoksi).
 
+## HUD: minikartta ja tilavaikutukset (v0.90.0)
+- Oikeassa yläkulmassa on pyöreä minikartta pienellä puu- ja pronssikehyksellä (sama tyyli kuin palkeissa). Pohjoinen on ylhäällä.
+- Tilavaikutukset ovat pyöreinä kuvakkeina kartan ulkokehällä: ensimmäinen vasemmalla hieman keskilinjan alapuolella, ja seuraavat kasautuvat vuorotellen ylös ja alas. Nimi näkyy hetken alkaessa ja osoittimen ollessa päällä.
+
 ## Esineiden tyyli (v0.89.1)
 
 - **Mallityö on kivikirves.** Esineet ovat low poly -malleja (litteä varjostus, vähän tahkoja). Tekstuuri on pieni ja käsin harkittu pikselitekstuuri (64 × 64 px), ja siinä on rajattu väriportaikko.

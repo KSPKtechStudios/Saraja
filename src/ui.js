@@ -201,7 +201,7 @@ export class UI {
 
 // Pikselikuvakkeet tilavaikutuksille (12 x 14, piirretään kerran)
 const FX_ICONS = {};
-function fxIcon(name) {
+export function fxIcon(name) {
   if (FX_ICONS[name]) return FX_ICONS[name];
   const D = {
     drop: ['.....11.....', '....1221....', '....1221....', '...122331..', '...1223331.', '..12233331.', '..12233331.', '.1223333331', '.1243333331', '.1244333331', '.1224333331', '..12233331.', '...122221..', '....1111...'],

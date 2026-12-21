@@ -19,7 +19,8 @@ import { Gore } from './gore.js';
 import { WaterFX, BogMap } from './waterfx.js';
 import { Campfires } from './campfires.js';
 import { Sfx, MENU_VOL } from './audio.js';
-import { UI } from './ui.js';
+import { UI, fxIcon } from './ui.js';
+import { MiniMap } from './minimap.js';
 import { Input } from './input.js';
 import { TouchControls, isTouchDevice } from './touch.js';
 import { GODS, INTRO, ITEM_NAMES } from './lore.js';
@@ -193,6 +194,7 @@ class Game {
     this.arrows?.clear(); this.arrows = new Arrows(this.scene, this.world);
     this.map ||= new GameMap(this);
     this.map.load(save?.markers);
+    this.minimap ||= new MiniMap(this, fxIcon);
     this.builds?.clear(); this.builds = new BuildSystem(this); this.builds.load(save?.builds);
     this.campfires = new Campfires(this.scene, this.world, this.particles);
     this.inv = new Inventory();
@@ -1071,7 +1073,7 @@ class Game {
     const fx = [];
     if (p.wetT > 0) fx.push({ icon: 'drop', name: 'Märkä', t: p.wetT, tip: 'Kestävyys palautuu hitaammin. Tuli kuivattaa.' });
     if (warm) fx.push({ icon: 'fire', name: 'Tulen lämpö' });
-    this.ui.effects(fx);
+    this.minimap?.update(dt, fx);   // minikartta ja tilavaikutukset sen kehällä
     const st = [];
     if (warm) st.push('🔥 Tulen lämpö');
     if (p.swimming) st.push(this.blessed.has('ahti') ? '🌊 Ahti kantaa' : '🌊 Uit — kestävyys kuluu');

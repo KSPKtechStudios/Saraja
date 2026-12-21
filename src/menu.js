@@ -103,7 +103,6 @@ export class Menu {
     this.$('btn-bye').addEventListener('click', () => sfx.uiSound('klikkaus', MENU_VOL.press));
     addEventListener('keydown', (e) => this.key(e));
     for (const id in this.labels) setLabel(this.$(id), this.labels[id]);
-    this.$('msub').textContent = 'Muinaisten jumalten saari';
     this.$('byetitle').textContent = 'Kiitos pelaamisesta';
     addEventListener('resize', () => this.layout());
     this.layout();
@@ -119,15 +118,10 @@ export class Menu {
     const t = this.$('mtitle'); t.innerHTML = ''; t.append(tcv);
     // alaotsikko ja koristeviiva keskitetään logon näkyviin kirjaimiin (kankaalla on oikealla varjon tila)
     const m = tcv.meta, lx = m.x0 * px, lw = (m.x1 - m.x0 + 1) * px;
-    const c = document.createElement('canvas').getContext('2d'); c.font = `600 100px ${FONT}`;
-    const sub = 'MUINAISTEN JUMALTEN SAARI', ls = 0.2;
-    const w100 = c.measureText(sub).width + ls * 100 * (sub.length - 1);
-    const subfs = lw * 0.94 / w100 * 100;
-    this.root.style.setProperty('--subfs', subfs.toFixed(2) + 'px');
     this.root.style.setProperty('--lw', lw + 'px');
     this.root.style.setProperty('--lx', lx + 'px');
-    // alaotsikko lähelle logoa: kankaan alareunan tyhjä tila (varjo + reunus) kumotaan, väliin ~0,3 kirjainkorkeutta
-    this.root.style.setProperty('--subtop', (-(tcv.height - 1 - m.inkBot) * px + subfs * 0.3).toFixed(1) + 'px');
+    // koristeviiva lähelle logoa: kankaan alareunan tyhjä tila (varjo + reunus) kumotaan
+    this.root.style.setProperty('--ruletop', (-(tcv.height - 1 - m.inkBot) * px).toFixed(1) + 'px');
     this.root.style.setProperty('--px', px + 'px');
     // koristeviiva pikseleinä samaan ruudukkoon logon kanssa (linnut ~4,2 % näytön korkeudesta)
     const birdH = Math.max(13, Math.round(Math.min(42, Math.max(24, innerHeight * 0.042)) / px));

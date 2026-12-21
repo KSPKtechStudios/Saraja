@@ -2,6 +2,22 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
+## [0.90.0] — 2026-12-21
+### Lisätty
+- **Minikartta oikeassa yläkulmassa.**
+  - Pyöreä kartta näyttää ison kartan (M) jo tutkitun maaston pelaajan ympäriltä noin 75 metrin säteellä. Pohjoinen on ylhäällä, ja pelaaja näkyy nuolena katseen suuntaan.
+  - Kartalla näkyvät myös nuotiot ja omat karttamerkit.
+  - Kartan ympärillä on puukehys samaan tyyliin kuin palkeissa: pronssiset reunalistat ja nastat sekä pohjoisnasta.
+### Muutettu
+- **Tilavaikutukset (esim. märkä, tulen lämpö) näkyvät nyt pyöreinä kuvakkeina minikartan ulkokehällä.**
+  - Jokaisessa kuvakkeessa on oma pieni kehys, ja kehä näyttää jäljellä olevan ajan.
+  - Ensimmäinen vaikutus tulee kartan vasemmalle puolelle, ja seuraavat kasautuvat siitä vuorotellen ylös ja alas.
+  - Vaikutuksen nimi näkyy kuvakkeen vieressä muutaman sekunnin, kun vaikutus alkaa, ja aina, kun osoitin on kuvakkeen päällä.
+- Siunaukset siirtyivät minikartan alle.
+- Päävalikosta on poistettu alaotsikko "Muinaisten jumalten saari".
+- Valmistusvalikossa ylin resepti ei enää mene otsikon koristeviivan päälle millään näytön koolla.
+- Valmistusvalikon reseptilista vierii, joten valitun reseptin tarvittavat aineet ja Valmista-painike näkyvät aina.
+
 ## [0.89.9] — 2026-12-21
 ### Muutettu
 - **Puulaaduilla on uudet esinemallit.** Jokaisessa kuvassa on nyt vain yksi puunpala.
