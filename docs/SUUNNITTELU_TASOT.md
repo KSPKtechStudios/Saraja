@@ -113,6 +113,12 @@ Realismin ja pikselitaiteen fuusio: tähdet ja Linnunrata ovat pikseleitä (Linn
 ## Kuu ja savu (v0.91.5)
 Kuu on kalevalainen tulkinta: kultainen tai hopeinen, "kumottava" elävä kiekko, ja sen tummat alueet muodostavat kehrääjäneidon rukin ääressä (vaihtoehtoisesti tervaaja Rahko tai kaskenpolttaja). Tähdet ovat himmeitä, ja vain harva tuikkii hennosti. Revontulten aikana Linnunrata himmenee, jotta ne eivät kilpaile. Savu on oikea fysiikka (noste, jäähtyminen, tuuli, pyörteet, pelaajan ilmavirta) ja pikselimäisesti ditheröity, ei isoja neliöitä.
 
+## Maailmanpylväs (suunnitteilla)
+
+- **Ajatus (käyttäjä):** taivaalla näkyy aina, päivällä ja yöllä, valtava ja henkeäsalpaava maailmanpylväs. Se on pelkkä näky, ei saavutettava paikka. Muinaissuomalaisten maailmankuvassa taivaankantta tuki keskeltä maailmanpylväs, joka seisoi äärimmäisessä pohjoisessa ja oli juurtunut maaemoon. Sen yläpään ja taivaankannen liitti yhteen Pohjantähti eli Pohjannaula, jonka ympäri taivas kiertyy. Pelin tähtitaivas kiertyy jo navan ympäri (napa pohjoisessa, 62° korkeudella), joten pylvään yläpää on siinä.
+- **Ei puuta eikä Valheimin Yggdrasilin kopiota:** ei oksia eikä lehviä. Pylvään ulkonäöstä ei ole olemassa vanhoja kuvituksia, joten ilme suunnitellaan itse, omana tulkintana. Vaihtoehdot esitetään käyttäjälle ennen rakentamista.
+- **Tekniikka (kokeiltu):** verkko seuraa kameraa kuten taivaskupu (aina äärettömän kaukana). Kolmiot lajitellaan kaukaisimmasta lähimpään, eikä syvyyttä kirjoiteta, joten jälkikäsittely näkee pylvään taivaana ja maasto piirtyy sen päälle. Utu, pilvet ja vuorokauden valo lasketaan samoista arvoista kuin taivaskuvussa.
+
 ## Esineiden tyyli (v0.89.1)
 
 - **Mallityö on kivikirves.** Esineet ovat low poly -malleja (litteä varjostus, vähän tahkoja). Tekstuuri on pieni ja käsin harkittu pikselitekstuuri (64 × 64 px), ja siinä on rajattu väriportaikko.
