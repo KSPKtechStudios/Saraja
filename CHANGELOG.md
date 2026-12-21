@@ -2,6 +2,15 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
+## [0.89.4] — 2026-12-21
+### Muutettu
+- **Sarvihakun sarvi on tehty uudelleen oikeiden hirvieläinten sarvien mukaan.** Se ei ole enää sileä, valkoinen kaari.
+  - **Runko** on paksu ja lähes tasavahvuinen, ja haaran kohdalla siinä on kulmikas taite. Pinta on hieman epätasainen.
+  - **Tyvessä** on paksu, rosoinen ruusuke, ja rungon tyvipuolella on pieniä helmiä (nystyröitä).
+  - **Pinnassa** kulkee pitkittäisiä, katkeilevia uurteita.
+  - **Väri** on haalistunut harmaanbeige: tyvi on tummempi ja kärjet kuluneen vaaleat.
+  - **Haara** on yksi, lähes suora ja tyvestä leveämpi. Rungon suora pää toimii hakun piikkinä.
+
 ## [0.89.3] — 2026-12-21
 ### Muutettu
 - **Sarvihakku:**

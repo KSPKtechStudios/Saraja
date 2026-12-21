@@ -530,3 +530,4 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
     - "Ja se ei ole mikään kovin hienostunut työkalu. Puuvarsi täynnä oksankohtia, ja pikkuisen vaikka tuohta."
     - "Eikö se sarvi voisi olla valkoinen? Tuo sarvi ei ole minun mielestäni yhtään hienon näköinen tai edes äkkiseltään tunnistettavissa sarveksi. Ja laita vähän jotakin tuohta roikkumaan vaikka siitä puuvarresta."
 242. Sarvihakku: "No eikun, ei tuohta laiteta sittenkään roikkumaan, vaan sellaista harmaata naavaa vaikka vähän. Ja muutenkin nyt tuossa sarvessa on liikaa piikkejä. Yksi piikki riittää, ja se saa olla lyhyempi."
+243. (Kolme kuvaa oikeista hirvieläinten sarvista) "Katsos kun ei tuo sinun omasi vieläkään näytä niin kuin ollenkaan sarvelta, ei se ole pelkkä valkoinen banaani."

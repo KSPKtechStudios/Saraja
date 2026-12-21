@@ -2,6 +2,16 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
+## 2026-12-21 — Sarvihakun sarvi referenssikuvien mukaan (v0.89.4)
+- Käyttäjän kuvista poimitut tunnusmerkit:
+  - paksu, tasavahvuinen runko, joka taittuu kulmikkaasti haarakohdissa;
+  - suorat ja vasta kärjestä suippenevat haarat;
+  - ruusuke ja helmet tyvessä, pitkittäiset uurteet;
+  - ruskea tai harmaanbeige pinta ja vaaleat kärjet.
+- `bent(..., jit, seed)`: renkaan kärkien säde vaihtelee ±jit/2 (lohkoinen, epätasainen pinta).
+- `bump(c, nrm, h, w, uv)` tekee nelitahkoisen nystyrän pinnan normaalin suuntaan. `onBeam(f, kulma)` antaa rungon pintapisteen ja normaalin.
+- Ruusuke on lyhyt `bent`-rengas (säde 0,034, jit 0,4) ja sen reunan 11 nystyrää; helmiä on 34, ja ne harvenevat kärkeä kohti.
+
 ## 2026-12-21 — Sarvihakku: yksi haara ja naava (v0.89.3)
 - Kulmapiikki poistettiin, ja jäljelle jäänyt haara lyheni (kärki y 0,508).
 - Naava: ristikkäisistä tasoista tehtyjä tupsuja `tuft(th, y0, len, w)` ja 16 × 32 px alfatekstuuri, jossa on eripituisia harmaanvihreitä säikeitä (alphaTest 0,5).
