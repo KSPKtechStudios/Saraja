@@ -563,3 +563,5 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
     - "Ei tuollainen. Sen kuuluu olla vähän niin kuin pesäpallomaila, jonka päähän on sidottu sellaisia piikkioksia."
     - "Tai ehkä se olisikin vain pesäpallomaila, jossa ei olisikaan noita piikkioksia. Tee siitä aivan pikkuisen kiero ja pari oksankohtaa tuohonkin. Ja pois tuo koivun tuohi tuosta, laita siihen ennemmin jotakin muuta kuin sitä."
     - "Ok." (hyväksytty)
+256. "Okei, sitten marjat. Niiden pitää olla oikeasti marjan näköisiä."
+    - "Ei lehtiä, pelkät marjat! Mustikka ok, vadelma ja lakka ok."

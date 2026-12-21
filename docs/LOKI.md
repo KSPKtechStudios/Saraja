@@ -2,6 +2,11 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
+## 2026-12-21 — Marjat (v0.90.7)
+- Uusi `src/berrymodels.js` (`BERRY_MODELS`), jonka itemicons.js liittää MODELS-listaan ITEM_MODELS-listan jälkeen. Vanhat sileät marjat (itemmodels.js) jäävät käyttämättä.
+- `sphere()`: low poly -pallo, jonka uv-alue on pikseleinä. `aggregate()`: kerrosmarja, jossa nystyrät ovat riveittäin profiilin `prof(t)` mukaisella pinnalla ja jonka sisällä on täyte.
+- Ensimmäisessä versiossa oli lehtiä, mustikan varpu ja lakan verholehdet. Käyttäjä halusi pelkät marjat, joten ne poistettiin.
+
 ## 2026-12-21 — Nuija pesäpallomailaksi (v0.90.6)
 - Kokeilut: (1) koivun pahkanuija (muhkurainen pahka, koivuvarsi, tuohikääre) hylättiin. (2) Pesäpallomaila, jonka päähän oli sidottu piikkioksia kahdessa kerroksessa, hylättiin myös: käyttäjä halusi lopulta pelkän mailan.
 - Lopullinen `club.js`: `bent()`-putki, jonka keskilinja mutkittelee loivasti (`bend(y)`). Säde `rad(y)` paksunee kahvasta päähän, ja tyvessä on nuppi. Kyljessä on kaksi matalaa, vuoltua oksantynkää, joilla on oma rengastekstuuri. Kahvassa on raakanahkahihna (5 limittäistä kierrosta ja roikkuva pää). Tuohta ei käytetä, koska se on jo sarvihakussa.

@@ -2,6 +2,13 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
+## [0.90.7] — 2026-12-21
+### Muutettu
+- **Marjoilla on uudet mallit ja tekstuurit.** Kuvakkeissa on pelkät marjat, ilman lehtiä ja varsia. Tyyli on sama kuin kivikirveessä: low poly, litteä varjostus ja harkittu 64 × 64 px pikselitekstuuri ilman kohinaa.
+  - **Mustikka:** kolme hieman litteää, tumman sinimustaa ja vahahuurteista marjaa, joiden yläpäässä on pieni viisilehtinen kruunu.
+  - **Vadelma:** kaksi sormustimen muotoista kerrosmarjaa, joissa on kymmeniä pieniä kiiltäviä nystyröitä.
+  - **Lakka:** kullankeltainen kerrosmarja, jossa on harvempia ja isompia nystyröitä.
+
 ## [0.90.6] — 2026-12-21
 ### Muutettu
 - **Nuijalla on uusi malli ja tekstuuri.** Nuija on nyt pesäpallomailan muotoinen.
