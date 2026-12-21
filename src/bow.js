@@ -1,0 +1,97 @@
+// Jousi: alkeellinen risujousi. Low poly -malli ja 64 x 64 px pikselitekstuuri samaan tyyliin kuin kivikirveessä
+// (ei satunnaiskohinaa, valo ylävasemmalta).
+//
+// Malli: kaari on vähän kiero, kuorellinen oksa sellaisenaan: paksuus vaihtelee epätasaisesti, kärjet ovat eri
+// pituiset ja hieman vinossa, ja kyljessä on katkaistuja oksantynkiä. Keskellä kahva on kääritty raakanahkasuikaleella
+// sinne tänne. Jänne on kierretty kuitunaru, joka on solmittu kärkiin muutamalla kierroksella; toisessa päässä roikkuu
+// pätkä ylimääräistä narua. Malli on vain esinekuvaa varten (kaari y-akselilla, selkä -x, jänne +x).
+// Tekstuuri: kaari x 0-31 (toistuu kahdesti), naru x 32-63 / y 0-15, nahka x 32-63 / y 16-31.
+import * as THREE from 'three';
+import { canvasTex } from './textures.js';
+import { flatGeo, prism, xf, hash, bent } from './axe.js';
+
+const PAL = {
+  b: [[40, 33, 26], [62, 51, 40], [86, 72, 57], [110, 95, 76], [132, 116, 94]],                  // oksan kuori
+  w: [[110, 82, 52], [150, 116, 76], [186, 152, 104], [214, 184, 136]],                           // paljas puu
+  c: [[52, 42, 28], [92, 76, 50], [130, 110, 76], [166, 146, 104], [198, 180, 136]],              // kuitunaru
+  l: [[40, 24, 16], [70, 42, 26], [102, 64, 40], [136, 92, 60], [168, 124, 84]],                  // raakanahka
+};
+
+function bowTexture() {
+  return canvasTex(64, 64, (g) => {
+    const img = g.createImageData(64, 64);
+    const put = (x, y, c) => { const i = (y * 64 + x) * 4; img.data[i] = c[0]; img.data[i + 1] = c[1]; img.data[i + 2] = c[2]; img.data[i + 3] = 255; };
+    // --- Kaari: kuori pystyhalkeamin, oksankohdat, vatsapuolelta (x 12-19) kuori vuoltu paikoin pois ---
+    const knots = [[5, 9, 2, 3], [24, 22, 1.8, 2.6], [14, 40, 2.2, 3], [28, 54, 1.6, 2.4]];
+    for (let y = 0; y < 64; y++) for (let x = 0; x < 32; x++) {
+      let k = 2 + (x % 4 === 3 ? 1 : 0);
+      if (x % 4 === 1 && (y + ((hash(x, 23) * 9) | 0)) % 9 < 6) k = 0;
+      let bare = x >= 12 && x <= 19 && (y + ((hash(x, 24) * 6) | 0)) % 22 < 9;                 // vuollut laikku
+      if (bare) k = x === 12 || x === 19 ? 0 : x % 3 === 0 ? 3 : 2;
+      for (const [kx, ky, rw, rh] of knots) {
+        let dx = Math.abs(x - kx); dx = Math.min(dx, 32 - dx);
+        const d = Math.hypot(dx / rw, (y - ky) / rh);
+        if (d < 1.9) { bare = false; k = d < 0.55 ? 0 : d < 1.0 ? 10 : d < 1.3 ? 1 : 4; }
+      }
+      put(x, y, k === 10 ? PAL.w[2] : bare ? PAL.w[Math.min(3, k)] : PAL.b[Math.min(4, k)]);
+    }
+    // --- Kuitunaru: kierretyt säikeet vinoina ---
+    for (let y = 0; y < 16; y++) for (let x = 32; x < 64; x++) {
+      const t = (x + y * 2) % 6;
+      put(x, y, PAL.c[[1, 2, 3, 4, 3, 0][t]]);
+    }
+    // --- Raakanahka: vinot kierrokset, saumassa rako ---
+    for (let y = 16; y < 32; y++) for (let x = 32; x < 64; x++) {
+      const ly = y - 16, t = (x + ly * 2) % 8;
+      let k = ly === 0 || ly === 15 ? 0 : [1, 2, 3, 4, 3, 2, 2, 1][t];
+      if (k > 1 && (x * 5 + ly * 3) % 23 === 0) k--;
+      put(x, y, PAL.l[k]);
+    }
+    g.putImageData(img, 0, 0);
+  }, { mip: false });
+}
+
+let _bow = null;
+export function makeBow() {
+  if (!_bow) {
+    const U = (px) => px / 64, V = (px) => 1 - px / 64;
+    const tris = [];
+    // kaaren keskilinja: taivutettu oksa, vähän kiero (z-heitto ja epätasainen kaarevuus), kärjet eri pituiset
+    const Y0 = -0.56, Y1 = 0.6, N = 12;   // harvat pisteet: kaari taittuu kulmikkaasti kuin oksa
+    const line = (t) => {
+      const y = Y0 + (Y1 - Y0) * t, s = (t * 2 - 1);
+      const x = -0.115 * (1 - s * s) - 0.022 * Math.sin(t * 8.1 + 0.6) + (hash((t * N + 0.5) | 0, 71) - 0.5) * 0.02 + (t > 0.88 ? -(t - 0.88) * 0.25 : 0);
+      const z = 0.022 * Math.sin(t * 4.6 + 0.4) + (hash((t * N + 0.5) | 0, 72) - 0.5) * 0.016;
+      return [x, y, z];
+    };
+    const rad = (t) => { const s = Math.abs(t * 2 - 1); return (0.0195 - 0.0095 * s ** 1.3) * (1 + 0.16 * Math.sin(t * 19) + (hash((t * 40) | 0, 61) - 0.5) * 0.14); };
+    const pts = []; for (let i = 0; i <= N; i++) { const t = i / N; pts.push([...line(t), rad(t)]); }
+    tris.push(...bent(pts.slice(0, 7), 6, U(0), U(32), V(64), V(0), 0.2, 0.12, 4));
+    tris.push(...bent(pts.slice(6), 6, U(0), U(32), V(64), V(0), 0.2, 0.12, 5));
+    // katkaistut oksantyngät kaaren selässä ja kyljessä
+    for (const [t, rz, rx, l, r] of [[0.22, 2.3, 0.4, 0.042, 0.008], [0.36, 1.2, 2.2, 0.026, 0.0065], [0.64, 2.0, -0.7, 0.036, 0.0075], [0.8, 2.6, 2.4, 0.024, 0.006], [0.9, 1.0, -0.4, 0.02, 0.005]]) {
+      const [x, y, z] = line(t);
+      tris.push(...xf(prism([[0, r], [l * 0.8, r * 0.85], [l, r * 0.7]], 5, U(0), U(8), V(8), V(14)), { rz, rx, t: [x, y, z] }));
+    }
+    // kahva: raakanahkasuikale epätasaisin kierroksin
+    for (let i = 0; i < 5; i++) {
+      const t = 0.45 + i * 0.022, [x, y, z] = line(t);
+      tris.push(...xf(prism([[-0.008, rad(t) + 0.0025], [0.008, rad(t) + 0.003]], 8, U(32), U(64), V(16), V(32), 0.3 + i), { rz: (i % 2 ? -1 : 1) * 0.18, rx: (i % 2 ? 1 : -1) * 0.1, t: [x, y, z] }));
+    }
+    // jänne: kärjestä kärkeen, solmukierrokset kärjissä ja ylimääräinen narunpätkä alakärjessä
+    const tA = 0.05, tB = 0.95, A = line(tA), B = line(tB);
+    tris.push(...bent([[A[0] + 0.004, A[1], A[2], 0.0026], [B[0] + 0.004, B[1], B[2], 0.0026]], 4, U(32), U(64), V(0), V(16)));
+    for (const [t, sgn] of [[tA, 1], [tB, -1]]) {
+      const [x, y, z] = line(t);
+      for (let i = 0; i < 3; i++) tris.push(...xf(prism([[-0.004, rad(t) + 0.0025], [0.004, rad(t) + 0.0025]], 7, U(32), U(64), V(0), V(16), i), { rz: 0.15 * (i - 1), t: [x, y + sgn * i * 0.006, z] }));
+    }
+    tris.push(...bent([[A[0] + 0.006, A[1] + 0.004, A[2], 0.0018], [A[0] + 0.02, A[1] - 0.03, A[2] + 0.004, 0.0018], [A[0] + 0.016, A[1] - 0.06, A[2] + 0.01, 0.0015]], 4, U(32), U(64), V(0), V(16)));
+    const grp = new THREE.Group();
+    grp.add(new THREE.Mesh(flatGeo(tris), new THREE.MeshLambertMaterial({ map: bowTexture(), flatShading: true, side: THREE.DoubleSide })));
+    _bow = grp;
+  }
+  const m = _bow.clone();
+  m.traverse((o) => { if (o.isMesh) o.castShadow = true; });
+  m.name = 'jousi';
+  return m;
+}
