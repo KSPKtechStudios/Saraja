@@ -8,6 +8,7 @@
 import * as THREE from 'three';
 import { makeAxe, makeGroundAxe, makePick, hash } from './axe.js';
 import { makeAntler } from './antler.js';
+import { WOOD_MODELS } from './woodmodels.js';
 import { makeClub } from './club.js';
 import { ITEM_MODELS } from './itemmodels.js';
 
@@ -215,11 +216,14 @@ const MODELS = {
 Object.assign(MODELS, ITEM_MODELS);
 // v0.89.5: hirvensarvi omana mallinaan (antler.js), sama sarvi josta sarvihakun pää on sahattu
 MODELS.sarvi = () => makeAntler();
+// v0.89.9: puulaadut, kukin yksi puunpala (woodmodels.js)
+Object.assign(MODELS, WOOD_MODELS);
 
 // kuvakkeen asento: pitkät esineet vinottain (varsi vasemmalta alhaalta oikealle ylös)
 const POSE = {
   kivikirves: [0, 0.5, -0.75], hiottukirves: [0, 0.5, -0.75], sarvikuokka: [0, 0.5, -0.75], nuija: [0, 0.5, -0.75], vasara: [0, 0.5, -0.75], soihtu: [0, 0.4, -0.6],
   sarvi: [0, 0.6, -0.35],
+  puu: [0.55, 0.3, -1.05], ydinpuu: [0.5, 0.45, -1.1], jalopuu: [0.45, -1.2, -1.0],
   keihas: [0, 0.3, -0.785], puunuoli: [0, 0.3, -0.785], jousi: [0, 0.2, -0.6],
 };
 

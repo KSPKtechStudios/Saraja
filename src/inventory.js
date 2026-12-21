@@ -7,7 +7,7 @@ export const CHEST_N = 24;   // kirstu: kokonainen repullinen (6 × 4)
 
 export const ITEMS = {
   puu: { tag: 'Kaiken rakentamisen alku.', kind: 'Materiaali', name: 'Puu', stack: 50, desc: 'Kuusta, leppää, risuja ja nuorta puuta. Pehmeää ja lahoaa ulkona pian: kelpaa alkuun, polttopuuksi ja työkalujen varsiin.' },
-  ydinpuu: { tag: 'Petäjän punainen sydän.', kind: 'Materiaali', name: 'Ydinpuu', stack: 30, desc: 'Vanhan hongan ja kelon pihkainen sydänpuu. Lujaa ja lahoa kestävää: kunnon hirsirakenteisiin. Kova puu vaatii paremman kirveen kuin kivikirveen.' },
+  ydinpuu: { tag: 'Petäjän punainen sydän.', kind: 'Materiaali', name: 'Hirsipuu', stack: 30, desc: 'Vanhan hongan ja kelon pihkainen sydänpuu. Lujaa ja lahoa kestävää: kunnon hirsirakenteisiin. Kova puu vaatii paremman kirveen kuin kivikirveen.' },
   jalopuu: { tag: 'Tiivistä, sitkeää ja kaunista.', kind: 'Materiaali', name: 'Jalopuu', stack: 30, desc: 'Koivusta Höyläpenkillä veistetty tiivis ja luja puu (3 puuta ja 1 tuohi). Hienoihin työkaluihin, huonekaluihin ja koristeisiin; ulkona se lahoaa.' },
   kivi: { tag: 'Kova, raskas ja joka paikassa.', kind: 'Materiaali', name: 'Kivi', stack: 50, desc: 'Louhittua kiveä työkalujen teriin ja nuotiokehään.' },
   mustikka: { tag: 'Siniset sormet ja kevyt askel.', kind: 'Ruoka', name: 'Mustikka', stack: 30, desc: 'Kevyt välipala. Pidentää kestävyyspalkkia +15 neljäksi minuutiksi.' },

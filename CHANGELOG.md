@@ -2,6 +2,14 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
+## [0.89.9] — 2026-12-21
+### Muutettu
+- **Puulaaduilla on uudet esinemallit.** Jokaisessa kuvassa on nyt vain yksi puunpala.
+  - **Puu** on harmaaksi keloutunut ja halkeillut puunpala. Siinä on muutama hieman koholla oleva oksankohta, ja toinen pää on katkennut säleiksi.
+  - **Hirsipuu** on tukeva hirrenpätkä: paksu männyn kaarna ja punertava sydänpuu päässä.
+  - **Jalopuu** on hienostunut koivuhalko: valkoinen tuohi ja siisti halkaisupinta.
+- **Ydinpuun nimi on nyt Hirsipuu** koko pelissä. Vanhat tallennukset toimivat, koska sisäinen tunniste ei muuttunut.
+
 ## [0.89.8] — 2026-12-21
 ### Muutettu
 - **Hirvensarven mallia on parannettu.**

@@ -2,6 +2,14 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
+## 2026-12-21 — Puulaatujen mallit ja Hirsipuu (v0.89.9)
+- Uusi `src/woodmodels.js` (`WOOD_MODELS`): kelo (puu), hirsi (ydinpuu) ja koivuhalko (jalopuu). Kukin malli on yksi pala, jossa on kaksi Lambert-meshiä (kylki ja päätypinta).
+- `extrude()` tekee kyljen uv:n vakiotiheydellä (D = 230 px/m) toistuvaan 64×64-tekstuuriin. Aiempi atlas venytti kuvioita kehän suunnassa.
+- Kelossa on syvät halkeamat geometriassa, kierre, pitkät harmaat syyt ja katkennut säleinen pää.
+- `knot()` tekee kelon kylkeen matalan pullistuman (kolme rengasta ja kansi), joka käyttää päätytekstuurin oksansilmää. Kelossa on neljä tällaista oksankohtaa.
+- Halon kuvakkeen asento on käännetty niin, että tuohikylki näkyy.
+- Ydinpuun näkyvä nimi on nyt Hirsipuu (inventory.js, building.js, lore.js). Avain `ydinpuu` pysyy ennallaan tallennusten vuoksi.
+
 ## 2026-12-21 — Hirvensarven malli parannettu (v0.89.8)
 - Kaikki haarat ovat sarvihakun haaran tapaan pehmeästi lähteviä: ensimmäiset 2–3 pistettä ovat lähes rungon suuntaisia, ja säde pienenee vähitellen.
 - Kruunu: runko päättyy kohtaan y 0,47 (säde 0,0135), ja kolme kärkeä lähtevät kohdasta y 0,46 ja erkanevat vähitellen.

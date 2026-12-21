@@ -9,7 +9,7 @@ export const BUILD_CATS = ['Perustus', 'Seinät', 'Katto', 'Sisusta', 'Piha'];
 //   lahoa kestävä; kuusi kestää heikosti; koivu ja leppä lahoavat ulkona nopeasti, mutta koivu on lujaa ja sitkeää.
 export const WOOD = {
   puu: { name: 'Puu', v: 0.14, h: 0.24, tint: null },
-  ydinpuu: { name: 'Ydinpuu', v: 0.08, h: 0.15, tint: [0.98, 0.7, 0.52] },   // punertava, pihkainen männyn sydänpuu
+  ydinpuu: { name: 'Hirsipuu', v: 0.08, h: 0.15, tint: [0.98, 0.7, 0.52] },   // punertava, pihkainen männyn sydänpuu
   jalopuu: { name: 'Jalopuu', v: 0.1, h: 0.18, tint: [1, 1, 1, 0.6] },          // vaalea, tiivis koivu
   kivi: { name: 'Kivi', v: 0.05, h: 0.4, tint: null },
 };

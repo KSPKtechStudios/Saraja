@@ -537,3 +537,6 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
 245. (Kuva sarvihakusta, jossa sarven runko on vaakasuorassa varren läpi, ruusuke takana ja haara ylös) "Ei, ei tuolla tavalla. Katsopas nyt vaikka, miten Valheimissa se on toteutettu."
 246. "Tee tuosta piikistä vielä vähän luontevampi, ettei se vain törrötä niin, vaan lähtee pehmeästi siitä haarautumaan kuten joku puun oksa. Ja tee siihen haaraan vaikka pikkuisen vihreää sammalta."
 247. "Kelpuutan [sarvihakun]. Sitten se pelkkä sarvi -itemin malli. Vaikka se aiempi, minkä väsäilit, mutta paranna sitä."
+248. "Okei, sitten puutyypit. Ensinnäkin niissä pitää olla aina vain yksi puunpala siinä kuvassa. Siinä paskapuussa voisi minun mielestäni olla se puun kuva semmoinen vähän keloutuneen näköinen ja vähän halkeileva puunpala, ydinpuussa olisi sellainen kunnon tukeva hirrenpätkä, jalopuussa taas voisi olla sellainen hienostunut halko."
+    - "Huonossa puussa voisi olla vaikka sellaiset oksan paikat vähän koholla."
+    - "Ja ydinpuunkin nimen voisi koko pelissä muuttaa vaikka hirsipuuksi tms."
