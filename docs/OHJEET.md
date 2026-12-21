@@ -546,3 +546,4 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
     - "Ja jotkut kehykset tuolle kartalle ja efekteille, kuten ruokapalkissa on."
 250. "Ei nuo ikonit ole edes kehysten keskellä, ja nuo ikonit ovat vähän oudosti tuossa kehällä. Mitähän ne saisi paremmiksi?"
 251. "En tykkää, että ne ovat noin kiinni tuossa minikartassa, ja kasvata ihan vähän niiden väliä. Ja voisiko tuossa pikkukartan kehyksissä olla pikkuisen jotakin koristeellisuutta?"
+    - "Okei, ja kun efekti lähtee pois 10 sekunnin päästä, niin se alkaa vähäsen vilkkua."

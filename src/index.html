@@ -192,6 +192,8 @@
   #minimap .mfxl { position:absolute; transform:translateY(-50%); white-space:nowrap; opacity:0; pointer-events:none;
     font:600 11px 'Cinzel', Georgia, serif; letter-spacing:.1em; text-transform:uppercase; color:#e8dcc0; text-shadow:0 1px 0 #000, 0 0 3px #000, 0 0 6px #000; }
   #minimap .mfxl.on, #minimap .mfxl.hov { opacity:1; }
+  #minimap .mfx.end { animation:mfxBlink .9s ease-in-out infinite; }
+  @keyframes mfxBlink { 50% { opacity:.3; } }
   #effects { display:none; }
   body.inv-open #minimap { visibility:hidden; }
   body.touch #effects { top:44px; }   /* palkkien yläpuoli jätetään tuleville tilavaikutuksille */
@@ -598,7 +600,7 @@
     </nav>
     <p class="intro" id="intro"></p>
   </div>
-  <div class="ver">versio 0.90.2</div>
+  <div class="ver">versio 0.90.3</div>
 </div>
 <div id="ach" class="hidden"><div class="ach-icon"></div><div class="ach-text"><div class="ach-k">Saavutus avattu</div><div class="ach-name"></div><div class="ach-desc"></div></div></div>
 <div id="bye" class="hidden">

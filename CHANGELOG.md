@@ -2,6 +2,10 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
+## [0.90.3] — 2026-12-21
+### Lisätty
+- Tilavaikutuksen kuvake alkaa vilkkua hiljalleen, kun vaikutusta on jäljellä 10 sekuntia.
+
 ## [0.90.2] — 2026-12-21
 ### Muutettu
 - **Minikartan kehys on koristeellisempi.**

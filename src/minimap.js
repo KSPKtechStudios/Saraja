@@ -234,6 +234,7 @@ export class MiniMap {
       const p = e.t ? clamp(e.t / (e.max || 180)) : 1;
       const pk = (p * 100).toFixed(0);
       if (el._p !== pk) { el._p = pk; el.querySelector('i').style.setProperty('--p', pk); el.classList.toggle('low', !!e.t && p < 0.15); }
+      el.classList.toggle('end', !!e.t && e.t <= 10);   // viimeiset 10 s: kuvake vilkkuu
       const tx = e.t ? `${e.name} ${Math.floor(e.t / 60)}:${String(Math.ceil(e.t) % 60).padStart(2, '0')}` : e.name;
       const sp = el._lab; if (sp.textContent !== tx) sp.textContent = tx;
     }
