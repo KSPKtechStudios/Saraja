@@ -35,6 +35,10 @@ Ongelma: jos kvartsia voi vain hakata tai poimia, pelaaja ohittaa kivikauden het
 ### Ehdotettu ketju [AUKI, odottaa hyväksyntää]
 
 0. **[TEHTY v0.81, uusittu v0.82–v0.84: maaston omat jyrkät reunat muuttuvat lohkareisiksi kalliojyrkänteiksi, joissa on irtokiviä, siirtolohkareita ja sammalmattoa]** Kalliojyrkänteet (graniittilaatat, loivat porrastetut jyrkänteet, rantakalliot, kulmikas louhikko, sammal ja kitukasvuinen puusto) maastoon kvartsisuonten paikoiksi. Kvartsisuoni sopii luontevasti laatan pystyrakoon tai hyllyn reunaan.
+   - v0.86: karheat lohkareet, graniittirae, enemmän sammalta, kalliosta kasvavat kitumännyt ja -koivut.
+   - **Kalliomaalaukset (v0.86, pääsiäismuna):** harvinaisia, haaleita punamultamaalauksia pystyhköissä seinissä, useimmiten veden äärellä. Aiheina hirvet, veneet, sarvipäinen hahmo, kämmenet, aurinko ja ihmisrivit.
+     - Ideoita jatkoon: maalauksen löytäminen voisi olla saavutus tai antaa tarinan palan (lore), jonkin jumalan siunauksen tai vihjeen kvartsisuonen paikasta.
+     - Pelaaja voisi myöhemmin itse maalata punamullalla (rautaokra ja rasva) omia merkkejään kallioon.
 1. **Kvartsisuoni kallion kyljessä.** Näkyy, mutta kivityökaluilla siihen ei pysty (kvartsi on kovempaa kuin työkalu).
    Hiekkakankailta ei saa valmiita työkalukiviä, korkeintaan kvartsihiekkaa (hiontaan).
 2. **Hirven sarvi (pudotus).** Hirvi kaadetaan tason 1 keihäällä. Vaarallinen ja hidas metsästys, ja juuri se

@@ -412,6 +412,39 @@ export function makeLilyPads() {
   return mergeGeometries(parts);
 }
 
+// 3D-arvokohina (lohkareiden pinnan kuprut)
+function vn3(x, y, z, sd) {
+  const h = (i, j, k) => { const v = Math.sin(i * 127.1 + j * 311.7 + k * 74.7 + sd * 13.13) * 43758.5453; return v - Math.floor(v); };
+  const i = Math.floor(x), j = Math.floor(y), k = Math.floor(z);
+  let fx = x - i, fy = y - j, fz = z - k;
+  fx = fx * fx * (3 - 2 * fx); fy = fy * fy * (3 - 2 * fy); fz = fz * fz * (3 - 2 * fz);
+  const l = (a, b, t) => a + (b - a) * t;
+  return l(l(l(h(i, j, k), h(i + 1, j, k), fx), l(h(i, j + 1, k), h(i + 1, j + 1, k), fx), fy),
+    l(l(h(i, j, k + 1), h(i + 1, j, k + 1), fx), l(h(i, j + 1, k + 1), h(i + 1, j + 1, k + 1), fx), fy), fz);
+}
+
+// Pinnan karheus: kolmiot jaetaan neljään ja pisteitä siirretään kohinalla säteen suunnassa (sama paikka ->
+// sama siirto, joten pinta pysyy ehjänä). Tasaiset rakopinnat kuprulle, särmät epätasaisiksi.
+function roughen(g, seed, amp) {
+  const p = g.attributes.position, out = [];
+  const v = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()], m = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
+  for (let f = 0; f < p.count / 3; f++) {
+    for (let k = 0; k < 3; k++) v[k].fromBufferAttribute(p, f * 3 + k);
+    m[0].addVectors(v[0], v[1]).multiplyScalar(0.5); m[1].addVectors(v[1], v[2]).multiplyScalar(0.5); m[2].addVectors(v[2], v[0]).multiplyScalar(0.5);
+    for (const t of [[v[0], m[0], m[2]], [m[0], v[1], m[1]], [m[2], m[1], v[2]], [m[0], m[1], m[2]]]) for (const q of t) out.push(q.x, q.y, q.z);
+  }
+  const d = new THREE.Vector3();
+  for (let i = 0; i < out.length; i += 3) {
+    const x = out[i], y = out[i + 1], z = out[i + 2];
+    d.set(x, y, z).normalize();
+    const n = (vn3(x * 3.2, y * 3.2, z * 3.2, seed) - 0.5) * amp + (vn3(x * 7.5, y * 7.5, z * 7.5, seed + 7) - 0.5) * amp * 0.5;
+    out[i] += d.x * n; out[i + 1] += d.y * n; out[i + 2] += d.z * n;
+  }
+  const g2 = new THREE.BufferGeometry();
+  g2.setAttribute('position', new THREE.Float32BufferAttribute(out, 3));
+  return g2;
+}
+
 // Kalliolohkare: pyöristynyt graniittimöhkäle kuperana kuorena. Pisteet superellipsoidin pinnalla (p = 2 pallo,
 // p ~ 3–4 pyöristetty särmiö) ja 1–2 tasoleikkausta (rakopinnat), joten muoto on pyöreähkö mutta lohkeillut.
 // Normaalit puoliksi pehmeät: tahkot erottuvat hennosti, särmät eivät ole teräviä. Yksikkökoko (-0,5…0,5).
@@ -443,6 +476,7 @@ export function makeCragRock(seed, o = {}) {
   }
   let g = new ConvexGeometry(pts);
   for (const key of Object.keys(g.attributes)) if (key !== 'position') g.deleteAttribute(key);
+  if (o.detail) g = roughen(g, seed, o.detail);
   g.computeVertexNormals();
   const pos = g.attributes.position, nrm = g.attributes.normal, acc = new Map(), kf = (i) => `${Math.round(pos.getX(i) * 1e4)},${Math.round(pos.getY(i) * 1e4)},${Math.round(pos.getZ(i) * 1e4)}`;
   const a = new THREE.Vector3(), b = new THREE.Vector3(), cc = new THREE.Vector3();
@@ -462,7 +496,7 @@ export function makeCragRock(seed, o = {}) {
 // Louhikon lohkare (InstancedMesh-esine): kulmikas, pohja hieman maan alla
 export function makeTalusRock(seed) {
   // 1 pyöreä, 2 kantikas, 3 laakea laatta, 4 lohkeillut välimuoto
-  const o = [{ p: 2.1, cuts: 1, soft: 0.75 }, { box: 0.2, soft: 0.25 }, { p: 4.5, cuts: 2, soft: 0.45 }, { p: 3.2, cuts: 3, soft: 0.5 }][(seed - 1) % 4];
+  const o = [{ p: 2.1, cuts: 1, soft: 0.7, detail: 0.12 }, { box: 0.2, soft: 0.3, detail: 0.1 }, { p: 4.5, cuts: 2, soft: 0.45, detail: 0.1 }, { p: 3.2, cuts: 3, soft: 0.5, detail: 0.12 }][(seed - 1) % 4];
   const g = makeCragRock(300 + seed, o);
   g.scale(...[[1.3, 1.0, 1.15], [1.5, 0.95, 1.2], [1.7, 0.6, 1.3], [1.4, 0.9, 1.1]][(seed - 1) % 4]);
   g.translate(0, 0.22, 0);

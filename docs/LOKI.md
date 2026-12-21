@@ -2738,3 +2738,30 @@ Käyttäjän palaute v0.30.9:stä (ohje 81):
   - pienten kääntö ±0,8 rad.
 - Louhikko: `lohkare4` ja `makeTalusRock(1–4)` eri muotoperheistä.
 - Kolmioita vähemmän kuin v0.84:ssa (noin 65 000 / 28 lohkoa), koska pienet lohkareet ovat kevyempiä.
+
+## v0.86.0 — realistisemmat kalliot, sammal, kalliopuut ja kalliomaalaukset
+- `models.js`:
+  - `vn3` (3D-arvokohina) ja `roughen(g, seed, amp)`. Jokainen kolmio jaetaan neljään, ja kärkiä siirretään säteittäin kahden oktaavin kohinalla. Kohina riippuu sijainnista, joten jaetut kärjet liikkuvat samoin eikä saumoja synny;
+  - `makeCragRock({ detail })` käyttää tätä;
+  - louhikon `makeTalusRock` detail 0,1–0,12.
+- `world.js buildCliffs`:
+  - kaksi poolia `cragPools.hi` (detail 0,09) ja `.lo` (sileä). Lohkon `lo` = `lodFor`, ja verkko tallentaa `userData.lo`;
+  - `update()` lisää kallion uudelleenrakennuksen `resQueue`:hun (lähimmät eteen), kun LOD vaihtuu. `buildCliffs(…, meshOnly = true)` rakentaa vain verkon: esineet ja törmäyslaatikot säilyvät;
+  - vanha verkko ja sen lapset vapautetaan `traverse`:lla (myös `disposeChunk`).
+- Kalliopuut:
+  - `KP`-tunnisteet. Jyrkkä näyte, `size` > 0,6, todennäköisyys 16 %;
+  - suomanty 55 % (sc 0,55–1), pieni koivu 25 % (`small`, `tier 1`) tai ohutkoivu 20 % (sc 0,35–0,57);
+  - sijainti lohkareen päällä `yc + hr * 0,36`, extra `{ y }`.
+- Kalliomaalaukset:
+  - ehdokas, kun näyte on jyrkkä, hr > 1,2, bw > 1,3 ja todennäköisyys on rannassa (h < 3,5) 10 %, muualla 3 %;
+  - paikka ratkaistaan, kun kaikki lohkareet on rakennettu. Säde lohkareen sisältä alarinteeseen (`castOut`, Möller–Trumbore, palauttaa uloimman osuman, lähimmän osuman ja osumien määrän) antaa pinnan ja normaalin, jonka |ny| < 0,35;
+  - kokeillaan 9 sijaintia tai kokoa. Kulmat ja keskikohta tutkitaan kevyestä muodosta (sama tulos lähellä ja kaukana): pinnan etäisyyden poikkeama < 0,15 + 0,12 × koko, maasto edessä alempana, eikä piste saa olla toisen lohkareen sisällä (pariton osumamäärä) tai alle 0,8 m sen takana;
+  - 9×9-ruudukon pisteet painetaan varsinaiseen (karheaan) pintaan 5 cm irti. Läpinäkyvä Lambert, `depthWrite` false, `polygonOffset`;
+  - `textures.js rockArtTexture()`: 256×128 kartasto (8 kuvaa), piirto pikseleinä, kulutus kahdella kohinalla ja 10 %:n pudotuksella;
+  - mittaus: siemenellä kallio7 17×17 lohkon alueella 4 maalausta. Ilman limitystarkistusta kaikki 8 ehdokasta jäivät naapurilohkareen sisään.
+- `textures.js cliffTexture()` uusittu (rakeet, valumajuovat 1D-sarakekohinasta, jäkälät).
+- `materials.js cliffMoss()`:
+  - oma sammalshaderi `cliffRock`-materiaalille: laikkukohina 0,45/m ja 1,6/m, kynnys `ny + (laikku − 0,5) × 1,3 + …` > 0,36;
+  - viisi sävyä ja reunan tummennus. Sammalväri kerrotaan verteksivärin kirkkaudella (AO säilyy);
+  - (`patch` on GLSL ES 3:ssa varattu sana, ja se kaatoi shaderin.)
+- Mittaukset: 28 kalliolohkoa, noin 118 000 kolmiota (lähilohkot karheita), `buildCliffs` noin 6,6 ms / lohko. Törmäystesti 511/523.

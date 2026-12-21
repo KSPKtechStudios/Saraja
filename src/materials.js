@@ -266,6 +266,47 @@ function windify(mat, sway, flutter, key, bush = 0, bend = null) {
 
 // Sammal pintojen päälle: maailman normaalista (ylöspäin osoittavat pinnat) ja maailman sijainnin pikselöidystä
 // kohinasta -> sammal kasvaa kivien ja maapuiden päälle luonnollisin, pikselimäisin reunoin
+// Kallion sammalmatto: laikukas, peittää myös vinoja tahkoja, 5 sävyä (tumma, vihreä, kirkas, kellertävä, ruskea),
+// tummempi reunus ja vaaleita poronjäkälätäpliä. Pikselöity 14 px/m kuten muukin sammal.
+function cliffMoss(mat, key) {
+  mat.onBeforeCompile = (sh) => {
+    sh.vertexShader = 'varying vec3 vMossN;\nvarying vec3 vMossP;\n' + sh.vertexShader.replace('#include <worldpos_vertex>', `#include <worldpos_vertex>
+      mat4 mm = modelMatrix;
+      #ifdef USE_INSTANCING
+        mm = modelMatrix * instanceMatrix;
+      #endif
+      vMossN = normalize(mat3(mm) * objectNormal);
+      vMossP = (mm * vec4(transformed, 1.0)).xyz;`);
+    sh.fragmentShader = `varying vec3 vMossN;
+varying vec3 vMossP;
+float cmH(vec3 p){ return fract(sin(dot(p, vec3(12.9898, 78.233, 37.719))) * 43758.5453); }
+float cmN(vec3 p){ vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(mix(cmH(i), cmH(i + vec3(1,0,0)), f.x), mix(cmH(i + vec3(0,1,0)), cmH(i + vec3(1,1,0)), f.x), f.y),
+             mix(mix(cmH(i + vec3(0,0,1)), cmH(i + vec3(1,0,1)), f.x), mix(cmH(i + vec3(0,1,1)), cmH(i + vec3(1,1,1)), f.x), f.y), f.z); }
+` + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+      vec3 pp = floor(vMossP * 14.0) / 14.0;
+      float px = cmH(floor(vMossP * 14.0));
+      float pa = cmN(pp * 0.45) * 0.6 + cmN(pp * 1.6 + 3.1) * 0.4;
+      float up = vMossN.y;
+      // ylätahkot lähes aina, vinot tahkot laikuittain, pystyseinät vain siellä täällä
+      float m = up + (pa - 0.5) * 1.3 + (px - 0.5) * 0.06 + max(0.0, pa - 0.68) * 1.6;
+      if (m > 0.36) {
+        float tn = cmN(pp * 0.9 + 11.0) * 0.75 + px * 0.25;
+        vec3 mc = tn < 0.28 ? vec3(0.11, 0.2, 0.06) : tn < 0.5 ? vec3(0.19, 0.31, 0.09) : tn < 0.66 ? vec3(0.31, 0.43, 0.13)
+                : tn < 0.8 ? vec3(0.4, 0.42, 0.15) : vec3(0.29, 0.25, 0.12);
+        if (m < 0.43) mc *= 0.8;                                    // maton paksu, tumma reuna
+        float lj = cmN(pp * 4.5 + 27.0) * 0.8 + px * 0.2;
+        if (up > 0.6 && lj > 0.76 && m > 0.62) mc = px < 0.6 ? vec3(0.58, 0.6, 0.47) : vec3(0.5, 0.53, 0.4);   // poronjäkälä
+        float ao = 1.0;
+        #ifdef USE_COLOR
+          ao = clamp(dot(vColor.rgb, vec3(0.3333)) * 1.12, 0.45, 1.0);
+        #endif
+        diffuseColor.rgb = mc * ao * (0.9 + px * 0.2);
+      }`);
+  };
+  mat.customProgramCacheKey = () => 'cmoss-' + key;
+  return mat;
+}
 function mossify(mat, amount, key) {
   mat.onBeforeCompile = (sh) => {
     sh.vertexShader = 'varying vec3 vMossN;\nvarying vec3 vMossP;\n' + sh.vertexShader.replace('#include <worldpos_vertex>', `#include <worldpos_vertex>
@@ -366,7 +407,7 @@ export function makeVegetationMaterials() {
     birchLeaves: windify(lam({ map: TX.birchLeafCardTexture(), alphaTest: 0.5, side: THREE.DoubleSide }), TREE_SWAY * 1.6, 0.05, 'birch'),
     bushLeaves: windify(lam({ map: bushLeaf, alphaTest: 0.5, side: THREE.DoubleSide }), 0.08, 0.02, 'bush', 1.1),
     rock: mossify(lam({ map: TX.boulderTexture() }), 0.6, 'rock'),
-    cliffRock: mossify(lam({ map: TX.cliffTexture() }), 1.0, 'cliff'),   // kallioseinä ja louhikko: sammal ylätahkoilla
+    cliffRock: cliffMoss(lam({ map: TX.cliffTexture() }), 'cliff'),   // kallioseinä ja louhikko: sammal ylätahkoilla
     shoreRock: lam({ map: TX.boulderTexture() }),   // rantakivet: veden huuhtomia, ei sammalta
     blueberryLeaves: windify(lam({ map: TX.blueberryTexture(), alphaTest: 0.5, side: THREE.DoubleSide }), 0.12, 0.01, 'blueb', 0.6),
     cloudberryLeaves: windify(lam({ map: TX.cloudberryLeafTexture(), alphaTest: 0.5, side: THREE.DoubleSide }), 0.05, 0.01, 'cloudb'),

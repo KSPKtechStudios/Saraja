@@ -97,24 +97,39 @@ export function boulderTexture() {
 // Kallioseinän graniitti (128 px ~ 6 m): punertavanharmaa karhea pinta, isot sävylaikut, rae (maasälpä, kiille,
 // kvartsi), ohuet raot vaalealla reunalla ja karttajäkälän harmaanvihreät kuorilaikut
 export function cliffTexture() {
+  // Rapakivi-/harmaagraniitti ~6 m / kuva: rakeinen pilkutus (maasälpä, kvartsi, kiille), alueellinen sävyvaihtelu,
+  // pystysuorat valumajuovat, ohuet raot sekä harmaa- ja keltavihreä karttajäkälä.
   const W = 128, H = 128;
-  const n1 = pnoise(W, H, 32, 181), n3 = pnoise(W, H, 64, 183), n4 = pnoise(W, H, 8, 192), grain = pnoise(W, H, 2, 187), warm = pnoise(W, H, 32, 188);
+  const reg = pnoise(W, H, 64, 181), reg2 = pnoise(W, H, 32, 183), mid = pnoise(W, H, 8, 192), clus = pnoise(W, H, 4, 187), warm = pnoise(W, H, 32, 188);
   const cr = pnoise(W, H, 64, 182), cr2 = pnoise(W, H, 32, 189), crm = pnoise(W, H, 64, 193);
-  const lich = pnoise(W, H, 16, 185), lich2 = pnoise(W, H, 4, 186), r = rng(184);
+  const lich = pnoise(W, H, 16, 185), lich2 = pnoise(W, H, 4, 186), lich3 = pnoise(W, H, 8, 194), r = rng(184);
+  // valumajuovat: 1D-jaksollinen kohina sarakkeittain, voimakkuus vaihtelee pystysuunnassa hitaasti
+  const sr = rng(195), sc = Array.from({ length: W / 4 }, sr), sm = pnoise(W, H, 32, 196);
+  const streak = (x) => { const f = x / 4, i = Math.floor(f), t = f - i, a = sc[i % sc.length], b = sc[(i + 1) % sc.length]; return a + (b - a) * t * t * (3 - 2 * t); };
   return genTex(W, H, (x, y) => {
-    let l = 0.8 + (n1(x, y) - 0.5) * 0.22 + (n3(x, y) - 0.5) * 0.2 + (n4(x, y) - 0.5) * 0.1 + (grain(x, y) - 0.5) * 0.16 + (r() - 0.5) * 0.09;
-    const c1 = Math.abs(cr(x, y) - 0.5), c2 = Math.abs(cr2(x, y) - 0.5);
-    const cm = crm(x, y);
-    if ((c1 < 0.007 && cm < 0.45) || (c2 < 0.007 && cm > 0.6)) l *= 0.62;       // ohut rako (vain osalla pinnasta)
-    else if ((c1 < 0.013 && cm < 0.45) || (c2 < 0.013 && cm > 0.6)) l *= 1.07;  // raon lohjennut reuna
-    const w = (warm(x, y) - 0.5) * 0.5;
-    let col = [l * (224 + w * 40), l * (208 + w * 10), l * (202 - w * 26)];
-    const q = r();
-    if (q < 0.1) col = col.map((v, i) => v * [1.14, 0.95, 0.9][i]);              // maasälpä
-    else if (q < 0.15) col = col.map((v) => v * 0.8);                             // kiille
-    else if (q < 0.19) col = col.map((v) => v * 1.16);                            // kvartsi
-    const lv = lich(x, y) * 0.7 + lich2(x, y) * 0.3;
-    if (lv > 0.73) col = lv > 0.765 ? (lich2(x, y) > 0.5 ? [170, 176, 132] : [186, 188, 170]) : [118, 116, 96];   // karttajäkälä ja tumma reunus
+    const w = (warm(x, y) - 0.5) * 2;                                    // >0 punertavampi, <0 harmaampi
+    let l = 0.82 + (reg(x, y) - 0.5) * 0.2 + (reg2(x, y) - 0.5) * 0.14 + (mid(x, y) - 0.5) * 0.1;
+    // rakeet: maasälpä rykelminä, kvartsi harmaana, kiille mustina pilkkuina
+    const c = clus(x, y) + (r() - 0.5) * 0.5, q = r();
+    let col;
+    if (q < 0.03) col = [148, 142, 138];                                    // biotiitti
+    else if (c > 0.68) col = w > 0.2 ? [204, 176, 164] : [200, 192, 186];  // maasälpä (punertava / vaalea)
+    else if (c < 0.3) col = [166, 167, 167];                             // kvartsi
+    else col = [186 + w * 7, 183 + w * 2, 180 - w * 4];                 // perusmassa
+    const s = streak(x) * sm(x, y);
+    if (s > 0.42) l *= 1 - (s - 0.42) * 0.9;                             // tummat valumajuovat
+    const c1 = Math.abs(cr(x, y) - 0.5), c2 = Math.abs(cr2(x, y) - 0.5), cm = crm(x, y);
+    if ((c1 < 0.007 && cm < 0.45) || (c2 < 0.007 && cm > 0.6)) l *= 0.55;       // ohut rako
+    else if ((c1 < 0.014 && cm < 0.45) || (c2 < 0.014 && cm > 0.6)) l *= 1.06;  // raon lohjennut reuna
+    l *= 1 + (r() - 0.5) * 0.08;
+    col = col.map((v) => v * l * 1.12);
+    // jäkälät: harmaa kuorijäkälä isoina laikkuina, keltavihreä karttajäkälä pieninä tummareunaisina
+    const lv = lich(x, y) * 0.6 + lich2(x, y) * 0.4;
+    if (lv > 0.72) col = lv > 0.745 ? (lich2(x, y) > 0.55 ? [176, 178, 168] : [164, 166, 158]) : [140, 138, 130];
+    else {
+      const kv = lich3(x, y) * 0.4 + lich2(x, y) * 0.6;
+      if (kv > 0.77) col = kv > 0.79 ? (r() < 0.8 ? [176, 186, 92] : [150, 164, 78]) : [132, 130, 112];
+    }
     return [cl(col[0]), cl(col[1]), cl(col[2])];
   });
 }
@@ -1037,5 +1052,75 @@ export function runeTexture(id) {
   return canvasTex(9, 9, (g) => {
     g.clearRect(0, 0, 9, 9);
     pat.forEach((row, y) => [...row].forEach((ch, x) => { if (ch === '#') { g.fillStyle = '#fff'; g.fillRect(x + 1, y + 1, 1, 1); } }));
+  }, { mip: false });
+}
+
+// Kalliomaalaukset (punamulta): 4×2 kuvan kartasto, 64×64 px / kuva. Aiheet suomalaisten kalliomaalausten tapaan:
+// hirvet, ihmishahmot (kädet ylhäällä), sarvipäinen hahmo, vene miehistöineen, kämmenkuvat, aurinko, siksak ja verkko.
+// Väri kulunut ja laikukas: läpinäkyvyys vaihtelee ja osa pikseleistä on rapautunut pois.
+export function rockArtTexture() {
+  const W = 256, H = 128, A = new Float32Array(W * H);
+  let ox = 0, oy = 0;
+  const px = (x, y) => { x = Math.round(x + ox); y = Math.round(y + oy); if (x >= ox && x < ox + 64 && y >= oy && y < oy + 64) A[y * W + x] = 1; };
+  const dot = (x, y, r = 1) => { for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) if (i * i + j * j <= r * r + 0.5) px(x + i, y + j); };
+  const line = (x0, y0, x1, y1, t = 1) => { const n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) * 2) + 1; for (let k = 0; k <= n; k++) dot(x0 + (x1 - x0) * k / n, y0 + (y1 - y0) * k / n, t > 1 ? 1 : 0); };
+  const ring = (x, y, r) => { for (let a = 0; a < 6.3; a += 0.08) dot(x + Math.cos(a) * r, y + Math.sin(a) * r, 0); };
+  const person = (x, y, s = 1, up = true, horns = false) => {
+    dot(x, y - 9 * s, Math.max(1, Math.round(1.6 * s)));                       // pää
+    line(x, y - 7 * s, x, y + 2 * s, 2);                                         // vartalo
+    if (up) { line(x, y - 5 * s, x - 5 * s, y - 7 * s); line(x - 5 * s, y - 7 * s, x - 6 * s, y - 11 * s); line(x, y - 5 * s, x + 5 * s, y - 7 * s); line(x + 5 * s, y - 7 * s, x + 6 * s, y - 11 * s); }
+    else { line(x, y - 5 * s, x - 5 * s, y - 1 * s); line(x, y - 5 * s, x + 5 * s, y - 1 * s); }
+    line(x, y + 2 * s, x - 4 * s, y + 9 * s); line(x, y + 2 * s, x + 4 * s, y + 9 * s);   // jalat
+    if (horns) { line(x - 1, y - 11 * s, x - 4 * s, y - 15 * s); line(x + 1, y - 11 * s, x + 4 * s, y - 15 * s); }
+  };
+  const elk = (x, y, s = 1, dir = 1) => {
+    for (let j = -3; j <= 3; j++) line(x - 9 * s, y + j * s * 0.8, x + 7 * s, y + j * s * 0.7 - 1, 1);   // runko
+    line(x - 7 * s, y + 3 * s, x - 8 * s, y + 11 * s, 2); line(x - 4 * s, y + 3 * s, x - 4 * s, y + 11 * s, 2);
+    line(x + 4 * s, y + 3 * s, x + 4 * s, y + 11 * s, 2); line(x + 7 * s, y + 2 * s, x + 8 * s, y + 11 * s, 2);
+    line(x + 7 * s * dir, y - 2 * s, x + 11 * s * dir, y - 7 * s, 2);           // kaula
+    line(x + 11 * s * dir, y - 7 * s, x + 15 * s * dir, y - 5 * s, 2);          // turpa
+    line(x + 11 * s * dir, y - 7 * s, x + 10 * s * dir, y - 10 * s);            // korva
+    line(x - 3 * s, y - 1, x + 4 * s, y - 1);                                   // "sydänviiva" näkyy kuluneena raitana
+  };
+  const cell = (i) => { ox = (i % 4) * 64; oy = Math.floor(i / 4) * 64; };
+  // 0: hirvi ja ihminen
+  cell(0); elk(26, 30, 1.2); person(50, 40, 1, true);
+  // 1: vene ja miehistö, keulassa hirvenpää
+  cell(1); for (let k = 0; k < 40; k++) { const t = k / 39, x = 10 + t * 44, y = 38 + Math.sin(t * Math.PI) * 6; dot(x, y, 1); }
+  line(10, 38, 6, 30, 2); line(6, 30, 2, 31); line(54, 38, 57, 32, 2);
+  for (let k = 0; k < 7; k++) { line(16 + k * 6, 40, 16 + k * 6, 31); dot(16 + k * 6, 29, 1); }
+  // 2: sarvipäinen hahmo ja pienet ihmiset
+  cell(2); person(30, 36, 1.5, true, true); person(10, 46, 0.7, false); person(52, 46, 0.7, true);
+  // 3: kämmenkuvat ja pisteet
+  cell(3); for (const [hx, hy, sc] of [[20, 34, 1], [42, 26, 0.85]]) {
+    for (let j = -4; j <= 4; j++) line(hx - 5 * sc, hy + j * sc, hx + 5 * sc, hy + j * sc);
+    for (let f = 0; f < 4; f++) line(hx - 4.5 * sc + f * 3 * sc, hy - 5 * sc, hx - 5 * sc + f * 3.4 * sc, hy - 13 * sc, 2);
+    line(hx - 5 * sc, hy, hx - 11 * sc, hy - 5 * sc, 2);
+  }
+  for (const [a, b] of [[44, 46], [48, 50], [52, 45], [12, 52], [56, 36]]) dot(a, b, 1);
+  // 4: aurinko ja siksak-käärme
+  cell(4); ring(22, 22, 7); dot(22, 22, 1); for (let a = 0; a < 6.28; a += 0.785) line(22 + Math.cos(a) * 10, 22 + Math.sin(a) * 10, 22 + Math.cos(a) * 14, 22 + Math.sin(a) * 14);
+  for (let k = 0; k < 6; k++) line(10 + k * 8, k % 2 ? 50 : 42, 18 + k * 8, k % 2 ? 42 : 50, 2);
+  // 5: kaksi hirveä peräkkäin
+  cell(5); elk(22, 24, 0.9); elk(36, 44, 1.0);
+  // 6: rivi ihmisiä käsi kädessä
+  cell(6); for (let k = 0; k < 5; k++) person(8 + k * 12, 36, 0.8, false); line(4, 32, 60, 32);
+  // 7: verkko/ristikko ja jousimies
+  cell(7); for (let k = 0; k < 5; k++) { line(8 + k * 5, 12, 8 + k * 5, 32); line(8, 12 + k * 5, 28, 12 + k * 5); }
+  person(44, 40, 1, false); for (let a = -1.2; a < 1.2; a += 0.1) dot(52 + Math.cos(a) * 6, 31 + Math.sin(a) * 9, 0); line(52, 22, 52, 40);
+  // kuluminen
+  const n1 = pnoise(W, H, 16, 601), n2 = pnoise(W, H, 4, 602), r = rng(603);
+  return canvasTex(W, H, (g) => {
+    const img = g.createImageData(W, H);
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const i = y * W + x, k = i * 4;
+      if (!A[i] || r() < 0.1) continue;
+      const v = n1(x, y) * 0.6 + n2(x, y) * 0.4;
+      const a = Math.min(1, Math.max(0, (v - 0.06) * 2.1));
+      if (a <= 0.05) continue;
+      const t = r();
+      img.data[k] = 192 + t * 34; img.data[k + 1] = 60 + t * 22; img.data[k + 2] = 36 + t * 12; img.data[k + 3] = a * 255;
+    }
+    g.putImageData(img, 0, 0);
   }, { mip: false });
 }

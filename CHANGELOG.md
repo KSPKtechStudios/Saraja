@@ -2,6 +2,31 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
+## [0.86.0] — 2026-12-21
+### Muutettu
+- **Kalliot ovat realistisemmat.** Lähellä olevien lohkareiden pinta on kupruileva ja karhea, ei enää sileä. Kauempana käytetään kevyempää muotoa, ja tarkkuus vaihtuu, kun pelaaja liikkuu.
+- **Uusi graniittitekstuuri:**
+  - harmaa, rakeinen pilkutus: maasälpä punertavina ja vaaleina rykelminä, harmaa kvartsi ja tummat kiillepilkut;
+  - alueellinen sävyvaihtelu ja pystysuorat tummat valumajuovat;
+  - ohuet raot;
+  - harmaita kuorijäkäläläikkiä ja pieniä keltavihreitä karttajäkäliä.
+- **Enemmän sammalta:**
+  - kallioiden sammalmatto peittää lohkareiden yläpinnat ja leviää laikkuina myös vinoille tahkoille, ja siellä täällä se nousee pystyseinälle;
+  - viisi sävyä (tumma, vihreä, kirkas, kellertävä ja ruskea), tummempi paksu reuna ja vaaleita poronjäkälätäpliä.
+### Lisätty
+- **Kitukasvuisia mäntyjä ja koivuja kasvaa kalliosta.** Ne kasvavat lohkareiden päältä ja raoista, noin joka kuudennen ison kalliolohkareen päällä. Ne ovat pieniä ja kaadettavia.
+- **Kalliomaalaukset (pääsiäismuna).** Silloin tällöin pystyhkössä kallioseinässä on haalea, punamullalla maalattu kalliomaalaus, useimmiten veden äärellä kuten oikeissa kalliomaalauksissa. Aiheita on kahdeksan:
+  - hirvi ja ihminen;
+  - vene miehistöineen;
+  - sarvipäinen hahmo;
+  - kämmenkuvat;
+  - aurinko ja siksak-käärme;
+  - kaksi hirveä;
+  - käsi kädessä seisova ihmisrivi;
+  - verkkokuvio ja jousimies.
+
+  Maalaus myötäilee kallion pintaa, ja väri on kulunut ja laikukas.
+
 ## [0.85.0] — 2026-12-20
 ### Muutettu
 - **Kalliolohkareet ovat erinäköisiä ja -kokoisia.** Muotoperheitä on neljä: pyöreät möhkäleet, kantikkaat särmiöt, joissa on lohjenneet nurkat, laakeat laatat ja lohkeilleet välimuodot. Muotoja on yhteensä 24.
