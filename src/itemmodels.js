@@ -7,6 +7,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { hash } from './axe.js';
 import { makeStone } from './stone.js';
 import { makeRawMeat, makeRoast } from './meat.js';
+import { makeHide, makeBone } from './hidebone.js';
 
 // ---------- Pikselimaalari ----------
 const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
@@ -509,29 +510,8 @@ export const ITEM_MODELS = {
 
   paisti: () => makeRoast(),         // v0.91.7: paisti vartaassa (meat.js)
   raakaliha: () => makeRawMeat(),     // v0.91.7: hirvenlihapala (meat.js)
-  nahka: () => {
-    const mask = (u, v) => {   // venytetty vuota: runko, neljä raajaa ja kaula; arvo > 0 sisällä
-      const x = (u - 0.5) * 2, y = (v - 0.5) * 2;
-      let m = 0.8 - Math.hypot(x * 1.25, y * 0.95) + (vn(u * 9, v * 9, 7) - 0.5) * 0.1;
-      // raajat: kapeat kaistaleet rungosta vinosti ulos (jana-etäisyys), kaula ylös
-      const seg = (ax, ay, bx, by, w) => { const dx = bx - ax, dy = by - ay, t = clamp(((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy)); return w * (1 - t * 0.45) - Math.hypot(x - ax - dx * t, y - ay - dy * t); };
-      for (const sx of [-1, 1]) { m = Math.max(m, seg(sx * 0.35, 0.4, sx * 0.92, 0.82, 0.13), seg(sx * 0.35, -0.42, sx * 0.9, -0.9, 0.13)); }
-      m = Math.max(m, seg(0, 0.6, 0, 0.95, 0.15), seg(0, -0.6, 0.05, -0.98, 0.06));
-      return m;
-    };
-    const geo = new THREE.PlaneGeometry(0.42, 0.42, 24, 24);
-    displace(geo, (v) => { v.z = Math.sin(v.x * 9) * 0.014 + Math.cos(v.y * 7 + 1) * 0.012 + (v.x * v.x + v.y * v.y) * 0.2; });
-    const front = lam(furTex(mask), { alphaTest: 0.5 }), back = lam(hideTex(mask), { alphaTest: 0.5, side: THREE.BackSide });
-    const g = grp([geo, front], [geo, back]); g.rotation.x = -1.0; return wrapG(g);
-  },
-
-  luu: () => {
-    const shaft = new THREE.LatheGeometry([[0, -0.17], [0.024, -0.165], [0.026, -0.14], [0.017, -0.1], [0.014, 0], [0.017, 0.1], [0.026, 0.14], [0.024, 0.165], [0, 0.17]].map(([x, y]) => new THREE.Vector2(x, y)), 12);
-    const ends = [];
-    for (const s of [-1, 1]) for (const d of [-1, 1]) ends.push(at(new THREE.SphereGeometry(0.024, 12, 8), M(d * 0.016, s * 0.165, 0)));
-    const g = grp([shaft, lam(boneTex())], [merge(ends), lam(boneTex())]); g.rotation.z = Math.PI / 2 - 0.5; return wrapG(g);
-  },
-
+  nahka: () => makeHide(),            // v0.91.7: peuranvuota (hidebone.js)
+  luu: () => makeBone(),              // v0.91.7: hirven reisiluu (hidebone.js)
   sieni: () => {
     const V = (a) => a.map(([x, y]) => new THREE.Vector2(x, y));
     const stem = new THREE.LatheGeometry(V([[0, 0], [0.038, 0.004], [0.05, 0.03], [0.046, 0.07], [0.036, 0.11], [0.03, 0.135]]), 16);
