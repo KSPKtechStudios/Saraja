@@ -2,6 +2,12 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
+## [0.91.1] — 2026-12-21
+### Muutettu
+- **Jousella on uusi malli: alkeellinen risujousi.** Kaari on kiero, kuorellinen oksa, joka taittuu kulmikkaasti, ja sen kyljissä on katkaistuja oksantynkiä. Kahva on kääritty raakanahkasuikaleella, ja jänne on kierretty kuitunaru, joka on solmittu kärkiin. Alakärjessä roikkuu narunpätkä.
+- **Puunuolella on uusi malli.** Nuoli on ohut, lähes suora oksa, jonka pää on vuoltu teräväksi ja karrastettu tulessa. Perässä on kolme halkaistua metsäkanalinnun sulkaa, jotka on sidottu kuitulangalla.
+- **Jousella ammuttu nuoli näyttää nyt samalta kuin esinekuvassa.** Aiemmin lentävässä nuolessa oli harmaa kärki ja punaiset sulat.
+
 ## [0.91.0] — 2026-12-21
 ### Muutettu
 - **Vasaralla on uusi malli ja tekstuuri, uurrettu kivivasara**, ja sama malli näkyy sekä esinekuvassa että pelaajan kädessä.

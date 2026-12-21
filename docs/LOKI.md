@@ -2,6 +2,11 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
+## 2026-12-21 — Jousi ja puunuoli (v0.91.1)
+- Uusi `src/bow.js`: `makeBow()` (vain esinekuvaan, koska jousta ei näytetä kädessä) ja `makeArrow()`. Molemmat käyttävät samaa 64 × 64 tekstuuria (`tex()`).
+- Kaaren keskilinja on `line(t)`, jossa on 12 pistettä, joten kaari taittuu kulmikkaasti. Mukana on hajautettu heitto x- ja z-suunnassa sekä epätasainen säde `rad(t)`. Ensimmäinen versio (18 pistettä, ohut) näytti tehdasjouselta.
+- Nuolessa on 3 sulkaa, joiden muoto on profiilin H mukainen nauha ja jossa on pieni kierre. Sulkien edessä ja takana on sidonta. arrows.js käyttää `makeArrow()`-mallia (+Y kierretään +Z:hen, ja malli on paksunnettu 1,6-kertaiseksi).
+
 ## 2026-12-21 — Vasara (v0.91.0)
 - Uusi `src/hammer.js` ja `makeHammer()` (itemicons ja player HELD_MODELS). `cobble()`: soikea kivi, jonka pituusakseli on x, keskellä ura ja päät litistetty (r × 1,45, katkaistu yhteen). Kärkiä on poikkeutettu kiinteällä hajautuksella.
 - Koivunvitsa on `bent()`-silmukka, joka kulkee kiven uran ympäri y-z-tasossa. Nahkahihnassa on 7 limittäistä kierrosta.

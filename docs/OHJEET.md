@@ -573,3 +573,6 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
     - "Ymmärsit vähän väärin, tai sitten minä sanoin väärin. No, anyways, meinasin niin kuin, että uudet uudistettavat esineet työn alle."
     - (Valinta: vasara)
 259. "Ok, se on hyvä. Sitten seuraavaksi jousipyssy? Tee siitä vähän sellainen alkeellinen, risusta väkerretty."
+    - "Ok, tee puunuolikin samalla. Se on simppeli, vain käytännössä oksa, jossa on hieman teroitettu pää."
+    - "Saisiko siihen sellaisen ihme pyrstön perään, tai tiedätkö, millainen niihin yleensä tehdään?"
+    - "Ok, julkaise, ja sitten seuraavaksi soihtu."
