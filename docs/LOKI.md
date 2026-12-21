@@ -2,6 +2,13 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
+## 2026-12-21 — Hirvensarven malli parannettu (v0.89.8)
+- Kaikki haarat ovat sarvihakun haaran tapaan pehmeästi lähteviä: ensimmäiset 2–3 pistettä ovat lähes rungon suuntaisia, ja säde pienenee vähitellen.
+- Kruunu: runko päättyy kohtaan y 0,47 (säde 0,0135), ja kolme kärkeä lähtevät kohdasta y 0,46 ja erkanevat vähitellen.
+- Keskihaaran tyven levennys on 0,95 (aiempi 1,25 näkyi rengassaumana).
+- Ruusukkeen nystyrät ovat matalampia ja leveämpiä (0,002–0,004 / 0,0075), samoin helmet (0,0015–0,0035 / 0,005).
+- Sarvihakku hyväksyttiin (v0.89.7).
+
 ## 2026-12-21 — Sarvihakun haara ja sammal (v0.89.7)
 - Haara lähtee rungosta (y 0,128) lähes sen suuntaisena ja tyvestä paksuna (0,019), ja kaartuu pehmeästi ylös. Ennen se lähti jyrkässä kulmassa.
 - `antlerTris(..., { moss: true })` palauttaa `tris.moss`-listan: sammaltupsut ovat 7 litteän nystyrän rykelmiä haaran yläpinnalla ja haarakohdan kainalossa.

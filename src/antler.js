@@ -47,7 +47,7 @@ export function antlerTris(cut = Infinity, opts = {}) {
     // runko: [x, y, z, säde]; taitteet kulmahaaran (y 0,07) ja keskihaaran (y 0,27) kohdalla
     // runko kapenee tyvestä latvaan ja kaartuu loivasti: tyveltä taakse, latvalla takaisin eteen
     const beam = [[0, 0.012, 0, 0.033], [0.006, 0.05, 0, 0.03], [0.004, 0.09, 0.002, 0.0275], [-0.008, 0.14, 0.005, 0.0255], [-0.022, 0.2, 0.009, 0.0235],
-      [-0.032, 0.26, 0.012, 0.0215], [-0.036, 0.32, 0.013, 0.02], [-0.032, 0.38, 0.012, 0.0185], [-0.022, 0.44, 0.009, 0.017], [-0.012, 0.485, 0.006, 0.0155], [-0.008, 0.5, 0.006, 0.011]];
+      [-0.032, 0.26, 0.012, 0.0215], [-0.036, 0.32, 0.013, 0.02], [-0.032, 0.38, 0.012, 0.0185], [-0.022, 0.44, 0.009, 0.017], [-0.014, 0.47, 0.007, 0.0135]];
     if (cut < 1) {
       const k = beam.findIndex((q) => q[1] >= cut), a = beam[k - 1], b = beam[k], u = (cut - a[1]) / (b[1] - a[1]);
       beam.splice(k, beam.length, a.map((v, j) => v + (b[j] - v) * u));
@@ -72,16 +72,24 @@ export function antlerTris(cut = Infinity, opts = {}) {
       const [a, b] = pts, inner = [a[0] - (b[0] - a[0]) * 0.35, a[1] - (b[1] - a[1]) * 0.35, a[2] - (b[2] - a[2]) * 0.35, a[3] * flare];
       tris.push(...bent([inner, ...pts], 8, 0, 1, V(vs), V(63), 0.3, 0.14, seed));
     };
+    // Haarat lähtevät rungosta pehmeästi kuin oksat: ensin loivassa kulmassa ja tyvestä paksuina, sitten ne kaartuvat
+    // omaan suuntaansa ja suippenevat vasta loppupäästä.
     // kulmahaara aivan tyvestä: pitkä, kaartuu eteen ja ylös
-    if (opts.brow !== false) tine([[0.004, 0.048, 0.002, 0.021], [0.04, 0.056, 0.006, 0.017], [0.085, 0.07, 0.01, 0.0145], [0.13, 0.095, 0.012, 0.0125], [0.165, 0.13, 0.012, 0.0098],
-      [0.19, 0.17, 0.011, 0.0068], [0.202, 0.205, 0.01, 0.0036], [0.205, 0.224, 0.01, 0.0011]], 21);
+    if (opts.brow !== false) tine([[0.008, 0.036, 0.002, 0.022], [0.02, 0.06, 0.004, 0.019], [0.045, 0.08, 0.007, 0.016], [0.08, 0.098, 0.01, 0.014], [0.12, 0.12, 0.012, 0.012],
+      [0.155, 0.148, 0.012, 0.0095], [0.18, 0.18, 0.011, 0.0066], [0.195, 0.21, 0.01, 0.0036], [0.2, 0.23, 0.01, 0.0011]], 21);
     // keskihaara
     if (opts.tine) tine(opts.tine, 26);
-    else if (opts.mid ?? cut > 0.3) tine([[-0.03, 0.255, 0.012, 0.0165], [0.005, 0.265, 0.016, 0.0135], [0.045, 0.285, 0.019, 0.011], [0.078, 0.315, 0.02, 0.0085], [0.098, 0.35, 0.019, 0.0055], [0.106, 0.376, 0.018, 0.0012]], 22);
-    // latvan kruunu: kolme hajaantuvaa kärkeä
-    if (cut > 0.6) tine([[-0.008, 0.495, 0.006, 0.0135], [0.02, 0.528, 0.012, 0.0112], [0.04, 0.563, 0.02, 0.0086], [0.052, 0.598, 0.026, 0.0056], [0.056, 0.624, 0.028, 0.0012]], 23, 0.85, 36);
-    if (cut > 0.6) tine([[-0.008, 0.497, 0.007, 0.0135], [-0.012, 0.54, -0.006, 0.0112], [-0.012, 0.58, -0.02, 0.0082], [-0.008, 0.615, -0.03, 0.0052], [-0.005, 0.64, -0.034, 0.0012]], 24, 0.85, 36);
-    if (cut > 0.6) tine([[-0.01, 0.493, 0.008, 0.013], [-0.038, 0.518, 0.02, 0.0105], [-0.06, 0.548, 0.03, 0.0082], [-0.074, 0.578, 0.036, 0.0052], [-0.08, 0.6, 0.038, 0.0012]], 25, 0.85, 36);
+    else if (opts.mid ?? cut > 0.3) tine([[-0.028, 0.235, 0.011, 0.0185], [-0.018, 0.26, 0.012, 0.016], [0.0, 0.282, 0.015, 0.0135], [0.025, 0.302, 0.017, 0.0115],
+      [0.052, 0.325, 0.018, 0.009], [0.074, 0.35, 0.018, 0.0062], [0.088, 0.372, 0.017, 0.0034], [0.094, 0.386, 0.017, 0.0011]], 22, 0.95);
+    // latvan kruunu: runko jakautuu kolmeen kärkeen, jotka erkanevat vähitellen eri suuntiin (myös syvyyssuunnassa)
+    if (cut > 0.6) {
+      tine([[-0.012, 0.46, 0.006, 0.015], [-0.005, 0.49, 0.008, 0.013], [0.01, 0.52, 0.012, 0.011], [0.028, 0.553, 0.018, 0.0088], [0.043, 0.585, 0.024, 0.006],
+        [0.052, 0.612, 0.027, 0.0034], [0.056, 0.628, 0.028, 0.001]], 23, 0.9, 34);
+      tine([[-0.012, 0.462, 0.006, 0.015], [-0.012, 0.5, 0.004, 0.013], [-0.012, 0.54, -0.006, 0.011], [-0.011, 0.578, -0.018, 0.0082], [-0.008, 0.612, -0.028, 0.005],
+        [-0.005, 0.64, -0.034, 0.0012]], 24, 0.9, 34);
+      tine([[-0.014, 0.46, 0.007, 0.015], [-0.022, 0.49, 0.012, 0.0128], [-0.036, 0.52, 0.02, 0.0105], [-0.054, 0.55, 0.029, 0.0082], [-0.068, 0.578, 0.035, 0.0054],
+        [-0.076, 0.6, 0.038, 0.0012]], 25, 0.9, 34);
+    }
     // nystyrät: neljä kolmiota pinnan normaalin suuntaan
     const bump = (c, nrm, h, w, uv, out = tris) => {
       const t1 = new V3().crossVectors(nrm, Math.abs(nrm.y) < 0.9 ? new V3(0, 1, 0) : new V3(1, 0, 0)).normalize(), t2 = new V3().crossVectors(nrm, t1);
@@ -100,13 +108,13 @@ export function antlerTris(cut = Infinity, opts = {}) {
     // ruusukkeen reunan nystyrät
     for (let i = 0; i < 30; i++) {
       const an = (i / 30) * Math.PI * 2 + hash(i, 1) * 0.25, up = i % 2, r = up ? 0.036 : 0.041, nrm = new V3(Math.cos(an), up ? 0.8 : 0.1, Math.sin(an)).normalize();
-      bump(new V3(Math.cos(an) * r, up ? 0.026 : 0.009 + hash(i, 3) * 0.006, Math.sin(an) * r), nrm, 0.0025 + hash(i, 4) * 0.003, 0.006, burrUV);
+      bump(new V3(Math.cos(an) * r, up ? 0.026 : 0.009 + hash(i, 3) * 0.006, Math.sin(an) * r), nrm, 0.002 + hash(i, 4) * 0.002, 0.0075, burrUV);
     }
     // helmet rungon tyvipuolella, harvenevat ylöspäin
     for (let i = 0; i < 70; i++) {
       const f = Math.min(beam.length - 1.15, 0.3 + Math.pow(hash(i, 5), 2) * 5.5), an = hash(i, 6) * Math.PI * 2;
       const [c, n] = onBeam(f, an, -0.0008);
-      bump(c, n, 0.002 + hash(i, 7) * 0.0025 * (1 - f / 7), 0.0042, pearlUV);
+      bump(c, n, 0.0015 + hash(i, 7) * 0.002 * (1 - f / 7), 0.005, pearlUV);
     }
     // sammal (opts.moss): vihreitä, pehmeitä tupsuja haaran yläpinnalla ja haarakohdan kainalossa; omana listanaan
     // tris.moss, uv osoittaa 8 x 8 -sammaltekstuuriin

@@ -2,6 +2,15 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
+## [0.89.8] — 2026-12-21
+### Muutettu
+- **Hirvensarven mallia on parannettu.**
+  - Kaikki haarat lähtevät rungosta pehmeästi kuin oksat: ensin loivassa kulmassa ja tyvestä paksuina, sitten ne kaartuvat omaan suuntaansa.
+  - Latvan kruunu jakautuu kolmeen kärkeen, jotka erkanevat vähitellen eri suuntiin.
+  - Ruusuke ja helmet ovat pyöreämpiä ja vähemmän piikkimäisiä.
+  - Haarojen tyvessä ei enää näy saumoja.
+- Sarvihakku on hyväksytty valmiiksi.
+
 ## [0.89.7] — 2026-12-21
 ### Muutettu
 - **Sarvihakun haara on luonnollisempi.** Se lähtee rungosta pehmeästi kuin puun oksa: loivassa kulmassa, lähes rungon suuntaisena ja tyvestä paksuna, ja kaartuu vasta sitten ylös.

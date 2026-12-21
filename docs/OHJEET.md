@@ -536,3 +536,4 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
     - "Okei, no kelpuutetaan. Nyt pohdit, miten tuon saisi kiinni tuohon sarvihakun varteen fiksusti. Se on niin kuin sahattu muka jostakin kohtaa poikki."
 245. (Kuva sarvihakusta, jossa sarven runko on vaakasuorassa varren läpi, ruusuke takana ja haara ylös) "Ei, ei tuolla tavalla. Katsopas nyt vaikka, miten Valheimissa se on toteutettu."
 246. "Tee tuosta piikistä vielä vähän luontevampi, ettei se vain törrötä niin, vaan lähtee pehmeästi siitä haarautumaan kuten joku puun oksa. Ja tee siihen haaraan vaikka pikkuisen vihreää sammalta."
+247. "Kelpuutan [sarvihakun]. Sitten se pelkkä sarvi -itemin malli. Vaikka se aiempi, minkä väsäilit, mutta paranna sitä."
