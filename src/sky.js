@@ -122,11 +122,11 @@ void main(){
     vec3 mws = starField(sd, d, 230.0, 1.0 - 0.5 * md, 0.3 + 0.22 * core, 13.0) + starField(sd, d, 150.0, 1.0 - 0.25 * md, 0.42 + 0.2 * core, 29.0);
     mw = dither(mw, c, 90.0);                                // porrastettu sävy (pikselitaide)
     col += ((mw + mws) * (1.0 - 0.75 * aurora) + st) * clear;   // revontulten aikana Linnunrata väistyy
-    // tähdenlento: ohut juova, kirkkain päässä
+    // tähdenlento: yhden pikselin juova, kirkkain päässä
     if (mA > 0.0) {
       vec3 ab = mHead - mTail; float tt = clamp(dot(dq - mTail, ab) / max(dot(ab, ab), 1e-8), 0.0, 1.0);
       float dd = length(dq - (mTail + ab * tt));
-      float ln = step(dd, PX * 0.75) * tt * tt + step(dd, PX * 1.6) * 0.3 * tt;
+      float ln = step(dd, PX * 0.52) * tt * tt;   // yhden pikselin yhtenäinen juova, häntä himmenee
       col += vec3(0.92, 0.96, 1.0) * ln * mA * 1.6 * clear / max(night, 0.01);
     }
   }
@@ -319,8 +319,8 @@ export class Sky {
     // taivas kiertyy kerran vuorokaudessa navan ympäri (napa pohjoisessa 62° korkeudella)
     (this._pole ||= new THREE.Vector3(0, Math.sin(1.08), -Math.cos(1.08)));
     this.uniforms.starRot.value.setFromMatrix4(new THREE.Matrix4().makeRotationAxis(this._pole, this.t * Math.PI * 2));
-    // tähdenlento: keskimäärin puolen minuutin välein selkeänä yönä
-    if (!this.met && night > 0.6 && W.cloud < 0.6 && Math.random() < dt / 30) {
+    // tähdenlento: harvinainen, keskimäärin noin neljän minuutin välein selkeänä yönä
+    if (!this.met && night > 0.6 && W.cloud < 0.6 && Math.random() < dt / 240) {
       const az = Math.random() * Math.PI * 2, el = 0.45 + Math.random() * 0.75;
       const s = new THREE.Vector3(Math.cos(el) * Math.cos(az), Math.sin(el), Math.cos(el) * Math.sin(az));
       const dir = new THREE.Vector3().randomDirection().projectOnPlane(s).normalize();
@@ -332,7 +332,7 @@ export class Sky {
       const m = this.met; m.t += dt;
       const p = m.t / m.dur;
       const at = (q) => m.s.clone().addScaledVector(m.dir, q * m.len).normalize();
-      u.mHead.value.copy(at(Math.min(1, p))); u.mTail.value.copy(at(Math.max(0, p - 0.4)));
+      u.mHead.value.copy(at(Math.min(1, p))); u.mTail.value.copy(at(Math.max(0, p - 0.3)));
       u.mA.value = Math.sin(Math.PI * Math.min(1, p)) * (0.6 + 0.4 * Math.random());
       if (p >= 1.15) { this.met = null; u.mA.value = 0; }
     } else u.mA.value = 0;
