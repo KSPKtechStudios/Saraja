@@ -202,6 +202,13 @@ export class Sfx {
   hurt() { this.tone(320, 0.22, 'square', 0.18, 110); }
   growl() { this.tone(75, 0.8, 'sawtooth', 0.14, 48); this.tone(110, 0.6, 'sawtooth', 0.06, 60, 0.1); }
   pick() { this.tone(660, 0.08, 'triangle', 0.25); this.tone(990, 0.1, 'triangle', 0.2, null, 0.07); }
+  // hirven äänet (v = voimakkuus etäisyydestä 0..1)
+  nyhto(v) { this.noise(0.09, 1500, 1.4, 0.16 * v); this.noise(0.14, 2900, 0.8, 0.09 * v, 'bandpass', 0.04); }
+  oksa(v) { this.noise(0.28, 3000, 0.7, 0.2 * v); this.noise(0.04, 1700, 2.2, 0.22 * v, 'bandpass', 0.05); this.noise(0.4, 4200, 0.6, 0.08 * v, 'bandpass', 0.12); }
+  tomahdys(v) { this.tone(72, 0.14, 'sine', 0.4 * v, 40); this.noise(0.1, 260, 0.7, 0.4 * v, 'lowpass'); }
+  hankaus(v) { this.noise(0.24, 750, 1.6, 0.26 * v); this.noise(0.12, 1900, 1.8, 0.1 * v, 'bandpass', 0.08); }
+  ravistus(v) { for (let i = 0; i < 6; i++) this.noise(0.07, 850 + (i % 2) * 260, 1.2, 0.15 * v, 'bandpass', i * 0.115); }
+  juonti(v) { this.noise(0.12, 700, 2.4, 0.14 * v); this.noise(0.1, 1100, 3, 0.07 * v, 'bandpass', 0.1); }
   eat() { this.noise(0.08, 1200, 2, 0.3); this.noise(0.08, 1100, 2, 0.3, 'bandpass', 0.12); }
   fire() { this.noise(0.6, 500, 0.5, 0.5, 'lowpass'); this.tone(200, 0.4, 'triangle', 0.1, 400); }
   thunder() { this.noise(2.2, 160, 0.4, 1.2, 'lowpass'); this.noise(0.25, 2000, 0.5, 0.5, 'highpass'); }

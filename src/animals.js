@@ -18,6 +18,7 @@ import * as SkeletonUtils from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { BIOME } from './terrain.js';
 import { windState } from './materials.js';
 import { buildLegRig, animateIK } from './gait.js';
+import { initMoose, makeSprig, calm, planMoose, bodyPose, headPose, stopAct, updateShakes } from './eleet.js';
 import hirviGlb from '../assets/models/hirvi.glb';
 import peuraGlb from '../assets/models/peura.glb';
 
@@ -105,14 +106,14 @@ function makeAnimal(kind) {
   const group = new THREE.Group(), inner = new THREE.Group();
   group.add(inner); inner.add(root);
   root.updateMatrixWorld(true);
-  const X = new THREE.Vector3(1, 0, 0), Y = new THREE.Vector3(0, 1, 0), B = {};
+  const X = new THREE.Vector3(1, 0, 0), Y = new THREE.Vector3(0, 1, 0), Z = new THREE.Vector3(0, 0, 1), B = {};
   root.traverse((o) => {
     if (!o.isBone) return;
     const iq = o.getWorldQuaternion(new THREE.Quaternion()).invert();
-    B[o.name] = { b: o, q0: o.quaternion.clone(), ax: X.clone().applyQuaternion(iq), ay: Y.clone().applyQuaternion(iq), p0: o.position.clone() };
+    B[o.name] = { b: o, q0: o.quaternion.clone(), ax: X.clone().applyQuaternion(iq), ay: Y.clone().applyQuaternion(iq), az: Z.clone().applyQuaternion(iq), p0: o.position.clone() };
   });
   const rig = SPECIES[kind].ik ? buildLegRig(B, LEGS, SPECIES[kind].ik.tip) : null;
-  return { group, inner, root, B, antlers, rig };
+  return { group, inner, root, B, antlers, rig, sprig: rig ? makeSprig(B.head.b) : null };
 }
 
 // luun kierto lepoasennosta: ax = mallin sivuakselin ympäri (+ = eteen/alas tai jalka taakse), ay = pystyakselin ympäri
@@ -127,11 +128,13 @@ export class AnimalManager {
   constructor(scene, world) {
     this.scene = scene; this.world = world; this.T = world.terrain;
     this.list = []; this.spawnT = 1; this.herdId = 0; this.wind = windState;
+    this.shakes = new Map();                                   // heiluvat puskat ja puut (eleet.js)
   }
 
   clear() {
     for (const a of this.list) this.scene.remove(a.group);
     this.list = [];
+    for (const s of this.shakes.values()) s.fx = s.fz = 0;
   }
 
   okSpot(x, z) {
@@ -161,6 +164,7 @@ export class AnimalManager {
         tail: 0, fleeT: 0, alarmT: -1, lastD: 999, yawRate: 0, hp: S.hp * (0.8 + s * 0.2), maxHp: S.hp * (0.8 + s * 0.2),
       };
       m.antlers && (a.antlerOn = m.antlers.visible);
+      if (a.rig) initMoose(a);
       if (!lead) lead = a;
       this.list.push(a);
     }
@@ -172,6 +176,8 @@ export class AnimalManager {
   update(dt, player, camera, game) {
     if (dt <= 0) return;
     const T = this.T;
+    this.game = game;
+    updateShakes(this, dt);
     // ilmestyminen: laumoja 70–130 m päähän metsään, poisto kaukana
     this.spawnT -= dt;
     if (this.spawnT <= 0) {
@@ -188,11 +194,11 @@ export class AnimalManager {
     }
     for (let i = this.list.length - 1; i >= 0; i--) {
       const a = this.list[i];
-      if (Math.hypot(a.pos.x - player.pos.x, a.pos.z - player.pos.z) > 200) { this.scene.remove(a.group); this.list.splice(i, 1); }
+      if (Math.hypot(a.pos.x - player.pos.x, a.pos.z - player.pos.z) > 200) { if (a.rig) stopAct(a, this); this.scene.remove(a.group); this.list.splice(i, 1); }
     }
     for (let i = this.list.length - 1; i >= 0; i--) {   // raadot katoavat 6 min jälkeen
       const a = this.list[i];
-      if (a.dead && (a.deadT += dt) > 360) { this.scene.remove(a.group); this.list.splice(i, 1); }
+      if (a.dead && (a.deadT += dt) > 360) { if (a.rig) stopAct(a, this); this.scene.remove(a.group); this.list.splice(i, 1); }
     }
     for (const a of this.list) if (!a.dead) this.think(a, dt, player, game);
     for (const a of this.list) if (!a.dead) this.move(a, dt, player);
@@ -233,7 +239,7 @@ export class AnimalManager {
     const S = a.S, dx = player.pos.x - a.pos.x, dz = player.pos.z - a.pos.z, d = Math.hypot(dx, dz) || 1e-3;
     const hs = Math.hypot(player.vel.x, player.vel.z);
     const night = game?.sky?.isNight;
-    a.sense = 0;
+    a.sense = 0; a.pd = d; a.night = night;
     if (player.alive !== false && d < 110) {
       // näkö: sorkkaeläimet huomaavat liikkeen, eivät paikallaan olijaa. Näkökenttä lähes ympäri (takana sokea kaista).
       if ((a.losT -= dt) <= 0 || a.vis == null) { a.losT = 0.2 + Math.random() * 0.1; a.vis = d < 80 ? this.los(a, player) : 0; }
@@ -290,6 +296,7 @@ export class AnimalManager {
       default:
         if (a.leaving) { if (threat && d < fid) { a.leaving = false; this.flee(a, src); break; } }
         else if (a.aw > 0.35 || a.seen) { a.state = 'alert'; a.t = rnd(4, 8); a.tgtSpeed = 0; if (threat && d < fid * 0.7) this.flee(a, src); break; }
+        if (a.rig) { calm(a, dt, this); break; }               // hirvi: oma arki (eleet.js)
         if (a.state === 'walk') {
           if (!a.target || Math.hypot(a.target.x - a.pos.x, a.target.z - a.pos.z) < 1.2 || a.t < 0 || a.stuck) { a.stuck = false; a.leaving = false; a.state = 'graze'; a.t = rnd(5, 14); a.tgtSpeed = 0; }
         } else if (a.t < 0) {
@@ -366,6 +373,7 @@ export class AnimalManager {
   }
 
   kill(a, game) {
+    if (a.rig) { stopAct(a, this); a.sprig.visible = false; }
     a.dead = true; a.deadT = 0; a.state = 'dead'; a.speed = 0; a.tgtSpeed = 0; a.leap = null;
     a.fallSide = Math.random() < 0.5 ? 1 : -1;
     for (const b of this.list) if (b !== a && !b.dead && b.herd === a.herd && b.state !== 'flee') { b.alarmT = rnd(0.05, 0.3); b.alarmFrom = { x: a.pos.x, z: a.pos.z }; }
@@ -400,8 +408,13 @@ export class AnimalManager {
 
   pickTarget(a, src, away) {
     a.eatAt = null;
+    if (a.rig) {
+      a.plan = null;
+      const lost = a.lead && a.lead !== a && !a.lead.dead && this.list.includes(a.lead) && Math.hypot(a.lead.pos.x - a.pos.x, a.lead.pos.z - a.pos.z) > 16;
+      if (!away && !lost && planMoose(a, this)) { a.state = 'walk'; a.tgtSpeed = a.S.walk; return; }
+    }
     // Ruokapaikka: usein kävellään pensaan, varvikon, horsman tai puun juurelle syömään (lehtiä, versoja, juuria)
-    if (!away && Math.random() < 0.6) {
+    if (!away && !a.rig && Math.random() < 0.6) {
       const food = this.world.nearbyItems(a.pos.x, a.pos.z, 16).filter((it) => EAT.has(it.type));
       if (food.length) {
         const f = food[(Math.random() * food.length) | 0];
@@ -435,19 +448,21 @@ export class AnimalManager {
       const to = Math.atan2(a.lookAt.x - a.pos.x, a.lookAt.z - a.pos.z), side = wrap(a.facing - to) > 0 ? 1 : -1;
       want = to + side * 1.15;
     }
+    else if (a.state === 'graze' && a.faceTo != null) want = a.faceTo;
     else if (a.state === 'graze' && a.eatAt) want = Math.atan2(a.eatAt.x - a.pos.x, a.eatAt.z - a.pos.z);   // kääntyy ruokaa kohti   // jähmettyy; katse kääntyy kaulasta
     // Esteiden ja veden kierto: tunnustellaan eteenpäin kahdella etäisyydellä rungot, kivet, vesi ja jyrkät
     // kohdat, ja valitaan lähin vapaa suunta. Paetessa vapaa suunta jää uudeksi pakosuunnaksi.
     if (a.speed > 0.2 || a.tgtSpeed > 0.2) {
       const rad = S.r * a.s, look = 1.2 + a.speed * 0.55;
+      const shore = a.plan?.k === 'juo' ? -0.7 : Math.min(0.4, a.pos.y - 0.02);   // hirvi kahlaa juomaan; vedestä pääsee aina ylöspäin
       const blocked = (ang) => {
         const sx = Math.sin(ang), cz = Math.cos(ang);
         for (const L of [look * 0.5, look]) {
           const x = a.pos.x + sx * L, z = a.pos.z + cz * L, h = T.height(x, z);
-          if (h < 0.4 || Math.abs(h - a.pos.y) > L * 0.75) return true;
+          if (h < shore || Math.abs(h - a.pos.y) > L * 0.75) return true;
         }
         for (const it of this.world.nearbyItems(a.pos.x + sx * look * 0.5, a.pos.z + cz * look * 0.5, look * 0.5 + rad)) {
-          if (!it.r || it.log || it.pass) continue;
+          if (!it.r || it.log || it.pass || it === a.plan?.it) continue;
           const qx = it.x - a.pos.x, qz = it.z - a.pos.z, t = qx * sx + qz * cz;
           if (t < 0 || t > look + it.r) continue;
           if (Math.abs(qx * cz - qz * sx) < it.r + rad * 0.9) return true;
@@ -475,18 +490,20 @@ export class AnimalManager {
     }
     // Kääntyminen kulmakiihtyvyydellä: käännös alkaa ja loppuu pehmeästi (ei vakionopeudella nykien).
     // Kävellessä reitti kaartelee hieman (eläin ei kulje viivasuoraan).
-    if (a.state === 'walk' && !a.leaving) want += Math.sin(performance.now() * 0.00031 + a.herd * 2.1 + a.s * 9) * 0.16;
+    if (a.state === 'walk' && !a.leaving && !(a.plan && a.tgtSpeed < a.S.walk * 0.98)) want += Math.sin(performance.now() * 0.00031 + a.herd * 2.1 + a.s * 9) * 0.16;
     const flee = a.state === 'flee';
     const maxRate = flee ? S.turn : 1.3, err = wrap(want - a.facing);
     const desired = Math.max(-maxRate, Math.min(maxRate, err * (flee ? 3.2 : 2.2)));
     const yAcc = (flee ? 7 : 2.6) * dt;
     a.yawVel = (a.yawVel || 0) + Math.max(-yAcc, Math.min(yAcc, desired - (a.yawVel || 0)));
+    const f0 = a.facing;
     a.facing = wrap(a.facing + a.yawVel * dt);
     a.yawRate = a.yawVel;
     // hidastus jyrkässä käännöksessä
     const turnSlow = Math.abs(wrap(want - a.facing)) > 1.2 ? 0.35 : 1;
     const acc = a.state === 'flee' || a.state === 'startle' ? 7 : 1.6;
     const ts = a.tgtSpeed * turnSlow;
+    if (a.lie > 0.12) { a.speed = 0; a.yawVel = a.yawRate = 0; a.facing = f0; return this.settle(a); }   // makaa: ensin ylös
     a.speed += Math.max(-acc * 1.5 * dt, Math.min(acc * dt, (ts - a.speed) * Math.min(1, dt * 3)));   // pehmeä lähtö ja pysähdys
     if (a.speed > 0.01) {
       a.pos.x += Math.sin(a.facing) * a.speed * dt;
@@ -512,8 +529,13 @@ export class AnimalManager {
         if (dd < mn && dd > 1e-4 && player.pos.y < a.pos.y + S.legLen * a.s * 1.4) { player.pos.x = cx + dx / dd * mn; player.pos.z = cz + dz / dd * mn; }
       }
     }
+    this.settle(a, dt);
+  }
+
+  // korkeus ja rungon kallistus rinteen mukaan
+  settle(a, dt = 0.016) {
+    const T = this.T, S = a.S;
     a.pos.y = T.height(a.pos.x, a.pos.z);
-    // rungon kallistus rinteen mukaan
     const L = S.half * a.s, fx = Math.sin(a.facing) * L, fz = Math.cos(a.facing) * L;
     const hf = T.height(a.pos.x + fx, a.pos.z + fz), hb = T.height(a.pos.x - fx, a.pos.z - fz);
     const pitch = Math.max(-0.4, Math.min(0.4, Math.atan2(hb - hf, 2 * L)));
@@ -526,10 +548,13 @@ export class AnimalManager {
   animate(a, dt) {
     const S = a.S, B = a.B;
     // Hirvi: jalat IK:lla (gait.js): sorkat pysyvät maassa, runko keinuu ja pää nyökkää askelten tahdissa
-    let moveW, gi = null;
-    if (a.rig) { gi = animateIK(a, dt, this.T, rot); moveW = gi.w; }
-    else moveW = this.animateFK(a, dt);
-    this.animateHead(a, dt, moveW, gi);
+    if (a.rig) {
+      bodyPose(a, dt, this);
+      const gi = animateIK(a, dt, this.T, rot);
+      headPose(a, dt, this, gi.w, gi);
+      return;
+    }
+    this.animateHead(a, dt, this.animateFK(a, dt));
   }
 
   // vanha kulmapohjainen askellaji (peura); palauttaa liikkeen määrän 0..1
@@ -577,8 +602,8 @@ export class AnimalManager {
     return moveW;
   }
 
-  // pää, kaula, korvat ja häntä. gi = IK-askellajin tiedot (hirvi) tai null
-  animateHead(a, dt, moveW, gi) {
+  // peuran pää, kaula, korvat ja häntä (hirvellä eleet.js: headPose)
+  animateHead(a, dt, moveW) {
     const S = a.S, B = a.B;
     // pää: laidunnus, valppaus ja katse
     const grazing = a.state === 'graze' && a.speed < 0.2;
@@ -591,21 +616,7 @@ export class AnimalManager {
     else if (a.state === 'look') yaw = a.lookYawT || 0;
     a.lookYaw += (yaw - a.lookYaw) * Math.min(1, dt * 3);
     const gz = S.graze, gr = a.graze, al = a.alert;
-    let nod = gi ? 0 : Math.sin(a.phase * Math.PI * 4) * 0.05 * moveW * a.gw.walk, neckBase = 0, headBase = 0;
-    if (gi) {
-      // Pää jää hieman jälkeen rungon pystyliikkeestä (jousi) ja tasaa sen: ravissa pää kulkee tasaisena ojossa,
-      // käynnissä se nyökkää alas aina kun etujalka ottaa painon.
-      const K = S.ik;
-      a.hy = a.hy ?? gi.shY; a.hv = a.hv ?? 0;
-      a.hv += ((gi.shY - a.hy) * 90 - a.hv * 11) * Math.min(dt, 0.05);
-      a.hy += a.hv * Math.min(dt, 0.05);
-      nod = gi.nod * (K.nod[0] + (K.nod[1] - K.nod[0]) * gi.g) - gi.pitch * 0.7 + (a.hy - gi.shY) * 2.2 * gi.g;
-      neckBase = -0.06 * gi.g * moveW;                      // ravissa kaula ojentuu eteen
-      headBase = 0.1 * gi.g * moveW;                        // ja turpa osoittaa eteen
-      if (a.state !== 'flee') nod += Math.sin(a.phase * Math.PI * 2 + a.herd) * 0.015 * moveW;
-      const yr = Math.max(-1, Math.min(1, a.yawRate));       // käännöksessä pää kääntyy edeltä
-      a.turnLook = (a.turnLook || 0) + (yr * 0.35 - (a.turnLook || 0)) * Math.min(1, dt * 4);
-    }
+    const nod = Math.sin(a.phase * Math.PI * 4) * 0.05 * moveW * a.gw.walk;
     // Syöminen: pää maassa nyppien (pieniä nykäyksiä, välillä kiskaisu kun lehti tai juuri irtoaa), sitten pää
     // nousee puoliväliin ja eläin märehtii (leuka jauhaa) ja vilkuilee; taas alas
     let chew = 0, lift = 0;
@@ -622,10 +633,9 @@ export class AnimalManager {
     } else a.chewing = false;
     a.eatLift = (a.eatLift || 0) + (lift - (a.eatLift || 0)) * Math.min(1, dt * 3);
     const gl = gr * (1 - a.eatLift);
-    const tl = gi ? a.turnLook : 0;
-    rot(B.neck1, gz[0] * gl - 0.32 * al + nod + neckBase + (a.state === 'flee' ? -0.15 : 0), a.lookYaw * 0.4 + tl * 0.5);
-    rot(B.neck2, gz[1] * gl - 0.18 * al - (gi ? nod * 0.3 : 0), a.lookYaw * 0.3 + tl * 0.3);
-    rot(B.head, gz[2] * gl + 0.28 * al + chew + headBase - (gi ? nod * 0.4 : 0), a.lookYaw * 0.3 + tl * 0.2);
+    rot(B.neck1, gz[0] * gl - 0.32 * al + nod + (a.state === 'flee' ? -0.15 : 0), a.lookYaw * 0.4);
+    rot(B.neck2, gz[1] * gl - 0.18 * al, a.lookYaw * 0.3);
+    rot(B.head, gz[2] * gl + 0.28 * al + chew, a.lookYaw * 0.3);
     // korvat: valppaana eteen, muuten välillä heilahdus
     a.earT -= dt;
     if (a.earT < 0) { a.earT = rnd(1.5, 6); a.ear = 1; }

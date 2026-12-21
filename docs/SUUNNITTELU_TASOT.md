@@ -129,6 +129,15 @@ Kuu on kalevalainen tulkinta: kultainen tai hopeinen, "kumottava" elävä kiekko
 - Hirven tunnistaa korkealle nousevasta etupolvesta, pitkälle taakse työntävistä takajaloista, tasaisesta selästä ja ravissa ojossa pysyvästä päästä.
 - Lapa liukuu askeleen mukana ja keho painuu sen verran, että jalat yltävät. Jokainen askel on hieman erilainen.
 
+### Hirven arki ja eleet (`src/eleet.js`)
+
+- Hirvi ei koskaan vain seiso. Se kulkee puskalta toiselle ja tekee omia asioitaan, eikä sama ele toistu heti perään.
+- Syö oksista (pajupuska ja pihlajapensas mieluiten, myös matala koivu, suomänty, vadelma ja horsma): turpa menee oikeaan lehteen, oksa taipuu, irtoaa ja heilahtaa takaisin, lehtiä varisee ja tupsu jää suuhun.
+- Syö maasta etujalat harallaan, koska kaula on lyhyt. Matalat varvut ensin, muuten ruoho.
+- Muut eleet: vilkuilu, kuuntelu, tuulen haistelu, märehtiminen, ravistelu, kyljen nuoleminen, polkaisu, sarvien hankaus runkoon, juominen kahlaten sekä makuulle käynti ja venyttely noustessa. Yöllä lepää enemmän.
+- Epävarma ääni: ensin korvat kääntyvät ja pureskelu taukoaa, sitten pää nousee, vasta sitten valppaus ja pako. Tarkkaavainen metsästäjä näkee tämän eleistä. Makaava hirvi nousee ensin, joten sillä kestää lähteä.
+- Seuraavaksi samat periaatteet peuralle.
+
 ## Esineiden tyyli (v0.89.1)
 
 - **Mallityö on kivikirves.** Esineet ovat low poly -malleja (litteä varjostus, vähän tahkoja). Tekstuuri on pieni ja käsin harkittu pikselitekstuuri (64 × 64 px), ja siinä on rajattu väriportaikko.
