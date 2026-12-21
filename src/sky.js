@@ -52,7 +52,7 @@ vec3 starField(vec3 sd, float dens, float thr, float gain, float seed){
   mat3 Ri = transpose(starRot);
   vec2 dc = abs(pixCell(Ri * sp) - pixCell(Ri * sd));
   float br = pow(hash(cell + 9.1), 2.5) * 0.85 + 0.15;
-  float on = (dc.x + dc.y < 0.5 ? 1.0 : 0.0) + (dc.x + dc.y < 1.5 && br > 0.7 ? 0.3 : 0.0);
+  float on = (dc.x + dc.y < 0.5 ? 1.0 : 0.0) + (dc.x + dc.y < 1.5 && br > 0.85 ? 0.22 : 0.0);
   float tw = hash(cell + 6.6) > 0.85 ? 0.65 + 0.35 * sin(time * (2.0 + hash(cell + 4.4) * 3.0) + hs * 60.0) : 1.0;
   vec3 tint = mix(vec3(0.72, 0.84, 1.0), vec3(1.0, 0.84, 0.62), hash(cell + 2.2));
   return tint * br * gain * tw * on;
@@ -98,11 +98,11 @@ void main(){
     // tähdet: tiheä himmeä kerros (Linnunradassa tiheämpi) ja harva kirkas kerros
     // tähdet: himmeitä paljon (Linnunradassa tiheämmin), kirkkaita harvakseltaan
     vec2 c = pixCell(dq);
-    vec3 st = starField(sd, 95.0, 0.955, 0.55, 0.0) + starField(sd, 38.0, 0.955, 1.7, 37.0);
+    vec3 st = starField(sd, 95.0, 0.966, 0.38, 0.0) + starField(sd, 38.0, 0.962, 1.15, 37.0);
     // Linnunrata tähdistä: vyön sisällä pikselikokoisia tähtiä moninkertaisesti tiheämmin, tähtipilvissä tiheimmin,
     // pölykaistaleessa ei juuri lainkaan. Tähtiä ei tallenneta: hajautusfunktio päättää pikseli kerrallaan.
     float md = band * (0.25 + 0.75 * cloudy * cloudy) * (1.0 - 0.92 * rift);
-    st += starField(sd, 230.0, 1.0 - 0.75 * md, 0.75 + 0.5 * core, 13.0) + starField(sd, 150.0, 1.0 - 0.4 * md, 1.0 + 0.4 * core, 29.0);
+    st += starField(sd, 230.0, 1.0 - 0.5 * md, 0.38 + 0.3 * core, 13.0) + starField(sd, 150.0, 1.0 - 0.25 * md, 0.55 + 0.25 * core, 29.0);
     mw = dither(mw, c, 90.0);                                // porrastettu sävy (pikselitaide)
     col += (mw + st) * clear;
     // tähdenlento: ohut juova, kirkkain päässä
@@ -135,7 +135,7 @@ void main(){
     float pulse = 0.8 + 0.2 * sin(T * 0.7) * sin(T * 0.23 + 1.0);
     // realistinen, sileä valo; pikseleitä vain siellä täällä: osa haalistuvan reunan ruuduista porrastuu
     // ditheroinnilla ja harvat ruudut kipinöivät valon kirkkaimmissa kohdissa
-    vec3 au = acc * 0.2 * aurora * pulse * vis;
+    vec3 au = acc * 0.16 * aurora * pulse * vis;
     vec2 ac = pixCell(d);
     float lum = dot(au, vec3(0.3, 0.55, 0.15));
     float fringe = smoothstep(0.004, 0.03, lum) * (1.0 - smoothstep(0.06, 0.16, lum)) * step(0.8, hash(vec3(floor(ac / 3.0), 3.0)));
