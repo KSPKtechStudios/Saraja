@@ -4,9 +4,12 @@
 // tapahtuma: pystysuorat verhot lasketaan 34 korkeuskerroksena (alhaalla vihreä, ylhäällä purppura, pystysäteet).
 // Tähdet ja Linnunrata ovat pikselitaidetta; revontulet ovat sileitä, ja niissä on pikseleitä vain siellä täällä.
 // Tähdenlento silloin tällöin. Pilvet peittävät tähdet, Linnunradan ja revontulet.
+// Maailmanpylväs (v0.92.0, worldpillar.js) nousee pohjoisesta Pohjannaulaan, jonka ympäri tähtitaivas kiertyy;
+// pilvet, pilvivyö, revontulet ja naula lasketaan yhteisillä funktioilla (SKY_COMMON), jotta ne kulkevat pylvään edestä.
 import * as THREE from 'three';
 import { smooth } from './terrain.js';
 import { moonTexture } from './moon.js';
+import { WorldPillar, SKY_COMMON, POLE_EL } from './worldpillar.js';
 
 const VERT = `
 varying vec3 vDir;
@@ -21,18 +24,11 @@ const FRAG = `
 uniform vec3 top; uniform vec3 hor; uniform vec3 sunDir;
 uniform float night; uniform float time; uniform float aurora; uniform float cloud;
 uniform sampler2D moonTex; uniform float mPhase;
-uniform mat3 starRot; uniform vec3 mHead; uniform vec3 mTail; uniform float mA;
+uniform mat3 starRot; uniform vec3 mHead; uniform vec3 mTail; uniform float mA; uniform vec3 pole;
 varying vec3 vDir;
-float hash(vec3 p){ p = fract(p*0.3183099 + 0.1); p *= 17.0; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
-float vnoise(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f);
-  float a=hash(vec3(i,0.0)), b=hash(vec3(i+vec2(1,0),0.0)), c=hash(vec3(i+vec2(0,1),0.0)), d=hash(vec3(i+vec2(1,1),0.0));
-  return mix(mix(a,b,f.x),mix(c,d,f.x),f.y); }
-float vnoise3(vec3 p){ vec3 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f);
-  return mix(mix(mix(hash(i),hash(i+vec3(1,0,0)),f.x),mix(hash(i+vec3(0,1,0)),hash(i+vec3(1,1,0)),f.x),f.y),
-             mix(mix(hash(i+vec3(0,0,1)),hash(i+vec3(1,0,1)),f.x),mix(hash(i+vec3(0,1,1)),hash(i+vec3(1,1,1)),f.x),f.y),f.z); }
+${SKY_COMMON}
 float fbm3(vec3 p){ return vnoise3(p)*0.5 + vnoise3(p*2.1+3.1)*0.27 + vnoise3(p*4.3+7.7)*0.15 + vnoise3(p*8.9+1.3)*0.08; }
-// Pikselitaide: yötaivas lasketaan kulmaruudukossa (PX rad ~ 2,5 näyttöpikseliä), joka on kiinni taivaassa
-const float PX = 0.0042;
+// Pikselitaide: yötaivas lasketaan kulmaruudukossa (PX rad ~ 2,5 näyttöpikseliä, SKY_COMMON), joka on kiinni taivaassa
 vec3 pixDir(vec3 d){
   float el = asin(clamp(d.y, -1.0, 1.0)), elq = (floor(el / PX) + 0.5) * PX;
   float az = atan(d.x, -d.z), azs = PX / max(cos(elq), 0.03), azq = (floor(az / azs) + 0.5) * azs;
@@ -73,12 +69,8 @@ void main(){
   col += vec3(1.0,0.96,0.85) * smoothstep(0.9975, 0.999, s) * 12.0 * (1.0-night) * sunVis;
   // Pilvet
   if (d.y > 0.0) {
-    vec2 cuv = d.xz / (d.y + 0.12) * 0.9 + vec2(time * 0.004, time * 0.0015);
-    float c = vnoise(cuv * 1.5) * 0.5 + vnoise(cuv * 3.1) * 0.3 + vnoise(cuv * 6.7) * 0.2;
-    c = smoothstep(0.48 - cloud * 0.4, 0.78 - cloud * 0.3, c) * smoothstep(0.0, 0.18, d.y);
-    vec3 cc = mix(hor * 1.15, vec3(1.0, 0.98, 0.95), 0.55 * (1.0 - night)) * (1.0 - night * 0.85) * (1.0 - cloud * 0.45);
-    cc += vec3(1.0, 0.7, 0.4) * pow(s, 4.0) * 0.8 * (1.0 - night);
-    col = mix(col, cc, c * 0.75);
+    float c = cloudAt(d);                                   // sisältää maailmanpylvään pilvivyön
+    col = mix(col, cloudCol(s), c * 0.75);
     cloudC = c * (0.6 + cloud * 0.4);
   }
   // Kuu (moon.js): hopeankultainen kiekko "kumottaa" hitaasti; pehmeä reuna; vaihe (mPhase 0 = uusikuu,
@@ -137,31 +129,35 @@ void main(){
       col += vec3(0.92, 0.96, 1.0) * ln * mA * 1.6 * clear / max(night, 0.01);
     }
   }
-  // ---------- Revontulet: pystysuorat verhot korkeuskerroksina ----------
-  if (aurora > 0.001 && d.y > 0.02) {
-    float vis = (1.0 - cloudC) * (1.0 - cloud * 0.8) * smoothstep(0.02, 0.12, d.y);
-    vec3 acc = vec3(0.0);
-    float T = time;
-    // kerrosten korkeus hajautetaan pikselikohtaisesti (interleaved gradient noise): ei raitoja kerrosten välissä
-    float jit = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
-    for (int i = 0; i < 34; i++) {
-      float fi = float(i), hgt = 1.0 + (fi + jit) * 0.05;
-      vec2 p = d.xz / d.y * hgt;                             // katsesäteen osuma tällä korkeudella
-      float wv = sin(p.x * 0.35 + T * 0.05) * 1.1 + (vnoise(vec2(p.x * 0.45 + T * 0.03, T * 0.015)) - 0.5) * 3.2;
-      float wv2 = sin(p.x * 0.27 - T * 0.04 + 2.0) * 1.3 + (vnoise(vec2(p.x * 0.3 - T * 0.02, 5.0 + T * 0.01)) - 0.5) * 3.0;
-      float d1 = (-p.y) - 4.0 - wv, d2 = (-p.y) - 7.5 - wv2 * 0.7;   // kaksi verhoa pohjoisessa (-z)
-      float cur = exp(-d1 * d1 * 14.0) + 0.75 * exp(-d2 * d2 * 11.0);
-      float rays = vnoise(vec2(p.x * 7.0 + wv * 3.0, T * 0.35)) * 0.6 + vnoise(vec2(p.x * 19.0 - wv * 5.0, T * 0.8)) * 0.4;
-      rays = 0.25 + 1.1 * rays * rays;
-      float lw = exp(-fi * 0.09) * smoothstep(0.0, 2.0, fi + 0.5);   // alareuna terävä ja kirkas, ylös haalistuu
-      vec3 c = mix(vec3(0.12, 1.0, 0.42), vec3(0.2, 0.85, 0.75), smoothstep(4.0, 12.0, fi));
-      c = mix(c, vec3(0.7, 0.18, 0.7), smoothstep(12.0, 28.0, fi));
-      acc += c * cur * rays * lw;
+  // Kirjokansi kiertyy Pohjannaulan ympäri: tähtisumun pyörre, joka on kiinni tähtitaivaassa (kiertyy sen mukana).
+  // Yöllä hehkuva, päivällä vain aavistus. Sisällä lämmin valkea, keskellä turkoosi, ulkona sinipunainen.
+  {
+    vec3 sd = starRot * d;
+    float ca = dot(d, pole);
+    if (ca > 0.68) {
+      float ang = acos(clamp(ca, -1.0, 1.0));
+      vec3 e = normalize(cross(vec3(0.0, 1.0, 0.0), pole)), nn = cross(pole, e);
+      float phi = atan(dot(sd, nn), dot(sd, e));
+      float n1 = fbm3(sd * 7.0), n2 = fbm3(sd * 22.0 + 5.0), rid = 1.0 - abs(fbm3(sd * 13.0 + 2.0) * 2.0 - 1.0);
+      float ph = 2.0 * phi - 3.6 * log(max(ang, 0.003) / 0.03) + (n1 - 0.5) * 2.2 + time * 0.004;
+      float arms = pow(0.5 + 0.5 * cos(ph), 2.5);
+      float env = smoothstep(0.0, 0.05, ang) * exp(-ang / 0.3) * smoothstep(0.8, 0.45, ang);
+      float lane = smoothstep(0.75, 0.95, 0.5 + 0.5 * cos(ph + 1.25)) * smoothstep(0.45, 0.65, n2);
+      vec3 vc = mix(vec3(1.0, 0.9, 0.72), vec3(0.22, 0.78, 0.74), smoothstep(0.03, 0.14, ang));
+      vc = mix(vc, vec3(0.42, 0.3, 0.88), smoothstep(0.14, 0.34, ang));
+      float neb = env * (0.12 + arms * 1.0) * (0.25 + 1.2 * n1 * n2 * 2.0 + 0.6 * pow(rid, 6.0) * arms) * (1.0 - 0.75 * lane);
+      float vis = (1.0 - moonA * 0.8) * (1.0 - cloudC) * (1.0 - cloud * 0.7);
+      col += vc * neb * (0.02 + 0.3 * night) * vis;
+      // tähtiä pyörteen käsivarsissa moninkertaisesti tiheämmin
+      if (night > 0.01) col += starField(sd, d, 170.0, 1.0 - min(0.06, 0.2 * arms * env * (1.0 - lane)), 0.5, 71.0) * night * vis;
     }
-    float pulse = 0.8 + 0.2 * sin(T * 0.7) * sin(T * 0.23 + 1.0);
-    // täysin sileä, realistinen valo (ei pikselöintiä)
-    col += acc * 0.16 * aurora * pulse * vis;
   }
+  // valoutu maailmanpylvään ympärillä
+  col += pillarGlowAt(d) * (1.0 - cloudC * 0.6);
+  // Pohjannaula: taivaankansi on naulattu siihen maailmanpylvään yläpäähän
+  col += vec3(1.0, 0.95, 0.82) * nailAt(d) * (1.0 - cloudC * 0.9);
+  // Revontulet (SKY_COMMON): pystysuorat verhot korkeuskerroksina, täysin sileä valo
+  col += auroraAt(d, cloudC);
   gl_FragColor = vec4(col, 1.0);
   #include <colorspace_fragment>
 }`;
@@ -183,6 +179,7 @@ export class Sky {
       top: { value: new THREE.Color() }, hor: { value: new THREE.Color() }, sunDir: { value: new THREE.Vector3() },
       night: { value: 0 }, time: { value: 0 }, aurora: { value: 0 }, cloud: { value: 0 },
       starRot: { value: new THREE.Matrix3() }, moonTex: { value: moonTexture() }, mPhase: { value: 0.5 }, mHead: { value: new THREE.Vector3() }, mTail: { value: new THREE.Vector3() }, mA: { value: 0 },
+      pole: { value: new THREE.Vector3(0, Math.sin(POLE_EL), -Math.cos(POLE_EL)) },   // Pohjannaula: napa pohjoisessa 62° korkeudella
     };
     this.aur = null;       // revontulitapahtuma { t, dur, peak }
     this.auroraLevel = 0;
@@ -192,6 +189,7 @@ export class Sky {
     this.dome.frustumCulled = false;
     this.dome.renderOrder = -1;
     scene.add(this.dome);
+    this.pillar = new WorldPillar(scene, this.uniforms);   // maailmanpylväs pohjoisessa, yläpää Pohjannaulassa
 
     this.sun = new THREE.DirectionalLight(0xffffff, 2);
     this.sun.castShadow = true;
@@ -306,6 +304,7 @@ export class Sky {
     this.hemi.color.setRGB(0.75, 0.84, 1.0).lerp(new THREE.Color(0.26, 0.34, 0.72), night);
     this.hemi.groundColor.setRGB(0.3, 0.26, 0.18).lerp(new THREE.Color(0.05, 0.06, 0.1), night);
     if (camera) this.dome.position.copy(camera.position);
+    this.pillar.update(camera);
   }
 
   // Revontulet (satunnainen tapahtuma), tähtitaivaan kierto ja tähdenlennot
@@ -321,7 +320,7 @@ export class Sky {
     this.auroraLevel = Math.max(env, this.auroraBoost * 0.6);
     this.uniforms.aurora.value = this.auroraLevel * night;
     // taivas kiertyy kerran vuorokaudessa navan ympäri (napa pohjoisessa 62° korkeudella)
-    (this._pole ||= new THREE.Vector3(0, Math.sin(1.08), -Math.cos(1.08)));
+    this._pole = this.uniforms.pole.value;
     this.uniforms.starRot.value.setFromMatrix4(new THREE.Matrix4().makeRotationAxis(this._pole, this.t * Math.PI * 2));
     // tähdenlento: harvinainen, keskimäärin noin neljän minuutin välein selkeänä yönä
     if (!this.met && night > 0.6 && W.cloud < 0.6 && Math.random() < dt / 240) {
