@@ -6,10 +6,12 @@
 // sinne tänne. Jänne on kierretty kuitunaru, joka on solmittu kärkiin muutamalla kierroksella; toisessa päässä roikkuu
 // pätkä ylimääräistä narua. Malli on vain esinekuvaa varten (kaari y-akselilla, selkä -x, jänne +x).
 // Tekstuuri: kaari x 0-31 (toistuu kahdesti), naru x 32-63 / y 0-15, nahka x 32-63 / y 16-31,
-// nuolen vuoltu kärki x 32-63 / y 32-47.
+// nuolen vuoltu kärki x 32-63 / y 32-47, sulka x 32-63 / y 48-63.
 //
 // Puunuoli (samassa tiedostossa, sama tekstuuri): suora, ohut kuorellinen oksa, jonka pää on vuoltu teräväksi ja
-// karrastettu tulessa tummaksi. Ei kivikärkeä eikä sulkia. Malli kulkee +Y-suuntaan (kärki ylhäällä).
+// karrastettu tulessa tummaksi. Perässä on kolme halkaistua metsäkanalinnun sulkaa, jotka on sidottu kuitulangalla
+// kummastakin päästä (kivikauden nuolissa sulat sidottiin jänteellä tai kuidulla ja usein liimattiin pihkalla).
+// Ne vakauttavat lennon. Ei kivikärkeä. Malli kulkee +Y-suuntaan (kärki ylhäällä).
 import * as THREE from 'three';
 import { canvasTex } from './textures.js';
 import { flatGeo, prism, xf, hash, bent } from './axe.js';
@@ -57,6 +59,17 @@ function bowTexture() {
       if (ly === 0) c = PAL.b[1];                                                                // kuoren reuna
       if (ly > 11) c = [[62, 44, 28], [44, 32, 22], [30, 22, 16], [20, 16, 12]][ly - 12];     // karrastettu kärki
       put(x, y, c);
+    }
+    // --- Sulka (u = pituus, y 48 = ruoti, 63 = reuna): ruskeanharmaat, vinot hahtuvat ja tummat poikkijuovat
+    //     kuten metsäkanalinnun sulassa; ruodin vieressä vaalea ruoti ---
+    const F = [[52, 42, 34], [86, 72, 58], [120, 104, 86], [156, 140, 118], [214, 204, 186]];
+    for (let y = 48; y < 64; y++) for (let x = 32; x < 64; x++) {
+      const ly = y - 48;
+      let k = (x + ly) % 3 === 0 ? 1 : 2;                                                     // hahtuvat vinossa
+      if (((x - ly * 0.6) | 0) % 8 < 2) k = 0;                                                // tummat poikkijuovat
+      else if (((x - ly * 0.6) | 0) % 8 === 4) k = 3;
+      if (ly < 2) k = 4;                                                                       // ruoti
+      put(x, y, F[k]);
     }
     g.putImageData(img, 0, 0);
   }, { mip: false });
@@ -120,6 +133,19 @@ export function makeArrow() {
     tris.push(...bent(pts, 5, U(0), U(32), V(64), V(0), 0.2, 0.1, 6));
     // vuoltu kärki: viisi tahkoa suippenee terävään, tummaksi karrastettuun päähän
     tris.push(...xf(prism([[0, 0.0062], [0.03, 0.0046], [0.06, 0.0022], [0.085, 0.0004]], 5, U(32), U(64), V(32), V(48), 0.2), { t: [pts[5][0], 0.3, pts[5][2]] }));
+    // sulat: kolme siivekettä tasavälein perässä; korkeimmillaan takaa, madaltuvat eteen, hieman kierteellä
+    const Y0 = -0.335, Y1 = -0.2, H = [[0, 0.017], [0.12, 0.02], [0.45, 0.016], [0.8, 0.008], [1, 0.002]];
+    for (let i = 0; i < 3; i++) {
+      const a0 = (i / 3) * Math.PI * 2 + 0.3;
+      const P = (t, h) => { const a = a0 + t * 0.12, r = 0.006 + h; return { p: [Math.cos(a) * r, Y0 + (Y1 - Y0) * t, Math.sin(a) * r], uv: [U(32 + t * 31), V(48 + (h > 0 ? 15 : 0))] }; };
+      for (let j = 0; j < H.length - 1; j++) {
+        const [t0, h0] = H[j], [t1, h1] = H[j + 1];
+        const a = P(t0, 0), b = P(t1, 0), c = P(t1, h1), d = P(t0, h0);
+        tris.push([a, b, c], [a, c, d]);
+      }
+    }
+    // sidonnat sulkien edessä ja takana
+    for (const y of [-0.333, -0.203]) tris.push(...xf(prism([[-0.005, 0.0078], [0.005, 0.0078]], 6, U(32), U(64), V(0), V(16)), { t: [0, y, 0] }));
     const grp = new THREE.Group();
     grp.add(new THREE.Mesh(flatGeo(tris), new THREE.MeshLambertMaterial({ map: tex(), flatShading: true, side: THREE.DoubleSide })));
     _arrow = grp;
