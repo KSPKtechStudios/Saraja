@@ -5,7 +5,7 @@
 //   pullea valkoinen jalka, jonka yläosassa on verkkokuvio ja tyvessä multaa.
 // Tuohi: kevyesti kaartuva tuohikappale, jonka reunat ovat repaleiset ja päät hieman käpristyneet. Ulkopinta
 //   valkoinen tummin vaakasuorin huokosviiruin, sisäpinta oranssinruskea.
-// Pihka: pelkkä kullankeltainen, valunut pihkamöhkäle; vaaleita kiiltoja ja muutama tumma roska.
+// Pihka: kiiltävä meripihkanvärinen möykky pyöreistä, toisiinsa valuneista pisaroista; sisällä roskia ja ilmakupla.
 // Kvartsi: yksi särmikäs maitokvartsin sirpale; tuoreet murtopinnat kirkkaat, alapinnassa ruostetahra.
 // Tuohiastia: tuohirove. Pyöreähkö, ylöspäin levenevä astia, suulla vitsavanne, joka on sidottu juurella;
 //   ulkona valkoinen tuohi, sisällä oranssinruskea. Vesiastiassa pinnalla vesi, jossa heijastuu valoa.
@@ -138,29 +138,45 @@ const tuohi = once('tuohi', () => {
 });
 
 // ---------- Pihka: pisarat kaarnalla ----------
-const RP = { a: [[120, 62, 10], [170, 100, 18], [214, 146, 34], [242, 190, 70], [255, 230, 150]], d: [[70, 40, 12], [96, 58, 16]] };
+const RP = { a: [[110, 48, 6], [160, 84, 10], [206, 128, 22], [236, 172, 46], [250, 212, 104], [255, 240, 186]], d: [[64, 32, 8], [92, 50, 12]] };
 function resinTex() {
   return pixTex((put) => {
-    // koko tekstuuri pihkaa: y 0 = yläpinta (vaalein), alas tummuu; kiiltoviirut, muutama roska ja kupla
+    // pystygradientti (v = korkeus): pohja syvää meripihkaa, yläosa kirkasta kultaa. Sisällä pari roskaa,
+    // ilmakupla ja kirkas "valo läpi" -alue alaosassa (läpikuultavuuden tuntu).
     for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) {
-      let k = y < 14 ? 3 : y < 34 ? 2 : y < 52 ? 1 : 0;
+      let k = y < 10 ? 4 : y < 24 ? 3 : y < 40 ? 2 : y < 54 ? 1 : 0;
+      if (y >= 40 && y < 52 && Math.hypot((x - 40) / 9, (y - 46) / 4) < 1) k = 3;                  // valo kuultaa läpi
       let c = RP.a[k];
-      if ((x % 21 === 5 && y > 3 && y < 12) || (x % 21 === 6 && y > 4 && y < 9)) c = RP.a[4];       // kiilto
-      if ((x === 14 && y === 26) || (x === 15 && y === 27) || (x === 44 && y === 18) || (x === 33 && y === 41)) c = RP.d[0];
-      if ((x === 52 && y === 33) || (x === 24 && y === 48)) c = RP.d[1];
-      if (Math.hypot(x - 38, y - 30) < 1.5) c = RP.a[4];                                            // kupla
+      if ((x === 18 && y === 30) || (x === 19 && y === 31) || (x === 47 && y === 22) || (x === 29 && y === 44)) c = RP.d[0];
+      if ((x === 9 && y === 37) || (x === 55 && y === 33)) c = RP.d[1];
+      if (Math.hypot(x - 33, y - 27) < 1.3) c = RP.a[5];                                            // ilmakupla
+      if (Math.hypot(x - 22, y - 6) < 2.2 || Math.hypot(x - 52, y - 9) < 1.4) c = RP.a[5];          // kiilto ylhäällä
       put(x, y, c);
     }
   });
 }
+// pyöreä pihkakupla: ikosaedri (taso 1), litistetty, hieman muhkurainen; uv = korkeuden mukaan (gradientti)
+function resinBlob(cx, cy, cz, r, sy, sx = 1, seed = 0) {
+  const ico = new THREE.IcosahedronGeometry(1, 1).toNonIndexed(), P = ico.attributes.position, tris = [], v = new THREE.Vector3();
+  const pt = (i) => {
+    v.fromBufferAttribute(P, i);
+    const j = 1 + (hash(Math.round(v.x * 50) + seed * 31 + 7, Math.round(v.y * 50 + v.z * 23) + 3) - 0.5) * 0.14;
+    const y = Math.max(-0.35, v.y) * sy * r * j;   // pohja litteä (pisara on valunut alustaa vasten)
+    return { p: [cx + v.x * r * sx * j, cy + y, cz + v.z * r * j], uv: UV(32 + v.x * 28 + v.z * 6, 46 - (v.y + 0.35) / 1.35 * 42) };
+  };
+  for (let t = 0; t < P.count; t += 3) tris.push([pt(t), pt(t + 1), pt(t + 2)]);
+  return tris;
+}
 const pihka = once('pihka', () => {
   const tex = resinTex();
-  // pihkamöhkäle: muhkurainen kupu, joka on valunut sivulle (+x), päällä pienempi pisara
-  const blob = lathe([[0, 0.062], [0.025, 0.066], [0.05, 0.054], [0.072, 0.034], [0.084, 0.012], [0.087, 0.0]], 10, [0, 64, 0, 63], null, [32, 50, 12],
-    (a) => 1 + 0.14 * Math.sin(a * 3 + 0.6) + 0.07 * Math.cos(a * 5), 0.15);
-  for (const t of blob) for (const v of t) { if (v.p[0] > 0) { v.p[0] *= 1 + v.p[0] * 2.2; v.p[1] *= 1 - v.p[0] * 2; } }
-  const lump = xf(lathe([[0, 0.036], [0.022, 0.033], [0.038, 0.016], [0.043, 0.0]], 8, [0, 64, 8, 50], null, null, (a) => 1 + 0.1 * Math.sin(a * 2), 0.4), { t: [-0.022, 0.06, 0.012] });
-  return grp(new THREE.Mesh(flatGeo([...blob, ...lump]), mat(tex, { sh: 90, sp: 0x806030, extra: { emissive: 0x2a1400 } })));
+  // möykky: iso kupu, sen päällä pienempi pisara, kylkeen valunut kieleke ja irtonainen pikkupisara
+  const tris = [
+    ...resinBlob(0, 0.02, 0, 0.055, 0.8, 1.15, 1),
+    ...resinBlob(-0.02, 0.058, 0.01, 0.032, 0.95, 1, 2),
+    ...resinBlob(0.055, 0.012, -0.012, 0.03, 0.6, 1.6, 3),
+    ...resinBlob(-0.062, 0.008, -0.03, 0.018, 0.8, 1, 4),
+  ];
+  return grp(new THREE.Mesh(flatGeo(tris), mat(tex, { sh: 110, sp: 0xc89650, extra: { emissive: 0x3a1c00 } })));
 });
 
 // ---------- Kvartsi: sirpale ----------
