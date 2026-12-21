@@ -2,6 +2,12 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
+## 2026-12-21 — Vadelma, lakka ja inventaarion välke (v0.90.8)
+- Lähteet: vadelmassa on noin 100 nystyrää, se on kartiomainen ja ontto. Lakassa on 5-25 isoa nystyrää, se on pyöreähkö ja meripihkan värinen, ja verhiö jää usein marjaan.
+- `aggregate()`: nystyrät ovat litistettyjä palloja, joiden napa osoittaa pinnan normaalin suuntaan (`setFromUnitVectors`), ja rivit annetaan listana [t, määrä, koko].
+- Vadelman onkalo kokeiltiin näkyviin, mutta käyttäjä ei halunnut sitä. Kärjet on nyt kallistettu katsojaan päin. Lakan `calyx()`: viisi `sepal()`-lehteä ja varren tynkä.
+- Inventaarion `invFlick` vaihdettiin `invGlow`-animaatioon (3 s, kirkkaus 1,07, hehku 2 px / 0,4). `invFlick` jäi elinvoimapalkin matalan tason varoitukseen.
+
 ## 2026-12-21 — Marjat (v0.90.7)
 - Uusi `src/berrymodels.js` (`BERRY_MODELS`), jonka itemicons.js liittää MODELS-listaan ITEM_MODELS-listan jälkeen. Vanhat sileät marjat (itemmodels.js) jäävät käyttämättä.
 - `sphere()`: low poly -pallo, jonka uv-alue on pikseleinä. `aggregate()`: kerrosmarja, jossa nystyrät ovat riveittäin profiilin `prof(t)` mukaisella pinnalla ja jonka sisällä on täyte.

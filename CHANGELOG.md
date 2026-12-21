@@ -2,6 +2,13 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
+## [0.90.8] — 2026-12-21
+### Muutettu
+- **Vadelma ja lakka on tehty uudelleen oikeiden marjojen mukaan.**
+  - **Vadelma:** kuvakkeessa on kolme kartiomaista, kirkkaanpunaista marjaa, joiden kärki on pyöreä. Niissä on kymmeniä isoja, pyöreitä ja tiiviisti pakattuja nystyröitä.
+  - **Lakka:** kuvakkeessa on kolme pyöreähköä, kullankeltaista marjaa, joissa on harvoja, isoja ja mehukkaita nystyröitä. Kahden marjan alla on kanta: viisi kärjestä ruskettunutta verholehteä ja lyhyt varren tynkä.
+- **Inventaarion valitun esineen välke on hillitympi.** Aiempi kirkas välke 1,4–1,8 sekunnin välein on vaihdettu pieneen, rauhalliseen hehkuun, joka himmenee ja voimistuu hitaasti 3 sekunnin jaksossa.
+
 ## [0.90.7] — 2026-12-21
 ### Muutettu
 - **Marjoilla on uudet mallit ja tekstuurit.** Kuvakkeissa on pelkät marjat, ilman lehtiä ja varsia. Tyyli on sama kuin kivikirveessä: low poly, litteä varjostus ja harkittu 64 × 64 px pikselitekstuuri ilman kohinaa.

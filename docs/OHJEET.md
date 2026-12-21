@@ -565,3 +565,6 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
     - "Ok." (hyväksytty)
 256. "Okei, sitten marjat. Niiden pitää olla oikeasti marjan näköisiä."
     - "Ei lehtiä, pelkät marjat! Mustikka ok, vadelma ja lakka ok."
+257. "Eikö, eivät nuo vadelma ja lakka näytä yhtään oikeilta, katsopa nyt netistä. Ja samalla kun teet ne, niin korjaa sellainen pieni ärsyttävä juttu, että kun inventaariossa ottaa jonkin esineen, niin se välke on aivan liian silmille hyppivä. Sellainen pieni välke, jatkuva fade out, fade in."
+    - "Ei vieläkään hyvät. Ei vadelmasta näe tuolla tavalla tuonne sisälle, ja muutenkin ei niin hyvä. Ja lakkojakin pitää olla esinekuvassa muutama, ja niissä on minusta joskus se kanta."
+    - "Ok, julkaise."
