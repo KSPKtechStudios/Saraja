@@ -8,6 +8,7 @@ import { hash } from './axe.js';
 import { makeStone } from './stone.js';
 import { makeRawMeat, makeRoast } from './meat.js';
 import { makeHide, makeBone } from './hidebone.js';
+import { GOODS_MODELS } from './goods.js';
 
 // ---------- Pikselimaalari ----------
 const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
@@ -481,18 +482,7 @@ export const ITEM_MODELS = {
 
   kivi: () => makeStone(),   // v0.91.7: louhittu graniittilohkare (stone.js)
 
-  kvartsi: () => {
-    const g = grp([lump(0.12, { seed: 7, amt: 0.35, scale: [1.3, 0.62, 1], facets: 5 }), phong(quartzMass(), { shininess: 60 })]);
-    const cm = phong(crystal(), { shininess: 90, specular: 0x666666 });
-    for (const [x, z, rx, rz, h, r] of [[0.02, 0, 0.05, -0.12, 0.2, 0.034], [-0.07, 0.02, 0.2, 0.45, 0.14, 0.026], [0.09, -0.02, -0.2, -0.6, 0.12, 0.024], [-0.01, -0.06, -0.55, 0.1, 0.1, 0.02]]) {
-      const body = new THREE.CylinderGeometry(r, r * 1.05, h, 6, 1, true);
-      const tip = at(new THREE.ConeGeometry(r, r * 1.7, 6, 1, true), M(0, h / 2 + r * 0.85, 0));
-      const c = merge([body, tip]); at(c, M(x, 0.02 + h / 2, z, rx, 0, rz));
-      const m = new THREE.Mesh(c, cm); m.castShadow = true; g.add(m);
-    }
-    return g;
-  },
-
+  kvartsi: () => GOODS_MODELS.kvartsi(),
   mustikka: () => {
     const bm = phong(blueberry(), { shininess: 18, specular: 0x222233 });
     const g = new THREE.Group();
@@ -512,46 +502,9 @@ export const ITEM_MODELS = {
   raakaliha: () => makeRawMeat(),     // v0.91.7: hirvenlihapala (meat.js)
   nahka: () => makeHide(),            // v0.91.7: peuranvuota (hidebone.js)
   luu: () => makeBone(),              // v0.91.7: hirven reisiluu (hidebone.js)
-  sieni: () => {
-    const V = (a) => a.map(([x, y]) => new THREE.Vector2(x, y));
-    const stem = new THREE.LatheGeometry(V([[0, 0], [0.038, 0.004], [0.05, 0.03], [0.046, 0.07], [0.036, 0.11], [0.03, 0.135]]), 16);
-    const top = new THREE.LatheGeometry(V([[0.0, 0.205], [0.04, 0.2], [0.075, 0.185], [0.1, 0.16], [0.112, 0.135], [0.108, 0.122]]), 20);
-    const under = new THREE.LatheGeometry(V([[0.108, 0.122], [0.08, 0.124], [0.05, 0.128], [0.028, 0.132]]), 20);
-    return grp([stem, lam(stemTex())], [top, lam(capTex(), { side: THREE.DoubleSide })], [under, lam(poreTex(), { side: THREE.DoubleSide })]);
-  },
-
-  tuohi: () => {
-    // kääritty tuohilevy: spiraali, jonka uloin kierros aukeaa hieman
-    const pos = [], uv = [], idx = [], NA = 60, NZ = 6, L = 0.26;
-    let s = 0, prev = null;
-    for (let i = 0; i <= NA; i++) {
-      const th = (i / NA) * Math.PI * 3.4, r = 0.016 + th * 0.0085 + (i > NA * 0.85 ? (i - NA * 0.85) * 0.0025 : 0);
-      const x = Math.cos(th) * r, y = Math.sin(th) * r;
-      if (prev) s += Math.hypot(x - prev[0], y - prev[1]);
-      prev = [x, y];
-      for (let j = 0; j <= NZ; j++) { pos.push(x, y, (j / NZ - 0.5) * L); uv.push(s / 0.3, j / NZ); }
-    }
-    for (let i = 0; i < NA; i++) for (let j = 0; j < NZ; j++) { const a = i * (NZ + 1) + j, b = a + NZ + 1; idx.push(a, b, a + 1, a + 1, b, b + 1); }
-    const geo = new THREE.BufferGeometry();
-    geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
-    geo.setIndex(idx); geo.computeVertexNormals();
-    const g = grp([geo, lam(birchBark('birchSheet'), { side: THREE.FrontSide })], [geo, lam(innerBark(), { side: THREE.BackSide })]);
-    g.rotation.set(0.25, 0.5, 0.1); return wrapG(g);
-  },
-
-  pihka: () => {
-    const chip = new THREE.BoxGeometry(0.22, 0.16, 0.035, 6, 6, 1);
-    displace(chip, (v) => { v.z += (f3(v.x * 12, v.y * 12, 1, 9) - 0.5) * 0.02; v.x *= 1 + (f3(v.y * 9, 2, 3, 8) - 0.5) * 0.15; });
-    const g = grp([chip, lam(pineBark())]);
-    const rm = phong(resinTex(), { shininess: 110, specular: 0xffe0a0, emissive: 0x3a1800, transparent: true, opacity: 0.94 });
-    for (const [x, y, s, l] of [[0.02, 0.01, 1, 1.5], [-0.06, 0.03, 0.75, 1.9], [0.07, -0.02, 0.6, 1.3], [-0.02, -0.05, 0.5, 1.1]]) {
-      const b = new THREE.SphereGeometry(0.03 * s, 16, 12);
-      displace(b, (v) => { if (v.y < 0) { v.y *= l; v.x *= 1 + v.y * 6; } v.z *= 0.7; v.multiplyScalar(1 + (f3(v.x * 60, v.y * 60, v.z * 60, 3) - 0.5) * 0.15); });
-      const m = new THREE.Mesh(at(b, M(x, y, 0.024 * s + 0.012)), rm); g.add(m);
-    }
-    return g;
-  },
-
+  sieni: () => GOODS_MODELS.sieni(),
+  tuohi: () => GOODS_MODELS.tuohi(),
+  pihka: () => GOODS_MODELS.pihka(),
   soihtu: () => {
     const stick = tube([[0, -0.2, 0], [0.003, 0, 0.002], [0, 0.2, -0.002], [0.002, 0.34, 0]], (t) => 0.019 - t * 0.003, 8, { vRep: 2 });
     const head = new THREE.CylinderGeometry(0.044, 0.036, 0.15, 16, 4);
@@ -628,17 +581,8 @@ export const ITEM_MODELS = {
     return grp([geo, lam(at2)], [burr, lam(at2)]);
   },
 
-  tuohiastia: (water = false) => {
-    const V = (a) => a.map(([x, y]) => new THREE.Vector2(x, y));
-    const body = new THREE.LatheGeometry(V([[0.118, 0.0], [0.12, 0.05], [0.125, 0.12], [0.132, 0.2]]), 24);
-    const g = grp([body, lam(birchBark('birchRove', true))], [body, lam(innerBark(), { side: THREE.BackSide })]);
-    g.add(new THREE.Mesh(at(new THREE.CircleGeometry(0.118, 24), M(0, 0.008, 0, -Math.PI / 2)), lam(endGrain('endS', { r: 0, pal: PAL.heart }, [150, 112, 70], PAL.spruce))));
-    g.add(new THREE.Mesh(at(new THREE.TorusGeometry(0.133, 0.009, 6, 32), M(0, 0.2, 0, Math.PI / 2)), lam(cordTex('cord', PAL.cord))));
-    g.add(new THREE.Mesh(at(new THREE.TorusGeometry(0.12, 0.007, 6, 32), M(0, 0.01, 0, Math.PI / 2)), lam(cordTex('cord', PAL.cord))));
-    if (water) g.add(new THREE.Mesh(at(new THREE.CircleGeometry(0.128, 24), M(0, 0.17, 0, -Math.PI / 2)), phong(waterTex(), { shininess: 120, specular: 0x99bbcc })));
-    return g;
-  },
-  vesiastia: () => ITEM_MODELS.tuohiastia(true),
+  tuohiastia: () => GOODS_MODELS.tuohiastia(),
+  vesiastia: () => GOODS_MODELS.vesiastia(),
 };
 
 // Vadelma / lakka: nystyrät kupolin pinnalla (sisältä ontto kuin sormustin), lehdet alla
