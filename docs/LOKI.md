@@ -2,6 +2,17 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
+## 2026-12-21 — Hirvensarvi ja siitä sahattu sarvihakku (v0.89.5)
+- Uusi tiedosto `src/antler.js`:
+  - `antlerTris(cut)` tuottaa sarven kolmiot ja `makeAntler()` koko sarven (esineen "sarvi" kuvake).
+  - Runko kapenee tyvestä latvaan (0,033 → 0,0155 m) ja kaartuu loivasti.
+  - Kulmahaara lähtee kohdasta y 0,048, keskihaara kohdasta 0,255, ja latvassa on kolmihaarainen kruunu, jonka kärjet hajaantuvat myös syvyyssuunnassa.
+  - Haarojen tyvi levenee: ensimmäinen piste on rungon sisällä säteellä 1,25 × (kruunussa 0,8).
+  - Kun `cut` on annettu, runko katkaistaan sahauskorkeuteen ja sen yläpuoliset haarat jätetään pois. Sahauspinnassa on vaalea tiivis rengas ja tummempi, hieman kovera ydin.
+- Sarvihakku (`makePick`): pään muoto on `antlerTris(0.13)` muunnoksella (x + 0,006, 0,535 − y, −z) eli ylösalaisin. Varren pää kapenee 0,014 m:iin ja jatkuu sarven sisään.
+- Kiertoviittaus axe.js ↔ antler.js on turvallinen, koska kumpikaan ei käytä toista moduulin ladatessa.
+- Esinemalleista valmiina kivikirveen tyyliin: kivikirves, kvartsikirves, sarvihakku ja hirvensarvi.
+
 ## 2026-12-21 — Sarvihakun sarvi referenssikuvien mukaan (v0.89.4)
 - Käyttäjän kuvista poimitut tunnusmerkit:
   - paksu, tasavahvuinen runko, joka taittuu kulmikkaasti haarakohdissa;

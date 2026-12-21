@@ -18,6 +18,7 @@
 import * as THREE from 'three';
 import { armIK, bodyFrame, clavicle, rotW } from './fight.js';
 import { canvasTex } from './textures.js';
+import { antlerTris, antlerMaterial } from './antler.js';
 
 export const SWING_T = 1.5;     // koko heilautus (s): raskas kirves
 export const SWING_HIT = 0.92;  // osumahetki
@@ -349,54 +350,23 @@ export function makePick() {
   if (!_pick) {
     const tex = pickTexture();
     const U = (px) => px / 64, Vv = (px) => 1 - px / 64;
-    const wood = [], horn = [], bark = [];
+    const wood = [], bark = [];
     // oksainen karahka: mutkia, paksunnoksia oksankohdissa
     wood.push(...prism([[-0.16, 0.019, 0.003, 0], [-0.13, 0.022, 0.001, 0.001], [-0.08, 0.02, -0.002, 0.002], [-0.02, 0.021, -0.001, 0], [0.04, 0.024, 0.002, -0.002],
-      [0.09, 0.021, 0.004, 0], [0.16, 0.02, 0.002, 0.002], [0.22, 0.023, -0.002, 0.001], [0.28, 0.021, -0.003, -0.001], [0.35, 0.022, 0, 0], [0.44, 0.021, 0.002, 0], [0.475, 0.019, 0.003, 0]],
+      [0.09, 0.021, 0.004, 0], [0.16, 0.02, 0.002, 0.002], [0.22, 0.023, -0.002, 0.001], [0.28, 0.021, -0.003, -0.001], [0.35, 0.021, 0, 0], [0.395, 0.019, 0, 0], [0.41, 0.0155, 0, 0], [0.45, 0.014, 0, 0]],
       7, U(0), U(32), Vv(0), Vv(64) + 0.001, 0.4));
     // katkaistut oksantyngät
     for (const [y, rz, rx, l, r] of [[0.04, 1.0, 0.6, 0.036, 0.01], [0.19, -1.1, -0.4, 0.03, 0.009], [0.29, 0.9, -1.9, 0.026, 0.008], [-0.1, -0.9, 2.2, 0.028, 0.008], [0.12, 0.8, 2.6, 0.02, 0.007]])
       wood.push(...xf(prism([[0, r], [l * 0.8, r * 0.85], [l, r * 0.7]], 5, U(0), U(8), Vv(10), Vv(16)), { rz, rx, t: [0, y, 0] }));
-    // Sarvi: paksu, lähes tasavahvuinen runko, joka taittuu kulmikkaasti haaran kohdalla (ei tasaista kaarta).
-    // Tyvessä rosoinen ruusuke, rungon tyvipuolella esiin nousevia helmiä. Haara on lähes suora ja suippenee vasta
-    // kärjestä. Rungon pää on hakun piikki: suora, alaspäin osoittava ja kärjestä kulunut.
-    const beam = [[-0.088, 0.441, 0.002, 0.025], [-0.06, 0.44, 0.001, 0.0245], [-0.025, 0.438, -0.002, 0.024], [0.01, 0.437, -0.003, 0.0235], [0.045, 0.434, 0, 0.023],
-      [0.07, 0.43, 0.003, 0.0235], [0.1, 0.418, 0.004, 0.021], [0.135, 0.401, 0.004, 0.02], [0.17, 0.382, 0.002, 0.019], [0.2, 0.364, 0, 0.0175],
-      [0.226, 0.346, -0.002, 0.015], [0.246, 0.33, -0.003, 0.011], [0.26, 0.318, -0.004, 0.006], [0.268, 0.311, -0.004, 0.0015]];
-    horn.push(...bent(beam, 8, U(32), U(64), Vv(0), Vv(48), 0.2, 0.22, 3));
-    // haara: lähtee taitteesta ylös ja eteen, levenee tyvestään runkoon
-    horn.push(...bent([[0.052, 0.438, 0, 0.02], [0.066, 0.46, 0.002, 0.016], [0.079, 0.484, 0.004, 0.0145], [0.091, 0.507, 0.005, 0.0135],
-      [0.101, 0.527, 0.006, 0.011], [0.108, 0.542, 0.006, 0.0065], [0.111, 0.552, 0.006, 0.0015]], 7, U(32), U(64), Vv(14), Vv(48), 0.5, 0.2, 7));
-    // pieni nystyrä: neljä kolmiota normaalin suuntaan
-    const V3 = THREE.Vector3;
-    const bump = (c, nrm, h, w, uv) => {
-      const t1 = new V3().crossVectors(nrm, Math.abs(nrm.y) < 0.9 ? new V3(0, 1, 0) : new V3(1, 0, 0)).normalize(), t2 = new V3().crossVectors(nrm, t1);
-      const apex = { p: c.clone().addScaledVector(nrm, h).toArray(), uv }, q = [0, 1, 2, 3].map((i) => ({ p: c.clone().addScaledVector(t1, Math.cos(i * Math.PI / 2) * w).addScaledVector(t2, Math.sin(i * Math.PI / 2) * w).addScaledVector(nrm, -0.002).toArray(), uv }));
-      for (let i = 0; i < 4; i++) horn.push([q[i], q[(i + 1) % 4], apex]);
-    };
-    const onBeam = (f, an, out = 0) => {
-      const i = Math.floor(f), u = f - i, a = beam[i], b = beam[i + 1];
-      const c = new V3(a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u), T = new V3(b[0] - a[0], b[1] - a[1], b[2] - a[2]).normalize();
-      const N = new V3().crossVectors(T, new V3(0, 0, 1)).normalize(), B = new V3().crossVectors(N, T), r = a[3] + (b[3] - a[3]) * u;
-      const nrm = N.multiplyScalar(Math.cos(an)).addScaledVector(B, Math.sin(an)).normalize();
-      return [c.addScaledVector(nrm, r * 0.97 + out), nrm];
-    };
-    // ruusuke: kaksi riviä isoja, epätasaisia nystyröitä tyven ympärillä
-    horn.push(...bent([[-0.09, 0.441, 0.002, 0.027], [-0.084, 0.441, 0.002, 0.033], [-0.076, 0.441, 0.002, 0.034], [-0.068, 0.441, 0.002, 0.026]], 11, U(32), U(64), Vv(2), Vv(7), 0, 0.4, 5));
-    for (let i = 0; i < 11; i++) { const [c, n] = onBeam(0.55, (i / 11) * Math.PI * 2 + hash(i, 30), 0.008); bump(c, n, 0.003 + hash(i, 31) * 0.003, 0.005, [U(40), Vv(4.5)]); }
-    // helmet: pieniä, teräviä nystyröitä rungon tyvipuolella, harvenevat kärkeä kohti
-    for (let i = 0; i < 34; i++) {
-      const f = 1 + Math.pow(hash(i, 41), 1.4) * 4.5, an = hash(i, 42) * Math.PI * 2;
-      const [c, n] = onBeam(f, an, -0.001); bump(c, n, 0.0018 + hash(i, 43) * 0.002, 0.0035, [U(34.5), Vv(0.5)]);
-    }
-    // tuohisuikaleet: vinot kierrokset varren ympäri sarven ala- ja yläpuolella sekä ristiin sarven yli
-    const band = (h, r) => prism([[-h, r], [h, r + 0.001]], 7, U(32), U(64), Vv(48), Vv(64), 0.3);
-    bark.push(...xf(band(0.014, 0.024), { rz: 0.16, rx: 0.12, t: [0.002, 0.398, 0] }));
-    bark.push(...xf(band(0.01, 0.023), { rz: -0.2, rx: -0.1, t: [0.002, 0.374, 0] }));
-    for (const [rz, dx] of [[0.8, 0], [-0.8, 0.003]]) {
-      const strap = prism([[-0.05, 0.006], [0.05, 0.006]], 4, U(32), U(64), Vv(48), Vv(64), 0.785).map((tr) => tr.map((q) => ({ p: [q.p[0], q.p[1], q.p[2] * 5.4], uv: q.uv })));
-      bark.push(...xf(strap, { rz, t: [dx, 0.425, 0] }));
-    }
+    // Sarvipää: hirvensarvesta (antler.js) on sahattu poikki tyvipala heti kulmahaaran yläpuolelta. Pala on käännetty
+    // ylösalaisin varren päähän: ruusuke on ylhäällä nuppina, kulmahaara osoittaa eteen ja kaartuu alas hakun piikiksi.
+    // Varren kavennettu pää on upotettu sahauspinnan huokoiseen ytimeen, ja varsi on vahvistettu sen alta tuohisidonnalla.
+    const CUT = 0.13, TOP = 0.405 + CUT;
+    const horn = antlerTris(CUT).map((tr) => tr.map((q) => ({ p: [q.p[0] + 0.006, TOP - q.p[1], -q.p[2]], uv: q.uv })));
+    // tuohisidonta varressa heti sahauspinnan alla (sahattu pinta jää näkyviin)
+    const band = (h, r) => prism([[-h, r], [h, r + 0.001]], 9, U(32), U(64), Vv(48), Vv(64), 0.3);
+    bark.push(...xf(band(0.009, 0.0205), { rz: 0.06, rx: 0.05, t: [0.001, 0.392, 0] }));
+    bark.push(...xf(band(0.006, 0.0215), { rz: -0.14, rx: -0.08, t: [0.001, 0.372, 0] }));
     // naava: harmaat, riippuvat jäkälätupsut (ristikkäiset tasot, läpinäkyvä pikselitekstuuri) sidonnan alla ja varressa
     const naava = [];
     const tuft = (th, y0, len, w, r = 0.023) => {
@@ -411,7 +381,7 @@ export function makePick() {
         }
       }
     };
-    tuft(0.9, 0.372, 0.1, 0.036, 0.026); tuft(-2.0, 0.368, 0.075, 0.032, 0.026); tuft(2.4, 0.2, 0.08, 0.034); tuft(-0.5, 0.1, 0.06, 0.028);
+    tuft(0.9, 0.366, 0.1, 0.036, 0.023); tuft(-2.0, 0.364, 0.075, 0.032, 0.023); tuft(2.4, 0.2, 0.08, 0.034); tuft(-0.5, 0.1, 0.06, 0.028);
     const naavaTex = canvasTex(16, 32, (g) => {
       const img = g.createImageData(16, 32), NP = [[78, 86, 72], [108, 118, 100], [136, 146, 126], [162, 170, 150]];
       for (let x = 0; x < 16; x++) {
@@ -426,7 +396,7 @@ export function makePick() {
     }, { mip: false });
     const mat = new THREE.MeshLambertMaterial({ map: tex, flatShading: true, side: THREE.DoubleSide });
     const grp = new THREE.Group();
-    grp.add(new THREE.Mesh(flatGeo([...wood, ...bark]), mat), new THREE.Mesh(flatGeo(horn), mat),
+    grp.add(new THREE.Mesh(flatGeo([...wood, ...bark]), mat), new THREE.Mesh(flatGeo(horn), antlerMaterial()),
       new THREE.Mesh(flatGeo(naava), new THREE.MeshLambertMaterial({ map: naavaTex, alphaTest: 0.5, side: THREE.DoubleSide })));
     _pick = grp;
   }

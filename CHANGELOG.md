@@ -2,6 +2,18 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
+## [0.89.5] — 2026-12-21
+### Muutettu
+- **Hirvensarvella on uusi malli**, joka on tehty käyttäjän referenssikuvien mukaan:
+  - luunvalkoinen, ja tyvessä on rosoinen ruusuke ja helmiä;
+  - pitkä, kaartuva kulmahaara lähtee aivan tyvestä, ja lisäksi on kaartuva keskihaara;
+  - latvassa on kolmihaarainen kruunu;
+  - pinnassa kulkevat pitkittäiset uurteet.
+- **Sarvihakku tehdään nyt samasta sarvesta.**
+  - Sarvesta on sahattu poikki tyvipala heti kulmahaaran yläpuolelta. Pala on käännetty ylösalaisin varren päähän, joten ruusuke on ylhäällä nuppina ja kulmahaara kaartuu eteen ja alas hakun piikiksi.
+  - Varren kavennettu pää on upotettu sarven sahattuun, huokoiseen ytimeen, ja varsi on vahvistettu tuohisidonnalla.
+  - Varressa on edelleen oksankohtia ja vähän naavaa.
+
 ## [0.89.4] — 2026-12-21
 ### Muutettu
 - **Sarvihakun sarvi on tehty uudelleen oikeiden hirvieläinten sarvien mukaan.** Se ei ole enää sileä, valkoinen kaari.

@@ -34,18 +34,28 @@ export function antlerTexture() {
   }, { mip: false });
 }
 // Ruusukkeen tekstuuri (8 x 8): tumma, rosoinen
-const burrUV = [0.5 / 64, 1 - 2.5 / 64], pearlUV = [3.5 / 64, 1 - 50.5 / 64];
+const burrUV = [0.5 / 64, 1 - 2.5 / 64], pearlUV = [2.5 / 64, 1 - 30.5 / 64];
 
-let _geo = null, _mat = null;
-export function makeAntler() {
-  if (!_geo) {
+// Sarven kolmiot. cut = sahauskorkeus (m): runko katkaistaan siitä, ja sen yläpuolinen osa (keskihaara, kruunu) jää pois.
+// Sahauspinnassa vaalea, tiivis kuori ja sisällä tummempi huokoinen ydin.
+export function antlerTris(cut = Infinity) {
+  {
     const V3 = THREE.Vector3, tris = [];
     const V = (y) => 1 - y / 64;
     // runko: [x, y, z, säde]; taitteet kulmahaaran (y 0,07) ja keskihaaran (y 0,27) kohdalla
     // runko kapenee tyvestä latvaan ja kaartuu loivasti: tyveltä taakse, latvalla takaisin eteen
     const beam = [[0, 0.012, 0, 0.033], [0.006, 0.05, 0, 0.03], [0.004, 0.09, 0.002, 0.0275], [-0.008, 0.14, 0.005, 0.0255], [-0.022, 0.2, 0.009, 0.0235],
       [-0.032, 0.26, 0.012, 0.0215], [-0.036, 0.32, 0.013, 0.02], [-0.032, 0.38, 0.012, 0.0185], [-0.022, 0.44, 0.009, 0.017], [-0.012, 0.485, 0.006, 0.0155], [-0.008, 0.5, 0.006, 0.011]];
-    tris.push(...bent(beam, 10, 0, 1, V(0), V(40), 0.1, 0.2, 11));
+    if (cut < 1) {
+      const k = beam.findIndex((q) => q[1] >= cut), a = beam[k - 1], b = beam[k], u = (cut - a[1]) / (b[1] - a[1]);
+      beam.splice(k, beam.length, a.map((v, j) => v + (b[j] - v) * u));
+    }
+    tris.push(...bent(beam, 10, 0, 1, V(0), V(40 * Math.min(1, cut / 0.5)), 0.1, 0.2, 11));
+    if (cut < 1) {
+      const e = beam[beam.length - 1], cx = e[0], cz = e[2], r = e[3] * 0.98;
+      tris.push(...bent([[cx, cut, cz, r], [cx, cut + 0.0004, cz, r * 0.62]], 10, 0, 1, V(63), V(63), 0.1));     // tiivis kuori: vaalea rengas
+      tris.push(...bent([[cx, cut + 0.0004, cz, r * 0.62], [cx, cut - 0.002, cz, 0.0005]], 10, 0, 0.1, V(8), V(10), 0.1));   // huokoinen ydin, hieman kovera
+    }
     // tyven katkaisupinta ja ruusuke: rosoinen rengas, joka halaa rungon tyveä
     tris.push(...bent([[0, -0.004, 0, 0.03], [0, 0.003, 0, 0.04], [0, 0.014, 0, 0.043], [0, 0.026, 0, 0.035], [0, 0.032, 0, 0.03]], 14, 0, 0.125, V(0), V(5), 0, 0.5, 12));
     // haarat kaartuvat: lähtevät loivasti eteen ja nousevat kärkeä kohti ylös
@@ -58,11 +68,11 @@ export function makeAntler() {
     tine([[0.004, 0.048, 0.002, 0.021], [0.04, 0.056, 0.006, 0.017], [0.085, 0.07, 0.01, 0.0145], [0.13, 0.095, 0.012, 0.0125], [0.165, 0.13, 0.012, 0.0098],
       [0.19, 0.17, 0.011, 0.0068], [0.202, 0.205, 0.01, 0.0036], [0.205, 0.224, 0.01, 0.0011]], 21);
     // keskihaara
-    tine([[-0.03, 0.255, 0.012, 0.0165], [0.005, 0.265, 0.016, 0.0135], [0.045, 0.285, 0.019, 0.011], [0.078, 0.315, 0.02, 0.0085], [0.098, 0.35, 0.019, 0.0055], [0.106, 0.376, 0.018, 0.0012]], 22);
+    if (cut > 0.3) tine([[-0.03, 0.255, 0.012, 0.0165], [0.005, 0.265, 0.016, 0.0135], [0.045, 0.285, 0.019, 0.011], [0.078, 0.315, 0.02, 0.0085], [0.098, 0.35, 0.019, 0.0055], [0.106, 0.376, 0.018, 0.0012]], 22);
     // latvan kruunu: kolme hajaantuvaa kärkeä
-    tine([[-0.008, 0.495, 0.006, 0.0135], [0.02, 0.528, 0.012, 0.0112], [0.04, 0.563, 0.02, 0.0086], [0.052, 0.598, 0.026, 0.0056], [0.056, 0.624, 0.028, 0.0012]], 23, 0.85, 36);
-    tine([[-0.008, 0.497, 0.007, 0.0135], [-0.012, 0.54, -0.006, 0.0112], [-0.012, 0.58, -0.02, 0.0082], [-0.008, 0.615, -0.03, 0.0052], [-0.005, 0.64, -0.034, 0.0012]], 24, 0.85, 36);
-    tine([[-0.01, 0.493, 0.008, 0.013], [-0.038, 0.518, 0.02, 0.0105], [-0.06, 0.548, 0.03, 0.0082], [-0.074, 0.578, 0.036, 0.0052], [-0.08, 0.6, 0.038, 0.0012]], 25, 0.85, 36);
+    if (cut > 0.6) tine([[-0.008, 0.495, 0.006, 0.0135], [0.02, 0.528, 0.012, 0.0112], [0.04, 0.563, 0.02, 0.0086], [0.052, 0.598, 0.026, 0.0056], [0.056, 0.624, 0.028, 0.0012]], 23, 0.85, 36);
+    if (cut > 0.6) tine([[-0.008, 0.497, 0.007, 0.0135], [-0.012, 0.54, -0.006, 0.0112], [-0.012, 0.58, -0.02, 0.0082], [-0.008, 0.615, -0.03, 0.0052], [-0.005, 0.64, -0.034, 0.0012]], 24, 0.85, 36);
+    if (cut > 0.6) tine([[-0.01, 0.493, 0.008, 0.013], [-0.038, 0.518, 0.02, 0.0105], [-0.06, 0.548, 0.03, 0.0082], [-0.074, 0.578, 0.036, 0.0052], [-0.08, 0.6, 0.038, 0.0012]], 25, 0.85, 36);
     // nystyrät: neljä kolmiota pinnan normaalin suuntaan
     const bump = (c, nrm, h, w, uv) => {
       const t1 = new V3().crossVectors(nrm, Math.abs(nrm.y) < 0.9 ? new V3(0, 1, 0) : new V3(1, 0, 0)).normalize(), t2 = new V3().crossVectors(nrm, t1);
@@ -84,13 +94,17 @@ export function makeAntler() {
     }
     // helmet rungon tyvipuolella, harvenevat ylöspäin
     for (let i = 0; i < 70; i++) {
-      const f = 0.3 + Math.pow(hash(i, 5), 2) * 5.5, an = hash(i, 6) * Math.PI * 2;
+      const f = Math.min(beam.length - 1.15, 0.3 + Math.pow(hash(i, 5), 2) * 5.5), an = hash(i, 6) * Math.PI * 2;
       const [c, n] = onBeam(f, an, -0.0008);
-      bump(c, n, 0.003 + hash(i, 7) * 0.004 * (1 - f / 7), 0.0042, pearlUV);
+      bump(c, n, 0.002 + hash(i, 7) * 0.0025 * (1 - f / 7), 0.0042, pearlUV);
     }
-    _geo = flatGeo(tris);
-    _mat = new THREE.MeshLambertMaterial({ map: antlerTexture(), flatShading: true, side: THREE.DoubleSide });
+    return tris;
   }
+}
+let _geo = null, _mat = null;
+export const antlerMaterial = () => (_mat ||= new THREE.MeshLambertMaterial({ map: antlerTexture(), flatShading: true, side: THREE.DoubleSide }));
+export function makeAntler() {
+  if (!_geo) { _geo = flatGeo(antlerTris()); antlerMaterial(); }
   const m = new THREE.Mesh(_geo, _mat);
   m.castShadow = true;
   m.name = 'sarvi';

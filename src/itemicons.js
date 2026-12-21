@@ -7,6 +7,7 @@
 // low poly -muodoista, joiden tahkoilla on oma väri (litteä varjostus, kiinteä hajautus eikä satunnaisuutta).
 import * as THREE from 'three';
 import { makeAxe, makeGroundAxe, makePick, hash } from './axe.js';
+import { makeAntler } from './antler.js';
 import { makeClub } from './club.js';
 import { ITEM_MODELS } from './itemmodels.js';
 
@@ -212,10 +213,13 @@ const MODELS = {
 
 // v0.89: laadukkaat tekstuuroidut mallit korvaavat vanhat palikat (kirveet, nuija ja sarvihakku omista tiedostoistaan)
 Object.assign(MODELS, ITEM_MODELS);
+// v0.89.5: hirvensarvi omana mallinaan (antler.js), sama sarvi josta sarvihakun pää on sahattu
+MODELS.sarvi = () => makeAntler();
 
 // kuvakkeen asento: pitkät esineet vinottain (varsi vasemmalta alhaalta oikealle ylös)
 const POSE = {
   kivikirves: [0, 0.5, -0.75], hiottukirves: [0, 0.5, -0.75], sarvikuokka: [0, 0.5, -0.75], nuija: [0, 0.5, -0.75], vasara: [0, 0.5, -0.75], soihtu: [0, 0.4, -0.6],
+  sarvi: [0, 0.6, -0.35],
   keihas: [0, 0.3, -0.785], puunuoli: [0, 0.3, -0.785], jousi: [0, 0.2, -0.6],
 };
 

@@ -104,6 +104,6 @@ Uudelle saavutukselle piirretään oma kuvake `ACH_ICONS`-listaan. Ilman sitä k
 
 - **Mallityö on kivikirves.** Esineet ovat low poly -malleja (litteä varjostus, vähän tahkoja). Tekstuuri on pieni ja käsin harkittu pikselitekstuuri (64 × 64 px), ja siinä on rajattu väriportaikko.
 - Ei satunnaiskohinaa eikä "realistisia" fotomaisia tekstuureja; jokainen pikseli tulee harkitusta muodosta (halkeama, syy, lohkeama, kiilto).
-- Esineet tehdään uudelleen **yksi kerrallaan**, ja tyyli sovitaan käyttäjän kanssa. Valmiit: kivikirves, kvartsikirves, sarvihakku (harmaanbeige, uurteinen hirvensarvi ruusukkeineen, helmineen ja yhdellä lyhyellä haaralla, oksainen varsi, tuohisidonta, vähän roikkuvaa naavaa).
+- Esineet tehdään uudelleen **yksi kerrallaan**, ja tyyli sovitaan käyttäjän kanssa. Valmiit: kivikirves, kvartsikirves, hirvensarvi (luunvalkoinen, ruusuke, kaartuvat haarat, kolmihaarainen kruunu) ja sarvihakku (sarven tyvipala on sahattu poikki kulmahaaran yläpuolelta ja käännetty ylösalaisin varren päähän: ruusuke nuppina, kulmahaara piikkinä; oksainen varsi upotettu sarven ytimeen, tuohisidonta, vähän naavaa). Sarvi tehtiin ensin yksinään ja kiinnitettiin vasta sitten: hyvä työtapa myös muille esineille.
 - Tasojen tuntu: kivikirves on kyhätty (kiero risu, naru). Kvartsikirves on jalompi: suora, osin kuorittu varsi ja paksunnettuun päähän kiilattu, hiottu terä ilman narua.
 

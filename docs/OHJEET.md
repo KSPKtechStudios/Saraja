@@ -531,3 +531,6 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
     - "Eikö se sarvi voisi olla valkoinen? Tuo sarvi ei ole minun mielestäni yhtään hienon näköinen tai edes äkkiseltään tunnistettavissa sarveksi. Ja laita vähän jotakin tuohta roikkumaan vaikka siitä puuvarresta."
 242. Sarvihakku: "No eikun, ei tuohta laiteta sittenkään roikkumaan, vaan sellaista harmaata naavaa vaikka vähän. Ja muutenkin nyt tuossa sarvessa on liikaa piikkejä. Yksi piikki riittää, ja se saa olla lyhyempi."
 243. (Kolme kuvaa oikeista hirvieläinten sarvista) "Katsos kun ei tuo sinun omasi vieläkään näytä niin kuin ollenkaan sarvelta, ei se ole pelkkä valkoinen banaani."
+244. Sarvi omana mallinaan: "No jos lähestytään sitä kautta, että teet ensin sarven 3D-mallin pelkästään. Ei mitään muuta. Mallailet pelkän sarven."
+    - "Sen väri voisi olla valkoisempi, ja tarkastelepas minun kuviani vielä tarkemmin, tuo on vähän vielä sinnepäin."
+    - "Okei, no kelpuutetaan. Nyt pohdit, miten tuon saisi kiinni tuohon sarvihakun varteen fiksusti. Se on niin kuin sahattu muka jostakin kohtaa poikki."
