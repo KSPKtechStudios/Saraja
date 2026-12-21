@@ -415,7 +415,7 @@ const DOF_FS = `
   }`;
 
 const GRADE_FS = `
-  uniform sampler2D tDiffuse; uniform float night; uniform float forest; uniform float lehto; uniform float time; uniform float grain; uniform float ca;
+  uniform sampler2D tDiffuse; uniform sampler2D tDepth; uniform float night; uniform float forest; uniform float lehto; uniform float time; uniform float grain; uniform float ca;
   varying vec2 vUv;
   void main(){
     vec2 dc = vUv - 0.5;
@@ -428,7 +428,7 @@ const GRADE_FS = `
     c = mix(c, c * vec3(0.92, 1.0, 0.97), forest * 0.4);
     // yönäkö: hämärässä silmä ei erota värejä -> pimeät kohdat sinertävän harmaiksi ja hieman tummemmiksi;
     // soihdun ja nuotion valaisemat kirkkaat kohdat säilyttävät lämpimän värinsä
-    float sc = night * (1.0 - smoothstep(0.05, 0.32, l));
+    float sc = night * (1.0 - smoothstep(0.05, 0.32, l)) * step(textureLod(tDepth, vUv, 0.0).x, 0.99992);   // taivas säilyttää värinsä
     c = mix(c, vec3(l) * vec3(0.78, 0.9, 1.22) * 0.85, sc * 0.65);
     c *= 1.0 - 0.22 * pow(length(dc * vec2(1.1, 1.3)), 2.4);
     float n = fract(sin(dot(vUv * 1000.0 + time, vec2(12.9898, 78.233))) * 43758.5453) - 0.5;
@@ -493,7 +493,8 @@ export class Post {
     this.composer = new EffectComposer(renderer);
     this.composer.addPass(new FramePass(this));
     this.bloom = new UnrealBloomPass(new THREE.Vector2(W, H), 0.07, 0.35, 1.8);
-    this.grade = new ShaderPass({ uniforms: { tDiffuse: { value: null }, night: { value: 0 }, forest: { value: 0 }, lehto: { value: 0 }, time: { value: 0 }, grain: { value: 1 }, ca: { value: 1 } }, vertexShader: VS, fragmentShader: GRADE_FS });
+    this.grade = new ShaderPass({ uniforms: { tDiffuse: { value: null }, night: { value: 0 }, forest: { value: 0 }, lehto: { value: 0 }, time: { value: 0 }, grain: { value: 1 }, ca: { value: 1 }, tDepth: { value: null } }, vertexShader: VS, fragmentShader: GRADE_FS });
+    this.grade.uniforms.tDepth.value = depth;   // ei kloonattuna
     this.smaa = new SMAAPass(W, H);
     this.composer.addPass(this.bloom);
     this.composer.addPass(this.grade);

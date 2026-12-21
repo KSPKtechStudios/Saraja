@@ -1,4 +1,8 @@
 // Taivas: vuorokausirytmi, aurinko/kuu, tähdet ja revontulet.
+// Yötaivas (v0.91.3): kaksi tähtikerrosta (himmeät tiheät ja kirkkaat, värilämpö vaihtelee), Linnunrata pölyvöineen,
+// taivas kiertyy vuorokaudessa Pohjantähden ympäri (napa 62° korkeudella pohjoisessa, -z). Revontulet ovat satunnainen
+// tapahtuma: pystysuorat verhot lasketaan 34 korkeuskerroksena (alhaalla vihreä, ylhäällä purppura, pystysäteet).
+// Tähdenlento silloin tällöin. Pilvet peittävät tähdet, Linnunradan ja revontulet.
 import * as THREE from 'three';
 import { smooth } from './terrain.js';
 
@@ -14,17 +18,45 @@ void main(){
 const FRAG = `
 uniform vec3 top; uniform vec3 hor; uniform vec3 sunDir;
 uniform float night; uniform float time; uniform float aurora; uniform float cloud;
+uniform mat3 starRot; uniform vec3 mHead; uniform vec3 mTail; uniform float mA;
 varying vec3 vDir;
 float hash(vec3 p){ p = fract(p*0.3183099 + 0.1); p *= 17.0; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
 float vnoise(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f);
   float a=hash(vec3(i,0.0)), b=hash(vec3(i+vec2(1,0),0.0)), c=hash(vec3(i+vec2(0,1),0.0)), d=hash(vec3(i+vec2(1,1),0.0));
   return mix(mix(a,b,f.x),mix(c,d,f.x),f.y); }
+float vnoise3(vec3 p){ vec3 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f);
+  return mix(mix(mix(hash(i),hash(i+vec3(1,0,0)),f.x),mix(hash(i+vec3(0,1,0)),hash(i+vec3(1,1,0)),f.x),f.y),
+             mix(mix(hash(i+vec3(0,0,1)),hash(i+vec3(1,0,1)),f.x),mix(hash(i+vec3(0,1,1)),hash(i+vec3(1,1,1)),f.x),f.y),f.z); }
+float fbm3(vec3 p){ return vnoise3(p)*0.5 + vnoise3(p*2.1+3.1)*0.27 + vnoise3(p*4.3+7.7)*0.15 + vnoise3(p*8.9+1.3)*0.08; }
+// Pikselitaide: yötaivas lasketaan kulmaruudukossa (PX rad ~ 2,5 näyttöpikseliä), joka on kiinni taivaassa
+const float PX = 0.0042;
+vec3 pixDir(vec3 d){
+  float el = asin(clamp(d.y, -1.0, 1.0)), elq = (floor(el / PX) + 0.5) * PX;
+  float az = atan(d.x, -d.z), azs = PX / max(cos(elq), 0.03), azq = (floor(az / azs) + 0.5) * azs;
+  return vec3(cos(elq) * sin(azq), sin(elq), -cos(elq) * cos(azq));
+}
+vec2 pixCell(vec3 d){ float el = asin(clamp(d.y, -1.0, 1.0)); return vec2(floor(atan(d.x, -d.z) / (PX / max(cos(el), 0.03))), floor(el / PX)); }
+// järjestetty 4 x 4 Bayer-ditherointi pikseliruudukossa: sävy porrastuu pikseleinä eikä käyrinä
+float bayer(vec2 c){ vec2 a = mod(c, 4.0); float b2 = mod(a.x, 2.0) * 2.0 + mod(a.y, 2.0); b2 = b2 == 1.0 ? 2.0 : b2 == 2.0 ? 3.0 : b2 == 3.0 ? 1.0 : 0.0;
+  vec2 h = floor(a / 2.0); float b1 = h.x * 2.0 + h.y; b1 = b1 == 1.0 ? 2.0 : b1 == 2.0 ? 3.0 : b1 == 3.0 ? 1.0 : 0.0; return (b2 * 4.0 + b1 + 0.5) / 16.0; }
+vec3 dither(vec3 c, vec2 cell, float levels){ return floor(c * levels + bayer(cell)) / levels; }
+// tähdet: pisteitä kiertyvässä tähtitaivaassa; pikseli syttyy, jos sen keskusta osuu tähteen (kirkkaimmilla himmeä reunus)
+vec3 starField(vec3 sd, float dens, float thr, float gain){
+  vec3 cell = floor(sd * dens); float hs = hash(cell);
+  if (hs < thr) return vec3(0.0);
+  vec3 sp = normalize((cell + 0.5 + (vec3(hash(cell + 1.7), hash(cell + 3.1), hash(cell + 5.3)) - 0.5) * 0.7) / dens);
+  float dd = length(sp - sd), br = pow(hash(cell + 9.1), 2.5) * 0.85 + 0.15;
+  float tw = 0.8 + 0.2 * sin(time * (2.0 + hash(cell + 4.4) * 3.0) + hs * 60.0);
+  vec3 tint = mix(vec3(0.72, 0.84, 1.0), vec3(1.0, 0.84, 0.62), hash(cell + 2.2));
+  return tint * br * gain * tw * (step(dd, PX * 0.5) + step(dd, PX * 1.25) * 0.3 * step(0.7, br));
+}
 void main(){
   vec3 d = normalize(vDir);
   float h = max(d.y, 0.0);
   vec3 col = mix(hor, top, pow(h, 0.55));
   if (d.y < 0.0) col = mix(hor, hor*0.55, min(-d.y*3.0, 1.0));
   float s = max(dot(d, sunDir), 0.0);
+  float cloudC = 0.0;
   col = mix(col, vec3(dot(col, vec3(0.3, 0.4, 0.3))) * 0.92, cloud * 0.55);   // pilvisellä harmaampi taivas
   float sunVis = 1.0 - cloud * 0.85;
   col += vec3(1.0,0.75,0.45) * pow(s, 8.0) * 0.6 * (1.0-night) * sunVis;
@@ -38,22 +70,60 @@ void main(){
     vec3 cc = mix(hor * 1.15, vec3(1.0, 0.98, 0.95), 0.55 * (1.0 - night)) * (1.0 - night * 0.85) * (1.0 - cloud * 0.45);
     cc += vec3(1.0, 0.7, 0.4) * pow(s, 4.0) * 0.8 * (1.0 - night);
     col = mix(col, cc, c * 0.75);
+    cloudC = c * (0.6 + cloud * 0.4);
   }
-  float m = max(dot(d, -sunDir), 0.0);
+  float m = max(dot(pixDir(d), -sunDir), 0.0);
   col += vec3(0.85,0.9,1.0) * smoothstep(0.9988, 0.9994, m) * night;
-  // Tähdet: pieniä teräviä pisteitä solun sisällä (ei isoja sumeita ruutuja)
-  vec3 sc = d * 320.0; vec3 cell = floor(sc); float hs = hash(cell);
-  vec3 fp = fract(sc) - 0.5 - (vec3(hash(cell + 1.7), hash(cell + 3.1), hash(cell + 5.3)) - 0.5) * 0.5;
-  float st = step(0.9972, hs) * (1.0 - smoothstep(0.05, 0.2, length(fp)));
-  col += vec3(st) * night * smoothstep(0.0, 0.25, d.y) * (0.75 + 0.25 * sin(time * 2.0 + hs * 40.0));
-  if (aurora > 0.0 && d.y > 0.03) {
-    vec2 uv = d.xz / (d.y + 0.25) * 1.4;
-    float w = vnoise(uv*1.3 + vec2(time*0.04, 0.0))*4.0;
-    float a = sin(uv.x*1.7 + uv.y*0.6 + time*0.08 + w);
-    a = smoothstep(0.55, 1.0, a) * smoothstep(0.03, 0.3, d.y) * (1.0 - smoothstep(0.45, 0.95, d.y));
-    float curtain = 0.6 + 0.4*vnoise(vec2(uv.x*8.0, time*0.3));
-    col += vec3(0.15, 1.0, 0.55) * a * curtain * aurora * 0.55;
-    col += vec3(0.55, 0.15, 0.85) * a * a * aurora * 0.25;
+  // ---------- Yötaivas ----------
+  vec3 dq = pixDir(d);
+  float clear = (1.0 - cloudC) * (1.0 - cloud * 0.7) * smoothstep(0.0, 0.22, d.y) * night;   // pilvet ja horisontin utu peittävät
+  if (clear > 0.001) {
+    vec3 sd = starRot * dq;                                  // tähtitaivas kiertyy navan ympäri
+    // Linnunrata: vyö kallistetun ison ympyrän ympärillä, kirkkain keskustan suunnassa, tummat pölykaistaleet
+    vec3 mwN = normalize(vec3(0.42, 0.55, 0.72)), mwU = normalize(cross(mwN, vec3(0.0, 0.0, 1.0))), mwV = cross(mwN, mwU);
+    float b = dot(sd, mwN), ang = atan(dot(sd, mwV), dot(sd, mwU));
+    float core = 0.5 + 0.5 * cos(ang - 0.6);
+    float wob = (fbm3(sd * 3.0) - 0.5) * 0.08;
+    float band = exp(-pow((b + wob) / (0.065 + 0.045 * core), 2.0));
+    float cloudy = fbm3(sd * 7.0 + 2.0);
+    float rift = smoothstep(0.03 + 0.02 * fbm3(sd * 6.0), 0.0, abs(b - 0.012 * sin(ang * 3.0) - (fbm3(sd * 3.0) - 0.5) * 0.07)) * smoothstep(0.3, 0.65, fbm3(sd * 7.0 + 4.0));
+    vec3 mw = mix(vec3(0.45, 0.52, 0.75), vec3(0.85, 0.76, 0.62), core * 0.7) * band * (0.25 + 0.75 * cloudy * cloudy) * (1.0 - 0.75 * rift) * (0.05 + 0.08 * core);
+    // tähdet: tiheä himmeä kerros (Linnunradassa tiheämpi) ja harva kirkas kerros
+    // tähdet: himmeitä paljon (Linnunradassa tiheämmin), kirkkaita harvakseltaan
+    vec2 c = pixCell(dq);
+    vec3 st = starField(sd, 95.0, 0.955 - band * 0.06, 0.55 + 0.45 * band) + starField(sd + 0.37, 38.0, 0.955, 1.7);
+    mw = dither(mw, c, 90.0);                                // porrastettu sävy (pikselitaide)
+    col += (mw + st) * clear;
+    // tähdenlento: ohut juova, kirkkain päässä
+    if (mA > 0.0) {
+      vec3 ab = mHead - mTail; float tt = clamp(dot(dq - mTail, ab) / max(dot(ab, ab), 1e-8), 0.0, 1.0);
+      float dd = length(dq - (mTail + ab * tt));
+      float ln = step(dd, PX * 0.75) * tt * tt + step(dd, PX * 1.6) * 0.3 * tt;
+      col += vec3(0.92, 0.96, 1.0) * ln * mA * 1.6 * clear / max(night, 0.01);
+    }
+  }
+  // ---------- Revontulet: pystysuorat verhot korkeuskerroksina ----------
+  if (aurora > 0.001 && d.y > 0.02) {
+    vec3 d = pixDir(d);
+    float vis = (1.0 - cloudC) * (1.0 - cloud * 0.8) * smoothstep(0.02, 0.12, d.y);
+    vec3 acc = vec3(0.0);
+    float T = time;
+    for (int i = 0; i < 34; i++) {
+      float fi = float(i), hgt = 1.0 + fi * 0.05;
+      vec2 p = d.xz / d.y * hgt;                             // katsesäteen osuma tällä korkeudella
+      float wv = sin(p.x * 0.35 + T * 0.05) * 1.1 + (vnoise(vec2(p.x * 0.45 + T * 0.03, T * 0.015)) - 0.5) * 3.2;
+      float wv2 = sin(p.x * 0.27 - T * 0.04 + 2.0) * 1.3 + (vnoise(vec2(p.x * 0.3 - T * 0.02, 5.0 + T * 0.01)) - 0.5) * 3.0;
+      float d1 = (-p.y) - 4.0 - wv, d2 = (-p.y) - 7.5 - wv2 * 0.7;   // kaksi verhoa pohjoisessa (-z)
+      float cur = exp(-d1 * d1 * 14.0) + 0.75 * exp(-d2 * d2 * 11.0);
+      float rays = vnoise(vec2(p.x * 7.0 + wv * 3.0, T * 0.35)) * 0.6 + vnoise(vec2(p.x * 19.0 - wv * 5.0, T * 0.8)) * 0.4;
+      rays = 0.25 + 1.1 * rays * rays;
+      float lw = exp(-fi * 0.09) * smoothstep(0.0, 2.0, fi + 0.5);   // alareuna terävä ja kirkas, ylös haalistuu
+      vec3 c = mix(vec3(0.12, 1.0, 0.42), vec3(0.2, 0.85, 0.75), smoothstep(4.0, 12.0, fi));
+      c = mix(c, vec3(0.7, 0.18, 0.7), smoothstep(12.0, 28.0, fi));
+      acc += c * cur * rays * lw;
+    }
+    float pulse = 0.8 + 0.2 * sin(T * 0.7) * sin(T * 0.23 + 1.0);
+    col += dither(acc * 0.2 * aurora * pulse * vis, pixCell(d), 28.0);   // ditheroitu sävy
   }
   gl_FragColor = vec4(col, 1.0);
   #include <colorspace_fragment>
@@ -61,7 +131,7 @@ void main(){
 
 const DAY_TOP = new THREE.Color(0x4f86c6), DAY_HOR = new THREE.Color(0xc4d6df);
 const DUSK_TOP = new THREE.Color(0x3a4a80), DUSK_HOR = new THREE.Color(0xf0905a);
-const NIGHT_TOP = new THREE.Color(0x02040c), NIGHT_HOR = new THREE.Color(0x0b1424);
+const NIGHT_TOP = new THREE.Color(0x010207), NIGHT_HOR = new THREE.Color(0x060c18);
 
 export class Sky {
   constructor(scene) {
@@ -75,7 +145,11 @@ export class Sky {
     this.uniforms = {
       top: { value: new THREE.Color() }, hor: { value: new THREE.Color() }, sunDir: { value: new THREE.Vector3() },
       night: { value: 0 }, time: { value: 0 }, aurora: { value: 0 }, cloud: { value: 0 },
+      starRot: { value: new THREE.Matrix3() }, mHead: { value: new THREE.Vector3() }, mTail: { value: new THREE.Vector3() }, mA: { value: 0 },
     };
+    this.aur = null;       // revontulitapahtuma { t, dur, peak }
+    this.auroraLevel = 0;
+    this.met = null;       // tähdenlento { t, dur, s, dir, len }
     const mat = new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: this.uniforms, side: THREE.BackSide, depthWrite: false, fog: false });
     this.dome = new THREE.Mesh(new THREE.SphereGeometry(500, 32, 16), mat);
     this.dome.frustumCulled = false;
@@ -138,7 +212,7 @@ export class Sky {
     this.uniforms.sunDir.value.copy(sd);
     this.uniforms.night.value = night;
     this.uniforms.time.value = this.elapsed;
-    this.uniforms.aurora.value = night * (0.5 + 0.5 * this.auroraBoost);
+    this.updateNightSky(dt, night);
     // Sumu: horisontin väri, sinertävä varjopuolella; auringon puolella lämmin hehku
     this.fogColor.copy(hor).lerp(new THREE.Color(0.32, 0.45, 0.55), 0.35 * (1 - night)).lerp(top, 0.1);
     this.fogSun.setRGB(1.0, 0.78 - dusk * 0.2, 0.5 - dusk * 0.25).multiplyScalar((1 - night) * 1.3).lerp(this.fogColor, night);
@@ -194,4 +268,40 @@ export class Sky {
     this.hemi.groundColor.setRGB(0.3, 0.26, 0.18).lerp(new THREE.Color(0.05, 0.06, 0.1), night);
     if (camera) this.dome.position.copy(camera.position);
   }
+
+  // Revontulet (satunnainen tapahtuma), tähtitaivaan kierto ja tähdenlennot
+  updateNightSky(dt, night) {
+    const W = this.weather || { cloud: 0 };
+    if (!this.aur && night > 0.7 && Math.random() < dt / 900) this.startAurora();
+    let env = 0;
+    if (this.aur) {
+      const a = this.aur; a.t += dt;
+      env = smooth(0, 25, a.t) * (1 - smooth(a.dur - 30, a.dur, a.t)) * a.peak;
+      if (a.t >= a.dur || night < 0.2) this.aur = null;
+    }
+    this.auroraLevel = Math.max(env, this.auroraBoost * 0.6);
+    this.uniforms.aurora.value = this.auroraLevel * night;
+    // taivas kiertyy kerran vuorokaudessa navan ympäri (napa pohjoisessa 62° korkeudella)
+    (this._pole ||= new THREE.Vector3(0, Math.sin(1.08), -Math.cos(1.08)));
+    this.uniforms.starRot.value.setFromMatrix4(new THREE.Matrix4().makeRotationAxis(this._pole, this.t * Math.PI * 2));
+    // tähdenlento: keskimäärin puolen minuutin välein selkeänä yönä
+    if (!this.met && night > 0.6 && W.cloud < 0.6 && Math.random() < dt / 30) {
+      const az = Math.random() * Math.PI * 2, el = 0.45 + Math.random() * 0.75;
+      const s = new THREE.Vector3(Math.cos(el) * Math.cos(az), Math.sin(el), Math.cos(el) * Math.sin(az));
+      const dir = new THREE.Vector3().randomDirection().projectOnPlane(s).normalize();
+      if (dir.y > 0) dir.y *= -0.5;   // useimmiten alaspäin
+      this.met = { t: 0, dur: 0.45 + Math.random() * 0.6, s, dir: dir.normalize(), len: 0.12 + Math.random() * 0.22 };
+    }
+    const u = this.uniforms;
+    if (this.met) {
+      const m = this.met; m.t += dt;
+      const p = m.t / m.dur;
+      const at = (q) => m.s.clone().addScaledVector(m.dir, q * m.len).normalize();
+      u.mHead.value.copy(at(Math.min(1, p))); u.mTail.value.copy(at(Math.max(0, p - 0.4)));
+      u.mA.value = Math.sin(Math.PI * Math.min(1, p)) * (0.6 + 0.4 * Math.random());
+      if (p >= 1.15) { this.met = null; u.mA.value = 0; }
+    } else u.mA.value = 0;
+  }
+  startAurora(peak = 0.75 + Math.random() * 0.25, dur = 120 + Math.random() * 180) { this.aur = { t: 0, dur, peak }; }
+
 }
