@@ -263,3 +263,32 @@ export function bodyFrame(rp, facing) {
   if (FB.dot(new THREE.Vector3(Math.sin(facing), 0, Math.cos(facing))) < 0) FB.negate();
   return { M, side, FB, U };
 }
+
+// Soihtu: oikea käsi nostaa soihdun korkealle (ranne pään korkeudella, hieman edessä ja sivulla, kyynärpää alhaalla
+// ulkona) ja ranne kääntyy niin, että soihtu on pystyssä ja liekki valaisee ympäristön. w = paino (0-1), tool =
+// kädessä oleva soihtumalli (varsi +Y). Pieni heilunta kävellessä tulee kehon liikkeestä, koska kohde on hartioiden suhteen.
+export function torchArm(rp, facing, w, tool) {
+  if (w < 0.01 || !bones(rp)) return;
+  const B = rp.runBones, up = B[8], lo = B[9], hand = rp.fHand[1];
+  if (!up || !lo || !hand || !B[6]) return;
+  const save = [up, lo, hand].map((b) => b.quaternion.clone());
+  up.quaternion.copy(rp.runBase[8]); lo.quaternion.copy(rp.runBase[9]);
+  up.parent.updateMatrixWorld(true);
+  B[6].getWorldPosition(_SL); B[8].getWorldPosition(_SR);
+  const side = new THREE.Vector3().subVectors(_SR, _SL).setY(0).normalize();
+  const FB = new THREE.Vector3().crossVectors(side, _U);
+  _F.set(Math.sin(facing), 0, Math.cos(facing));
+  if (FB.dot(_F) < 0) FB.negate();
+  const T = new THREE.Vector3().copy(_SR).addScaledVector(FB, 0.2).addScaledVector(side, 0.1).addScaledVector(_U, 0.14);
+  const pole = new THREE.Vector3().copy(side).multiplyScalar(0.7).addScaledVector(_U, -0.7);
+  armIK(up, lo, hand, T, pole);
+  hand.quaternion.copy(save[2]); hand.updateMatrixWorld(true);
+  if (tool) {   // soihtu pystyyn: käännetään rannetta, kunnes mallin +Y osoittaa ylös (hieman eteen kallellaan)
+    tool.updateMatrixWorld(true);
+    _v1.set(0, 1, 0).transformDirection(tool.matrixWorld);
+    _v2.copy(_U).addScaledVector(FB, 0.12).addScaledVector(side, 0.05).normalize();
+    rotW(hand, _rq.setFromUnitVectors(_v1, _v2));
+  }
+  [up, lo, hand].forEach((b, i) => { const r = b.quaternion.clone(); b.quaternion.copy(save[i]).slerp(r, w); });
+  up.updateMatrixWorld(true);
+}

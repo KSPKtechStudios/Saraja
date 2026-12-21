@@ -7,7 +7,7 @@ import { playerModel, playerRP } from './models.js';
 import { wetU, wetify } from './wet.js';
 import { HP_REGEN } from './food.js';
 import { swimBody, swimLimbs, swimSurge, swimDepth, wipeFace } from './swim.js';
-import { fightBody, fightArms, fists, bones, punchDrive, twistSplit, PUNCH_T, PUNCH_HIT, PUNCH_RATE } from './fight.js';
+import { fightBody, fightArms, fists, bones, torchArm, punchDrive, twistSplit, PUNCH_T, PUNCH_HIT, PUNCH_RATE } from './fight.js';
 import { makeAxe, makeGroundAxe, makePick, attachTool, restoreTools, swingBody, swingArms, swingDrive, swingDip, swingPhase, SWING_T, SWING_HIT } from './axe.js';
 // Kirves on raskas työkalu: heilautus 1,5 s / 1,2 = 1,25 s, ja yksi isku vie 8 kestävyyttä (nyrkki 3).
 const SWING_RATE = 1.2, SWING_ST = 18, PUNCH_ST = 7;   // kestävyyden hinta: kirveen huitaisu raskas, nyrkkilyönti kohtalainen
@@ -19,8 +19,8 @@ import { makeHammer } from './hammer.js';
 import { makeTorch } from './torch.js';
 // v0.89: keihäs, soihtu ja vasara näkyvät nyt kädessä (itemmodels.js: varsi +Y, ote origossa kuten kirveessä)
 const held = (k) => () => { const g = ITEM_MODELS[k](); g.traverse((o) => { if (o.isMesh) o.castShadow = true; }); g.name = k; return g; };
-const HELD_MODELS = { kivikirves: makeAxe, hiottukirves: makeGroundAxe, sarvikuokka: makePick, nuija: makeClub, keihas: makeSpear, soihtu: makeTorch, vasara: makeHammer };
-const SWING_ITEMS = ['kivikirves', 'hiottukirves', 'sarvikuokka', 'nuija', 'keihas', 'soihtu'];
+const HELD_MODELS = { kivikirves: makeAxe, hiottukirves: makeGroundAxe, sarvikuokka: makePick, nuija: makeClub, keihas: makeSpear, soihtu: makeTorch, sammunutsoihtu: () => makeTorch(false), vasara: makeHammer };
+const SWING_ITEMS = ['kivikirves', 'hiottukirves', 'sarvikuokka', 'nuija', 'keihas', 'soihtu', 'sammunutsoihtu'];
 import { Ragdoll } from './ragdoll.js';
 import * as SkeletonUtils from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { tunicTexture, pantsTexture, furTexture, leatherTexture, skinTexture, hairTexture, barkTexture } from './textures.js';
@@ -1319,6 +1319,10 @@ export class Player {
     const mk = HELD_MODELS[held];
     if (mk && !rp.tools?.[held]) { let h = null; rp.model.traverse((o) => { if (!h && o.isBone && o.name.endsWith('_hand_r')) h = o; }); if (h) attachTool(rp, h, held, mk); }
     if (rp.tools) for (const k in rp.tools) rp.tools[k].visible = k === held && !this.swimming;
+    // soihtu korkealla pystyssä, kun sillä ei lyödä eikä suojata (src/fight.js torchArm)
+    const torchUp = held === 'soihtu' && this.swingT < 0 && !this.swimming && !this.punch && Math.max(rp.guardW || 0, rp.blockW || 0) < 0.05;
+    rp.torchP = ramp(rp.torchP, torchUp, 0.3, 0.15);
+    if (rp.torchP * dry > 0.01) { m.root.updateMatrixWorld(true); torchArm(rp, this.facing, sm(rp.torchP) * dry, rp.tools?.soihtu); }
     const fw = Math.max(rp.guardW, rp.blockW * 0.85) * dry;
     const sw = this.swingT >= 0 && !this.swimming ? swingPhase(this.swingT).wL : 0;   // heilautuksessa myös vasen puristaa vartta (päästää irti palautuksessa)
     fists(rp, [Math.max(fw, sw), Math.max(fw, sm(rp.holdP) * 0.9)]);

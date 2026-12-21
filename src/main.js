@@ -18,6 +18,7 @@ import { Particles } from './particles.js';
 import { Gore } from './gore.js';
 import { WaterFX, BogMap } from './waterfx.js';
 import { Campfires } from './campfires.js';
+import { flameTime } from './flame.js';
 import { Sfx, MENU_VOL } from './audio.js';
 import { UI, fxIcon } from './ui.js';
 import { MiniMap } from './minimap.js';
@@ -762,6 +763,7 @@ class Game {
     const car = this.animals.carcassNear(p.pos.x, p.pos.z) || this.hares.carcassNear(p.pos.x, p.pos.z);
     if (car) return { kind: 'carcass', target: car };
     const nf = this.campfires.nearest(p.pos.x, p.pos.z);
+    if (nf && nf.dist < 3.2 && this.ui.selectedItem() === 'sammunutsoihtu') return { kind: 'relight', target: nf };
     if (nf && nf.dist < 3.2 && this.inv.count('raakaliha') && !this.cook) return { kind: 'cook', target: nf };
     if (this.inv.count('tuohiastia') && this.nearWater()) return { kind: 'fill' };
     const fx = Math.sin(p.facing), fz = Math.cos(p.facing);
@@ -789,6 +791,10 @@ class Game {
       this.particles.emit(a.pos.x, a.pos.y + 0.4, a.pos.z, 12, 0x7a1414, { speed: 2, up: 2, life: 0.7 });
       // nyljetty raato vajoaa pois
       if (a.group) setTimeout(() => { a.group.visible = false; if (a.deadT !== undefined) a.deadT = 1e9; }, 400);
+    } else if (focus.kind === 'relight') {
+      // sammunut soihtu sytytetään nuotiosta
+      const s = this.inv.slots[this.ui.sel];
+      if (s?.k === 'sammunutsoihtu') { s.k = 'soihtu'; this.inv.changed(); this.ui.inv(this.inv); this.sfx.fire(); }
     } else if (focus.kind === 'cook') {
       this.inv.remove('raakaliha', 1);
       this.cook = { t: 0, dur: 6, x: focus.target.x, z: focus.target.z };
@@ -1027,6 +1033,7 @@ class Game {
     else if (focus?.kind === 'pick') prompt = `<b>[E]</b> Poimi ${{ lakka: 'lakat', mustikka: 'mustikat', vadelma: 'vadelmat', sieni: 'sienet', risu: 'risu', kelorisu: 'risu', pikkukivi: 'kivi', irtokivi: 'kivi' }[focus.target.type] || 'esine'}`;
     else if (focus?.kind === 'build') prompt = `<b>[E]</b> ${this.builds.label(focus.target)}`;
     else if (focus?.kind === 'carcass') prompt = `<b>[E]</b> Nylje: ${focus.target.S ? focus.target.S.name.toLowerCase() : 'jänis'}`;
+    else if (focus?.kind === 'relight') prompt = '<b>[E]</b> Sytytä soihtu nuotiosta';
     else if (focus?.kind === 'cook') prompt = `<b>[E]</b> Paista liha (${this.inv.count('raakaliha')})`;
     else if (this.cook) prompt = `Liha paistuu… ${Math.ceil(this.cook.dur - this.cook.t)} s`;
     else if (focus?.kind === 'vein') {
@@ -1050,6 +1057,22 @@ class Game {
     this.updateVeins(dt);
     this.updateRockArt(dt);
     this.arrows.update(dt, this);
+    // soihtu sammuu, kun se joutuu veteen (uidessa tai kun liekki painuu pinnan alle); uusi tuli nuotiosta
+    if (this.ui.selectedItem() === 'soihtu' && p.alive) {
+      const tm0 = p.model?.rp?.tools?.soihtu;
+      let under = p.swimming;
+      if (!under && tm0?.visible) {
+        tm0.updateWorldMatrix(true, false);
+        const q = tm0.localToWorld(new THREE.Vector3(0, 0.4, 0));
+        under = q.y < WATER_LEVEL && this.world.terrain.height(q.x, q.z) < WATER_LEVEL;
+      }
+      if (under) {
+        const s = this.inv.slots[this.ui.sel]; s.k = 'sammunutsoihtu'; this.inv.changed(); this.ui.inv(this.inv);
+        this.sfx.hiss();
+        for (let i = 0; i < 8; i++) this.campfires.puff(p.pos.x + (Math.random() - 0.5) * 0.6, p.pos.y + 1.2 + Math.random() * 0.4, p.pos.z + (Math.random() - 0.5) * 0.6, 0.9);
+        this.ui.toast('Soihtu sammui veteen. Sytytä se uudelleen nuotiosta.', 'bad');
+      }
+    }
     // soihtu kädessä: lämmin lepattava valo ja kipinöitä
     const torch = this.ui.selectedItem() === 'soihtu' && !p.swimming && p.alive;
     if (torch && !this.torchLight) { this.torchLight = new THREE.PointLight(0xffa24a, 0, 16, 1.4); this.scene.add(this.torchLight); }
@@ -1061,7 +1084,9 @@ class Game {
       if (tm?.visible) { tm.updateWorldMatrix(true, false); tm.localToWorld(tp.set(0, 0.6, 0)); }
       else tp.set(p.pos.x + Math.sin(p.facing + 0.6) * 0.45, p.pos.y + 1.6, p.pos.z + Math.cos(p.facing + 0.6) * 0.45);
       this.torchLight.position.set(tp.x, tp.y + 0.1, tp.z);
-      if (torch && Math.random() < dt * 14) this.particles.emit(tp.x, tp.y + 0.05, tp.z, 1, 0xffb050, { speed: 0.3, up: 1.4, grav: 0.4, life: 0.5, spread: 0.05, glow: 1 });
+      const wv = windState.value, ws = wv.z * 2.2;
+      if (torch && Math.random() < dt * 2.5) this.campfires.sparks.emit(tp.x, tp.y + 0.05, tp.z, 1, Math.random() < 0.5 ? 0xffc060 : 0xff7a24, { speed: 0.25, up: 1.3, grav: 0.3, life: 0.5 + Math.random() * 0.5, spread: 0.03, glow: 1, vel: [wv.x * ws, 0, wv.y * ws] });
+      if (torch && Math.random() < dt * 4) this.campfires.puff(tp.x, tp.y + 0.2, tp.z, 0.6);   // ohut pikselisavu
     }
     if (this.cook) {
       this.cook.t += dt;
@@ -1233,6 +1258,7 @@ class Game {
     if (inp.consume('F2') || inp.consume('Backquote')) this.dev.toggle();
     if (inp.consume('KeyG')) this.setQuality(!this.quality);
     wind.value += dt;
+    flameTime.value += dt;   // liekkien lepatus (flame.js)
     grassPhase.value = (grassPhase.value + dt * (1.9 + windState.value.z * 2.5)) % 6283.1853;   // 1000 x 2pi
     if (this.sky) this.updateWind(dt);
     this.trail = trail;   // kehitystyökaluille
