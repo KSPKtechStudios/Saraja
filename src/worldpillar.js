@@ -502,13 +502,14 @@ void main(){
 }`;
 function rocks(U) {
   const pos = [], cen = [], rot = [], list = [];
-  const NR = 22;
+  const NB = 22, NR = NB + 48;   // isot lohkareet ja pienet murikat
   for (let i = 0; i < NR; i++) {
-    const t = 0.1 + 0.86 * Math.pow(h1(i * 7.3), 0.6);                 // ylempänä tiheämmin
-    const sz = (6 + Math.pow(h1(i * 3.1), 2.0) * 22) * (1 + 0.9 * t);  // kauempana isompia, jotta näkyvät
-    const rad = rAtJS(t) * 1.12 + sz + 12 + h1(i * 9.1) * (30 + 45 * (1 - t));
+    const small = i >= NB;
+    const t = 0.1 + 0.86 * Math.pow(h1(i * 7.3), small ? 0.75 : 0.6);   // ylempänä tiheämmin
+    const sz = (small ? 2.5 + Math.pow(h1(i * 3.1), 1.5) * 6 : 6 + Math.pow(h1(i * 3.1), 2.0) * 22) * (1 + 0.9 * t);  // kauempana isompia, jotta näkyvät
+    const rad = rAtJS(t) * 1.12 + sz + (small ? 8 : 12) + h1(i * 9.1) * (30 + 45 * (1 - t)) * (small ? 1.3 : 1);
     const ang = h1(i * 5.7) * Math.PI * 2, y = -30 + 2089 * t;
-    const spin = (h1(i * 19) - 0.5) * 0.08, orbit = 0.018 + h1(i * 23) * 0.025, seed = h1(i * 29);
+    const spin = (h1(i * 19) - 0.5) * (small ? 0.3 : 0.08), orbit = (0.018 + h1(i * 23) * 0.025) * (small ? 1.35 : 1), seed = h1(i * 29);
     const g = new THREE.IcosahedronGeometry(1, 0).toNonIndexed(), P = g.attributes.position, v = new THREE.Vector3();
     const sx = 0.6 + h1(i * 11) * 0.9, sy = 0.5 + h1(i * 13) * 1.1, sz2 = 0.6 + h1(i * 17) * 0.8;
     list.push({ ang, rad, y, orbit, seed, start: pos.length / 3, count: P.count });
