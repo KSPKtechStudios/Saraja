@@ -2,6 +2,11 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
+## 2026-12-21 — Tavallinen kuu, kuun vaiheet, sileät revontulet (v0.91.6)
+- Kuu: `tools/moon_texture.py` tuottaa 128×128-tekstuurin (meret lähipuolen mukaan, gaussinen sumennus, matalat kraatterit, Tycho ja Kopernikus säteineen). `moon.js` käyttää lineaarista suodatusta ja mipmappeja. Kiekon reuna on varjostimessa `smoothstep(1, 0,93, r)`. Vaihe `mPhase` lasketaan hashina päivän numerosta (0,08–0,92), ja valaistus on pallonormaalin ja vaihevektorin pistetulo. Maavaloa on 0,022. U-akseli käännettiin, koska `me` osoittaa ruudulla vasemmalle.
+- Revontulet: dither ja kipinät poistettiin. Kerroskorkeutta hajautetaan interleaved gradient noisella, joten kerrosten välissä ei näy raitoja.
+- Tähdenlento: todennäköisyys on dt/240, ja juova on `step(dd, PX · 0,52)` ilman hohtoa.
+
 ## 2026-12-21 — Savufysiikka, kalevalainen kuu, liekkikorjaukset (v0.91.5)
 - `src/smoke.js` (uusi): hiukkanen on lämmin ilmapaketti. Noste on heat · 2,4, ja heat jäähtyy eksponentiaalisesti. Ilmanvastus vetää nopeutta kohti ilman nopeutta, joka on tuuli + curl-kohina (kahden sinipotentiaalin roottori, siis lähteetön) + pelaajan vanavesi ja työntö (`setStirrer`). Koko kasvaa neliöjuuren tahdissa ja peittävyys laskee. Piirto: ShaderMaterial-pisteet, rosoinen pehmeä pallo ja alfa porrastettuna Bayer 4×4 -kuviolla. `Campfires.puff(x, y, z, 'fire' | 'torch' | 'steam')`.
 - `flame.js`: kohinan vaihe `uPhase` kertyy CPU:lla (`dt · (1 + 1,5 · turb)`). Aiemmin `t · sp` hyppäsi koko kuluneen ajan verran, kun pyörteisyys muuttui, ja syntyi hullu lepatus. Billboard käyttää kameran oikeaa ja ylös-akselia, koska pystyakselin ympäri kääntyvä taso katosi ylhäältä katsottaessa. Sekoitus on premultiplied (alfa 0,55) eikä additiivinen, joten liekki näkyy kirkasta taivasta vasten.

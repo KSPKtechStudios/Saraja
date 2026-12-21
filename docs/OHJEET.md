@@ -599,3 +599,7 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
     - "Ja savupartikkelit ovat edelleen liian suuria ja epärealistisia. Saisi olla oikein kunnon savufysiikka, itse asiassa tarkemmin mietittynä."
     - "Ja huomaa samalla, miten soihdun pitelyasennossa käsi on ranteesta aivan mutkalla ja ottaa kiinni väärältä puolelta."
     - "Käden asento on vieläkin todella hämmentävä. Fiksaa se ja julkaise."
+264. "Tähdenlentojen häntä on aivan liian paksu, ja niitä pitää tulla harvoin."
+    - "Ja ota vain kokonaan pois noista revontulista se pikselöinti. Se pilaa vain ilmeen, kun se näyttää sieltä tosi huonoresoluutioiselta. Sitten myös kuun mallia vähän tarkemmaksi, ei niin pikseli, ja siinä on tosi terävät reunat, pientä sumennusta. Ja kuun vaiheet, ne kiertävät randomilla."
+    - "Tuo kuu on ruma, kun siinä on tuo kuvio. Ehkä tee siitä vain normaali kuu."
+    - "No niin, sitten esineille vain uusia malleja ja tekstuureja."

@@ -2,6 +2,14 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
+## [0.91.6] — 2026-12-21
+### Lisätty
+- **Kuun vaiheet.** Joka yö kuu on eri vaiheessa, sirpistä täysikuuhun. Pimeä osa erottuu himmeänä, ja kuun hehku on sirpillä himmeämpi.
+### Muutettu
+- **Kuu on tavallinen kuu**, ja sen kuva on neljä kertaa tarkempi. Meret ovat oikeilla paikoillaan, Tycholla ja Kopernikuksella on hennot säteet, ja reuna on pehmeä. Kehrääjäneidon kuvio poistettiin.
+- **Revontulet ovat kokonaan sileitä.** Pikselöinti poistettiin, eikä kerrosten väliin enää muodostu raitoja.
+- **Tähdenlennot ovat harvinaisempia** (noin neljän minuutin välein), ja juova on yhden pikselin levyinen.
+
 ## [0.91.5] — 2026-12-21
 ### Lisätty
 - **Savu on fysiikkasimulaatio.** Lämmin savu nousee ensin kapeana patsaana, hidastuu jäähtyessään ja leviää. Tuuli ja pyörteet kiertävät sen kiehkuroiksi, ja kun kävelet savun läpi, se pyörähtää ilmavirran mukana. Savu laajenee ja haihtuu pehmeästi, ja se on ditheröity pikselitaiteeksi. Yöllä nuotion valo hehkuu savun alapinnassa. Kun soihtu sammuu veteen, siitä nousee valkoista höyryä.
