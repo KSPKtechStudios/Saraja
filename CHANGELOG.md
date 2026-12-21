@@ -2,6 +2,20 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
+## [0.92.0] — 2026-12-21
+### Lisätty
+- **Maailmanpylväs.** Kaukana pohjoisessa seisoo taivaankantta kannatteleva maailmanpylväs. Se on aina näkyvissä, mutta sinne ei pääse. Pylväs on juurtunut maaemoon, ja sen latva päättyy Pohjannaulaan eli Pohjantähteen, jonka ympäri taivas kiertyy. Tulkinta on oma: pylväs on Ilmarisen takoma rautatanko, ei puu.
+  - **Rakenne:** viisteinen nelikanttirauta, jonka tahkoissa kulkee taottu harjanne. Osa pylväästä on kierretty kuin sepän kiertämä rauta, ja kärki kiertyy naulaan.
+  - **Yksityiskohdat:** kaulukset ja kärjen holkit, pronssivanteet sahalaitakaiverruksin ja niitein, vihreä patina, ruoste ja vasaran jäljet.
+  - **Tyvi:** maa on kohonnut ja lohjennut kumpu.
+- **Pohjannaula ja kirjokansi.** Naula loistaa kirkkaana tähtenä lyhyin ristisätein, ja sen ympärillä kiertyy yöllä turkoosi-violetti tähtipyörre.
+- **Leijuvat lohkareet.** Maaemosta irronneet kalliolohkareet kiertävät hitaasti pylvään ympärillä, tiheimmin latvassa naulan luona.
+### Vuorokauden mukaan
+- **Päivällä** pylväs on utuinen, sininen ja harmaa siluetti, jonka edestä pilvet ja pilvivyö kulkevat.
+- **Illalla** latva hehkuu vielä punaisena auringonlaskun jälkeen.
+- **Yöllä** pylväs on tumma ja juhlallinen. Sen viisteiden saumoissa sykkii hillitty ahjon hehku ylös naulaa kohti, ja harvat kipinät nousevat kierteenä.
+- **Revontulet** kulkevat pylvään edestä.
+
 ## [0.91.7] — 2026-12-21
 ### Muutettu
 - **Uudet mallit ja tekstuurit kymmenelle esineelle** samaan low poly -tyyliin kuin kivikirveessä:

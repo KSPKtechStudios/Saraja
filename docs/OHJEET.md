@@ -618,3 +618,5 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
     - "Ei hyvänen aika, sinä olet vähän jäljessä. Annoin toiselle mallille saman tehtävän kuin sinulle, ja katso, mitä se teki." (liitteenä kuvat: valopylväs, ristisäteinen tähti latvassa, turkoosi-violetti pyörre, leijuvat kivet)
     - "Minä olen vähän shokissa."
     - "Ja älä tee samaa mokaa kuin se toinen: se on hieno, mutta katso, ettei se ole yöllä liian kirkas, sillä sen saa helposti överiksi. Itsehän tahdoin henkeäsalpaavaa, ja sitä sinunkin omasi on, mutta katso vain, ettei se loista aivan liian kirkkaana."
+    - "Voisiko tuon mallin ehkä tehdä vähän hienommaksi, kun osittain onkin niin 'sileän' näköinen tuo naula? Ja voisivatko nuo kivet kiertää tuota naulaa aika lähellä, koska kun ne ovat vähän kaukana, ne vievät mielestäni liikaa tilaa taivaasta? Niitä voisi ylipäätään olla ehkä hieman vähemmän."
+    - "Julkaise ensin minulle testattavaksi, sen jälkeen lisää vähän sellaisia pienempiä kivenmurikoita tuonne kiertämään."

@@ -2,6 +2,19 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
+## 2026-12-21 — Maailmanpylväs (v0.92.0)
+- Uusi tiedosto src/worldpillar.js: maailmanpylväs, Pohjannaulan valo, kipinät ja kiertävät lohkareet. Taivaskuvun ja pylvään yhteiset GLSL-funktiot (pilvet, pilvivyö, revontulet, hehku, naula) ovat SKY_COMMON-lohkossa, ja sky.js käyttää niitä. Kirjokannen tähtipyörre on taivaskuvussa (sky.js).
+- **Tekniikka:** verkko seuraa kameraa kuten taivaskupu. Kolmiot lajitellaan kerran kaukaisimmasta lähimpään, eikä syvyyttä kirjoiteta, joten jälkikäsittely näkee pylvään taivaana ja maasto piirtyy sen päälle. Lohkareet lajitellaan joka ruudussa, ja pylvään taakse jäävät osat piilotetaan siluetin kohdalta.
+- **Suunnan haku:**
+  - Ensimmäinen versio oli puu, ja käyttäjä hylkäsi sen: ei Yggdrasilin kopiota, ei oksia eikä lehviä.
+  - Käyttäjä valitsi neljästä vaihtoehdosta taotun pylvään (Ilmarisen työ).
+  - Käyttäjä näytti toisen mallin tekemän version: valopylväs, tähtipyörre, leijuvat kivet. Siitä otettiin tunnelman ja valon taso omalla tulkinnalla.
+- **Palautteen mukaan:**
+  - Yöhehkua himmennettiin, jotta pylväs ei loista liian kirkkaana.
+  - Naulan ristisäteitä lyhennettiin.
+  - Pintaan lisättiin harjanteet, kaulukset, kärjen kierre, vanteiden koristeet ja vasaran jäljet, jotta pylväs ei näytä sileältä.
+  - Lohkareita on vähemmän, ja ne kiertävät tiiviisti pylvään ympärillä.
+
 ## 2026-12-21 — Esineiden uudet mallit, tuohiastian täyttö (v0.91.7)
 - Uudet mallit ja tekstuurit: kivi (stone.js), raaka liha ja paisti (meat.js), nahka ja luu (hidebone.js), sieni, tuohi, pihka, kvartsi ja tuohiastia (goods.js). Kaikki ovat low poly -malleja 64 × 64 px tekstuureilla ilman satunnaiskohinaa.
 - Käyttäjän palaute: paistin keppi pois; pihka ei saa olla pelkkää keltaista mönjää, vaan siitä tehtiin kiiltävä möykky pyöreistä pisaroista; kvartsista tuli yksi sirpale ja tuohesta tuohen pala rullan sijaan.
