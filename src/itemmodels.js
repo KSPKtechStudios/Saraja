@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { hash } from './axe.js';
 import { makeStone } from './stone.js';
+import { makeRawMeat, makeRoast } from './meat.js';
 
 // ---------- Pikselimaalari ----------
 const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
@@ -506,29 +507,8 @@ export const ITEM_MODELS = {
   vadelma: () => berryCluster('vad', PAL.red, [[-0.06, 0, 0, 1], [0.065, -0.02, 0.01, 0.9], [0, 0.075, -0.02, 0.95]], 0.0105, 44, 0.05),
   lakka: () => berryCluster('lak', PAL.amber, [[-0.05, -0.01, 0, 1], [0.06, 0.03, -0.01, 0.88]], 0.015, 20, 0.052, true),
 
-  paisti: () => {
-    const meat = lump(0.1, { seed: 11, amt: 0.22, scale: [1.4, 0.82, 0.95], facets: 0 });
-    displace(meat, (v) => { if (v.x < 0) { const k = 1 + v.x * 3.2; v.y *= k; v.z *= k; } });
-    const bone = at(new THREE.LatheGeometry([[0.0, 0], [0.02, 0.002], [0.016, 0.03], [0.015, 0.09], [0.022, 0.12], [0.026, 0.13], [0.0, 0.138]].map(([x, y]) => new THREE.Vector2(x, y)), 12), M(-0.13, 0.02, 0, 0, 0, Math.PI / 2 + 0.25));
-    const knob = merge([at(new THREE.SphereGeometry(0.024, 12, 8), M(-0.27, 0.06, 0.012)), at(new THREE.SphereGeometry(0.022, 12, 8), M(-0.265, 0.05, -0.016))]);
-    return grp([meat, phong(seared(), { shininess: 30 })], [bone, lam(boneTex())], [knob, lam(boneTex())]);
-  },
-
-  raakaliha: () => {
-    const s = new THREE.Shape();
-    for (let i = 0; i <= 40; i++) {
-      const a = (i / 40) * Math.PI * 2, r = 0.13 * (1 + (vn(Math.cos(a) * 1.5 + 5, Math.sin(a) * 1.5 + 5, 4) - 0.5) * 0.35) * (1 + 0.18 * Math.cos(a));
-      const x = Math.cos(a) * r * 1.1, y = Math.sin(a) * r * 0.78;
-      i ? s.lineTo(x, y) : s.moveTo(x, y);
-    }
-    const geo = new THREE.ExtrudeGeometry(s, { depth: 0.03, bevelEnabled: true, bevelThickness: 0.008, bevelSize: 0.01, bevelSegments: 2, curveSegments: 4 });
-    const P = geo.attributes.position, uv = geo.attributes.uv;
-    for (let i = 0; i < P.count; i++) uv.setXY(i, P.getX(i) / 0.3 + 0.5, P.getY(i) / 0.3 + 0.5);
-    displace(geo, (v) => { v.z += Math.sin(v.x * 18) * 0.006; });
-    const m = new THREE.Mesh(geo, [phong(rawMeat(), { shininess: 50, specular: 0x442222 }), lam(fatRim())]); m.castShadow = true;
-    const g = new THREE.Group(); g.add(m); m.rotation.x = -0.9; return wrapG(g);
-  },
-
+  paisti: () => makeRoast(),         // v0.91.7: paisti vartaassa (meat.js)
+  raakaliha: () => makeRawMeat(),     // v0.91.7: hirvenlihapala (meat.js)
   nahka: () => {
     const mask = (u, v) => {   // venytetty vuota: runko, neljä raajaa ja kaula; arvo > 0 sisällä
       const x = (u - 0.5) * 2, y = (v - 0.5) * 2;
