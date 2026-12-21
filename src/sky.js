@@ -20,7 +20,7 @@ void main(){
 const FRAG = `
 uniform vec3 top; uniform vec3 hor; uniform vec3 sunDir;
 uniform float night; uniform float time; uniform float aurora; uniform float cloud;
-uniform sampler2D moonTex;
+uniform sampler2D moonTex; uniform float mPhase;
 uniform mat3 starRot; uniform vec3 mHead; uniform vec3 mTail; uniform float mA;
 varying vec3 vDir;
 float hash(vec3 p){ p = fract(p*0.3183099 + 0.1); p *= 17.0; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
@@ -81,7 +81,8 @@ void main(){
     col = mix(col, cc, c * 0.75);
     cloudC = c * (0.6 + cloud * 0.4);
   }
-  // Kuu: pikselikuva (moon.js), hopeankultainen hehku "kumottaa" hitaasti; pilvet himmentävät
+  // Kuu (moon.js): hopeankultainen kiekko "kumottaa" hitaasti; pehmeä reuna; vaihe (mPhase 0 = uusikuu,
+  // 0,5 = täysikuu) arvotaan joka yö. Pimeä osa näkyy himmeänä (maavalo). Pilvet himmentävät.
   vec3 mdir = -sunDir;
   float moonA = 0.0;
   if (night > 0.01 && dot(d, mdir) > 0.95) {
@@ -91,11 +92,17 @@ void main(){
     float ang = acos(clamp(dot(d, mdir), -1.0, 1.0));
     float veil = 1.0 - cloudC * 0.85;
     float pulse = 0.94 + 0.06 * sin(time * 0.35);
-    col += mix(vec3(1.0, 0.86, 0.6), vec3(0.8, 0.86, 1.0), 0.5) * (exp(-max(ang - MR, 0.0) / 0.03) * 0.09 + exp(-max(ang - MR, 0.0) / 0.08) * 0.025) * smoothstep(0.31, 0.18, ang) * night * veil * pulse;
-    if (muv.x > 0.0 && muv.x < 1.0 && muv.y > 0.0 && muv.y < 1.0) {
-      vec4 mt = texture2D(moonTex, muv);
-      moonA = mt.a * veil;
-      col = mix(col, mt.rgb * 1.35 * pulse, mt.a * night * veil);
+    float ph = mPhase * 6.2831853, illum = 0.5 - 0.5 * cos(ph);
+    col += mix(vec3(1.0, 0.86, 0.6), vec3(0.8, 0.86, 1.0), 0.5) * (exp(-max(ang - MR, 0.0) / 0.03) * 0.09 + exp(-max(ang - MR, 0.0) / 0.08) * 0.025) * smoothstep(0.31, 0.18, ang) * night * veil * pulse * (0.15 + 0.85 * illum);
+    vec2 q = muv * 2.0 - 1.0;
+    float r = length(q);
+    if (r < 1.0) {
+      float disk = smoothstep(1.0, 0.93, r);                     // pehmeä reuna
+      vec3 nrm = vec3(q.x, -q.y, sqrt(max(0.0, 1.0 - r * r)));
+      float lit = smoothstep(-0.06, 0.1, dot(nrm, vec3(-sin(ph), 0.0, -cos(ph))));   // kasvava kuu valaistu oikealta
+      vec3 mt = texture2D(moonTex, muv).rgb;
+      moonA = disk * veil;
+      col = mix(col, mt * (1.35 * pulse * lit + 0.022 * (1.0 - lit)), disk * night * veil);
     }
   }
   // ---------- Yötaivas ----------
@@ -135,8 +142,10 @@ void main(){
     float vis = (1.0 - cloudC) * (1.0 - cloud * 0.8) * smoothstep(0.02, 0.12, d.y);
     vec3 acc = vec3(0.0);
     float T = time;
+    // kerrosten korkeus hajautetaan pikselikohtaisesti (interleaved gradient noise): ei raitoja kerrosten välissä
+    float jit = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
     for (int i = 0; i < 34; i++) {
-      float fi = float(i), hgt = 1.0 + fi * 0.05;
+      float fi = float(i), hgt = 1.0 + (fi + jit) * 0.05;
       vec2 p = d.xz / d.y * hgt;                             // katsesäteen osuma tällä korkeudella
       float wv = sin(p.x * 0.35 + T * 0.05) * 1.1 + (vnoise(vec2(p.x * 0.45 + T * 0.03, T * 0.015)) - 0.5) * 3.2;
       float wv2 = sin(p.x * 0.27 - T * 0.04 + 2.0) * 1.3 + (vnoise(vec2(p.x * 0.3 - T * 0.02, 5.0 + T * 0.01)) - 0.5) * 3.0;
@@ -150,15 +159,8 @@ void main(){
       acc += c * cur * rays * lw;
     }
     float pulse = 0.8 + 0.2 * sin(T * 0.7) * sin(T * 0.23 + 1.0);
-    // realistinen, sileä valo; pikseleitä vain siellä täällä: osa haalistuvan reunan ruuduista porrastuu
-    // ditheroinnilla ja harvat ruudut kipinöivät valon kirkkaimmissa kohdissa
-    vec3 au = acc * 0.16 * aurora * pulse * vis;
-    vec2 ac = pixCell(d);
-    float lum = dot(au, vec3(0.3, 0.55, 0.15));
-    float fringe = smoothstep(0.004, 0.03, lum) * (1.0 - smoothstep(0.06, 0.16, lum)) * step(0.8, hash(vec3(floor(ac / 3.0), 3.0)));
-    au = mix(au, dither(au, ac, 30.0), fringe);
-    float glint = step(0.985, hash(vec3(ac, floor(time * 1.5)))) * smoothstep(0.05, 0.2, lum);
-    col += au * (1.0 + glint * 0.8);
+    // täysin sileä, realistinen valo (ei pikselöintiä)
+    col += acc * 0.16 * aurora * pulse * vis;
   }
   gl_FragColor = vec4(col, 1.0);
   #include <colorspace_fragment>
@@ -180,7 +182,7 @@ export class Sky {
     this.uniforms = {
       top: { value: new THREE.Color() }, hor: { value: new THREE.Color() }, sunDir: { value: new THREE.Vector3() },
       night: { value: 0 }, time: { value: 0 }, aurora: { value: 0 }, cloud: { value: 0 },
-      starRot: { value: new THREE.Matrix3() }, moonTex: { value: moonTexture() }, mHead: { value: new THREE.Vector3() }, mTail: { value: new THREE.Vector3() }, mA: { value: 0 },
+      starRot: { value: new THREE.Matrix3() }, moonTex: { value: moonTexture() }, mPhase: { value: 0.5 }, mHead: { value: new THREE.Vector3() }, mTail: { value: new THREE.Vector3() }, mA: { value: 0 },
     };
     this.aur = null;       // revontulitapahtuma { t, dur, peak }
     this.auroraLevel = 0;
@@ -231,6 +233,8 @@ export class Sky {
     this.t += dt / this.dayLength;
     if (this.t >= 1) this.t -= 1;
     if (prev < 0.25 && this.t >= 0.25) this.day++;
+    // kuun vaihe arvotaan joka päivä (siemen päivän numerosta, joten sama yö näyttää aina samalta; myös latauksen jälkeen)
+    { const h = Math.sin(this.day * 127.1 + 31.7) * 43758.5453; this.uniforms.mPhase.value = 0.08 + (h - Math.floor(h)) * 0.84; }
     this.elapsed += dt;
 
     const ang = (this.t - 0.25) * Math.PI * 2;
