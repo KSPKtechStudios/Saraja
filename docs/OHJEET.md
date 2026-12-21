@@ -534,3 +534,4 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
 244. Sarvi omana mallinaan: "No jos lähestytään sitä kautta, että teet ensin sarven 3D-mallin pelkästään. Ei mitään muuta. Mallailet pelkän sarven."
     - "Sen väri voisi olla valkoisempi, ja tarkastelepas minun kuviani vielä tarkemmin, tuo on vähän vielä sinnepäin."
     - "Okei, no kelpuutetaan. Nyt pohdit, miten tuon saisi kiinni tuohon sarvihakun varteen fiksusti. Se on niin kuin sahattu muka jostakin kohtaa poikki."
+245. (Kuva sarvihakusta, jossa sarven runko on vaakasuorassa varren läpi, ruusuke takana ja haara ylös) "Ei, ei tuolla tavalla. Katsopas nyt vaikka, miten Valheimissa se on toteutettu."

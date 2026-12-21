@@ -2,6 +2,14 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
+## [0.89.6] — 2026-12-21
+### Muutettu
+- **Sarvihakun rakenne on uusi**, käyttäjän malliksi näyttämän kuvan mukainen.
+  - Hirvensarven runko on vaakasuorassa varren yläpään läpi. Rosoinen ruusuke jää taakse nupiksi.
+  - Runko jatkuu eteen ja on vuoltu suippeaksi hakun piikiksi.
+  - Rungon keskeltä nousee yksi lyhyt, tukeva haara ylös ja eteen.
+  - Varsi kulkee rungon tyvipäähän poratun reiän läpi, ja sen pää näkyy sarven yläpuolella. Varressa on tuohisidonta ja vähän naavaa.
+
 ## [0.89.5] — 2026-12-21
 ### Muutettu
 - **Hirvensarvella on uusi malli**, joka on tehty käyttäjän referenssikuvien mukaan:

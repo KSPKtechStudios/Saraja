@@ -353,17 +353,19 @@ export function makePick() {
     const wood = [], bark = [];
     // oksainen karahka: mutkia, paksunnoksia oksankohdissa
     wood.push(...prism([[-0.16, 0.019, 0.003, 0], [-0.13, 0.022, 0.001, 0.001], [-0.08, 0.02, -0.002, 0.002], [-0.02, 0.021, -0.001, 0], [0.04, 0.024, 0.002, -0.002],
-      [0.09, 0.021, 0.004, 0], [0.16, 0.02, 0.002, 0.002], [0.22, 0.023, -0.002, 0.001], [0.28, 0.021, -0.003, -0.001], [0.35, 0.021, 0, 0], [0.395, 0.019, 0, 0], [0.41, 0.0155, 0, 0], [0.45, 0.014, 0, 0]],
+      [0.09, 0.021, 0.004, 0], [0.16, 0.02, 0.002, 0.002], [0.22, 0.023, -0.002, 0.001], [0.28, 0.021, -0.003, -0.001], [0.35, 0.021, 0, 0], [0.44, 0.02, 0, 0], [0.485, 0.019, 0.001, 0], [0.5, 0.015, 0.001, 0]],
       7, U(0), U(32), Vv(0), Vv(64) + 0.001, 0.4));
     // katkaistut oksantyngät
     for (const [y, rz, rx, l, r] of [[0.04, 1.0, 0.6, 0.036, 0.01], [0.19, -1.1, -0.4, 0.03, 0.009], [0.29, 0.9, -1.9, 0.026, 0.008], [-0.1, -0.9, 2.2, 0.028, 0.008], [0.12, 0.8, 2.6, 0.02, 0.007]])
       wood.push(...xf(prism([[0, r], [l * 0.8, r * 0.85], [l, r * 0.7]], 5, U(0), U(8), Vv(10), Vv(16)), { rz, rx, t: [0, y, 0] }));
-    // Sarvipää: hirvensarvesta (antler.js) on sahattu poikki tyvipala heti kulmahaaran yläpuolelta. Pala on käännetty
-    // ylösalaisin varren päähän: ruusuke on ylhäällä nuppina, kulmahaara osoittaa eteen ja kaartuu alas hakun piikiksi.
-    // Varren kavennettu pää on upotettu sahauspinnan huokoiseen ytimeen, ja varsi on vahvistettu sen alta tuohisidonnalla.
-    const CUT = 0.13, TOP = 0.405 + CUT;
-    const horn = antlerTris(CUT).map((tr) => tr.map((q) => ({ p: [q.p[0] + 0.006, TOP - q.p[1], -q.p[2]], uv: q.uv })));
-    // tuohisidonta varressa heti sahauspinnan alla (sahattu pinta jää näkyviin)
+    // Sarvipää: hirvensarvesta (antler.js) on otettu runko tyvestä noin 30 cm; kulmahaara ja latva on katkaistu pois ja
+    // rungon pää vuoltu suippeaksi kärjeksi. Runko on vaakasuorassa: ruusuke takana nuppina, kärki edessä hakun piikkinä,
+    // lyhyt haara nousee rungon keskeltä ylös ja eteen. Varsi kulkee rungon tyvipäähän poratun reiän läpi, ja sen pää näkyy rungon
+    // yläpuolella. Muunnos (x, y, z) -> (y, x, -z) kääntää sarven rungon +x:ään ja haaran ylös.
+    const HY = 0.43, HX = 0.062;
+    const horn = antlerTris(0.29, { point: 0.07, brow: false,
+      tine: [[-0.016, 0.165, 0.007, 0.0175], [0.012, 0.183, 0.007, 0.015], [0.038, 0.205, 0.007, 0.0125], [0.06, 0.232, 0.007, 0.0095], [0.074, 0.256, 0.007, 0.006], [0.08, 0.272, 0.007, 0.0013]] }).map((tr) => tr.map((q) => ({ p: [q.p[1] - HX, HY + q.p[0], -q.p[2]], uv: q.uv })));
+    // tuohisidonta varressa heti sarven alla
     const band = (h, r) => prism([[-h, r], [h, r + 0.001]], 9, U(32), U(64), Vv(48), Vv(64), 0.3);
     bark.push(...xf(band(0.009, 0.0205), { rz: 0.06, rx: 0.05, t: [0.001, 0.392, 0] }));
     bark.push(...xf(band(0.006, 0.0215), { rz: -0.14, rx: -0.08, t: [0.001, 0.372, 0] }));

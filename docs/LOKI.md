@@ -2,6 +2,19 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
+## 2026-12-21 — Sarvihakku: vaakasuora sarvirunko varren läpi (v0.89.6)
+- Rakenne otettiin käyttäjän kuvasta, mutta toteutus on omaa (oma sarvimalli ja kivikirveen tyyli):
+  - runko on vaakasuorassa, ja varsi kulkee sen tyvipään läpi;
+  - ruusuke on takana nuppina;
+  - kärki on suippea piikki, ja yksi haara nousee ylös.
+- `antlerTris(cut, opts)`:
+  - `point` korvaa sahauspinnan suippenevalla kärjellä;
+  - `brow: false` jättää kulmahaaran pois;
+  - `tine` antaa oman haaran keskihaaran tilalle.
+- `makePick`:
+  - sarven pää on `antlerTris(0.29, { point: 0.07, brow: false, tine })` muunnoksella (x, y, z) → (y − 0,062, 0,43 + x, −z);
+  - varsi jatkuu y 0,5:een sarven läpi.
+
 ## 2026-12-21 — Hirvensarvi ja siitä sahattu sarvihakku (v0.89.5)
 - Uusi tiedosto `src/antler.js`:
   - `antlerTris(cut)` tuottaa sarven kolmiot ja `makeAntler()` koko sarven (esineen "sarvi" kuvake).
