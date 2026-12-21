@@ -1,5 +1,5 @@
 // Minikartta oikeassa yläkulmassa: pyöreä ikkuna ison kartan (M) paljastettuun maastoon, pohjoinen ylhäällä.
-// Ympärillä puukehys pronssilistoin, ilmansuunnissa pronssilaatat ja pohjoisessa kaksipäinen hevonen. Kehys piirretään kerran
+// Ympärillä puukehys pronssilistoin, ilmansuunnissa pronssilaatat ja pohjoisessa maailmanmerkki (halkaistu muna ja taivaannaula). Kehys piirretään kerran
 // pikselitaiteena HUDin tavoin (hud.js Canvas, pronssi ja tervattu puu).
 //
 // Tilavaikutukset (märkä, tulen lämpö) ovat pyöreinä kuvakkeina kartan vasemmalla alakaarella kuten ruokabonukset:
@@ -10,7 +10,7 @@ import { WORLD_RADIUS } from './terrain.js';
 import { drawMark } from './map.js';
 
 const RI = 35, FRW = 5.6, RO = RI + FRW;    // kartan säde ja kehyksen leveys (HUD-yksikköä)
-const TOP = 13;                              // tila kehyksen yläpuolella kaksipäiselle hevoselle
+const TOP = 15;                              // tila kehyksen yläpuolella maailmanmerkille
 const SPAN = 75;                            // kartan säde maailmassa (m)
 const FCELL = 3, TILE = 500;                // map.js: piirtopikseli 3 m, ruutu 500 px
 
@@ -65,57 +65,70 @@ function fxFrame(P) {
   return { url: b.c.toDataURL(), D };
 }
 
-// Kaksipäinen hevonen kehyksen päällä: rautakautisten pronssisten hevosriipusten tapaan kaksi hevosenpäätä
-// katsoo eri suuntiin, ja kaula yhdistyy kaarevaksi selkämykseksi, joka on niitattu kehyksen yläreunaan.
-// Bittikartta on 1 yksikkö / solu (vasen puolisko, oikea peilataan); o = silmä.
-const HORSE_L = [
-  '...#.#..........',
-  '...####.........',
-  '..######........',
-  '.###o#####......',
-  '###########.....',
-  '####...######...',
-  '###.....######..',
-  '.........######.',
-  '..........######',
-  '...........#####',
-  '.............###',
-  '..............##',
-];
-const HORSE = HORSE_L.map((r) => r + [...r.slice(0, 15)].reverse().join(''));
-const HS = 1.15;   // yksikköä / bittikartan solu
-const HW_ = HORSE[0].length, HH_ = HORSE.length;
-function horse(b, P, cx, by) {
-  const x0 = cx - HW_ * HS / 2, y0 = by - HH_ * HS;
-  const cell = (x, y) => (x < 0 || y < 0 || x >= HW_ || y >= HH_ ? 0 : HORSE[y][x] === '.' ? 0 : 1);
-  // pehmennetty täyttö: kaksi kertaa 3 x 3 -keskiarvo, luetaan bilineaarisesti -> pyöreät ääriviivat
-  let F = []; for (let y = -2; y < HH_ + 2; y++) for (let x = -2; x < HW_ + 2; x++) F.push(cell(x, y));
-  const W2 = HW_ + 4, H2 = HH_ + 4;
-  for (let it = 0; it < 1; it++) {
-    const N = F.slice();
-    for (let y = 0; y < H2; y++) for (let x = 0; x < W2; x++) {
-      let a = 0, n = 0;
-      for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) { const X = x + i, Y = y + j; if (X >= 0 && Y >= 0 && X < W2 && Y < H2) { a += F[Y * W2 + X] * (i || j ? 1 : 2); n += i || j ? 1 : 2; } }
-      N[y * W2 + x] = it ? a / n : (F[y * W2 + x] * 0.5 + a / n * 0.5);
-    }
-    F = N;
-  }
-  const f = (u, v) => {
-    const gx = (u - x0) / HS - 0.5 + 2, gy = (v - y0) / HS - 0.5 + 2, ix = Math.floor(gx), iy = Math.floor(gy), fx = gx - ix, fy = gy - iy;
-    const at = (x, y) => (x < 0 || y < 0 || x >= W2 || y >= H2 ? 0 : F[y * W2 + x]);
-    return (at(ix, iy) * (1 - fx) + at(ix + 1, iy) * fx) * (1 - fy) + (at(ix, iy + 1) * (1 - fx) + at(ix + 1, iy + 1) * fx) * fy;
+// Maailmanmerkki kehyksen päällä (pelin oma symboli): halkaistu sotkan muna ja taivaannaula.
+// Kalevalassa maailma syntyy sotkan munasta: alakuoresta maa, yläkuoresta taivas, keltuaisesta aurinko ja
+// kirjavista kohdista tähdet. Kansanuskossa taivas pyörii pohjoisen taivaannaulan (Pohjantähden) ympäri.
+// Pronssilaatta: yläpuolisko on tumma taivasemali tähtineen, alapuolisko vihreä maaemali aaltoviivoin,
+// halkeaman kohdalla aurinko. Laatan päältä nousee naula, jonka kanta on kahdeksansakarainen tähti (pohjoinen).
+const ME = 7.6;   // laatan säde
+function worldSign(b, P, cx, cy) {
+  const STARS = [[-3.9, -1.7], [-1.7, -4.3], [2.0, -4.1], [4.1, -1.6], [0.2, -2.6], [-2.6, -3.0]];
+  const sy = cy - ME - 2.2, SR = 2.9;   // naulankannan tähti
+  const crack = (x) => 0.45 * (1 - Math.abs(((x / 1.3) % 2 + 2) % 2 - 1) * 2);   // halkeama siksakkina
+  const star = (x, y) => {   // 8-sakaraisen tähden etäisyysmitta (< 1 sisällä) ja harjanteen puoli
+    const a = Math.atan2(y, x), f = ((a / (Math.PI / 4)) % 1 + 1) % 1, m = Math.min(f, 1 - f) * 2;
+    return { q: Math.hypot(x, y) / (SR * (1 - 0.55 * m)), side: f < 0.5 ? 1 : -1, a };
   };
   // varjo
-  b.paint(P, x0 - 2, y0 - 2, x0 + HW_ * HS + 2, y0 + HH_ * HS + 2, (u, v) => (f(u - 0.4, v - 0.8) > 0.42 ? [0, 0, 0, 0.45] : null));
-  b.paint(P, x0 - 1, y0 - 1, x0 + HW_ * HS + 1, y0 + HH_ * HS + 1, (u, v, e) => {
-    const t = f(u, v);
-    if (t < 0.42) return null;
-    const n = normalOf((uu, vv) => f(uu, vv) * 1.6, u, v, e * 0.9, 1);
-    let c = shade(bronzeCol(u * 2.2, v * 2.2, 0.75), n[0], n[1], n[2], 0.75, 34, 0.4);
-    if (t < 0.5) c = c.map((q) => q * 0.5);                                // tumma reuna
-    const cx_ = Math.floor((u - x0) / HS), cy_ = Math.floor((v - y0) / HS);
-    if (HORSE[cy_]?.[cx_] === 'o') c = [54, 32, 18];                       // silmä
-    return [...c, clamp((t - 0.42) / 0.05)];
+  b.paint(P, cx - ME - 2, sy - SR - 2, cx + ME + 2, cy + ME + 2, (u, v) => {
+    const x = u - cx - 0.4, y = v - cy - 0.8;
+    const inn = Math.hypot(x, y) < ME || (Math.abs(x) < 0.55 && v - 0.8 > sy && v - 0.8 < cy) || star(x, v - 0.8 - sy).q < 1;
+    return inn ? [0, 0, 0, 0.45] : null;
+  });
+  // naula
+  b.paint(P, cx - 1, sy, cx + 1, cy - ME + 1, (u, v, e) => {
+    const x = u - cx; if (Math.abs(x) > 0.55 + e / 2) return null;
+    const t = x / 0.55;
+    return [...shade(bronzeCol(u * 3, v * 3, 0.8), t, 0, Math.sqrt(Math.max(0.1, 1 - t * t)), 0.8, 36), clamp((0.55 - Math.abs(x)) / e + 0.5)];
+  });
+  // tähti (naulankanta): särmät valaistaan vuorotellen, keskellä niitti
+  b.paint(P, cx - SR - 1, sy - SR - 1, cx + SR + 1, sy + SR + 1, (u, v, e) => {
+    const x = u - cx, y = v - sy, S = star(x, y);
+    if (S.q > 1 + e / SR) return null;
+    const tx = -Math.sin(S.a) * S.side, ty = Math.cos(S.a) * S.side;
+    let c = shade(bronzeCol(u * 3, v * 3, 0.9).map((z) => z * 1.12), tx * 0.6, ty * 0.6, 0.8, 0.9, 40);
+    if (S.q > 0.82) c = c.map((z) => z * 0.55);
+    if (Math.hypot(x, y) < 0.55) c = [92, 58, 28];
+    return [...c, clamp((1 - S.q) * SR / e + 0.5)];
+  });
+  // laatta
+  const ri = ME - 1.15;
+  b.paint(P, cx - ME - 1, cy - ME - 1, cx + ME + 1, cy + ME + 1, (u, v, e) => {
+    const x = u - cx, y = v - cy, d = Math.hypot(x, y);
+    if (d > ME + e) return null;
+    let c;
+    if (d > ri) {   // pyöristetty pronssireuna
+      const t = (d - (ri + ME) / 2) / ((ME - ri) / 2), nz = Math.sqrt(Math.max(0.1, 1 - t * t));
+      c = shade(bronzeCol(u * 2, v * 2, 0.7), x / d * t, y / d * t, nz, 0.7, 32);
+      if (d > ME - 0.35) c = c.map((z) => z * 0.45);
+    } else {
+      const yc = crack(x), sun = Math.hypot(x, y - yc * 0.3);
+      if (sun < 1.7) {   // aurinko (keltuainen): kupera kultainen nuppi
+        const nz = Math.sqrt(Math.max(0.05, 1 - (sun / 1.7) ** 2));
+        c = shade([232, 176, 70], x / 1.7, (y - yc * 0.3) / 1.7, nz, 0.9, 40, 0.5);
+        if (sun > 1.45) c = c.map((z) => z * 0.6);
+      } else if (Math.abs(y - yc) < 0.38) {   // halkeaman pronssilista
+        c = shade(bronzeCol(u * 2, v * 2, 0.6), 0, (y - yc) / 0.38, 0.8, 0.6, 30);
+      } else if (y < yc) {   // taivas: tumma emali ja pronssitähdet
+        c = [30, 40, 70].map((z) => z * (0.85 + 0.3 * (1 + y / ME)));
+        for (const [sx, sy2] of STARS) if (Math.hypot(x - sx, y - sy2) < 0.5) c = [226, 190, 120];
+      } else {   // maa: vihreä emali ja kaksi aaltoviivaa
+        c = [46, 82, 58].map((z) => z * (1.05 - 0.25 * y / ME));
+        for (const base of [2.3, 4.1]) if (Math.abs(y - base - 0.35 * Math.sin(x * 1.7)) < 0.3) c = shade(bronzeCol(u * 2, v * 2, 0.6), 0, -0.4, 0.8, 0.5, 26);
+      }
+      if (d > ri - 0.35) c = c.map((z) => z * 0.6);   // varjo reunan alla
+    }
+    return [...c, clamp((ME - d) / e + 0.5)];
   });
 }
 
@@ -153,7 +166,7 @@ export class MiniMap {
     this.draw();
   }
 
-  // puukehys pronssisella sisälistalla, pronssilaatat ja ylhäällä kaksipäinen hevonen
+  // puukehys pronssisella sisälistalla, pronssilaatat ja ylhäällä maailmanmerkki
   paintFrame(P) {
     const b = new Canvas(), C = RO + 1, CY = C + TOP;
     b.size(this.cv.width, this.cv.height);
@@ -174,8 +187,8 @@ export class MiniMap {
         return [...c, clamp((1 - q) * HW / e + 0.5)];
       });
     }
-    // pohjoisessa kaksipäinen hevonen, niitattu kehyksen yläreunaan
-    horse(b, P, C, CY - RO + 1.6);
+    // pohjoisessa maailmanmerkki: halkaistu muna ja taivaannaula
+    worldSign(b, P, C, CY - RO - 2.4);
     pixelize(b.d, b.w, 0, 0, b.w, b.h, true);
     b.flush();
     return b.c;
