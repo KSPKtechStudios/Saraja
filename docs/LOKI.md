@@ -2,6 +2,11 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
+## 2026-12-21 — Efektikuvakkeiden keskitys (v0.90.1)
+- `fxFrame`: kankaan koko oli pariton (D = 2·(FXR+1) + 1) mutta keskipiste FXR + 1, joten kehys oli puoli yksikköä sivussa. Nyt D = 2·(FXR+1) ja C = D/2.
+- Kuvake (12 × 14) on kokonaislukuskaalassa q = floor(K·0,7) ja sijoitettu pyöristettyihin pikseleihin. Myös `.mfx`:n paikka pyöristetään (ei translate(-50 %)).
+- Kehällä säde on RO + FXR + 0,4, eli kuvake on kiinni kartan kehyksessä. Väli on (2·FXR + 1,2)/r radiaania, ja alku on edelleen 153°.
+
 ## 2026-12-21 — Minikartta, efektit kehällä ja valikkokorjaukset (v0.90.0)
 - Uusi `src/minimap.js` (`MiniMap`) piirtää ison kartan (`map.js`) paljastetut 500 px ruudut 15 kertaa sekunnissa ympyrään leikattuna. Likaiset ruudut viedään canvakseen samalla tavalla kuin isossa kartassa. Tuntematon alue on samaa pergamenttia.
 - `ringFrame()` piirtää pyöreän kehyksen palkkien tyyliin (`woodCol`, `bronzeCol`, `pixelize`): puu, pronssiset helmilistat sisä- ja ulkoreunalla ja nastat. Sama pienempänä on efektikuvakkeen kehys (`fxFrame`, dataURL CSS-taustaksi).

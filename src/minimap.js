@@ -46,7 +46,7 @@ function ringFrame(b, P, cx, cy, ri, ro, seed, studs) {
 // tilavaikutuksen kehys (ruokabonuksen kokoinen): pieni sama kehys ja tumma pohja
 const FXR = 7.5, FXI = 5.3;
 function fxFrame(P) {
-  const b = new Canvas(), C = FXR + 1, D = (FXR + 1) * 2 + 1;
+  const b = new Canvas(), D = (FXR + 1) * 2, C = D / 2;   // keskipiste täsmälleen keskellä
   b.size(Math.round(D * P), Math.round(D * P));
   b.paint(P, 0, 0, D, D, (u, v) => (Math.hypot(u - C, v - C) < FXI + 0.3 ? [22, 15, 9, 0.85] : null));
   ringFrame(b, P, C, C, FXI, FXR, 9, 0);
@@ -171,7 +171,8 @@ export class MiniMap {
   // ---------- tilavaikutukset kartan ulkokehällä ----------
   // ulkokehällä: ensimmäinen vasemmalla hieman keskilinjan alapuolella, seuraavat vuorotellen ylös ja alas kaarta pitkin
   slot(i) {
-    const k = Math.ceil(i / 2) * (i % 2 ? 1 : -1), a = (153 + k * 24) * Math.PI / 180, r = RO + FXR + 2, C = RO + 1;
+    const r = RO + FXR + 0.4, C = RO + 1, step = (FXR * 2 + 1.2) / r;   // kiinni kehyksessä, vierekkäiset lähes kosketuksissa
+    const k = Math.ceil(i / 2) * (i % 2 ? 1 : -1), a = 153 * Math.PI / 180 + k * step;
     return { x: (C + Math.cos(a) * r) * this.K, y: (C + Math.sin(a) * r) * this.K };
   }
   placeFx() {
@@ -180,8 +181,12 @@ export class MiniMap {
     this.root.style.setProperty('--fxs', s + 'px');
     this.root.style.setProperty('--fxi', (FXI / this.fxF.D * 2 * 100).toFixed(1) + '%');
     const W = (RO * 2 + 2) * this.K;
+    // kuvake kokonaislukuskaalassa (12 x 14 pikseliä) täsmälleen kehyksen keskelle
+    const q = Math.max(1, Math.floor(this.K * 0.7));
+    this.root.style.setProperty('--fxw', 12 * q + 'px'); this.root.style.setProperty('--fxh', 14 * q + 'px');
+    this.root.style.setProperty('--fxl', Math.round((s - 12 * q) / 2) + 'px'); this.root.style.setProperty('--fxt', Math.round((s - 14 * q) / 2) + 'px');
     [...this.fxEls.values()].forEach((el, i) => {
-      const p = this.slot(i); el.style.left = p.x + 'px'; el.style.top = p.y + 'px';
+      const p = this.slot(i); el.style.left = Math.round(p.x - s / 2) + 'px'; el.style.top = Math.round(p.y - s / 2) + 'px';
       Object.assign(el._lab.style, { right: (W - p.x + s / 2 + 6) + 'px', top: p.y + 'px' });   // nimi kuvakkeen vasemmalle
     });
   }

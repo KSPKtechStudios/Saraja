@@ -182,13 +182,13 @@
   /* minikartta oikeassa yläkulmassa; tilavaikutukset pyöreinä sen vasemmalla alakaarella (minimap.js) */
   #minimap { position:absolute; right:14px; top:12px; pointer-events:none; filter:drop-shadow(0 2px 3px rgba(0,0,0,.5)); }
   #minimap canvas.mm { position:absolute; inset:0; image-rendering:pixelated; }
-  #minimap .mfx { position:absolute; width:var(--fxs); height:var(--fxs); transform:translate(-50%, -50%); border-radius:50%; pointer-events:auto;
+  #minimap .mfx { position:absolute; width:var(--fxs); height:var(--fxs); border-radius:50%; pointer-events:auto;
     background:var(--fxf) center / 100% 100% no-repeat; image-rendering:pixelated; }
   #minimap .mfx i { position:absolute; left:50%; top:50%; width:var(--fxi); height:var(--fxi); transform:translate(-50%, -50%); border-radius:50%;
     background:conic-gradient(rgba(222,186,110,.9) calc(var(--p, 0) * 1%), rgba(0,0,0,.25) 0);
     -webkit-mask:radial-gradient(closest-side, transparent 80%, #000 83%); mask:radial-gradient(closest-side, transparent 80%, #000 83%); }
   #minimap .mfx.low i { background:conic-gradient(rgba(222,110,80,.95) calc(var(--p, 0) * 1%), rgba(0,0,0,.25) 0); }
-  #minimap .mfx img { position:absolute; left:50%; top:50%; height:44%; transform:translate(-50%, -50%); image-rendering:pixelated; filter:drop-shadow(0 1px 1px rgba(0,0,0,.8)); }
+  #minimap .mfx img { position:absolute; left:var(--fxl); top:var(--fxt); width:var(--fxw); height:var(--fxh); image-rendering:pixelated; filter:drop-shadow(0 1px 1px rgba(0,0,0,.8)); }
   #minimap .mfxl { position:absolute; transform:translateY(-50%); white-space:nowrap; opacity:0; pointer-events:none;
     font:600 11px 'Cinzel', Georgia, serif; letter-spacing:.1em; text-transform:uppercase; color:#e8dcc0; text-shadow:0 1px 0 #000, 0 0 3px #000, 0 0 6px #000; }
   #minimap .mfxl.on, #minimap .mfxl.hov { opacity:1; }
@@ -598,7 +598,7 @@
     </nav>
     <p class="intro" id="intro"></p>
   </div>
-  <div class="ver">versio 0.90.0</div>
+  <div class="ver">versio 0.90.1</div>
 </div>
 <div id="ach" class="hidden"><div class="ach-icon"></div><div class="ach-text"><div class="ach-k">Saavutus avattu</div><div class="ach-name"></div><div class="ach-desc"></div></div></div>
 <div id="bye" class="hidden">
