@@ -39,7 +39,7 @@ const burrUV = [0.5 / 64, 1 - 2.5 / 64], pearlUV = [2.5 / 64, 1 - 30.5 / 64];
 // Sarven kolmiot. cut = sahauskorkeus (m): runko katkaistaan siitä, ja sen yläpuolinen osa (keskihaara, kruunu) jää pois.
 // Sahauspinnassa vaalea, tiivis kuori ja sisällä tummempi huokoinen ydin.
 // opts.point: katkaistu pää kulutettu/vuoltu suippeaksi kärjeksi (pituus m) sahauspinnan sijaan;
-// opts.brow = false jättää kulmahaaran pois; opts.mid pakottaa keskihaaran päälle/pois; opts.tine = oma haara keskihaaran tilalle.
+// opts.moss lisää sammalta haaraan (tris.moss); opts.brow = false jättää kulmahaaran pois; opts.mid pakottaa keskihaaran päälle/pois; opts.tine = oma haara keskihaaran tilalle.
 export function antlerTris(cut = Infinity, opts = {}) {
   {
     const V3 = THREE.Vector3, tris = [];
@@ -83,19 +83,20 @@ export function antlerTris(cut = Infinity, opts = {}) {
     if (cut > 0.6) tine([[-0.008, 0.497, 0.007, 0.0135], [-0.012, 0.54, -0.006, 0.0112], [-0.012, 0.58, -0.02, 0.0082], [-0.008, 0.615, -0.03, 0.0052], [-0.005, 0.64, -0.034, 0.0012]], 24, 0.85, 36);
     if (cut > 0.6) tine([[-0.01, 0.493, 0.008, 0.013], [-0.038, 0.518, 0.02, 0.0105], [-0.06, 0.548, 0.03, 0.0082], [-0.074, 0.578, 0.036, 0.0052], [-0.08, 0.6, 0.038, 0.0012]], 25, 0.85, 36);
     // nystyrät: neljä kolmiota pinnan normaalin suuntaan
-    const bump = (c, nrm, h, w, uv) => {
+    const bump = (c, nrm, h, w, uv, out = tris) => {
       const t1 = new V3().crossVectors(nrm, Math.abs(nrm.y) < 0.9 ? new V3(0, 1, 0) : new V3(1, 0, 0)).normalize(), t2 = new V3().crossVectors(nrm, t1);
       const apex = { p: c.clone().addScaledVector(nrm, h).toArray(), uv };
       const q = [0, 1, 2, 3].map((i) => ({ p: c.clone().addScaledVector(t1, Math.cos(i * Math.PI / 2) * w).addScaledVector(t2, Math.sin(i * Math.PI / 2) * w).addScaledVector(nrm, -0.0015).toArray(), uv }));
-      for (let i = 0; i < 4; i++) tris.push([q[i], q[(i + 1) % 4], apex]);
+      for (let i = 0; i < 4; i++) out.push([q[i], q[(i + 1) % 4], apex]);
     };
-    const onBeam = (f, an, out = 0) => {
-      const i = Math.min(beam.length - 2, Math.floor(f)), u = f - i, a = beam[i], b = beam[i + 1];
+    const onPath = (path, f, an, out = 0) => {
+      const i = Math.min(path.length - 2, Math.floor(f)), u = f - i, a = path[i], b = path[i + 1];
       const c = new V3(a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u), T = new V3(b[0] - a[0], b[1] - a[1], b[2] - a[2]).normalize();
       const N = new V3().crossVectors(T, new V3(0, 0, 1)).normalize(), B = new V3().crossVectors(N, T), r = a[3] + (b[3] - a[3]) * u;
       const nrm = N.multiplyScalar(Math.cos(an)).addScaledVector(B, Math.sin(an)).normalize();
       return [c.addScaledVector(nrm, r * 0.95 + out), nrm];
     };
+    const onBeam = (f, an, out) => onPath(beam, f, an, out);
     // ruusukkeen reunan nystyrät
     for (let i = 0; i < 30; i++) {
       const an = (i / 30) * Math.PI * 2 + hash(i, 1) * 0.25, up = i % 2, r = up ? 0.036 : 0.041, nrm = new V3(Math.cos(an), up ? 0.8 : 0.1, Math.sin(an)).normalize();
@@ -106,6 +107,22 @@ export function antlerTris(cut = Infinity, opts = {}) {
       const f = Math.min(beam.length - 1.15, 0.3 + Math.pow(hash(i, 5), 2) * 5.5), an = hash(i, 6) * Math.PI * 2;
       const [c, n] = onBeam(f, an, -0.0008);
       bump(c, n, 0.002 + hash(i, 7) * 0.0025 * (1 - f / 7), 0.0042, pearlUV);
+    }
+    // sammal (opts.moss): vihreitä, pehmeitä tupsuja haaran yläpinnalla ja haarakohdan kainalossa; omana listanaan
+    // tris.moss, uv osoittaa 8 x 8 -sammaltekstuuriin
+    if (opts.moss && opts.tine) {
+      const moss = tris.moss = [], uvM = (i) => [(((hash(i, 61) * 8) | 0) + 0.5) / 8, 1 - (((hash(i, 62) * 8) | 0) + 0.5) / 8];
+      const clump = ([c, n], k, size) => {
+        for (let j = 0; j < 7; j++) {
+          const o = new V3((hash(k, j) - 0.5), (hash(k, j + 9) - 0.5), (hash(k, j + 19) - 0.5)).multiplyScalar(size * 2);
+          o.addScaledVector(n, -o.dot(n));
+          bump(c.clone().add(o), n, size * (0.35 + hash(k, j + 29) * 0.3), size * (0.8 + hash(k, j + 39) * 0.5), uvM(k * 7 + j), moss);
+        }
+      };
+      const tp = opts.tine;
+      for (let k = 0; k < 10; k++) clump(onPath(tp, 0.1 + Math.pow(hash(k, 51), 1.5) * 3.6, (hash(k, 52) - 0.5) * 2.0, -0.002), k, 0.008 - k * 0.0003);
+      const fy = beam.findIndex((q) => q[1] >= tp[0][1]);
+      for (let k = 10; k < 17; k++) clump(onBeam(fy - 1.2 + hash(k, 53) * 1.6, (hash(k, 54) - 0.5) * 1.8, -0.002), k, 0.0085);
     }
     return tris;
   }

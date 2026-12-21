@@ -2,6 +2,12 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
+## 2026-12-21 — Sarvihakun haara ja sammal (v0.89.7)
+- Haara lähtee rungosta (y 0,128) lähes sen suuntaisena ja tyvestä paksuna (0,019), ja kaartuu pehmeästi ylös. Ennen se lähti jyrkässä kulmassa.
+- `antlerTris(..., { moss: true })` palauttaa `tris.moss`-listan: sammaltupsut ovat 7 litteän nystyrän rykelmiä haaran yläpinnalla ja haarakohdan kainalossa.
+  - Sammalen tekstuuri on 8 × 8 px ja neljä vihreää sävyä. Se tehdään axe.js:n `makePick`-funktiossa.
+- `onPath(path, f, kulma)` antaa minkä tahansa putken pintapisteen ja normaalin (ennen vain runko).
+
 ## 2026-12-21 — Sarvihakku: vaakasuora sarvirunko varren läpi (v0.89.6)
 - Rakenne otettiin käyttäjän kuvasta, mutta toteutus on omaa (oma sarvimalli ja kivikirveen tyyli):
   - runko on vaakasuorassa, ja varsi kulkee sen tyvipään läpi;

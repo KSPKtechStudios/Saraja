@@ -2,6 +2,11 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
+## [0.89.7] — 2026-12-21
+### Muutettu
+- **Sarvihakun haara on luonnollisempi.** Se lähtee rungosta pehmeästi kuin puun oksa: loivassa kulmassa, lähes rungon suuntaisena ja tyvestä paksuna, ja kaartuu vasta sitten ylös.
+- **Haarassa ja sen kainalossa kasvaa vähän vihreää sammalta**, pieniä pehmeitä mättäitä.
+
 ## [0.89.6] — 2026-12-21
 ### Muutettu
 - **Sarvihakun rakenne on uusi**, käyttäjän malliksi näyttämän kuvan mukainen.

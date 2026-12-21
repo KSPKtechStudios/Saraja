@@ -363,8 +363,12 @@ export function makePick() {
     // lyhyt haara nousee rungon keskeltä ylös ja eteen. Varsi kulkee rungon tyvipäähän poratun reiän läpi, ja sen pää näkyy rungon
     // yläpuolella. Muunnos (x, y, z) -> (y, x, -z) kääntää sarven rungon +x:ään ja haaran ylös.
     const HY = 0.43, HX = 0.062;
-    const horn = antlerTris(0.29, { point: 0.07, brow: false,
-      tine: [[-0.016, 0.165, 0.007, 0.0175], [0.012, 0.183, 0.007, 0.015], [0.038, 0.205, 0.007, 0.0125], [0.06, 0.232, 0.007, 0.0095], [0.074, 0.256, 0.007, 0.006], [0.08, 0.272, 0.007, 0.0013]] }).map((tr) => tr.map((q) => ({ p: [q.p[1] - HX, HY + q.p[0], -q.p[2]], uv: q.uv })));
+    const raw = antlerTris(0.29, { point: 0.07, brow: false, moss: true,
+      // haara lähtee rungosta loivasti, lähes sen suuntaisena ja paksuna, ja kaartuu pehmeästi ylös kuin puun oksa
+      tine: [[-0.006, 0.128, 0.006, 0.019], [-0.002, 0.15, 0.006, 0.0172], [0.007, 0.173, 0.007, 0.0155], [0.019, 0.195, 0.007, 0.0135], [0.034, 0.215, 0.007, 0.0114],
+        [0.05, 0.233, 0.007, 0.009], [0.063, 0.249, 0.007, 0.0064], [0.072, 0.262, 0.007, 0.0037], [0.077, 0.27, 0.007, 0.0012]] });
+    const toTool = (arr) => arr.map((tr) => tr.map((q) => ({ p: [q.p[1] - HX, HY + q.p[0], -q.p[2]], uv: q.uv })));
+    const horn = toTool(raw), moss = toTool(raw.moss);
     // tuohisidonta varressa heti sarven alla
     const band = (h, r) => prism([[-h, r], [h, r + 0.001]], 9, U(32), U(64), Vv(48), Vv(64), 0.3);
     bark.push(...xf(band(0.009, 0.0205), { rz: 0.06, rx: 0.05, t: [0.001, 0.392, 0] }));
@@ -399,7 +403,11 @@ export function makePick() {
     const mat = new THREE.MeshLambertMaterial({ map: tex, flatShading: true, side: THREE.DoubleSide });
     const grp = new THREE.Group();
     grp.add(new THREE.Mesh(flatGeo([...wood, ...bark]), mat), new THREE.Mesh(flatGeo(horn), antlerMaterial()),
-      new THREE.Mesh(flatGeo(naava), new THREE.MeshLambertMaterial({ map: naavaTex, alphaTest: 0.5, side: THREE.DoubleSide })));
+      new THREE.Mesh(flatGeo(naava), new THREE.MeshLambertMaterial({ map: naavaTex, alphaTest: 0.5, side: THREE.DoubleSide })),
+      new THREE.Mesh(flatGeo(moss), new THREE.MeshLambertMaterial({ map: canvasTex(8, 8, (g) => {
+        const MP = [[52, 76, 30], [70, 98, 38], [92, 122, 46], [118, 146, 58]];   // sammal: tummasta kellanvihreään
+        for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) { const c = MP[(hash(x + 3, y + 5) * 4) | 0]; g.fillStyle = `rgb(${c})`; g.fillRect(x, y, 1, 1); }
+      }, { mip: false }), flatShading: true, side: THREE.DoubleSide })));
     _pick = grp;
   }
   const m = _pick.clone();
