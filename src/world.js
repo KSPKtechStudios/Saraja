@@ -719,13 +719,14 @@ export class World {
     const GRANITE = [0xf2e6e0, 0xe8e0dc, 0xe2e0de, 0xf4e4d8, 0xdcdad8, 0xece0d6, 0xe6d8d0];
     // muotoperheet: pyöreät (siirtolohkaremaiset), kantikkaat särmiöt, laakeat laatat ja välimuodot.
     // Lähilohkoissa (hi) pinnat karheiksi kuprutettuja, kauempana (lo) kevyemmät.
-    const mk = (d) => ({
-      round: Array.from({ length: 6 }, (_, i) => M.makeCragRock(i + 1, { p: 2 + (i % 3) * 0.3, cuts: i % 2, n: 30, soft: 0.7, detail: d * 1.2 })),
-      box: Array.from({ length: 7 }, (_, i) => M.makeCragRock(20 + i, { box: 0.12 + (i % 4) * 0.07, soft: 0.3, detail: d })),
-      slab: Array.from({ length: 5 }, (_, i) => M.makeCragRock(40 + i, { p: 4.5, cuts: 2, n: 34, front: 0.3, soft: 0.45, detail: d })),
-      mid: Array.from({ length: 6 }, (_, i) => M.makeCragRock(60 + i, { p: 3 + (i % 3) * 0.5, cuts: 2 + (i % 2), n: 36, front: 0.3 + (i % 2) * 0.06, soft: 0.5, detail: d * 1.1 })),
+    const mk = (d, levels) => ({
+      round: Array.from({ length: 6 }, (_, i) => M.makeCragRock(i + 1, { p: 2 + (i % 3) * 0.3, cuts: i % 2, n: 30, soft: 0.7, detail: d * 1.2, levels })),
+      box: Array.from({ length: 7 }, (_, i) => M.makeCragRock(20 + i, { box: 0.12 + (i % 4) * 0.07, soft: 0.3, detail: d, levels })),
+      slab: Array.from({ length: 5 }, (_, i) => M.makeCragRock(40 + i, { p: 4.5, cuts: 2, n: 34, front: 0.3, soft: 0.45, detail: d, levels })),
+      mid: Array.from({ length: 6 }, (_, i) => M.makeCragRock(60 + i, { p: 3 + (i % 3) * 0.5, cuts: 2 + (i % 2), n: 36, front: 0.3 + (i % 2) * 0.06, soft: 0.5, detail: d * 1.1, levels })),
     });
-    const pools = this.cragPools ||= { hi: mk(0.09), lo: mk(0) };
+    // lo: kauempana, kärjet kuprutetaan ilman lisäkolmioita; hi: yksi jako; big: lähellä olevat isot seinät kahdella jaolla
+    const pools = this.cragPools ||= { big: mk(0.11, 2), hi: mk(0.1, 1), lo: mk(0.08, 0) };
     const lo = this.lodFor(cx, cz), pool = lo ? pools.lo : pools.hi;
     const fam = (r) => r < 0.28 ? 'round' : r < 0.6 ? 'box' : r < 0.78 ? 'slab' : 'mid';
     const pick = (r, r2, P = pool) => { const F = P[fam(r)]; return F[Math.floor(r2 * F.length)]; };
@@ -838,15 +839,20 @@ export class World {
         if (own) {
           const key = gx * 7919 + gz * 131 + seed;
           // kokoluokka: pieni (35 %), tavallinen, iso monoliitti (15 %); mittasuhteet vaihtelevat lohkareittain
-          const cr = R(40), size = cr < 0.35 ? 0.45 + R(41) * 0.35 : cr < 0.85 ? 0.85 + R(41) * 0.4 : 1.5 + R(41) * 1.1;
-          const bw = sp * (edge ? 0.8 + R(4) * 0.5 : 1.3 + R(4) * 0.9) * size * (0.7 + R(42) * 0.7);
-          const hr = Math.min(mtn ? 9 : 7, Math.max(edge ? 0.6 : 0.9, (sp * sl * (1.2 + R(5) * 0.7) + 0.7) * size * (0.7 + R(43) * 0.6)));
+          // Koko sidotaan maaston todelliseen korkeuseroon (rinteen yläpuoli - alapuoli 4 m päässä): matala rantapenger
+          // saa vain pieniä lohkareita, eikä yksinäinen jättiseinä nouse keskelle tasaista maata (v0.89).
+          const relief = Math.max(0, T.height(x - dx * 4, z - dz * 4) - T.height(x + dx * 4, z + dz * 4));
+          const cr = R(40);
+          let size = cr < 0.35 ? 0.45 + R(41) * 0.35 : cr < 0.85 ? 0.85 + R(41) * 0.4 : 1.5 + R(41) * 1.1;
+          if (relief < 3) size = Math.min(size, 0.5 + relief * 0.28);
+          const hr = Math.min(mtn ? 9 : 7, relief * 1.1 + 0.6, Math.max(edge ? 0.6 : 0.9, (sp * sl * (1.2 + R(5) * 0.7) + 0.7) * size * (0.7 + R(43) * 0.6)));
+          const bw = Math.min(hr * 2.2 + 0.8, sp * (edge ? 0.8 + R(4) * 0.5 : 1.3 + R(4) * 0.9) * size * (0.7 + R(42) * 0.7));
           const dep = ((edge ? 1.6 : 2.2) + R(6) * 1.4) * Math.max(0.7, size);
           const ccx = x - dx * dep * 0.3, ccz = z - dz * dep * 0.3, yc = h + hr * (edge ? -0.05 : 0.1);
           tc.set(GRANITE[Math.floor(R(7) * GRANITE.length)]);
           const yaw = Math.atan2(dx, dz) + (R(8) - 0.5) * (cr < 0.35 ? 1.6 : 0.4);   // pienet lohkareet missä asennossa vain
           const fr = size > 1.4 ? 0.28 + R(44) * 0.72 : R(44), brx = -0.05 + (R(10) - 0.5) * 0.3, brz = (R(11) - 0.5) * 0.3;   // isot monoliitit kantikkaita tai laattoja
-          const bg = addBlock(pick(fr, R(9)), ccx, yc, ccz, bw, hr, dep, yaw, brx, brz, tc.multiplyScalar(0.92 + R(12) * 0.1).getHex(), key);
+          const bg = addBlock(pick(fr, R(9), lo ? pools.lo : (hr > 3 || bw > 4.2) ? pools.big : pools.hi), ccx, yc, ccz, bw, hr, dep, yaw, brx, brz, tc.multiplyScalar(0.92 + R(12) * 0.1).getHex(), key);
           // harvinainen punamultainen kalliomaalaus pystyhkölle seinälle (pääsiäismuna), useimmiten veden äärellä
           // kuten oikeat kalliomaalaukset; paikka ratkaistaan vasta kun kaikki lohkareet ovat valmiina (ks. alla)
           let tgc = null;

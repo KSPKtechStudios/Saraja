@@ -8,6 +8,7 @@
 import * as THREE from 'three';
 import { makeAxe, makeGroundAxe, makePick, hash } from './axe.js';
 import { makeClub } from './club.js';
+import { ITEM_MODELS } from './itemmodels.js';
 
 const _c = new THREE.Color();
 // Kokoaja: lisätään geometrioita värifunktiolla (tahkon normaali, keskipiste, tahkon numero) -> [r, g, b] 0-255
@@ -209,14 +210,17 @@ const MODELS = {
   },
 };
 
+// v0.89: laadukkaat tekstuuroidut mallit korvaavat vanhat palikat (kirveet, nuija ja sarvihakku omista tiedostoistaan)
+Object.assign(MODELS, ITEM_MODELS);
+
 // kuvakkeen asento: pitkät esineet vinottain (varsi vasemmalta alhaalta oikealle ylös)
 const POSE = {
   kivikirves: [0, 0.5, -0.75], hiottukirves: [0, 0.5, -0.75], sarvikuokka: [0, 0.5, -0.75], nuija: [0, 0.5, -0.75], vasara: [0, 0.5, -0.75], soihtu: [0, 0.4, -0.6],
-  keihas: [0, 0.3, -0.785], puunuoli: [0, 0.3, -0.785], jousi: [0, 0.2, 0.75],
+  keihas: [0, 0.3, -0.785], puunuoli: [0, 0.3, -0.785], jousi: [0, 0.2, -0.6],
 };
 
 // ohuet pitkät esineet paksunnetaan kuvakkeessa, muuten ne jäisivät yhden pikselin viivoiksi
-const THICK = { keihas: 1.5, puunuoli: 1.7 };
+const THICK = { keihas: 1.5, puunuoli: 1.7, jousi: 1.8 };
 
 let R = null, scene, cam, holder;
 function setup() {

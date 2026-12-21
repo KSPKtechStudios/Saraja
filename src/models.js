@@ -425,19 +425,26 @@ function vn3(x, y, z, sd) {
 
 // Pinnan karheus: kolmiot jaetaan neljään ja pisteitä siirretään kohinalla säteen suunnassa (sama paikka ->
 // sama siirto, joten pinta pysyy ehjänä). Tasaiset rakopinnat kuprulle, särmät epätasaisiksi.
-function roughen(g, seed, amp) {
-  const p = g.attributes.position, out = [];
+function roughen(g, seed, amp, levels = 1) {
+  // Tahkot jaetaan levels kertaa neljään (isot tasopinnat saavat kärkiä kuprulle), sitten siirto kolmella
+  // taajuudella: iso pullistuma, kupru ja pieni karheus. Sama sijainti = sama siirto, joten saumat pysyvät kiinni.
+  let src = Array.from(g.attributes.position.array), out = src;
   const v = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()], m = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
-  for (let f = 0; f < p.count / 3; f++) {
-    for (let k = 0; k < 3; k++) v[k].fromBufferAttribute(p, f * 3 + k);
-    m[0].addVectors(v[0], v[1]).multiplyScalar(0.5); m[1].addVectors(v[1], v[2]).multiplyScalar(0.5); m[2].addVectors(v[2], v[0]).multiplyScalar(0.5);
-    for (const t of [[v[0], m[0], m[2]], [m[0], v[1], m[1]], [m[2], m[1], v[2]], [m[0], m[1], m[2]]]) for (const q of t) out.push(q.x, q.y, q.z);
+  for (let l = 0; l < levels; l++) {
+    out = [];
+    for (let f = 0; f < src.length / 9; f++) {
+      for (let k = 0; k < 3; k++) v[k].fromArray(src, f * 9 + k * 3);
+      m[0].addVectors(v[0], v[1]).multiplyScalar(0.5); m[1].addVectors(v[1], v[2]).multiplyScalar(0.5); m[2].addVectors(v[2], v[0]).multiplyScalar(0.5);
+      for (const t of [[v[0], m[0], m[2]], [m[0], v[1], m[1]], [m[2], m[1], v[2]], [m[0], m[1], m[2]]]) for (const q of t) out.push(q.x, q.y, q.z);
+    }
+    src = out;
   }
   const d = new THREE.Vector3();
   for (let i = 0; i < out.length; i += 3) {
     const x = out[i], y = out[i + 1], z = out[i + 2];
     d.set(x, y, z).normalize();
-    const n = (vn3(x * 3.2, y * 3.2, z * 3.2, seed) - 0.5) * amp + (vn3(x * 7.5, y * 7.5, z * 7.5, seed + 7) - 0.5) * amp * 0.5;
+    const n = (vn3(x * 1.7, y * 1.7, z * 1.7, seed + 3) - 0.5) * amp * 1.1 + (vn3(x * 3.2, y * 3.2, z * 3.2, seed) - 0.5) * amp
+      + (vn3(x * 7.5, y * 7.5, z * 7.5, seed + 7) - 0.5) * amp * 0.5 + (levels > 1 ? (vn3(x * 15, y * 15, z * 15, seed + 11) - 0.5) * amp * 0.25 : 0);
     out[i] += d.x * n; out[i + 1] += d.y * n; out[i + 2] += d.z * n;
   }
   const g2 = new THREE.BufferGeometry();
@@ -469,6 +476,8 @@ export function makeCragRock(seed, o = {}) {
   if (front) {   // etupinta (+z): lähes pystysuora rakopinta, kallioseinän näkyvä tahko
     const nn = new THREE.Vector3((R(190) - 0.5) * 0.3, (R(191) - 0.5) * 0.3, 1).normalize();
     for (const q of pts) { const t = q.dot(nn) - front; if (t > 0) q.addScaledVector(nn, -t); }
+    const n2 = new THREE.Vector3((R(192) - 0.5) * 0.6, 0.35 + R(193) * 0.3, 1).normalize(), f2 = front - 0.02 - R(194) * 0.05;
+    for (const q of pts) { const t = q.dot(n2) - f2; if (t > 0) q.addScaledVector(n2, -t); }
   }
   for (let c = 0; c < cuts; c++) {   // rakopinta: vino taso leikkaa palan pois
     const nn = new THREE.Vector3(R(200 + c) - 0.5, (R(210 + c) - 0.5) * 0.8, R(220 + c) - 0.5).normalize(), d = 0.3 + R(230 + c) * 0.12;
@@ -476,7 +485,7 @@ export function makeCragRock(seed, o = {}) {
   }
   let g = new ConvexGeometry(pts);
   for (const key of Object.keys(g.attributes)) if (key !== 'position') g.deleteAttribute(key);
-  if (o.detail) g = roughen(g, seed, o.detail);
+  if (o.detail) g = roughen(g, seed, Math.abs(o.detail), o.levels ?? 1);
   g.computeVertexNormals();
   const pos = g.attributes.position, nrm = g.attributes.normal, acc = new Map(), kf = (i) => `${Math.round(pos.getX(i) * 1e4)},${Math.round(pos.getY(i) * 1e4)},${Math.round(pos.getZ(i) * 1e4)}`;
   const a = new THREE.Vector3(), b = new THREE.Vector3(), cc = new THREE.Vector3();

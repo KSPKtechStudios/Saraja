@@ -635,7 +635,7 @@ class Game {
 
   // ---------- Kvartsi: suoni -> tulenteko -> sarvikuokka ----------
   // Suoni kuumenee, kun nuotio palaa sen vieressä (VEIN_HEAT s). Kuumaan kallioon kaadettu vesi halkaisee sen
-  // (tallessa world.cracked), ja haljennut kvartsi väännetään irti sarvikuokalla. Kivityökalu ja nyrkki kimpoavat.
+  // (tallessa world.cracked), ja haljennut kvartsi väännetään irti sarvihakulla. Kivityökalu ja nyrkki kimpoavat.
   veinState(v) {
     if (this.world.cracked.has(v.id)) return 'cracked';
     const h = this.world.veinHeat.get(v.id) || 0;
@@ -651,7 +651,7 @@ class Game {
       this.particles.emit(x, y, z, 6, 0xfff6e0, { speed: 2.5, up: 2, life: 0.35, glow: 0.6 });   // kipinät: terä kimpoaa
       if (!(this.veinT > now)) {
         this.veinT = now + 5000;
-        this.ui.toast(st === 'cracked' ? 'Halkeama on tiukka. Haljennut kvartsi väännetään irti sarvikuokalla (hirvensarvi, 2 puuta ja nahka).'
+        this.ui.toast(st === 'cracked' ? 'Halkeama on tiukka. Haljennut kvartsi väännetään irti sarvihakulla (hirvensarvi, 2 puuta ja nahka).'
           : st === 'hot' ? 'Kallio on tulikuuma! Kaada siihen kylmää vettä tuohiastiasta (E).'
           : 'Valkoinen kvartsi on kovempaa kuin kivi: terä kimpoaa. Vanhat louhijat haljaisivat kallion tulella ja vedellä: sytytä nuotio suonen viereen (B).', st === 'cracked' || st === 'hot' ? '' : 'bad');
       }
@@ -678,8 +678,8 @@ class Game {
     this.sfx.pour(); this.sfx.hiss(); this.sfx.crack();
     this.particles.emit(x, y, z, 50, 0xf4f4f2, { speed: 1.6, up: 3.5, grav: -1.5, life: 2.2, spread: 0.8 });   // höyry
     this.particles.emit(x, y, z, 14, 0xd8d4cc, { speed: 3.5, up: 2.5, life: 0.6 });                              // sirpaleet
-    this.ui.toast('Kylmä vesi kohtaa kuuman kiven: kallio halkeaa ritisten! Väännä kvartsi irti sarvikuokalla.' +
-      (this.inv.count('sarvikuokka') ? '' : ' Sarvikuokka tehdään hirvensarvesta, puusta ja nahasta.'), 'good');
+    this.ui.toast('Kylmä vesi kohtaa kuuman kiven: kallio halkeaa ritisten! Väännä kvartsi irti sarvihakulla.' +
+      (this.inv.count('sarvikuokka') ? '' : ' Sarvihakku tehdään hirvensarvesta, puusta ja nahasta.'), 'good');
     this.save();
   }
 
@@ -796,7 +796,7 @@ class Game {
       const v = focus.target, st = this.veinState(v);
       if (st === 'hot' && this.inv.count('vesiastia')) this.douseVein(v);
       else if (st === 'hot') this.ui.toast(this.inv.count('tuohiastia') ? 'Tuohiastia on tyhjä: täytä se rannassa (E).' : 'Tarvitset vettä: tuohiastia (2 tuohta ja pihka), joka täytetään rannassa.', 'bad');
-      else if (st === 'cracked') this.ui.toast('Haljennut kvartsi väännetään irti sarvikuokalla: lyö sitä sarvikuokka kädessä.');
+      else if (st === 'cracked') this.ui.toast('Haljennut kvartsi väännetään irti sarvihakulla: lyö sitä sarvihakku kädessä.');
       else this.ui.toast(st === 'heating' ? 'Anna tulen kuumentaa kalliota. Kun se on tulikuuma, kaada siihen kylmää vettä.' : 'Kvartsi on liian kovaa kivityökaluille. Sytytä nuotio suonen viereen (B): tuli kuumentaa kallion, ja kylmä vesi halkaisee sen.');
     } else if (focus.kind === 'fill') {
       this.inv.remove('tuohiastia', 1); this.inv.add('vesiastia', 1); this.ui.inv(this.inv);
@@ -1029,7 +1029,7 @@ class Game {
     else if (this.cook) prompt = `Liha paistuu… ${Math.ceil(this.cook.dur - this.cook.t)} s`;
     else if (focus?.kind === 'vein') {
       const st = this.veinState(focus.target), pct = Math.round(100 * Math.min(1, (this.world.veinHeat.get(focus.target.id) || 0) / VEIN_HEAT));
-      prompt = st === 'cracked' ? (this.ui.selectedItem() === 'sarvikuokka' ? '<b>[Hiiri]</b> Väännä kvartsi irti' : 'Haljennut kvartsisuoni: väännä irti sarvikuokalla')
+      prompt = st === 'cracked' ? (this.ui.selectedItem() === 'sarvikuokka' ? '<b>[Hiiri]</b> Väännä kvartsi irti' : 'Haljennut kvartsisuoni: väännä irti sarvihakulla')
         : st === 'hot' ? (this.inv.count('vesiastia') ? '<b>[E]</b> Kaada vettä kuumaan kallioon' : 'Kallio on tulikuuma: kaada siihen vettä (tuohiastia)')
         : st === 'heating' ? `Tuli kuumentaa kalliota… ${pct} %`
         : 'Kvartsisuoni: liian kova kivityökalulle. <b>[B]</b> Sytytä nuotio viereen';
@@ -1054,9 +1054,12 @@ class Game {
     if (this.torchLight) {
       const fl = 0.85 + Math.sin(this.sky.elapsed * 13) * 0.08 + Math.sin(this.sky.elapsed * 31) * 0.05;
       this.torchLight.intensity += ((torch ? 7 * fl : 0) - this.torchLight.intensity) * Math.min(1, dt * 8);
-      const hx = p.pos.x + Math.sin(p.facing + 0.6) * 0.45, hz = p.pos.z + Math.cos(p.facing + 0.6) * 0.45;
-      this.torchLight.position.set(hx, p.pos.y + 1.6, hz);
-      if (torch && Math.random() < dt * 14) this.particles.emit(hx, p.pos.y + 1.7, hz, 1, 0xffb050, { speed: 0.3, up: 1.4, grav: 0.4, life: 0.5, spread: 0.05, glow: 1 });
+      // valo ja kipinät soihdun liekistä (mallin pää 0,57 m varren otteesta), muuten olan vierestä
+      const tm = p.model?.rp?.tools?.soihtu, tp = (this._tp ||= new THREE.Vector3());
+      if (tm?.visible) { tm.updateWorldMatrix(true, false); tm.localToWorld(tp.set(0, 0.6, 0)); }
+      else tp.set(p.pos.x + Math.sin(p.facing + 0.6) * 0.45, p.pos.y + 1.6, p.pos.z + Math.cos(p.facing + 0.6) * 0.45);
+      this.torchLight.position.set(tp.x, tp.y + 0.1, tp.z);
+      if (torch && Math.random() < dt * 14) this.particles.emit(tp.x, tp.y + 0.05, tp.z, 1, 0xffb050, { speed: 0.3, up: 1.4, grav: 0.4, life: 0.5, spread: 0.05, glow: 1 });
     }
     if (this.cook) {
       this.cook.t += dt;

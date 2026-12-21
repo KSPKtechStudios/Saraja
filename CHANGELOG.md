@@ -2,6 +2,22 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
+## [0.89.0] — 2026-12-21
+### Muutettu
+- **Esineillä on uudet, laadukkaat 3D-mallit ja tarkat pikselitekstuurit (128 × 128 px).** Vanhat yksiväriset palikat korvattiin malleilla, joilla on oikea muoto ja käsin ohjelmoitu pikselitekstuuri:
+  - puut: kuusen suomukaarna, hongan punaruskeat kaarnalevyt ja koivun tuohi sekä sahatut päät vuosirenkaineen, halkeamineen ja ytimineen; ydinpuussa näkyy punainen sydänpuu;
+  - kivi (graniitti rakeineen ja jäkälineen) ja kvartsi (maitokvartsimöhkäle ja kuusikulmaiset kiteet);
+  - marjat: huurteiset mustikat lehtineen, vadelmat ja lakat yksittäisistä nystyröistä;
+  - paisti luineen, marmoroitu raaka liha, turkisvuota, luu, herkkutatti verkkokuvioineen, kääritty tuohirulla, pihka kaarnanpalassa;
+  - soihtu liekkeineen, keihäs piikivikärkineen, jousi nahkakahvoineen, puunuoli sulkineen, vasara rantakivestä, hirvensarvi ja tuohiastia juurisaumoineen.
+- **Keihäs, soihtu ja vasara näkyvät nyt myös kädessä.** Soihdun valo ja kipinät lähtevät nyt itse liekistä, eivät ilmasta olan vierestä.
+- **Nimet:** sarvikuokka on nyt **Sarvihakku** ja hiottu kirves **Kvartsikirves**. Kvartsikirveen terä on nyt maidonvalkoista hiottua kvartsia. Vanhat tallennukset toimivat ennallaan.
+- **Kalliot eivät enää ole tasaisia levyseiniä.**
+  - Lohkareiden pinta on karheampi myös kauempaa katsottuna.
+  - Lähellä olevat isot seinät saavat tarkimman, kupruilevan pinnan.
+  - Etuseinään tulee lohkeama ja taite, ettei se ole yksi taso.
+- **Kallio ei enää nouse paikkaan sopimattomasti.** Lohkareen koko määräytyy maaston todellisesta korkeuserosta. Matala rantapenger tai pieni töyräs saa vain pieniä lohkareita, eikä yksinäinen jättiseinä nouse keskelle tasaista lehtoa.
+
 ## [0.88.2] — 2026-12-21
 ### Muutettu
 - Nimikyltti on lähempänä olentoa: se on nyt heti selän yläpuolella eikä sarvien yläpuolella. Hirvellä ero on noin metri. Jäniksen ja hiiden kyltit laskettiin samalla tavalla.

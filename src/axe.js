@@ -31,7 +31,7 @@ const PAL = {
   w: [[118, 88, 56], [158, 124, 82], [194, 162, 114], [222, 196, 148]],                      // paljas puu
   s: [[42, 42, 40], [66, 64, 60], [90, 88, 82], [116, 112, 104], [144, 140, 130], [184, 178, 166]],   // rae-kivi
   c: [[52, 42, 28], [92, 76, 50], [130, 110, 76], [166, 146, 104], [198, 180, 136]],          // kuitunaru
-  g: [[26, 32, 28], [40, 50, 44], [56, 68, 60], [84, 100, 90], [126, 142, 130], [196, 206, 196]],   // hiottu viherkivi
+  g: [[104, 108, 118], [150, 156, 166], [190, 196, 206], [218, 222, 230], [238, 240, 245], [254, 254, 255]],   // hiottu maitokvartsi (kvartsikirves)
 };
 export const hash = (x, y) => { let h = (x * 374761393 + y * 668265263) ^ 0x5bd1e995; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 export function axeTexture(ground = false) {
@@ -61,7 +61,7 @@ export function axeTexture(ground = false) {
     // Pyöristynyt harmaa rae-kivi: sävy tummenee perää kohti, rakeina harvat vaaleat ja tummat pilkut.
     // Terä on lohkottu kolmella iskulla: koverat kaaret, joiden reuna tumma ja sisäpinta vaaleampi, särmä vaalea.
     const scars = [[33, 5, 8], [34, 16, 8.5], [33, 27, 7.5]];
-    // Hiottu kirves: tumma vihertävä viherkivi (sitkeä emäksinen kivi), pinta hiottu sileäksi: tasainen sävy,
+    // Kvartsikirves (avain hiottukirves): maidonvalkoinen kvartsi, pinta hiottu sileäksi: tasainen sävy,
     // harvat vaaleat rakeet, terä hiottu kirkkaaksi viisteeksi ja särmä melkein valkoinen.
     if (ground) for (let sy = 0; sy < 32; sy++) for (let sx = 0; sx < 32; sx++) {
       let k = sx < 4 ? 1 : sx < 22 ? 2 : sx < 29 ? 3 : 4;
@@ -181,7 +181,7 @@ export function makeAxe() {
   return m;
 }
 
-// Hiottu kirves: sama muoto kuin kivikirveessä, mutta terä on hiottua viherkiveä
+// Kvartsikirves: sama muoto kuin kivikirveessä, mutta terä on hiottua maitokvartsia
 let _gAxeMat = null;
 export function makeGroundAxe() {
   makeAxe();
@@ -192,7 +192,7 @@ export function makeGroundAxe() {
   return m;
 }
 
-// Sarvikuokka: risuvarsi (kivikirveen tekstuuri) ja sen päähän sidottu hirvensarven piikki, joka kaartuu terän
+// Sarvihakku (avain sarvikuokka): risuvarsi (kivikirveen tekstuuri) ja sen päähän sidottu hirvensarven piikki, joka kaartuu terän
 // suuntaan (+x) ja alas. Lyhyt sarventynkä toisella puolella. Sarvi: kerma-ruskea, pituusuurteinen.
 let _pick = null;
 export function makePick() {

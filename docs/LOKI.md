@@ -2,6 +2,21 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
+## 2026-12-21 — Esineiden mallit, nimet ja kalliot (v0.89.0)
+- **`src/itemmodels.js`:**
+  - Pikselimaalari `tex()` käyttää väriportaita (`R(pal, t)`), jaksollista arvokohinaa `vn`/`fbm` ja solukohinaa `cells`. Tekstuurit saumautuvat, ovat 128 px (osa 64 px) ja käyttävät Nearest-suodatusta.
+  - Geometria: `lump` (pallo, 3D-kohina ja lohkopinnat), `tube` (vaihtuvasäteinen putki siirtyvällä kehyksellä), Lathe-, Extrude- ja Plane-pohjat. Alfatekstuurit lehdille, liekille, sulille ja vuodalle.
+  - Mallit (`ITEM_MODELS`) korvaavat itemicons.js:n vanhat Build-palikat. Kirveet, nuija ja sarvihakku käyttävät yhä omia mallejaan.
+  - Kääre `wrapG`: kuvakkeen asento ei pyyhi mallin omaa kiertoa.
+- **player.js `HELD_MODELS`:** keihäs, soihtu ja vasara näkyvät kädessä (varsi +Y, ote origossa).
+- **Nimet:** Sarvihakku (avain `sarvikuokka`) ja Kvartsikirves (avain `hiottukirves`). Avaimet pidettiin, jotta tallennukset toimivat. `axe.js`:n `PAL.g` on nyt maitokvartsi.
+- **Kalliot (`world.js` `buildCliffs`, `models.js`):**
+  - `relief` = korkeus 4 m rinteen yläpuolella miinus 4 m alapuolella. Kun relief < 3, koko ≤ 0,5 + relief × 0,28 ja hr ≤ relief × 1,1 + 0,6; bw ≤ hr × 2,2 + 0,8.
+  - `roughen(g, seed, amp, levels)`: 0–2 jakoa sekä neljäs taajuus (iso pullistuma, kupru, karheus ja hieno karheus).
+  - Poolit: lo 0 jakoa, hi 1 jako, big 2 jakoa (lähellä, hr > 3 tai bw > 4,2).
+  - `makeCragRock` front: toinen, hieman eri kulmainen taso tekee etuseinään taitteen.
+  - Louhikon lohkareet (`makeTalusRock`) yhä 1 jaolla.
+
 ## 2026-12-21 — Kyltti lähemmäs olentoa (v0.88.2)
 - Kyltin korkeus:
   - eläimet: uusi lajikohtainen `plateY * s` (hirvi 1,6, peura 1,15). Mitattu: hirven luurangon yläpää on 1,35 * s ja peuran 0,81 * s, kun vanha kyltti oli `labelY * s * 0.9` (hirvellä noin 3,1 m). Hirven kyltti on nyt noin 2,2 m:ssä, eli noin metrin alempana.

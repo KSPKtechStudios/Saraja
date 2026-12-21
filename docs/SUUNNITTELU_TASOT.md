@@ -96,3 +96,7 @@ Jokaisella saavutuksella on oma kullattu pikselikuvake samaan tyyliin kuin valik
 
 Uudelle saavutukselle piirretään oma kuvake `ACH_ICONS`-listaan. Ilman sitä kuvakkeena on joutsen.
 
+## Nimet (v0.89)
+
+- Sarvikuokka on nyt **Sarvihakku** ja hiottu kirves **Kvartsikirves**. Kvartsikirveen terä on maitokvartsia. Koodin avaimet ovat edelleen `sarvikuokka` ja `hiottukirves` (tallennusten vuoksi).
+
