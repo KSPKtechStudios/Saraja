@@ -2,6 +2,14 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
+## [0.89.1] — 2026-12-21
+### Muutettu
+- **Kvartsikirves on tehty kokonaan uudelleen kivikirveen tyyliin.** Se on low poly -malli, jossa on harkittu 64 × 64 px pikselitekstuuri ilman kohinaa. Kivikirveeseen verrattuna se on "jalompi":
+  - varsi on suora ja puoliksi kuorittu: kuorta on jäänyt laikkuina, ja kahvan kohta on paljas ja käsien tummentama;
+  - varren yläpää on paksunnettu, ja hiottu maitokvartsiterä kulkee sen läpi;
+  - terän paikallaan pitävät puukiilat reiän suulla, ei naru; perä työntyy varren taakse;
+  - terä on säännöllinen kahdeksantahkoinen kiila, jossa on kaareva, kirkkaaksi hiottu särmä.
+
 ## [0.89.0] — 2026-12-21
 ### Muutettu
 - **Esineillä on uudet, laadukkaat 3D-mallit ja tarkat pikselitekstuurit (128 × 128 px).** Vanhat yksiväriset palikat korvattiin malleilla, joilla on oikea muoto ja käsin ohjelmoitu pikselitekstuuri:

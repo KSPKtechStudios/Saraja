@@ -2,6 +2,16 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
+## 2026-12-21 — Kvartsikirves kivikirveen tyyliin (v0.89.1)
+- v0.89.0:n esinetekstuurit hylättiin, koska ne näyttivät halvalta "realistiselta" mobiilipeliltä. Esineet tehdään nyt yksi kerrallaan kivikirveen tyyliin, ja kivikirves on mallityö.
+- `axe.js` `makeGroundAxe` / `quartzAxeTexture`:
+  - varsi on kahdeksantahkoinen `prism`; yläpään paksunnos on soikea (x 0,031 / z 0,027);
+  - terä on kahdeksantahkoinen soikea prisma, jota on kierretty `rz -π/2`, ja särmä kaartuu (x −= e · 6 · y²);
+  - puukiilat ovat neljätahkoisia prismoja reiän suulla;
+  - terässä on Phong-kiilto, varressa Lambert.
+- `prism` hyväksyy nyt viidennen renkaan arvon, z-säteen (soikea poikkileikkaus). Vanhat kutsut toimivat ennallaan.
+- `axeTexture` ei enää ota `ground`-parametria.
+
 ## 2026-12-21 — Esineiden mallit, nimet ja kalliot (v0.89.0)
 - **`src/itemmodels.js`:**
   - Pikselimaalari `tex()` käyttää väriportaita (`R(pal, t)`), jaksollista arvokohinaa `vn`/`fbm` ja solukohinaa `cells`. Tekstuurit saumautuvat, ovat 128 px (osa 64 px) ja käyttävät Nearest-suodatusta.

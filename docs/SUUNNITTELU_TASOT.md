@@ -100,3 +100,10 @@ Uudelle saavutukselle piirretään oma kuvake `ACH_ICONS`-listaan. Ilman sitä k
 
 - Sarvikuokka on nyt **Sarvihakku** ja hiottu kirves **Kvartsikirves**. Kvartsikirveen terä on maitokvartsia. Koodin avaimet ovat edelleen `sarvikuokka` ja `hiottukirves` (tallennusten vuoksi).
 
+## Esineiden tyyli (v0.89.1)
+
+- **Mallityö on kivikirves.** Esineet ovat low poly -malleja (litteä varjostus, vähän tahkoja). Tekstuuri on pieni ja käsin harkittu pikselitekstuuri (64 × 64 px), ja siinä on rajattu väriportaikko.
+- Ei satunnaiskohinaa eikä "realistisia" fotomaisia tekstuureja; jokainen pikseli tulee harkitusta muodosta (halkeama, syy, lohkeama, kiilto).
+- Esineet tehdään uudelleen **yksi kerrallaan**, ja tyyli sovitaan käyttäjän kanssa. Valmiit: kivikirves, kvartsikirves.
+- Tasojen tuntu: kivikirves on kyhätty (kiero risu, naru). Kvartsikirves on jalompi: suora, osin kuorittu varsi ja paksunnettuun päähän kiilattu, hiottu terä ilman narua.
+

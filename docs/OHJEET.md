@@ -524,3 +524,5 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
 239. "Pitäisikö palata vaikka nyt hetkeksi itemeihin, mitä tähän asti on, ja teet niille kunnon laadukkaat 3D-mallit ja pikselitekstuurit (high resolution)."
     - "Ja sarvikuokka muuttuu sarvihakuksi. Hiottu kirves: sopisiko sille enemmän vaikka vain kvartsikirves tai joku kvartsiittikirves?" (Valittiin Kvartsikirves.)
     - (Kuva tasaisesta kallioseinästä rannalla) "Ei näin." "Ja se seinämä oli vain yhtäkkiä ihan paikkaan sopimattomalla paikalla."
+240. "Ei, en pidä noista tekstuureista. Nyt ne näyttävät halvalta mobiilipeliltä, joka yrittää näyttää realistiselta 3D-mallilta. Tehdään ne vaikka yksi kerrallaan ja niiden tyylit. Kivikirves on done."
+    - Kvartsikirves: "Se ei ole mikään hieno työkalu vielä, mutta kivikirveeseen verrattuna se voisi olla vähän 'jalompi'. Ei millään narulla sidottu, vaan kivi voisi olla ammattimaisesti kiilattuna puuvarteen, joka ei ole aivan noin kiero ja jota on jo vähän kuorittu."

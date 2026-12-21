@@ -31,10 +31,9 @@ const PAL = {
   w: [[118, 88, 56], [158, 124, 82], [194, 162, 114], [222, 196, 148]],                      // paljas puu
   s: [[42, 42, 40], [66, 64, 60], [90, 88, 82], [116, 112, 104], [144, 140, 130], [184, 178, 166]],   // rae-kivi
   c: [[52, 42, 28], [92, 76, 50], [130, 110, 76], [166, 146, 104], [198, 180, 136]],          // kuitunaru
-  g: [[104, 108, 118], [150, 156, 166], [190, 196, 206], [218, 222, 230], [238, 240, 245], [254, 254, 255]],   // hiottu maitokvartsi (kvartsikirves)
 };
 export const hash = (x, y) => { let h = (x * 374761393 + y * 668265263) ^ 0x5bd1e995; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
-export function axeTexture(ground = false) {
+export function axeTexture() {
   return canvasTex(64, 64, (g) => {
     const img = g.createImageData(64, 64);
     const put = (x, y, c) => { const i = (y * 64 + x) * 4; img.data[i] = c[0]; img.data[i + 1] = c[1]; img.data[i + 2] = c[2]; img.data[i + 3] = 255; };
@@ -61,17 +60,7 @@ export function axeTexture(ground = false) {
     // Pyöristynyt harmaa rae-kivi: sävy tummenee perää kohti, rakeina harvat vaaleat ja tummat pilkut.
     // Terä on lohkottu kolmella iskulla: koverat kaaret, joiden reuna tumma ja sisäpinta vaaleampi, särmä vaalea.
     const scars = [[33, 5, 8], [34, 16, 8.5], [33, 27, 7.5]];
-    // Kvartsikirves (avain hiottukirves): maidonvalkoinen kvartsi, pinta hiottu sileäksi: tasainen sävy,
-    // harvat vaaleat rakeet, terä hiottu kirkkaaksi viisteeksi ja särmä melkein valkoinen.
-    if (ground) for (let sy = 0; sy < 32; sy++) for (let sx = 0; sx < 32; sx++) {
-      let k = sx < 4 ? 1 : sx < 22 ? 2 : sx < 29 ? 3 : 4;
-      if ((sy < 3 || sy > 28) && k > 1) k--;
-      if (sx > 6 && sx < 20 && (sy === 9 || sy === 10)) k = 3;   // kiilto
-      if (hash(sx + 90, sy + 7) > 0.975) k = Math.min(5, k + 1);
-      if (sx === 31) k = 5;
-      put(32 + sx, sy, PAL.g[k]);
-    }
-    else for (let sy = 0; sy < 32; sy++) for (let sx = 0; sx < 32; sx++) {
+    for (let sy = 0; sy < 32; sy++) for (let sx = 0; sx < 32; sx++) {
       let k = sx < 3 ? 2 : 3;
       if (sy < 3 || sy > 28) k = Math.max(1, k - 1);
       const hh = hash(sx + 90, sy + 7);
@@ -106,10 +95,10 @@ export function flatGeo(tris) {
   g.computeVertexNormals();
   return g;
 }
-// Prisma y-akselin suuntaan: renkaat [y, säde, x-siirto], n sivua; u-alue ja v-alue tekstuurissa (0-1)
+// Prisma y-akselin suuntaan: renkaat [y, säde, x-siirto, z-siirto, z-säde (oletus = säde)], n sivua; u-alue ja v-alue tekstuurissa (0-1)
 export function prism(rings, n, u0, u1, v0, v1, rot = 0) {
   const tris = [], y0 = rings[0][0], y1 = rings[rings.length - 1][0];
-  const P = (ri, k) => { const [y, rad, ox = 0, oz = 0] = rings[ri], a = rot + (k / n) * Math.PI * 2; return [ox + Math.cos(a) * rad, y, oz + Math.sin(a) * rad]; };
+  const P = (ri, k) => { const [y, rad, ox = 0, oz = 0, radZ = rad] = rings[ri], a = rot + (k / n) * Math.PI * 2; return [ox + Math.cos(a) * rad, y, oz + Math.sin(a) * radZ]; };
   const V = (y) => v0 + (v1 - v0) * (y1 - y) / (y1 - y0);
   for (let ri = 0; ri < rings.length - 1; ri++) for (let k = 0; k < n; k++) {
     const ua = u0 + (u1 - u0) * k / n, ub = u0 + (u1 - u0) * (k + 1) / n;
@@ -181,13 +170,97 @@ export function makeAxe() {
   return m;
 }
 
-// Kvartsikirves: sama muoto kuin kivikirveessä, mutta terä on hiottua maitokvartsia
-let _gAxeMat = null;
+// Kvartsikirves (avain hiottukirves): kivikirvestä "jalompi", mutta yhä alkeellinen työkalu.
+// Varsi on suora, puoliksi vetoveitsellä kuorittu (kuorta jäänyt laikkuina, kahvan kohta kokonaan paljas ja kulunut)
+// ja yläpäästä paksunnettu. Maitokvartsinen terä on hiottu säännölliseksi kahdeksantahkoiseksi kiilaksi; se kulkee
+// paksunnoksen läpi tehdystä reiästä, ja reiän suulle on lyöty puukiilat (ei narua). Perä työntyy varren taakse.
+// Tekstuuri 64 x 64 px samaan tapaan kuin kivikirveessä: harkitut muodot, ei kohinaa.
+const QP = {
+  w: [[112, 80, 48], [150, 112, 70], [186, 148, 98], [212, 180, 128], [232, 208, 160]],          // kuorittu puu
+  q: [[112, 108, 108], [158, 154, 152], [196, 192, 188], [220, 216, 210], [238, 234, 228], [252, 250, 246]],   // hiottu maitokvartsi
+  k: [[70, 44, 26], [104, 68, 40], [136, 94, 56], [164, 120, 74]],                               // kiilat: tumma tervaskanto
+};
+export function quartzAxeTexture() {
+  return canvasTex(64, 64, (g) => {
+    const img = g.createImageData(64, 64);
+    const put = (x, y, c) => { const i = (y * 64 + x) * 4; img.data[i] = c[0]; img.data[i + 1] = c[1]; img.data[i + 2] = c[2]; img.data[i + 3] = 255; };
+    const cl = (k, n) => Math.max(0, Math.min(n - 1, k));
+    // --- Varsi (x 0-31 = kahdeksan tahkoa à 4 px, y 0 = yläpää) ---
+    // Kuorilaikut [tahko, alku, loppu]; reunat repaleiset. Kahvan kohta (y 40-58) on paljas.
+    const patches = [[1, 8, 30], [2, 14, 26], [4, 2, 18], [5, 4, 12], [6, 26, 38], [7, 22, 34], [0, 59, 64], [3, 60, 64], [5, 58, 64]];
+    const tone = [0, 1, 0, 0, 1, 0, 1, 0];
+    for (let y = 0; y < 64; y++) for (let x = 0; x < 32; x++) {
+      const f = x >> 2, c = x & 3;
+      if (y === 0 || y === 63) { put(x, y, QP.w[3]); continue; }                 // sahatut päät
+      let bark = -1;
+      for (const [pf, a, b] of patches) {
+        if (pf !== f) continue;
+        const y0 = a + ((hash(x, 11) * 3) | 0), y1 = b - ((hash(x, 12) * 3) | 0);
+        if (y >= y0 && y <= y1) bark = y === y0 || y === y1 ? 9 : 1;
+      }
+      if (bark === 9) { put(x, y, QP.w[0]); continue; }                            // vetoveitsen leikkaama kuoren reuna
+      if (bark === 1) {
+        let k = c === 3 ? 3 : 2;
+        if (c === 1 && (y + f * 3) % 7 < 4) k = 0;                                // kuoren halkeama
+        else if (c === 0) k = 1;
+        put(x, y, PAL.b[k]); continue;
+      }
+      let k = 2 + tone[f];
+      if (c === 0) k++;                                                            // tahkon särmä
+      if (c === ((f * 3) & 3) && (y + f * 13) % 16 < 10) k--;                       // syyjuova
+      if ((y + f * 5) % 11 === 0) k++;                                            // vetoveitsen vetojen raja
+      if (y >= 40 && y <= 58) k--;                                                // kahva: käsien tummentama
+      if (f === 3 && Math.hypot((c - 1.5) * 1.4, y - 33) < 2.2) k = Math.hypot((c - 1.5) * 1.4, y - 33) < 1.2 ? 0 : 1;   // oksankohta
+      put(x, y, QP.w[cl(k, 5)]);
+    }
+    // --- Terä (x 32-63 ympäri, kahdeksan tahkoa à 4 px; y 0 = terä, 31 = perä) ---
+    // Tahko 1 ja 5 = leveät kyljet, 3 = yläsyrjä, 7 = alasyrjä. Valo ylhäältä.
+    const base = [2, 3, 4, 4, 4, 3, 2, 1];
+    for (let r = 0; r < 32; r++) for (let j = 0; j < 32; j++) {
+      const f = j >> 2, c = j & 3, broad = f === 1 || f === 5;
+      let k = base[f];
+      if (broad && r >= 8 && r <= 18 && c === 1) k++;                              // kiiltojuova
+      if (broad && (r - 2 * c === 13 || r - 2 * c === 21)) k--;                    // harmaat, läpikuultavat juonteet
+      if (r <= 5) k++;                                                            // kirkkaaksi hiottu viiste
+      if (r >= 26 && (j + r * 3) % 5 === 0) k--;                                   // perä on vain naputeltu muotoon
+      if (r === 31) k--;
+      if (hash(j + 90, r + 7) > 0.985) k = 5;
+      if (r === 0) k = 5;                                                         // särmä
+      put(32 + j, r, QP.q[cl(k, 6)]);
+    }
+    // --- Kiilat (x 32-63, y 32-47): tumma pihkainen puu, pitkittäiset syyt ---
+    for (let y = 32; y < 48; y++) for (let x = 32; x < 64; x++) put(x, y, QP.k[y === 32 || y === 47 ? 3 : [2, 2, 1, 2, 3, 2, 2, 1][x & 7]]);
+    g.putImageData(img, 0, 0);
+  }, { mip: false });
+}
+
+let _qAxe = null;
 export function makeGroundAxe() {
-  makeAxe();
-  _gAxeMat ||= new THREE.MeshLambertMaterial({ map: axeTexture(true), flatShading: true, side: THREE.DoubleSide });
-  const m = new THREE.Mesh(_axeGeo, _gAxeMat);
-  m.castShadow = true;
+  if (!_qAxe) {
+    const tex = quartzAxeTexture();
+    const U = (px) => px / 64, Vv = (px) => 1 - px / 64;
+    const wood = [];
+    // varsi: suora, tyvessä pieni nuppi, yläpää paksunnettu terän suuntaan (soikea)
+    wood.push(...prism([[-0.168, 0.016], [-0.16, 0.021], [-0.148, 0.019, 0.001], [-0.06, 0.019, 0.001, 0.001], [0.06, 0.0195, 0, 0.001],
+      [0.18, 0.02, -0.001, 0], [0.29, 0.021], [0.335, 0.024, 0, 0, 0.022], [0.365, 0.03, 0, 0, 0.027], [0.44, 0.031, 0, 0, 0.027],
+      [0.465, 0.027, 0, 0, 0.023], [0.478, 0.018, 0, 0, 0.015]], 8, U(0), U(32), Vv(0), Vv(64) + 0.001, Math.PI / 8));
+    // kiilat reiän suulla: terän yläpuolella edessä ja alapuolella perän puolella
+    const wedge = (x, y) => xf(prism([[-0.009, 0.006, 0, 0, 0.02], [0.009, 0.006, 0, 0, 0.02]], 4, U(32), U(64), Vv(32), Vv(48), Math.PI / 4), { rz: -Math.PI / 2, t: [x, y, 0] });
+    wood.push(...wedge(0.03, 0.4325), ...wedge(-0.03, 0.3675));
+    // terä: kahdeksantahkoinen kiila perästä (-x) terään (+x); kaareva särmä
+    let head = prism([[-0.07, 0.014, 0, 0, 0.012], [-0.06, 0.022, 0, 0, 0.019], [-0.035, 0.026, 0, 0, 0.024], [0, 0.028, 0, 0, 0.025],
+      [0.04, 0.032, 0, 0, 0.023], [0.085, 0.039, 0, 0, 0.017], [0.125, 0.046, 0, 0, 0.009], [0.152, 0.05, 0, 0, 0.002]], 8, U(32), U(64), Vv(0), Vv(32), Math.PI / 8);
+    head = xf(head, { rz: -Math.PI / 2 }).map((tr) => tr.map((q) => {
+      const [x, y, z] = q.p, e = Math.max(0, (x - 0.06) / 0.09);
+      return { p: [x - e * 6 * y * y, y + 0.4, z], uv: q.uv };
+    }));
+    const grp = new THREE.Group();
+    grp.add(new THREE.Mesh(flatGeo(wood), new THREE.MeshLambertMaterial({ map: tex, flatShading: true, side: THREE.DoubleSide })),
+      new THREE.Mesh(flatGeo(head), new THREE.MeshPhongMaterial({ map: tex, flatShading: true, side: THREE.DoubleSide, shininess: 60, specular: 0x3a3a40 })));
+    _qAxe = grp;
+  }
+  const m = _qAxe.clone();
+  m.traverse((o) => { if (o.isMesh) o.castShadow = true; });
   m.name = 'hiottukirves';
   return m;
 }
