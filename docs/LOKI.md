@@ -2,6 +2,11 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
+## 2026-12-21 — Esineiden uudet mallit, tuohiastian täyttö (v0.91.7)
+- Uudet mallit ja tekstuurit: kivi (stone.js), raaka liha ja paisti (meat.js), nahka ja luu (hidebone.js), sieni, tuohi, pihka, kvartsi ja tuohiastia (goods.js). Kaikki ovat low poly -malleja 64 × 64 px tekstuureilla ilman satunnaiskohinaa.
+- Käyttäjän palaute: paistin keppi pois; pihka ei saa olla pelkkää keltaista mönjää, vaan siitä tehtiin kiiltävä möykky pyöreistä pisaroista; kvartsista tuli yksi sirpale ja tuohesta tuohen pala rullan sijaan.
+- Vesiastia poistettiin omana esineenään. Repun paikalla voi nyt olla sisältö f (inventory.js FILLS); kuvake ja malli ovat avaimella "tuohiastia.vesi". Tallennuksessa vanha "vesiastia" muuttuu tuohiastiaksi, jossa on vettä (myös kirstuissa).
+
 ## 2026-12-21 — Tavallinen kuu, kuun vaiheet, sileät revontulet (v0.91.6)
 - Kuu: `tools/moon_texture.py` tuottaa 128×128-tekstuurin (meret lähipuolen mukaan, gaussinen sumennus, matalat kraatterit, Tycho ja Kopernikus säteineen). `moon.js` käyttää lineaarista suodatusta ja mipmappeja. Kiekon reuna on varjostimessa `smoothstep(1, 0,93, r)`. Vaihe `mPhase` lasketaan hashina päivän numerosta (0,08–0,92), ja valaistus on pallonormaalin ja vaihevektorin pistetulo. Maavaloa on 0,022. U-akseli käännettiin, koska `me` osoittaa ruudulla vasemmalle.
 - Revontulet: dither ja kipinät poistettiin. Kerroskorkeutta hajautetaan interleaved gradient noisella, joten kerrosten välissä ei näy raitoja.

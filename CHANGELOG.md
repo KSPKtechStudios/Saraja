@@ -2,6 +2,21 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
+## [0.91.7] — 2026-12-21
+### Muutettu
+- **Uudet mallit ja tekstuurit kymmenelle esineelle** samaan low poly -tyyliin kuin kivikirveessä:
+  - **Kivi:** lohkeillut rantakivi, jossa on jäkälää ja tuoreita murtopintoja.
+  - **Raaka liha:** marmoroitu pala, jossa on rasvareuna.
+  - **Paisti:** ruskeaksi paistunut pala, jossa on hiiltyneet reunat.
+  - **Nahka:** turkki jalkoineen ja nurin käännetty kulma.
+  - **Luu:** reisiluu.
+  - **Sieni:** herkkutatti.
+  - **Tuohi:** kaartuva tuohen pala, jossa on repaleiset reunat.
+  - **Pihka:** kiiltävä meripihkamöykky, jossa on roskia ja ilmakupla.
+  - **Kvartsi:** särmikäs maitokvartsin sirpale.
+  - **Tuohiastia:** tuohirove, jossa on vitsavanne ja juurisidos.
+- **Vesiastia ei ole enää oma esineensä**, vaan tuohiastian täyttötila: sama astia on tyhjä tai täynnä vettä, ja siihen voi myöhemmin täyttää muutakin. Vanhat tallennukset ja kirstut muunnetaan itsestään.
+
 ## [0.91.6] — 2026-12-21
 ### Lisätty
 - **Kuun vaiheet.** Joka yö kuu on eri vaiheessa, sirpistä täysikuuhun. Pimeä osa erottuu himmeänä, ja kuun hehku on sirpillä himmeämpi.
