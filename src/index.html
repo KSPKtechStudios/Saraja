@@ -139,14 +139,14 @@
   /* olentojen nimikyltti: pieni nimi, ohut elinvoimapalkki ja havainnon silmä */
   #mob-plate { position:absolute; left:0; top:0; opacity:0; transition:opacity .25s; display:flex; flex-direction:column; align-items:center; pointer-events:none; will-change:transform; }
   #mob-plate.on { opacity:1; }
-  #mob-plate .mp-name { font-family:var(--cinzel); font-weight:600; font-size:10.5px; letter-spacing:.14em; text-transform:uppercase; color:#efe4c8;
-    text-shadow:0 1px 1px #000, 0 0 5px rgba(0,0,0,.8); white-space:nowrap; line-height:1.1; }
-  #mob-plate .mp-bar { position:relative; width:52px; height:4px; margin-top:3px; background:rgba(14,9,5,.72); border:1px solid rgba(214,184,128,.55); box-shadow:0 1px 2px rgba(0,0,0,.6); }
+  #mob-plate .mp-name { font-family:var(--cinzel); font-weight:600; font-size:10px; letter-spacing:.14em; text-transform:uppercase; color:#efe4c8;
+    text-shadow:0 1px 1px #000, 0 0 4px rgba(0,0,0,.8); white-space:nowrap; line-height:1.1; }
+  #mob-plate .mp-bar { position:relative; width:42px; height:2px; margin-top:3px; background:rgba(0,0,0,.5); box-shadow:0 0 0 1px rgba(0,0,0,.45); }
   #mob-plate .mp-bar i { position:absolute; left:0; top:0; bottom:0; }
-  #mob-plate .mp-fill { background:linear-gradient(#e06a4c, #a32c1e); transition:width .12s ease-out; }
-  #mob-plate .mp-ghost { background:rgba(240,214,170,.55); transition:width .5s ease-in .35s; }
+  #mob-plate .mp-fill { background:#d0503a; transition:width .12s ease-out; }
+  #mob-plate .mp-ghost { background:rgba(245,225,190,.45); transition:width .5s ease-in .35s; }
   #mob-plate.snap .mp-bar i { transition:none; }
-  #mob-plate.low .mp-fill { background:linear-gradient(#f08a5c, #c0321c); }
+  #mob-plate.low .mp-fill { background:#e8623e; }
   #mob-plate .mp-eye { display:block; margin:3px auto 0; opacity:0; transform:scale(.6); transition:opacity .25s, transform .25s; filter:drop-shadow(0 1px 2px rgba(0,0,0,.9)); }
   #mob-plate.sus .mp-eye { opacity:.8; transform:scale(.85); }
   #mob-plate.seen .mp-eye { opacity:1; transform:scale(1); animation:al-pulse 1.4s ease-in-out infinite; }
@@ -586,7 +586,7 @@
     </nav>
     <p class="intro" id="intro"></p>
   </div>
-  <div class="ver">versio 0.88.0</div>
+  <div class="ver">versio 0.88.1</div>
 </div>
 <div id="ach" class="hidden"><div class="ach-icon"></div><div class="ach-text"><div class="ach-k">Saavutus avattu</div><div class="ach-name"></div><div class="ach-desc"></div></div></div>
 <div id="bye" class="hidden">

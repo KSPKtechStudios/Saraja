@@ -2,6 +2,11 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
+## [0.88.1] — 2026-12-21
+### Muutettu
+- **Elinvoimapalkki on siromman näköinen:** se on nyt ohut, kahden pikselin viiva (42 px leveä) ilman paksua kehystä. Nimi ja silmä ovat vähän pienempiä, ja kyltti on lähempänä eläimen selkää.
+- **Kyltti tulee näkyviin vasta, kun katsot olentoa suoraan**, eli kun ruudun keskikohta osuu siihen. Sivusilmällä nähty eläin ei enää saa kylttiä. Lyöty olento pysyy kyltissä edelleen 4 sekuntia.
+
 ## [0.88.0] — 2026-12-21
 ### Muutettu
 - **Uudet nimikyltit olennoille.** Hirvillä, peuroilla, jäniksillä ja nyt myös hiisillä on pään päällä pieni nimi ja sen alla ohut elinvoimapalkki, josta näkee, paljonko elämää on jäljellä. Havainnon silmä säilyi kyltissä. Lyöty olento pysyy kyltissä hetken, vaikka katse lipsuisi sivuun.

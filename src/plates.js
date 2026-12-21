@@ -3,7 +3,7 @@ import * as THREE from 'three';
 // Olentojen nimikyltit ja vahinkoluvut (v0.88): pieni nimi, sen alla ohut elinvoimapalkki ja havainnon silmä.
 // Kyltti näkyy lähimmän katsotun olennon (eläin, jänis tai hiisi) päällä enintään 28 m päässä; lyöty olento pysyy
 // kyltissä hetken, vaikka katse lipsuisi. Iskusta nousee hento, läpikuultava luku, joka häipyy alle sekunnissa.
-const _ndc = new THREE.Vector3();
+const _ndc = new THREE.Vector3(), _cf = new THREE.Vector3(), _to = new THREE.Vector3();
 const NUM_LIFE = 0.75;
 let active = null;
 
@@ -30,7 +30,7 @@ export class Plates {
     const el = document.createElement('div');
     el.id = 'mob-plate';
     el.innerHTML = '<div class="mp-name"></div><div class="mp-bar"><i class="mp-ghost"></i><i class="mp-fill"></i></div>'
-      + '<svg class="mp-eye" viewBox="0 0 32 18" width="20" height="11">'
+      + '<svg class="mp-eye" viewBox="0 0 32 18" width="18" height="10">'
       + '<path class="al-lid" d="M2 9 Q16 -3 30 9 Q16 21 2 9 Z"/><circle class="al-iris" cx="16" cy="9" r="4.6"/><circle class="al-pupil" cx="16" cy="9" r="2"/>'
       + '<path class="al-half" d="M1 9 Q16 -4 31 9 L31 0 L1 0 Z"/></svg>';
     hud?.appendChild(el);
@@ -42,7 +42,7 @@ export class Plates {
 
   // Olennon tiedot yhteiseen muotoon: nimi, kyltin korkeus, elinvoima ja havaintotila
   info(kind, o) {
-    if (kind === 'animal') return { name: o.S.name, y: o.pos.y + o.S.labelY * o.s + 0.1, hp: o.hp, max: o.maxHp || o.S.hp, seen: o.seen, sus: !o.seen && o.aw > 0.3 };
+    if (kind === 'animal') return { name: o.S.name, y: o.pos.y + o.S.labelY * o.s * 0.9, hp: o.hp, max: o.maxHp || o.S.hp, seen: o.seen, sus: !o.seen && o.aw > 0.3 };
     if (kind === 'hare') return { name: 'Jänis', y: o.pos.y + 0.62, hp: o.hp, max: 8, seen: o.state === 'flee', sus: !(o.state === 'flee') && o.aw > 0.3 };
     return { name: 'Hiisi', y: o.pos.y + 2.45 * o.s, hp: o.hp, max: 60, seen: o.noticed, sus: false };
   }
@@ -64,19 +64,24 @@ export class Plates {
     if (this.hit && (this.hitT <= 0 || this.hit.o.dead || Math.hypot(this.hit.o.pos.x - player.pos.x, this.hit.o.pos.z - player.pos.z) > 28)) this.hit = null;
     if (this.hit) return this.hit;
     const g = this.g;
+    // Kyltti tulee vasta, kun katse (ruudun keskikohta) osuu olentoon: kameran keskisäteen etäisyys olennon
+    // keskipisteestä verrataan sen kokoon. Näkyvissä oleva kyltti pysyy hieman väljemmällä rajalla, ettei se välky.
     let best = null, bs = 1e9;
-    const consider = (kind, o, midY) => {
+    camera.getWorldDirection(_cf);
+    const consider = (kind, o, midY, size) => {
       if (o.dead) return;
       const d = Math.hypot(o.pos.x - player.pos.x, o.pos.z - player.pos.z);
       if (d > 28) return;
-      _ndc.set(o.pos.x, midY, o.pos.z).project(camera);
-      if (_ndc.z > 1 || _ndc.z < -1) return;
-      const sc = Math.abs(_ndc.x) + Math.abs(_ndc.y - 0.05) * 0.6;
-      if (sc < 0.32 + 4 / Math.max(d, 4) * 0.12 && sc < bs) { bs = sc; best = { kind, o }; }
+      _to.set(o.pos.x, midY, o.pos.z).sub(camera.position);
+      const along = _to.dot(_cf);
+      if (along < 0.5) return;
+      const perp = Math.sqrt(Math.max(0, _to.lengthSq() - along * along));
+      const r = perp / ((size + 0.15) * (this.target?.o === o ? 1.5 : 1));
+      if (r < 1 && r < bs) { bs = r; best = { kind, o }; }
     };
-    for (const a of g.animals?.list || []) consider('animal', a, a.pos.y + a.S.labelY * a.s * 0.75);
-    for (const h of g.hares?.list || []) consider('hare', h, h.pos.y + 0.25);
-    for (const h of g.hiisi?.list || []) consider('hiisi', h, h.pos.y + 1.6 * h.s);
+    for (const a of g.animals?.list || []) consider('animal', a, a.pos.y + a.S.legLen * a.s * 1.1, Math.max(a.S.half, a.S.labelY * 0.32) * a.s);
+    for (const h of g.hares?.list || []) consider('hare', h, h.pos.y + 0.22, 0.32);
+    for (const h of g.hiisi?.list || []) consider('hiisi', h, h.pos.y + 1.15 * h.s, 0.75 * h.s);
     return best;
   }
 

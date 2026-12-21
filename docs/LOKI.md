@@ -2,6 +2,10 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
+## 2026-12-21 — Siromampi kyltti ja katseella laukaisu (v0.88.1)
+- **Palkki:** 42 × 2 px, ei reunusta (vain 1 px tumma varjo), tasavärinen täyttö. Nimi 10 px, silmä 18 px. Eläimen kyltin korkeus on nyt `labelY * s * 0.9`.
+- **`Plates.pick`:** kameran keskisäteen kohtisuoraa etäisyyttä olennon keskipisteeseen verrataan sen kokoon (koko + 0,15 m). Koot: eläimellä `max(half, labelY*0.32)*s`, jäniksellä 0,32 ja hiidellä 0,75*s. Jo näkyvällä kyltillä raja on 1,5-kertainen, ettei se välky. Vanha ruudun keskeltä laskettu väljä raja poistettiin.
+
 ## 2026-12-21 — Nimikyltit, elinvoimapalkit ja vahinkoluvut (v0.88.0)
 - Uusi moduuli `src/plates.js` (`Plates`, `floatDamage`) korvaa `animals.js`:n oman `#animal-label`-kyltin.
 - **Kyltti:**
