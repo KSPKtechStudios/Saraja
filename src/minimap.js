@@ -132,6 +132,21 @@ function worldSign(b, P, cx, cy) {
   });
 }
 
+// Pienet kultaiset kuvakkeet maailmanmerkin kyljissä (ilman pohjaa): tumma ääriviiva erottaa ne taustasta.
+// inside(x, y) paikallisissa yksiköissä; kulta varjostetaan kevyesti ylhäältä vasemmalta.
+function goldGlyph(b, P, ox, oy, R, inside) {
+  const O = 0.45, near = (x, y) => { for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4; if (inside(x + Math.cos(a) * O, y + Math.sin(a) * O)) return true; } return false; };
+  b.paint(P, ox - R - 1, oy - R - 1, ox + R + 1, oy + R + 1, (u, v) => {
+    const x = u - ox, y = v - oy;
+    if (inside(x, y)) return [...shade([238, 190, 92], -0.35, -0.35 - y * 0.08, 0.85, 0.8, 30, 0.55), 1];
+    return near(x, y) ? [40, 24, 10, 0.9] : null;
+  });
+}
+// kuunsirppi (kahden ympyrän erotus)
+const moonIn = (x, y) => Math.hypot(x, y) < 2.1 && Math.hypot(x - 0.95, y - 0.45) > 1.75;
+// Pohjantähti: neljäsakarainen tähti, jonka kyljet kaartuvat sisään (|x|^p + |y|^p < R^p, p < 1)
+const poleIn = (x, y) => Math.abs(x) ** 0.45 + Math.abs(y * 0.9) ** 0.45 < 3.1 ** 0.45;
+
 export class MiniMap {
   constructor(game, fxIcon) {
     this.g = game; this.fxIcon = fxIcon;
@@ -187,6 +202,10 @@ export class MiniMap {
         return [...c, clamp((1 - q) * HW / e + 0.5)];
       });
     }
+    // maailmanmerkin kyljissä, kulmassa jossa se kohtaa kehyksen: vasemmalla kuunsirppi, oikealla Pohjantähti
+    const my = CY - RO - 2.4;
+    goldGlyph(b, P, C - ME - 3.1, my + 2.0, 3, moonIn);
+    goldGlyph(b, P, C + ME + 3.2, my + 1.6, 3.8, poleIn);
     // pohjoisessa maailmanmerkki: halkaistu muna ja taivaannaula
     worldSign(b, P, C, CY - RO - 2.4);
     pixelize(b.d, b.w, 0, 0, b.w, b.h, true);
