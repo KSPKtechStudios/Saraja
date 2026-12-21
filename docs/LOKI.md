@@ -2,6 +2,13 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
+## 2026-12-21 — Sarvihakku kivikirveen tyyliin (v0.89.2)
+- `axe.js` `makePick` ja `pickTexture` (64 × 64 px):
+  - tekstuurin alueet: varsi x 0–31 (oksankohdat listana: tumma sydän, vaalea puurengas, kuoren pullistuma), sarvi x 32–63 / y 0–47 (v 0 = tyvi, 47 = kärki) ja tuohi x 32–63 / y 48–63.
+- Uusi apufunktio `bent(pts, n, …)`: kaareva putki pisteiden [x, y, z, säde] kautta. Poikkileikkaus on kohtisuorassa kulkusuuntaan, ja tyvi on suljettu.
+- Sarven tunnistettavuus tulee ruusukkeesta (9 nystyrää tyven ympärillä), valkoisesta väristä ja kahdesta ylös kaartuvasta piikistä.
+- Roikkuvat tuohisuikaleet `strip(th, y0, len, w, curl)` lähtevät varren pinnasta: leveys on pinnan suuntainen, ja suikale käpristyy ulospäin.
+
 ## 2026-12-21 — Kvartsikirves kivikirveen tyyliin (v0.89.1)
 - v0.89.0:n esinetekstuurit hylättiin, koska ne näyttivät halvalta "realistiselta" mobiilipeliltä. Esineet tehdään nyt yksi kerrallaan kivikirveen tyyliin, ja kivikirves on mallityö.
 - `axe.js` `makeGroundAxe` / `quartzAxeTexture`:

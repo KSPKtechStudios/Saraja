@@ -526,3 +526,6 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
     - (Kuva tasaisesta kallioseinästä rannalla) "Ei näin." "Ja se seinämä oli vain yhtäkkiä ihan paikkaan sopimattomalla paikalla."
 240. "Ei, en pidä noista tekstuureista. Nyt ne näyttävät halvalta mobiilipeliltä, joka yrittää näyttää realistiselta 3D-mallilta. Tehdään ne vaikka yksi kerrallaan ja niiden tyylit. Kivikirves on done."
     - Kvartsikirves: "Se ei ole mikään hieno työkalu vielä, mutta kivikirveeseen verrattuna se voisi olla vähän 'jalompi'. Ei millään narulla sidottu, vaan kivi voisi olla ammattimaisesti kiilattuna puuvarteen, joka ei ole aivan noin kiero ja jota on jo vähän kuorittu."
+241. Sarvihakku: "Voisiko se sarvi olla oikeastikin vähän sarven näköinen, ettei se olisi vain pelkkä siistiksi hiottu terä, vaan siinä on vaikka yksi haara, josta lähtee toinen sarvi."
+    - "Ja se ei ole mikään kovin hienostunut työkalu. Puuvarsi täynnä oksankohtia, ja pikkuisen vaikka tuohta."
+    - "Eikö se sarvi voisi olla valkoinen? Tuo sarvi ei ole minun mielestäni yhtään hienon näköinen tai edes äkkiseltään tunnistettavissa sarveksi. Ja laita vähän jotakin tuohta roikkumaan vaikka siitä puuvarresta."

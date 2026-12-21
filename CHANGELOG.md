@@ -2,6 +2,17 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
+## [0.89.2] — 2026-12-21
+### Muutettu
+- **Sarvihakku on tehty uudelleen kivikirveen tyyliin**, ja se on nyt selvästi alkeellinen työkalu.
+  - Hakun pää on oikean näköinen pala valkoista hirvensarvea:
+    - tyvessä on nystyräinen ruusuke, ja katkaistusta päästä näkyy ydin;
+    - runko kaartuu eteen ja alas hakun piikiksi;
+    - rungosta nousee kaksi kaartuvaa haaraa;
+    - pinta on uurteinen ja tyveltä helmeinen, ja kärjet ovat kuluneet sileiksi.
+  - Varsi on oksainen karahka, jossa on paljon oksankohtia ja katkaistuja oksantynkiä. Kahvan kohdalta kuori on kulunut.
+  - Sarvi on sidottu varteen tuohisuikaleilla, ja varressa ja sidonnassa roikkuu käpristyneitä tuohenpaloja.
+
 ## [0.89.1] — 2026-12-21
 ### Muutettu
 - **Kvartsikirves on tehty kokonaan uudelleen kivikirveen tyyliin.** Se on low poly -malli, jossa on harkittu 64 × 64 px pikselitekstuuri ilman kohinaa. Kivikirveeseen verrattuna se on "jalompi":

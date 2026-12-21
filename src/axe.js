@@ -265,28 +265,139 @@ export function makeGroundAxe() {
   return m;
 }
 
-// Sarvihakku (avain sarvikuokka): risuvarsi (kivikirveen tekstuuri) ja sen päähän sidottu hirvensarven piikki, joka kaartuu terän
-// suuntaan (+x) ja alas. Lyhyt sarventynkä toisella puolella. Sarvi: kerma-ruskea, pituusuurteinen.
+// Sarvihakku (avain sarvikuokka): alkeellinen työkalu. Varsi on oksainen karahka (kuori päällä, oksankohtia ja
+// katkaistuja oksantynkiä, kahvan kohdalta kulunut). Sen päähän on sidottu tuohisuikaleilla pala hirvensarven runkoa:
+// taaempi pää on katkaistu (huokoinen ydin näkyy), etupää kaartuu eteen ja alas hakun piikiksi, ja piikin tyvestä
+// nousee toinen, lyhyempi haara. Sarven pinta on uurteinen ja helmeinen, kärjet kuluneet sileiksi ja vaaleiksi.
+// Tekstuuri 64 x 64 px: varsi x 0-31, sarvi x 32-63 / y 0-47, tuohi x 32-63 / y 48-63.
+const PP = {
+  b: [[40, 33, 26], [62, 51, 40], [86, 72, 57], [110, 95, 76], [132, 116, 94]],                 // karahkan kuori
+  w: [[110, 82, 52], [150, 116, 76], [186, 152, 104], [214, 184, 136]],                          // paljas puu
+  a: [[118, 108, 94], [164, 156, 142], [200, 194, 180], [224, 220, 208], [241, 239, 231], [253, 252, 248]],   // sarvi
+  t: [[36, 32, 30], [150, 120, 88], [214, 206, 190], [236, 230, 216], [250, 246, 236]],           // tuohi
+};
+export function pickTexture() {
+  return canvasTex(64, 64, (g) => {
+    const img = g.createImageData(64, 64);
+    const put = (x, y, c) => { const i = (y * 64 + x) * 4; img.data[i] = c[0]; img.data[i + 1] = c[1]; img.data[i + 2] = c[2]; img.data[i + 3] = 255; };
+    const cl = (k, n) => Math.max(0, Math.min(n - 1, k));
+    // --- Varsi: kuori pystyhalkeamin, paljon oksankohtia [x, y, leveys, korkeus], kahva kulunut ---
+    const knots = [[5, 6, 2.2, 3], [21, 12, 1.8, 2.6], [12, 19, 2.6, 3.4], [27, 25, 1.6, 2.2], [3, 31, 2, 2.8], [17, 36, 1.7, 2.4], [9, 60, 1.8, 2.4], [25, 57, 2.2, 3]];
+    for (let y = 0; y < 64; y++) for (let x = 0; x < 32; x++) {
+      if (y === 0 || y === 63) { put(x, y, PP.w[2]); continue; }
+      let k = 2 + (x % 4 === 3 ? 1 : 0);
+      if (x % 4 === 1 && (y + ((hash(x, 3) * 9) | 0)) % 9 < 6) k = 0;          // halkeama
+      if (hash(x + 50, y) < 0.04) k = 1;
+      let worn = y >= 40 + ((hash(x, 7) * 4) | 0) && y <= 56 - ((hash(x, 8) * 4) | 0) && !(x % 6 === 2 && y % 5 < 3);              // kahva: kuori kulunut, kaistaleita jäljellä
+      if (worn) k = x % 5 === 0 ? 2 : 1;
+      for (const [kx, ky, rw, rh] of knots) {
+        let dx = Math.abs(x - kx); dx = Math.min(dx, 32 - dx);
+        const d = Math.hypot(dx / rw, (y - ky) / rh);
+        if (d < 1.9) { worn = false; k = d < 0.55 ? 0 : d < 1.0 ? 10 : d < 1.3 ? 1 : 4; }   // tumma sydän, vaalea puurengas, kuoren reuna ja pullistuma
+      }
+      put(x, y, k === 10 ? PP.w[2] : worn ? PP.w[cl(k, 4)] : PP.b[cl(k, 5)]);
+    }
+    // --- Sarvi (u ympäri, v 0 = katkaistu tyvi, 47 = kärki) ---
+    for (let y = 0; y < 48; y++) for (let x = 0; x < 32; x++) {
+      const t = y / 47;
+      let k = 3 - (x % 8 > 5 ? 1 : 0);
+      const gx = (x + ((y / 6) | 0)) % 6;
+      if (gx === 0 && t < 0.75) k = 1;                                           // pitkittäiset uurteet
+      else if (gx === 1 && t < 0.75) k = 4;                                      // uurteen vaalea reuna
+      if (t < 0.5 && hash(x * 3, y * 7) < 0.16 - t * 0.28) k = 5;                // helmet tyven puolella
+      else if (t < 0.5 && y > 0 && hash(x * 3, (y - 1) * 7) < 0.16 - t * 0.28) k = 1;   // helmen varjo
+      if (t > 0.7) k = Math.max(k, t > 0.88 ? 5 : 4);                             // kulunut, vaalea kärki
+      if (y >= 2 && y <= 8) k = Math.max(0, k - 2) + (hash(x, y) < 0.3 ? 1 : 0);   // ruusuke: tummempi, rosoinen
+      if (y <= 1) k = y === 0 ? 3 : 1;                                           // sahattu reuna
+      put(32 + x, y, PP.a[cl(k, 6)]);
+    }
+    // --- Tuohisuikale: valkoinen, vaakasuorat tummat huokoset, reunat ruskeat ---
+    for (let y = 48; y < 64; y++) for (let x = 32; x < 64; x++) {
+      const ly = y - 48;
+      let k = ly === 0 || ly === 15 ? 1 : 3;
+      if (k === 3 && (ly === 4 || ly === 10) && (x * 3 + ly) % 11 < 4) k = 0;     // huokosrivit
+      else if (k === 3 && (x + ly) % 7 === 0) k = 2;
+      else if (k === 3 && ly < 3) k = 4;
+      put(x, y, PP.t[k]);
+    }
+    g.putImageData(img, 0, 0);
+  }, { mip: false });
+}
+// Kaareva putki pisteiden [x, y, z, säde] kautta; poikkileikkaus kohtisuorassa kulkusuuntaan (tasossa z-akselin kanssa)
+function bent(pts, n, u0, u1, v0, v1, rot = 0) {
+  const ring = pts.map((p, i) => {
+    const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)];
+    const T = new THREE.Vector3(b[0] - a[0], b[1] - a[1], b[2] - a[2]).normalize();
+    const Z = new THREE.Vector3(0, 0, 1), N = new THREE.Vector3().crossVectors(T, Z).normalize(), B = new THREE.Vector3().crossVectors(N, T);
+    const out = [];
+    for (let k = 0; k <= n; k++) { const an = rot + (k / n) * Math.PI * 2; out.push([p[0] + (Math.cos(an) * N.x + Math.sin(an) * B.x) * p[3], p[1] + (Math.cos(an) * N.y + Math.sin(an) * B.y) * p[3], p[2] + (Math.cos(an) * N.z + Math.sin(an) * B.z) * p[3]]); }
+    return out;
+  });
+  const tris = [], V = (i) => v0 + (v1 - v0) * i / (pts.length - 1);
+  for (let i = 0; i < pts.length - 1; i++) for (let k = 0; k < n; k++) {
+    const ua = u0 + (u1 - u0) * k / n, ub = u0 + (u1 - u0) * (k + 1) / n;
+    const a = { p: ring[i][k], uv: [ua, V(i)] }, b = { p: ring[i][k + 1], uv: [ub, V(i)] }, c = { p: ring[i + 1][k + 1], uv: [ub, V(i + 1)] }, d = { p: ring[i + 1][k], uv: [ua, V(i + 1)] };
+    tris.push([a, b, c], [a, c, d]);
+  }
+  const p0 = pts[0], cc = { p: [p0[0], p0[1], p0[2]], uv: [(u0 + u1) / 2, v0] };          // katkaistu tyvi
+  for (let k = 0; k < n; k++) tris.push([cc, { p: ring[0][k + 1], uv: [u0, v0] }, { p: ring[0][k], uv: [u1, v0] }]);
+  return tris;
+}
 let _pick = null;
 export function makePick() {
   if (!_pick) {
-    makeAxe();
+    const tex = pickTexture();
     const U = (px) => px / 64, Vv = (px) => 1 - px / 64;
-    const haft = [], horn = [];
-    haft.push(...prism([[-0.15, 0.021, 0.004, 0.001], [-0.04, 0.022, -0.002, 0.002], [0.16, 0.023, 0.005, 0], [0.34, 0.023, 0.004, 0], [0.47, 0.02, 0.002, 0]], 7, U(0), U(32), Vv(0), Vv(64) + 0.001, 0.2));
-    haft.push(...xf(prism([[-0.018, 0.027], [0.018, 0.027]], 7, U(32), U(64), Vv(32), Vv(44), 0.5), { rz: 0.1, t: [0.003, 0.42, 0] }));
-    // piikki: renkaat [pituus, säde, kaari], kierretään osoittamaan +x
-    const tine = prism([[0, 0.03, 0, 0], [0.06, 0.028, 0.004, 0], [0.13, 0.022, 0.014, 0], [0.2, 0.016, 0.03, 0], [0.26, 0.009, 0.05, 0], [0.3, 0.003, 0.068, 0]], 7, 0, 1, 0, 1, 0.3);
-    horn.push(...xf(tine, { rz: -Math.PI / 2 + 0.1, t: [0.01, 0.42, 0] }));
-    horn.push(...xf(prism([[0, 0.03], [0.05, 0.027], [0.075, 0.018]], 7, 0, 1, 0, 1), { rz: Math.PI / 2, t: [-0.01, 0.42, 0] }));
-    const tex = canvasTex(16, 32, (g) => {
-      for (let y = 0; y < 32; y++) for (let x = 0; x < 16; x++) {
-        const k = (x % 3 === 0 ? 0.86 : 1) * (1 - y / 70) * (0.94 + hash(x, y) * 0.12);
-        g.fillStyle = `rgb(${(214 * k) | 0},${(196 * k) | 0},${(160 * k) | 0})`; g.fillRect(x, y, 1, 1);
+    const wood = [], horn = [], bark = [];
+    // oksainen karahka: mutkia, paksunnoksia oksankohdissa
+    wood.push(...prism([[-0.16, 0.019, 0.003, 0], [-0.13, 0.022, 0.001, 0.001], [-0.08, 0.02, -0.002, 0.002], [-0.02, 0.021, -0.001, 0], [0.04, 0.024, 0.002, -0.002],
+      [0.09, 0.021, 0.004, 0], [0.16, 0.02, 0.002, 0.002], [0.22, 0.023, -0.002, 0.001], [0.28, 0.021, -0.003, -0.001], [0.35, 0.022, 0, 0], [0.44, 0.021, 0.002, 0], [0.475, 0.019, 0.003, 0]],
+      7, U(0), U(32), Vv(0), Vv(64) + 0.001, 0.4));
+    // katkaistut oksantyngät
+    for (const [y, rz, rx, l, r] of [[0.04, 1.0, 0.6, 0.036, 0.01], [0.19, -1.1, -0.4, 0.03, 0.009], [0.29, 0.9, -1.9, 0.026, 0.008], [-0.1, -0.9, 2.2, 0.028, 0.008], [0.12, 0.8, 2.6, 0.02, 0.007]])
+      wood.push(...xf(prism([[0, r], [l * 0.8, r * 0.85], [l, r * 0.7]], 5, U(0), U(8), Vv(10), Vv(16)), { rz, rx, t: [0, y, 0] }));
+    // sarven runko: tyvessä ruusuke (nystyräinen rengas, josta sarven tunnistaa), runko kulkee varren pään yli ja
+    // kaartuu eteen ja alas hakun piikiksi
+    horn.push(...bent([[-0.09, 0.44, 0.002, 0.027], [-0.055, 0.437, 0, 0.026], [-0.015, 0.434, -0.003, 0.025], [0.03, 0.43, -0.002, 0.023], [0.075, 0.42, 0.003, 0.02],
+      [0.12, 0.403, 0.006, 0.017], [0.165, 0.378, 0.005, 0.014], [0.2, 0.345, 0.002, 0.011], [0.226, 0.31, -0.002, 0.007], [0.24, 0.276, -0.004, 0.003], [0.244, 0.26, -0.004, 0.0008]],
+      7, U(32), U(64), Vv(0), Vv(48)));
+    // ruusuke: rengas nystyröitä tyven ympärillä
+    for (let i = 0; i < 9; i++) {
+      const an = (i / 9) * Math.PI * 2 + 0.2, r = 0.029 + (i % 3) * 0.002;
+      horn.push(...xf(prism([[-0.008, 0.006], [0, 0.009 + (i % 2) * 0.002], [0.008, 0.005]], 5, U(32), U(64), Vv(2), Vv(8), i), { rz: -Math.PI / 2, t: [-0.078, 0.44 + Math.cos(an) * r, Math.sin(an) * r] }));
+    }
+    // kaksi piikkiä: kulmapiikki tyven lähellä ja toinen keskellä; molemmat nousevat ylös ja kaartuvat kärjestä eteen
+    horn.push(...bent([[-0.045, 0.45, 0.002, 0.015], [-0.038, 0.48, 0.004, 0.013], [-0.024, 0.51, 0.006, 0.011], [-0.004, 0.535, 0.008, 0.0085], [0.02, 0.552, 0.009, 0.005], [0.04, 0.56, 0.009, 0.0012]],
+      6, U(32), U(64), Vv(16), Vv(48), 0.6));
+    horn.push(...bent([[0.05, 0.44, -0.002, 0.015], [0.062, 0.468, 0.002, 0.0135], [0.08, 0.497, 0.005, 0.011], [0.103, 0.52, 0.008, 0.0085], [0.128, 0.535, 0.01, 0.005], [0.15, 0.541, 0.01, 0.0012]],
+      6, U(32), U(64), Vv(16), Vv(48), 0.3));
+    // tuohisuikaleet: vinot kierrokset varren ympäri sarven ala- ja yläpuolella sekä ristiin sarven yli
+    const band = (h, r) => prism([[-h, r], [h, r + 0.001]], 7, U(32), U(64), Vv(48), Vv(64), 0.3);
+    bark.push(...xf(band(0.014, 0.024), { rz: 0.16, rx: 0.12, t: [0.002, 0.398, 0] }));
+    bark.push(...xf(band(0.01, 0.023), { rz: -0.2, rx: -0.1, t: [0.002, 0.374, 0] }));
+    for (const [rz, dx] of [[0.8, 0], [-0.8, 0.003]]) {
+      const strap = prism([[-0.05, 0.006], [0.05, 0.006]], 4, U(32), U(64), Vv(48), Vv(64), 0.785).map((tr) => tr.map((q) => ({ p: [q.p[0], q.p[1], q.p[2] * 5.4], uv: q.uv })));
+      bark.push(...xf(strap, { rz, t: [dx, 0.425, 0] }));
+    }
+    // tuohinauha varressa kahvan yläpuolella ja siitä roikkuvat, käpristyvät suikaleet; kaksi suikaletta myös sidonnasta
+    bark.push(...xf(band(0.009, 0.0225), { rz: 0.1, rx: -0.08, t: [0.0, 0.2, 0] }));
+    // suikale lähtee varren pinnasta kulmassa th; leveys varren pinnan suuntaan, käpristyy ulospäin
+    const strip = (th, y0, len, w, curl, r = 0.024) => {
+      const cx = Math.cos(th), cz = Math.sin(th), tx = -cz, tz = cx;
+      const tris = [], N = 5, P = (i, e) => { const t = i / N, a = curl * t * t, out = r + Math.sin(a) * len * 0.3 + t * 0.004;
+        return [cx * out + tx * e * w, y0 - t * len * (1 - 0.2 * t) + Math.cos(a) * 0 , cz * out + tz * e * w * (1 - t * 0.3)]; };
+      for (let i = 0; i < N; i++) {
+        const v0 = Vv(48 + (i / N) * 15), v1 = Vv(48 + ((i + 1) / N) * 15);
+        const a = { p: P(i, -0.5), uv: [U(33), v0] }, b = { p: P(i, 0.5), uv: [U(52), v0] }, c = { p: P(i + 1, 0.5), uv: [U(52), v1] }, d = { p: P(i + 1, -0.5), uv: [U(33), v1] };
+        tris.push([a, b, c], [a, c, d]);
       }
-    }, { mip: false });
+      return tris;
+    };
+    bark.push(...strip(0.9, 0.195, 0.085, 0.02, 1.6), ...strip(2.1, 0.192, 0.06, 0.017, 2.0), ...strip(-0.4, 0.196, 0.07, 0.018, 1.8), ...strip(3.6, 0.194, 0.05, 0.016, 2.2));
+    bark.push(...strip(1.3, 0.368, 0.06, 0.018, 1.8, 0.026), ...strip(-1.8, 0.366, 0.045, 0.016, 2.2, 0.026));
+    const mat = new THREE.MeshLambertMaterial({ map: tex, flatShading: true, side: THREE.DoubleSide });
     const grp = new THREE.Group();
-    grp.add(new THREE.Mesh(flatGeo(haft), _axeMat), new THREE.Mesh(flatGeo(horn), new THREE.MeshLambertMaterial({ map: tex, flatShading: true, side: THREE.DoubleSide })));
+    grp.add(new THREE.Mesh(flatGeo([...wood, ...bark]), mat), new THREE.Mesh(flatGeo(horn), mat));
     _pick = grp;
   }
   const m = _pick.clone();
