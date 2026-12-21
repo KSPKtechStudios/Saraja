@@ -325,7 +325,7 @@ export function pickTexture() {
   }, { mip: false });
 }
 // Kaareva putki pisteiden [x, y, z, säde] kautta; poikkileikkaus kohtisuorassa kulkusuuntaan (tasossa z-akselin kanssa)
-function bent(pts, n, u0, u1, v0, v1, rot = 0, jit = 0, seed = 0) {
+export function bent(pts, n, u0, u1, v0, v1, rot = 0, jit = 0, seed = 0) {
   const ring = pts.map((p, i) => {
     const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)];
     const T = new THREE.Vector3(b[0] - a[0], b[1] - a[1], b[2] - a[2]).normalize();
