@@ -9,13 +9,13 @@ import { Canvas, clamp, shade, bronzeCol, woodCol, normalOf, pixelize } from './
 import { WORLD_RADIUS } from './terrain.js';
 import { drawMark } from './map.js';
 
-const RI = 36, FRW = 4.2, RO = RI + FRW;    // kartan säde ja kehyksen leveys (HUD-yksikköä)
+const RI = 35, FRW = 5.6, RO = RI + FRW;    // kartan säde ja kehyksen leveys (HUD-yksikköä)
 const SPAN = 75;                            // kartan säde maailmassa (m)
 const FCELL = 3, TILE = 500;                // map.js: piirtopikseli 3 m, ruutu 500 px
 
 // Pyöreä kehys kuten HUDin palkeissa: tervattu puu, jonka syyt kiertävät kehää, pronssiset helmilistat
 // sisä- ja ulkoreunalla ja pronssinastat. Varjo kehyksen alle.
-function ringFrame(b, P, cx, cy, ri, ro, seed, studs) {
+function ringFrame(b, P, cx, cy, ri, ro, seed, studs, decor = false) {
   const fw = ro - ri, lip = Math.min(0.85, fw * 0.24);
   b.paint(P, cx - ro - 1, cy - ro - 1, cx + ro + 2, cy + ro + 2, (u, v) => {
     const d = Math.hypot(u - cx - 0.4, v - cy - 0.8);
@@ -32,6 +32,15 @@ function ringFrame(b, P, cx, cy, ri, ro, seed, studs) {
     if (li < lip || lo < lip) {
       const q = li < lip ? li : lo, sg = li < lip ? -1 : 1, t = (q - lip / 2) / (lip / 2), nz = Math.sqrt(Math.max(0.1, 1 - t * t));
       c = shade(bronzeCol(u, v, 0.6), sg * dx / d * t, sg * dy / d * t, nz, 0.6, 30);
+    }
+    // koristeet: kehää kiertävä veistetty siksak-ura (kolmioleikkaus) ja ilmansuunnissa pronssiset vinoneliölaatat
+    if (decor) {
+      const rm = (ri + ro) / 2, sArc = (a + Math.PI) * rm, t = (d - ri - lip) / (fw - 2 * lip);
+      const ph = ((sArc / 3.4) % 1 + 1) % 1, zig = 0.12 + Math.abs(ph * 2 - 1) * 0.76, g = t - zig;
+      if (t > 0 && t < 1) {
+        if (Math.abs(g) < 0.13) c = c.map((x) => x * 0.42);                 // uran pohja
+        else if (g > 0.13 && g < 0.26) c = c.map((x) => Math.min(255, x * 1.35));   // valaistu viiste
+      }
     }
     // nastat
     if (studs) {
@@ -93,7 +102,23 @@ export class MiniMap {
   paintFrame(P) {
     const b = new Canvas(), C = RO + 1;
     b.size(this.cv.width, this.cv.height);
-    ringFrame(b, P, C, C, RI, RO, 5, 8);
+    ringFrame(b, P, C, C, RI, RO, 5, 4, true);   // nastat vinoilmansuunnissa
+    // ilmansuunnissa (itä, etelä, länsi) pronssiset vinoneliölaatat, jotka ulottuvat kehyksen reunojen yli
+    const rm = (RI + RO) / 2, HW = 3.6, HR = FRW / 2 + 1.3;
+    for (const ka of [0, Math.PI / 2, Math.PI]) {
+      const ox = C + Math.cos(ka) * rm, oy = C + Math.sin(ka) * rm, tx = -Math.sin(ka), ty = Math.cos(ka), rx = Math.cos(ka), ry = Math.sin(ka);
+      b.paint(P, ox - 5, oy - 5, ox + 5, oy + 5, (u, v, e) => {
+        const x = (u - ox) * tx + (v - oy) * ty, y = (u - ox) * rx + (v - oy) * ry, q = Math.abs(x) / HW + Math.abs(y) / HR;
+        if (q > 1 + e / 3) return null;
+        // nelitahoinen laatta: jokainen neljännes kallistuu omaan suuntaansa, keskellä painunut silmä
+        const sx = Math.sign(x) * 0.55, sy = Math.sign(y) * 0.55;
+        let c = shade(bronzeCol(u * 2.5, v * 2.5, 0.85), sx * tx + sy * rx, sx * ty + sy * ry, 0.75, 0.4, 22);
+        if (q > 0.8) c = c.map((z) => z * 0.55);
+        const dc = Math.hypot(x, y);
+        if (dc < 1.0) c = dc < 0.55 ? [66, 40, 22] : shade(bronzeCol(u, v, 0.4), -(u - ox) / dc, -(v - oy) / dc, 0.6, 0.7, 30);
+        return [...c, clamp((1 - q) * HW / e + 0.5)];
+      });
+    }
     // pohjoisnasta: pieni pronssinen kolmio kehyksen päällä
     const ny = C - RO + 0.2;
     b.paint(P, C - 3, ny - 3, C + 3, ny + 3, (u, v, e) => {
@@ -171,7 +196,7 @@ export class MiniMap {
   // ---------- tilavaikutukset kartan ulkokehällä ----------
   // ulkokehällä: ensimmäinen vasemmalla hieman keskilinjan alapuolella, seuraavat vuorotellen ylös ja alas kaarta pitkin
   slot(i) {
-    const r = RO + FXR + 0.4, C = RO + 1, step = (FXR * 2 + 1.2) / r;   // kiinni kehyksessä, vierekkäiset lähes kosketuksissa
+    const r = RO + FXR + 3, C = RO + 1, step = (FXR * 2 + 4) / r;   // pieni rako kehykseen ja toisiinsa
     const k = Math.ceil(i / 2) * (i % 2 ? 1 : -1), a = 153 * Math.PI / 180 + k * step;
     return { x: (C + Math.cos(a) * r) * this.K, y: (C + Math.sin(a) * r) * this.K };
   }

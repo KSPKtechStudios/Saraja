@@ -545,3 +545,4 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
     - (Kuva, johon on piirretty kaari minikartan vasemmalle ulkokehälle ja aloituskohta) "Voisiko se olla niin, että ne efektit menevät tuohon niin kuin ulkokehälle, ja suunnilleen jostakin tuosta kohdalta lähtisivät sitten nuo efektit kasautumaan vuorotellen eri puolille?"
     - "Ja jotkut kehykset tuolle kartalle ja efekteille, kuten ruokapalkissa on."
 250. "Ei nuo ikonit ole edes kehysten keskellä, ja nuo ikonit ovat vähän oudosti tuossa kehällä. Mitähän ne saisi paremmiksi?"
+251. "En tykkää, että ne ovat noin kiinni tuossa minikartassa, ja kasvata ihan vähän niiden väliä. Ja voisiko tuossa pikkukartan kehyksissä olla pikkuisen jotakin koristeellisuutta?"

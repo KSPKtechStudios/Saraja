@@ -2,6 +2,13 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
+## [0.90.2] — 2026-12-21
+### Muutettu
+- **Minikartan kehys on koristeellisempi.**
+  - Kehys on hieman leveämpi, ja sen puuhun on veistetty kehää kiertävä siksak-kuvio (kolmioleikkaus).
+  - Idässä, etelässä ja lännessä on pronssiset vinoneliölaatat, jotka ulottuvat kehyksen reunojen yli. Pohjoisessa on edelleen nuoli, ja vinoilmansuunnissa on pienet pronssinastat.
+- Tilavaikutusten kuvakkeet eivät ole enää kiinni kartan kehyksessä: niiden ja kartan välissä on pieni rako, ja kuvakkeiden väli on hieman suurempi.
+
 ## [0.90.1] — 2026-12-21
 ### Korjattu
 - Tilavaikutusten kuvakkeet ovat nyt täsmälleen kehystensä keskellä, ja ne piirtyvät terävinä kokonaislukuskaalassa.

@@ -2,6 +2,11 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
+## 2026-12-21 — Minikartan kehyksen koristeet (v0.90.2)
+- `ringFrame(..., decor)`: kehää kiertävä siksak-ura (jakso 3,4 yksikköä, uran pohja tummennettu ja viiste vaalennettu). Kehyksen leveys on nyt FRW 5,6 (aiemmin 4,2), ja kartan säde on 35.
+- `paintFrame`: idässä, etelässä ja lännessä on erillisinä kerroksina pronssiset vinoneliölaatat (puolileveys 3,6 kehää pitkin ja FRW/2 + 1,3 säteen suunnassa). Laatat ulottuvat kehyksen yli, ja niissä on nelitahoinen valo ja painunut silmä. Vinoilmansuunnissa on 4 nastaa.
+- Efektien säde on RO + FXR + 3 ja väli (2·FXR + 4)/r radiaania.
+
 ## 2026-12-21 — Efektikuvakkeiden keskitys (v0.90.1)
 - `fxFrame`: kankaan koko oli pariton (D = 2·(FXR+1) + 1) mutta keskipiste FXR + 1, joten kehys oli puoli yksikköä sivussa. Nyt D = 2·(FXR+1) ja C = D/2.
 - Kuvake (12 × 14) on kokonaislukuskaalassa q = floor(K·0,7) ja sijoitettu pyöristettyihin pikseleihin. Myös `.mfx`:n paikka pyöristetään (ei translate(-50 %)).
