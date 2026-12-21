@@ -136,7 +136,14 @@ Kuu on kalevalainen tulkinta: kultainen tai hopeinen, "kumottava" elävä kiekko
 - Syö maasta etujalat harallaan, koska kaula on lyhyt. Matalat varvut ensin, muuten ruoho.
 - Muut eleet: vilkuilu, kuuntelu, tuulen haistelu, märehtiminen, ravistelu, kyljen nuoleminen, polkaisu, sarvien hankaus runkoon, juominen kahlaten sekä makuulle käynti ja venyttely noustessa. Yöllä lepää enemmän.
 - Epävarma ääni: ensin korvat kääntyvät ja pureskelu taukoaa, sitten pää nousee, vasta sitten valppaus ja pako. Tarkkaavainen metsästäjä näkee tämän eleistä. Makaava hirvi nousee ensin, joten sillä kestää lähteä.
-- Seuraavaksi samat periaatteet peuralle.
+- Peura elää samoin mutta omalla tavallaan: syö enemmän maasta kuin puskista, kuopii etusorkalla syötävää esiin, rapsuttaa takasorkalla niskaansa, käy nuuhkimassa lajitovereitaan ja pysyy laumassa. Pakenee laukaten ja loikkien. Lajien erot ovat taulukossa `LIFE`.
+
+### Osuma ja paniikki
+
+- Osuma ei saa näyttää samalta kuin säikähdys. Eläin nytkähtää iskusta ja parkaisee, potkaisee taakse (osuma takaa) tai karahtaa pystyyn ja heittäytyy ympäri (osuma edestä tai kyljestä).
+- Sitten 6–12 s paniikkia: täyttä vauhtia mutkitellen, kompuroiden ja potkien, mutta aina poispäin lyöjästä. Koko lauma hajoaa mukana.
+- Haavoittunut ontuu eikä jaksa täyttä vauhtia, joten sen saa sitkeällä seuraamisella kiinni. Se on pari minuuttia tavallista varuillaan.
+- Ohi mennyt nuoli säikäyttää lähellä olevat. Jänis kiljaisee, pomppaa ilmaan ja säntää ristiin rastiin.
 
 ## Esineiden tyyli (v0.89.1)
 

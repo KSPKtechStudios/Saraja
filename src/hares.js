@@ -2,7 +2,7 @@
 // yksinkertaistettu ja pikselitekstuuri (tools/blender/convert_rabbit.py). Mallin oma juoksuanimaatio: paikallaan
 // jänis istuu (animaation kyyristynyt alkuasento), välillä se loikkii muutaman hypyn ja nyhtää pää maassa.
 // Kun pelaaja tulee lähelle (juosten kauempaa, hiipien tuskin lainkaan), se säikähtää, jähmettyy hetkeksi
-// ja pinkaisee pakoon siksakaten.
+// ja pinkaisee pakoon siksakaten. Osumasta se kiljaisee, pomppaa ilmaan ja säntää paniikissa ristiin rastiin.
 import * as THREE from 'three';
 import { floatDamage } from './plates.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
@@ -73,7 +73,7 @@ export class HareManager {
     for (let i = this.list.length - 1; i >= 0; i--) {
       const h = this.list[i];
       if (Math.hypot(h.pos.x - p.x, h.pos.z - p.z) > 110 || (h.dead && (h.deadT += dt) > 300)) { this.scene.remove(h.group); this.list.splice(i, 1); continue; }
-      if (h.dead) { const u = Math.min(1, h.deadT / 0.4); h.group.rotation.z = h.fallSide * 1.5 * u * u * (3 - 2 * u); continue; }
+      if (h.dead) { h.group.position.y = h.pos.y; h.group.rotation.x = 0; const u = Math.min(1, h.deadT / 0.4); h.group.rotation.z = h.fallSide * 1.5 * u * u * (3 - 2 * u); continue; }
       this.think(h, dt, player);
       this.move(h, dt);
     }
@@ -84,6 +84,7 @@ export class HareManager {
     const hs = Math.hypot(player.vel.x, player.vel.z);
     const near = hs > 5 ? 22 : hs > 2.6 ? 14 : hs > 0.3 ? (player.sneak ? 4 : 10) : (player.sneak ? 2.5 : 5);
     h.t -= dt;
+    if (h.panic > 0) h.panic -= dt;
     if (h.state !== 'flee' && h.state !== 'freeze' && d < near && player.alive !== false) {
       h.state = 'freeze'; h.t = rnd(0.35, 0.8); h.fleeDir = Math.atan2(-dx, -dz); h.speed = 0;   // säikähdys: jähmettyy
     }
@@ -93,7 +94,7 @@ export class HareManager {
         break;
       case 'flee':
         h.zig -= dt;
-        if (h.zig <= 0) { h.zig = rnd(0.4, 0.9); h.fleeDir = Math.atan2(-dx, -dz) + rnd(-0.8, 0.8); }   // siksak
+        if (h.zig <= 0) { const w = h.panic > 0 ? 1.25 : 0.8; h.zig = h.panic > 0 ? rnd(0.18, 0.45) : rnd(0.4, 0.9); h.fleeDir = Math.atan2(-dx, -dz) + rnd(-w, w); if (h.panic > 0 && !h.jump && Math.random() < 0.22) h.jump = { t: 0, h: rnd(0.25, 0.5), spin: rnd(-1.2, 1.2) }; }   // siksak
         if (h.t <= 0 && d > 25) { h.state = 'sit'; h.t = rnd(2, 5); }
         break;
       case 'hop':
@@ -109,8 +110,8 @@ export class HareManager {
 
   move(h, dt) {
     const T = this.T;
-    const tgt = h.state === 'flee' ? 9 : h.state === 'hop' ? 2.6 : 0;
-    if (h.state === 'flee') h.facing += Math.max(-dt * 6, Math.min(dt * 6, wrap(h.fleeDir - h.facing)));
+    const tgt = h.state === 'flee' ? (h.panic > 0 ? 10.5 : 9) : h.state === 'hop' ? 2.6 : 0;
+    if (h.state === 'flee') { const m = dt * (h.panic > 0 ? 11 : 6); h.facing += Math.max(-m, Math.min(m, wrap(h.fleeDir - h.facing))); }
     h.speed += (tgt - h.speed) * Math.min(1, dt * (h.state === 'flee' ? 6 : 8));
     if (h.speed > 0.05) {
       const nx = h.pos.x + Math.sin(h.facing) * h.speed * dt, nz = h.pos.z + Math.cos(h.facing) * h.speed * dt;
@@ -119,6 +120,12 @@ export class HareManager {
     }
     h.pos.y = T.height(h.pos.x, h.pos.z);
     h.group.position.copy(h.pos);
+    h.group.rotation.x = h.group.rotation.z = 0;
+    if (h.jump) {                                              // pomppu: kaari ilmaan ja kiepsahdus
+      const u = Math.min(1, (h.jump.t += dt) / 0.42), w = Math.sin(Math.PI * u);
+      h.group.position.y += h.jump.h * w; h.group.rotation.x = -0.5 * Math.cos(Math.PI * u) * w; h.group.rotation.z = h.jump.spin * w * 0.5;
+      if (u >= 1) h.jump = null;
+    }
     h.group.rotation.y = h.facing;
     // animaatio: liikkuessa juoksusykli nopeuden mukaan; paikallaan kyyristynyt alkuasento, nyhtäessä pää nyökkii
     const moving = h.speed > 0.3;
@@ -142,7 +149,15 @@ export class HareManager {
       game?.ui.toast('Jänis kaatui. Nylje se (E).', 'good');
       return;
     }
-    h.state = 'flee'; h.t = rnd(4, 7); h.zig = 0; h.fleeDir = Math.atan2(h.pos.x - fromX, h.pos.z - fromZ);
+    h.state = 'flee'; h.t = rnd(6, 9); h.fleeDir = Math.atan2(h.pos.x - fromX, h.pos.z - fromZ); h.zig = 0.3;
+    h.panic = rnd(5, 8); h.jump = { t: 0, h: rnd(0.45, 0.65), spin: rnd(-1.5, 1.5) }; h.speed = Math.max(h.speed, 4);
+    game?.sfx.janisparka?.(0.8);
+    this.scare(h.pos.x, h.pos.z, 14);
+  }
+
+  // äkillinen ääni tai toisen jäniksen hätä säikäyttää lähellä olevat
+  scare(x, z, r = 8) {
+    for (const h of this.list) if (!h.dead && h.state !== 'flee' && h.state !== 'freeze' && Math.hypot(h.pos.x - x, h.pos.z - z) < r) { h.state = 'freeze'; h.t = rnd(0.1, 0.35); h.fleeDir = Math.atan2(h.pos.x - x, h.pos.z - z); h.speed = 0; }
   }
 
   carcassNear(x, z, r = 1.8) {

@@ -1,4 +1,4 @@
-// Nelijalkaisen proseduraalinen käynti ja ravi jalkojen käänteiskinematiikalla (IK). Käytössä hirvellä.
+// Nelijalkaisen proseduraalinen käynti, ravi ja laukka jalkojen käänteiskinematiikalla (IK). Hirvi ja peura.
 //
 // Ajatus: sorkka on tukivaiheessa paikallaan maassa (ei liukumista) ja keho kulkee sen yli; heilahduksessa jalka
 // nousee ja taittuu kuin oikealla sorkkaeläimellä ja ojentuu eteen ennen laskeutumista. Kaikki lasketaan mallin
@@ -14,6 +14,9 @@
 // - Hirvi nostaa jalkansa korkealle: etujalka taittuu ranteesta niin, että sorkka nousee kyynärvarren alle, ja
 //   ojentuu sitten pitkälle eteen. Takajalassa kinner nousee ja sorkka heilahtaa ensin taakse ylös, sitten eteen.
 // - Sorkka kääntyy kärkensä yli ennen irtoamista (kantapää nousee) ja roikkuu heilahduksessa taipuneena.
+// - Peura pakenee laukaten: takajalat osuvat peräkkäin, sitten etujalat, ja lopuksi kaikki jalat ovat ilmassa keräytyneinä
+//   vatsan alle. Selkä pyöristyy ja ojentuu, ja etu- ja takapää nousevat vuorotellen. Välillä se loikkaa korkealle.
+// - Haavoittunut eläin ontuu: kipeälle jalalle ei varata painoa, joten se on maassa vain hetken ja pää nousee silloin.
 // - Jokainen askel on hieman erilainen (nosto, taitto, rytmi), joten liike ei ole koneellisen tasainen.
 import * as THREE from 'three';
 
@@ -21,6 +24,7 @@ const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const lerp = (a, b, t) => a + (b - a) * t;
 const sstep = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 const angOf = (df, du) => Math.atan2(-df, -du);   // luun suunta suoraan alaspäin mitattuna, + = kärki taaksepäin
+const wrapHalf = (x) => x - Math.round(x);
 const hash = (a, b) => { const h = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return h - Math.floor(h); };
 
 const smax = (a, b, k) => { const d = a - b; return (a + b + Math.sqrt(d * d + k * k)) / 2; };   // pehmeä maksimi
@@ -66,8 +70,8 @@ export function buildLegRig(B, LEGS, tip) {
 
 // kaksinivelinen IK yläpäästä (Tf, T.u) keskiniveleen M (etujalassa ranne, takajalassa kinner). Lähellä suoraa jalkaa
 // etäisyys saturoituu pehmeästi, joten nivel ei napsahda suoraksi.
-function ik2(L, Tf, Mf, Mu, out) {
-  const Tu = L.T.u, [l1, l2] = L.l, df = Mf - Tf, du = Mu - Tu, max = (l1 + l2) * 0.9995, soft = max * 0.035;
+function ik2(L, Tf, Mf, Mu, out, Tu = L.T.u) {
+  const [l1, l2] = L.l, df = Mf - Tf, du = Mu - Tu, max = (l1 + l2) * 0.9995, soft = max * 0.035;
   let d = Math.max(Math.hypot(df, du), Math.abs(l1 - l2) + 0.02);
   if (d > max - soft) d = max - soft * Math.exp(-(d - max + soft) / soft);
   const A = Math.acos(clamp((l1 * l1 + d * d - l2 * l2) / (2 * l1 * d), -1, 1));
@@ -79,19 +83,26 @@ function ik2(L, Tf, Mf, Mu, out) {
 
 // Tukivaiheen asento, kun sorkan kärki on kohdassa tf (eteen). p = tukivaiheen vaihe (0 = osuu maahan, 1 = irtoaa),
 // up = sorkan nosto paikallaan seistessä (polkaisu)
-function stancePose(L, tf, p, w, gd, out, up = 0) {
+function stancePose(L, tf, p, w, gd, out, up = 0, ua = up) {
   const tu = L.H.u + gd + up;
   const bo = sstep(0.74, 1.0, p) * w;                       // kantapää nousee, sorkka kääntyy kärjen yli
   const sink = Math.sin(Math.PI * p) * 0.14 * w;            // vuohinen joustaa painon alla
-  const p4 = L.p0[3] + bo * 0.62 - sink + up * 3.2;
+  const p4 = L.p0[3] + bo * 0.62 - sink + ua * 3.2;
   const Ff = tf + Math.sin(p4) * L.l[3], Fu = tu + Math.cos(p4) * L.l[3];
   const line = angOf(Ff - L.T.f, Fu - L.T.u) - L.line0;
-  const p3 = L.p0[2] + line * (L.front ? 0.85 : 0.55) + (L.front ? up * 3.4 : bo * 0.18 + up * 1.2);
+  const p3 = L.p0[2] + line * (L.front ? 0.85 : 0.55) + (L.front ? ua * 3.4 : bo * 0.18 + ua * 1.2);
   out.Mf = Ff + Math.sin(p3) * L.l[2]; out.Mu = Fu + Math.cos(p3) * L.l[2]; out.p3 = p3; out.p4 = p4;
   return out;
 }
 
 const _A = {}, _B = {}, _C = {}, _ik = {}, _v = new THREE.Vector3(), _m = new THREE.Matrix4();
+
+// lantion ja ristiselän paikat lepoasennossa (mallin yksiköissä)
+function L0(a) {
+  if (a.spine0) return a.spine0;
+  const p = a.B.pelvis.w0, q = a.B.spine.w0;
+  return (a.spine0 = { pf: p.z, pu: p.y, sf: q.z, su: q.y });
+}
 
 // maaston poikkeama sorkan kohdalla rungon tasosta (mallin yksiköissä)
 function groundDelta(a, T, x, f) {
@@ -108,17 +119,26 @@ const LIE_F = [0.55, -1.42, 1.5, 1.35], LIE_B = [-1.15, 1.32, -1.42, -1.5];   //
 // ei liu'u myöskään kiihdyttäessä, pysähtyessä eikä paikallaan seistessä. Seisova eläin astelee jalkansa kotipaikkoihin
 // yksi kerrallaan. a.gp = asento eleiltä (eleet.js): so = jalkojen kotipaikan siirtymät eteen, up = sorkan nosto,
 // dropF ja dropH = etu- ja takapään lasku, kF ja kH = jalat taitettuna makuulla 0..1, sway = painonsiirto.
-const NOPOSE = { so: [0, 0, 0, 0], up: [0, 0, 0, 0], dropF: 0, dropH: 0, kF: 0, kH: 0, sway: 0 };
+// fx = sorkan siirto ilman askelta (kuopaisu), leap = loikan korkeus ja vaihe, scr = takajalka rapsuttamassa, limp = ontuminen.
+// rear = etujalat koukussa (nousee takajaloilleen), kick = takajalat potkaisevat taakse.
+const REAR = [-0.75, 0.35, 1.5, 0.5], KICK = [0.62, 0.3, -0.3, 0.55];
+const TUCK = (u) => { const b = [0.75 - 1.1 * u, 0.3, -0.6 + 0.6 * u, 0.4], f = [-0.55, 0.25, 1.7, -0.4]; return [f, f, b, b]; };
+const GAL = [0.62, 0.72, 0, 0.1];                             // laukan vaiheet: etujalat takajalkojen jälkeen
+const NOPOSE = { so: [0, 0, 0, 0], up: [0, 0, 0, 0], fx: [0, 0, 0, 0], dropF: 0, dropH: 0, kF: 0, kH: 0, sway: 0 };
 export function animateIK(a, dt, T, rot) {
-  const S = a.S, K = S.ik, R = a.rig, v = a.speed, G = a.gp || NOPOSE;
+  const S = a.S, K = S.ik, R = a.rig, v = a.speed, G = a.gp || NOPOSE, k1 = K.k || 1;
+  const L3 = (q) => lerp(lerp(q[0], q[1], g), q[2] ?? q[1], gg);
   // askellaji: käynti 0 … ravi 1 (hystereesi, siirtymä kestää hetken: välissä on luonnollinen "amble")
   const gT = v > S.walk * 1.75 ? 1 : v < S.walk * 1.35 ? 0 : (a.gk ?? 0) > 0.5 ? 1 : 0;
   a.gk = (a.gk ?? 0) + (gT - (a.gk ?? 0)) * Math.min(1, dt * 3.5);
   const g = sstep(0, 1, a.gk);
+  // laukka (vain lajit, joilla K.galF): alkaa kovassa vauhdissa ja vaihtuu raviin vasta selvästi hitaampana
+  a.gq = (a.gq ?? 0) + ((K.galF && v > S.trot * ((a.gq ?? 0) > 0.5 ? 1.02 : 1.2) ? 1 : 0) - (a.gq ?? 0)) * Math.min(1, dt * 4.5);
+  const gg = sstep(0, 1, a.gq);
   const turning = Math.abs(a.yawRate) > 0.25 && v < 0.5;
   // seistessä askelletaan vain, jos jokin jalka on poissa kotipaikaltaan
   const lying = G.kF > 0.02 || G.kH > 0.02;
-  const off0 = R.some((L, i) => L.ff != null && (L.sw || Math.abs(L.ff - L.H.f - G.so[i]) > 0.045));
+  const off0 = R.some((L, i) => L.ff != null && (L.sw || Math.abs(L.ff - L.H.f - G.so[i]) > 0.045 * k1));
   const step = v > 0.04 || turning || (off0 && !lying);
   a.tw = (a.tw ?? 0) + ((step && v < 0.45 ? 0.45 : 0) - (a.tw ?? 0)) * Math.min(1, dt * (step ? 7 : 4));
   const vv = Math.max(v, a.tw);
@@ -126,13 +146,13 @@ export function animateIK(a, dt, T, rot) {
   const fw = K.walkF * Math.sqrt(Math.max(vv, 0.25) / S.walk);
   const ft = K.trotF * Math.pow(Math.max(vv, 1) / S.trot, 0.42);
   a.fjs = (a.fjs ?? 1) + ((a.fjit || 1) - (a.fjs ?? 1)) * Math.min(1, dt * 3);
-  const f = lerp(fw, ft, g) * a.fjs;
+  const f = lerp(lerp(fw, ft, g), (K.galF || 1) * Math.pow(Math.max(vv, 1) / S.flee, 0.3), gg) * a.fjs;
   const fast = sstep(S.trot, S.flee, v);
-  const duty = lerp(lerp(0.8, K.duty[0], sstep(0.15, 0.7, v)), lerp(K.duty[1], K.duty[2], fast), g);
-  if (step) a.phase += f * dt;                              // paikallaan ollessa askelsykli seisoo
+  const duty = lerp(lerp(0.8, K.duty[0], sstep(0.15, 0.7, v)), lerp(K.duty[1], K.duty[2], fast), g) * (1 - gg) + (K.duty[3] || 0) * gg;
+  if (step) a.phase += (G.leap?.f || f) * dt;                              // paikallaan ollessa askelsykli seisoo
   if (a.phase >= 1) { a.phase -= 1; a.cycle = (a.cycle || 0) + 1; a.fjit = 1 + (hash(a.cycle, a.herd) - 0.5) * 0.07; }
   const Sm = (v * duty) / f / a.s;
-  const off = [0.25 + 0.25 * g, 0.75 + 0.25 * g, 0, 0.5];   // [vasen etu, oikea etu, vasen taka, oikea taka]
+  const off = [0.25 + 0.25 * g, 0.75 + 0.25 * g, 0, 0.5].map((o, i) => o + wrapHalf(GAL[i] - o) * gg + 1);   // [vasen etu, oikea etu, vasen taka, oikea taka]
 
   // rungon liike: käynnissä keho nousee tukijalan päällä, ravissa painuu (jousi); lantio keinuu tukijalan puolelle
   let fb = 0, hb = 0, roll = 0, nod = 0;
@@ -140,34 +160,46 @@ export function animateIK(a, dt, T, rot) {
   for (let i = 0; i < 4; i++) {
     const L = R[i], ph = (a.phase + off[i]) % 1, inSt = ph < duty || !step && !L.sw, p = Math.min(1, ph < duty ? ph / duty : inSt ? 1 : (ph - duty) / (1 - duty));
     st.push([ph, inSt, p]);
-    const home = L.H.f + G.so[i] + Sm * 0.5;
+    const bad = G.limp && G.limp.i === i ? G.limp.k : 0;       // kipeä jalka
+    const home = L.H.f + G.so[i] + Sm * 0.5 * (1 - bad * 0.35);
     if (L.ff == null) L.ff = L.H.f + G.so[i] + Sm * (0.5 - (inSt ? p : 1));
     if (inSt) {
       if (L.sw) { L.ff = home - Sm * p; L.sw = false; }      // sorkka osui maahan
       else L.ff -= (v * dt) / a.s;
-      if (Math.abs(L.ff - L.H.f - G.so[i]) > 0.62) L.ff += (home - Sm * p - L.ff) * Math.min(1, dt * 6);
+      if (Math.abs(L.ff - L.H.f - G.so[i]) > 0.62 * k1) L.ff += (home - Sm * p - L.ff) * Math.min(1, dt * 6);
     } else if (!L.sw) {                                       // irtoaa: matka ratkaisee, kuinka korkealle jalka nousee
-      L.sw = true; L.ws = Math.max(sstep(0.05, 0.4, v), turning ? 0.8 : 0, sstep(0.02, 0.16, Math.abs(home - L.ff)) * 0.75);
+      L.sw = true; L.ws = Math.max(sstep(0.05, 0.4, v), turning ? 0.8 : 0, sstep(0.02, 0.16, Math.abs(home - L.ff) / k1) * 0.75);
     }
     if (!inSt) continue;
     const s = Math.sin(Math.PI * p) ** 2, bump = lerp(s, -s, g);
     if (R[i].front) { fb += bump; nod += Math.sin(Math.PI * clamp(p / 0.6, 0, 1)) ** 2; } else hb += bump;
     roll += R[i].side * s;
+    if (bad) { if (L.front) { fb += bad * s * 1.6; nod -= bad * s * 2.2; } else { hb += bad * s * 1.6; nod += bad * s * 0.8; } }
   }
   const mean = lerp(1, -1, g) * duty;        // tukivaiheiden keskiarvo (nolla-keskiarvoinen keinunta)
-  const amp = lerp(K.bob[0], K.bob[1], g) * w;
-  const br = Math.sin((a.brT = (a.brT || a.herd * 2) + dt * (1.5 + g * 3))) * 0.004;           // hengitys
-  const shY = (fb - mean) * amp * 0.5 + br - G.dropF, hpY = (hb - mean) * amp * 0.5 + br * 0.4 - G.dropH;
-  const bodyLen = R[0].T.f - R[2].T.f;
+  const amp = lerp(K.bob[0], K.bob[1], g) * w * (1 - gg);
+  // laukka: takapää alhaalla takajalkojen tukiessa, etupää etujalkojen; molemmat korkealla leijunnassa
+  const gA = (K.bob[2] || 0) * gg * w, cy = (c) => -Math.cos((a.phase - c) * Math.PI * 2) * gA;
+  const br = Math.sin((a.brT = (a.brT || a.herd * 2) + dt * (1.5 + g * 3))) * 0.004 * k1;      // hengitys
+  const shY = (fb - mean) * amp * 0.5 + br - G.dropF + cy(0.46), hpY = (hb - mean) * amp * 0.5 + br * 0.4 - G.dropH + cy(0.07);
+  // selkä laukassa: lantio kiertyy (gathered: selkä pyöreänä, jalat alla) ja ristiselkä palauttaa rintakehän suoraksi
+  const flex = gg * w * Math.sin((a.phase - 0.02) * Math.PI * 2) * (K.flex ?? 0.17) + (G.flex || 0);
+  const BP = a.B?.pelvis, BS = a.B?.spine, dT = [[0, 0], [0, 0]];
+  if (BP && K.galF) {
+    const P0 = L0(a), cf = Math.cos(flex), sf = Math.sin(flex), mv = (f, u) => [f * cf + u * sf - f, u * cf - f * sf - u];
+    dT[0] = mv(P0.sf - P0.pf, P0.su - P0.pu); dT[1] = mv(R[2].T.f - P0.pf, R[2].T.u - P0.pu);
+    rot(BP, flex); rot(BS, -flex);
+  }
+  const Tf0 = R[0].T.f + dT[0][0], Tu0 = R[0].T.u + dT[0][1], bodyLen = Tf0 - (R[2].T.f + dT[1][0]);
   const lean = clamp(-a.yawRate * v * 0.02, -0.12, 0.12);
   // keho painuu juuri sen verran, että jalat yltävät askeleen päihin
   const half = (Sm / 2) * 0.86, need = (L) => (L.T.u - L.H.u) - Math.sqrt(Math.max(0.5, (L.len * 0.985) ** 2 - half * half));
-  const crouch = 0.012 + clamp(Math.max(need(R[0]), need(R[2])), 0, K.crouch) * w * lerp(0.7, 1, g);
+  const crouch = 0.012 + clamp(Math.max(need(R[0]), need(R[2])), 0, K.crouch) * w * lerp(0.7, 1, g) + (K.low ? L3(K.low) : 0) * w;   // lisäpainuma askellajeittain
   const root = a.root;
   // kallistus niin, että lapa ja lonkka päätyvät omiin korkeuksiinsa (kierto juuren ympäri kompensoidaan)
-  const th = Math.asin(clamp((hpY - shY) / bodyLen, -0.7, 0.7)), T0 = R[0].T, ct = Math.cos(th), sn = Math.sin(th);
+  const th = Math.asin(clamp((hpY - shY + dT[0][1] - dT[1][1]) / bodyLen, -0.7, 0.7)), ct = Math.cos(th), sn = Math.sin(th);
   const rl = roll * lerp(K.roll[0], K.roll[1], g) * w;
-  root.position.set(rl * 0.5, T0.u + shY - crouch * (1 - G.kF) - (T0.u * ct - T0.f * sn), T0.f - (T0.u * sn + T0.f * ct));
+  root.position.set(rl * 0.5, R[0].T.u + shY - crouch * (1 - G.kF) - (Tu0 * ct - Tf0 * sn) + (G.leap?.h || 0), R[0].T.f - (Tu0 * sn + Tf0 * ct));
   root.rotation.set(th, 0, rl + lean + G.sway);
   root.updateMatrix();
   _m.copy(root.matrix).invert();
@@ -175,11 +207,11 @@ export function animateIK(a, dt, T, rot) {
   // jalat
   for (let i = 0; i < 4; i++) {
     const L = R[i], [ph, inSt, p] = st[i];
-    const n = Math.floor(a.phase + off[i] - duty) + (a.cycle || 0);
+    const n = Math.floor(a.phase + off[i] - 1 - duty) + (a.cycle || 0);
     const jit = hash(n * 4 + i, a.herd);                     // askelkohtainen vaihtelu
     let Mf, Mu, p3, p4;
     if (inSt) {
-      stancePose(L, L.ff, p, w, groundDelta(a, T, L.x, L.ff), _A, G.up[i]);
+      stancePose(L, L.ff + G.fx[i], p, w, groundDelta(a, T, L.x, L.ff), _A, G.up[i], G.up[i] / k1);
       ({ Mf, Mu, p3, p4 } = _A);
     } else {
       const t = p;
@@ -187,8 +219,8 @@ export function animateIK(a, dt, T, rot) {
       const hm = L.H.f + G.so[i] + Sm * 0.5, wl = L.ws ?? w;
       stancePose(L, L.ff, 1, w, groundDelta(a, T, L.x, L.ff - sw * t), _A);          // irtoaminen
       stancePose(L, hm, 0, w, groundDelta(a, T, L.x, hm + sw * (1 - t)), _B);        // seuraava osuma
-      const lift = (L.front ? lerp(K.liftF[0], K.liftF[1], g) : lerp(K.liftB[0], K.liftB[1], g)) * wl * (0.86 + 0.28 * jit);
-      const fold = (L.front ? lerp(K.foldF[0], K.foldF[1], g) : lerp(K.foldB[0], K.foldB[1], g)) * wl * (0.9 + 0.2 * jit);
+      const lift = (L.front ? L3(K.liftF) : L3(K.liftB)) * wl * (0.86 + 0.28 * jit);
+      const fold = (L.front ? L3(K.foldF) : L3(K.foldB)) * wl * (0.9 + 0.2 * jit);
       const reach = (L.front ? K.reachF : K.reachB) * wl * (0.5 + 0.5 * g);
       // nopeudet tukivaiheen lopussa ja alussa: heilahdus jatkaa niistä, eikä jalka pysähdy irrotessaan tai osuessaan
       const kr = (1 - duty) / duty / 0.04, d0 = {}, d1 = {};
@@ -196,7 +228,7 @@ export function animateIK(a, dt, T, rot) {
       for (const q in d0) d0[q] = (d0[q] - _C[q]) * kr;
       stancePose(L, hm, 0, w, 0, _C); stancePose(L, hm - Sm * 0.04, 0.04, w, 0, d1);
       for (const q in d1) d1[q] = (d1[q] - _C[q]) * kr;
-      const bulge = L.front ? lerp(K.bulgeF[0], K.bulgeF[1], g) : lerp(K.bulgeB[0], K.bulgeB[1], g);
+      const bulge = L.front ? L3(K.bulgeF) : L3(K.bulgeB);
       const t2 = t * t, t3 = t2 * t, h0 = 2 * t3 - 3 * t2 + 1, h1 = t3 - 2 * t2 + t, h2 = 1 - h0, h3 = t3 - t2;
       Mf = h0 * _A.Mf + h1 * d0.Mf + h2 * _B.Mf + h3 * d1.Mf + bulge * wl * Math.sin(Math.PI * Math.pow(t, L.front ? 0.8 : 1)) ** 2;
       Mu = h0 * _A.Mu + h1 * d0.Mu + h2 * _B.Mu + h3 * d1.Mu + lift * Math.sin(Math.PI * Math.pow(t, L.front ? 0.78 : 0.85)) ** 1.6;
@@ -213,9 +245,10 @@ export function animateIK(a, dt, T, rot) {
     const Ff = _v.z - Math.sin(p3) * L.l[2], Fu = _v.y - Math.cos(p3) * L.l[2];
     const Hf = Ff - Math.sin(p4) * L.l[3], Hu = Fu - Math.cos(p4) * L.l[3];
     // lapa (ja vähemmän lantio) liukuu askeleen mukana, mikä pidentää askelta
-    const gl = 0.09 * Math.tanh(((L.front ? 0.34 : 0.2) * (_v.z - L.M0)) / 0.09) * w;
+    const gm = 0.09 * k1, gl = gm * Math.tanh(((L.front ? 0.34 : 0.2) * (_v.z - L.M0)) / gm) * w;
     L.b0.position.copy(L.pos0).addScaledVector(L.fwd, gl);
-    ik2(L, L.T.f + gl, _v.z, _v.y, _ik);
+    const D = dT[L.front ? 0 : 1], pr = L.front ? 0 : flex;    // selän liike siirtää jalan juurta
+    ik2(L, L.T.f + gl + D[0], _v.z, _v.y, _ik, L.T.u + D[1]);
     const p1 = _ik.p1, p2 = _ik.p2;
     // jos jalka ei aivan yllä, sääri ja vuohinen paikkaavat eron, jotta sorkka pysyy paikallaan
     p3 = angOf(Ff - _ik.f, Fu - _ik.u);
@@ -225,8 +258,13 @@ export function animateIK(a, dt, T, rot) {
     let d1 = p1 - L.p0[0], d2 = p2 - L.p0[1], d3 = p3 - L.p0[2], d4 = p4 - L.p0[3];
     const kl = L.front ? G.kF : G.kH;
     if (kl > 0) { const Q = L.front ? LIE_F : LIE_B; d1 = lerp(d1, Q[0] + bodyRot, kl); d2 = lerp(d2, Q[1] + bodyRot, kl); d3 = lerp(d3, Q[2] + bodyRot, kl); d4 = lerp(d4, Q[3] + bodyRot, kl); }
-    rot(L.bones[0], d1); rot(L.bones[1], d2 - d1); rot(L.bones[2], d3 - d2); rot(L.bones[3], d4 - d3);
+    let j1 = d1 - pr, j2 = d2 - d1, j3 = d3 - d2, j4 = d4 - d3;
+    if (G.leap) { const Q = TUCK(G.leap.u)[i], q = Math.min(1, G.leap.w * 1.6); j1 = lerp(j1, Q[0], q); j2 = lerp(j2, Q[1], q); j3 = lerp(j3, Q[2], q); j4 = lerp(j4, Q[3], q); }
+    const ext = L.front ? G.rear : G.kick;
+    if (ext > 0) { const Q = L.front ? REAR : KICK, q = L.front ? ext * (i ? 0.95 : 0.75) : Math.min(1, ext * 1.15); j1 = lerp(j1, Q[0], q); j2 = lerp(j2, Q[1], q); j3 = lerp(j3, Q[2], q); j4 = lerp(j4, Q[3], q); }
+    if (G.scr && G.scr.i === i) { const Q = G.scr.a, q = G.scr.k; j1 = lerp(j1, Q[0], q); j2 = lerp(j2, Q[1], q); j3 = lerp(j3, Q[2], q); j4 = lerp(j4, Q[3], q); }
+    rot(L.bones[0], j1); rot(L.bones[1], j2); rot(L.bones[2], j3); rot(L.bones[3], j4);
   }
   const nodMean = 2 * duty * 0.6 * 0.5;
-  return { g, w, shY, pitch: root.rotation.x, nod: (nod - nodMean) * w, phase: a.phase };
+  return { g, gg, w, shY, pitch: root.rotation.x, nod: (nod - nodMean) * w, phase: a.phase };
 }

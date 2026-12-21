@@ -69,16 +69,19 @@ export class Arrows {
     const g = this.T.height(p.x, p.z);
     if (p.y <= Math.max(g, 0)) {
       if (g < 0) return 'gone';
-      p.y = g + 0.05; a.stuck = true; a.t = 0;
+      p.y = g + 0.05; a.stuck = true; a.t = 0; this.thud(p, game);
       game.sfx?.chop?.();
       return true;
     }
     // puut
     for (const it of game.world.nearbyItems(p.x, p.z, 0.1)) {
-      if (it.r > 0.1 && it.type && Math.hypot(it.x - p.x, it.z - p.z) < it.r && p.y < it.y + 8) { a.stuck = true; a.t = 0; return true; }
+      if (it.r > 0.1 && it.type && Math.hypot(it.x - p.x, it.z - p.z) < it.r && p.y < it.y + 8) { a.stuck = true; a.t = 0; this.thud(p, game); return true; }
     }
     return false;
   }
+
+  // ohi mennyt nuoli säikäyttää lähellä olevat eläimet
+  thud(p, game) { game.animals.scare(p.x, p.z); game.hares.scare(p.x, p.z); }
 
   clear() { for (const a of this.list) this.scene.remove(a.m); this.list = []; }
 }
