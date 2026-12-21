@@ -117,15 +117,24 @@ float nailAt(vec3 d){
 function h1(n) { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); }
 const sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
-// poikkileikkaus: viisteinen neliö (4 leveää tahkoa, kukin 3 osaa, ja 4 kapeaa viistettä) = 16 kärkeä;
-// round = 1 tekee siitä pyöreän (vanteet)
+// poikkileikkaus: viisteinen neliö. Jokaisen leveän tahkon keskellä kulkee taottu harjanne (kierretyissä osissa se
+// kiertyy kierteeksi), kulmissa kapeat viisteet: 4 × 5 + 4 = 24 kärkeä. kind kertoo kärjestä alkavan sivun lajin
+// (0 tahko, 1 harjanne, 2 viiste), g vasaran jälkien ryhmän (harjanteen kärjet liikkuvat yhdessä).
+// round = 1 tekee siitä pyöreän (vanteet). cs ja ca: kärjen paikka kehällä (0..1) neliönä ja ympyränä.
 const SEC = (() => {
-  const c = 0.6, corners = [[1, -c], [1, c], [c, 1], [-c, 1], [-1, c], [-1, -c], [-c, -1], [c, -1]], pts = [];
+  const c = 0.6, RIB = 0.075, corners = [[1, -c], [1, c], [c, 1], [-c, 1], [-1, c], [-1, -c], [-c, -1], [c, -1]], pts = [];
   for (let i = 0; i < 8; i++) {
-    const [ax, ay] = corners[i], [bx, by] = corners[(i + 1) % 8], parts = i % 2 === 0 ? 3 : 1;
-    for (let k = 0; k < parts; k++) { const t = k / parts; pts.push([ax + (bx - ax) * t, ay + (by - ay) * t]); }
+    const [ax, ay] = corners[i], [bx, by] = corners[(i + 1) % 8];
+    if (i % 2 === 1) { pts.push({ x: ax, y: ay, kind: 2, g: i * 10 }); continue; }
+    const nx = Math.sign(Math.round(ax + bx)), ny = Math.sign(Math.round(ay + by));   // tahkon ulkonormaali
+    for (const [t, up, kind, g] of [[0, 0, 0, i * 10], [0.36, 0, 1, i * 10 + 1], [0.43, RIB, 1, i * 10 + 1], [0.57, RIB, 1, i * 10 + 1], [0.64, 0, 0, i * 10 + 1]])
+      pts.push({ x: ax + (bx - ax) * t + nx * up, y: ay + (by - ay) * t + ny * up, kind, g });
   }
-  return pts.map(([x, y]) => { const l = Math.hypot(x, y); return { sq: [x / 1.1, y / 1.1], ang: Math.atan2(y, x), l }; });
+  let per = 0; const cum = [0];
+  for (let k = 0; k < pts.length; k++) { const a = pts[k], b = pts[(k + 1) % pts.length]; per += Math.hypot(b.x - a.x, b.y - a.y); cum.push(per); }
+  const a0 = Math.atan2(pts[0].y, pts[0].x);
+  return pts.map((q, k) => ({ sq: [q.x / 1.1, q.y / 1.1], ang: Math.atan2(q.y, q.x), kind: q.kind, g: q.g,
+    cs: cum[k] / per, ca: (((Math.atan2(q.y, q.x) - a0) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2) / (Math.PI * 2) }));
 })();
 
 class Builder {
@@ -133,10 +142,11 @@ class Builder {
   tri(a, b, c, mat) { this.tris.push([a, b, c, mat]); }
   geometry() {
     const t = this.tris.map((q) => [q, (q[0].p.length() + q[1].p.length() + q[2].p.length()) / 3]).sort((a, b) => b[1] - a[1]);
-    const n = t.length * 3, pos = new Float32Array(n * 3), u = new Float32Array(n), mat = new Float32Array(n), st = new Float32Array(n), ps = new Float32Array(n);
+    const n = t.length * 3, pos = new Float32Array(n * 3), u = new Float32Array(n), mat = new Float32Array(n), st = new Float32Array(n), ps = new Float32Array(n), bb = new Float32Array(n * 2);
     t.forEach(([q], i) => { for (let j = 0; j < 3; j++) {
       const v = q[j], o = i * 3 + j;
       pos[o * 3] = v.p.x; pos[o * 3 + 1] = v.p.y; pos[o * 3 + 2] = v.p.z; u[o] = v.u; mat[o] = q[3]; st[o] = v.st ?? 999; ps[o] = v.s ?? 0;
+      bb[o * 2] = v.b ? v.b[0] : 999; bb[o * 2 + 1] = v.b ? v.b[1] : 0;
     } });
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
@@ -144,6 +154,7 @@ class Builder {
     g.setAttribute('aMat', new THREE.BufferAttribute(mat, 1));
     g.setAttribute('aStreak', new THREE.BufferAttribute(st, 1));
     g.setAttribute('aS', new THREE.BufferAttribute(ps, 1));
+    g.setAttribute('aB', new THREE.BufferAttribute(bb, 2));
     return g;
   }
 }
@@ -156,7 +167,7 @@ function buildPillar() {
   const BANDS = [[0.026, 26], [0.048, 9], [0.3, 15], [0.548, 14], [0.562, 5], [0.762, 12], [0.874, 6]];
   const TAP = 0.77;   // tästä ylöspäin pylväs suippenee yhtenä taottuna kärkenä Pohjannaulaan
   // kierretyt osuudet: [t0, t1, kierrokset]
-  const TWIST = [[0.07, 0.28, 1.0], [0.575, 0.745, -0.75]];
+  const TWIST = [[0.07, 0.28, 1.0], [0.575, 0.745, -0.75], [0.79, 0.99, 0.6]];
   const twistAt = (t) => { let a = 0.35; for (const [t0, t1, k] of TWIST) a += k * Math.PI * 2 * sm(t0, t1, t); return a; };
   const shaftR = (t) => {
     const base = 165 * (1 - 0.45 * t) + 95 * Math.pow(Math.max(0, 1 - t / 0.03), 2);
@@ -164,9 +175,13 @@ function buildPillar() {
     const f = (t - TAP) / (1 - TAP);
     return 165 * (1 - 0.45 * TAP) * Math.pow(1 - f, 0.85) * (1 - 0.08 * f) + 0.5;
   };
-  // renkaiden y-paikat: tiheämmin alhaalla (lähempänä), vanteiden reunoille omat renkaat (terävät askelmat)
+  // taotut kaulukset: suorassa osassa ja kärjessä kapeat ulkonevat renkaat (alta katsoen tumma askelma, päältä valoa)
+  // [t, puolikorkeus]; kärjessä ne tihenevät kuin naulan varren takeet
+  const COLLARS = [[0.345, 4], [0.39, 4], [0.435, 4], [0.48, 4], [0.515, 4], [0.80, 4], [0.83, 3.5], [0.855, 3.2], [0.895, 3], [0.915, 2.6], [0.932, 2.3], [0.947, 2]];
+  // renkaiden y-paikat: tiheämmin alhaalla (lähempänä), vanteiden ja kaulusten reunoille omat renkaat (terävät askelmat)
   const ys = new Set();
-  for (let y = Y0; y < yTop - 2; y += 8 + 0.011 * (y - Y0)) ys.add(Math.round(y * 10) / 10);
+  for (let y = Y0; y < yTop - 2; y += Math.min(8 + 0.011 * (y - Y0), y > yAt(TAP) ? 15 : 99)) ys.add(Math.round(y * 10) / 10);
+  for (const [t, hh] of COLLARS) { const y = yAt(t); for (const o of [-hh - 0.4, -hh, hh, hh + 0.4]) ys.add(Math.round((y + o) * 10) / 10); }
   for (let i = 1; i <= 12; i++) ys.add(Math.round((yTop - 2 - (yTop - 2 - yAt(0.97)) * (1 - i / 12)) * 10) / 10);
   for (const [t, hh] of BANDS) { const y = yAt(t); for (const o of [-hh - 3, -hh, -hh + 2.5, 0, hh - 2.5, hh, hh + 3]) ys.add(Math.round((y + o) * 10) / 10); }
   const ringsY = [...ys].filter((y) => y < yTop - 1).sort((a, b) => a - b);
@@ -179,9 +194,10 @@ function buildPillar() {
       if (d <= hh + 0.01) { s = Math.max(s, d <= hh - 2.4 ? 1.17 : 1.1); round = 1; mat = 1; }
       else if (d <= hh + 3.01) { s = Math.max(s, 1.03); round = Math.max(round, 0.6); }
     }
-    let st = 999;
-    for (const [bt, hh] of BANDS) { const below = yAt(bt) - hh - y; if (below >= 0 && below < st) st = below; }
-    return { y, r: shaftR(t) * s, round, mat, jit: mat ? 0.005 : t > TAP ? 0.018 : 0.03, st, tw: twistAt(t) };
+    for (const [ct, hh] of COLLARS) if (Math.abs(y - yAt(ct)) <= hh + 0.01) s = Math.max(s, t > TAP ? 1.07 : 1.04);
+    let st = 999, b = null;
+    for (const [bt, hh] of BANDS) { const below = yAt(bt) - hh - y; if (below >= 0 && below < st) st = below; if (Math.abs(y - yAt(bt)) <= hh + 0.01) b = [y - yAt(bt), hh]; }
+    return { y, r: shaftR(t) * s, round, mat, jit: mat ? 0.005 : t > TAP ? 0.012 : 0.018, st, tw: twistAt(t), b };
   });
   // putki profiilin läpi (pystysuora akseli x = 0, z = Z0)
   const N = SEC.length, rings = prof.map((q, i) => {
@@ -189,9 +205,10 @@ function buildPillar() {
     for (let k = 0; k <= N; k++) {
       const s = SEC[k % N];
       let x = s.sq[0] * (1 - q.round) + Math.cos(s.ang) * q.round, z = s.sq[1] * (1 - q.round) + Math.sin(s.ang) * q.round;
-      const j = 1 + (h1(i * 13.1 + (k % N) * 7.7) - 0.5) * 2 * q.jit;   // vasaran jäljet: tahkot hieman eri kulmissa
+      const j = 1 + (h1(i * 13.1 + s.g * 7.7) - 0.5) * 2 * q.jit;   // vasaran jäljet: tahkot hieman eri kulmissa
       const rx = (x * ca - z * sa) * q.r * j, rz = (x * sa + z * ca) * q.r * j;
-      ring.push({ p: new THREE.Vector3(rx, q.y, Z0 + rz), u: (k / N) * 640 * (q.r / 100), st: q.st, s: k / N });
+      const f = k === N ? 1 : s.cs * (1 - q.round) + s.ca * q.round;
+      ring.push({ p: new THREE.Vector3(rx, q.y, Z0 + rz), u: f * Math.PI * 2 * q.r, st: q.st, s: k / N, b: q.b });
     }
     return ring;
   });
@@ -199,7 +216,7 @@ function buildPillar() {
     const mat = prof[i].mat && prof[i + 1].mat ? 1 : 0, sq = prof[i].round < 0.5 && prof[i + 1].round < 0.5;
     for (let k = 0; k < N; k++) {
       const a = rings[i][k], b = rings[i][k + 1], c = rings[i + 1][k + 1], d = rings[i + 1][k];
-      const m = mat === 0 && sq && k % 4 === 3 ? 3 : mat;   // 3 = viiste: ahjon hehku kulkee särmissä
+      const kind = SEC[k].kind, m = mat === 0 && sq ? (kind === 2 ? 3 : kind === 1 ? 4 : 0) : mat;   // 3 = viiste (ahjon hehku), 4 = harjanne
       B.tri(a, b, c, m); B.tri(a, c, d, m);
     }
   }
@@ -229,10 +246,10 @@ function buildPillar() {
 
 // ---------- varjostin ----------
 const VERT = `
-attribute float aU; attribute float aMat; attribute float aStreak; attribute float aS;
-varying vec3 vW; varying float vU; varying float vMat; varying float vSt; varying float vS;
+attribute float aU; attribute float aMat; attribute float aStreak; attribute float aS; attribute vec2 aB;
+varying vec3 vW; varying float vU; varying float vMat; varying float vSt; varying float vS; varying vec2 vB;
 void main(){
-  vW = position; vU = aU; vMat = aMat; vSt = aStreak; vS = aS;
+  vW = position; vU = aU; vMat = aMat; vSt = aStreak; vS = aS; vB = aB;
   gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
   gl_Position.z = gl_Position.w * 0.99995;
 }`;
@@ -240,8 +257,19 @@ void main(){
 const FRAG = `
 uniform vec3 top; uniform vec3 hor; uniform vec3 sunDir; uniform vec3 pole;
 uniform float night; uniform float time; uniform float cloud; uniform float aurora;
-varying vec3 vW; varying float vU; varying float vMat; varying float vSt; varying float vS;
+varying vec3 vW; varying float vU; varying float vMat; varying float vSt; varying float vS; varying vec2 vB;
 ${SKY_COMMON}
+// vasaran jäljet: matalia kuoppia; kuopan alareuna kääntyy ylös (valoa), yläreuna alas (varjoa). Palauttaa -1..1.
+float hammer(vec2 p){
+  vec2 i = floor(p), f = fract(p); float best = 9.0; vec2 bo = vec2(0.0);
+  for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) {
+    vec2 g = vec2(float(x), float(y));
+    vec2 o = g + vec2(hash(vec3(i + g, 3.0)), hash(vec3(i + g, 9.0))) * 0.7 + 0.15 - f;
+    float dd = dot(o, o); if (dd < best) { best = dd; bo = o; }
+  }
+  float h = max(0.0, 1.0 - best / 0.2);
+  return bo.y / 0.45 * sqrt(h);
+}
 // taivas suuntaan d ilman tähtiä (utu sekoittaa pylvään tähän)
 vec3 skyAt(vec3 d, float s){
   float hy = max(d.y, 0.0);
@@ -289,17 +317,25 @@ void main(){
     vec3 alb = mix(vec3(0.05, 0.048, 0.05) * (0.85 + 0.3 * segv), vec3(0.2, 0.09, 0.045), rust * 0.85);
     float refl = mix(0.1, 0.03, rust) * (0.8 + 0.4 * segv) * (1.0 - seam * 0.8);
     alb *= 1.0 - seam * 0.6;
+    // vasaran jäljet (häipyvät, kun kuopat ovat alle parin pikselin kokoisia)
+    vec2 hp = vec2(vU, vW.y) / 15.0;
+    float hf = 1.0 - smoothstep(0.18, 0.45, max(fwidth(hp.x), fwidth(hp.y)));
+    float hm = hammer(hp) * hf;
+    alb *= 1.0 + 0.45 * hm;
+    refl *= 1.0 + 0.6 * hm;
+    // harjanteet: kulumisen kiillottamat, vähemmän ruostetta
+    if (vMat > 3.5) { alb = mix(alb, vec3(0.07, 0.068, 0.07), 0.5) / max(1.0 - seam * 0.6, 0.4) * (1.0 - seam * 0.2); refl = mix(refl, 0.1, 0.5); rust *= 0.4; }
     float pat = exp(-vSt / 90.0) * smoothstep(0.45, 0.7, vnoise(vec2(vU * 0.09, 0.5))) * smoothstep(0.2, 0.6, vnoise(vec2(vU * 0.09, vW.y * 0.01)));
     alb = mix(alb, vec3(0.16, 0.36, 0.31), pat * 0.85);
     refl *= 1.0 - pat * 0.7;
     vec3 tint = vec3(0.6, 0.62, 0.66);
     vec3 rr = normalize(mix(r, n, 0.3));   // taottu pinta ei ole peili: sumea heijastus
     col = alb * (amb + sunC * ndl + moonC * ndm) + envAt(rr) * tint * mix(refl, 0.5, fres) * (1.0 - rust * 0.7);
-    col += sunC * tint * pow(max(dot(r, sunDir), 0.0), 60.0) * 1.1 * (1.0 - pat) * (1.0 - rust);       // auringon välke särmissä
+    col += sunC * tint * pow(max(dot(r, sunDir), 0.0), 40.0) * (vMat > 3.5 ? 0.3 : 0.6) * (1.0 - pat) * (1.0 - rust);       // auringon välke särmissä
     col += vec3(0.8, 0.86, 1.0) * pow(max(dot(r, -sunDir), 0.0), 200.0) * 1.6 * night * (1.0 - cloud * 0.8);   // kuun välke
     // ahjon hehku: viisteiden keskellä ohut hehkuva sauma (kiertyy kierretyissä osissa), jossa valo sykkii ylös naulaa kohti
-    if (vMat > 2.5) {
-      float e = fract(vS * 4.0) - 0.875;
+    if (vMat > 2.5 && vMat < 3.5) {
+      float e = (fract(vS * 4.0) - 0.91667) * 1.5;
       float line = exp(-abs(e) / 0.006) + 0.25 * exp(-abs(e) / 0.03);
       float pulse = 0.35 + 0.65 * pow(0.5 + 0.5 * sin(vW.y * 0.012 - time * 1.1 + floor(vS * 4.0) * 1.7), 6.0);
       col += heatCol(hN) * line * pulse * (0.04 + 0.7 * night) * (1.0 - rust * 0.5);
@@ -314,6 +350,19 @@ void main(){
     col = alb * (amb + sunC * ndl + moonC * ndm) + envAt(rb) * tint * mix(0.22, 0.7, fres) * (1.0 - pat * 0.75);
     col += sunC * tint * pow(max(dot(r, sunDir), 0.0), 50.0) * 1.5 * (1.0 - pat);
     col += vec3(0.8, 0.86, 1.0) * pow(max(dot(r, -sunDir), 0.0), 120.0) * 1.2 * night * (1.0 - pat);
+    // koristevyö leveissä vanteissa: kaiverrettu sahalaita keskellä ja kupolinitit reunoilla
+    if (vB.y > 9.0) {
+      float by = vB.x / vB.y, per = vB.y * 3.2;
+      float zig = (abs(fract(vU / per) - 0.5) * 2.0 - 0.5) * 0.9;
+      float fz = fwidth(by - zig) + 0.001;
+      float eng = 1.0 - smoothstep(0.1 - fz, 0.1 + fz, abs(by - zig));
+      col *= 1.0 - eng * 0.6;
+      col += heatCol(hN) * eng * 0.12 * night;            // kaiverruksessa hento ahjon hehku yöllä
+      vec2 rq = vec2((fract(vU / (per * 0.5)) - 0.5) * per * 0.5, (by - sign(by) * 0.75) * vB.y);
+      float rd = length(rq), rr = vB.y * 0.17, fr = fwidth(rd) + 0.001;
+      float riv = 1.0 - smoothstep(rr - fr, rr + fr, rd);
+      col *= mix(1.0, 0.55 + 1.1 * clamp(0.5 + rq.y / rr * 0.6, 0.0, 1.0), riv * (1.0 - pat * 0.5));
+    }
   } else {
     // maaemo: lohjennut kallio ja kumpu
     float m = vnoise(vW.xz * 0.02);
@@ -395,46 +444,50 @@ function sparks(U) {
   return p;
 }
 
-// ---------- maaemon lohkareet: leijuvat ja kiertävät hitaasti pylvään ympärillä ----------
-// Pylväs on juurtunut maaemoon; sen veto on irrottanut kalliosta lohkareita, jotka kiertävät sitä. Alapinnat saavat
-// valoa pylvään hehkusta, yläpinnat taivaasta. Pylvään takana olevat lohkareet piilotetaan sen siluetin kohdalta.
+// ---------- maaemon lohkareet: kiertävät tiiviisti pylvään ympärillä ----------
+// Pylväs on juurtunut maaemoon; sen veto on irrottanut kalliosta lohkareita, jotka kiertävät sitä lähellä pintaa,
+// sitä enemmän mitä ylemmäs mennään (naulan ympärillä tiheimmin). Kaikki kiertävät samaan suuntaan kuin taivas.
+// Pylvään puoleiset pinnat saavat valoa sen hehkusta. Lohkareet lajitellaan joka ruudussa kaukaisimmasta
+// lähimpään (ei syvyyspuskuria), ja pylvään taakse jäävät osat piilotetaan sen siluetin kohdalta.
+const RAT = `float rAt(float t){ return t < 0.77 ? 165.0 * (1.0 - 0.45 * t) : 165.0 * (1.0 - 0.45 * 0.77) * pow(max(0.0, 1.0 - (t - 0.77) / 0.23), 0.85); }`;
+const rAtJS = (t) => (t < 0.77 ? 165 * (1 - 0.45 * t) : 165 * (1 - 0.45 * 0.77) * Math.pow(Math.max(0, 1 - (t - 0.77) / 0.23), 0.85));
 const ROCK_VERT = `
 attribute vec3 aC; attribute vec3 aR;   // keskipiste (kulma, säde, korkeus) ja (pyörimisnopeus, kiertonopeus, siemen)
 uniform float time;
-varying vec3 vW; varying vec3 vL; varying float vHide; varying float vT;
-float rAt(float t){ return t < 0.77 ? 165.0 * (1.0 - 0.45 * t) : 165.0 * (1.0 - 0.45 * 0.77) * pow(max(0.0, 1.0 - (t - 0.77) / 0.23), 0.85); }
+varying vec3 vW; varying vec3 vL; varying float vT;
 mat3 rotY(float a){ float c = cos(a), s = sin(a); return mat3(c, 0.0, -s, 0.0, 1.0, 0.0, s, 0.0, c); }
 mat3 rotX(float a){ float c = cos(a), s = sin(a); return mat3(1.0, 0.0, 0.0, 0.0, c, s, 0.0, -s, c); }
 void main(){
-  float ang = aC.x + time * aR.y, y = aC.z + sin(time * 0.05 + aR.z * 6.0) * 12.0;
+  float ang = aC.x + time * aR.y, y = aC.z + sin(time * 0.05 + aR.z * 6.0) * 6.0;
   vec3 c = vec3(cos(ang) * aC.y, y, -1100.0 + sin(ang) * aC.y);
   vec3 lp = rotY(time * aR.x + aR.z * 9.0) * rotX(time * aR.x * 0.6 + aR.z * 4.0) * position;
-  vW = c + lp; vL = c;
-  float t = (y + 30.0) / 2089.0; vT = t;
-  vHide = (sin(ang) < 0.0 && abs(cos(ang) * aC.y) < rAt(t) * 1.02) ? 1.0 : 0.0;
+  vW = c + lp; vL = c; vT = (y + 30.0) / 2089.0;
   gl_Position = projectionMatrix * modelViewMatrix * vec4(vW, 1.0);
   gl_Position.z = gl_Position.w * 0.99995;
 }`;
 const ROCK_FRAG = `
 uniform vec3 top; uniform vec3 hor; uniform vec3 sunDir; uniform vec3 pole;
 uniform float night; uniform float time; uniform float cloud; uniform float aurora;
-varying vec3 vW; varying vec3 vL; varying float vHide; varying float vT;
+varying vec3 vW; varying vec3 vL; varying float vT;
 ${SKY_COMMON}
+${RAT}
 void main(){
-  if (vHide > 0.5) discard;
+  // pylvään takana (akselitason takana ja siluetin sisällä) olevat osat eivät näy
+  if (vW.z < -1100.0) {
+    float k = 1100.0 / -vW.z, ta = (vW.y * k + 30.0) / 2089.0;
+    if (ta < 1.0 && abs(vW.x * k) < rAt(clamp(ta, 0.0, 1.0)) * 1.06) discard;
+  }
   vec3 d = normalize(vW);
   vec3 n = normalize(cross(dFdx(vW), dFdy(vW)));
   if (dot(n, d) > 0.0) n = -n;
-  float day = 1.0 - night, s = max(dot(d, sunDir), 0.0);
+  float s = max(dot(d, sunDir), 0.0);
   vec3 toP = normalize(vec3(0.0, vL.y, -1100.0) - vL);          // kohti pylvään akselia
-  float m = hash(floor(vW * 0.06));
-  vec3 alb = mix(vec3(0.13, 0.12, 0.12), vec3(0.2, 0.18, 0.16), m);
+  float m = hash(floor(vW * 0.08));
+  vec3 alb = mix(vec3(0.12, 0.11, 0.11), vec3(0.19, 0.17, 0.15), m);
   vec3 amb = mix(hor, top, 0.5 + 0.5 * n.y) * 0.6 + vec3(0.006, 0.008, 0.016);
   vec3 sunC = vec3(1.0, 0.9, 0.78) * smoothstep(-0.05, 0.05, sunDir.y) * (1.0 - cloud * 0.6) * 1.2;
   vec3 col = alb * (amb + sunC * max(dot(n, sunDir), 0.0) + vec3(0.08, 0.1, 0.15) * max(dot(n, -sunDir), 0.0) * night);
-  // pylvään hehku valaisee pylvääseen päin olevat pinnat (lämmin alhaalla, kylmä ylhäällä)
   col += heatCol(vT) * max(dot(n, toP), 0.0) * (0.03 + 0.22 * night) * (0.6 + 0.4 * sin(time * 1.1 + vL.y * 0.01));
-  // reunat hohtavat hennosti pylvään valossa (siluetti erottuu yöllä)
   col += heatCol(vT) * pow(1.0 - max(dot(n, -d), 0.0), 3.0) * 0.06 * night;
   float el = asin(clamp(d.y, -1.0, 1.0));
   float haze = mix(0.8, 0.12, smoothstep(-0.02, 0.6, el));
@@ -448,35 +501,55 @@ void main(){
   #include <colorspace_fragment>
 }`;
 function rocks(U) {
-  const pos = [], cen = [], rot = [];
-  const NR = 40;
+  const pos = [], cen = [], rot = [], list = [];
+  const NR = 22;
   for (let i = 0; i < NR; i++) {
-    const sz = 9 + Math.pow(h1(i * 3.1), 2.4) * 42, ang = h1(i * 5.7) * Math.PI * 2;
-    const t = 0.06 + Math.pow(h1(i * 7.3), 1.4) * 0.62, rad = 165 * (1 - 0.45 * t) + 70 + h1(i * 9.1) * 330 * (1 - t * 0.6);
-    const y = -30 + 2089 * t;
+    const t = 0.1 + 0.86 * Math.pow(h1(i * 7.3), 0.6);                 // ylempänä tiheämmin
+    const sz = (6 + Math.pow(h1(i * 3.1), 2.0) * 22) * (1 + 0.9 * t);  // kauempana isompia, jotta näkyvät
+    const rad = rAtJS(t) * 1.12 + sz + 12 + h1(i * 9.1) * (30 + 45 * (1 - t));
+    const ang = h1(i * 5.7) * Math.PI * 2, y = -30 + 2089 * t;
+    const spin = (h1(i * 19) - 0.5) * 0.08, orbit = 0.018 + h1(i * 23) * 0.025, seed = h1(i * 29);
     const g = new THREE.IcosahedronGeometry(1, 0).toNonIndexed(), P = g.attributes.position, v = new THREE.Vector3();
     const sx = 0.6 + h1(i * 11) * 0.9, sy = 0.5 + h1(i * 13) * 1.1, sz2 = 0.6 + h1(i * 17) * 0.8;
+    list.push({ ang, rad, y, orbit, seed, start: pos.length / 3, count: P.count });
     for (let k = 0; k < P.count; k++) {
       v.fromBufferAttribute(P, k);
-      const j = 1 + (h1(i * 31 + Math.round(v.x * 9) * 3 + Math.round(v.y * 9) * 5 + Math.round(v.z * 9) * 7) - 0.5) * 0.6;
-      let px = v.x * sx * j, py = v.y * sy * j, pz = v.z * sz2 * j;
+      const j = 1 + (h1(i * 31 + Math.round(v.x * 9) * 3 + Math.round(v.y * 9) * 5 + Math.round(v.z * 9) * 7) - 0.5) * 0.5;
+      const px = v.x * sx * j, pz = v.z * sz2 * j; let py = v.y * sy * j;
       if (py > 0.35 * sy) py = 0.35 * sy + (py - 0.35 * sy) * 0.3;   // litteä yläpinta: lohjennut laatta
       pos.push(px * sz, py * sz, pz * sz);
       cen.push(ang, rad, y);
-      rot.push((h1(i * 19) - 0.5) * 0.06, (0.004 + h1(i * 23) * 0.006) * (rad < 500 ? 1.4 : 1.0), h1(i * 29));
+      rot.push(spin, orbit, seed);
     }
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(pos), 3));
   g.setAttribute('aC', new THREE.BufferAttribute(new Float32Array(cen), 3));
   g.setAttribute('aR', new THREE.BufferAttribute(new Float32Array(rot), 3));
+  const idx = new THREE.BufferAttribute(new Uint16Array(pos.length / 3), 1);
+  idx.setUsage(THREE.DynamicDrawUsage);
+  g.setIndex(idx);
   const m = new THREE.ShaderMaterial({
     vertexShader: ROCK_VERT, fragmentShader: ROCK_FRAG,
     uniforms: { top: U.top, hor: U.hor, sunDir: U.sunDir, pole: U.pole, night: U.night, time: U.time, cloud: U.cloud, aurora: U.aurora },
-    side: THREE.DoubleSide, depthWrite: false, fog: false,
+    side: THREE.FrontSide, depthWrite: false, fog: false,
   });
   const r = new THREE.Mesh(g, m);
   r.frustumCulled = false; r.renderOrder = -0.45;
+  // piirtojärjestys: kaukaisin lohkare ensin (kamera on aina origossa)
+  const order = list.map((_, i) => i), dist = new Float32Array(NR);
+  r.userData.sort = (time) => {
+    for (let i = 0; i < NR; i++) {
+      const q = list[i], a = q.ang + time * q.orbit, y = q.y + Math.sin(time * 0.05 + q.seed * 6) * 6;
+      const x = Math.cos(a) * q.rad, z = -1100 + Math.sin(a) * q.rad;
+      dist[i] = x * x + y * y + z * z;
+    }
+    order.sort((a, b) => dist[b] - dist[a]);
+    let o = 0;
+    for (const i of order) { const q = list[i]; for (let k = 0; k < q.count; k++) idx.array[o++] = q.start + k; }
+    idx.needsUpdate = true;
+  };
+  r.userData.sort(0);
   return r;
 }
 
@@ -493,8 +566,12 @@ export class WorldPillar {
     this.mesh.name = 'maailmanpylväs';
     scene.add(this.mesh);
     this.sparks = sparks(U);
+    this.U = U;
     this.rocks = rocks(U);
     scene.add(this.sparks, this.rocks);
   }
-  update(camera) { if (camera) for (const o of [this.mesh, this.sparks, this.rocks]) o.position.copy(camera.position); }
+  update(camera) {
+    if (camera) for (const o of [this.mesh, this.sparks, this.rocks]) o.position.copy(camera.position);
+    this.rocks.userData.sort(this.U.time.value);
+  }
 }
