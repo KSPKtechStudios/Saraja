@@ -2,6 +2,16 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
+## [0.91.2] — 2026-12-21
+### Muutettu
+- **Soihdulla on uusi malli: tervaspäresoihtu.** Kuorellisen männynoksan päähän on sidottu kahdella narukierroksella tiivis nippu pihkaisia tervaspäreitä. Päreiden latvat ovat eri pituisia ja hiiltyneet mustiksi, ja hiiltymän rajalla hehkuu kekäle. Nipusta on valunut pihkaa varteen. Tuohta ei enää ole.
+- **Pelaaja pitää soihtua korkealla pystyssä**, jotta se valaisee ympäristöä. Lyödessä ja suojatessa soihtu laskeutuu.
+- **Kaikissa liekeissä on uusi, realistinen liekki, jolla on oma fysiikka.** Liekki taipuu tuulen mukana ja jää jälkeen, kun juokset tai heilautat soihtua. Pysähtyessä se heilahtaa yli ja tasaantuu. Hypyn ponnistus venyttää liekkiä, ja pudotessa se lyhenee. Kova vauhti ja puuskat saavat liekin lepattamaan kiivaammin.
+- **Kipinät ovat pienempiä ja harvempia**, ja savu nousee harmaina pikseleinä tuulen mukana. Sekä kipinät että savu ovat edelleen pikselimäisiä.
+- **Yö on tummempi ja aidomman näköinen.** Pimeät kohdat muuttuvat sinertävän harmaiksi niin kuin ihmisen yönäössä, mutta soihdun ja nuotion valaisemat kohdat säilyttävät lämpimän värinsä. Soihdun valo on vahvempi ja yltää kauemmas.
+### Lisätty
+- **Soihtu sammuu veteen.** Tilalle tulee sammunut soihtu, jonka voi sytyttää uudelleen nuotion vieressä E-näppäimellä.
+
 ## [0.91.1] — 2026-12-21
 ### Muutettu
 - **Jousella on uusi malli: alkeellinen risujousi.** Kaari on kiero, kuorellinen oksa, joka taittuu kulmikkaasti, ja sen kyljissä on katkaistuja oksantynkiä. Kahva on kääritty raakanahkasuikaleella, ja jänne on kierretty kuitunaru, joka on solmittu kärkiin. Alakärjessä roikkuu narunpätkä.

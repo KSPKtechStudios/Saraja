@@ -2,6 +2,14 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
+## 2026-12-21 — Soihtu, fysiikkaliekki ja yönäkö (v0.91.2)
+- Uusi `src/flame.js`: `makeFlame(w, h, {seed, bright})` on pystyyn kääntyvä tasoliekki (ShaderMaterial, lisäävä sekoitus), jossa kaksi nousevaa fbm-kenttää repivät reunat. Fysiikka `stepFlame()` ajetaan liekin `onBeforeRender`-kutsussa: keskikohta ja kärki ovat jousia (k 160 / 55), joiden tavoite on ilmavirta = tuuli − tyven nopeus. Pystykiihtyvyys venyttää tai litistää liekkiä (`uStretch`), ja nopeus lisää pyörteisyyttä (`uTurb`). Jouset lasketaan alivaiheina (1/120 s), jotta ne ovat vakaat myös hitaalla ruudunpäivityksellä. Kloonattu liekki tarvitsee `resetFlame()`-kutsun (oma materiaali ja oma tila), koska `Material.clone()` kopioi yhteiset uniformit.
+- `src/torch.js` tehtiin uudelleen: umpinainen ydin ja yhdeksän litteää sälettä leveä puoli ulospäin. Ensimmäisessä versiossa säleet olivat säteittäin, jolloin ne näyttivät viuhkalta, ja käyttäjä hylkäsi sen. `makeTorch(false)` on sammunut soihtu.
+- `fight.js torchArm()`: IK nostaa ranteen pään korkeudelle, ja ranne käännetään niin, että mallin +Y osoittaa ylös.
+- Soihtu sammuu, kun pelaaja ui tai liekki painuu veden pinnan alle (`sammunutsoihtu`). Nuotiolla tarkenne `relight`.
+- Kipinöillä on oma `Particles`-järjestelmä (koko 0,028) `campfires.sparks`, ja niitä on noin neljäsosa entisestä. Savu on `campfires.smoke`.
+- Yö: post.js grade -vaiheessa pimeät kohdat (l < 0,32) sekoitetaan sinertävään harmaaseen yön mukaan, ja kirkkaat kohdat jätetään rauhaan. Taivaan valo on 0,28 (ennen 0,38), ja kuunvalo 0,45.
+
 ## 2026-12-21 — Jousi ja puunuoli (v0.91.1)
 - Uusi `src/bow.js`: `makeBow()` (vain esinekuvaan, koska jousta ei näytetä kädessä) ja `makeArrow()`. Molemmat käyttävät samaa 64 × 64 tekstuuria (`tex()`).
 - Kaaren keskilinja on `line(t)`, jossa on 12 pistettä, joten kaari taittuu kulmikkaasti. Mukana on hajautettu heitto x- ja z-suunnassa sekä epätasainen säde `rad(t)`. Ensimmäinen versio (18 pistettä, ohut) näytti tehdasjouselta.
