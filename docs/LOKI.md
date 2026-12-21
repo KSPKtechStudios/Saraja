@@ -2,6 +2,11 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
+## 2026-12-21 — Vasara (v0.91.0)
+- Uusi `src/hammer.js` ja `makeHammer()` (itemicons ja player HELD_MODELS). `cobble()`: soikea kivi, jonka pituusakseli on x, keskellä ura ja päät litistetty (r × 1,45, katkaistu yhteen). Kärkiä on poikkeutettu kiinteällä hajautuksella.
+- Koivunvitsa on `bent()`-silmukka, joka kulkee kiven uran ympäri y-z-tasossa. Nahkahihnassa on 7 limittäistä kierrosta.
+- Jäljellä olevat vanhat mallit: soihtu, jousi, puunuoli, paisti, raaka liha, nahka, luu, sieni, tuohi, pihka, kivi, kvartsi, tuohiastia ja vesiastia.
+
 ## 2026-12-21 — Keihäs (v0.90.9)
 - Uusi `src/spear.js` ja `makeSpear()`, jota käyttävät sekä itemicons (MODELS.keihas) että player.js (HELD_MODELS). Mitat ovat samat kuin vanhassa: varsi -0,55 ... 1,0 ja kärjen huippu noin 1,17.
 - Varsi on kolme `bent()`-osaa, jotta 64 px tekstuuri toistuu tasaisesti. Kärki on `stonePoint()`: ääriviivaprofiili ja harjanne, jolloin pinta on fasetoitu. Pihkakaulus on prisma, ja sidonta on neljä vinoa kierrosta.

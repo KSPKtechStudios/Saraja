@@ -570,3 +570,6 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
     - "Ok, julkaise."
 258. "Okei, seuraavaksi tehdään keihäs."
     - "Ok, sitten seuraavaksi työn alle jotkut uudet esineet." (keihäs hyväksytty)
+    - "Ymmärsit vähän väärin, tai sitten minä sanoin väärin. No, anyways, meinasin niin kuin, että uudet uudistettavat esineet työn alle."
+    - (Valinta: vasara)
+259. "Ok, se on hyvä. Sitten seuraavaksi jousipyssy? Tee siitä vähän sellainen alkeellinen, risusta väkerretty."

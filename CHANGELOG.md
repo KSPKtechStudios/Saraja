@@ -2,6 +2,13 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
+## [0.91.0] — 2026-12-21
+### Muutettu
+- **Vasaralla on uusi malli ja tekstuuri, uurrettu kivivasara**, ja sama malli näkyy sekä esinekuvassa että pelaajan kädessä.
+  - Pää on soikea graniitinen rantakivi, jonka keskelle on nakuteltu kiertävä ura. Kiven päät ovat lyönneistä rouhiutuneet vaaleiksi iskupinnoiksi.
+  - Uran ympäri on taivutettu koivunvitsa, jonka päät kulkevat vartta pitkin. Vitsa on sidottu raakanahkahihnalla, ja hihnan pää roikkuu vapaana.
+  - Varsi on lyhyt ja tukeva kuorellinen oksa, jonka kahvan kohta on kulunut paljaaksi.
+
 ## [0.90.9] — 2026-12-21
 ### Muutettu
 - **Keihäällä on uusi malli ja tekstuuri**, ja sama malli näkyy sekä esinekuvassa että pelaajan kädessä.
