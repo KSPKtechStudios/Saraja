@@ -17,7 +17,7 @@ import { buttonArt, burntEdge, scrollRoll, Embers } from './mapui.js';
 
 const CELL = 6;                                    // m / kartan solu
 const N = Math.ceil(WORLD_RADIUS * 2 / CELL);      // 2000 x 2000 solua
-const REVEAL = 62;                                 // näkösäde (m)
+const REVEAL = 92;                                 // näkösäde (m): koko minikartta (75 m) paljastuu aina, reunan häivytys sen ulkopuolella
 const FX = N * 2, FCELL = CELL / 2, TILE = 500, NT = Math.ceil(FX / TILE);   // piirtotarkkuus 3 m, 500 px ruuduissa
 const CLOSE_T = 0.3;                               // sulkemisanimaation kesto (s)
 const OLD_CELL = 12, OLD_N = Math.ceil(WORLD_RADIUS * 2 / OLD_CELL);

@@ -1,5 +1,5 @@
 // Minikartta oikeassa yläkulmassa: pyöreä ikkuna ison kartan (M) paljastettuun maastoon, pohjoinen ylhäällä.
-// Ympärillä ohut puukehys ja pronssinen sisälista, ylhäällä pieni pohjoisnasta. Kehys piirretään kerran
+// Ympärillä puukehys pronssilistoin, ilmansuunnissa pronssilaatat ja pohjoisessa kaksipäinen hevonen. Kehys piirretään kerran
 // pikselitaiteena HUDin tavoin (hud.js Canvas, pronssi ja tervattu puu).
 //
 // Tilavaikutukset (märkä, tulen lämpö) ovat pyöreinä kuvakkeina kartan vasemmalla alakaarella kuten ruokabonukset:
@@ -10,6 +10,7 @@ import { WORLD_RADIUS } from './terrain.js';
 import { drawMark } from './map.js';
 
 const RI = 35, FRW = 5.6, RO = RI + FRW;    // kartan säde ja kehyksen leveys (HUD-yksikköä)
+const TOP = 13;                              // tila kehyksen yläpuolella kaksipäiselle hevoselle
 const SPAN = 75;                            // kartan säde maailmassa (m)
 const FCELL = 3, TILE = 500;                // map.js: piirtopikseli 3 m, ruutu 500 px
 
@@ -64,6 +65,60 @@ function fxFrame(P) {
   return { url: b.c.toDataURL(), D };
 }
 
+// Kaksipäinen hevonen kehyksen päällä: rautakautisten pronssisten hevosriipusten tapaan kaksi hevosenpäätä
+// katsoo eri suuntiin, ja kaula yhdistyy kaarevaksi selkämykseksi, joka on niitattu kehyksen yläreunaan.
+// Bittikartta on 1 yksikkö / solu (vasen puolisko, oikea peilataan); o = silmä.
+const HORSE_L = [
+  '...#.#..........',
+  '...####.........',
+  '..######........',
+  '.###o#####......',
+  '###########.....',
+  '####...######...',
+  '###.....######..',
+  '.........######.',
+  '..........######',
+  '...........#####',
+  '.............###',
+  '..............##',
+];
+const HORSE = HORSE_L.map((r) => r + [...r.slice(0, 15)].reverse().join(''));
+const HS = 1.15;   // yksikköä / bittikartan solu
+const HW_ = HORSE[0].length, HH_ = HORSE.length;
+function horse(b, P, cx, by) {
+  const x0 = cx - HW_ * HS / 2, y0 = by - HH_ * HS;
+  const cell = (x, y) => (x < 0 || y < 0 || x >= HW_ || y >= HH_ ? 0 : HORSE[y][x] === '.' ? 0 : 1);
+  // pehmennetty täyttö: kaksi kertaa 3 x 3 -keskiarvo, luetaan bilineaarisesti -> pyöreät ääriviivat
+  let F = []; for (let y = -2; y < HH_ + 2; y++) for (let x = -2; x < HW_ + 2; x++) F.push(cell(x, y));
+  const W2 = HW_ + 4, H2 = HH_ + 4;
+  for (let it = 0; it < 1; it++) {
+    const N = F.slice();
+    for (let y = 0; y < H2; y++) for (let x = 0; x < W2; x++) {
+      let a = 0, n = 0;
+      for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) { const X = x + i, Y = y + j; if (X >= 0 && Y >= 0 && X < W2 && Y < H2) { a += F[Y * W2 + X] * (i || j ? 1 : 2); n += i || j ? 1 : 2; } }
+      N[y * W2 + x] = it ? a / n : (F[y * W2 + x] * 0.5 + a / n * 0.5);
+    }
+    F = N;
+  }
+  const f = (u, v) => {
+    const gx = (u - x0) / HS - 0.5 + 2, gy = (v - y0) / HS - 0.5 + 2, ix = Math.floor(gx), iy = Math.floor(gy), fx = gx - ix, fy = gy - iy;
+    const at = (x, y) => (x < 0 || y < 0 || x >= W2 || y >= H2 ? 0 : F[y * W2 + x]);
+    return (at(ix, iy) * (1 - fx) + at(ix + 1, iy) * fx) * (1 - fy) + (at(ix, iy + 1) * (1 - fx) + at(ix + 1, iy + 1) * fx) * fy;
+  };
+  // varjo
+  b.paint(P, x0 - 2, y0 - 2, x0 + HW_ * HS + 2, y0 + HH_ * HS + 2, (u, v) => (f(u - 0.4, v - 0.8) > 0.42 ? [0, 0, 0, 0.45] : null));
+  b.paint(P, x0 - 1, y0 - 1, x0 + HW_ * HS + 1, y0 + HH_ * HS + 1, (u, v, e) => {
+    const t = f(u, v);
+    if (t < 0.42) return null;
+    const n = normalOf((uu, vv) => f(uu, vv) * 1.6, u, v, e * 0.9, 1);
+    let c = shade(bronzeCol(u * 2.2, v * 2.2, 0.75), n[0], n[1], n[2], 0.75, 34, 0.4);
+    if (t < 0.5) c = c.map((q) => q * 0.5);                                // tumma reuna
+    const cx_ = Math.floor((u - x0) / HS), cy_ = Math.floor((v - y0) / HS);
+    if (HORSE[cy_]?.[cx_] === 'o') c = [54, 32, 18];                       // silmä
+    return [...c, clamp((t - 0.42) / 0.05)];
+  });
+}
+
 export class MiniMap {
   constructor(game, fxIcon) {
     this.g = game; this.fxIcon = fxIcon;
@@ -85,28 +140,28 @@ export class MiniMap {
     const P = Math.min(4, K * Math.min(2, Math.max(1, devicePixelRatio || 1)));
     if (K === this.K && P === this.P) return;
     this.K = K; this.P = P;
-    const D = RO * 2 + 2;
-    this.D = D;
-    this.cv.width = this.cv.height = Math.round(D * P);
-    this.root.style.width = this.root.style.height = D * K + 'px';
-    this.cv.style.width = this.cv.style.height = D * K + 'px';
+    const D = RO * 2 + 2, H = D + TOP;
+    this.D = D; this.H = H;
+    this.cv.width = Math.round(D * P); this.cv.height = Math.round(H * P);
+    this.root.style.width = this.cv.style.width = D * K + 'px';
+    this.root.style.height = this.cv.style.height = H * K + 'px';
     this.root.style.setProperty('--k', K);
     this.frame = this.paintFrame(P);
     const bl = document.getElementById('blessings');   // siunaukset kartan alle
-    if (bl) bl.style.top = touch ? '' : Math.round(12 + D * K + 10) + 'px';
+    if (bl) bl.style.top = touch ? '' : Math.round(4 + H * K + 10) + 'px';
     this.placeFx();
     this.draw();
   }
 
-  // puukehys pronssisella sisälistalla ja pohjoisnasta
+  // puukehys pronssisella sisälistalla, pronssilaatat ja ylhäällä kaksipäinen hevonen
   paintFrame(P) {
-    const b = new Canvas(), C = RO + 1;
+    const b = new Canvas(), C = RO + 1, CY = C + TOP;
     b.size(this.cv.width, this.cv.height);
-    ringFrame(b, P, C, C, RI, RO, 5, 4, true);   // nastat vinoilmansuunnissa
+    ringFrame(b, P, C, CY, RI, RO, 5, 4, true);   // nastat vinoilmansuunnissa
     // ilmansuunnissa (itä, etelä, länsi) pronssiset vinoneliölaatat, jotka ulottuvat kehyksen reunojen yli
     const rm = (RI + RO) / 2, HW = 3.6, HR = FRW / 2 + 1.3;
     for (const ka of [0, Math.PI / 2, Math.PI]) {
-      const ox = C + Math.cos(ka) * rm, oy = C + Math.sin(ka) * rm, tx = -Math.sin(ka), ty = Math.cos(ka), rx = Math.cos(ka), ry = Math.sin(ka);
+      const ox = C + Math.cos(ka) * rm, oy = CY + Math.sin(ka) * rm, tx = -Math.sin(ka), ty = Math.cos(ka), rx = Math.cos(ka), ry = Math.sin(ka);
       b.paint(P, ox - 5, oy - 5, ox + 5, oy + 5, (u, v, e) => {
         const x = (u - ox) * tx + (v - oy) * ty, y = (u - ox) * rx + (v - oy) * ry, q = Math.abs(x) / HW + Math.abs(y) / HR;
         if (q > 1 + e / 3) return null;
@@ -119,15 +174,8 @@ export class MiniMap {
         return [...c, clamp((1 - q) * HW / e + 0.5)];
       });
     }
-    // pohjoisnasta: pieni pronssinen kolmio kehyksen päällä
-    const ny = C - RO + 0.2;
-    b.paint(P, C - 3, ny - 3, C + 3, ny + 3, (u, v, e) => {
-      const x = u - C, y = v - ny, w = 2.6 - (y + 2.6) * 0.55;
-      if (y < -2.6 || y > 2.2 || Math.abs(x) > w + e) return null;
-      const side = x < 0 ? -0.5 : 0.5;
-      const c = shade(bronzeCol(u * 3, v * 3, 0.8), side, -0.4, 0.75, 0.8, 36);
-      return [...(Math.abs(x) > w - 0.5 ? c.map((q) => q * 0.5) : c), 1];
-    });
+    // pohjoisessa kaksipäinen hevonen, niitattu kehyksen yläreunaan
+    horse(b, P, C, CY - RO + 1.6);
     pixelize(b.d, b.w, 0, 0, b.w, b.h, true);
     b.flush();
     return b.c;
@@ -144,15 +192,15 @@ export class MiniMap {
   draw() {
     const map = this.g.map, pl = this.g.player;
     if (!map || !pl) return;
-    const g = this.ctx, P = this.P, C = (RO + 1) * P, R = RI * P, z = R / SPAN;   // laitepikseliä / m
+    const g = this.ctx, P = this.P, C = (RO + 1) * P, CY = (RO + 1 + TOP) * P, R = RI * P, z = R / SPAN;   // laitepikseliä / m
     g.setTransform(1, 0, 0, 1, 0, 0);
     g.clearRect(0, 0, this.cv.width, this.cv.height);
     g.save();
-    g.beginPath(); g.arc(C, C, R + 0.5, 0, Math.PI * 2); g.clip();
+    g.beginPath(); g.arc(C, CY, R + 0.5, 0, Math.PI * 2); g.clip();
     // tuntematon: pergamentti
     const px = pl.pos.x, pz = pl.pos.z;
     if (map.paper) {
-      g.save(); g.translate(Math.round(C - px * z) % 512, Math.round(C - pz * z) % 512);
+      g.save(); g.translate(Math.round(C - px * z) % 512, Math.round(CY - pz * z) % 512);
       g.fillStyle = map.paper; g.fillRect(-512, -512, this.cv.width + 1024, this.cv.height + 1024); g.restore();
     } else { g.fillStyle = '#c8b48a'; g.fillRect(0, 0, this.cv.width, this.cv.height); }
     // paljastettu maasto
@@ -164,28 +212,28 @@ export class MiniMap {
       if (tx < 0 || tz < 0 || tx >= NT || tz >= NT) continue;
       const T = map.tiles[tz * NT + tx]; if (!T) continue;
       if (T.dirty) { T.ctx.putImageData(T.data, 0, 0); T.dirty = false; }
-      const sx = C + (tx * TILE * FCELL - WORLD_RADIUS - px) * z, sy = C + (tz * TILE * FCELL - WORLD_RADIUS - pz) * z;
+      const sx = C + (tx * TILE * FCELL - WORLD_RADIUS - px) * z, sy = CY + (tz * TILE * FCELL - WORLD_RADIUS - pz) * z;
       g.drawImage(T.cv, Math.round(sx), Math.round(sy), Math.ceil(tsz), Math.ceil(tsz));
     }
     g.imageSmoothingEnabled = true;
     // nuotiot ja omat merkit
     const mp = Math.max(1, Math.round(P * 0.5));
     for (const f of this.g.campfires?.list || []) {
-      const x = C + (f.x - px) * z, y = C + (f.z - pz) * z;
-      if (Math.hypot(x - C, y - C) < R - 4 * P && map.isKnown(f.x, f.z)) drawMark(g, 'nuotio', '#e07b2a', x, y, mp);
+      const x = C + (f.x - px) * z, y = CY + (f.z - pz) * z;
+      if (Math.hypot(x - C, y - CY) < R - 4 * P && map.isKnown(f.x, f.z)) drawMark(g, 'nuotio', '#e07b2a', x, y, mp);
     }
     for (const m of map.markers) {
-      const x = C + (m.x - px) * z, y = C + (m.z - pz) * z;
-      if (Math.hypot(x - C, y - C) < R - 4 * P) drawMark(g, m.type, m.color, x, y, mp);
+      const x = C + (m.x - px) * z, y = CY + (m.z - pz) * z;
+      if (Math.hypot(x - C, y - CY) < R - 4 * P) drawMark(g, m.type, m.color, x, y, mp);
     }
     // reunan varjo: kartta painuu kehyksen alle
-    const vg = g.createRadialGradient(C, C, R * 0.7, C, C, R);
+    const vg = g.createRadialGradient(C, CY, R * 0.7, C, CY, R);
     vg.addColorStop(0, 'rgba(40, 24, 10, 0)'); vg.addColorStop(1, 'rgba(40, 24, 10, 0.38)');
     g.fillStyle = vg; g.fillRect(0, 0, this.cv.width, this.cv.height);
     g.restore();
     // pelaaja: nuoli katseen suuntaan
     const S = P * 0.55;
-    g.save(); g.translate(C, C); g.rotate(-pl.facing + Math.PI);
+    g.save(); g.translate(C, CY); g.rotate(-pl.facing + Math.PI);
     g.beginPath(); g.moveTo(0, -9 * S); g.lineTo(6 * S, 6 * S); g.lineTo(0, 2.2 * S); g.lineTo(-6 * S, 6 * S); g.closePath();
     g.lineJoin = 'round'; g.strokeStyle = '#f4e8cc'; g.lineWidth = 3 * S; g.stroke();
     g.fillStyle = '#9c2a14'; g.fill(); g.strokeStyle = '#2a140a'; g.lineWidth = S; g.stroke();
@@ -196,9 +244,9 @@ export class MiniMap {
   // ---------- tilavaikutukset kartan ulkokehällä ----------
   // ulkokehällä: ensimmäinen vasemmalla hieman keskilinjan alapuolella, seuraavat vuorotellen ylös ja alas kaarta pitkin
   slot(i) {
-    const r = RO + FXR + 3, C = RO + 1, step = (FXR * 2 + 4) / r;   // pieni rako kehykseen ja toisiinsa
+    const r = RO + FXR + 3, C = RO + 1, CY = C + TOP, step = (FXR * 2 + 4) / r;   // pieni rako kehykseen ja toisiinsa
     const k = Math.ceil(i / 2) * (i % 2 ? 1 : -1), a = 153 * Math.PI / 180 + k * step;
-    return { x: (C + Math.cos(a) * r) * this.K, y: (C + Math.sin(a) * r) * this.K };
+    return { x: (C + Math.cos(a) * r) * this.K, y: (CY + Math.sin(a) * r) * this.K };
   }
   placeFx() {
     if (this.fxP !== this.P) { this.fxP = this.P; this.fxF = fxFrame(this.P); this.root.style.setProperty('--fxf', `url(${this.fxF.url})`); }

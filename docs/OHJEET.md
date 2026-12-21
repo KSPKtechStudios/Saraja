@@ -547,3 +547,6 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
 250. "Ei nuo ikonit ole edes kehysten keskellä, ja nuo ikonit ovat vähän oudosti tuossa kehällä. Mitähän ne saisi paremmiksi?"
 251. "En tykkää, että ne ovat noin kiinni tuossa minikartassa, ja kasvata ihan vähän niiden väliä. Ja voisiko tuossa pikkukartan kehyksissä olla pikkuisen jotakin koristeellisuutta?"
     - "Okei, ja kun efekti lähtee pois 10 sekunnin päästä, niin se alkaa vähäsen vilkkua."
+252. "Etsipä netistä erilaisia Kalevala- ja muinaisuskon symboleja, joita tai jonka voisi laittaa vaikka minimalistisesti kehysten yläpuolelle."
+    - "Ja hannunvaakunaa on jo paljon käytetty, niin olisiko joku muu?"
+    - "Vaikka se hevonen siihen päälle. Katso myös kartassa samalla tuo, että se piirtää koko minimapin alueen löydetyksi, ettei ole noita harmaita reunoja, missä on tuntematonta. Vaan se löytää koko tuon minimapin alueen aina."

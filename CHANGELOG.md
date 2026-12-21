@@ -2,6 +2,11 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
+## [0.90.4] — 2026-12-21
+### Muutettu
+- **Minikartan kehyksen päällä on pronssinen kaksipäinen hevonen** rautakautisten hevosriipusten tapaan. Kaksi hevosenpäätä katsoo eri suuntiin, ja kaulat yhtyvät kehyksen yläreunaan. Hevonen korvaa pohjoisnuolen.
+- **Koko minikartan alue paljastuu aina.** Näkösäde on nyt 92 m (aiemmin 62 m), joten minikartan reunoilla ei enää näy tutkimatonta pergamenttia. Kartta myös paljastuu laajemmalta alueelta kulkiessa.
+
 ## [0.90.3] — 2026-12-21
 ### Lisätty
 - Tilavaikutuksen kuvake alkaa vilkkua hiljalleen, kun vaikutusta on jäljellä 10 sekuntia.

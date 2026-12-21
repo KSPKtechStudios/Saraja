@@ -2,6 +2,12 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
+## 2026-12-21 — Kaksipäinen hevonen ja minikartan paljastus (v0.90.4)
+- Symbolivaihtoehdot haettiin verkosta: hannunvaakuna (on jo pelissä), kaksipäinen hevosriipus (rautakautiset löydöt Noormarkusta ja Kaukolan Kekomäestä), karhunhammasriipus, vesilintu ja ukonkirves. Käyttäjä valitsi hevosen. Malli on oma pikselisiluetti, ei kopio mistään korumallista.
+- `minimap.js` `horse()`: bittikartta (vasen puolisko peilataan, 31 × 12 solua, 1,15 yksikköä / solu). Kerran pehmennetty täyttö luetaan bilineaarisesti, joten ääriviivat ovat pyöreät. Pinnassa on pronssin korkeusvarjostus, silmä on tumma solu ja alla rasteroitu varjo.
+- Kankaan yläpuolelle lisättiin tilaa (`TOP` 13 yksikköä). Kartan keskipiste on (C, CY), ja efektien ja kartan piirto käyttää CY:tä. `#minimap` on kohdassa top 4px.
+- `map.js` REVEAL 62 → 92 m. Reunan häivytys (2,5 solua = 15 m) jää minikartan 75 m säteen ulkopuolelle.
+
 ## 2026-12-21 — Minikartan kehyksen koristeet (v0.90.2)
 - `ringFrame(..., decor)`: kehää kiertävä siksak-ura (jakso 3,4 yksikköä, uran pohja tummennettu ja viiste vaalennettu). Kehyksen leveys on nyt FRW 5,6 (aiemmin 4,2), ja kartan säde on 35.
 - `paintFrame`: idässä, etelässä ja lännessä on erillisinä kerroksina pronssiset vinoneliölaatat (puolileveys 3,6 kehää pitkin ja FRW/2 + 1,3 säteen suunnassa). Laatat ulottuvat kehyksen yli, ja niissä on nelitahoinen valo ja painunut silmä. Vinoilmansuunnissa on 4 nastaa.
