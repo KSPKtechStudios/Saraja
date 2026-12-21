@@ -11,6 +11,7 @@ import { makeAntler } from './antler.js';
 import { WOOD_MODELS } from './woodmodels.js';
 import { makeClub } from './club.js';
 import { ITEM_MODELS } from './itemmodels.js';
+import { BERRY_MODELS } from './berrymodels.js';
 
 const _c = new THREE.Color();
 // Kokoaja: lisätään geometrioita värifunktiolla (tahkon normaali, keskipiste, tahkon numero) -> [r, g, b] 0-255
@@ -218,6 +219,8 @@ Object.assign(MODELS, ITEM_MODELS);
 MODELS.sarvi = () => makeAntler();
 // v0.89.9: puulaadut, kukin yksi puunpala (woodmodels.js)
 Object.assign(MODELS, WOOD_MODELS);
+// v0.90.7: marjat omina malleinaan (berrymodels.js)
+Object.assign(MODELS, BERRY_MODELS);
 
 // kuvakkeen asento: pitkät esineet vinottain (varsi vasemmalta alhaalta oikealle ylös)
 const POSE = {
