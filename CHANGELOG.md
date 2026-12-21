@@ -2,6 +2,14 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
+## [0.90.6] — 2026-12-21
+### Muutettu
+- **Nuijalla on uusi malli ja tekstuuri.** Nuija on nyt pesäpallomailan muotoinen.
+  - Kahva on ohut, ja maila paksunee tasaisesti kohti pyöristettyä päätä. Puu on kasvanut hieman kieroon, joten maila mutkittelee loivasti.
+  - Pinnassa näkyvät puukon vuolemat pitkät lastut ja lyönneistä tummunut pää. Kyljessä on kaksi tasaiseksi vuoltua oksankohtaa.
+  - Kahvassa on raakanahkainen hihna kierrettynä, ja sen pää roikkuu vapaana. Tyvessä on pieni nuppi.
+  - Tyyli on sama kuin kivikirveessä: low poly, litteä varjostus ja harkittu 64 × 64 px pikselitekstuuri ilman kohinaa.
+
 ## [0.90.5] — 2026-12-21
 ### Muutettu
 - **Minikartan kehyksen päällä on nyt pelin oma maailmanmerkki: halkaistu muna ja taivaannaula.** Se korvaa kaksipäisen hevosen.

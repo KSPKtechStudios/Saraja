@@ -559,3 +559,7 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
     - "Ja Otava voisi olla pelkkä Pohjantähti, että se mahtuu. Eli vähän niin kuin Gemini-tekoälyn logo, sellainen tähti."
     - "Ei, nuohan ovat ihan huonolaatuisia. Ne eivät ole edes ihan sen vieressä, ja nuo pixel artit ovat aivan surkeita."
     - "Kuu jotenkin hieman turhan iso. Sen jälkeen ok."
+255. "Okei, seuraavaksi tehdään nuija. 3D-malli ja tekstuurit. Se on nyt jo suhteellisen hyvä, mutta tehdään se nyt vielä teemaan sopivaksi."
+    - "Ei tuollainen. Sen kuuluu olla vähän niin kuin pesäpallomaila, jonka päähän on sidottu sellaisia piikkioksia."
+    - "Tai ehkä se olisikin vain pesäpallomaila, jossa ei olisikaan noita piikkioksia. Tee siitä aivan pikkuisen kiero ja pari oksankohtaa tuohonkin. Ja pois tuo koivun tuohi tuosta, laita siihen ennemmin jotakin muuta kuin sitä."
+    - "Ok." (hyväksytty)

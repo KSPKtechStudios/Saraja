@@ -2,6 +2,11 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
+## 2026-12-21 — Nuija pesäpallomailaksi (v0.90.6)
+- Kokeilut: (1) koivun pahkanuija (muhkurainen pahka, koivuvarsi, tuohikääre) hylättiin. (2) Pesäpallomaila, jonka päähän oli sidottu piikkioksia kahdessa kerroksessa, hylättiin myös: käyttäjä halusi lopulta pelkän mailan.
+- Lopullinen `club.js`: `bent()`-putki, jonka keskilinja mutkittelee loivasti (`bend(y)`). Säde `rad(y)` paksunee kahvasta päähän, ja tyvessä on nuppi. Kyljessä on kaksi matalaa, vuoltua oksantynkää, joilla on oma rengastekstuuri. Kahvassa on raakanahkahihna (5 limittäistä kierrosta ja roikkuva pää). Tuohta ei käytetä, koska se on jo sarvihakussa.
+- Tekstuuri: varsi x 0-31 (vuolulastut, tummunut pää), oksankohta x 32-63 / y 0-31, nahka x 32-63 / y 32-47.
+
 ## 2026-12-21 — Maailmanmerkki, kuunsirppi ja Pohjantähti (v0.90.5)
 - Hevonen oli pienessä koossa ruma: pehmennetty bittikartta teki kauloista nuudeleita. Se poistettiin.
 - `worldSign()`: oma symboli, halkaistu sotkan muna ja taivaannaula (Kalevalan luomiskertomus ja Pohjantähti kansanuskossa). Laatan säde on ME 7,6. Taivasemalissa on 6 tähteä ja maaemalissa 2 aaltoviivaa, auringon kohdalla on kultanuppi ja halkeama on siksak-pronssilista. Naula ja 8-sakarainen tähti ovat kannassa, ja TOP on 15.
