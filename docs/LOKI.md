@@ -2,6 +2,10 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
+## 2026-12-22 — Jänikset näkyviin (v0.99.2)
+- Jäniksiä oli vähän ja heinä peitti ne kokonaan. Määrää nostettiin, korkeus 0,42 -> 0,62 m, ja ruoho painuu niiden alla (`pressGrass`). Pelkkä suurennus ei riitä, koska heinä on jopa metrin korkuista.
+- Louhen malli (`assets/models/louhi_kokko.glb`) talteen, ei vielä pelissä. Pohjola kirjattu suunnitelmaan.
+
 ## 2026-12-22 — Hiiden askellukset ja maahisten määrä (v0.99.1)
 - Hiiden kävely ja juoksu lasketaan nyt itse (`src/hiisigait.js`), koska mallin animaatioissa kädet harittivat ja askel oli liian lyhyt. Pelkkä vauhdin hidastus v0.99.0:ssa ei korjannut vikaa.
 - Maahisia ilmestyy enemmän ja lähemmäs. Viiden minuutin kävelyssä kohtaamisia on 3–4, aiemmin 2.

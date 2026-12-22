@@ -23,7 +23,7 @@ export async function loadHareModel() {
 }
 
 const _v = new THREE.Vector3();
-const H = 0.5;                 // istuvan jäniksen korkeus korvineen (m)
+const H = 0.62;                 // istuvan jäniksen korkeus korvineen (m)
 // eläviä jäniksiä enintään pelaajan ympärillä: [määrä, todennäköisyys, että paikka kelpaa]
 const HOMES = { [BIOME.LEHTO]: [8, 1], [BIOME.NIITTY]: [7, 0.8], [BIOME.HAVU]: [2, 0.12] };
 const MAX = 12, FAR = 85;
@@ -158,7 +158,7 @@ export class HareManager {
     if (h.dead) return;
     h.hp -= amount;
     game?.sfx.hit();
-    floatDamage('hare', h, h.pos.x, h.pos.y + 0.45, h.pos.z, amount);
+    floatDamage('hare', h, h.pos.x, h.pos.y + 0.62, h.pos.z, amount);
     game?.particles.emit(h.pos.x, h.pos.y + 0.2, h.pos.z, 6, 0x7a1414, { speed: 2, up: 1.5, grav: -9, life: 0.6 });
     if (h.hp <= 0) {
       h.dead = true; h.deadT = 0; h.speed = 0; h.fallSide = Math.random() < 0.5 ? 1 : -1; h.act.paused = true;

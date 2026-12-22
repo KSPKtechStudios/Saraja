@@ -662,3 +662,4 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
 288. "Muistanko väärin vai oliko meillä jänismalli? Mikäli oli, niin pitäisikö niitä lisäillä niityille ja lehtoihin sekä satunnaisesti mäntymetsikköön (EI aarnimetsiin)?"
 289. "Mää muuten tein jo Louhellekin mallin ja animaatiot. Joskus tulevaisuudessa, kun muut on valmiina, niin kartan ylhäälle tulee meren taakse Pohjola, täysluminen maaginen paikka. Siellä piilee pelin viimeinen boss Louhi." (ei tehdä vielä)
     - (louhi_kokko.glb) "Louhi jo valmiiksi pelin filuihin, vaikkei vielä tarvitakaan pitkiin aikoihin."
+    - "Joo julkaise 0.99.2, ja mietin vain, että voisiko tuon ratkaista siten, että jäniksiä vain vähän suurentaisi." (suurennettiin, ruohon painuminen jäi lisäksi)

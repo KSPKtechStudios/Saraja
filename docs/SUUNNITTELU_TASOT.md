@@ -240,6 +240,7 @@ Kuu on kalevalainen tulkinta: kultainen tai hopeinen, "kumottava" elävä kiekko
 
 ## Jänikset (ohje 288)
 - **Paikat:** lehto (enintään 8), niitty (7) ja satunnaisesti mäntymetsä (2). Aarnimetsään ne eivät ilmesty eivätkä mene edes paetessaan. Usein 1–3 yhdessä, enintään 12 pelaajan ympärillä.
+- **Koko:** noin 0,62 m korvineen (alun perin 0,42).
 - **Näkyminen:** heinä peitti jänikset kokonaan. Nyt ne painavat ruohoa (`pressGrass`, sama kartta kuin pelaajan jalanjäljissä): istuvan ympärillä on matala pesä ja pakeneva jättää vanan. Pakoloikista joka neljäs nousee heinän yli.
 - **Arkuus:** kävelijää pakoon 10 m, juoksijaa 17 m, hiipijää 3,5 m päästä.
 

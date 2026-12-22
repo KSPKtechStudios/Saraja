@@ -56,7 +56,7 @@ export class Arrows {
     }
     for (const h of game.hares.list) {
       if (h.dead) continue;
-      if ((p.x - h.pos.x) ** 2 + (p.y - h.pos.y - 0.2) ** 2 + (p.z - h.pos.z) ** 2 < 0.35 * 0.35) { game.hares.damage(h, DMG, p.x - a.vel.x, p.z - a.vel.z, game); return 'gone'; }
+      if ((p.x - h.pos.x) ** 2 + (p.y - h.pos.y - 0.27) ** 2 + (p.z - h.pos.z) ** 2 < 0.43 * 0.43) { game.hares.damage(h, DMG, p.x - a.vel.x, p.z - a.vel.z, game); return 'gone'; }
     }
     for (const b of game.wild.list) {
       if (b.dead) continue;

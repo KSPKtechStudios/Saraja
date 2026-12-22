@@ -2,6 +2,10 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
+## [0.99.2] — 2026-12-22
+### Muutettu
+- **Jäniksiä on enemmän** lehdoissa ja niityillä ja satunnaisesti mäntymetsässä, ei aarnimetsässä. Ne ovat isompia, heinä painuu niiden alla ja pakeneva jänis loikkii heinän yli, joten ne näkee.
+
 ## [0.99.1] — 2026-12-22
 ### Muutettu
 - **Hiiden liike:** uusi raskas kävely, hiipivä lönkytys ja juoksu. Kädet eivät enää harita sivuille, ja pää kääntyy sinua kohti.
