@@ -649,3 +649,5 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
 280. "Siinä on Näkki veden rannoille. Ei vielä lisätä, ota nyt alustavasti jemmaan."
 281. "Pitäisikö taivaalle tehdä silloin tällöin lentäviä lintuja, harvemmin lintuaura? Voisin tehdä Claudella lintu-3D-mallin, joka lähtisi välillä puiden oksilta tai maasta lentelemään, ja se olisi oikeasti tapettavissa."
     - "Tee ne taivaan linnut. Ääniä ei edes tarvitse, kun lopuksi tulee kunnon äänet peliin."
+282. ”Julkaise siihen peliin VAIN toi uintianimaatio. Elä vaa muuta mitää muuta koska claude kans työstää tonne ettei mitään hajoaa.”
+    - Pelauslinkki v0.97.1 osoittaa versioon 492c0e2, jossa on v0.97.0 ja rintauintianimaatio. Kehityshaaran lintutyö 8e12f06 säilyy erikseen.
