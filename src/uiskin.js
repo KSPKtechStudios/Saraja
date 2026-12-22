@@ -1,8 +1,8 @@
 // Repun, rakennusvalikon ja kartan yhteinen pinta: pikselitaiteena piirretyt esineet.
 //
 // Aihe on rautakauden suomalainen puku. Paneeli on musta villavaate, joka on nyöritetty kierrettyyn pronssitankoon;
-// helmassa on pronssikierukkaa ja hanhenjalkariipuksia. Kuvat (assets/ui) on mallinnettu Blenderissä
-// (tools/blender/make_ui.py) ja muunnettu rajatun paletin pikselitaiteeksi (tools/ui_pixels.py).
+// helmassa on pronssikierukkaa ja hanhenjalkariipuksia. Kuvat (assets/ui) piirtää tools/ui_draw.py: karkeita särmikkäitä
+// muotoja, joiden jokainen tahko on yksi tasainen väri. Edellinen, Blenderissä mallinnettu ulkoasu: arkisto/ui-093.
 //
 // Mitat: K = 2 taidepikseliä käyttöliittymän yksikköä kohden. Ruudulle kuvat skaalataan niin, että jokainen taidepikseli
 // on samankokoinen ja teräväreunainen myös silloin, kun suurennus ei ole kokonaisluku (blit).
@@ -29,8 +29,9 @@ import solki from '../assets/ui/solki.webp';
 import risti from '../assets/ui/risti.webp';
 import niitti from '../assets/ui/niitti.webp';
 import reika from '../assets/ui/reika.webp';
+import palat2d from '../assets/ui/palat2d.webp';
 
-const SRC = { valmistus, reppu, iso, palat, tiedot, arkku, arkkureppu, merkki, tuohi, kehys, seidat, kartta, rulla, lokero, nappi0, nappi1, nappi2, pikku0, pikku1, solki, risti, niitti, reika };
+const SRC = { valmistus, reppu, iso, palat, tiedot, arkku, arkkureppu, merkki, tuohi, kehys, seidat, kartta, rulla, lokero, nappi0, nappi1, nappi2, pikku0, pikku1, solki, risti, niitti, reika, palat2d };
 // pienet kuvat annetaan CSS:lle muuttujina (--s-nimi) ruudun tarkkuudella
 const CSS = ['lokero', 'nappi0', 'nappi1', 'nappi2', 'pikku0', 'pikku1', 'solki', 'risti', 'niitti', 'reika', 'kehys'];
 export const K = 2;

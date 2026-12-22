@@ -1,17 +1,20 @@
 // Rakentaminen (rakennusvalikko): osastot ylhäällä välilehtinä, vasemmalla palat ja asetukset, oikealla valitun
 // palan tekninen kortti: mittapiirros tuohella (edestä ja ylhäältä, mitat metreinä) tai pyörivä 3D-malli,
-// kantavuus ja aineet. Kuvakkeet renderöidään palojen omista 3D-malleista. Ulkoasu on yhteinen repun kanssa
+// kantavuus ja aineet. Palojen kuvat ovat joko niiden omia 3D-malleja tai pikselipiirroksia (kytkin 3D-näkymä palojen
+// yläpuolella). Ulkoasu on yhteinen repun kanssa
 // (uiskin.js + index.html). Vasemmassa alakulmassa vaihtuva vanhan kansan rakentamisuskomus.
 import * as THREE from 'three';
 import { PIECES, BUILD_CATS, BUILD_LORE, WOOD, pieceWood } from './building.js';
 import { BP } from './builds.js';
 import { ITEMS } from './inventory.js';
 import { itemIcon, renderIcon } from './itemicons.js';
-import { installSkin, onSkin, fitUnit, skinVars, panelSkin, pixIcon, blit, dprOf, K, keyRow } from './uiskin.js';
+import { installSkin, onSkin, fitUnit, skinVars, panelSkin, pixIcon, blit, dprOf, IMG, K, keyRow } from './uiskin.js';
 import { MENU_VOL } from './audio.js';
 
 const W = 480, H = 270;                                   // sama yksikköruutu kuin repussa
 const PLAN = { w: 130, h: 62 };
+// palojen piirroskuvat kuvassa palat2d (tools/ui_draw.py, sama järjestys), ruutu 72 taidepikseliä
+const KUVAT = ['lattia', 'kivilattia', 'portaat', 'pylvas', 'palkki', 'honkapylvas', 'honkaorsi', 'seina', 'honkaseina', 'ikkuna', 'ovi', 'kiviseina', 'katto', 'harja', 'tyopenkki', 'arkku', 'vuode', 'nuotio', 'aita'];
 const YAW = { portaat: 2.5 };                              // kuvakkeen kiertokulma, jos etupuoli on muualla
 
 const NON_STRUCT = ['tyopenkki', 'arkku', 'vuode', 'nuotio'];
@@ -47,7 +50,7 @@ export class BuildUI {
     root.innerHTML = `<div class="panel">
       <div class="tabs">${BUILD_CATS.map((n, i) => `<button class="tab" data-i="${i}">${n}</button>`).join('')}</div>
       <button class="sulje" title="Sulje (Esc)"></button>
-      <div class="villa pal"><h2>Rakentaminen</h2><div class="pieces"></div>
+      <div class="villa pal"><h2>Rakentaminen</h2><button class="set k3d"></button><div class="pieces"></div>
         <div class="sets"><button class="set"></button><button class="set"></button><button class="set"></button></div></div>
       <div class="villa det"><h2></h2><div class="vtog"><button class="pikku" data-m="0">Mitat</button><button class="pikku" data-m="1">3D</button></div>
         <div class="kd"></div><div class="pv"><canvas class="plan"></canvas><canvas class="v3d"></canvas></div>
@@ -66,7 +69,14 @@ export class BuildUI {
       this.view = +b.dataset.m; try { localStorage.setItem('saraja-build-view', this.view); } catch { /* */ }
       this.snd('klikkaus'); this.render();
     }));
-    this.setBtns = [...root.querySelectorAll('button.set')];
+    // palojen kuvat 3D-malleina tai piirroksina (valinta muistetaan)
+    this.k3d = localStorage.getItem('saraja-build-3d') !== '0';
+    this.k3dBtn = $('.k3d');
+    this.k3dBtn.addEventListener('click', () => {
+      this.k3d = !this.k3d; try { localStorage.setItem('saraja-build-3d', this.k3d ? '1' : '0'); } catch { /* */ }
+      this.snd('klikkaus'); this.render();
+    });
+    this.setBtns = [...root.querySelectorAll('.sets button.set')];
     const B = () => this.g.builds;
     const acts = [() => B().setSnap(!B().snapEnabled), () => B().setStep({ 90: 45, 45: 15, 15: 90 }[B().rotStep]), () => B().setShowStab(!B().showStab)];
     this.setBtns.forEach((el, i) => el.addEventListener('click', () => { acts[i](); this.snd('klikkaus'); this.render(); }));
@@ -127,7 +137,17 @@ export class BuildUI {
     const n = cv.width, img = this.icons[key + n] ||= pixIcon(make, cv._u, n, colors), g = cv.getContext('2d');
     g.clearRect(0, 0, n, n); if (img) g.drawImage(img, 0, 0);
   }
-  drawPiece(cv, id) { this.draw(cv, id, (n) => renderIcon(this.g.builds.build(id), n, [0.42, YAW[id] ?? -0.62, 0], 0.54), 16); }
+  drawPiece(cv, id) {
+    const i = KUVAT.indexOf(id), im = IMG.palat2d;
+    if (!this.k3d && i >= 0 && im?.width) {
+      if (cv._k === '2d' + id) return;
+      cv._k = '2d' + id;
+      const n = cv.width, a = cv._u * K, s = im.height, g = cv.getContext('2d'), o = (a - s) / 2 / a * n;
+      g.clearRect(0, 0, n, n); blit(g, im, o, o, s / a * n, s / a * n, i * s, 0, s, s);
+      return;
+    }
+    this.draw(cv, id, (n) => renderIcon(this.g.builds.build(id), n, [0.42, YAW[id] ?? -0.62, 0], 0.54), 16);
+  }
   drawItem(cv, k) { this.draw(cv, 'e:' + k, (n) => itemIcon(k, n)); }
 
   // mittapiirros tuohelle: viivat taidepikseleinä (piirustusruudukko 0,5 m, särmät ja mittaviivat), luvut terävänä tekstinä
@@ -205,6 +225,7 @@ export class BuildUI {
     Object.keys(p.cost).forEach((k, i) => { const cv = D.need.children[i].querySelector('canvas'); this.iconCv(cv, 15); this.drawItem(cv, k); });
     // asetukset
     const opt = (el, label, val, on) => { el.innerHTML = `<span>${label}</span><b class="pikku${on ? ' on' : ''}">${val}</b>`; };
+    opt(this.k3dBtn, '3D-näkymä', this.k3d ? 'Päällä' : 'Pois', this.k3d);
     opt(this.setBtns[0], 'Ruudukko', B.snapEnabled ? 'Päällä' : 'Pois', B.snapEnabled);
     opt(this.setBtns[1], 'Kiertoaskel', `${B.rotStep}°`, true);
     opt(this.setBtns[2], 'Kantavuusvärit', B.showStab ? 'Päällä' : 'Pois', B.showStab);
