@@ -10,15 +10,15 @@ import * as SkeletonUtils from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { floatDamage } from './plates.js';
 import { BIOME } from './terrain.js';
 import { pressGrass } from './materials.js';
-import { bakeWolf, GALLOP } from './susigait.js';
+import { bakeWolf, GALLOP, LOPE } from './susigait.js';
 import glb from '../assets/models/susi_peli.glb';
 
 const wrap = (a) => { while (a > Math.PI) a -= Math.PI * 2; while (a < -Math.PI) a += Math.PI * 2; return a; };
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const rnd = (a, b) => a + Math.random() * (b - a);
 const HP = 44, BITE = { from: 0.58, to: 0.72, reach: 1.75, arc: 0.55, dmg: 4 };
-const GAIT = { Walk: 0.68, Trot: 1.5, Gallop: GALLOP.v };                      // m/s, kun mallin koko = 1
-const LOOP = { Idle: 1, Walk: 1, Trot: 1, Gallop: 1 };
+const GAIT = { Walk: 0.68, Trot: 1.5, Lope: LOPE.v, Gallop: GALLOP.v };                      // m/s, kun mallin koko = 1
+const LOOP = { Idle: 1, Walk: 1, Trot: 1, Lope: 1, Gallop: 1 };
 // Missä sudet elävät: [todennäköisyys päivällä, yöllä, lauman koko enintään]. Niitylle eksytään vain yöllä.
 const HOME = { [BIOME.HAVU]: [1, 1, 4], [BIOME.VAARA]: [1, 1, 4], [BIOME.TUNTURI]: [0.5, 0.6, 3], [BIOME.AARNI]: [0.15, 0.3, 3], [BIOME.LEHTO]: [0.25, 0.5, 3], [BIOME.NIITTY]: [0, 0.3, 3] };
 const DAY_GAP = [240, 420], NIGHT_GAP = [110, 210];                            // tauko laumojen välissä (s)
@@ -270,7 +270,7 @@ export class WolfManager {
 
       // askellaji todellisen vauhdin mukaan: tassut eivät luista
       const s = w.s, v = w.speed;
-      if (!w.atk && w.busy <= 0) this.play(w, v > (w.cur === 'Gallop' ? 3.6 : 4.1) ? 'Gallop' : v > (w.cur === 'Trot' ? 0.95 : 1.15) ? 'Trot' : v > 0.12 || Math.abs(dA) > 0.5 * dt ? 'Walk' : 'Idle', w.cur === 'Hit' ? 0.12 : 0.24);
+      if (!w.atk && w.busy <= 0) this.play(w, v > (w.cur === 'Gallop' ? 3.4 : 3.8) ? 'Gallop' : v > (w.cur === 'Lope' ? 1.85 : 2.1) ? 'Lope' : v > (w.cur === 'Trot' ? 0.95 : 1.15) ? 'Trot' : v > 0.12 || Math.abs(dA) > 0.5 * dt ? 'Walk' : 'Idle', w.cur === 'Hit' ? 0.12 : 0.24);
       for (const n in GAIT) w.act[n].timeScale = clamp(Math.max(v, n === 'Walk' ? 0.35 : 0) / (GAIT[n] * s), 0.45, 2.4);
       this.unlook(w); w.mixer.update(dt);
       this.look(w, o.look && !w.atk && w.busy <= 0 && d < 45 ? wrap(Math.atan2(dx, dz) - w.facing) : 0, w.busy > 0 || w.atk ? 0 : o.low, dt);

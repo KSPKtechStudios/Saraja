@@ -309,3 +309,12 @@ Kuu on kalevalainen tulkinta: kultainen tai hopeinen, "kumottava" elävä kiekko
 - Nuija lyö vielä kirveen liikkeellä, koska käyttäjä piti siitä. Muut esineet käyttävät toistaiseksi kirveen iskua ja nyrkkisuojaa.
 - Jonossa: kivikirves, hiottukirves, sarvikuokka, keihäs, soihtu, jousi.
 - Torjunta-asennot ovat taulukossa `GUARDS` (`src/axe.js`), iskun kesto ja kestävyys taulukossa `WEAPONS` (`src/inventory.js`, `t` ja `st`).
+
+## Suden askeltiheys (ohje 305)
+- Mallin oma ravi on lyhytaskelinen: vauhdissa 3-4 m/s jalat tekivät 2,9-3,7 kiertoa sekunnissa. Oikealla sudella ravi on noin 2.
+- `src/susigait.js` laskee pitkäaskelisen ravin (`LOPE`, 3,1 m/s ja 1,8 kiertoa/s), jota käytetään vauhdista 2,1 m/s ylöspäin. Laukka alkaa vauhdista 3,8 m/s, ja sen askel on hieman pidempi.
+- Susien vauhti ei muuttunut, vain jalkojen tahti.
+
+## Joutoliikkeet vain tyhjin käsin (ohje 306)
+- Rapsutus, puuska ja vilkuilu alkavat vain, kun kädessä ei ole työkalua tai asetta. Jos työkalu otetaan käteen kesken liikkeen, liike häipyy 0,2 sekunnissa.
+- Hengitys, painonsiirto ja pienet päänliikkeet jäävät. Vedestä noustessa pää pudistuu, mutta työkalukädellä ei pyyhitä kasvoja.

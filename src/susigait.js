@@ -11,8 +11,9 @@ const spin = (v, a) => [v[0] * Math.cos(a) - v[1] * Math.sin(a), v[0] * Math.sin
 const LEG = { F: ['Shoulder', 'Elbow', 'Carpus', 'ForePaw'], H: ['Thigh', 'Knee', 'Hock', 'HindPaw'] };
 
 // S = tassun matka maassa kehon alla (m), duty = tukivaiheen osuus, dur = kierron kesto, land = tassujen osumahetket
-export const GALLOP = { S: 0.74, duty: 0.25, dur: 0.46, land: { HL: 0, HR: 0.1, FL: 0.42, FR: 0.53 } };
-GALLOP.v = GALLOP.S / (GALLOP.duty * GALLOP.dur);                              // m/s, kun mallin koko = 1
+export const GALLOP = { S: 0.78, duty: 0.235, dur: 0.5, H: [0.2, 0.17], bend: 1, land: { HL: 0, HR: 0.1, FL: 0.42, FR: 0.53 } };
+export const LOPE = { S: 0.62, duty: 0.36, dur: 0.56, H: [0.13, 0.11], bend: 0.7, land: { FL: 0.46, HR: 0.48, FR: 0.96, HL: 0.98 } };
+for (const G of [GALLOP, LOPE]) G.v = G.S / (G.duty * G.dur);                              // m/s, kun mallin koko = 1
 
 export function bakeWolf(scene, idle) {
   const B = {}, rest = {};
@@ -71,24 +72,42 @@ export function bakeWolf(scene, idle) {
   }
   const out = {};
 
-  // Laukka: takajalat iskevät peräkkäin, selkä ojentuu, etujalat ottavat vastaan, ja vartalo kerääntyy ilmaan
-  out.Gallop = record('Gallop', GALLOP.dur, 28, (u) => {
-    const G = GALLOP, g = Math.cos(TAU * (u - 0.88)), lift = Math.cos(2 * TAU * (u - 0.9)), pitch = -5 * D * Math.cos(TAU * (u - 0.3));
+  // Tassujen radat: tukivaiheessa tasaista vauhtia taaksepäin, sitten koukistettuna eteen. H = nostokorkeudet (etu, taka), bend = koukistuksen määrä.
+  function paws(G, u) {
     const paw = {};
     for (const k in G.land) {
-      const F = k[0] === 'F', ph = (u - G.land[k] + 1) % 1, z0 = F ? zSho - 0.02 : zHip + 0.07, S = G.S;
+      const F = k[0] === 'F', ph = (u - G.land[k] + 2) % 1, z0 = F ? zSho - 0.02 : zHip + 0.07, S = G.S, B = G.bend;
       let z, y = PAW_Y, a, f;
       if (ph < G.duty) {
         const t = ph / G.duty, off = smooth((t - 0.55) / 0.45);
         z = z0 + S * (0.5 - t); a = mix(F ? -14 : 4, F ? 12 : 10, t) * D + off * (F ? 42 : 34) * D; y += off * 0.03; f = off * 30 * D;
       } else {
         const t = (ph - G.duty) / (1 - G.duty), s = smooth(t);
-        z = z0 + S * (s - 0.5) + (F ? 0.07 : 0.05) * Math.sin(Math.PI * t) * (t - 0.4); y += 0.03 * (1 - s) + (F ? 0.2 : 0.17) * Math.pow(Math.sin(Math.PI * Math.pow(t, 0.9)), 1.2);
+        z = z0 + S * (s - 0.5) + (F ? 0.07 : 0.05) * Math.sin(Math.PI * t) * (t - 0.4); y += 0.03 * (1 - s) + (F ? G.H[0] : G.H[1]) * Math.pow(Math.sin(Math.PI * Math.pow(t, 0.9)), 1.2);
         const fold = Math.sin(Math.PI * Math.pow(t, 0.75));
-        a = mix(F ? 54 : 44, F ? -14 : 4, smooth(t * 1.05)) * D + fold * (F ? 62 : 40) * D; f = mix(30, 0, s) * D + a * 0.55 * fold;
+        a = mix(F ? 54 : 44, F ? -14 : 4, smooth(t * 1.05)) * D + fold * (F ? 62 : 40) * B * D; f = mix(30, 0, s) * D + a * 0.55 * fold;
       }
       paw[k] = { y, z, a, f };
     }
+    return paw;
+  }
+
+  // Pitkä ravi: mallin oma ravi on lyhytaskelinen, ja kovassa vauhdissa jalat vispasivat 3-4 kertaa sekunnissa (ohje 305).
+  // Tässä vastakkaiset jalat kulkevat pareittain ja askel on lähes kaksi kertaa pidempi. Selkä pysyy suorana.
+  out.Lope = record('Lope', LOPE.dur, 28, (u) => {
+    const b = Math.cos(2 * TAU * (u - LOPE.duty / 2 - LOPE.land.FL)), s = Math.sin(TAU * (u - LOPE.land.FL)), c2 = Math.cos(2 * TAU * (u - 0.2));
+    return {
+      y: -0.05 - 0.018 * b, z: 0, paw: paws(LOPE, u), hips: 1.5 * D * c2, spine: 0.5 * D * c2, chest: -1 * D * c2,
+      neck: (15 + 1.5 * b) * D, head: (2 - 1.5 * b) * D, Jaw: 6 * D, EarL: -14 * D, EarR: -14 * D,
+      Tail0: (16 + 4 * b) * D, Tail1: (14 + 4 * c2) * D, Tail2: (6 + 4 * c2) * D, Tail3: 0,
+      side: { Hips: [3 * D * s, 0], Chest: [-5 * D * s, 0], Tail0: [-4 * D * s, 0], Tail1: [-6 * D * Math.sin(TAU * (u - LOPE.land.FL - 0.1)), 0] },
+    };
+  });
+
+  // Laukka: takajalat iskevät peräkkäin, selkä ojentuu, etujalat ottavat vastaan, ja vartalo kerääntyy ilmaan
+  out.Gallop = record('Gallop', GALLOP.dur, 28, (u) => {
+    const G = GALLOP, g = Math.cos(TAU * (u - 0.88)), lift = Math.cos(2 * TAU * (u - 0.9)), pitch = -5 * D * Math.cos(TAU * (u - 0.3));
+    const paw = paws(G, u);
     const wave = Math.sin(TAU * (u - 0.1));
     return {
       y: -0.045 + 0.028 * lift, z: 0, paw, hips: pitch - 13 * D * g, spine: pitch - 1 * D * g, chest: pitch + 11 * D * g,

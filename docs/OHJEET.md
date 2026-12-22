@@ -681,3 +681,5 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
 303. "Nuijan lyömisanimaatiota voisi tehdä vähän nopeammaksi. Se on kyllä hyvä ja siinä toimii kohtalaisen hyvin toi kirveestä kopioitu huitomistyyli, mutta se sais olla vähän nopeampi, että se toimii combatissa oikeasti mukavasti. Sitten toinen asia on se, että jokaisella itemillä pitää olla oma blokkaus- ja lyömisanimaatio, mikä on vähän kova työ mutta pakko tehdä. Lähetään nyt siitä samasta nuijasta: se pitää kaksin käsin sitä silleen poikittain siinä edessä ja pyrkii blokkaamaan sillä."
 304. "Eikös toi pidä tota vasaraa ehkä hieman liian ylhäältä kiinni, ja se vasaralla lyömisanimaatio on kyllä liian nopea, kun sitä hädin tuskin huomaa."
 305. "Ja ootko varma, ettei susien askeleet ole inasen liian vikkelät?"
+306. "Ja yksi juttu vielä, että kun pelaajalla on työkalu kädessä, niin ei voi tulla idle-animaatiota, koska muutenhan se menee se työkalu kehosta läpi, eli se voi tulla vain tyhjin käsin (a.k.a. silloin kun ei ole työkalua)."
+307. (virhekuva: drawImage, canvas width or height of 0) "Kävi kun koitin syödä, jokin yhteys vai randomilla?"

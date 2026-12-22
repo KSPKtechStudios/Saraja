@@ -181,7 +181,7 @@ export class InvUI {
     cv.width = cv.height = Math.round(n * dprOf()); cv._k = undefined; cv._u = u;
     Object.assign(cv.style, { width: n + 'px', height: n + 'px' });
   }
-  iconImg(k, n, u) {
+  iconImg(k, n, u = n / 2) {   // u = koko yksikköinä; ilman sitä kuvasta tuli nollan kokoinen ja syöminen kaatui (ohje 307)
     const id = k + n;
     return (this.icons[id] ||= pixIcon((q) => itemIcon(k, q) || this.oldIcon(k, q), u, n));
   }
@@ -192,7 +192,7 @@ export class InvUI {
     cv._k = tag;
     const g = cv.getContext('2d');
     g.clearRect(0, 0, cv.width, cv.height);
-    if (!k) return;
+    if (!k || !cv.width) return;
     g.drawImage(this.iconImg(k, cv.width, cv._u), 0, 0);
     if (unknown) { g.globalCompositeOperation = 'source-in'; g.fillStyle = '#0a0708'; g.fillRect(0, 0, cv.width, cv.height); g.globalCompositeOperation = 'source-over'; }
   }

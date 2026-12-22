@@ -1210,11 +1210,11 @@ export class Player {
         L.next = big ? 2.2 + Math.random() * 3 : 0.5 + Math.random() * 2.2;
       }
       rp.actCd = (rp.actCd ?? 7 + Math.random() * 5) - dt * cr;
-      if (!rp.act && rp.actCd <= 0 && this.idleTime > 5) {
+      if (!rp.act && rp.actCd <= 0 && this.idleTime > 5 && this.unarmed) {   // vain tyhjin käsin: työkalu menisi kehosta läpi (ohje 306)
         // vuorottelu: sama liike ei toistu peräkkäin, ja rapsutus tulee vähintään joka toisella kerralla
         // (ennen puhdas arpa: pitkä tympääntyminen saattoi toistua monesti ja rapsutus jäädä näkemättä)
         const prev = rp.lastAct;
-        const opts = this.heldItem === 'soihtu' || this.heldItem === 'nuija' ? ['look'] : prev === 'scratch' ? ['look', 'bored'] : ['scratch'];   // kantava käsi ei voi rapsuttaa eikä mennä puuskaan
+        const opts = prev === 'scratch' ? ['look', 'bored'] : ['scratch'];
         const type = opts[(Math.random() * opts.length) | 0];
         rp.lastAct = type;
         const side = Math.random() < 0.5 ? 1 : -1;
@@ -1225,6 +1225,8 @@ export class Player {
       L.ty = 0; L.tp = 0; L.next = 0.6 + Math.random(); rp.actCd = null;
       if (rp.act && rp.act.out === undefined && !rp.act.force) rp.act.out = 0;   // liikkeelle lähtiessä joutilas asento häivytetään (ei hetkessä)
     }
+    if (!this.unarmed && rp.act && !rp.act.force && !rp.act.quick) { rp.act.quick = true; rp.act.out = Math.max(rp.act.out || 0, 0); }   // työkalu käteen kesken joutoliikkeen: kädet nopeasti vapaiksi
+    rp.armedP = Math.min(1, Math.max(0, (rp.armedP || 0) + (this.unarmed ? -dt : dt) / 0.2));
     const le = Math.min(1, dt * (L.fast ? 7 : 2.2) * (this.calmRate || 1));
     L.yaw += (L.ty - L.yaw) * le; L.pitch += (L.tp - L.pitch) * le;
     // pään hento keinunta ja toiminnot: [kierto, nyökkäys, kallistus]
@@ -1235,13 +1237,13 @@ export class Player {
     if (A) {
       A.t += dt * (A.type !== 'shake' && this.calmRate < 1 ? 0.7 : 1);
       let fo = 1;
-      if (A.out !== undefined) { A.out += dt; fo = 1 - sstep01(A.out / 0.4); }   // häivytys 0,4 s
+      if (A.out !== undefined) { A.out += dt * (A.quick ? 2 : 1); fo = 1 - sstep01(A.out / 0.4); }   // häivytys 0,4 s
       const e = sstep01(A.t / 0.5) * sstep01((A.dur - A.t) / 0.7) * fo;
       if (A.type === 'shake') {   // vedestä noustessa: pää pudistuu nopeasti, sitten käsi pyyhkäisee kasvoja
         const sh = keyAt([[0, 0], [0.2, 1], [0.85, 1], [1.15, 0]], A.t);
         aY += Math.sin(A.t * 19) * 0.36 * sh * (1 - A.t * 0.45); aR += Math.sin(A.t * 19 + 1.2) * 0.1 * sh; aP += 0.12 * sh;   // noin 3 heilautusta/s
         L.ty = 0; L.tp = 0;
-        wipe = keyAt([[0, 0], [0.95, 0], [1.35, 1], [2.1, 1], [2.55, 0]], A.t);
+        wipe = keyAt([[0, 0], [0.95, 0], [1.35, 1], [2.1, 1], [2.55, 0]], A.t) * (1 - sstep01(rp.armedP));   // työkalukädellä ei pyyhitä kasvoja
         aP += 0.18 * wipe;
       } else if (A.type === 'look') {   // kummastunut vilkuilu: sivulle, toiselle sivulle pää kallellaan, takaisin
         const k = keyAt([[0, 0], [0.7, 0.8], [1.5, 0.8], [2.4, -0.85], [3.3, -0.85], [4.0, 0]], A.t) * A.side;
