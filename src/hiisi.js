@@ -20,6 +20,7 @@ const NOTICE = 20, NOTICE_SNEAK = 10, LOSE = 23, LOSE_T = 2, STALK_LOSE = 36;
 // Raskas liike (ohje 322): rate = iskun nopeus mallin omaan verrattuna, TURN = suurin kääntymisnopeus (rad/s)
 const TURN = 2.6, TURN_ATK = 2.4, TURN_PANIC = 4.5;
 // hit = osumahetki (s mallin omaa aikaa, mitattu kynsien radasta), reach = ulottuvuus, arc = osumakeilan kosini
+const HP = 120;   // noin viisi nuijan tai kirveen osumaa (ohje 325)
 const ATTACKS = {
   Attack_Swipe: { hit: 0.58, reach: 2.5, arc: 0.3, dmg: 12, pause: 0.7, rate: 0.8 },
   Attack_Slam: { hit: 0.86, reach: 2.4, arc: 0.45, dmg: 18, pause: 1, rate: 0.82 },
@@ -101,14 +102,28 @@ export class HiisiManager {
       m.group.scale.setScalar(s);
       this.scene.add(m.group);
       this.list.push({
-        ...m, s, pos: new THREE.Vector3(x, T.height(x, z), z), hp: 60, facing: Math.atan2(px - x, pz - z), speed: 0,
-        atkCd: 1, atk: null, busy: 0, stagger: 0, flash: 0, kx: 0, kz: 0, wanderA: Math.random() * 6.28, dead: false, burn: -Math.random() * 1.5, panic: null, noticed: false, tac: null, tacT: 0, tired: 0, rest: 0, dir: Math.random() < 0.5 ? -1 : 1,
+        ...m, s, pos: new THREE.Vector3(x, T.height(x, z), z), hp: HP, maxHp: HP, reel: null, facing: Math.atan2(px - x, pz - z), speed: 0,
+        atkCd: 1, atk: null, busy: 0, flash: 0, kx: 0, kz: 0, wanderA: Math.random() * 6.28, dead: false, burn: -Math.random() * 1.5, panic: null, noticed: false, tac: null, tacT: 0, tired: 0, rest: 0, dir: Math.random() < 0.5 ? -1 : 1,
         stalk: T.biome(x, z) === BIOME.AARNI, nerve: 0, look: 0, watchT: 0, lookT: 0, spot: null, spotT: 0, flee: 0, twigT: 2, lostT: 0, lost: 0, near: false, hunt: true,
       });
       return;
     }
   }
 
+  // Horjahdus: hyökkäys katkeaa, ja hiisi on hetken puolustuskyvytön
+  stun(h, T) {
+    const a = h.act.Hit; h.atk = null; h.busy = T; h.atkCd = Math.max(h.atkCd, T + 0.35); h.reel = { t: 0, T }; h.speed *= 0.3;
+    if (h.cur === 'Hit') a.reset().play(); else play(h, 'Hit', 0.08);
+    a.timeScale = Math.max(0.5, Math.min(1, a.getClip().duration / T));
+  }
+  // Pelaaja torjui iskun juuri oikealla hetkellä
+  parried(h, player) {
+    const d = Math.hypot(h.pos.x - player.pos.x, h.pos.z - player.pos.z) || 1;
+    h.kx = (h.pos.x - player.pos.x) / d * 1.2; h.kz = (h.pos.z - player.pos.z) / d * 1.2;   // jää lyöntietäisyydelle vastaiskua varten
+    this.stun(h, 1.7);
+  }
+
+  // Iskut eivät horjauta eivätkä keskeytä hiiden omaa lyöntiä: vain oikea-aikainen torjunta (ohje 326)
   damage(h, amount, kx, kz) {
     if (h.dead) return;
     h.hp -= amount;
@@ -116,12 +131,11 @@ export class HiisiManager {
     if (h.stalk) { h.stalk = false; h.noticed = true; }   // paljastui: vaaniminen loppuu
     floatDamage('hiisi', h, h.pos.x, h.pos.y + 2.4 * h.s, h.pos.z, amount);
     h.flash = 0.15;
-    h.kx = kx * 7; h.kz = kz * 7;
+    const kn = h.atk || h.reel ? 1.2 : 3; h.kx = kx * kn; h.kz = kz * kn;
     this.sfx.hit();
     this.particles.emit(h.pos.x, h.pos.y + 1.2, h.pos.z, 10, 0x2a3320, { speed: 3, up: 2 });
-    if (h.hp > 0 && h.hp < 28 && !h.fled && Math.random() < 0.7) { h.fled = true; h.atk = null; this.leave(h); }   // haavoittuneena pakenee kerran
+    if (h.hp > 0 && h.hp < h.maxHp * 0.35 && !h.fled && Math.random() < 0.7) { h.fled = true; h.atk = null; this.leave(h); }   // haavoittuneena pakenee kerran
     if (h.hp <= 0) this.kill(h);
-    else if (!h.atk && h.stagger <= 0) { h.stagger = 1.6; h.busy = 0.4; play(h, 'Hit', 0.06); }   // horjahtaa, mutta ei jää jumiin iskusarjaan
   }
 
   kill(h) {
@@ -321,10 +335,10 @@ export class HiisiManager {
         if (h.burn > 0.5) {
           if (!h.panic) {
             h.panic = this.shade(h.pos) || { x: h.pos.x + (h.pos.x - player.pos.x), z: h.pos.z + (h.pos.z - player.pos.z), none: true };
-            h.atk = null; h.stalk = false; h.busy = 0.35; h.zig = Math.random() * 6; play(h, 'Hit', 0.08);
+            h.atk = null; h.stalk = false; h.busy = 0.35; h.zig = Math.random() * 6; h.act.Hit.timeScale = 1; play(h, 'Hit', 0.08);
             this.sfx.shriek(Math.max(0.2, 1 - Math.hypot(player.pos.x - h.pos.x, player.pos.z - h.pos.z) / 50));
           }
-          h.hp -= dt * 6;
+          h.hp -= dt * 12;
           if (h.hp <= 0) { this.kill(h); continue; }
         }
       } else h.burn = h.burn > 0 ? Math.max(0, h.burn - dt * 0.6) : h.burn;
@@ -380,7 +394,7 @@ export class HiisiManager {
       }
       let ml = Math.hypot(mx, mz);
       if (ml > 1) { mx /= ml; mz /= ml; ml = 1; }
-      h.busy -= dt; h.stagger -= dt; h.atkCd -= dt;
+      h.busy -= dt; h.atkCd -= dt;
       if (h.roarT > 0 && (h.roarT -= dt) <= 0) this.sfx.roar(Math.max(0.25, 1 - d / 45));
       const still = h.atk || h.busy > 0 || (d < 1.5 && !free);
       h.speed += ((still ? 0 : ml * top) - h.speed) * Math.min(1, dt * (still ? 5 : 2.2));   // iso ruho lähtee ja pysähtyy hitaasti
@@ -420,13 +434,13 @@ export class HiisiManager {
         if (!K.done && K.t >= K.A.hit) {
           K.done = true;
           const front = (dx * Math.sin(h.facing) + dz * Math.cos(h.facing)) / d;
-          if (d < K.A.reach * h.s && front > K.A.arc && Math.abs(player.pos.y - h.pos.y) < 2 && player.alive) player.damage(K.A.dmg, game, h.pos);
+          if (d < K.A.reach * h.s && front > K.A.arc && Math.abs(player.pos.y - h.pos.y) < 2 && player.alive) player.damage(K.A.dmg, game, h.pos, () => this.parried(h, player));
           if (K.name === 'Attack_Slam') {
             this.sfx.slam(Math.max(0.2, 1 - d / 30));
             this.particles.emit(h.pos.x + Math.sin(h.facing) * 1.1, h.pos.y + 0.15, h.pos.z + Math.cos(h.facing) * 1.1, 16, 0x4a3a26, { speed: 2.6, up: 1.8 });
           }
         }
-        if (K.t >= h.act[K.name].getClip().duration - 0.12) {
+        if (h.atk && K.t >= h.act[K.name].getClip().duration - 0.12) {
           h.atkCd = K.A.pause; h.atk = null;
           const q = Math.random();   // iskun jälkeen: perääntyy, kiertää tai jatkaa heti päälle
           this.pick(h, q < 0.45 ? 'back' : q < 0.7 ? 'circle' : 'charge');
@@ -443,7 +457,14 @@ export class HiisiManager {
       lookAt(h, !h.atk && h.busy <= 0 && !h.panic && !h.fire && !(h.lost > 0) && (h.noticed || h.stalk) && d < 45 ? wrapAngle(face - h.facing) : 0, dt);
       if (h.flash > 0) { h.flash -= dt; h.skin.color.setRGB(2.2, 0.9, 0.7); } else if (h.burn > 0) { const k = Math.min(1, h.burn) * (0.75 + 0.25 * Math.sin(h.burn * 23)); h.skin.color.setRGB(1 + 1.3 * k, 1 + 0.25 * k, 1 - 0.3 * k); } else h.skin.color.setScalar(charK(h));
       h.group.position.copy(h.pos);
-      h.group.rotation.y = h.facing;
+      let tx = 0, tz = 0;
+      if (h.reel) {   // ruho kallistuu taakse ja huojuu
+        const R = h.reel; R.t += dt;
+        const u = R.t / R.T, s01 = (x) => { const q = Math.min(1, Math.max(0, x)); return q * q * (3 - 2 * q); }, e = s01(R.t / 0.2) * (1 - s01((u - 0.45) / 0.55));
+        tx = -0.24 * e; tz = 0.1 * e * Math.sin(R.t * 5.5);
+        if (u >= 1) h.reel = null;
+      }
+      h.group.rotation.set(tx, h.facing, tz, 'YXZ');
     }
     this.dread += (dread - this.dread) * Math.min(1, dt * 0.8);
   }

@@ -17,7 +17,7 @@ import glb from '../assets/models/susi_peli.glb';
 const wrap = (a) => { while (a > Math.PI) a -= Math.PI * 2; while (a < -Math.PI) a += Math.PI * 2; return a; };
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const rnd = (a, b) => a + Math.random() * (b - a);
-const HP = 44, BITE = { from: 0.58, to: 0.72, reach: 1.75, arc: 0.55, dmg: 4 };
+const HP = 56, BITE = { from: 0.58, to: 0.72, reach: 1.75, arc: 0.55, dmg: 4 };
 const GAIT = { Walk: 0.68, Trot: 1.5, Lope: LOPE.v, Gallop: GALLOP.v };                      // m/s, kun mallin koko = 1
 const LOOP = { Idle: 1, Walk: 1, Trot: 1, Lope: 1, Gallop: 1 };
 // Missä sudet elävät: [todennäköisyys päivällä, yöllä, lauman koko enintään]. Niitylle eksytään vain yöllä.
@@ -93,9 +93,17 @@ export class WolfManager {
     return pack;
   }
 
+  // Pelaaja torjui puraisun oikealla hetkellä: susi kimpoaa ja on hetken sekaisin
+  parried(w, player) {
+    const P = w.pack, d = Math.hypot(w.pos.x - player.pos.x, w.pos.z - player.pos.z) || 1;
+    w.kx = (w.pos.x - player.pos.x) / d * 3; w.kz = (w.pos.z - player.pos.z) / d * 3;
+    w.atk = null; w.busy = 1.3; w.cd = 2.2; w.speed = 0; if (P.turn === w) { P.turn = null; P.wait = 1.6; }
+    this.sfx.susivinku(0.5); this.play(w, 'Hit', 0.05); w.act.Hit.timeScale = 0.55;
+  }
+
   damage(w, amount, kx, kz, game) {
     if (w.dead) return;
-    w.hp -= amount; w.flash = 0.14; w.kx = kx * 5; w.kz = kz * 5;
+    w.hp -= amount; w.flash = 0.14; const kn = w.atk || w.busy > 0 ? 1.2 : 2.5; w.kx = kx * kn; w.kz = kz * kn;
     this.sfx.hit(); floatDamage('wolf', w, w.pos.x, w.pos.y + 1.15 * w.s, w.pos.z, amount);
     this.particles.emit(w.pos.x, w.pos.y + 0.6, w.pos.z, 9, 0x7a1414, { speed: 2.4, up: 1.6, grav: -9, life: 0.6 });
     const P = w.pack;
@@ -109,7 +117,7 @@ export class WolfManager {
     this.sfx.susivinku(0.6);
     if (w.hp < w.maxHp * 0.4 && !w.bold && !(w.bold = Math.random() < 0.55)) { w.run = 12; w.atk = null; if (P.turn === w) P.turn = null; if (P.size < 2 || Math.random() < 0.4) this.flee(P, 12); return; }   // haavoittunut pakenee
     if (P.mood !== 'hunt' && P.mood !== 'flee') this.hunt(P);                                  // päivälläkin puolustautuu
-    if (!w.atk || w.atk.t < 0.35) { w.atk = null; w.busy = 0.42; this.play(w, 'Hit', 0.05); }
+    // isku ei horjauta eikä keskeytä puraisua: vain oikea-aikainen torjunta (ohje 326)
   }
 
   hunt(P) { P.mood = 'hunt'; P.t = 0; P.tired = 0; P.lost = 0; P.turn = null; }
@@ -262,10 +270,10 @@ export class WolfManager {
         if (!K.done && K.t >= BITE.from) {
           const front = (dx * Math.sin(w.facing) + dz * Math.cos(w.facing)) / d;
           if (!K.snap) { K.snap = true; this.sfx.puraisu(clamp(1.1 - d / 25, 0.2, 1)); }
-          if (d < BITE.reach * w.s && front > BITE.arc && Math.abs(p.y - w.pos.y) < 1.3 && player.alive) { K.done = true; player.damage(BITE.dmg, game, w.pos); }
+          if (d < BITE.reach * w.s && front > BITE.arc && Math.abs(p.y - w.pos.y) < 1.3 && player.alive) { K.done = true; player.damage(BITE.dmg, game, w.pos, () => this.parried(w, player)); }
           else if (K.t > BITE.to) K.done = true;
         }
-        if (K.t >= 1.22) { w.atk = null; w.cd = rnd(1.2, 2.4); w.back = rnd(1.2, 2.2); w.dir = Math.random() < 0.5 ? 1 : -1; if (P.turn === w) { P.turn = null; P.wait = rnd(0.8, 2.2); } }
+        if (w.atk && K.t >= 1.22) { w.atk = null; w.cd = rnd(1.2, 2.4); w.back = rnd(1.2, 2.2); w.dir = Math.random() < 0.5 ? 1 : -1; if (P.turn === w) { P.turn = null; P.wait = rnd(0.8, 2.2); } }
       } else if (P.mood === 'hunt' && P.turn === w && d < 2.4 && w.busy <= 0 && w.cd <= 0 && Math.abs(wrap(Math.atan2(dx, dz) - w.facing)) < 0.7 && player.alive && game.state === 'play') {
         w.atk = { t: 0, done: false }; this.play(w, 'Bite', 0.1);
       }

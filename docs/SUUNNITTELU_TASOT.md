@@ -315,7 +315,10 @@ Kuu on kalevalainen tulkinta: kultainen tai hopeinen, "kumottava" elävä kiekko
 - **Sarja väsyttää:** perättäisten osumien hinta kasvaa kertoimilla 1 / 1,4 / 1,9 / 2,5 / 3,2 (`COMBO_ST`). Sarja nollautuu, kun edellisestä osumasta on 1,2 s. Koskee nuijaa, puukkoa, soihtua ja nyrkkiä. Kirveillä ja muilla hitailla esineillä hinta on tasainen.
 - **Huti horjauttaa:** sarja katkeaa, aseen paino vie askeleen eteen, eikä voi lyödä eikä juosta. Kesto `WEAPONS.huti` (nyrkki 0,6, puukko 0,65, soihtu 0,85, nuija 1,1, muut 1,15 s), ja kesken sarjan enintään 0,3 s lisää. Suojan saa nostettua, kun horjahduksesta on mennyt 60 %.
 - **Ei horjahdusta:** puuhun tai kiveen osuessa, kaatuneen eläimen kohdalla, eikä kirveellä, sarvihakulla tai nyrkillä, kun ketään ei ole 10 metrin sisällä. Puunhakkuu ei siis kärsi.
-- Avoinna käyttäjälle: hiiden horjahtaminen vasta kolmannesta iskusta, oikeaan aikaan tehty torjunta, väistöaskel ja hiiden kestävyys (nyt 3 nuijan osumaa).
+- **Viholliset lyövät läpi (ohje 326):** iskut eivät horjauta hiittä, sutta eivätkä maahista eivätkä keskeytä niiden omaa lyöntiä. Osuma näkyy välähdyksenä, lukuna ja pienenä tönäisynä. Vain oikea-aikainen torjunta horjauttaa.
+- **Oikea-aikainen torjunta:** suoja nostettu enintään 0,25 s ennen osumaa: ei vahinkoa eikä kestävyyden menetystä, hiisi sekaisin 1,7 s, susi 1,3 s, maahinen reilun sekunnin. Suojan on pitänyt olla alhaalla 0,45 s, joten näpyttely ei auta. Pohjassa pidetty suoja toimii kuten ennen.
+- **Väistö:** suoja + välilyönti, 15 kestävyyttä, 2 m liikesuuntaan (muuten taaksepäin), katse kääntyy lähimpään viholliseen. Isku menee ohi ensimmäiset 0,3 s. Kesken lyönnin tai horjahduksen ei voi väistää.
+- **Kesto:** hiisi 120 (ennen 60), susi 56 (44), maahinen 55 (40), hirvi 110 (90), peura 55 (45). Jänis ja linnut ennallaan, jotta pienriista kaatuu yhdestä osumasta. Auringon poltto ja nuoli tekevät hiiteen enemmän vahinkoa samassa suhteessa, joten ne eivät heikentyneet paljon.
 
 ## Eläinten ja hiisien paino (ohjeet 319 ja 322)
 - Liikkeen pitää näyttää painavalta: vauhti kiihtyy ja hidastuu, suunta kaartuu, ja askelten tahti seuraa vauhtia.

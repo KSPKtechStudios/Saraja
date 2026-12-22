@@ -20,6 +20,7 @@ const BUTTONS = [
   ['attack', 'LYÖ', 'Attack', 'big'],
   ['jump', 'HYPPY', 'Space', 'mid'],
   ['block', 'SUOJAA', 'Block', ''],   // pito = kädet kasvoille
+  ['dodge', 'VÄISTÖ', 'Dodge', ''],
   ['use', 'E', 'KeyE', ''],
   ['fire', 'NUOTIO', 'KeyB', ''],
   ['eat', 'SYÖ', 'KeyF', ''],

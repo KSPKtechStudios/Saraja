@@ -28,7 +28,7 @@ export const SPECIES = {
   hirvi: {
     // hirvi: suuri ja raskas; käynti hidas ja pitkin askelin, pakoon raskas ravi polvet korkealla.
     // Peura: kevyempi, pakenee laukaten ja välillä loikaten (bound = loikkien väli s). cry = parkaisu osumasta (audio.js)
-    name: 'Hirvi', cry: 'hirviparka', glb: hirviGlb, herd: [1, 2], scale: [1.25, 1.42], walk: 0.95, trot: 4.2, flee: 5.6, cruise: 4.3, hp: 90, loot: { raakaliha: 5, nahka: 2, luu: 2, sarvi: 1 },
+    name: 'Hirvi', cry: 'hirviparka', glb: hirviGlb, herd: [1, 2], scale: [1.25, 1.42], walk: 0.95, trot: 4.2, flee: 5.6, cruise: 4.3, hp: 110, loot: { raakaliha: 5, nahka: 2, luu: 2, sarvi: 1 },
     legLen: 1.32, r: 0.55, half: 0.95, labelY: 2.45, plateY: 1.6, sight: 44, hear: 1.0, smell: 70, fleeDist: 24, run: [70, 170], turn: 1.7, zig: 0.08, antler: 0.55,
     weight: 0.45,
     // jalkojen IK-askellajit (gait.js); pituudet mallin yksiköissä (lavan korkeus 1,32), kulmat radiaaneina.
@@ -42,7 +42,7 @@ export const SPECIES = {
     },
   },
   peura: {
-    name: 'Peura', cry: 'peuraparka', glb: peuraGlb, herd: [2, 4], scale: [0.88, 1.06], walk: 0.9, trot: 3.2, flee: 7.4, cruise: 5.0, bound: [1.6, 3.4], hp: 45, loot: { raakaliha: 3, nahka: 1, luu: 1 },
+    name: 'Peura', cry: 'peuraparka', glb: peuraGlb, herd: [2, 4], scale: [0.88, 1.06], walk: 0.9, trot: 3.2, flee: 7.4, cruise: 5.0, bound: [1.6, 3.4], hp: 55, loot: { raakaliha: 3, nahka: 1, luu: 1 },
     legLen: 0.8, r: 0.38, half: 0.62, labelY: 1.62, plateY: 1.15, sight: 52, hear: 1.25, smell: 50, fleeDist: 32, run: [40, 110], turn: 3.0, zig: 0.4, antler: 0.85,
     weight: 0.55,
     ik: {

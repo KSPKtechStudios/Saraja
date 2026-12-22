@@ -12,7 +12,7 @@ import { groundModel } from './drops.js';
 import { BIOME } from './terrain.js';
 import glb from '../assets/models/maahinen.glb';
 
-const HP = 40, SCALE = 1.42;                       // noin 1,1 m korkea
+export const HP = 55, SCALE = 1.42;                       // noin 1,1 m korkea
 // askelten vauhti animaatioissa (m/s, kun mallin koko = 1; mitattu tukijalasta askeleen pidennyksen jälkeen)
 const SNEAK_A = 0.38, RUN_A = 2.1, SNEAK_V = 0.8, RUN_V = 3.6;
 const CONE_DMG = 2, STICK_DMG = 3, MERCY = 8;      // MERCY: tämän alle elinvoiman mennessä se vain säikyttelee
@@ -132,7 +132,7 @@ export class Maahiset {
   damage(m, n, fx, fz, game) {
     if (m.dead || m.st === 'dive') return;
     if (m.st === 'mound') this.wake(m);
-    m.hp -= n; m.flash = 0.15; m.kx = fx * 5; m.kz = fz * 5; m.tricks = Math.min(m.tricks, 2);
+    m.hp -= n; m.flash = 0.15; { const kn = m.st === 'whack' ? 0.8 : 2.5; m.kx = fx * kn; m.kz = fz * kn; } m.tricks = Math.min(m.tricks, 2);
     floatDamage('maahinen', m, m.pos.x, m.pos.y + 0.92 * SCALE, m.pos.z, n);
     this.sfx.hit(); this.particles.emit(m.pos.x, m.pos.y + 0.6, m.pos.z, 10, 0x5f7a34, { speed: 2.2, up: 2.4 });
     if (m.loot) this.giveBack(m, game);
@@ -140,7 +140,7 @@ export class Maahiset {
       // tarpeeksi saanut: pudottaa sienet päästään ja sukeltaa maan alle
       this.drops.add('sieni', 1 + (Math.random() < 0.5 ? 1 : 0), null, m.pos.x, m.pos.y + 0.8, m.pos.z, { x: rnd(-1, 1), y: 2.6, z: rnd(-1, 1) });
       this.set(m, 'hurt'); m.beaten = true; game?.ui.toast('Maahinen sai tarpeekseen.', 'good');
-    } else this.set(m, 'hurt');
+    } else if (m.st !== 'whack' && m.st !== 'hurt') this.set(m, 'scurry');   // ei horjahda iskusta (ohje 326): pinkaisee karkuun, ja aloitettu lyönti menee loppuun
   }
   giveBack(m, game) {
     for (const [k, n, f] of m.loot) { const a = rnd(0, 6.28); this.drops.add(k, n, f || null, m.pos.x, m.pos.y + 0.7, m.pos.z, { x: Math.sin(a) * 1.2, y: 3, z: Math.cos(a) * 1.2 }).own = 6; }
@@ -269,10 +269,11 @@ export class Maahiset {
         if (m.t > 0.38 && m.t < HIT_T && d > 0.9) { mx = Math.sin(m.facing); mz = Math.cos(m.facing); v = 2; }   // loikka iskuun
         if (!m.done && m.t >= HIT_T) {
           m.done = true; m.whacks = (m.whacks || 0) + 1;
-          const front = ux * Math.sin(m.facing) + uz * Math.cos(m.facing);
-          if (d < 1.55 && front > 0.5 && player.alive && Math.abs(player.pos.y - m.pos.y) < 1.2) { if (player.hp > MERCY) player.damage(STICK_DMG, game, m.pos); m.hits = 1; }
+          const front = ux * Math.sin(m.facing) + uz * Math.cos(m.facing); let parry = false;
+          if (d < 1.55 && front > 0.5 && player.alive && Math.abs(player.pos.y - m.pos.y) < 1.2) { if (player.hp > MERCY) player.damage(STICK_DMG, game, m.pos, () => { parry = true; }); m.hits = 1; }
           this.particles.emit(m.pos.x + Math.sin(m.facing) * 0.7, m.pos.y + 0.1, m.pos.z + Math.cos(m.facing) * 0.7, 6, 0x5a4630, { speed: 1.4, up: 1.2 });
           this.sfx.tomahdys(Math.max(0.15, 0.7 - d / 30));
+          if (parry) { this.set(m, 'hurt'); m.t = -0.8; m.kx = -ux * 2.5; m.kz = -uz * 2.5; break; }   // torjuttu: kimpoaa taaksepäin ja huojuu hetken
         }
         if (m.t >= dur('Hyökkäys') - 0.1) this.set(m, 'scurry');
         break;

@@ -190,6 +190,7 @@ export class Sfx {
   }
 
   swish() { this.noise(0.15, 1800, 0.8, 0.12, 'bandpass'); }
+  torju() { this.noise(0.07, 2400, 2.2, 0.55); this.tone(520, 0.16, 'triangle', 0.22, 300); this.tone(1180, 0.09, 'square', 0.05); }   // oikea-aikainen torjunta
   chop() { this.noise(0.12, 900, 1.2, 0.7); this.tone(140, 0.08, 'square', 0.12); }
   stone() { this.noise(0.09, 2600, 2, 0.6); this.tone(900, 0.05, 'square', 0.06); }
   // tulenteko: vesi kuumalle kivelle sihisee höyrynä, ja kallio halkeaa ritisten ja paukahtaen

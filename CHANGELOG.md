@@ -3,7 +3,13 @@
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
 ## [Julkaisematon]
+### Lisätty
+- **Oikea-aikainen torjunta:** juuri ennen osumaa nostettu suoja torjuu iskun kokonaan ja horjauttaa vihollisen.
+- **Väistöaskel:** suoja ylhäällä ja välilyönti (puhelimella VÄISTÖ). Väistön alussa isku menee ohi.
 ### Muutettu
+- **Viholliset eivät enää horjahda iskuista**, vaan lyövät läpi: vain oikea-aikainen torjunta horjauttaa.
+- Hiisi kestää noin viisi nuijan osumaa.
+- Susi, maahinen, hirvi ja peura kestävät hieman enemmän.
 - **Iskusarja väsyttää:** jokainen osuma putkeen maksaa enemmän kestävyyttä kuin edellinen (nuija, puukko, soihtu ja nyrkki).
 - **Huti horjauttaa:** ohi lyönti katkaisee sarjan, ja hahmo horjahtaa hetken pystymättä lyömään.
 

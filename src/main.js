@@ -54,6 +54,9 @@ const LOAD_TIPS = [
   'Hiidet heräävät, kun yö laskeutuu. Pysy tulen lähellä.',
   'Juokseminen kuluttaa kestävyyttä. Hengähdä välillä.',
   'Jokainen osuma putkeen vie enemmän kestävyyttä kuin edellinen. Huti horjauttaa, joten lyö vasta, kun vihollinen on lähellä.',
+  'Nosta suoja juuri ennen osumaa: vihollinen horjahtaa ja saat paikan vastaiskulle. Suojan pitäminen koko ajan ylhäällä ei riitä.',
+  'Väistä painamalla välilyöntiä, kun suoja on ylhäällä. Väistön alussa isku menee ohi.',
+  'Vihollinen ei horjahda iskuistasi, vaan lyö läpi. Torju tai väistä sen isku.',
   'Syö marjoja (F), kun elinvoima on vähissä.',
   'Aarnimetsän jättiläiset ovat seisseet satoja vuosia. Niiden kaatamiseen tarvitaan sitkeyttä.',
 ];
@@ -1227,6 +1230,7 @@ class Game {
     } else {
       K.push([focus?.kind === 'chop' ? 'Kaada' : focus?.kind === 'mine' ? 'Louhi' : 'Lyö', 'LMB']);
       if (!p.swimming) K.push(['Suojaa', 'RMB']);
+      if (p.blocking || p.dodge) K.push(['Väistä', 'Väli']);
       if (!p.swimming) K.push([p.sneak ? 'Nouse' : 'Hiivi', 'Ctrl']);
       if (!p.swimming && !p.sneak) K.push(['Juokse', 'Shift']);
       if (Object.keys(FOODS).some((k) => this.inv.count(k))) K.push(['Syö', 'F']);

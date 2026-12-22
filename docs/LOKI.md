@@ -5,6 +5,8 @@ Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi
 ## 2026-12-22 — Taistelu: sarjan hinta ja huti (ohje 324)
 - `COMBO_ST` (`src/inventory.js`), `comboCost` ja `struck` (`src/player.js`), `missed` ja iskun tulos (`resolveSwing`, `src/main.js`).
 - Mitattu pelissä, kestävyys 60: nuija 3 osumaa (13, 18, 25), puukko 5, soihtu 3, nyrkki 4.
+- Torjunta, väistö ja kesto (ohje 325): `damage(…, parried)`, `startDodge` (`src/player.js`), `stun` ja `parried` (`src/hiisi.js`, `src/wolves.js`), maahisella tila `hurt`.
+- Mitattu pelissä: hiisi 5 osumaa nuijalla ja kirveellä, ei horjahda iskuista (ohje 326); torjunta 0,15 s ennen osumaa vie vahingon nollaan, 0,4 s ennen ei; väistö 2,0 m.
 - Puukon vasen käsi putosi hudin jälkeen yhdessä ruudussa, koska puukon liike loppui ennen horjahdusta: korjattu.
 
 ## 2026-12-22 — Nuijan oma isku, jänis ja hiidet rauhallisemmiksi (v0.101.3)
