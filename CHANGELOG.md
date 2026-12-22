@@ -2,6 +2,11 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
+## [0.99.1] — 2026-12-22
+### Muutettu
+- **Hiiden liike:** uusi raskas kävely, hiipivä lönkytys ja juoksu. Kädet eivät enää harita sivuille, ja pää kääntyy sinua kohti.
+- **Maahisia on enemmän:** mättäitä on ympärilläsi jopa kuusi, ne heräävät kauempaa, ja jos et huomaa niitä, lähin lähtee itse perääsi.
+
 ## [0.99.0] — 2026-12-22
 ### Lisätty
 - **Maahinen:** mäntymetsän ja aarnimetsän jekuttaja. Se makaa mättäänä, kunnes tulet viereen, ponkaisee esiin, nauraa, viskoo käpyjä, hiipii selän taakse ja näpäyttää kepillä. Vahinko on pientä, eikä se koskaan tapa.

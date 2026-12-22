@@ -2,6 +2,10 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
+## 2026-12-22 — Hiiden askellukset ja maahisten määrä (v0.99.1)
+- Hiiden kävely ja juoksu lasketaan nyt itse (`src/hiisigait.js`), koska mallin animaatioissa kädet harittivat ja askel oli liian lyhyt. Pelkkä vauhdin hidastus v0.99.0:ssa ei korjannut vikaa.
+- Maahisia ilmestyy enemmän ja lähemmäs. Viiden minuutin kävelyssä kohtaamisia on 3–4, aiemmin 2.
+
 ## 2026-12-22 — Maahinen ja esineiden pudottaminen (v0.99.0)
 - Käyttäjän maahismalli (`assets/models/maahinen.glb`) peliin, `src/maahinen.js`. Kaikki 12 animaatiota käytössä. Juoksun ja hiipimisen askelta pidennettiin koodissa, jotta lyhyet jalat eivät luista.
 - Maahan pudotetut esineet (`src/drops.js`), koska maahisella ei muuten ollut varastettavaa. Näppäin on Q Minecraftin tapaan, joten Väinämöisen laulu siirtyi T:hen.
