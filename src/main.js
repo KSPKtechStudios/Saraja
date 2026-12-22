@@ -7,6 +7,8 @@ import { Player } from './player.js';
 import { HiisiManager, loadHiisiModel } from './hiisi.js';
 import { SkyBirds } from './birds.js';
 import { WildBirds, loadBirdModel } from './wildbirds.js';
+import { Drops } from './drops.js';
+import { Maahiset, loadMaahinenModel } from './maahinen.js';
 import { AnimalManager, loadAnimalModels } from './animals.js';
 import { HareManager, loadHareModel } from './hares.js';
 import { BuildUI } from './buildui.js';
@@ -27,7 +29,7 @@ import { MiniMap } from './minimap.js';
 import { Input } from './input.js';
 import { TouchControls, isTouchDevice } from './touch.js';
 import { GODS, INTRO, ITEM_NAMES } from './lore.js';
-import { Inventory, ITEMS, WEAPONS } from './inventory.js';
+import { Inventory, ITEMS, WEAPONS, itemInfo } from './inventory.js';
 
 // inventaarion ollessa auki pelaajan ohjaus on vapaa (ukko seisoo paikallaan, maailma jatkaa)
 const NULL_INPUT = { down: () => false, consume: () => false, moveX: 0, moveZ: 0, moveMag: 0 };
@@ -156,6 +158,7 @@ class Game {
       awake: this.world.seitas.filter((s) => s.awake).map((s) => s.god.id),
       t: this.sky.t, day: this.sky.day, respawn: this.respawn, won: this.won,
       buffs: (p.buffs || []).map((b) => [b.k, Math.round(b.t)]), markers: this.map?.markers || [], builds: this.builds?.toJSON() || [],
+      drops: this.drops?.toJSON() || [], stash: [...(this.maahiset?.stash || []), ...(this.maahiset?.list || []).flatMap((m) => m.loot || [])],
     };
     try { localStorage.setItem(SAVE_KEY, JSON.stringify(data)); } catch { /* tallennustila täynnä */ }
   }
@@ -195,6 +198,9 @@ class Game {
     this.hares = new HareManager(this.scene, this.world);
     this.birds = new SkyBirds(this.scene, this.world);
     this.wild = new WildBirds(this.scene, this.world, this.particles, this.sfx);
+    this.drops = new Drops(this.scene, this.world, this.particles); this.drops.load(save?.drops);
+    this.maahiset = new Maahiset(this.scene, this.world, this.particles, this.sfx, this.drops, this.grass);
+    this.maahiset.stash = (Array.isArray(save?.stash) ? save.stash : []).filter((s) => ITEMS[s[0]] && s[1] > 0);
     this.plates = new Plates(this);
     this.arrows?.clear(); this.arrows = new Arrows(this.scene, this.world);
     this.map ||= new GameMap(this);
@@ -596,6 +602,11 @@ class Game {
       const dx = h.pos.x - p.pos.x, dz = h.pos.z - p.pos.z, d = Math.hypot(dx, dz);
       if (d < reach && (dx * fx + dz * fz) / Math.max(d, 0.01) > 0.3) { this.hares.damage(h, dmg, p.pos.x, p.pos.z, this); return; }
     }
+    for (const m of this.maahiset.list) {
+      if (m.dead || m.st === 'dive') continue;
+      const dx = m.pos.x - p.pos.x, dz = m.pos.z - p.pos.z, d = Math.hypot(dx, dz);
+      if (d < reach && (dx * fx + dz * fz) / Math.max(d, 0.01) > 0.35) { this.maahiset.damage(m, Math.min(20, dmg), fx, fz, this); return; }
+    }
     for (const b of this.wild.list) {
       if (b.dead || b.pos.y > p.pos.y + 2.6) continue;
       const dx = b.pos.x - p.pos.x, dz = b.pos.z - p.pos.z, d = Math.hypot(dx, dz);
@@ -767,6 +778,8 @@ class Game {
       const d = Math.hypot(it.x - p.pos.x, it.z - p.pos.z);
       if (d < bd) { bd = d; best = { kind: 'pick', target: it }; }
     }
+    const dr = this.drops.near(p.pos.x, p.pos.z);
+    if (dr && dr.dist < bd) best = { kind: 'drop', target: dr.d };
     if (best) return best;
     const bo = this.builds?.focus(p.pos.x, p.pos.z);
     if (bo) return { kind: 'build', target: bo };
@@ -801,6 +814,10 @@ class Game {
       this.particles.emit(a.pos.x, a.pos.y + 0.4, a.pos.z, 12, 0x7a1414, { speed: 2, up: 2, life: 0.7 });
       // nyljetty raato vajoaa pois
       if (a.group) setTimeout(() => { a.group.visible = false; if (a.deadT !== undefined) a.deadT = 1e9; }, 400);
+    } else if (focus.kind === 'drop') {
+      const o = focus.target, left = this.inv.addCell(o);
+      if (left < o.n) { this.sfx.pick(); this.ui.toast(`+${o.n - left} ${ITEM_NAMES[o.k]}`, 'good'); this.ui.inv(this.inv); }
+      if (left > 0) { o.n = left; this.ui.toast('Reppu on täynnä.', 'bad'); } else this.drops.remove(o);
     } else if (focus.kind === 'relight') {
       // sammunut soihtu sytytetään nuotiosta
       const s = this.inv.slots[this.ui.sel];
@@ -848,6 +865,21 @@ class Game {
       setTimeout(() => { this.sfx.kantele(14); this.ui.showWin(); if (document.pointerLockElement) document.exitPointerLock(); }, 5000);
     }
     this.save();
+  }
+
+  // Esine maahan pelaajan eteen (reppu: raahaus paneelien ohi, peli: T)
+  dropItem(k, n, f = null) {
+    const p = this.player, a = p.facing, s = 1.7;
+    if (this.state !== 'play' || !p.alive) return false;
+    this.drops.add(k, n, f, p.pos.x + Math.sin(a) * 0.4, p.pos.y + 1.05, p.pos.z + Math.cos(a) * 0.4, { x: Math.sin(a) * s + p.vel.x * 0.4, y: 1.6, z: Math.cos(a) * s + p.vel.z * 0.4 });
+    this.sfx.swish();
+    return true;
+  }
+  dropSelected() {
+    const i = this.ui.sel, s = this.inv.slots[i];
+    if (!s || !this.dropItem(s.k, 1, s.f || null)) return;
+    if (--s.n <= 0) this.inv.slots[i] = null;
+    this.inv.changed(); this.ui.inv(this.inv);
   }
 
   // kerätty tavara reppuun; jos ei mahdu, ylijäämä jää maahan (katoaa)
@@ -1027,19 +1059,22 @@ class Game {
     this.animals.update(dt, p, this.camera, this);
     this.hares.update(dt, p);
     this.wild.update(dt, p, this.sky);
+    this.drops.update(dt, p);
+    this.maahiset.update(dt, p, this);
     this.birds.update(dt, p, this.sky, this.weather.cur, this.biome);
     this.plates.update(dt, p, this.camera);
 
     const focus = open ? null : this.findFocus();
     if (open) {
       for (let i = 0; i < 8; i++) if (inp.consume('Digit' + (i + 1))) this.ui.invui.hotkey(i);
-      for (const c of ['KeyE', 'KeyB', 'KeyF', 'KeyQ', 'Attack', 'Space']) inp.consume(c);
+      for (const c of ['KeyE', 'KeyB', 'KeyF', 'KeyQ', 'KeyT', 'Attack', 'Space']) inp.consume(c);
     } else {
       if (inp.consume('KeyE')) this.interact(focus);
       if (inp.consume('KeyB')) this.build();
       if (inp.consume('KeyF')) this.eat();
       for (let i = 0; i < 8; i++) if (inp.consume('Digit' + (i + 1))) this.ui.selectSlot(i, true);   // pikavalikon paikka (ruoka syödään valitessa)
       if (inp.consume('KeyQ')) this.song();
+      if (inp.consume('KeyT')) this.dropSelected();
     }
 
     let prompt = '';
@@ -1047,6 +1082,7 @@ class Game {
     else if (focus?.kind === 'pick') prompt = `<b>[E]</b> Poimi ${{ lakka: 'lakat', mustikka: 'mustikat', vadelma: 'vadelmat', sieni: 'sienet', risu: 'risu', kelorisu: 'risu', pikkukivi: 'kivi', irtokivi: 'kivi' }[focus.target.type] || 'esine'}`;
     else if (focus?.kind === 'build') prompt = `<b>[E]</b> ${this.builds.label(focus.target)}`;
     else if (focus?.kind === 'carcass') prompt = `<b>[E]</b> ${focus.target.S?.bird ? 'Kyni' : 'Nylje'}: ${focus.target.S ? focus.target.S.name.toLowerCase() : 'jänis'}`;
+    else if (focus?.kind === 'drop') { const o = focus.target; prompt = `<b>[E]</b> Poimi: ${itemInfo(o).name.toLowerCase()}${o.n > 1 ? ` (${o.n})` : ''}`; }
     else if (focus?.kind === 'relight') prompt = '<b>[E]</b> Sytytä soihtu nuotiosta';
     else if (focus?.kind === 'cook') prompt = `<b>[E]</b> Paista liha (${this.inv.count('raakaliha')})`;
     else if (this.cook) prompt = `Liha paistuu… ${Math.ceil(this.cook.dur - this.cook.t)} s`;
@@ -1270,6 +1306,10 @@ class Game {
       v.applyAxisAngle(right, Math.min(skyLook, Math.PI / 2 - Math.asin(Math.max(-1, Math.min(1, v.y))) - 0.02));
       this.camera.lookAt(cam.x + v.x, cam.y + v.y, cam.z + v.z);
     }
+    if (this.maahiset?.scareT > 0) {   // maahinen säikäytti: lyhyt hätkähdys
+      const k = this.maahiset.scareT = Math.max(0, this.maahiset.scareT - dt), a = k * k * 0.22;
+      this.camera.rotateX(Math.sin(k * 70) * a); this.camera.rotateZ(Math.cos(k * 53) * a);
+    }
     if (this.camHook) this.camHook(this.camera);   // testit ja kehitystyökalut: vapaa kamera
   }
 
@@ -1361,6 +1401,7 @@ Promise.all([
   loadTreeModels().catch((e) => console.error('Puumallien lataus epäonnistui, käytetään varamalleja', e)),
   loadAnimalModels().catch((e) => console.error('Eläinmallien lataus epäonnistui', e)),
   loadHiisiModel().catch((e) => console.error('Hiiden lataus epäonnistui', e)),
+  loadMaahinenModel().catch((e) => console.error('Maahisen lataus epäonnistui', e)),
   loadBirdModel().catch((e) => console.error('Lintujen lataus epäonnistui', e)),
   loadHareModel().catch((e) => console.error('Jäniksen lataus epäonnistui', e)),
 ])

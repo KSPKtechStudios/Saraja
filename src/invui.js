@@ -107,6 +107,11 @@ export class InvUI {
       this.hoverSnd(t);
       t.addEventListener('pointerdown', (e) => { e.preventDefault(); if (i !== this.page) { this.setPage(i); this.snd('klikkaus'); } });
     });
+    root.addEventListener('pointerdown', (e) => {   // käsi täynnä, napsautus paneelien ohi: maahan
+      const h = this.hand; if (!h || this.drag || !this.outside(e)) return;
+      const n = e.button === 2 ? 1 : h.n;
+      if (this.g.dropItem(h.k, n, h.f || null)) { h.n -= n; if (h.n <= 0) this.hand = null; this.inv.changed(); this.showHand(); this.render(); }
+    });
     root.addEventListener('contextmenu', (e) => e.preventDefault());
     root.addEventListener('wheel', (e) => { if (!e.target.closest('.recs, .rows, .info')) e.preventDefault(); }, { passive: false });
     $('.slots').addEventListener('pointerdown', (e) => this.down(e));
@@ -306,7 +311,7 @@ export class InvUI {
       this.txt(this.btn, this.making ? 'Valmistetaan…' : 'Valmista');
       this.keys.innerHTML = this.touch ? '' : keyRow(chest
         ? [['Pikasiirto', 'Shift+LMB'], ['Puolet käteen', 'RMB'], ['Valitse määrä', 'Ctrl+LMB'], ['Sulje', 'Tab']]
-        : [['Pikasiirto', 'Shift+LMB'], ['Syö / puolita', 'RMB'], ['Pikavalikkoon', '1–8'], ['Sulje', 'Tab']]);
+        : [['Pikasiirto', 'Shift+LMB'], ['Syö / puolita', 'RMB'], ['Pikavalikkoon', '1–8'], ['Pudota maahan', 'Raahaa ulos'], ['Sulje', 'Tab']]);
       this.updStats();
     }
     for (let i = 0; i < INV_N + (this.chest ? CHEST_N : 0); i++) {
@@ -434,6 +439,17 @@ export class InvUI {
     if (f) return 'f' + f.dataset.f;
     return null;
   }
+  // paneelien ja ruutujen ohi (maailma näkyy läpi) pudotettu esine putoaa maahan pelaajan eteen
+  outside(e) {
+    if (this.page) return false;
+    const hit = (el, m) => { const r = el.getBoundingClientRect(); return r.width > 0 && e.clientX > r.left - m && e.clientX < r.right + m && e.clientY > r.top - m && e.clientY < r.bottom + m; };
+    if (this.slots.some((s) => hit(s.el, 10))) return false;
+    return ![...this.root.querySelectorAll('.pg.on > .villa, .tabs, .sulje, .vit, .qty')].some((el) => getComputedStyle(el).display !== 'none' && hit(el, 2));
+  }
+  throwOut(i) {
+    const s = this.inv.at(i);
+    if (s && this.g.dropItem(s.k, s.n, s.f || null)) { this.inv.put(i, null); this.inv.changed(); this.g.ui.inv(this.inv); }
+  }
   slotFrom(x, y) { const h = this.hitAt(x, y); return typeof h === 'number' ? h : null; }
 
   down(e) {
@@ -483,6 +499,7 @@ export class InvUI {
       this.render();
     }
     if (this.drag || this.hand) Object.assign(this.ghost.style, { left: e.clientX - 8.2 * this.sc + "px", top: e.clientY - 8.2 * this.sc + "px" });
+    this.ghost.classList.toggle('ulos', !!(this.drag || this.hand) && this.outside(e));   // vihje: Pudota maahan
   }
 
   up(e) {
@@ -492,7 +509,8 @@ export class InvUI {
       const j = this.slotFrom(e.clientX, e.clientY), i = this.drag.i;
       this.endDrag(false);
       if (j != null && j !== i) { this.inv.move(i, j); this.pop(j); if (this.inv.at(i)) this.pop(i); this.tick(false); }
-      else this.pop(i);   // pudotus ruudukon ulkopuolelle: esine palaa paikalleen
+      else if (j == null && this.outside(e)) this.throwOut(i);
+      else this.pop(i);   // pudotus ruutujen väliin: esine palaa paikalleen
       this.press = null; this.render();
       return;
     }

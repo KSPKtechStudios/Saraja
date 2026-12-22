@@ -263,6 +263,7 @@ function setup() {
 }
 
 const cache = new Map(), _box = new THREE.Box3(), _sz = new THREE.Vector3(), _ctr = new THREE.Vector3();
+export const itemModel = (k, f = null) => (MODELS[f ? `${k}.${f}` : k] || MODELS[k])?.();   // uusi malli esineestä (maahan pudotetut)
 export const hasModelIcon = (k) => !!MODELS[k];
 
 // palauttaa n x n canvasin (tai null, jos esineellä ei ole mallia)

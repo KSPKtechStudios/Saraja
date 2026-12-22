@@ -29,6 +29,7 @@ palvelinta. Peli tallentuu automaattisesti selaimen `localStorage`en.
 | B | rakenna nuotio (5 puuta + 3 kiveä) |
 | F | syö marja (lakka ensin) |
 | Q | Väinämöisen laulu (siunauksen jälkeen) |
+| T | Pudota valittu esine maahan (repusta: raahaa paneelien ohi) |
 | G | grafiikka: korkea / kevyt (jos peli nykii) |
 | O | grafiikka-asetukset (volumetrinen valo, SSAO, SSR, DOF, bloom, SMAA, filmirae) |
 | P | koko näkymän pikselöinti (1–4) |

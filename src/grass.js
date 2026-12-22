@@ -121,6 +121,16 @@ export class Grass {
     }
   }
 
+  // Kasvaako kohdassa ruohotupas tai saniainen r metrin säteellä (sama arvonta kuin build())
+  covered(x, z, r) {
+    const T = this.world.terrain, seed = this.world.seed + 991, k = Math.ceil(r / CELL) + 1, ci = Math.floor(x / CELL), cj = Math.floor(z / CELL), b = T.biome(x, z);
+    for (let gz = cj - k; gz <= cj + k; gz++) for (let gx = ci - k; gx <= ci + k; gx++) {
+      if (Math.hypot((gx + hash2(gx, gz, seed + 1)) * CELL - x, (gz + hash2(gx, gz, seed + 2)) * CELL - z) > r) continue;
+      if (hash2(gx, gz, seed) <= (DENSITY[b] || 0) || hash2(gx, gz, seed + 9) < (FERNS[b] || 0)) return true;
+    }
+    return false;
+  }
+
   build(cx, cz) {
     const T = this.world.terrain, seed = this.world.seed + 991;
     const n = PATCH / CELL;

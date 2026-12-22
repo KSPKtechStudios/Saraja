@@ -151,6 +151,14 @@ export class Inventory {
     return false;
   }
 
+  // lisää ruudullisen { k, n, f } (myös täytetty astia); palauttaa määrän, joka ei mahtunut
+  addCell({ k, n, f }) {
+    if (!f) return this.add(k, n);
+    for (const i of ADD_ORDER) if (n > 0 && !this.slots[i]) { this.slots[i] = { k, n, f }; n = 0; }
+    this.changed();
+    return n;
+  }
+
   // lisää esineitä; palauttaa määrän, joka ei mahtunut
   add(k, n, slots = this.slots) {
     const max = ITEMS[k]?.stack || 1;
