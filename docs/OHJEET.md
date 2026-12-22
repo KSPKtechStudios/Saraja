@@ -649,3 +649,5 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
 280. "Siinä on Näkki veden rannoille. Ei vielä lisätä, ota nyt alustavasti jemmaan."
 281. "Pitäisikö taivaalle tehdä silloin tällöin lentäviä lintuja, harvemmin lintuaura? Voisin tehdä Claudella lintu-3D-mallin, joka lähtisi välillä puiden oksilta tai maasta lentelemään, ja se olisi oikeasti tapettavissa."
     - "Tee ne taivaan linnut. Ääniä ei edes tarvitse, kun lopuksi tulee kunnon äänet peliin."
+282. "Siinä harakkalintu. Samalle mallille voit varmaan antaa eri tekstuureja ja vähän twiikata sen kokoa ja mallia, että saat eri lintulajeja. Tehdään niin, että se lähtee aina pakoon, jos pelaaja tulee yhtään lähelle. Käytännössä ainoa tapa saada se hengiltä on ampua jousipyssyllä tai keihästää."
+283. "Ja lintujen nimet ei tarvitse olla erikseen, esimerkiksi harakka. Kaikki niistä on vain nimellä lintu ja pudottaa höyheniä ja ehkä jotakin pientä lihaa."

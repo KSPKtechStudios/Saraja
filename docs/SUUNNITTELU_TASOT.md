@@ -211,3 +211,15 @@ Kuu on kalevalainen tulkinta: kultainen tai hopeinen, "kumottava" elävä kiekko
 - **Taivaan linnut** (src/birds.js): korppi, haukka, lokki (veden äärellä), rastasparvi ja joutsenpari silloin tällöin, noin 1,5–4 minuutin välein. Kurkien tai joutsenten aura noin 6–13 minuutin välein. Pelkkä koriste, ei metsästettävissä.
 - Kärkilintu vaihtuu aurassa, siiveniskut kulkevat aaltona haaroja pitkin, ja haukka kaartelee liitäen. Ei yöllä, sateella eikä aarnimetsän yllä.
 - **Myöhemmin:** käyttäjän oma 3D-malli metsästettävälle linnulle, joka lähtee oksalta tai maasta lentoon. Äänet tehdään lopuksi kaikki kerralla.
+
+### Metsästettävät linnut (käyttäjän harakkamalli, ohjeet 282 ja 283)
+
+- Käyttäjän harakkamallista (`assets/models/harakka.glb`) tehdään kuusi eri näköistä lintua: oma tekstuuri (`tools/linnut_tekstuurit.py`)
+  ja pienet muutokset kokoon, nokkaan, pyrstöön, päähän ja vartaloon. Ulkonäön esikuvat: harakka, varis, korppi, kuukkeli, teeri, rastas.
+- **Pelissä kaikkien nimi on vain "Lintu".** Lajinimiä ei näytetä missään (paitsi kehittäjävalikossa).
+- Saalis: 2–4 höyhentä aina ja 1 raaka liha (pienistä vain joka toisesta). Höyhen on uusi materiaali, jolla ei vielä ole reseptiä.
+- Lintu lähtee aina pakoon: juoksija säikäyttää 26 m, kävelijä 19 m ja paikallaan seisova 11 m päästä. Hiipien edestä 8–11 m,
+  sivulta 6 m, suoraan takaa 2,7 m. Käytännössä vain jousi tai keihäs (ulottuma 3,3 m) riittää. Muu parvi pakenee mukana.
+- Istumapaikat ovat näkyviä: latvat, paljaat oksat, kivet, kannot ja maapuut. Maahan laskeudutaan vain, missä heinä ei peitä lintua.
+- Aarnimetsässä ei ole lintuja: hiljaisuus kuuluu sen pelottavuuteen.
+- Koodi: `src/wildbirds.js`, höyhen `src/feather.js`.

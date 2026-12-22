@@ -1,6 +1,7 @@
 // Jousen nuolet: lentävät painovoiman kaarella, osuvat eläimiin, jäniksiin ja hiisiin; maahan osuessaan jäävät
 // pystyyn hetkeksi. Tähtäys kameran keskeltä (pelaajan rinnalta kohti kameran säteen pistettä).
 import * as THREE from 'three';
+import { TYPES } from './world.js';
 import { makeArrow } from './bow.js';
 
 const SPEED = 36, GRAV = 9.8, LIFE_STUCK = 25, DMG = 30;
@@ -57,6 +58,10 @@ export class Arrows {
       if (h.dead) continue;
       if ((p.x - h.pos.x) ** 2 + (p.y - h.pos.y - 0.2) ** 2 + (p.z - h.pos.z) ** 2 < 0.35 * 0.35) { game.hares.damage(h, DMG, p.x - a.vel.x, p.z - a.vel.z, game); return 'gone'; }
     }
+    for (const b of game.wild.list) {
+      if (b.dead) continue;
+      if ((p.x - b.pos.x) ** 2 + (p.y - b.pos.y - 0.12 * b.s) ** 2 + (p.z - b.pos.z) ** 2 < (0.2 + 0.12 * b.s) ** 2) { game.wild.damage(b, DMG, p.x - a.vel.x, p.z - a.vel.z, game, a.vel); return 'gone'; }
+    }
     for (const h of game.hiisi.list) {
       if (h.dead) continue;
       if ((p.x - h.pos.x) ** 2 + (p.z - h.pos.z) ** 2 < 0.6 * 0.6 && p.y > h.pos.y && p.y < h.pos.y + 2.3 * h.s) {
@@ -73,15 +78,19 @@ export class Arrows {
       game.sfx?.chop?.();
       return true;
     }
-    // puut
+    // puut runkoon asti, kivet, kannot ja maapuut todelliseen pintaansa, muut (taimet, juurakot, keot) matalina
     for (const it of game.world.nearbyItems(p.x, p.z, 0.1)) {
-      if (it.r > 0.1 && it.type && Math.hypot(it.x - p.x, it.z - p.z) < it.r && p.y < it.y + 8) { a.stuck = true; a.t = 0; this.thud(p, game); return true; }
+      if (!it.type) continue;
+      let hit;
+      if (it.s || it.cyl || it.log) { const S = game.world.solidAt(it, p.x, p.z, 0); hit = S && p.y < S.h; }
+      else hit = it.r > 0.1 && Math.hypot(it.x - p.x, it.z - p.z) < it.r && p.y < it.y + (TYPES[it.type]?.tree ? 8 : 1.6);
+      if (hit) { a.stuck = true; a.t = 0; this.thud(p, game); return true; }
     }
     return false;
   }
 
   // ohi mennyt nuoli säikäyttää lähellä olevat eläimet
-  thud(p, game) { game.animals.scare(p.x, p.z); game.hares.scare(p.x, p.z); }
+  thud(p, game) { game.animals.scare(p.x, p.z); game.hares.scare(p.x, p.z); game.wild.scare(p.x, p.z); }
 
   clear() { for (const a of this.list) this.scene.remove(a.m); this.list = []; }
 }

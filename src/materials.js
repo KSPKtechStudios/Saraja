@@ -15,6 +15,16 @@ const WIND_LOCAL = `
       #else
         vec3 wLocal = vec3(uWind.x, 0.0, uWind.y);
       #endif`;
+// Sama huojunta suorittimella (linnut istuvat oksilla): v = piste puun mallissa, m = puun matriisi. Kaava kuten windify().
+const _wl = new THREE.Vector3();
+export function windOffset(v, m, light) {
+  const e = m.elements, w = windState.value, t = wind.value, sway = TREE_SWAY * (light ? 1.6 : 1), h = Math.max(v.y - 0.4, 0), h2 = h * Math.max(h, 18), ix = e[12], iz = e[14];
+  _wl.set(e[0] * w.x + e[2] * w.y, e[4] * w.x + e[6] * w.y, e[8] * w.x + e[10] * w.y).normalize();
+  const gust = 0.55 + 0.45 * Math.sin(t * 0.21 + ix * 0.012) * Math.sin(t * 0.13 + iz * 0.015 + 1), ph = t * 0.85 + ix * 0.05 + iz * 0.04;
+  const sw = (Math.sin(ph) + 0.35 * Math.sin(ph * 2.1 + 1.3)) * sway * h2 * gust * (0.3 + w.z * 1.4), lean = sway * h2 * w.z * 4.5 * (0.85 + 0.15 * Math.sin(t * 1.7 + ix * 0.2));
+  v.x += sw + _wl.x * lean; v.z += sw * 0.6 + _wl.z * lean; v.y += _wl.y * lean - lean * lean / Math.max(h, 1) * 0.5;
+  return v;
+}
 // Kasvien tallaus: pelaajan jalkojen jälki. trail[0] = pelaajan nykyinen paikka (pensaat väistävät vain sitä),
 // loput ovat kuljetun reitin pisteitä (0,35 m välein), joiden voimakkuus (w) hiipuu -> ruoho nousee ~7 s kuluessa.
 export const TRAIL_N = 16;

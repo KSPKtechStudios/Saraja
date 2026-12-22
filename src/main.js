@@ -6,6 +6,7 @@ import { WATER_LEVEL, BIOME_NAMES, BIOME } from './terrain.js';
 import { Player } from './player.js';
 import { HiisiManager, loadHiisiModel } from './hiisi.js';
 import { SkyBirds } from './birds.js';
+import { WildBirds, loadBirdModel } from './wildbirds.js';
 import { AnimalManager, loadAnimalModels } from './animals.js';
 import { HareManager, loadHareModel } from './hares.js';
 import { BuildUI } from './buildui.js';
@@ -193,6 +194,7 @@ class Game {
     this.animals = new AnimalManager(this.scene, this.world);
     this.hares = new HareManager(this.scene, this.world);
     this.birds = new SkyBirds(this.scene, this.world);
+    this.wild = new WildBirds(this.scene, this.world, this.particles, this.sfx);
     this.plates = new Plates(this);
     this.arrows?.clear(); this.arrows = new Arrows(this.scene, this.world);
     this.map ||= new GameMap(this);
@@ -594,6 +596,11 @@ class Game {
       const dx = h.pos.x - p.pos.x, dz = h.pos.z - p.pos.z, d = Math.hypot(dx, dz);
       if (d < reach && (dx * fx + dz * fz) / Math.max(d, 0.01) > 0.3) { this.hares.damage(h, dmg, p.pos.x, p.pos.z, this); return; }
     }
+    for (const b of this.wild.list) {
+      if (b.dead || b.pos.y > p.pos.y + 2.6) continue;
+      const dx = b.pos.x - p.pos.x, dz = b.pos.z - p.pos.z, d = Math.hypot(dx, dz);
+      if (d < reach && (dx * fx + dz * fz) / Math.max(d, 0.01) > 0.55) { this.wild.damage(b, dmg, p.pos.x, p.pos.z, this); return; }
+    }
     const cx = p.pos.x + fx * 1.1, cz = p.pos.z + fz * 1.1;
     let best = null, bd = Infinity;
     for (const it of this.world.nearbyItems(cx, cz, 0.9)) {
@@ -763,7 +770,7 @@ class Game {
     if (best) return best;
     const bo = this.builds?.focus(p.pos.x, p.pos.z);
     if (bo) return { kind: 'build', target: bo };
-    const car = this.animals.carcassNear(p.pos.x, p.pos.z) || this.hares.carcassNear(p.pos.x, p.pos.z);
+    const car = this.animals.carcassNear(p.pos.x, p.pos.z) || this.hares.carcassNear(p.pos.x, p.pos.z) || this.wild.carcassNear(p.pos.x, p.pos.z);
     if (car) return { kind: 'carcass', target: car };
     const nf = this.campfires.nearest(p.pos.x, p.pos.z);
     if (nf && nf.dist < 3.2 && this.ui.selectedItem() === 'sammunutsoihtu') return { kind: 'relight', target: nf };
@@ -1019,6 +1026,7 @@ class Game {
     this.hiisi.update(dt, p, this.sky.isNight, this.campfires.list, this);
     this.animals.update(dt, p, this.camera, this);
     this.hares.update(dt, p);
+    this.wild.update(dt, p, this.sky);
     this.birds.update(dt, p, this.sky, this.weather.cur, this.biome);
     this.plates.update(dt, p, this.camera);
 
@@ -1038,7 +1046,7 @@ class Game {
     if (focus?.kind === 'seita') prompt = focus.target.awake ? `<b>[E]</b> Kuuntele: ${focus.target.god.name}` : `<b>[E]</b> Herätä seita: <span style="color:${hex(focus.target.god.color)}">${focus.target.god.name}</span>`;
     else if (focus?.kind === 'pick') prompt = `<b>[E]</b> Poimi ${{ lakka: 'lakat', mustikka: 'mustikat', vadelma: 'vadelmat', sieni: 'sienet', risu: 'risu', kelorisu: 'risu', pikkukivi: 'kivi', irtokivi: 'kivi' }[focus.target.type] || 'esine'}`;
     else if (focus?.kind === 'build') prompt = `<b>[E]</b> ${this.builds.label(focus.target)}`;
-    else if (focus?.kind === 'carcass') prompt = `<b>[E]</b> Nylje: ${focus.target.S ? focus.target.S.name.toLowerCase() : 'jänis'}`;
+    else if (focus?.kind === 'carcass') prompt = `<b>[E]</b> ${focus.target.S?.bird ? 'Kyni' : 'Nylje'}: ${focus.target.S ? focus.target.S.name.toLowerCase() : 'jänis'}`;
     else if (focus?.kind === 'relight') prompt = '<b>[E]</b> Sytytä soihtu nuotiosta';
     else if (focus?.kind === 'cook') prompt = `<b>[E]</b> Paista liha (${this.inv.count('raakaliha')})`;
     else if (this.cook) prompt = `Liha paistuu… ${Math.ceil(this.cook.dur - this.cook.t)} s`;
@@ -1353,6 +1361,7 @@ Promise.all([
   loadTreeModels().catch((e) => console.error('Puumallien lataus epäonnistui, käytetään varamalleja', e)),
   loadAnimalModels().catch((e) => console.error('Eläinmallien lataus epäonnistui', e)),
   loadHiisiModel().catch((e) => console.error('Hiiden lataus epäonnistui', e)),
+  loadBirdModel().catch((e) => console.error('Lintujen lataus epäonnistui', e)),
   loadHareModel().catch((e) => console.error('Jäniksen lataus epäonnistui', e)),
 ])
   .finally(() => { window.__saraja = new Game(); });

@@ -8,6 +8,7 @@ import { hash } from './axe.js';
 import { makeStone } from './stone.js';
 import { makeRawMeat, makeRoast } from './meat.js';
 import { makeHide, makeBone } from './hidebone.js';
+import { makeFeather } from './feather.js';
 import { GOODS_MODELS } from './goods.js';
 
 // ---------- Pikselimaalari ----------
@@ -501,6 +502,7 @@ export const ITEM_MODELS = {
   paisti: () => makeRoast(),         // v0.91.7: paisti vartaassa (meat.js)
   raakaliha: () => makeRawMeat(),     // v0.91.7: hirvenlihapala (meat.js)
   nahka: () => makeHide(),            // v0.91.7: peuranvuota (hidebone.js)
+  hoyhen: () => makeFeather(),       // linnun siipisulka (feather.js)
   luu: () => makeBone(),              // v0.91.7: hirven reisiluu (hidebone.js)
   sieni: () => GOODS_MODELS.sieni(),
   tuohi: () => GOODS_MODELS.tuohi(),

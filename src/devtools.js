@@ -53,7 +53,8 @@ export class DevTools {
         <div class="row"><button id="dv-spawn">Aloituspaikka</button><button id="dv-seita">Lähin seita</button><button id="dv-cliff">Lähin kallio</button><button id="dv-vein">Lähin kvartsisuoni</button><button id="dv-art">Lähin kalliomaalaus</button><button id="dv-awake">Herätä seidat</button></div>
         <div class="row"><button id="dv-hiisi">Kutsu hiisi</button><button id="dv-clear">Poista hiidet</button></div>
         <div class="row"><button id="dv-hirvi">Kutsu hirvi</button><button id="dv-peura">Kutsu peuroja</button><button id="dv-noanim">Poista eläimet</button></div>
-        <div class="row"><button id="dv-lintu">Kutsu lintuja</button><button id="dv-aura">Kutsu lintuaura</button></div>
+        <div class="row"><button id="dv-lintu">Taivaan lintu</button><button id="dv-aura">Lintuaura</button></div>
+        <div class="row">Linnut: ${['harakka', 'varis', 'korppi', 'kuukkeli', 'teeri', 'rastas'].map((k) => `<button data-lintu="${k}">${k}</button>`).join('')}</div>
       </section>`;
     document.body.appendChild(el);
     this.el = el;
@@ -146,8 +147,9 @@ export class DevTools {
     $('dv-hirvi').onclick = () => animal('hirvi');
     $('dv-peura').onclick = () => animal('peura');
     $('dv-lintu').onclick = () => game.birds.spawn('pieni', game.player.pos, true);
+    for (const b of el.querySelectorAll('[data-lintu]')) b.onclick = () => { const p = game.player.pos, a = game.camYaw; for (let k = 0; k < 20 && !game.wild.spawnFlock(b.dataset.lintu, p.x + Math.sin(a + k * 0.3) * 30, p.z + Math.cos(a + k * 0.3) * 30); k++); };
     $('dv-aura').onclick = () => game.birds.spawn('aura', game.player.pos, true);
-    $('dv-noanim').onclick = () => { game.animals.clear(); game.hares?.clear(); };
+    $('dv-noanim').onclick = () => { game.animals.clear(); game.hares?.clear(); game.wild?.clear(); };
     el.addEventListener('mousedown', (e) => e.stopPropagation());
   }
 

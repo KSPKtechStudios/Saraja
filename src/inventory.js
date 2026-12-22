@@ -16,6 +16,7 @@ export const ITEMS = {
   paisti: { tag: 'Nuotion lämpö vatsan pohjalla.', kind: 'Ruoka', name: 'Paisti', stack: 20, desc: 'Nuotiolla paistettu liha. Pidentää elinvoimapalkkia +30 neljäksi minuutiksi.' },
   raakaliha: { tag: 'Ei vielä ruokaa. Tuli tekee siitä sellaista.', kind: 'Materiaali', name: 'Raaka liha', stack: 20, desc: 'Paista nuotiolla (E nuotion vieressä) ennen syömistä.' },
   nahka: { tag: 'Lämmin, sitkeä ja aina tarpeen.', kind: 'Materiaali', name: 'Nahka', stack: 20, desc: 'Saaliseläimen nahka. Jousen jänteisiin ja vaatteisiin.' },
+  hoyhen: { tag: 'Kevyt kuin lupaus.', kind: 'Materiaali', name: 'Höyhen', stack: 50, desc: 'Linnun siipisulka. Pitää nuolen suorassa lennossa.' },
   luu: { tag: 'Mikään saaliista ei mene hukkaan.', kind: 'Materiaali', name: 'Luu', stack: 30, desc: 'Luusta tehdään kärkiä ja työkaluja.' },
   sieni: { tag: 'Tunne sienesi ennen kuin syöt.', kind: 'Ruoka', name: 'Sieni', stack: 30, desc: 'Metsän sieniä. Parantaa heti 15 elinvoimaa.' },
   tuohi: { tag: 'Syttyy märkänäkin.', kind: 'Materiaali', name: 'Tuohi', stack: 40, desc: 'Koivun kuorta. Sytyke, katteet ja soihdut.' },

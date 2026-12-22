@@ -44,6 +44,7 @@ export class Plates {
   info(kind, o) {
     if (kind === 'animal') return { name: o.S.name, y: o.pos.y + (o.S.plateY || o.S.labelY * 0.7) * o.s - (o.lie || 0) * 0.9 * o.s, hp: o.hp, max: o.maxHp || o.S.hp, seen: o.seen, sus: !o.seen && o.aw > 0.3 };
     if (kind === 'hare') return { name: 'Jänis', y: o.pos.y + 0.5, hp: o.hp, max: 8, seen: o.state === 'flee', sus: !(o.state === 'flee') && o.aw > 0.3 };
+    if (kind === 'bird') return { name: 'Lintu', y: o.pos.y + 0.34 * o.s, hp: o.hp, max: o.max, seen: o.state === 'fly' || o.fear >= 0, sus: false };
     return { name: 'Hiisi', y: o.pos.y + 3.15 * o.s, hp: o.hp, max: 60, seen: o.noticed, sus: false };
   }
 
@@ -81,6 +82,7 @@ export class Plates {
     };
     for (const a of g.animals?.list || []) consider('animal', a, a.pos.y + a.S.legLen * a.s * 1.1, Math.max(a.S.half, a.S.labelY * 0.32) * a.s);
     for (const h of g.hares?.list || []) consider('hare', h, h.pos.y + 0.22, 0.32);
+    for (const b of g.wild?.list || []) consider('bird', b, b.pos.y + 0.12 * b.s, 0.3 * b.s);
     for (const h of g.hiisi?.list || []) if (!h.stalk) consider('hiisi', h, h.pos.y + 1.15 * h.s, 0.75 * h.s);
     return best;
   }
