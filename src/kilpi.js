@@ -10,7 +10,7 @@ export const TWO_HANDED = new Set(['kivikirves', 'hiottukirves', 'sarvikuokka', 
 
 const cl = (x) => Math.min(1, Math.max(0, x)), ease = (x) => { const t = cl(x); return t * t * (3 - 2 * t); };
 // Käyrä avainkohtien [t, arvot...] läpi ilman ylitystä: vauhti on jatkuva, ääripäissä nolla
-function curve(K, t) {
+export function curve(K, t) {
   const n = K.length; if (t <= K[0][0]) return K[0].slice(1); if (t >= K[n - 1][0]) return K[n - 1].slice(1);
   let i = 0; while (K[i + 1][0] < t) i++;
   const slope = (a, j) => (K[a + 1][j] - K[a][j]) / (K[a + 1][0] - K[a][0]);

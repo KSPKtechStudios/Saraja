@@ -9,6 +9,9 @@ const NUM_LIFE = 0.75;
 let active = null;
 
 // Kutsutaan olentojen damage()-funktioista: luku nousee osumakohdasta, ja lyöty olento jää kylttiin hetkeksi
+// Aseen valtti osui: seuraava luku näkyy isompana ja keltaisena (valtti.js)
+export const osuma = { valtti: false };
+
 export function floatDamage(kind, o, x, y, z, amount) { if (!active) return; active.hitBy(kind, o); active.number(x, y, z, amount); }
 
 export class Plates {
@@ -58,7 +61,7 @@ export class Plates {
     const n = Math.round(amount);
     if (n <= 0) return;
     const el = document.createElement('div');
-    el.className = 'dmg-num';
+    el.className = osuma.valtti ? 'dmg-num vlt' : 'dmg-num';
     el.textContent = n;
     this.layer.appendChild(el);
     this.nums.push({ el, x, y, z, t0: performance.now(), jx: (Math.random() - 0.5) * 22, jy: (Math.random() - 0.5) * 6 });

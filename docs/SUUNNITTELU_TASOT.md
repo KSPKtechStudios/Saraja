@@ -35,6 +35,27 @@ raaka-aineen saaminen vaatii edellisen tason työkaluilla tehtyä työtä, ei pe
 - **[PÄÄTETTY]** Vasen käsi (ohje 331): kilpi tai soihtu, F:llä tai repussa hiiren oikealla. Pikavalikko ohjaa vain oikeaa kättä. Kahden käden työkalun ajaksi kilpi menee selkään ja soihtu pois, joten valo tai suoja ja kova työkalu ovat valinta.
 - **[PÄÄTETTY]** Uusilla aseilla on oma isku ja torjunta. Lapiolta ja kuokalta niitä ei vaadita (ohje 331).
 
+## Aseiden mittarit ja valtit (ohje 333)
+- **[PÄÄTETTY]** Jokaisella aseella on samat neljä mittaria (vahinko, nopeus, ulottuvuus, torjunta) ja yksi oma valtti, jota muilla ei ole. Vahinko on sama kaikkiin kohteisiin.
+- Valtti ohjaa tapaan taistella: sen ehdon voi pelaaja itse järjestää. Uudelle aseelle keksitään aina uusi ehto (`src/valtti.js`).
+
+| Ase | Vahinko | Nopeus | Ulottuvuus | Torjunta | Valtti |
+|---|---|---|---|---|---|
+| kivipuukko | 11 | 1,8/s | 2,0 m | 45 % | Selkäisku +7: kohde on selin |
+| puumiekka | 17 | 1,4/s | 2,7 m | 80 % | Vastaisku +12: heti ajoitetun torjunnan jälkeen |
+| nuija | 25 | 1,1/s | 2,4 m | 75 % | Kolmas isku +12: joka kolmas perättäinen osuma |
+| kivikirves | 25 | 0,8/s | 2,4 m | 70 % | Avausisku +10: vahingoittumaton kohde |
+| kvartsikirves | 30 | 0,8/s | 2,4 m | 73 % | Viimeistely +15: kohteella alle kolmannes elinvoimasta |
+| keihäs | 34 | 0,8/s | 3,3 m | 75 % | Kärjen mitta +9: kohde yli 2,2 m päässä |
+| jousi | 30 | 1,0/s | kauas | 50 % | Yllätys +15: kohde ei ole huomannut |
+| sarvihakku | 22 | 0,8/s | 2,4 m | 70 % | Väliinisku +12: kohde on juuri lyömässä |
+| kivikuokka | 18 | 0,8/s | 2,5 m | 65 % | Koukkaus +10: karkaava kohde |
+| kivilapio | 14 | 0,8/s | 2,6 m | 72 % | Kaari-isku: osuu kaikkiin edessä |
+| puukilpi | 8 | 1,3/s | 2,2 m | 92 % | Tönäisy ×2,4 |
+| soihtu | 8 | 1,2/s | 2,4 m | 55 % | Tulenpurema: sytyttää, 4 vahinkoa sekunnissa |
+
+- **Työisku ja taisteluisku (ohje 332):** sama työkalu lyö puuhun ja kiveen hitaasti olan takaa ja vihollista vastaan nopeammin. Peli valitsee sen mukaan, mitä edessä on.
+
 ## Tasot
 
 | Taso | Työkalut | Kaatuu | Puutyyppi |
@@ -345,7 +366,7 @@ Kuu on kalevalainen tulkinta: kultainen tai hopeinen, "kumottava" elävä kiekko
 - **Viholliset lyövät läpi (ohje 326):** iskut eivät horjauta hiittä, sutta eivätkä maahista eivätkä keskeytä niiden omaa lyöntiä. Osuma näkyy välähdyksenä, lukuna ja pienenä tönäisynä. Vain oikea-aikainen torjunta horjauttaa.
 - **Oikea-aikainen torjunta:** suoja nostettu enintään 0,25 s ennen osumaa: ei vahinkoa eikä kestävyyden menetystä, hiisi sekaisin 1,7 s, susi 1,3 s, maahinen reilun sekunnin. Suojan on pitänyt olla alhaalla 0,45 s, joten näpyttely ei auta. Pohjassa pidetty suoja toimii kuten ennen.
 - **Väistö:** suoja + välilyönti, 15 kestävyyttä, 2 m liikesuuntaan (muuten taaksepäin), katse kääntyy lähimpään viholliseen. Isku menee ohi ensimmäiset 0,3 s. Kesken lyönnin tai horjahduksen ei voi väistää.
-- **Kesto:** hiisi 120 (ennen 60), susi 56 (44), maahinen 55 (40), hirvi 110 (90), peura 55 (45). Jänis ja linnut ennallaan, jotta pienriista kaatuu yhdestä osumasta. Auringon poltto ja nuoli tekevät hiiteen enemmän vahinkoa samassa suhteessa, joten ne eivät heikentyneet paljon.
+- **Kesto:** hiisi 120 (ennen 60), susi 84, maahinen 82, hirvi 165, peura 82 (nostettu ohjeessa 333, kun aseiden vahinko yhtenäistyi). Jänis ja linnut ennallaan, jotta pienriista kaatuu yhdestä osumasta. Auringon poltto ja nuoli tekevät hiiteen enemmän vahinkoa samassa suhteessa, joten ne eivät heikentyneet paljon.
 
 ## Eläinten ja hiisien paino (ohjeet 319 ja 322)
 - Liikkeen pitää näyttää painavalta: vauhti kiihtyy ja hidastuu, suunta kaartuu, ja askelten tahti seuraa vauhtia.
@@ -358,9 +379,8 @@ Kuu on kalevalainen tulkinta: kultainen tai hopeinen, "kumottava" elävä kiekko
 - **Nylkeminen on työ, ei napsautus.** E ruhon vieressä: hahmo kävelee kyljen viereen, polvistuu, vasen käsi nostaa nahkaa ja oikea leikkaa sen alta. Hirvi vie noin 8 s, peura 6 s, jänis 4 s ja lintu 4 s. Isolla eläimellä polvistutaan vatsan puolelle jalkojen väliin tai selän viereen, kumpi on lähempänä.
 - **Liike, isku, hyppy, torjunta tai osuma keskeyttää.** Työ jatkuu siitä, mihin se jäi. Yöllä nylkeminen on siis riski.
 - Turkki punertuu työn edetessä, ja nyljetty raato vajoaa maahan. Kädessä ollut palava soihtu pistetään maahan viereen siksi aikaa.
-- **Aseena** puukko on nopein (isku 0,56 s, sarjassa noin 0,45 s) mutta lyhyt ja heikko: 7 vahinkoa (hiisiin 11), ulottuvuus 2,0 m. Sekunnissa se tekee vähemmän vahinkoa kuin nuija. Isku: viilto oikealta, viilto takaisin ja pisto. Torjunta: vasen kyynärvarsi edessä, terä sen takana.
+- **Aseena** puukko on nopein (isku 0,56 s, sarjassa noin 0,45 s) mutta lyhyt ja heikko: 11 vahinkoa, ulottuvuus 2,0 m. Sekunnissa se tekee vähemmän vahinkoa kuin nuija. Isku: viilto oikealta, viilto takaisin ja pisto. Torjunta: vasen kyynärvarsi edessä, terä sen takana.
 - Koodi: malli `src/knife.js`, nylkeminen `src/nylky.js` (kestot ja mitat taulukossa `LAJI`), iskut `src/torchfight.js` (`STABS`).
-- Hiisiin tehtävä vahinko luetaan nyt aseen omasta arvosta (`foe`), kuten tietoruudussa lukee. Ennen se oli kaikilla aseilla 25.
 
 ## Suden askeltiheys (ohje 305)
 - Mallin oma ravi on lyhytaskelinen: vauhdissa 3-4 m/s jalat tekivät 2,9-3,7 kiertoa sekunnissa. Oikealla sudella ravi on noin 2.
@@ -379,7 +399,7 @@ Kuu on kalevalainen tulkinta: kultainen tai hopeinen, "kumottava" elävä kiekko
 - Piirtotarkkuus laskee itsestään, kun peli jää alle noin 38 kuvaan sekunnissa, ja palaa, jos laskusta ei ole apua.
 
 ## Soihtu lyödessä ja palavat olennot (ohje 309)
-- Soihtu ei ole ase. Oma vahinko on pieni (5, hiiteen 8), mutta palavan soihdun osuma sytyttää: noin 6 s paloa, 3 vahinkoa sekunnissa. Sammunut soihtu vain kolhii.
+- Soihtu ei ole ase. Oma vahinko on pieni (8), mutta palavan soihdun osuma sytyttää: noin 6 s paloa, 4 vahinkoa sekunnissa. Sammunut soihtu vain kolhii.
 - Huitominen (`src/torchfight.js`): yhdellä kädellä oikealta, takaisin vasemmalta ja ylhäältä. Pohjassa pidetty nappi jatkaa edellisen asennosta. Tauon jälkeen alkaa taas oikealta.
 - Käden rajat kaikissa lyönneissä (ohje 311): kyynärpää ei mene hartian taakse, kyynärvarsi kiertyy alle 90° ja ranne taittuu alle 30°. Varsi on noin 50° kulmassa kyynärvarteen. Sivuttaisliike tehdään vartalon kierrolla. Mitataan jokaisesta uudesta lyönnistä.
 - Sarja on yhtä liikettä (ohje 313): uusi huitaisu alkaa edellisen asennosta ja vauhdista, myös jaloissa ja vartalossa (`torchMotion`, `chainLegs`). Mikään ruumiinosa ei saa hypätä yhdessä ruudussa. Torjunnassa soihtu keinuu hitaasti, ei työntöjä.

@@ -1,5 +1,5 @@
 // Saraja — pääsilmukka ja pelilogiikka.
-import { Plates } from './plates.js';
+import { Plates, osuma } from './plates.js';
 import * as THREE from 'three';
 import { World, TYPES, CRACKED } from './world.js';
 import { WATER_LEVEL, BIOME_NAMES, BIOME } from './terrain.js';
@@ -34,6 +34,7 @@ import { Input } from './input.js';
 import { TouchControls, isTouchDevice } from './touch.js';
 import { GODS, INTRO, ITEM_NAMES } from './lore.js';
 import { Inventory, ITEMS, WEAPONS, itemInfo } from './inventory.js';
+import { valtti } from './valtti.js';
 
 // inventaarion ollessa auki pelaajan ohjaus on vapaa (ukko seisoo paikallaan, maailma jatkaa)
 const NULL_INPUT = { down: () => false, consume: () => false, moveX: 0, moveZ: 0, moveMag: 0 };
@@ -626,7 +627,10 @@ class Game {
   resolveSwing(fist = false, other = null) {
     const p = this.player, wpn = other || this.ui.selectedItem(), push = WEAPONS[wpn]?.push || 1;
     const lit = !fist && wpn === 'soihtu', fire = (kind, o) => { if (lit) this.palo.ignite(kind, o, p.pos); };   // palava soihtu sytyttää (palo.js)
-    const foe = (fist ? null : WEAPONS[wpn] || null)?.foe ?? WEAPONS._nyrkki.foe;
+    const W = (fist ? null : WEAPONS[wpn]) || WEAPONS._nyrkki, reach = W.reach;
+    // vahinko = aseen vahinko + valtti, jos sen ehto täyttyy (valtti.js); valtin osuma näkyy keltaisena lukuna
+    const lyo = (kind, o, d, fn, extra = 0) => { const v = fist ? 0 : valtti(wpn, kind, o, p, d); osuma.valtti = v > 0; try { fn(W.dmg + v + extra); } finally { osuma.valtti = false; } fire(kind, o); };
+    const arc = W.kaari ? 0 : 0.3;   // kaari = isku pyyhkäisee koko edustan ja osuu kaikkiin
     const fx = Math.sin(p.facing), fz = Math.cos(p.facing);
     let hitAny = false;
     const wall = (o, h) => Math.hypot(o.pos.x - p.pos.x, o.pos.z - p.pos.z) < 5 && this.builds?.wallBetween(p.pos, o.pos, 1.25, h);   // seinän läpi ei lyödä
@@ -634,53 +638,45 @@ class Game {
       if (h.dead) continue;
       if (wall(h, 1.2)) continue;
       const dx = h.pos.x - p.pos.x, dz = h.pos.z - p.pos.z, d = Math.hypot(dx, dz);
-      if (d < (fist ? 2.7 : { kivipuukko: 2.4, keihas: 3.6, puumiekka: 3, kivilapio: 2.9 }[wpn] || 2.7) && (dx * fx + dz * fz) / Math.max(d, 0.01) > 0.35) {
-        this.hiisi.damage(h, foe + (this.blessed.has('ukko') ? (fist ? 5 : 10) : 0), fx * push, fz * push); fire('hiisi', h);
+      if (d < reach + (wpn === 'kivipuukko' ? 0.4 : 0.3) && (dx * fx + dz * fz) / Math.max(d, 0.01) > arc + 0.05) {
+        lyo('hiisi', h, d, (n) => this.hiisi.damage(h, n, fx * push, fz * push), this.blessed.has('ukko') ? (fist ? 5 : 10) : 0);
         if (h.dead) this.ui.toast('Hiisi hajosi savuksi.', 'good');
         hitAny = true;
       }
     }
-    if (hitAny) return 'osuma';
+    if (hitAny && !W.kaari) return 'osuma';
     // metsästys: lyönti tai keihäs eläimeen tai jänikseen edessä
-    const W = WEAPONS[wpn] || WEAPONS._nyrkki, dmg = W.dmg, reach = W.reach;
     for (const a of this.animals.list) {
       if (a.dead) continue;
       if (wall(a, 1)) continue;
       const dx = a.pos.x - p.pos.x, dz = a.pos.z - p.pos.z, d = Math.hypot(dx, dz) - a.S.r * a.s;
-      if (d < reach && (dx * fx + dz * fz) / Math.max(Math.hypot(dx, dz), 0.01) > 0.3) { this.animals.damage(a, dmg, p.pos.x, p.pos.z, this); fire('animal', a); return 'osuma'; }
+      if (d < reach && (dx * fx + dz * fz) / Math.max(Math.hypot(dx, dz), 0.01) > arc) { lyo('animal', a, d, (n) => this.animals.damage(a, n, p.pos.x, p.pos.z, this)); if (!W.kaari) return 'osuma'; hitAny = true; }
     }
     for (const h of this.hares.list) {
       if (h.dead) continue;
       if (wall(h, 0.4)) continue;
       const dx = h.pos.x - p.pos.x, dz = h.pos.z - p.pos.z, d = Math.hypot(dx, dz);
-      if (d < reach && (dx * fx + dz * fz) / Math.max(d, 0.01) > 0.3) { this.hares.damage(h, dmg, p.pos.x, p.pos.z, this); fire('hare', h); return 'osuma'; }
+      if (d < reach && (dx * fx + dz * fz) / Math.max(d, 0.01) > arc) { lyo('hare', h, d, (n) => this.hares.damage(h, n, p.pos.x, p.pos.z, this)); if (!W.kaari) return 'osuma'; hitAny = true; }
     }
     for (const w of this.wolves.list) {
       if (w.dead) continue;
       if (wall(w, 0.7)) continue;
       const dx = w.pos.x - p.pos.x, dz = w.pos.z - p.pos.z, d = Math.hypot(dx, dz) - 0.35;
-      if (d < reach && (dx * fx + dz * fz) / Math.max(Math.hypot(dx, dz), 0.01) > 0.3) { this.wolves.damage(w, dmg, fx * push, fz * push, this); fire('wolf', w); return 'osuma'; }
+      if (d < reach && (dx * fx + dz * fz) / Math.max(Math.hypot(dx, dz), 0.01) > arc) { lyo('wolf', w, d, (n) => this.wolves.damage(w, n, fx * push, fz * push, this)); if (!W.kaari) return 'osuma'; hitAny = true; }
     }
     for (const m of this.maahiset.list) {
       if (m.dead || m.st === 'dive') continue;
       if (wall(m, 0.6)) continue;
       const dx = m.pos.x - p.pos.x, dz = m.pos.z - p.pos.z, d = Math.hypot(dx, dz);
-      if (d < reach && (dx * fx + dz * fz) / Math.max(d, 0.01) > 0.35) { this.maahiset.damage(m, Math.min(20, dmg), fx * push, fz * push, this); fire('maahinen', m); return 'osuma'; }
+      if (d < reach && (dx * fx + dz * fz) / Math.max(d, 0.01) > arc + 0.05) { lyo('maahinen', m, d, (n) => this.maahiset.damage(m, Math.min(30, n), fx * push, fz * push, this)); if (!W.kaari) return 'osuma'; hitAny = true; }
     }
     for (const b of this.wild.list) {
       if (b.dead || b.pos.y > p.pos.y + 2.6) continue;
       const dx = b.pos.x - p.pos.x, dz = b.pos.z - p.pos.z, d = Math.hypot(dx, dz);
-      if (d < reach && (dx * fx + dz * fz) / Math.max(d, 0.01) > 0.55) { this.wild.damage(b, dmg, p.pos.x, p.pos.z, this); fire('bird', b); return 'osuma'; }
+      if (d < reach && (dx * fx + dz * fz) / Math.max(d, 0.01) > 0.55) { lyo('bird', b, d, (n) => this.wild.damage(b, n, p.pos.x, p.pos.z, this)); return 'osuma'; }
     }
-    const cx = p.pos.x + fx * 1.1, cz = p.pos.z + fz * 1.1;
-    let best = null, bd = Infinity;
-    for (const it of this.world.nearbyItems(cx, cz, 0.9)) {
-      const def = TYPES[it.type];
-      if (!def || !def.hp || !def.drop) continue;
-      const d = this.world.itemDist(it, cx, cz);   // maapuuta voi lyödä mistä kohtaa tahansa
-      if (d > 0.9 + it.r + (it.log ? it.log.rad : 0)) continue;
-      if (d < bd) { bd = d; best = it; }
-    }
+    if (hitAny) return 'osuma';
+    const best = this.swingItem(fx, fz);
     if (!best && W.dig && p.onGround) {   // lapio ja kuokka iskeytyvät maahan
       const q = [p.pos.x + fx * 0.95, p.pos.z + fz * 0.95], y = this.world.terrain.height(q[0], q[1]);
       if (Math.abs(y - p.pos.y) < 0.7) { this.sfx.stone(); this.particles.emit(q[0], y + 0.08, q[1], 7, 0x5a4632, { speed: 1.6, up: 2.2 }); }
@@ -1028,17 +1024,44 @@ class Game {
   }
 
   // Jousi: nuoli pelaajan rinnalta kohti kameran keskisäteen pistettä
+  // Lyödäänkö kirveellä tai hakulla puuta tai kiveä (hidas työisku) vai taistellaanko: elävä kohde edessä menee edelle
+  workTarget(dir) {
+    const p = this.player.pos, fx = Math.sin(dir), fz = Math.cos(dir);
+    for (const M of [this.hiisi, this.animals, this.hares, this.wolves, this.maahiset]) for (const o of M.list) {
+      const dx = o.pos.x - p.x, dz = o.pos.z - p.z, d = Math.hypot(dx, dz);
+      if (!o.dead && d < 3.6 && (dx * fx + dz * fz) / Math.max(d, 0.01) > 0.3) return false;
+    }
+    return !!this.swingItem(fx, fz);
+  }
+  swingItem(fx, fz) {
+    const p = this.player, cx = p.pos.x + fx * 1.1, cz = p.pos.z + fz * 1.1;
+    let best = null, bd = Infinity;
+    for (const it of this.world.nearbyItems(cx, cz, 0.9)) {
+      const def = TYPES[it.type];
+      if (!def || !def.hp || !def.drop) continue;
+      const d = this.world.itemDist(it, cx, cz);   // maapuuta voi lyödä mistä kohtaa tahansa
+      if (d > 0.9 + it.r + (it.log ? it.log.rad : 0)) continue;
+      if (d < bd) { bd = d; best = it; }
+    }
+    return best;
+  }
+
+  // Jousi (player.js updateBow): aloitetaanko jännitys, tähtäyksen kallistus ja laukaisu
+  canDraw() { if (this.inv.count('puunuoli')) return true; this.ui.toast('Ei nuolia. Valmista puunuolia repussa.', 'bad'); return false; }
+  aimPitch() { const d = this.aimDir(); return Math.asin(Math.max(-1, Math.min(1, d.y))); }
+  aimDir() {
+    const p = this.player, cam = this.camera, dir = new THREE.Vector3(); cam.getWorldDirection(dir);
+    const from = new THREE.Vector3(p.pos.x, p.pos.y + 1.45, p.pos.z).addScaledVector(new THREE.Vector3(dir.x, 0, dir.z).normalize(), 0.4);
+    return cam.position.clone().addScaledVector(dir, 70).sub(from).normalize();
+  }
   shoot() {
     const p = this.player;
-    if ((this.bowCd || 0) > 0) return;
-    if (!this.inv.count('puunuoli')) { this.ui.toast('Ei nuolia. Valmista puunuolia repussa.', 'bad'); return; }
+    if (!this.inv.count('puunuoli')) return;
     this.inv.remove('puunuoli', 1);
-    this.bowCd = 0.85;
     const cam = this.camera, dir = new THREE.Vector3(); cam.getWorldDirection(dir);
     const target = cam.position.clone().addScaledVector(dir, 70);
     const from = new THREE.Vector3(p.pos.x, p.pos.y + 1.45, p.pos.z).addScaledVector(new THREE.Vector3(dir.x, 0, dir.z).normalize(), 0.4);
     const d = target.sub(from).normalize();
-    p.facing = Math.atan2(d.x, d.z);
     this.arrows.shoot(from, d);
     this.sfx.swish();
     this.ui.inv(this.inv);
@@ -1137,8 +1160,6 @@ class Game {
     if (hammer && (inp.consume('Attack2') || (!this.buildSel && inp.consume('Attack')))) this.toggleBuild(true);
     this.building = this.builds.update(dt, inp, hammer && !this.buildOpen && !p.swimming);
     document.body.classList.toggle('building', !!hammer);
-    if (!this.invOpen && !this.buildOpen && !this.mapOpen && this.ui.selectedItem() === 'jousi' && !p.swimming && !this.nylky.job && !(p.model?.rp?.skW > 0.3) && inp.consume('Attack')) this.shoot();
-    this.bowCd = Math.max(0, (this.bowCd || 0) - dt);
     document.body.classList.toggle('bow', this.ui.selectedItem() === 'jousi' && !this.invOpen && !this.buildOpen && !this.mapOpen);
     const open = this.invOpen || this.buildOpen || this.mapOpen, ci = open ? NULL_INPUT : inp;
     p.update(dt, ci, this.camYaw, this);
@@ -1270,7 +1291,7 @@ class Game {
       // valitun palan ohjeet näkyvät rakennus-HUDissa (builds.showHud)
       if (!this.buildSel) { K.push(['Valitse rakennusosa', 'LMB']); K.push(['Rakennusvalikko', 'RMB']); }
     } else {
-      K.push([focus?.kind === 'chop' ? 'Kaada' : focus?.kind === 'mine' ? 'Louhi' : 'Lyö', 'LMB']);
+      K.push([this.ui.selectedItem() === 'jousi' ? 'Jännitä ja ammu' : focus?.kind === 'chop' ? 'Kaada' : focus?.kind === 'mine' ? 'Louhi' : 'Lyö', 'LMB']);
       if (!p.swimming) K.push(['Suojaa', 'RMB']);
       if (p.blocking || p.dodge) K.push(['Väistä', 'Väli']);
       if (!p.swimming) K.push([p.sneak ? 'Nouse' : 'Hiivi', 'Ctrl']);

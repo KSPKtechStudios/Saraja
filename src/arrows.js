@@ -3,8 +3,11 @@
 import * as THREE from 'three';
 import { TYPES } from './world.js';
 import { makeArrow } from './bow.js';
+import { WEAPONS } from './inventory.js';
+import { valtti } from './valtti.js';
+import { osuma } from './plates.js';
 
-const SPEED = 36, GRAV = 9.8, LIFE_STUCK = 25, DMG = 30;
+const SPEED = 36, GRAV = 9.8, LIFE_STUCK = 25;
 const _v = new THREE.Vector3(), _d = new THREE.Vector3(), _q = new THREE.Quaternion(), _z = new THREE.Vector3(0, 0, 1);
 
 export class Arrows {
@@ -48,35 +51,37 @@ export class Arrows {
 
   collide(a, game) {
     const p = a.pos;
+    // vahinko = jousen vahinko + yllätys, jos kohde ei ole huomannut ampujaa (valtti.js)
+    const osui = (kind, o, fn) => { const v = valtti('jousi', kind, o, game.player, 9); osuma.valtti = v > 0; try { fn(WEAPONS.jousi.dmg + v); } finally { osuma.valtti = false; } };
     // eläimet: pallo rungon kohdalla
     for (const an of game.animals.list) {
       if (an.dead) continue;
       const r = an.S.r * an.s * 1.5, cy = an.pos.y + an.S.legLen * an.s * 1.15;
-      if ((p.x - an.pos.x) ** 2 + (p.y - cy) ** 2 + (p.z - an.pos.z) ** 2 < r * r) { game.animals.damage(an, DMG, p.x - a.vel.x, p.z - a.vel.z, game); return 'gone'; }
+      if ((p.x - an.pos.x) ** 2 + (p.y - cy) ** 2 + (p.z - an.pos.z) ** 2 < r * r) { osui('animal', an, (n) => game.animals.damage(an, n, p.x - a.vel.x, p.z - a.vel.z, game)); return 'gone'; }
     }
     for (const h of game.hares.list) {
       if (h.dead) continue;
-      if ((p.x - h.pos.x) ** 2 + (p.y - h.pos.y - 0.27) ** 2 + (p.z - h.pos.z) ** 2 < 0.43 * 0.43) { game.hares.damage(h, DMG, p.x - a.vel.x, p.z - a.vel.z, game); return 'gone'; }
+      if ((p.x - h.pos.x) ** 2 + (p.y - h.pos.y - 0.27) ** 2 + (p.z - h.pos.z) ** 2 < 0.43 * 0.43) { osui('hare', h, (n) => game.hares.damage(h, n, p.x - a.vel.x, p.z - a.vel.z, game)); return 'gone'; }
     }
     for (const b of game.wild.list) {
       if (b.dead) continue;
-      if ((p.x - b.pos.x) ** 2 + (p.y - b.pos.y - 0.12 * b.s) ** 2 + (p.z - b.pos.z) ** 2 < (0.2 + 0.12 * b.s) ** 2) { game.wild.damage(b, DMG, p.x - a.vel.x, p.z - a.vel.z, game, a.vel); return 'gone'; }
+      if ((p.x - b.pos.x) ** 2 + (p.y - b.pos.y - 0.12 * b.s) ** 2 + (p.z - b.pos.z) ** 2 < (0.2 + 0.12 * b.s) ** 2) { osui('bird', b, (n) => game.wild.damage(b, n, p.x - a.vel.x, p.z - a.vel.z, game, a.vel)); return 'gone'; }
     }
     for (const w of game.wolves.list) {
       if (w.dead) continue;
       const fx = Math.sin(w.facing), fz = Math.cos(w.facing), ox = p.x - w.pos.x, oz = p.z - w.pos.z, u = Math.max(-0.4, Math.min(0.55, ox * fx + oz * fz)) * w.s;   // vartalo on pitkulainen
-      if ((ox - fx * u) ** 2 + (oz - fz * u) ** 2 + (p.y - w.pos.y - 0.62 * w.s) ** 2 < (0.36 * w.s) ** 2) { const l = Math.hypot(a.vel.x, a.vel.z) || 1; game.wolves.damage(w, DMG, a.vel.x / l, a.vel.z / l, game); return 'gone'; }
+      if ((ox - fx * u) ** 2 + (oz - fz * u) ** 2 + (p.y - w.pos.y - 0.62 * w.s) ** 2 < (0.36 * w.s) ** 2) { const l = Math.hypot(a.vel.x, a.vel.z) || 1; osui('wolf', w, (n) => game.wolves.damage(w, n, a.vel.x / l, a.vel.z / l, game)); return 'gone'; }
     }
     for (const m of game.maahiset.list) {
       if (m.dead || m.st === 'dive') continue;
       const low = m.st === 'mound' || m.st === 'hide';
-      if ((p.x - m.pos.x) ** 2 + (p.z - m.pos.z) ** 2 < (0.3 * m.s) ** 2 && p.y > m.pos.y - 0.05 && p.y < m.pos.y + (low ? 0.42 : 0.88) * m.s) { const l = Math.hypot(a.vel.x, a.vel.z) || 1; game.maahiset.damage(m, 20, a.vel.x / l, a.vel.z / l, game); return 'gone'; }
+      if ((p.x - m.pos.x) ** 2 + (p.z - m.pos.z) ** 2 < (0.3 * m.s) ** 2 && p.y > m.pos.y - 0.05 && p.y < m.pos.y + (low ? 0.42 : 0.88) * m.s) { const l = Math.hypot(a.vel.x, a.vel.z) || 1; osui('maahinen', m, (n) => game.maahiset.damage(m, Math.min(30, n), a.vel.x / l, a.vel.z / l, game)); return 'gone'; }
     }
     for (const h of game.hiisi.list) {
       if (h.dead) continue;
       if ((p.x - h.pos.x) ** 2 + (p.z - h.pos.z) ** 2 < 0.6 * 0.6 && p.y > h.pos.y && p.y < h.pos.y + 2.3 * h.s) {
         const l = Math.hypot(a.vel.x, a.vel.z) || 1;
-        game.hiisi.damage(h, 25, a.vel.x / l, a.vel.z / l);
+        osui('hiisi', h, (n) => game.hiisi.damage(h, n, a.vel.x / l, a.vel.z / l));
         return 'gone';
       }
     }

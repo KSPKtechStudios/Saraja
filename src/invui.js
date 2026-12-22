@@ -364,8 +364,9 @@ export class InvUI {
     const sk = (icon || '') + '|' + this.sc;
     if (I.sp._k !== sk) {
       I.sp._k = sk;
-      I.sp.innerHTML = s ? itemStats(s.k, FOODS, 30).map(([a, v, f]) =>
+      I.sp.innerHTML = s ? itemStats(s.k, FOODS).map(([a, v, f, e]) => f === 'valtti' ? `<div class="vlt"><b>${a}</b><b>${v}</b><span>${e}</span></div>` :
         `<div class="st${f == null ? ' t' : ''}"><span>${a}</span>${f != null ? `<div class="palkki" style="--p:${Math.round(Math.min(1, f) * 100)}%"><i></i></div>` : ''}<b>${v}</b></div>`).join('') : '';
+      I.tg.style.visibility = I.tg.scrollHeight - I.tg.clientHeight > 4 ? 'hidden' : '';   // ei puolikasta riviä
     }
   }
 

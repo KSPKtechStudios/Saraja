@@ -636,7 +636,7 @@ function swivel(H, S, W, la, lb, pole, fdir, low = 0) {
 
 const RAX = { f: XL, k: HL, palm: new THREE.Vector3(0, -1, 0), grip: GRIP, ...RT };   // oikean käden akselit (mitattu käsin)
 // Vasemman käden paikalliset akselit mitataan kerran sormien luista (oikealle ne on mitattu käsin, ks. yllä)
-function leftAxes(rp, hand) {
+export function leftAxes(rp, hand) {
   if (rp.lhAx) return rp.lhAx;
   const find = (re) => { let b = null; hand.traverse((o) => { if (!b && o.isBone && re.test(o.name)) b = o; }); return b; };
   const mid = find(/middle_01/), idx = find(/index_01/), pk = find(/pinky_01/);
@@ -978,12 +978,20 @@ export function swingArms(rp, facing, t, hand, handL, mir = false) {
 // torjunnan ajaksi kohtaan gripR. sway = varren hidas keinunta.
 const AXE_GUARD = { c: [0.44, 0, -0.12], dir: [0.12, -0.65, 0.66], gripL: 0.22, gripR: -0.1, e: [1, 0.2, 0], eL: [0.55, 0.3, 0.65], sway: 0.05 };   // varsi vinossa rinnan edessä, terä vihollista kohti
 export const GUARDS = {
-  kivikirves: AXE_GUARD, hiottukirves: AXE_GUARD,
+  kivikirves: AXE_GUARD,
+  hiottukirves: { c: [0.44, -0.02, -0.1], dir: [0.1, 0.62, 0.72], gripR: 0.2, gripL: -0.16, thumb: 1, e: [0.8, 0.45, 0.1], eL: [0.9, 0.4, 0.1], sway: 0.04 },   // toisin päin kuin kivikirves: oikea käsi terän alla, tyvi vasemmalla alhaalla
+  sarvikuokka: { c: [0.46, 0.02, -0.06], dir: [0.12, -0.2, 0.97], gripR: -0.1, gripL: 0.24, thumb: 1, e: [0.95, 0.3, 0], eL: [0.8, 0.6, 0], sway: 0.05 },   // varsi pystyssä edessä, sarvi kasvojen korkeudella
+  keihas: { c: [0.33, 0.04, -0.2], dir: [0.6, -0.42, 0.5], gripR: -0.3, gripL: 0.06, thumb: 1, facing: true, e: [0.4, -0.2, -0.9], eL: [0.4, 0.9, 0.2], sway: 0.05 },   // kärki viholliseen, varsi viistosti rinnan edessä
   nuija: { c: [0.5, 0.04, 0.0], dir: [0.02, -0.96, 0.24], gripL: 0.31, e: [0.78, 0, 0.62] },
   puumiekka: { c: [0.38, 0, 0.13], dir: [0.14, -0.95, 0.24], gripL: 0.5, e: [0.35, 0, 0.94], sway: 0.03 },            // miekka kattona otsan edessä, vasen kämmen lappeella
   kivilapio: { c: [0.4, 0.02, -0.3], dir: [0.1, -0.6, 0.79], gripR: -0.34, gripL: 0.06, e: [0.95, 0.2, 0.1], eL: [0.6, 0.5, 0.6], sway: 0.04 },   // kivilapa kasvojen edessä kilpenä
   kivikuokka: { c: [0.44, 0, -0.2], dir: [0.2, -0.88, -0.36], gripR: -0.3, gripL: 0.22, e: [1, 0.2, 0], sway: 0.05 },   // varsi poikittain vatsan edessä, terä vasemmalla ulospäin
 };
+// Suunnat hahmon katseen mukaan (ei hartioiden): keihäs ja jousi osoittavat eteen, vaikka vartalo kiertyy. pitch = kallistus ylös (rad)
+export function faceFrame(facing, pitch) {
+  const f = new THREE.Vector3(Math.sin(facing), 0, Math.cos(facing)), side = new THREE.Vector3(-f.z, 0, f.x), c = Math.cos(pitch), s = Math.sin(pitch);
+  return { FB: f.clone().multiplyScalar(c).setY(s), side, U: f.clone().multiplyScalar(-s).setY(c) };
+}
 // w = paino, hit = osuman painallus 0-1 (varsi antaa periksi kohti rintaa), clock = juokseva aika
 export function guardArms(rp, facing, w, tool, G, hit, clock) {
   const B = rp.runBones, up = B[8], lo = B[9], upL = B[6], loL = B[7], hand = rp.fHand?.[1], handL = rp.fHand?.[0];
@@ -995,8 +1003,8 @@ export function guardArms(rp, facing, w, tool, G, hit, clock) {
   const list = [up, lo, hand, upL, loL, handL, rp.laTw[0], rp.laTw[1]], save = list.map((b) => b && b.quaternion.clone());
   for (const i of [6, 7, 8, 9]) B[i].quaternion.copy(rp.runBase[i]);
   B[8].parent.updateMatrixWorld(true); B[6].parent.updateMatrixWorld(true);
-  const F = bodyFrame(rp, facing), Hl = makeHull(rp, F, facing);
-  const dir = (a) => new THREE.Vector3().addScaledVector(F.FB, a[0]).addScaledVector(F.side, a[1]).addScaledVector(F.U, a[2]);
+  const F = bodyFrame(rp, facing), Hl = makeHull(rp, F, facing), D = G.facing ? faceFrame(facing, 0) : F;
+  const dir = (a) => new THREE.Vector3().addScaledVector(D.FB, a[0]).addScaledVector(D.side, a[1]).addScaledVector(D.U, a[2]);
   if (G.gripR != null) { const g0 = tool.userData.grip || 0; tool.position.copy(GRIP).addScaledVector(RT.tk, -(g0 + (G.gripR - g0) * w) * tool.scale.x); }   // oikea käsi liukuu varren tyveen
   const br = Math.sin(clock * 2.1) * 0.006, sw = (G.sway || 0) * Math.sin(clock * 1.3);                               // varsi elää hengityksen mukana
   const C = F.M.clone().add(dir([G.c[0] - 0.09 * hit, G.c[1], G.c[2] + br - 0.05 * hit]));
@@ -1013,7 +1021,7 @@ export function guardArms(rp, facing, w, tool, G, hit, clock) {
   const g = tool.localToWorld(new THREE.Vector3(0, G.gripL, 0)), Ha = new THREE.Vector3(0, 1, 0).transformDirection(tool.matrixWorld);
   if (G.eL) E.copy(dir(G.eL));   // vasemman käden sormien suunta erikseen
   E.addScaledVector(Ha, -E.dot(Ha)).normalize();
-  place({ up: upL, lo: loL, hand: handL, tw: rp.laTw[0], axes: axL, rest: save[5], sd: -1, sc: sl }, g, Ha.negate());
+  place({ up: upL, lo: loL, hand: handL, tw: rp.laTw[0], axes: axL, rest: save[5], sd: -1, sc: sl }, g, G.thumb ? Ha : Ha.negate());   // thumb: peukalo terän puolelle
   list.forEach((b, i) => { if (!b) return; const r = b.quaternion.clone(); b.quaternion.copy(save[i]).slerp(r, w); });
   up.updateMatrixWorld(true); upL.updateMatrixWorld(true);
 }
@@ -1046,21 +1054,22 @@ export function attachShield(rp, hand, m, back = 0.05) {   // back = kappaleen k
   m.position.copy(ax.grip).addScaledVector(ax.f, -back / s);
   hand.add(m); return m;
 }
-// Kilpikäsi: S.p = nyrkin paikka, S.f = kämmenen suunta, S.h = kilven yläreuna (ks. kilpi.js)
-export function shieldArm(rp, facing, w, S, clock) {
-  const B = rp.runBones, up = B[6], lo = B[7], hand = rp.fHand?.[0];
+// Yksi käsi annettuun asentoon (sd 0 = vasen, 1 = oikea). Kilpikäsi: S.p = nyrkin paikka, S.f = kämmenen suunta, S.h = kilven yläreuna (ks. kilpi.js)
+export function shieldArm(rp, facing, w, S, clock, sd = 0, D = null) {   // D = suunnat (faceFrame), muuten hartioiden mukaan
+  const B = rp.runBones, up = B[6 + 2 * sd], lo = B[7 + 2 * sd], hand = rp.fHand?.[sd];
   if (w < 0.005 || !up || !lo || !hand) return;
-  const axes = leftAxes(rp, hand); if (!axes) return;
+  const axes = sd ? RAX : leftAxes(rp, hand); if (!axes) return;
   _swT = 1000 + clock;
   if (!rp.laTw) { const f = (n) => { let r = null; rp.model.traverse((o) => { if (!r && o.isBone && o.name.endsWith(n)) r = o; }); return r; }; rp.laTw = [f('_lowerarm_twist_l'), f('_lowerarm_twist_r')]; }
-  const list = [up, lo, hand, rp.laTw[0]], save = list.map((b) => b && b.quaternion.clone());
-  up.quaternion.copy(rp.runBase[6]); lo.quaternion.copy(rp.runBase[7]); up.parent.updateMatrixWorld(true);
-  const F = bodyFrame(rp, facing), H = makeHull(rp, F, facing), dir = (a) => new THREE.Vector3().addScaledVector(F.FB, a[0]).addScaledVector(F.side, a[1]).addScaledVector(F.U, a[2]);
+  const list = [up, lo, hand, rp.laTw[sd]], save = list.map((b) => b && b.quaternion.clone());
+  up.quaternion.copy(rp.runBase[6 + 2 * sd]); lo.quaternion.copy(rp.runBase[7 + 2 * sd]); up.parent.updateMatrixWorld(true);
+  const F = bodyFrame(rp, facing), H = makeHull(rp, F, facing); D ||= F;
+  const dir = (a) => new THREE.Vector3().addScaledVector(D.FB, a[0]).addScaledVector(D.side, a[1]).addScaledVector(D.U, a[2]);
   const f = dir(S.f).normalize(), h = dir(S.h); h.addScaledVector(f, -h.dot(f)).normalize();
   const q = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(f, h, new THREE.Vector3().crossVectors(f, h))
     .multiply(new THREE.Matrix4().makeBasis(axes.f, axes.k, new THREE.Vector3().crossVectors(axes.f, axes.k)).transpose()));
   const g = F.M.clone().add(dir(S.p)), wr = g.clone().sub(axes.grip.clone().multiplyScalar(hand.getWorldScale(new THREE.Vector3()).x).applyQuaternion(q));
-  placeArm(up, lo, hand, rp.laTw[0], wr, q, axes, save[2], F, -1, 0, 0, H, g);
+  placeArm(up, lo, hand, rp.laTw[sd], wr, q, axes, save[2], F, sd ? 1 : -1, 0, 0, H, g);
   list.forEach((b, i) => { if (!b) return; const r = b.quaternion.clone(); b.quaternion.copy(save[i]).slerp(r, w); });
   up.updateMatrixWorld(true);
 }

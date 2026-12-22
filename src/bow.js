@@ -77,7 +77,8 @@ function bowTexture() {
 let _tex = null;
 const tex = () => (_tex ||= bowTexture());
 
-let _bow = null;
+export const BOW_X = -0.125;   // kahvan keskikohta jousen omassa koordinaatistossa (jänne kohdassa x = 0)
+let _bow = null, _limbs = null, _str = null;
 export function makeBow() {
   if (!_bow) {
     const U = (px) => px / 64, V = (px) => 1 - px / 64;
@@ -106,14 +107,17 @@ export function makeBow() {
     }
     // jänne: kärjestä kärkeen, solmukierrokset kärjissä ja ylimääräinen narunpätkä alakärjessä
     const tA = 0.05, tB = 0.95, A = line(tA), B = line(tB);
-    tris.push(...bent([[A[0] + 0.004, A[1], A[2], 0.0026], [B[0] + 0.004, B[1], B[2], 0.0026]], 4, U(32), U(64), V(0), V(16)));
+    const mat = new THREE.MeshLambertMaterial({ map: tex(), flatShading: true, side: THREE.DoubleSide }), str = [];
+    str.push(...bent([[A[0] + 0.004, A[1], A[2], 0.0026], [B[0] + 0.004, B[1], B[2], 0.0026]], 4, U(32), U(64), V(0), V(16)));
     for (const [t, sgn] of [[tA, 1], [tB, -1]]) {
       const [x, y, z] = line(t);
       for (let i = 0; i < 3; i++) tris.push(...xf(prism([[-0.004, rad(t) + 0.0025], [0.004, rad(t) + 0.0025]], 7, U(32), U(64), V(0), V(16), i), { rz: 0.15 * (i - 1), t: [x, y + sgn * i * 0.006, z] }));
     }
     tris.push(...bent([[A[0] + 0.006, A[1] + 0.004, A[2], 0.0018], [A[0] + 0.02, A[1] - 0.03, A[2] + 0.004, 0.0018], [A[0] + 0.016, A[1] - 0.06, A[2] + 0.01, 0.0015]], 4, U(32), U(64), V(0), V(16)));
     const grp = new THREE.Group();
-    grp.add(new THREE.Mesh(flatGeo(tris), new THREE.MeshLambertMaterial({ map: tex(), flatShading: true, side: THREE.DoubleSide })));
+    grp.add(new THREE.Mesh(flatGeo([...tris, ...str]), mat));
+    _limbs = { mesh: new THREE.Mesh(flatGeo(tris), mat), A: [A[0] + 0.004, A[1], A[2]], B: [B[0] + 0.004, B[1], B[2]] };
+    _str = new THREE.Mesh(flatGeo(prism([[0, 0.0026], [1, 0.0026]], 4, U(32), U(64), V(0), V(16))), mat);
     _bow = grp;
   }
   const m = _bow.clone();
@@ -121,6 +125,9 @@ export function makeBow() {
   m.name = 'jousi';
   return m;
 }
+
+// osat kädessä pidettävään jouseen (bowfight.js): kaari, kärjet A ja B sekä kaksi yksikön mittaista jänteen pätkää
+export function bowParts() { makeBow(); return { limbs: _limbs.mesh.clone(), A: _limbs.A, B: _limbs.B, strings: [_str.clone(), _str.clone()] }; }
 
 let _arrow = null;
 export function makeArrow() {

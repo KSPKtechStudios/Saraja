@@ -58,7 +58,7 @@ export class HareManager {
     const act = mixer.clipAction(model.clip); act.play(); act.paused = true; act.time = 0;
     const h = {
       group, root, mixer, act, s, pos: new THREE.Vector3(x, this.T.height(x, z), z), facing: rnd(-Math.PI, Math.PI), home: this.T.biome(x, z),
-      state: 'sit', t: rnd(1, 4), speed: 0, hops: 0, aw: 0, zig: 0, nib: 0, hp: 8,
+      state: 'sit', t: rnd(1, 4), speed: 0, hops: 0, aw: 0, zig: 0, nib: 0, hp: 12, maxHp: 12,
     };
     this.list.push(h);
   }

@@ -8,7 +8,14 @@ Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytä
 - **Puukilpi:** torjuu 92 % iskusta ja kuluttaa vähemmän kestävyyttä. Paljain käsin sillä voi työntää.
 - **Kivilapio ja kivikuokka:** mallit, reseptit ja omat iskut. Kaivaminen ja viljely tulevat myöhemmin.
 - **Vasen käsi:** kilven tai soihdun saa vasempaan käteen F:llä tai repussa hiiren oikealla. Soihtu valaisee, sammuu veteen ja pelottaa susia myös vasemmassa kädessä.
+- **Oma isku ja torjunta** keihäälle, jouselle, kivikirveelle, kvartsikirveelle ja sarvihakulle.
+- **Jousi jännitetään:** nuoli lähtee täydestä vedosta. Pohjassa pitämällä voi tähdätä, ja torjunta keskeyttää vedon.
+- **Louhinta:** sarvihakku nousee hitaasti olan yli selän taakse ja iskeytyy kiveen koko painolla.
+- **Aseiden mittarit:** vahinko, nopeus, ulottuvuus ja torjunta näkyvät repussa kaikilla aseilla.
+- **Valtit:** jokaisella aseella on oma etu, esimerkiksi puukon selkäisku +7 ja keihään kärjen mitta +9. Valtin osuma näkyy isona keltaisena lukuna.
 ### Muutettu
+- Ase tekee saman vahingon kaikkiin. Eläinten, susien ja maahisten kestoa nostettiin samassa suhteessa.
+- Torjunnan teho riippuu aseesta: nyrkit 50 %, puukko 45 %, nuija ja keihäs 75 %, puumiekka 80 %, kilpi 92 %.
 - F ei enää syö. Ruoka syödään numeronäppäimellä tai repussa hiiren oikealla.
 
 ## [0.101.5] — 2026-12-22

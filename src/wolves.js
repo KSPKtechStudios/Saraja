@@ -17,7 +17,7 @@ import glb from '../assets/models/susi_peli.glb';
 const wrap = (a) => { while (a > Math.PI) a -= Math.PI * 2; while (a < -Math.PI) a += Math.PI * 2; return a; };
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const rnd = (a, b) => a + Math.random() * (b - a);
-const HP = 56, BITE = { from: 0.58, to: 0.72, reach: 1.75, arc: 0.55, dmg: 4 };
+const HP = 84, BITE = { from: 0.58, to: 0.72, reach: 1.75, arc: 0.55, dmg: 4 };
 const GAIT = { Walk: 0.68, Trot: 1.5, Lope: LOPE.v, Gallop: GALLOP.v };                      // m/s, kun mallin koko = 1
 const LOOP = { Idle: 1, Walk: 1, Trot: 1, Lope: 1, Gallop: 1 };
 // Missä sudet elävät: [todennäköisyys päivällä, yöllä, lauman koko enintään]. Niitylle eksytään vain yöllä.

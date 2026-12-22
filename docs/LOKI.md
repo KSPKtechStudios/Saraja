@@ -2,6 +2,14 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
+## 2026-12-22 — Puuttuvat iskut, mittarit ja valtit (julkaisematon, ohjeet 332-333)
+- Keihäs `src/spearfight.js`, jousi `src/bowfight.js`, kirveet ja hakku `HACKS`, `CLEAVES`, `SPIKES`, `MINE` (`src/torchfight.js`), torjunnat `GUARDS` (`src/axe.js`).
+- `workTarget` (`src/main.js`) valitsee iskun: puu tai kivi edessä eikä olentoja lähellä = työisku, muuten taisteluisku. Kiven louhinta 1,9 s isku (`louhi`, ennen 1,25 s).
+- Hakun louhinta oli kirveen hakkuuta ja jäi kasvojen eteen: nyt oma avainnus, jossa vauhti vaihtuu vain hakun ollessa paikallaan.
+- `foe` poistui: `WEAPONS.dmg` on sama kaikille. Kestot ×1,5: hirvi 165, peura 82, susi 84, maahinen 82, jänis 12, linnut 8. Palo 4/s, nuoli 30 (+15 huomaamattomaan).
+- Valtit `src/valtti.js`. Mitattu pelissä jokaisen ehto päällä ja pois; lapio osuu kolmeen suteen, miekka yhteen.
+- Reppu: aseiden kuvaukset enintään kaksi riviä, jotta mittarit ja valtti mahtuvat.
+
 ## 2026-12-22 — Tier 1 -esineet ja vasen käsi (julkaisematon, ohjeet 330-331)
 - Mallit: `src/sword.js`, `src/shield.js`, `src/digtools.js` (apuna `src/loft.js`). Asennot: `src/kilpi.js`, miekan sarja ja kuokka `src/torchfight.js`.
 - Vasen käsi on yksi tieto, `player.left` (tallennuksessa `vasen`). `toggleLeft` ja `leftSlot` (`src/main.js`). `selectedItem()` palauttaa null, kun ainoa valittu esine on vasemmassa kädessä.

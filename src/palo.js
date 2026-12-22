@@ -7,7 +7,7 @@ import { PaloKuori } from './palokuori.js';
 import { floatDamage } from './plates.js';
 import { WATER_LEVEL } from './terrain.js';
 
-const T_BURN = 6, TICK = 1, DMG = 3, T_DEAD = 2.2, MAX = 6;
+const T_BURN = 6, TICK = 1, DMG = 4, T_DEAD = 2.2, MAX = 6;
 // h = liekkien korkeus (m), y = vahinkoluvun korkeus
 const KIND = {
   wolf: { h: 0.5, y: 1.15 }, hiisi: { h: 0.75, y: 2.4 }, maahinen: { h: 0.34, y: 1.3 },

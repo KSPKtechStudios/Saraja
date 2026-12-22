@@ -1,6 +1,7 @@
 // Reppu: 32 paikkaa. Paikat 0–7 ovat pikavalikko (repun alarivi), 8–31 repun kolme riviä.
 // Jokainen paikka on null tai { k: esineen tunniste, n: määrä, f?: astian sisältö (FILLS) }. Esineet pinoutuvat esinekohtaiseen enimmäismäärään.
 
+import { VALTIT } from './valtti.js';
 export const HOTBAR_N = 8;
 export const INV_N = 32;
 export const CHEST_N = 24;   // kirstu: kokonainen repullinen (6 × 4)
@@ -23,25 +24,25 @@ export const ITEMS = {
   sieni: { tag: 'Tunne sienesi ennen kuin syöt.', kind: 'Ruoka', name: 'Sieni', stack: 30, desc: 'Metsän sieniä. Parantaa heti 15 elinvoimaa.' },
   tuohi: { tag: 'Syttyy märkänäkin.', kind: 'Materiaali', name: 'Tuohi', stack: 40, desc: 'Koivun kuorta. Sytyke, katteet ja soihdut.' },
   pihka: { tag: 'Puun kultainen veri.', kind: 'Materiaali', name: 'Pihka', stack: 30, desc: 'Havupuun pihkaa. Palaa kauan: soihtuihin ja liimaksi.' },
-  soihtu: { tag: 'Pieni tuli pitää pimeän loitolla.', kind: 'Työkalu', name: 'Soihtu', stack: 1, desc: 'Pihkaisista tervaspäreistä sidottu soihtu. Valaisee kädessä yön pimeyttä ja sytyttää sen, mihin sillä huitaisee. Käy myös vasempaan käteen (F). Sammuu veteen.' },
+  soihtu: { tag: 'Pieni tuli pitää pimeän loitolla.', kind: 'Työkalu', name: 'Soihtu', stack: 1, desc: 'Valaisee kädessä yön pimeyttä. Käy myös vasempaan käteen (F). Sammuu veteen.' },
   sammunutsoihtu: { tag: 'Tervas syttyy vielä.', kind: 'Työkalu', name: 'Sammunut soihtu', stack: 1, desc: 'Vesi sammutti soihdun. Sytytä se uudelleen nuotiosta.' },
-  keihas: { tag: 'Pidä peto keihään mitan päässä.', kind: 'Ase', name: 'Keihäs', stack: 1, desc: 'Pitkä varsi ja kivikärki. Ulottuu kauemmas ja puree syvemmälle kuin kirves.' },
-  jousi: { tag: 'Hiljainen kuolema kaukaa.', kind: 'Ase', name: 'Jousi', stack: 1, desc: 'Ampuu puunuolia (hiiren vasen, tähtää kameralla). Metsästäjän ase.' },
-  kivipuukko: { tag: 'Ilman puukkoa saalis on vain ruho.', kind: 'Työkalu', name: 'Kivipuukko', stack: 1, desc: 'Lohkottu kiviterä koivukahvassa. Vain puukolla voi nylkeä saaliin (E ruhon vieressä, kun puukko on mukana). Nopea ase, mutta ulottuu lyhyelle.' },
-  kivikirves: { tag: 'Alkukantainen, mutta ajaa asiansa.', kind: 'Työkalu', name: 'Kivikirves', stack: 1, desc: 'Puuvartinen kirves, jonka terä on lohkottu kivestä. Kaataa nuoret ja pienet puut; järeät kuuset, männyt ja koivut vaativat paremman kirveen.' },
+  keihas: { tag: 'Pidä peto keihään mitan päässä.', kind: 'Ase', name: 'Keihäs', stack: 1, desc: 'Pitkä varsi ja kivikärki. Pitää pedon mitan päässä.' },
+  jousi: { tag: 'Hiljainen kuolema kaukaa.', kind: 'Ase', name: 'Jousi', stack: 1, desc: 'Ampuu puunuolia. Hiiren vasen jännittää, ja pohjassa pitämällä voit tähdätä.' },
+  kivipuukko: { tag: 'Ilman puukkoa saalis on vain ruho.', kind: 'Työkalu', name: 'Kivipuukko', stack: 1, desc: 'Lohkottu kiviterä koivukahvassa. Vain puukolla voi nylkeä saaliin (E ruhon vieressä).' },
+  kivikirves: { tag: 'Alkukantainen, mutta ajaa asiansa.', kind: 'Työkalu', name: 'Kivikirves', stack: 1, desc: 'Terä on lohkottu kivestä. Kaataa nuoret ja pienet puut, mutta kimpoaa järeistä.' },
   nuija: { tag: 'Yksinkertainen kuin kivi, ja yhtä vakuuttava.', kind: 'Ase', name: 'Nuija', stack: 1, desc: 'Raskas puinen nuija, vuoltu hieman kieroon kasvaneesta puusta.' },
-  puumiekka: { tag: 'Ei leikkaa, mutta ehtii väliin.', kind: 'Ase', name: 'Puumiekka', stack: 1, desc: 'Koivulankusta veistetty miekka, jonka terät on karkaistu tulessa. Kevyt ja pitkä. Iskee heikommin kuin nuija, mutta ajoitetussa torjunnassa sillä on enemmän aikaa kuin muilla aseilla.' },
-  puukilpi: { tag: 'Viisi lautaa sinun ja hampaiden välissä.', kind: 'Suoja', name: 'Puukilpi', stack: 1, desc: 'Laudoista ja raakanahasta koottu kilpi. Kulkee vasemmassa kädessä (F, repussa hiiren oikea). Torjunta pysäyttää lähes koko iskun. Kun työkalu vaatii molemmat kädet, kilpi on selässä. Paljain käsin sillä voi työntää.' },
-  kivilapio: { tag: 'Maa antaa periksi, kivi ei.', kind: 'Työkalu', name: 'Kivilapio', stack: 1, desc: 'Ohut liuskelaatta halkaistussa varressa, sidottu nahalla. Maan kaivamiseen. Kaivaminen ei vielä onnistu, ja aseena lapio on kömpelö.' },
-  kivikuokka: { tag: 'Ensin kuokka, sitten leipä.', kind: 'Työkalu', name: 'Kivikuokka', stack: 1, desc: 'Koivun koukkuhaara, johon on sidottu leveä kiviterä. Maan muokkaamiseen. Viljely ei vielä onnistu, ja aseena kuokka on hidas.' },
+  puumiekka: { tag: 'Ei leikkaa, mutta ehtii väliin.', kind: 'Ase', name: 'Puumiekka', stack: 1, desc: 'Tulessa karkaistu koivumiekka. Ajoitettuun torjuntaan on enemmän aikaa kuin muilla aseilla.' },
+  puukilpi: { tag: 'Viisi lautaa sinun ja hampaiden välissä.', kind: 'Suoja', name: 'Puukilpi', stack: 1, desc: 'Vasempaan käteen (F tai hiiren oikea repussa). Paljain käsin sillä voi myös työntää.' },
+  kivilapio: { tag: 'Maa antaa periksi, kivi ei.', kind: 'Työkalu', name: 'Kivilapio', stack: 1, desc: 'Ohut liuskelaatta halkaistussa varressa. Kaivaminen ei vielä onnistu.' },
+  kivikuokka: { tag: 'Ensin kuokka, sitten leipä.', kind: 'Työkalu', name: 'Kivikuokka', stack: 1, desc: 'Koivun koukkuhaara ja leveä kiviterä. Viljely ei vielä onnistu.' },
   vasara: { tag: 'Kivi kepin päässä. Rakentajan paras ystävä.', kind: 'Työkalu', name: 'Vasara', stack: 1, desc: 'Uurrettu rantakivi vitsalla ja nahkahihnalla varressa. Rakentamiseen.' },
   puunuoli: { tag: 'Suora varsi, terävä pää.', kind: 'Ammus', name: 'Puunuoli', stack: 40, desc: 'Suora varsi ja kivikärki.' },
   // Kvartsiketju (taso 2): suoni kalliossa -> tulenteko (nuotio + vesi tuohiastiasta) -> sarvihakku (avain sarvikuokka) -> kvartsi -> kvartsikirves (avain hiottukirves)
   sarvi: { tag: 'Metsän kuninkaan kruunu.', kind: 'Materiaali', name: 'Hirvensarvi', stack: 10, desc: 'Kaadetun hirven sarvi. Sitkeää ja kovaa: siitä tehdään sarvihakku, jolla haljennutta kalliota väännetään irti.' },
   kvartsi: { tag: 'Valkoista kuin jää, kovempaa kuin kivi.', kind: 'Materiaali', name: 'Kvartsi', stack: 30, desc: 'Maitokvartsia kallion suonesta. Kivityökalu ei siihen pysty: kallio haljaistaan tulella ja vedellä ja kvartsi väännetään irti sarvihakulla. Murskatusta kvartsista tulee hiomahiekkaa.' },
   tuohiastia: { tag: 'Kevyt, tiivis ja aina mukana.', kind: 'Työkalu', name: 'Tuohiastia', stack: 1, desc: 'Pihkalla tiivistetty tuohirove. Täytä se vedellä rannassa (E veden äärellä).' },
-  sarvikuokka: { tag: 'Siitä, mihin kivi ei pysty.', kind: 'Työkalu', name: 'Sarvihakku', stack: 1, desc: 'Hirvensarvesta tehty hakku. Tulella haljennut kvartsi väännetään sillä irti kalliosta.' },
-  hiottukirves: { tag: 'Kärsivällisyyden terä.', kind: 'Työkalu', name: 'Kvartsikirves', stack: 1, desc: 'Kvartsista lohkottu ja kvartsihiekalla teräväksi hiottu kirves. Kovempi kuin mikään kivi: kaataa järeät kuuset, männyt ja koivut sekä kovat hongat ja kelot.' },
+  sarvikuokka: { tag: 'Siitä, mihin kivi ei pysty.', kind: 'Työkalu', name: 'Sarvihakku', stack: 1, desc: 'Hirvensarvesta tehty hakku. Vääntää tulella haljenneen kvartsin irti kalliosta.' },
+  hiottukirves: { tag: 'Kärsivällisyyden terä.', kind: 'Työkalu', name: 'Kvartsikirves', stack: 1, desc: 'Hiottu kvartsiterä. Kaataa myös järeät puut, hongat ja kelot.' },
 };
 
 // Aseiden ja työkalujen arvot (main.js käyttää näitä osumissa; tietoruutu näyttää ne).
@@ -51,49 +52,50 @@ export const ITEMS = {
 // Sarja (ohje 324): jokainen perättäinen osuma sarja-aseella tai nyrkillä maksaa kestävyyttä edellistä enemmän (kerroin osumien määrän mukaan)
 export const COMBO_ST = [1, 1.4, 1.9, 2.5, 3.2];
 export const WEAPONS = {
+  // Yhteiset mittarit (ohje 333): dmg = vahinko (sama kaikkiin kohteisiin), t = yhden iskun kesto (s), reach = ulottuvuus (m),
+  // suoja = torjunnasta läpi tuleva osuus vahingosta. Jokaisen aseen oma etu on valtti.js:ssä.
   // huti = horjahduksen kesto osumahetkestä (s, oletus 1,15), jona ei voi lyödä
   // tree = vahinko isoon puuhun muulla kuin kirveellä (naarmu; taimet ja suopuut kaatuvat chop-arvolla)
-  _nyrkki: { dmg: 6, foe: 9, reach: 2.4, chop: 1, mine: 1, t: 0.55, tier: 1, tree: 0.02, huti: 0.6 },
+  _nyrkki: { dmg: 9, reach: 2.4, suoja: 0.5, chop: 1, mine: 1, t: 0.55, tier: 1, tree: 0.02, huti: 0.6 },
   // puukko: nopea ja lyhyt, vähän voimaa iskua kohti
-  kivipuukko: { dmg: 7, foe: 11, reach: 2.0, chop: 1, mine: 1, t: 0.56, st: 6, tree: 0.01, huti: 0.65 },
-  kivikirves: { dmg: 14, foe: 25, reach: 2.4, chop: 2, mine: 1, t: 1.25, tier: 1, axe: true },
-  nuija: { dmg: 18, foe: 25, reach: 2.4, chop: 1, mine: 1, t: 0.92, st: 13, tree: 0.08, huti: 1.1 },   // nopea taisteluase: st = iskun kestävyys (oletus 18)
+  kivipuukko: { dmg: 11, reach: 2.0, suoja: 0.55, chop: 1, mine: 1, t: 0.56, st: 6, tree: 0.01, huti: 0.65 },
+  kivikirves: { dmg: 25, reach: 2.4, suoja: 0.3, chop: 2, mine: 1, t: 1.25, tier: 1, axe: true },
+  nuija: { dmg: 25, reach: 2.4, suoja: 0.25, chop: 1, mine: 1, t: 0.92, st: 13, tree: 0.08, huti: 1.1 },   // nopea taisteluase: st = iskun kestävyys (oletus 18)
   // puumiekka: parry = ajoitetun torjunnan aika (s, muilla 0,25, player.js PARRY_T)
-  puumiekka: { dmg: 12, foe: 17, reach: 2.7, chop: 1, mine: 1, t: 0.72, st: 9, tree: 0.01, huti: 0.8, parry: 0.36 },
-  // puukilpi: työntö paljain käsin (push = kuinka paljon kauemmas kohde lentää); suoja = läpi tuleva osuus vahingosta
-  // (muilla 0,25), suojaSt = torjutun iskun kestävyys (muilla 14)
-  puukilpi: { dmg: 5, foe: 8, reach: 2.2, chop: 1, mine: 1, t: 0.75, st: 12, tree: 0.01, huti: 0.7, push: 2.4, suoja: 0.08, suojaSt: 7 },
+  puumiekka: { dmg: 17, reach: 2.7, suoja: 0.2, chop: 1, mine: 1, t: 0.72, st: 9, tree: 0.01, huti: 0.8, parry: 0.36 },
+  // puukilpi: työntö paljain käsin (push = kuinka paljon kauemmas kohde lentää);
+  // suojaSt = torjutun iskun kestävyys (muilla 14)
+  puukilpi: { dmg: 8, reach: 2.2, chop: 1, mine: 1, t: 0.75, st: 12, tree: 0.01, huti: 0.7, push: 2.4, suoja: 0.08, suojaSt: 7 },
   // dig = maan työkalu: isku maahan ei ole huti
-  kivilapio: { dmg: 9, foe: 14, reach: 2.6, chop: 1, mine: 1, t: 1.2, st: 14, tree: 0.02, dig: true },
-  kivikuokka: { dmg: 11, foe: 18, reach: 2.5, chop: 1, mine: 1, t: 1.25, st: 16, tree: 0.03, dig: true },
-  keihas: { dmg: 26, foe: 34, reach: 3.3, chop: 1, mine: 1, t: 1.25, tree: 0.02 },
+  kivilapio: { dmg: 14, reach: 2.6, suoja: 0.28, chop: 1, mine: 1, t: 1.2, st: 14, tree: 0.02, dig: true, kaari: true },
+  kivikuokka: { dmg: 18, reach: 2.5, suoja: 0.35, chop: 1, mine: 1, t: 1.25, st: 16, tree: 0.03, dig: true },
+  keihas: { dmg: 34, reach: 3.3, suoja: 0.25, chop: 1, mine: 1, t: 1.25, tree: 0.02 },
   // soihtu ei ole ase: pieni vahinko ja nopea huitominen, mutta palava soihtu sytyttää osuman saaneen (palo.js)
-  soihtu: { dmg: 5, foe: 8, reach: 2.4, chop: 1, mine: 1, t: 0.84, st: 10, tree: 0.01, huti: 0.85 },
-  sammunutsoihtu: { dmg: 5, foe: 8, reach: 2.4, chop: 1, mine: 1, t: 0.84, st: 10, tree: 0.01, huti: 0.85 },
-  vasara: { dmg: 6, foe: 9, reach: 2.4, chop: 1, mine: 2, t: 0.55, tree: 0.06 },
-  sarvikuokka: { dmg: 12, foe: 22, reach: 2.4, chop: 1, mine: 2, t: 1.25, tree: 0.04, pry: true },
-  hiottukirves: { dmg: 18, foe: 30, reach: 2.4, chop: 3, mine: 1, t: 1.25, tier: 2, axe: true },
+  soihtu: { dmg: 8, reach: 2.4, suoja: 0.45, chop: 1, mine: 1, t: 0.84, st: 10, tree: 0.01, huti: 0.85 },
+  sammunutsoihtu: { dmg: 8, reach: 2.4, suoja: 0.45, chop: 1, mine: 1, t: 0.84, st: 10, tree: 0.01, huti: 0.85 },
+  vasara: { dmg: 9, reach: 2.4, suoja: 0.45, chop: 1, mine: 2, t: 0.55, tree: 0.06 },
+  // louhi = louhintaiskun kesto (s): hidas isku olan takaa kiveen; taisteluisku on nopeampi (t)
+  sarvikuokka: { dmg: 22, reach: 2.4, suoja: 0.3, chop: 1, mine: 2, t: 1.25, tree: 0.04, pry: true, louhi: 1.9 },
+  hiottukirves: { dmg: 30, reach: 2.4, suoja: 0.27, chop: 3, mine: 1, t: 1.25, tier: 2, axe: true },
+  // jousi: vahinko nuolta kohti (arrows.js), t = veto + laukaisu (bowfight.js); ei lyö, joten isku ei koskaan tule tätä kautta
+  jousi: { dmg: 30, reach: 40, suoja: 0.5, chop: 1, mine: 1, t: 1.04 },
 };
 
 // Tietoruudun speksit: [nimi, arvo tekstinä, palkin täyttö 0-1 tai null]
-export function itemStats(k, foods, arrowDmg) {
-  const W = WEAPONS[k], out = [];
-  if (W) {
-    out.push(['Hyökkäys', String(W.dmg), W.dmg / 35], ['Vahinko hiisiin', String(W.foe), W.foe / 35]);
-    out.push(['Ulottuvuus', W.reach.toFixed(1).replace('.', ',') + ' m', W.reach / 3.5]);
-    out.push(['Iskunopeus', W.t.toFixed(2).replace('.', ',') + ' s', 0.4 / W.t]);
-    if (W.suoja) out.push(['Torjuu iskusta', Math.round((1 - W.suoja) * 100) + ' %', 1 - W.suoja]);
-    if (W.parry) out.push(['Aikaa torjua', W.parry.toFixed(2).replace('.', ',') + ' s', W.parry / 0.4]);
-    if (!W.suoja) out.push(['Puunkaato', '×' + W.chop, W.chop / 2], ['Louhinta', '×' + W.mine, W.mine / 2]);
-  } else if (k === 'jousi') {
-    out.push(['Hyökkäys', arrowDmg + ' / nuoli', arrowDmg / 35], ['Vahinko hiisiin', '25 / nuoli', 25 / 35], ['Kantama', 'pitkä', 1], ['Ammukset', 'puunuolet', null]);
+export function itemStats(k, foods) {
+  const W = WEAPONS[k], out = [], pil = (n, d) => n.toFixed(d).replace('.', ',');
+  if (W) {   // kaikille samat neljä, sitten oma valtti
+    out.push(['Vahinko', String(W.dmg), W.dmg / 36], ['Nopeus', pil(1 / W.t, 1) + ' / s', 1 / W.t / 1.9]);
+    out.push(['Ulottuvuus', W.reach > 9 ? 'kauas' : pil(W.reach, 1) + ' m', W.reach / 3.5], ['Torjunta', Math.round((1 - W.suoja) * 100) + ' %', 1 - W.suoja]);
+    const V = VALTIT[k];
+    if (V) out.push([V.nimi, V.n ? '+' + V.n : V.arvo, 'valtti', V.ehto]);
+    if (W.axe || W.mine > 1) out.push(W.axe ? ['Puunkaato', '×' + W.chop, null] : ['Louhinta', '×' + W.mine, null]);
   } else if (foods[k]) {
     const f = foods[k];
     out.push(['Parantaa heti', '+' + Math.round((f.heal || 0) + f.fill * 0.25), ((f.heal || 0) + f.fill * 0.25) / 30]);
     if (f.st) out.push(['Kestävyysbonus', '+' + f.st + ` (${(f.dur || 240) / 60} min)`, f.st / 30]);
     if (f.hp) out.push(['Elinvoimabonus', '+' + f.hp + ` (${(f.dur || 240) / 60} min)`, f.hp / 30]);
   }
-  if (k === 'soihtu') out.push(['Valo', 'kädessä', null]);
   const it = ITEMS[k];
   if (it.stack > 1) out.push(['Pinoutuu', String(it.stack), null]);
   const uses = RECIPES.filter((r) => r.need[k]).map((r) => ITEMS[r.out].name);

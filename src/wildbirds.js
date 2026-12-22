@@ -178,7 +178,7 @@ export class WildBirds {
       for (let k = 0; k < 10 && !ok; k++) { gx = x + rnd(-5, 5); gz = z + rnd(-5, 5); ok = this.okGround(gx, gz); }
       if (!ok && !(perch = this.findPerch(x, z, 18))) continue;
       const b = makeBird(kind);
-      Object.assign(b, { flock: id, hp: 5, max: 5, pos: new THREE.Vector3(gx, this.T.height(gx, gz), gz), vel: new THREE.Vector3(), yaw: rnd(-3.14, 3.14), pitch: 0, roll: 0, perch, goal: null,
+      Object.assign(b, { flock: id, hp: 8, max: 8, maxHp: 8, pos: new THREE.Vector3(gx, this.T.height(gx, gz), gz), vel: new THREE.Vector3(), yaw: rnd(-3.14, 3.14), pitch: 0, roll: 0, perch, goal: null,
         state: perch ? 'perch' : 'ground', t: rnd(0.5, 4), fear: -1, away: 0, S: { name: 'Lintu', loot: loot(S), bird: true }, dead: false });
       if (perch) b.pos.set(perch.x, perch.y, perch.z);
       b.group.position.copy(b.pos); b.group.rotation.y = b.yaw;

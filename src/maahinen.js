@@ -12,7 +12,7 @@ import { groundModel } from './drops.js';
 import { BIOME } from './terrain.js';
 import glb from '../assets/models/maahinen.glb';
 
-export const HP = 55, SCALE = 1.42;                       // noin 1,1 m korkea
+export const HP = 82, SCALE = 1.42;                       // noin 1,1 m korkea
 // askelten vauhti animaatioissa (m/s, kun mallin koko = 1; mitattu tukijalasta askeleen pidennyksen jälkeen)
 const SNEAK_A = 0.38, RUN_A = 2.1, SNEAK_V = 0.8, RUN_V = 3.6;
 const CONE_DMG = 2, STICK_DMG = 3, MERCY = 8;      // MERCY: tämän alle elinvoiman mennessä se vain säikyttelee
@@ -101,7 +101,7 @@ export class Maahiset {
   spawn(x, z) {
     if (!model) return null;
     const a = make(), pos = new THREE.Vector3(x, this.T.height(x, z), z);
-    const m = { ...a, s: SCALE, pos, facing: rnd(-3.14, 3.14), st: 'mound', t: 0, hp: HP, speed: 0, tricks: 0, hits: 0, loot: null, goal: null, target: null, done: false, flash: 0, dead: false, seenT: 0, stuck: 0, kx: 0, kz: 0 };
+    const m = { ...a, s: SCALE, pos, facing: rnd(-3.14, 3.14), st: 'mound', t: 0, hp: HP, maxHp: HP, speed: 0, tricks: 0, hits: 0, loot: null, goal: null, target: null, done: false, flash: 0, dead: false, seenT: 0, stuck: 0, kx: 0, kz: 0 };
     m.group.position.copy(pos); m.group.rotation.y = m.facing;
     this.scene.add(m.group); this.list.push(m);
     return m;
