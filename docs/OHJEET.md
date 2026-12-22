@@ -677,3 +677,4 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
 299. (Susi.zip) "Siinä on susi kuule metsiin (näitä eksyy öisin silloin tällöin niityillekin)."
 300. "Tehään nyt niin, että se (susi) ei alustavasti droppaa mitään, vaan on vaan pelotteena / yöajan haasteena ja kiusana pelaajalle."
 301. "Ja ne on usein 2-4 laumoissa, joskus ulvovat (täysikuun aikaan enemmän)."
+302. "Korjaus, että ne (sudet) kyllä tulee aloitusniityllekin, että sentään jotakin haastetta. Ne vaan ei tee niin mahdottomasti damagea noi sudet, et ei oo mitään silleen pahoja vihuja. Julkaise sitten vaan."

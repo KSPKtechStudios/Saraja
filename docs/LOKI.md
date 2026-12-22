@@ -2,6 +2,11 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
+## 2026-12-22 — Sudet (v0.101.0)
+- Käyttäjän susimalli peliin (`src/wolves.js`). Pelissä on pakattu versio `susi_peli.glb` (2,3 Mt -> 1,2 Mt, `tools/pakkaa_susi.py`).
+- Mallista puuttuneet laukka, ulvonta, osuma ja kaatuminen lasketaan luurangolle (`src/susigait.js`). Laukan tukijalat kulkevat maassa tasaista vauhtia, joten tassut eivät luista.
+- Käyttäjän päätös: susi on yön kiusa, ei pudota mitään ja puree kevyesti (4). Sudet tulevat myös aloitusniitylle.
+
 ## 2026-12-22 — Lintukaatuminen, järvivesi, maahiset, yö ja liike (v0.100.1)
 - Kaatuminen (`reading 'x'` of null): `src/wildbirds.js` aloitti laskeutumisen, vaikka laskeutumispaikka oli juuri peruttu pelaajan takia. Vanha versio kaatui testissä 144 kertaa noin 5400 tilanteessa, korjattu ei kertaakaan noin 4450 tilanteessa.
 - Järvivesi (`COMP_FS`, `src/post.js`): valkoiset laatat olivat vaahtoa, jonka pikseliruutu kasvoi kaukana jopa metriin. Ruutu on nyt aina 5 cm. Aallot, heijastus ja syvyysväri uusiksi, välkyntä väheni.

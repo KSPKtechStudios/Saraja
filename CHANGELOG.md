@@ -2,6 +2,11 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
+## [0.101.0] — 2026-12-22
+### Lisätty
+- **Sudet:** metsissä ja vaaroilla liikkuu susilaumoja, yleensä 2–4 sutta. Päivällä ne ovat arkoja ja väistyvät. Yöllä ne kiertävät ympärilläsi silmät kiiluen, murisevat ja purevat vuorotellen. Öisin ne eksyvät joskus niityille, myös aloitusniitylle.
+- Sudet ulvovat öisin, täysikuun aikaan useammin. Soihtu hidastaa niitä, nuotiolle ne eivät tule, ja karkuun pääsee juoksemalla. Puraisu ei satu paljon, eikä susi pudota mitään.
+
 ## [0.100.1] — 2026-12-22
 ### Korjattu
 - **Peli ei enää kaadu**, kun kävelet lähelle paikkaa, johon lintu on juuri laskeutumassa.

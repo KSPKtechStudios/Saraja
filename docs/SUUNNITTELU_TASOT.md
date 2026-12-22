@@ -295,9 +295,10 @@ Kuu on kalevalainen tulkinta: kultainen tai hopeinen, "kumottava" elävä kiekko
 
 ## Susi (ohjeet 299-301)
 - **Rooli:** yön pelote, haaste ja kiusa. Ei pudota toistaiseksi mitään, ja ruumis vajoaa maahan.
-- **Missä:** havumetsät ja vaarat, harvemmin lehto ja aarnimetsä. Niitylle eksytään vain yöllä silloin tällöin. Aloitusniitylle ei koskaan.
+- **Missä:** havumetsät ja vaarat, harvemmin lehto ja aarnimetsä. Niitylle eksytään vain yöllä silloin tällöin, myös aloitusniitylle.
 - **Lauma:** yleensä 2-4 sutta, joskus yksinäinen. Kerrallaan ympärillä on yksi lauma.
 - **Päivällä** arka: katsoo kaukaa ja väistyy. Puolustautuu, jos sitä lyö.
 - **Yöllä** saartaa, murisee varoitukseksi ja puree vuorotellen. Juokseminen rohkaisee, soihtu hidastaa, nuotiolle ei tulla. Pakoon pääsee, koska susi väsyy.
+- **Vahinko** on pieni (4 / puraisu): susi on kiusa, ei tappaja.
 - **Ulvonta** yöllä silloin tällöin, täysikuun aikaan noin kaksi kertaa useammin.
 - **Liikkeet:** mallin omat seisonta, kävely, ravi, murina ja puraisu. Laukka, ulvonta, osuma ja kaatuminen lasketaan (`src/susigait.js`).

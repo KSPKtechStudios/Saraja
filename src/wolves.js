@@ -2,7 +2,7 @@
 // (käyttäjän oma, pelissä pakattu susi_peli.glb), lisäliikkeet: susigait.js.
 // Päivällä susi on arka: se pysähtyy katsomaan ja väistyy. Yöllä lauma saartaa, murisee varoitukseksi ja hyökkää yksi kerrallaan.
 // Tuli pitää sudet loitolla, pako onnistuu väsyttämällä, ja kun susi haavoittuu pahasti tai lauma harvenee, muut pakenevat.
-// Aloitusniitylle sudet eivät tule koskaan. Susi ei toistaiseksi pudota mitään: se on yön pelote ja kiusa (ohje 300).
+// Aloitusniitty on samanlainen niitty kuin muutkin (ohje 302). Susi ei toistaiseksi pudota mitään: se on yön pelote ja kiusa (ohje 300).
 // Laumassa on yleensä 2-4 sutta. Yöllä ne ulvovat silloin tällöin, täysikuun aikaan noin kaksi kertaa useammin (ohje 301).
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
@@ -16,7 +16,7 @@ import glb from '../assets/models/susi_peli.glb';
 const wrap = (a) => { while (a > Math.PI) a -= Math.PI * 2; while (a < -Math.PI) a += Math.PI * 2; return a; };
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const rnd = (a, b) => a + Math.random() * (b - a);
-const HP = 44, BITE = { from: 0.58, to: 0.72, reach: 1.75, arc: 0.55, dmg: 8 };
+const HP = 44, BITE = { from: 0.58, to: 0.72, reach: 1.75, arc: 0.55, dmg: 4 };
 const GAIT = { Walk: 0.68, Trot: 1.5, Gallop: GALLOP.v };                      // m/s, kun mallin koko = 1
 const LOOP = { Idle: 1, Walk: 1, Trot: 1, Gallop: 1 };
 // Missä sudet elävät: [todennäköisyys päivällä, yöllä, lauman koko enintään]. Niitylle eksytään vain yöllä.
@@ -61,9 +61,8 @@ export class WolfManager {
   alive() { return this.list.filter((w) => !w.dead); }
   // 0..1: kuinka lähellä täysikuuta ollaan
   fullMoon(sky) { return clamp((0.5 - 0.5 * Math.cos(sky.uniforms.mPhase.value * Math.PI * 2) - 0.8) / 0.15, 0, 1); }
-  safe(x, z) { return this.T.safe ? this.T.safe(x, z) > 0.02 : Math.hypot(x, z) < 90; }   // aloitusniitty
 
-  okSpot(x, z) { return !this.safe(x, z) && this.T.height(x, z) > 0.6 && this.T.normal(x, z).y > 0.8 && !this.world.nearbyItems(x, z, 0.8).some((i) => i.r > 0.1); }
+  okSpot(x, z) { return this.T.height(x, z) > 0.6 && this.T.normal(x, z).y > 0.8 && !this.world.nearbyItems(x, z, 0.8).some((i) => i.r > 0.1); }
 
   // Lauma ilmestyy näkymättömiin 45-62 m päähän
   trySpawn(p, cam, night) {
@@ -72,7 +71,8 @@ export class WolfManager {
       if (cam) { cam.getWorldDirection(_v); if ((_v.x * (x - p.x) + _v.z * (z - p.z)) / (d * (Math.hypot(_v.x, _v.z) || 1)) > 0.45) continue; }
       if (!this.okSpot(x, z)) continue;
       const b = this.T.biome(x, z), o = HOME[b];
-      if (!o || Math.random() > o[night ? 1 : 0]) continue;
+      if (!o) continue;
+      if (Math.random() > o[night ? 1 : 0]) { this.gap = 45; return null; }   // tällä kertaa ei tullut: niityllä lauma on harvinaisempi
       const q = Math.random();
       return this.spawnPack(x, z, Math.min(o[2], q < 0.1 ? 1 : q < 0.45 ? 2 : q < 0.78 ? 3 : 4), Math.atan2(p.x - x, p.z - z));
     }
@@ -135,7 +135,7 @@ export class WolfManager {
     P.age += dt; P.t -= dt;
     let d = 1e9; for (const w of W) d = Math.min(d, Math.hypot(w.pos.x - p.x, w.pos.z - p.z));
     const hs = Math.hypot(player.vel.x, player.vel.z), torch = game.ui.selectedItem() === 'soihtu', camp = fires.some((f) => Math.hypot(f.x - p.x, f.z - p.z) < 10);
-    const off = !player.alive || this.safe(p.x, p.z) || !!game.world.caves.inside || this.T.height(p.x, p.z) < -0.7;   // ei tavoitettavissa
+    const off = !player.alive || !!game.world.caves.inside || this.T.height(p.x, p.z) < -0.7;   // ei tavoitettavissa
     const sense = (night ? 34 : 27) * (player.sneak ? 0.45 : hs > 4.5 ? 1.15 : 1);
     if (P.mood === 'roam') {
       if (!off && d < sense && !(P.t > 0)) { P.mood = night ? 'stalk' : 'watch'; P.t = night ? 0 : rnd(7, 13); P.nerve = 0; }
@@ -211,7 +211,7 @@ export class WolfManager {
     if (!this.alive().length) {
       if (this.pack) { this.pack = null; this.gap = rnd(...(night ? NIGHT_GAP : DAY_GAP)); }
       this.gap -= dt * (night && this.gap > NIGHT_GAP[1] ? 3 : 1);
-      if (this.gap <= 0 && (this.tryT -= dt) <= 0) { this.tryT = 3; if (player.alive && !this.safe(p.x, p.z)) this.trySpawn(p, game.camera, night); }
+      if (this.gap <= 0 && (this.tryT -= dt) <= 0) { this.tryT = 3; if (player.alive) this.trySpawn(p, game.camera, night); }
     }
     const info = new Map();
     for (const w of this.list) if (!w.dead && !info.has(w.pack)) info.set(w.pack, this.mood(w.pack, dt, player, game, night, fires));
@@ -231,10 +231,10 @@ export class WolfManager {
       const o = this.think(w, dt, player, I, fires);
       // tuli karkottaa
       for (const f of fires) { const fx = w.pos.x - f.x, fz = w.pos.z - f.z, fd = Math.hypot(fx, fz); if (fd < 9 && !w.atk) { o.a += wrap(Math.atan2(fx, fz) - o.a) * clamp((9 - fd) / 3, 0, 1); o.v = Math.max(o.v, fd < 6 ? 3.2 : 1.5); } }
-      // puut ja kivet kierretään, veteen, jyrkänteille ja aloitusniitylle ei mennä
+      // puut ja kivet kierretään, veteen ja jyrkänteille ei mennä
       if (o.v > 0.1 && !w.atk) {
         const ahead = 1.4 + w.speed * 0.45;
-        const blocked = (a) => { const x = w.pos.x + Math.sin(a) * ahead, z = w.pos.z + Math.cos(a) * ahead, h = T.height(x, z); return h < 0.25 || Math.abs(h - w.pos.y) > ahead * 1.15 || (this.safe(x, z) && !this.safe(w.pos.x, w.pos.z)) || this.world.nearbyItems(x, z, 0.55).some((q) => q.r > 0.12 && !q.pass); };
+        const blocked = (a) => { const x = w.pos.x + Math.sin(a) * ahead, z = w.pos.z + Math.cos(a) * ahead, h = T.height(x, z); return h < 0.25 || Math.abs(h - w.pos.y) > ahead * 1.15 || this.world.nearbyItems(x, z, 0.55).some((q) => q.r > 0.12 && !q.pass); };
         if ((w.avT = (w.avT || 0) - dt) <= 0) { w.avT = 0.12; w.av = 0; if (blocked(o.a)) for (const k of [0.5, -0.5, 1, -1, 1.6, -1.6, 2.3, -2.3]) if (!blocked(o.a + k * (w.dir || 1))) { w.av = k * (w.dir || 1); break; } if (w.av && w.lead && P.mood === 'roam') P.dir += w.av * 0.3; }
         o.a += w.av || 0;
       }
@@ -249,7 +249,7 @@ export class WolfManager {
       if (d < 0.85) { vx -= dx / d * 2; vz -= dz / d * 2; }
       const kd = Math.pow(0.004, dt); w.kx *= kd; w.kz *= kd;
       const nx = w.pos.x + (vx + w.kx) * dt, nz = w.pos.z + (vz + w.kz) * dt, nh = T.height(nx, nz);
-      if (nh > 0.1 && !(this.safe(nx, nz) && !this.safe(w.pos.x, w.pos.z))) { w.pos.x = nx; w.pos.z = nz; } else { w.speed *= 0.5; w.dir = -w.dir; if (w.lead) P.dir += 0.8; }
+      if (nh > 0.1) { w.pos.x = nx; w.pos.z = nz; } else { w.speed *= 0.5; w.dir = -w.dir; if (w.lead) P.dir += 0.8; }
       this.world.resolveCollisions(w.pos, 0.42);
       w.pos.y = T.height(w.pos.x, w.pos.z);
       if (d < 40) game.builds?.collide(w.pos, w.pos.y, 0.42);
