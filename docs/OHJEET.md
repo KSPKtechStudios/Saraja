@@ -688,3 +688,4 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
 310. "Tee nuotioon että välillä lentää pieniä kekäleitä, ja liekkiä realistisemmaksi, toi ei vakuuta."
 311. "Kun mää katon tuota lyömisanimaatiota, ni huomaan et se käsi vääntyy jällee suht luonnottomasti."
 312. "Joo julkaise vaan, ja sitten seuraava etappi voisi olla, että miten hahmo blokkaa kirves kädessä?" (0.101.1 julkaistu)
+313. "Paikallaan ku kombottaa tolla torchilla, ni se animaatio sillee välissä tökkii, ja ku se puolustautuu ni tykkään kyl et se vähän liikkuu se soihtu, mut toi on ärsyttävä ku se jotenki tökkii sitä."

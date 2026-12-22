@@ -9,7 +9,7 @@ import { armIK, bodyFrame, bones } from './fight.js';
 
 export const isTorch = (k) => k === 'soihtu' || k === 'sammunutsoihtu';
 export const TORCH_CHAIN = 1.2;   // tästä eteenpäin seuraava huitaisu voi alkaa
-const UP = 0.46, TOP = 0.54, HIT = 0.92, END = 1.12;
+const UP = 0.48, HIT = 0.92, END = 1.14, BACK = 0.72;   // nosto, osuma, läpiviennin loppu ja paluun kesto (swingT-yksikköä)
 const cl = (x) => Math.min(1, Math.max(0, x)), ease = (x) => { const t = cl(x); return t * t * (3 - 2 * t); };
 
 // nosto, osuma ja läpivienti; tw = vartalon kierto (+ = vasemmalle) noston ja osuman kohdalla, ln = kumarrus.
@@ -30,23 +30,68 @@ const BLOCK = { olka: [0.84, -0.16, -0.44], kyyn: [0.9, -0.36, -0.06], varsi: [0
 
 export const mixArm = (a, b, k) => { const o = {}; for (const n of ['olka', 'kyyn', 'varsi']) o[n] = a[n].map((v, i) => v + (b[n][i] - v) * k); return o; };
 const m1 = (a, b, k) => a + (b - a) * k;
+// asento yhtenä 11 luvun rivinä: olka, kyyn, varsi, vartalon kierto ja kumarrus
+const flat = (P, tw, ln) => [...P.olka, ...P.kyyn, ...P.varsi, tw, ln], pose = (x) => ({ olka: x.slice(0, 3), kyyn: x.slice(3, 6), varsi: x.slice(6, 9) });
+const KEYS = SWINGS.map((S) => ['up', 'hit', 'end'].map((n, i) => flat(S[n], S.tw[i], S.ln[i])));
+// käyrä paikasta a (vauhti va) paikkaan b (vauhti vb) ajassa T
+const herm = (a, va, b, vb, T, u) => { const u2 = u * u, u3 = u2 * u; return a * (2 * u3 - 3 * u2 + 1) + va * T * (u3 - 2 * u2 + u) + b * (3 * u2 - 2 * u3) + vb * T * (u3 - u2); };
+// vauhti osumassa: sama ennen ja jälkeen, joten soihtu kulkee osuman läpi eikä nykäise (ei myöskään ammu yli asennon)
+const VEL = KEYS.map(([a, b, c]) => a.map((_, i) => {
+  const d1 = (b[i] - a[i]) / (HIT - UP), d2 = (c[i] - b[i]) / (END - HIT);
+  return d1 * d2 <= 0 ? 0 : Math.sign(d1) * Math.min(2.6 * Math.abs(d1), 2.6 * Math.abs(d2), 0.9 * (Math.abs(d1) + Math.abs(d2)));
+}));
 
-// from = asento, josta isku lähtee; b0 = sen vartalon [kierto, kumarrus]
-export function torchSwing(kind, t, from, b0) {
-  const S = SWINGS[kind];
-  if (t < UP) { const u = ease(t / UP); return { P: from ? mixArm(from, S.up, u) : S.up, tw: m1(b0[0], S.tw[0], u), ln: m1(b0[1], S.ln[0], u), w: ease(t / 0.22) }; }
-  if (t < HIT) { const u = cl((t - TOP) / (HIT - TOP)), k = u * u * (1.6 - 0.6 * u); return { P: mixArm(S.up, S.hit, k), tw: m1(S.tw[0], S.tw[1], k), ln: m1(S.ln[0], S.ln[1], k), w: 1 }; }
-  const u = cl((t - HIT) / (END - HIT)), k = 1 - (1 - u) * (1 - u), r = ease((t - END) / (1.5 - END));
-  return { P: mixArm(S.hit, S.end, k), tw: m1(S.tw[1], S.tw[2], k) * (1 - r), ln: m1(S.ln[1], S.ln[2], k) * (1 - r), w: 1 - r };
+// Soihdun liikkeen tila (rp.tM). Jokainen huitaisu alkaa siitä asennosta ja vauhdista, jossa käsi ja vartalo juuri ovat, ja paluu
+// kantoon jatkuu vielä iskun jälkeen, joten sarjassa ei ole pysähdyksiä eikä hyppyjä. Palauttaa asennon ja painot.
+// base = kanto- tai torjunta-asento, baseW = sen paino, sw = käynnissä oleva huitaisu { id, kind, t, rate } tai null
+export function torchMotion(rp, sw, base, baseW, dt) {
+  const M = rp.tM || (rp.tM = { x: null, v: new Array(11).fill(0), l: 0, id: -1, back: null });
+  let x = flat(base, 0, 0), l = 0;
+  if (sw) {
+    const [up, hit, end] = KEYS[sw.kind], V = VEL[sw.kind], t = sw.t;
+    if (M.id !== sw.id) {
+      M.id = sw.id; M.f = M.x; M.l0 = M.l;
+      M.fv = M.v.map((v) => Math.max(-3, Math.min(3, v / sw.rate)));
+    }
+    l = m1(M.l0, 1, ease(t / 0.3));
+    if (t < UP) x = M.f ? M.f.map((a, i) => herm(a, M.fv[i], up[i], 0, UP, t / UP)) : up;
+    else if (t < HIT) x = up.map((a, i) => herm(a, 0, hit[i], V[i], HIT - UP, (t - UP) / (HIT - UP)));
+    else x = hit.map((a, i) => herm(a, V[i], end[i], 0, END - HIT, cl((t - HIT) / (END - HIT))));
+    M.back = { x, k: Math.max(0, (t - END) / BACK), rate: sw.rate, l };
+  } else { M.id = -1; if (M.back) M.back.k += dt * M.back.rate / BACK; }
+  if (M.back && M.back.k > 0) {
+    const k = ease(M.back.k), r = flat(base, 0, 0);
+    x = M.back.x.map((a, i) => m1(a, r[i], k)); l = M.back.l * (1 - k);
+    if (M.back.k >= 1) M.back = null;
+  } else if (!sw && M.back) { x = M.back.x; l = M.back.l; }
+  const w = Math.max(baseW, l);
+  if (dt > 0) M.v = M.x ? x.map((a, i) => (a - M.x[i]) / dt) : new Array(11).fill(0);
+  M.x = w > 0.3 ? x : null; M.l = l;
+  return { P: pose(x), tw: x[9], ln: x[10], w, l };
 }
 
-// Torjunta: clock = juokseva aika, since = aika torjunnan alusta (s), hit = osuman painallus 0-1
-export function torchBlock(clock, since, hit) {
-  const jab = Math.exp(-since * 5) * Math.sin(Math.min(Math.PI, since * 9));                          // tyrkkäys eteen heti alussa
-  const c = (clock * 0.95) % 1, push = ease(c / 0.16) * (1 - ease((c - 0.16) / 0.4)) * ease((since - 0.5) / 0.3);   // sitten hätistelyä noin kerran sekunnissa
-  const s = Math.sin(clock * Math.PI * 0.95) * 0.34 + Math.sin(clock * 3.1) * 0.06, f = jab * 0.7 + push * 0.7 - hit * 0.8;
+// Huitaisun jalat: kevyempi ja pehmeämpi painonsiirto kuin kirveellä. [asennon paino, painonsiirto, notkahdus]
+export function torchLegs(t) {
+  const back = ease(t / UP), go = ease((t - UP + 0.06) / 0.56), off = ease((t - 1.02) / 0.48);
+  return [ease(t / 0.3) * (1 - off), (-0.3 * back + 1.1 * go) * (1 - off), (0.02 * back + 0.06 * go) * (1 - off)];
+}
+// Jalat ja painonsiirto sarjassa: [asennon paino, painonsiirto, notkahdus] jatkuu edellisen iskun arvoista ja vauhdista
+export function chainLegs(rp, id, t, rate, now, dt) {
+  const L = rp.tLegs || (rp.tLegs = { x: [0, 0, 0], v: [0, 0, 0], id: -1 });
+  if (t < 0) { L.x = [0, 0, 0]; L.v = [0, 0, 0]; L.id = -1; return null; }
+  if (L.id !== id) { L.id = id; L.f = L.x; L.fv = L.v.map((v) => v / rate); L.on = L.x[0] > 0.01; }
+  const T = 0.6, u = cl(t / T);
+  const x = L.on && u < 1 ? now.map((n, i) => herm(L.f[i], L.fv[i], 0, 0, T, u) + n * ease(u)) : now;
+  if (dt > 0) L.v = x.map((a, i) => (a - L.x[i]) / dt);
+  L.x = x; return x;
+}
+
+// Torjunta: soihtu suoralla kädellä edessä. Se keinuu hitaasti ja tasaisesti puolelta toiselle, ei työntöjä (ohje 313).
+// clock = juokseva aika, hit = osuman painallus 0-1
+export function torchBlock(clock, hit) {
+  const s = Math.sin(clock * 1.7) * 0.26 + Math.sin(clock * 2.7 + 1) * 0.07, z = Math.sin(clock * 1.25 + 2) * 0.1, f = Math.sin(clock * 1.05) * 0.12 - hit * 0.8;
   const [o, k, v] = [BLOCK.olka, BLOCK.kyyn, BLOCK.varsi];
-  return { P: { olka: [o[0] + f * 0.25, o[1] + s * 0.25, o[2] + f * 0.22], kyyn: [k[0], k[1] + s * 0.5, k[2] - f * 0.12 + hit * 0.35], varsi: [v[0] + f * 0.4, v[1] + s, v[2] - f * 0.2 + hit * 0.3] }, push: f };
+  return { olka: [o[0] + f * 0.25, o[1] + s * 0.25, o[2] + f * 0.22 + z * 0.3], kyyn: [k[0], k[1] + s * 0.5, k[2] + z - f * 0.12 + hit * 0.35], varsi: [v[0] + f * 0.4, v[1] + s, v[2] + z * 0.5 - f * 0.2 + hit * 0.3] };
 }
 
 // Vasen käsi: torjunnassa kämmen kasvojen edessä kuumuutta vastaan, huitoessa sivulla tasapainona

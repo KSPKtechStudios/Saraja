@@ -480,8 +480,6 @@ export function swingPhase(t) {
   }
   return { p, lean, coil, dip, drive, w, wR: w, wL: w, x: 0 };
 }
-export const swingDrive = (t) => swingPhase(t).drive;
-export const swingDip = (t) => { const P = swingPhase(t); return P.dip; };
 
 // Vartalo (ennen käsiä): rot = rotateBoneAboutSide hahmon juuren suhteen. Kierto y-akselin ympäri positiivisena kääntää
 // rintaa vasemmalle, joten coil (+ = oikealle) käännetään (mitattu: ennen nosto käänsi rintaa 32° väärään suuntaan).
