@@ -2,6 +2,9 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
+## 2026-12-22 — Vasaran isku (v0.95.0)
+- Yhden käden isku asetuksessa ja purkamisessa (`hammerPhase`, `startHammer`). Varsinainen teko tehdään osumahetkellä (`commit`, `dismantle`), ja ehdot tarkistetaan silloin uudelleen.
+
 ## 2026-12-22 — Karsittu käyttöliittymä, soihtukäsi ja nuijan pito (v0.94.0)
 - **Käyttöliittymä:** koristeellinen ulkoasu näytti halvalta, koska jokainen reuna oli koristeltu. Paneelit ovat nyt tasaisia, ja kuvat piirtää `tools/ui_draw.py`. Painikkeet, lokerot ja mittarit ovat pelkkää CSS:ää.
 - **Kartta:** särmikäs paperi kuulsi piirroksen läpi ja sotki sen, joten 0.93.0:n paperi, puukepit ja kompassi palautettiin.

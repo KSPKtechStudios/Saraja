@@ -2,6 +2,12 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
+## [0.95.0] — 2026-12-22
+### Lisätty
+- **Vasaran isku:** hahmo heilauttaa vasaraa, kun pala asetetaan tai puretaan. Pala ilmestyy tai irtoaa osumahetkellä, ja isku suuntautuu palan korkeudelle.
+### Korjattu
+- Sormet puristavat nyt vasaran vartta.
+
 ## [0.94.0] — 2026-12-22
 ### Muutettu
 - **Valikot karsittu:** reppu, valmistus, arkku ja rakennusvalikko ovat tasaisia tummia paneeleita ilman kehyksiä, kultaa ja riippuvia koristeita. Fontti on sama kuin päävalikossa.

@@ -503,6 +503,13 @@ export class BuildSystem {
     if (!A || !A.b) { this.g.ui.toast('Tähtää purettavaan palaan.', 'bad'); return; }
     const b = A.b;
     if (b.items?.some(Boolean)) { this.g.ui.toast('Tyhjennä kirstu ennen purkamista.', 'bad'); return; }
+    this.g.sfx.swish();
+    this.g.player.startHammer(A.P.x, A.P.y, A.P.z, () => this.dismantle(b));
+  }
+  // Vasara osui purettavaan palaan. Pala on voinut kadota tai kirstu täyttyä iskun aikana.
+  dismantle(b) {
+    if (b.fire ? !this.g.campfires.list.includes(b.fire) : !this.list.includes(b)) return;
+    if (b.items?.some(Boolean)) return;
     if (b.fire) {
       this.scene.remove(b.group);
       this.g.campfires.list = this.g.campfires.list.filter((f) => f !== b.fire);
