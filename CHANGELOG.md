@@ -2,7 +2,7 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
-## [Julkaisematon]
+## [0.101.5] — 2026-12-22
 ### Korjattu
 - Hiidet, maahiset ja sudet eivät kulje seinien läpi. Iskut, puremat, kävyt ja nuolet pysähtyvät seinään. Hiisi tulee sisään avoimesta ovesta.
 - Lattialle ja portaille voi kävellä ilman hyppyä.

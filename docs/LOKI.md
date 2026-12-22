@@ -2,7 +2,7 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
-## 2026-12-22 — Seinät, keihäs, nuotio ja sade (ohjeet 328-329)
+## 2026-12-22 — Seinät, keihäs, nuotio ja sade (v0.101.5, ohjeet 328-329)
 Olennot käyttävät nyt samaa rakennusten törmäystä kuin pelaaja, ja iskuille on näköyhteystarkistus (`builds.wallBetween`). Nuotiolla on polttoaine (`campfires.burn`), joka tallentuu. Vanhojen tallennusten nuotiot saavat täyden yön puut. Työkalujen tier-periaate on suunnitelmassa.
 
 ## 2026-12-22 — Taistelu: sarja, huti, torjunta ja väistö (v0.101.4)
