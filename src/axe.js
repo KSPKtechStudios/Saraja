@@ -427,15 +427,17 @@ const toolAxes = (f, k) => ({ tf: f.clone().multiplyScalar(Math.cos(GRIP_TILT)).
   tk: k.clone().multiplyScalar(Math.cos(GRIP_TILT)).addScaledVector(f, Math.sin(GRIP_TILT)).normalize() });
 const RT = toolAxes(new THREE.Vector3(-1, 0, 0), new THREE.Vector3(0, 0, 1));
 const AXE_BASIS = new THREE.Matrix4().makeBasis(RT.tf, RT.tk, new THREE.Vector3().crossVectors(RT.tf, RT.tk).normalize());
+// Otteen paikka varrella: userData.grip = kohta (m), josta yksi käsi puristaa. Kahden käden iskussa (k = 1) käsi liukuu
+// ylemmäs (kohta 0), jotta vasen mahtuu sen alle.
+export function slideGrip(m, k) { m.position.copy(GRIP).addScaledVector(RT.tk, -(m.userData.grip || 0) * (1 - k) * m.scale.x); }
 // Kädessä pidettävä työkalu (kirves, nuija): sama ote, varsi mallin +Y
 export function attachTool(rp, hand, key, make) {
   rp.tools = rp.tools || {};
   if (rp.tools[key]) return rp.tools[key];
   const m = make();
   const s = new THREE.Vector3(); hand.getWorldScale(s);   // mallin koko metreinä maailmassa
-  m.position.copy(GRIP);
   m.quaternion.setFromRotationMatrix(AXE_BASIS);
-  m.scale.setScalar(1 / s.x);
+  m.scale.setScalar(1 / s.x); slideGrip(m, 0);
   hand.add(m);
   rp.tools[key] = m;
   return m;

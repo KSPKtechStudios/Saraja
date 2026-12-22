@@ -288,7 +288,7 @@ export function carrySway(rp, facing, dt) {
     C.vf += ((tf - C.f) * 380 - C.vf * 27) * h; C.f += C.vf * h;
     C.vu += ((tu - C.u) * 260 - C.vu * 21) * h; C.u += C.vu * h;
   }
-  C.hand.copy(rp.fHand[1].quaternion);
+  C.hand.copy(rp.fHand[1].quaternion); C.dt = dt;
 }
 
 // Asennot vartalon suunnissa [eteen, oikealle, ylös]: olka = olkavarren suunta, kyyn = kyynärvarren suunta, varsi = esineen
@@ -307,7 +307,7 @@ export function clubPose(C, low, block = 0) {
   const D = { olka: [0.62, 0.3, -0.62], kyyn: [0.72, -0.1, 0.62], varsi: [0.3, -0.72, 0.62] };
   const mix = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k), P = {};
   for (const k in A) P[k] = mix(mix(A[k], B[k], low), D[k], block);
-  P.lepo = (1 - low) * (1 - block);
+  P.lepo = (1 - low) * (1 - block); P.A = A;
   return P;
 }
 
@@ -352,14 +352,15 @@ export function carryArm(rp, facing, w, tool, P) {
   carryFrame(rp, facing);
   const dir = (a) => new THREE.Vector3().addScaledVector(_cF, a[0]).addScaledVector(_cS, a[1]).addScaledVector(_U, a[2]).normalize();
   const la = up.getWorldPosition(_v1).distanceTo(lo.getWorldPosition(_v2)), lb = _v2.distanceTo(hand.getWorldPosition(_v1));
-  const ed = dir(P.olka), T = new THREE.Vector3().copy(_SR).addScaledVector(ed, la).addScaledVector(dir(P.kyyn), lb);
-  const start = [up.quaternion.clone(), lo.quaternion.clone()], pole = ed.clone().addScaledVector(_cF, -0.3);
-  const solve = () => {
+  const S0 = _SR.clone(), target = (Q) => S0.clone().addScaledVector(dir(Q.olka), la).addScaledVector(dir(Q.kyyn), lb);
+  const start = [up.quaternion.clone(), lo.quaternion.clone()];
+  const solve = (Q, T) => {
+    const pole = dir(Q.olka).addScaledVector(_cF, -0.3);
     up.quaternion.copy(start[0]); lo.quaternion.copy(start[1]); up.updateMatrixWorld(true);
     armIK(up, lo, hand, T, pole);
     hand.quaternion.copy(rp.carry.hand); hand.updateMatrixWorld(true);
     if (tool) {
-      const want = dir(P.varsi);
+      const want = dir(Q.varsi);
       // 1) kyynärvarren kierto (pronaatio) oman akselinsa ympäri: varsi niin lähelle tavoitetta kuin kierrolla pääsee
       lo.getWorldPosition(_SL); hand.getWorldPosition(_SR);
       const ax = new THREE.Vector3().subVectors(_SR, _SL).normalize();
@@ -376,16 +377,23 @@ export function carryArm(rp, facing, w, tool, P) {
       rotW(hand, _rq.setFromUnitVectors(_v1, want));
     }
   };
-  solve();
+  const T1 = target(P);
   if (tool && P.lepo > 0.01 && tool.userData.radius) {
-    const d = dir(P.varsi), down = d.clone().multiplyScalar(d.y).sub(_U).normalize(), T0 = T.clone();
+    // kosketus olkaan ratkaistaan aina lepoasennossa ja sen siirtymä häivytetään: välivaiheessa varsi on pystyssä,
+    // jolloin laskusuuntaa ei ole ja käsi singahteli
+    const A = P.A || P, T = target(A), T0 = T.clone(), d = dir(A.varsi), down = d.clone().multiplyScalar(d.y).sub(_U).normalize();
+    solve(A, T);
     for (let n = 0; n < 4; n++) {
       const g = restGap(rp, tool) + 0.003;   // iho antaa hieman periksi
       if (Math.abs(g) < 0.0015) break;
-      T.addScaledVector(down, Math.max(-0.08, Math.min(0.08, g))); solve();
+      T.addScaledVector(down, Math.max(-0.08, Math.min(0.08, g))); solve(A, T);
     }
-    if (P.lepo < 1) { T.lerpVectors(T0, T, P.lepo); solve(); }
-  }
+    // kosketuskohta voi vaihtua ihon kohdasta toiseen: laskun määrä seuraa pehmeästi eikä hyppää
+    const C = rp.carry, g = T.sub(T0).dot(down);
+    C.lepo = C.lepo == null ? g : C.lepo + (g - C.lepo) * (1 - Math.exp(-14 * (C.dt || 0)));
+    T1.addScaledVector(down, C.lepo * P.lepo);
+  } else if (P.A) rp.carry.lepo = null;
+  solve(P, T1);
   [up, lo, hand].forEach((b, i) => { const r = b.quaternion.clone(); b.quaternion.copy(save[i]).slerp(r, w); });
   up.updateMatrixWorld(true);
 }

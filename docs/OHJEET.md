@@ -666,3 +666,4 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
 290. "Pitäisikö tehdä niin, että lihojakin olisi eri tyyppejä, eli esim. peurasta ja hirvestä saatava kunnon liha ja esim. jäniksestä ja linnusta saatavaa 'höttölihaa', joka ei ole niin hyvää ruokaa. Keksi itse paremmat nimet ja speksit niille."
     - "Hiukopala ei ole musta hyvä nimi, sen pitäisi olla enemmänkin joku -liha." (kokeiltu nimi Hentoliha: "Ei")
     - "Onko sille oikeasti virallista nimeä, tuolle lihatyypille? Vai olisiko tuo pelkkä LIHA ja tuo isompi liha RIISTAA?" (nimet: Liha / Paistettu liha ja Riistaliha / Riistapaisti)
+291. "Fiksaas nopeasti nuijan animaatiot, koska se pitää vähän turhan ylhäältä sitä nuijaa, ja se animaatio, kun juostessa ottaa pois olalta, on jotenkin bugissa, kun se menee tosi nopeasti ja jotenkin pätkii. Seuraaviin haasteisiin sen jälkeen, maailman generointia uusiksi. Selitän sitten myöhemmin." (maailman generointi odottaa selitystä)
