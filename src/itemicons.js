@@ -270,12 +270,17 @@ export function itemIcon(k, n) {
   if (!MODELS[k]) return null;
   const id = k + '|' + n;
   if (cache.has(id)) return cache.get(id);
+  const obj = MODELS[k]();
+  if (THICK[k]) obj.scale.set(THICK[k], 1, THICK[k]);
+  const c = renderIcon(obj, n, POSE[k] || [0.35, 0.6, 0]);
+  cache.set(id, c);
+  return c;
+}
+// minkä tahansa mallin kuvake (rakennusvalikko käyttää samaa piirtäjää rakennuspaloille); fit = marginaali
+export function renderIcon(obj, n, [rx, ry, rz], fit = 0.54) {
   if (!R) setup();
   const r = Math.min(512, n * 3);   // ylinäytteistys: renderöidään kolminkertaisena ja pienennetään pehmeästi
-  const obj = MODELS[k]();
-  const [rx, ry, rz] = POSE[k] || [0.35, 0.6, 0];
   obj.rotation.set(rx, ry, rz, 'ZXY');
-  if (THICK[k]) obj.scale.set(THICK[k], 1, THICK[k]);
   // kamera katsoo hieman ylhäältä; sovitetaan kuvaan kameran näkökulmasta
   const pivot = new THREE.Group(); pivot.add(obj); holder.add(pivot);
   pivot.quaternion.copy(cam.quaternion);   // malli kameran tasoon: x oikealle, y ylös
@@ -283,7 +288,7 @@ export function itemIcon(k, n) {
   _box.setFromObject(obj, true);
   _box.getSize(_sz); _box.getCenter(_ctr);
   pivot.position.sub(_ctr);
-  const ext = Math.max(_sz.x, _sz.y, _sz.z * 0.4) * 0.54;
+  const ext = Math.max(_sz.x, _sz.y, _sz.z * 0.4) * fit;
   cam.left = -ext; cam.right = ext; cam.top = ext; cam.bottom = -ext; cam.updateProjectionMatrix();
   R.setSize(r, r, false);
   R.render(scene, cam);
@@ -298,6 +303,5 @@ export function itemIcon(k, n) {
   const c = document.createElement('canvas'); c.width = c.height = n;
   const g = c.getContext('2d'); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
   g.drawImage(src, 0, 0, n, n);
-  cache.set(id, c);
   return c;
 }

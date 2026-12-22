@@ -241,7 +241,7 @@ export function compassRose(g, cx, cy, R) {
   for (let k = 0; k < 4; k++) point(k * Math.PI / 2 + Math.PI / 4, R * 0.72, R * 0.11, k % 2);
   for (let k = 0; k < 4; k++) point(k * Math.PI / 2, R * 0.86, R * 0.14, k % 2 === 0);
   g.beginPath(); g.arc(0, 0, R * 0.07, 0, 7); g.fillStyle = '#efe0bb'; g.fill(); g.lineWidth = 0.8; g.stroke();
-  g.fillStyle = '#7a2a14'; g.font = `700 ${Math.round(R * 0.32)}px 'Cinzel', Georgia, serif`; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+  g.fillStyle = '#7a2a14'; g.font = `700 ${Math.round(R * 0.32)}px 'Grenze', Georgia, serif`; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
   g.fillText('P', 0, -R * 1.04);
   g.restore();
 }
