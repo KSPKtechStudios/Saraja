@@ -134,11 +134,12 @@ export class Nylky {
     const j = this.last; if (!j || w < 0.005 || !bones(rp) || !rp.carry) return;
     const F = bodyFrame(rp, p.facing), at = (o, f, s, u) => o.addScaledVector(F.FB, f).addScaledVector(F.side, s).addScaledVector(F.U, u);
     const u = j.c / j.S.T, ph = 2 * Math.PI * (u - 0.07 * Math.sin(2 * Math.PI * u)), pull = this.pull(j), amp = (j.bird ? 0.25 : j.big ? 1 : 0.7) * (1 - 0.75 * pull);
+    const ero = j.big ? 0.13 : j.bird ? 0.05 : 0.11;   // kädet pysyvät erillään: oikea oikealla, vasen vasemmalla, kumpikin liukuu samaan tahtiin
     const drift = Math.sin(j.c * 0.8) * (j.big ? 0.07 : 0.025), k = cl((j.o.skinT || 0) / j.S.dur);
     // oikea käsi: terän kärki vetää nahan alla vasemmalta oikealle ja vähän itseen päin, palaa hieman koholla
-    const back = Math.max(0, -Math.sin(ph)) ** 2, blade = at(V(), 0.86, -0.42, -0.28 - 0.1 * Math.sin(ph) * amp).normalize();
+    const back = Math.max(0, -Math.sin(ph)) ** 2, blade = at(V(), 0.92, j.big ? -0.14 : -0.12, (j.big ? -0.28 : j.bird ? -1.15 : -0.75) - 0.1 * Math.sin(ph) * amp).normalize();
     const hi = ease((j.Q.y - p.pos.y - 0.2) / 0.5);   // korkealla työskennellessä kyynärpäät alhaalla
-    const tip = at(j.Q.clone(), -0.02 + 0.045 * Math.cos(ph) * amp, 0.03 + drift - 0.085 * Math.cos(ph) * amp, 0.015 + 0.045 * back * amp);
+    const tip = at(j.Q.clone(), -0.02 + 0.045 * Math.cos(ph) * amp, 0.03 + ero * 0.4 + drift - 0.085 * Math.cos(ph) * amp, (j.bird ? 0.05 : 0.015) + 0.045 * back * amp);
     const up = rp.runBones[8], lo = rp.runBones[9], S0 = up.getWorldPosition(V()), E = lo.getWorldPosition(V()), la = S0.distanceTo(E), lb = E.distanceTo(rp.fHand[1].getWorldPosition(_a));
     const ol = V(), ky = V(), H = V(), d = V(), pole = V();
     for (let i = 0; i < 4; i++) {   // terä käännetään vähintään 45° kulmaan kyynärvarresta: ranne pysyy lähes suorana, ja käsi siirtyy sen mukaan
@@ -154,7 +155,7 @@ export class Nylky {
     const L = [6, 7].map((i) => rp.runBones[i]).concat(rp.fHand[0]), save = L.map((b) => b.quaternion.clone());
     L[0].quaternion.copy(rp.runBase[6]); L[1].quaternion.copy(rp.runBase[7]); L[0].parent.updateMatrixWorld(true);
     const x = u % 1, ny = j.bird ? (x < 0.4 ? ease(x / 0.4) : 1 - ease((x - 0.4) / 0.6)) : 0;
-    const T = at(j.Q.clone(), 0.02 - 0.05 * pull - 0.05 * ny, -0.15 + drift * 0.6 - 0.05 * pull - 0.05 * ny, (j.bird ? 0.1 : 0.12) + 0.05 * k * j.s + 0.1 * pull + 0.13 * ny + 0.01 * Math.sin(ph));
+    const T = at(j.Q.clone(), 0.02 - 0.05 * pull - 0.05 * ny, -0.15 - ero * (j.kind === 'peura' ? 0.95 : 0.6) + drift - 0.05 * pull - 0.05 * ny, (j.bird ? 0.1 : 0.12) + 0.05 * k * j.s + 0.1 * pull + 0.13 * ny + 0.01 * Math.sin(ph));
     armIK(L[0], L[1], L[2], T, at(_a.set(0, 0, 0), -0.35, -0.8, 0.1 - 0.45 * hi));
     L.forEach((b, i) => { _q.copy(b.quaternion); b.quaternion.copy(save[i]).slerp(_q, w); });
     L[0].updateMatrixWorld(true);
