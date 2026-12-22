@@ -166,6 +166,7 @@ const DAY_TOP = new THREE.Color(0x4f86c6), DAY_HOR = new THREE.Color(0xc4d6df);
 const DUSK_TOP = new THREE.Color(0x3a4a80), DUSK_HOR = new THREE.Color(0xf0905a);
 const NIGHT_TOP = new THREE.Color(0x010207), NIGHT_HOR = new THREE.Color(0x060c18);
 
+const _dark = new THREE.Color();
 export class Sky {
   constructor(scene) {
     this.scene = scene;
@@ -303,6 +304,16 @@ export class Sky {
     this.hemi.intensity = (1.0 - night * 0.72) * (1 - this.forest * 0.2 - this.deep * 0.5) * (1 - W.cloud * 0.2) * (1 + this.lehto * 0.18) + this.flash * 3;
     this.hemi.color.setRGB(0.75, 0.84, 1.0).lerp(new THREE.Color(0.26, 0.34, 0.72), night);
     this.hemi.groundColor.setRGB(0.3, 0.26, 0.18).lerp(new THREE.Color(0.05, 0.06, 0.1), night);
+    // Luolassa (ohje 294): ei päivänvaloa, vain aavistus hajavaloa, ja kauempana pimeys nielee kaiken
+    const K = this.cave || 0;
+    if (K > 0) {
+      const dark = _dark.setRGB(0.0035, 0.0045, 0.005);
+      this.fogColor.lerp(dark, K); this.fogSun.lerp(dark, K); this.rayColor.multiplyScalar(1 - K);
+      this.fogDensity += (0.03 - this.fogDensity) * K; this.mist *= 1 - K;
+      this.sun.intensity *= 1 - K; this.hemi.intensity += (0.17 - this.hemi.intensity) * K;
+      this.hemi.color.lerp(_dark.setRGB(0.5, 0.68, 0.74), K); this.hemi.groundColor.lerp(_dark.setRGB(0.3, 0.34, 0.34), K);
+      if (this.scene.fog) this.scene.fog.color.copy(this.fogColor);
+    }
     if (camera) this.dome.position.copy(camera.position);
     this.pillar.update(camera);
   }

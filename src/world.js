@@ -1,6 +1,7 @@
 // Maailma: maastolohkot (chunkit), kasvillisuus, vesi ja seitakivet.
 import * as THREE from 'three';
 import { Terrain, BIOME, smooth, WATER_LEVEL } from './terrain.js';
+import { Caves } from './caves.js';
 import { Terrain1 } from './terrain1.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { hash2, makeRng } from './noise.js';
@@ -196,6 +197,11 @@ export class World {
       spruceLod: M.treeModels.kuusi_lod || M.makeSpruce(), pineLod: M.treeModels.manty_lod || M.makePine(),
       bigSpruceLod: M.treeModels.aarnikuusi_lod || M.treeModels.aarnikuusi || M.makeSpruce({ h: 26, w: 3.2, tiers: 22, bare: 7, dead: 10 }), bigSpruce: M.treeModels.aarnikuusi || M.makeSpruce({ h: 26, w: 3.2, tiers: 22, bare: 7, dead: 10 }),
     };
+    this.caves = new Caves(scene, this);
+    // Maa pelaajan jalkojen alla: luolassa luolan lattia, muuten maasto (ohje 294)
+    this.ground = Object.create(this.terrain);
+    this.ground.height = (x, z) => this.caves.height(x, z);
+    this.ground.bogMask = (x, z) => (this.caves.inside ? 0 : this.terrain.bogMask(x, z));
     this.makeWater();
     this.makeSeitas();
   }
@@ -369,6 +375,28 @@ export class World {
     return c && Math.max(Math.abs(cx - c[0]), Math.abs(cz - c[1])) <= 1 ? RES_NEAR : RES;
   }
 
+  // Luolan suuaukon reuna: aukon kohdalla maaston kolmiot jaetaan pieniksi ja ilmassa olevat palat jätetään pois,
+  // jotta näkyvä aukko on yhtä iso kuin se, mistä mahtuu kulkemaan. tri() palauttaa true, kun kolmio on hoidettu täällä.
+  cutMouths(mouths, src) {
+    const verts = [[], [], [], []], idx = [], base = src[0].length / 3, pos = src[0];
+    const get = (i) => src.map((a) => [a[i * 3], a[i * 3 + 1], a[i * 3 + 2]]);
+    const mid = (a, b) => a.map((v, q) => [(v[0] + b[q][0]) / 2, (v[1] + b[q][1]) / 2, (v[2] + b[q][2]) / 2]);
+    const cut = (x, y, z) => Caves.cut(mouths, x, y, z);
+    const at = (v) => (v.air ??= cut(...v[0]) === 1);
+    const go = (a, b, c, lv) => {
+      const p = a[0], q = b[0], r = c[0], air = cut((p[0] + q[0] + r[0]) / 3, (p[1] + q[1] + r[1]) / 3, (p[2] + q[2] + r[2]) / 3) === 1;
+      const L = (u, v) => Math.hypot(u[0] - v[0], u[1] - v[1], u[2] - v[2]), l = Math.max(L(p, q), L(q, r), L(r, p));
+      const same = l < 0.7 && at(a) === air && at(b) === air && at(c) === air;
+      if (same || l < 0.2 || lv > 6) { if (!air) for (const v of [a, b, c]) { idx.push(base + verts[0].length / 3); v.forEach((w, k) => verts[k].push(w[0], w[1], w[2])); } return; }
+      const d = mid(a, b), e = mid(b, c), f = mid(c, a);
+      go(a, d, f, lv + 1); go(d, b, e, lv + 1); go(f, e, c, lv + 1); go(d, e, f, lv + 1);
+    };
+    return { verts, idx, tri: (a, b, c) => {
+      const x = pos[a * 3], z = pos[a * 3 + 2]; if (!mouths.some((m) => { const u = (x - m.x) * m.dx + (z - m.z) * m.dz, v = (x - m.x) * m.dz - (z - m.z) * m.dx; return u > -2 && u < 14 && Math.abs(v) < 5; })) return false;
+      go(get(a), get(b), get(c), 0); return true;
+    } };
+  }
+
   buildTerrainMesh(cx, cz, RES) {
     const T = this.terrain;
     const n = CHUNK / RES, W = n + 1, B = W + 2;
@@ -389,18 +417,26 @@ export class World {
       col[k * 3] = c.r; col[k * 3 + 1] = c.g; col[k * 3 + 2] = c.b;
       spl[k * 3] = w[0]; spl[k * 3 + 1] = w[1]; spl[k * 3 + 2] = w[2];
     }
-    const idx = new Uint16Array(n * n * 6);
+    const mouths = this.caves.mouths(cx, cz, CHUNK);   // luolan suuaukko: tunnelin ilmatilaan osuvat kolmiot jätetään pois
+    const extra = mouths.length ? this.cutMouths(mouths, [pos, nor, col, spl]) : null;
+    let idx = new Uint16Array(n * n * 6);
     let ii = 0;
     for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
       const a = j * W + i, b2 = a + 1, c2 = a + W, d = c2 + 1;
-      if ((i + j) & 1) { idx.set([a, c2, b2, b2, c2, d], ii); } else { idx.set([a, c2, d, a, d, b2], ii); }
-      ii += 6;
+      const t = (i + j) & 1 ? [a, c2, b2, b2, c2, d] : [a, c2, d, a, d, b2];
+      for (let k = 0; k < 6; k += 3) {
+        if (extra && extra.tri(t[k], t[k + 1], t[k + 2])) continue;
+        idx[ii++] = t[k]; idx[ii++] = t[k + 1]; idx[ii++] = t[k + 2];
+      }
+    }
+    let A = [pos, nor, col, spl];
+    if (extra) {
+      const V = extra.verts, nv = W * W + V[0].length / 3;
+      A = A.map((a, q) => { const o = new Float32Array(a.length + V[q].length); o.set(a); o.set(V[q], a.length); return o; });
+      const o = new (nv > 65535 ? Uint32Array : Uint16Array)(ii + extra.idx.length); o.set(idx.subarray(0, ii)); o.set(extra.idx, ii); idx = o;
     }
     const geo = new THREE.BufferGeometry();
-    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-    geo.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
-    geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
-    geo.setAttribute('splat', new THREE.BufferAttribute(spl, 3));
+    ['position', 'normal', 'color', 'splat'].forEach((name, q) => geo.setAttribute(name, new THREE.BufferAttribute(A[q], 3)));
     geo.setIndex(new THREE.BufferAttribute(idx, 1));
     geo.computeBoundingSphere();
     const mesh = new THREE.Mesh(geo, this.terrainMat);
@@ -421,14 +457,14 @@ export class World {
     const nc = CHUNK / CELL;
     const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), s3 = new THREE.Vector3(), p3 = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
     const seed = this.seed;
-    const pendingLogs = [];
+    const pendingLogs = [], mouths = this.caves.mouths(cx, cz, CHUNK);
     for (let j = 0; j < nc; j++) for (let i = 0; i < nc; i++) {
       const gx = cx * nc + i, gz = cz * nc + j;
       const r = hash2(gx, gz, seed);
       const x = gx * CELL + hash2(gx, gz, seed + 1) * CELL;
       const z = gz * CELL + hash2(gx, gz, seed + 2) * CELL;
       const h = T.height(x, z);
-      if (h < -1.35) continue;
+      if (h < -1.35 || (mouths.length && Caves.clear(mouths, x, z, 0.8))) continue;
       const b = T.biome(x, z, h);
       let acc = 0, type = null;
       // Koivulehdon aluskasvillisuus omana kerroksenaan (ei vie paikkaa puilta): horsmaa ja villivadelmaa tiheästi
@@ -617,7 +653,7 @@ export class World {
     for (let j = 0; j < gn; j++) for (let i = 0; i < gn; i++) {
       const g = this.giantAt(g0x + i, g0z + j);
       if (g && (Math.floor(g.x / CHUNK) !== cx || Math.floor(g.z / CHUNK) !== cz)) continue;
-      if (!g || this.removed.has(g.id)) continue;
+      if (!g || this.removed.has(g.id) || (mouths.length && Caves.clear(mouths, g.x, g.z, 1.6))) continue;
       const def = TYPES[g.type];
       const s = 0.85 + hash2(g.ggx, g.ggz, seed + 13) * 0.3;
       const t = 0.88 + hash2(g.ggx, g.ggz, seed + 14) * 0.24;
@@ -746,12 +782,12 @@ export class World {
       e.set(rx, yaw, rz, 'YXZ');
       return geo.clone().applyMatrix4(m4.compose(p3.set(x, y, z), q.setFromEuler(e), s3.set(sx, sy, sz)));
     };
-    const geos = [], cols = [];
+    const geos = [], cols = [], mouths = this.caves.mouths(cx, cz, CHUNK);
     const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), s3 = new THREE.Vector3(), p3 = new THREE.Vector3();
     const tc = new THREE.Color(), va = new THREE.Vector3(), vb = new THREE.Vector3(), vc = new THREE.Vector3();
     const white = new THREE.Color(1, 1, 1);
     const addItem = (type, id, x, z, y, sc, syc, rx, ry, rz, tint, extra) => {
-      if (meshOnly) return;
+      if (meshOnly || (mouths.length && Caves.clear(mouths, x, z, 0.5))) return;
       e.set(rx, ry, rz, 'XYZ');
       m4.compose(p3.set(x, y, z), q.setFromEuler(e), s3.set(sc[0], syc, sc[1]));
       const def = TYPES[type];
@@ -847,7 +883,7 @@ export class World {
         if (!steep && !edge) continue;
         const sl = Math.hypot(G.gx, G.gz), dx = -G.gx / sl, dz = -G.gz / sl;   // alarinteen suunta
         const own = inChunk(x, z);
-        if (own) {
+        if (own && !(mouths.length && Caves.clear(mouths, x, z, 1.1))) {
           const key = gx * 7919 + gz * 131 + seed;
           // kokoluokka: pieni (35 %), tavallinen, iso monoliitti (15 %); mittasuhteet vaihtelevat lohkareittain
           // Koko sidotaan maaston todelliseen korkeuseroon (rinteen yläpuoli - alapuoli 4 m päässä): matala rantapenger
@@ -1029,6 +1065,7 @@ export class World {
   }
 
   dispose() {
+    this.caves.dispose();
     for (const ch of this.chunks.values()) this.disposeChunk(ch);
     this.chunks.clear();
   }
@@ -1036,6 +1073,7 @@ export class World {
   // ---------- Kyselyt ----------
   nearbyItems(x, z, r) {
     const out = [];
+    if (this.caves.inside) return out;   // maan päällä olevat puut ja kivet eivät ole luolassa
     const c0x = Math.floor((x - r - 2) / CHUNK), c1x = Math.floor((x + r + 2) / CHUNK);
     const c0z = Math.floor((z - r - 2) / CHUNK), c1z = Math.floor((z + r + 2) / CHUNK);
     for (let cz = c0z; cz <= c1z; cz++) for (let cx = c0x; cx <= c1x; cx++) {
@@ -1123,6 +1161,7 @@ export class World {
   }
 
   resolveCollisions(pos, radius) {
+    if (this.caves.inside) return;
     // jyrkänteiden lohkareet: suunnatut laatikot (vain kun ollaan lohkareen yläpinnan alapuolella)
     const ccx = Math.floor(pos.x / CHUNK), ccz = Math.floor(pos.z / CHUNK);
     for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) {

@@ -2,6 +2,17 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
+## [0.100.0] — 2026-12-22
+### Lisätty
+- **Luolat:** vaaran kallioseinämässä voi olla yksi tai kaksi luolan suuta. Sieltä alkaa pimeä ja kostea tunnelisto, joka kiemurtelee syvälle kallion sisään. Jokainen luola on erilainen, ja niitä on pieniä ja suuria. Ota soihtu mukaan. Vihollisia ja aarteita luolissa ei vielä ole.
+- **Vaara:** kallioinen mäntymäki, jonka jyrkissä reunoissa on kallioseinämiä ja louhikkoja. Se korvaa tunturin uusissa maailmoissa.
+- **Uusi maailman generointi:** biomit tulevat loogisessa järjestyksessä, ja peli alkaa turvalliselta niityltä.
+- **Kaksi lihaa:** jäniksestä ja linnuista saa lihaa, hirvestä ja peurasta riistalihaa.
+### Korjattu
+- Nuija on kannossa alempana, ja sen otto olalta juostessa ei enää pätki.
+### Huomaa
+- Vanhat tallennukset toimivat ennallaan. Vaarat ja luolat ovat vain uusissa maailmoissa.
+
 ## [0.99.2] — 2026-12-22
 ### Muutettu
 - **Jäniksiä on enemmän** lehdoissa ja niityillä ja satunnaisesti mäntymetsässä, ei aarnimetsässä. Ne ovat isompia, heinä painuu niiden alla ja pakeneva jänis loikkii heinän yli, joten ne näkee.

@@ -19,13 +19,13 @@ import { windState } from './materials.js';
 const VS = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }';
 
 const COMMON = `
-  uniform mat4 projInv; uniform mat4 camWorld; uniform vec3 camPos;
+  uniform mat4 projInv; uniform mat4 camWorld; uniform vec3 camPos; uniform float noWater;   // noWater: luolassa ei piirretä maailman vedenpintaa
   varying vec2 vUv;
   vec3 viewAt(vec2 uv, float z){ vec4 v = projInv * vec4(uv * 2.0 - 1.0, z * 2.0 - 1.0, 1.0); return v.xyz / v.w; }
   vec3 worldAt(vec2 uv, float z){ return (camWorld * vec4(viewAt(uv, z), 1.0)).xyz; }
   float ign(vec2 p){ return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715)))); }
   // Vedenpinnan leikkaus kameran säteellä (vain kun kamera on pinnan yläpuolella)
-  float waterT(vec3 ro, vec3 rd){ if (rd.y >= -1e-4 || ro.y <= ${WATER_LEVEL.toFixed(1)}) return 1e9; return (${WATER_LEVEL.toFixed(1)} - ro.y) / rd.y; }
+  float waterT(vec3 ro, vec3 rd){ if (rd.y >= -1e-4 || ro.y <= ${WATER_LEVEL.toFixed(1)} || noWater > 0.5) return 1e9; return (${WATER_LEVEL.toFixed(1)} - ro.y) / rd.y; }
 `;
 
 // ---------- SSAO ----------
@@ -552,7 +552,7 @@ export class Post {
   // Peilikuva piirretään vain silloin (lisäpiirto maksaa), muuten vanha SSR jää varalle.
   waterVisible(camera) {
     const T = this.terrain;
-    if (!T || camera.position.y <= WATER_LEVEL + 0.05) return false;
+    if (!T || this.cave > 0.5 || camera.position.y <= WATER_LEVEL + 0.05) return false;
     const v = this._wv || (this._wv = new THREE.Vector3());
     for (let j = 0; j < 6; j++) for (let i = 0; i < 8; i++) {
       v.set(-1 + (i + 0.5) / 4, -1 + (j + 0.5) / 3, 0.5).unproject(camera).sub(camera.position);
@@ -592,7 +592,7 @@ export class Post {
   }
 
   render(scene, camera, sky) {
-    const cam = (u) => { u.projInv.value.copy(camera.projectionMatrixInverse); u.camWorld.value.copy(camera.matrixWorld); u.camPos.value.copy(camera.position); };
+    const cam = (u) => { u.projInv.value.copy(camera.projectionMatrixInverse); u.camWorld.value.copy(camera.matrixWorld); u.camPos.value.copy(camera.position); u.noWater = u.noWater || { value: 0 }; u.noWater.value = this.cave > 0.5 ? 1 : 0; };
     camera.updateMatrixWorld();
     // Valonlähde: aurinko tai kuu (sama varjoa luova DirectionalLight)
     const L = sky.sun;
@@ -608,7 +608,7 @@ export class Post {
     vu.lightDir.value.copy(lightDir);
     vu.lightColor.value.copy(lightCol).multiplyScalar(sky.sunDir.y > 0 ? 1 : 0.1); // kuu: vain aavistus säteitä
     // Avoimessa maastossa vain häivähdys sirontaa; metsässä latvuston varjot piirtävät säteet näkyviin
-    vu.density.value = (0.00014 + sky.forest * 0.0007 + sky.deep * 0.0026) * (1 + sky.mist * 0.3);
+    vu.density.value = (0.00014 + sky.forest * 0.0007 + sky.deep * 0.0026) * (1 + sky.mist * 0.3) * (1 - (sky.cave || 0));
     vu.gAniso.value = 0.5 + sky.deep * 0.2;
 
     const cu = this.compMat.uniforms;

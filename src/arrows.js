@@ -76,6 +76,8 @@ export class Arrows {
       }
     }
     // maa tai vesi: nuoli jää pystyyn maahan, vedessä uppoaa
+    const cv = game.world.caves;
+    if (cv.inside) { if (cv.open(p.x, p.y, p.z)) return false; a.stuck = true; a.t = 0; game.sfx?.chop?.(); return true; }   // luolan seinä, katto tai lattia
     const g = this.T.height(p.x, p.z);
     if (p.y <= Math.max(g, 0)) {
       if (g < 0) return 'gone';

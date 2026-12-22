@@ -26,8 +26,7 @@ export class Campfires {
     this.t = 0; this.night = 0;
   }
 
-  add(x, z) {
-    const y = this.world.terrain.height(x, z);
+  add(x, z, y = this.world.ground.height(x, z)) {
     const group = new THREE.Group();
     group.position.set(x, y, z);
     const stones = new THREE.Mesh(this.stoneGeo, this.stoneMat);
@@ -46,9 +45,10 @@ export class Campfires {
     return fire;
   }
 
-  nearest(x, z) {
+  // y: vain samalla tasolla olevat (luolan nuotio ei lämmitä maan päällä eikä päinvastoin)
+  nearest(x, z, y = null) {
     let best = null, bd = Infinity;
-    for (const f of this.list) { const d = Math.hypot(f.x - x, f.z - z); if (d < bd) { bd = d; best = f; } }
+    for (const f of this.list) { if (y !== null && Math.abs(f.y - y) > 5) continue; const d = Math.hypot(f.x - x, f.z - z); if (d < bd) { bd = d; best = f; } }
     return best ? { fire: best, dist: bd } : null;
   }
 

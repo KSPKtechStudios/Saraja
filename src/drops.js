@@ -49,7 +49,7 @@ export class Drops {
     d.g.quaternion.setFromUnitVectors(_c.set(0, 1, 0), _s.set(n.x, n.y, n.z)).multiply(new THREE.Quaternion().setFromAxisAngle(_c.set(0, 1, 0), d.rot));
   }
   ground(x, z, y) {
-    let h = Math.max(this.world.terrain.height(x, z), 0);
+    let h = this.world.caves.heightAt(x, z, y); if (h >= this.world.terrain.height(x, z)) h = Math.max(h, 0);
     for (const it of this.world.nearbyItems(x, z, 0.1)) { if (!it.s && !it.cyl && !it.log) continue; const S = this.world.solidAt(it, x, z, 0); if (S && S.h > h && S.h < y + 0.6) h = S.h; }
     return h;
   }
@@ -67,9 +67,9 @@ export class Drops {
     }
   }
 
-  near(x, z, r = REACH) {
+  near(x, z, r = REACH, y = null) {
     let best = null, bd = r;
-    for (const d of this.list) { if (d.vel) continue; const q = Math.hypot(d.pos.x - x, d.pos.z - z); if (q < bd) { bd = q; best = d; } }
+    for (const d of this.list) { if (d.vel || (y !== null && Math.abs(d.pos.y - y) > 4)) continue; const q = Math.hypot(d.pos.x - x, d.pos.z - z); if (q < bd) { bd = q; best = d; } }
     return best && { d: best, dist: bd };
   }
 
@@ -77,6 +77,6 @@ export class Drops {
 
   toJSON() { return this.list.map((d) => [d.k, d.n, d.f || 0, +d.pos.x.toFixed(2), +d.pos.z.toFixed(2), +d.pos.y.toFixed(2)]); }
   load(a) {
-    for (const [k, n, f, x, z, y] of Array.isArray(a) ? a : []) if (ITEMS[k] && n > 0 && isFinite(x + z)) { const d = this.add(k, n, FILLS[k]?.[f] ? f : null, x, 0, z); if (y > d.pos.y) { d.pos.y = y; d.g.position.y = y; } }
+    for (const [k, n, f, x, z, y] of Array.isArray(a) ? a : []) if (ITEMS[k] && n > 0 && isFinite(x + z)) { const d = this.add(k, n, FILLS[k]?.[f] ? f : null, x, 0, z); if (y > d.pos.y || d.pos.y - y > 3) { d.pos.y = y; d.g.position.y = y; } }
   }
 }

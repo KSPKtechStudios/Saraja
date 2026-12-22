@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { BIOME } from './terrain.js';
+import { Caves } from './caves.js';
 import { hash2 } from './noise.js';
 import { grassBladeTexture, fernTexture, cottonGrassTexture } from './textures.js';
 import { wind, windState, cameraFade, grassPhase, grassTrampleGLSL, trampleMap, TRAMPLE_UNIFORMS } from './materials.js';
@@ -137,11 +138,12 @@ export class Grass {
     const mats = [], cols = [], fmats = [], fcols = [], cmats = [];
     const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0);
     const pos = new THREE.Vector3(), scl = new THREE.Vector3(), col = new THREE.Color();
+    const mouths = this.world.caves.mouths(cx, cz, PATCH);   // luolan suulla ei ruohoa
     for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
       const gx = cx * n + i, gz = cz * n + j;
       const x = (gx + hash2(gx, gz, seed + 1)) * CELL, z = (gz + hash2(gx, gz, seed + 2)) * CELL;
       const h = T.height(x, z);
-      if (h < -0.32) continue;
+      if (h < -0.32 || (mouths.length && Caves.clear(mouths, x, z, -0.2))) continue;
       const b = T.biome(x, z, h);
       if (h < 0.25 && b !== BIOME.SUO) continue;               // suolla sara kasvaa myös matalasta vedestä (rimmet)
       const nrm = T.normal(x, z);

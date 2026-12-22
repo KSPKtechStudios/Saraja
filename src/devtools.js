@@ -50,7 +50,7 @@ export class DevTools {
       </section>
       <section><h4>Maailma</h4>
         <div class="row">${BIOMES.map(([n, b]) => `<button data-b="${b}">${n}</button>`).join('')}</div>
-        <div class="row"><button id="dv-spawn">Aloituspaikka</button><button id="dv-seita">Lähin seita</button><button id="dv-cliff">Lähin kallio</button><button id="dv-vein">Lähin kvartsisuoni</button><button id="dv-art">Lähin kalliomaalaus</button><button id="dv-awake">Herätä seidat</button></div>
+        <div class="row"><button id="dv-spawn">Aloituspaikka</button><button id="dv-seita">Lähin seita</button><button data-luola="0">Pieni luola</button><button data-luola="1">Suuri luola</button><button id="dv-cliff">Lähin kallio</button><button id="dv-vein">Lähin kvartsisuoni</button><button id="dv-art">Lähin kalliomaalaus</button><button id="dv-awake">Herätä seidat</button></div>
         <div class="row"><button id="dv-hiisi">Kutsu hiisi</button><button id="dv-clear">Poista hiidet</button><button id="dv-maahinen">Maahinen (mätäs)</button></div>
         <div class="row"><button id="dv-hirvi">Kutsu hirvi</button><button id="dv-peura">Kutsu peuroja</button><button id="dv-noanim">Poista eläimet</button></div>
         <div class="row"><button id="dv-lintu">Taivaan lintu</button><button id="dv-aura">Lintuaura</button></div>
@@ -87,6 +87,12 @@ export class DevTools {
     fog.oninput = () => { this.fogMul = parseFloat(fog.value); $('dv-fogv').textContent = this.fogMul.toFixed(2); };
     el.querySelectorAll('[data-b]').forEach((b) => b.onclick = () => this.toBiome(parseInt(b.dataset.b, 10)));
     $('dv-spawn').onclick = () => this.teleport(game.spawnPoint.x, game.spawnPoint.z);
+    for (const b of el.querySelectorAll('[data-luola]')) b.onclick = () => {
+      const p = game.player.pos, c = game.world.caves.nearest(p.x, p.z, b.dataset.luola === '1');
+      if (!c) { game.ui.toast('Luolaa ei löytynyt läheltä (vanhoissa maailmoissa ei ole luolia).'); return; }
+      this.teleport(c.x - c.dx * 9, c.z - c.dz * 9); game.player.facing = Math.atan2(c.dx, c.dz); game.camYaw = Math.atan2(-c.dx, -c.dz);
+      game.ui.toast(`Teleportattu ${c.big ? 'suuren' : 'pienen'} luolan suulle.`);
+    };
     $('dv-cliff').onclick = () => {
       // lähin jyrkkä maastonreuna (ei tunturi), pelaaja sen alapuolelle
       const p = game.player.pos, T = game.world.terrain;
@@ -167,6 +173,7 @@ export class DevTools {
     const g = this.g, p = g.player, T = g.world.terrain;
     p.pos.set(x, Math.max(T.height(x, z), 0) + 0.5, z);
     p.vel.set(0, 0, 0);
+    g.world.caves.prime(p.pos);
     g.world.preload(x, z, 2);
   }
 

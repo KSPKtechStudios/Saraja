@@ -2,6 +2,12 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
+## 2026-12-22 — Luolat, vaara ja uusi maailman generointi (v0.100.0)
+- Luolat: pohja `src/cavegen.js` (pelkkää laskentaa), verkko ja pelin sisäinen osa `src/caves.js`. Luola on oikealla paikallaan maaston alla, joten latausruutua ei ole. Maastoverkkoon leikataan aukko (`World.cutMouths`).
+- Koska maasto on korkeuskartta, luolassa käytetään `world.ground`-maata, joka palauttaa luolan lattian. Puut, kivet, eläimet, vedenpinta ja sää eivät vaikuta luolan sisällä.
+- Testattu pelaajan omalla liikkeellä: kuuden luolan kaikki haarat edestakaisin, ei jumeja eikä putoamisia. Generointi 24 siemenellä: 224 vaarassa 0/1/2 luolaa = 85/84/55.
+- Vaara tunturin tilalle, uusi maailman generointi (`gen: 2`), kaksi lihaa ja nuijan kannon korjaus samaan versioon.
+
 ## 2026-12-22 — Jänikset näkyviin (v0.99.2)
 - Jäniksiä oli vähän ja heinä peitti ne kokonaan. Määrää nostettiin, korkeus 0,42 -> 0,62 m, ja ruoho painuu niiden alla (`pressGrass`). Pelkkä suurennus ei riitä, koska heinä on jopa metrin korkuista.
 - Louhen malli (`assets/models/louhi_kokko.glb`) talteen, ei vielä pelissä. Pohjola kirjattu suunnitelmaan.

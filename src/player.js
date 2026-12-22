@@ -450,7 +450,7 @@ export class Player {
     if (!m.rp || this.rag) return;
     m.root.updateMatrixWorld(true);
     const fw = new THREE.Vector3(0, 0, 1).applyQuaternion(m.inner.getWorldQuaternion(new THREE.Quaternion()));
-    this.rag = new Ragdoll(m.rp.model, { terrain: this.world.terrain, waterLevel: WATER_LEVEL, vel: this.vel.clone(), omega, forward: fw });
+    this.rag = new Ragdoll(m.rp.model, { terrain: this.world.ground, waterLevel: this.world.caves.inside ? -Infinity : WATER_LEVEL, vel: this.vel.clone(), omega, forward: fw });
     if (this.sneak) this.setSneak(false);
     this.jumpPrep = -1; this.knockT = 0; this.getup = null;
   }
@@ -479,13 +479,13 @@ export class Player {
       const top = this.headObj.top; top.parent.updateWorldMatrix(true, false);
       top.position.copy(top.parent.worldToLocal(_v3.copy(R.x[I.head])));   // vanhemman (armatuurin) koordinaatistossa
       const hx = R.x[I.head];
-      if (!this.headObj.landed && hx.y < this.world.terrain.height(hx.x, hx.z) + 0.16) { this.headObj.landed = true; game.gore?.decal(hx.x, hx.z, 0.4); }   // pää mätkähtää maahan
+      if (!this.headObj.landed && hx.y < this.world.ground.height(hx.x, hx.z) + 0.16) { this.headObj.landed = true; game.gore?.decal(hx.x, hx.z, 0.4); }   // pää mätkähtää maahan
       if (R.t - this.headObj.t0 < 3.5 && game.particles) {
         const nk = R.x[I.neck], dir = _v3.subVectors(nk, R.x[I.spine_03]).normalize().multiplyScalar(4.5);
         game.particles.emit(nk.x, nk.y, nk.z, 5, 0x9a0812, { speed: 0.8, up: 1, grav: -14, life: 0.7, spread: 0.05, glow: 0.85, vel: [dir.x, dir.y, dir.z] });
       }
     }
-    const pv = R.pelvis, g = this.world.terrain.height(pv.x, pv.z);
+    const pv = R.pelvis, g = this.world.ground.height(pv.x, pv.z);
     this.pos.set(pv.x, Math.max(g, pv.y - 0.95), pv.z); this.vel.set(0, 0, 0); this.visY = this.pos.y;
     m.root.position.copy(this.pos); m.root.updateMatrixWorld(true);
     R.apply();
@@ -590,7 +590,7 @@ export class Player {
   }
 
   update(dt, input, camYaw, game) {
-    const T = this.world.terrain;
+    const T = this.world.ground;
     const pos = this.pos, vel = this.vel;
     this.time += dt;
     this.lastHurt += dt;
@@ -613,10 +613,11 @@ export class Player {
     // Hiipiminen: Ctrl (tai C, kosketuksella HIIVI) kytkee päälle ja pois
     if (input.consume('ControlLeft') || input.consume('ControlRight') || (!game.dev?.fly && input.consume('KeyC')) || input.consume('Sneak')) this.setSneak(!this.sneak);
 
+    const cave = this.world.caves.refresh(pos), WL = cave ? -1e4 : WATER_LEVEL;   // luola voi olla vedenpinnan alapuolella, mutta se on kuiva
     const ground = T.height(pos.x, pos.z);
-    const depth = WATER_LEVEL - ground;
+    const depth = WL - ground;
     // Veteen hypätessä tai pudotessa hahmo ehtii ensin vajota hetken (ei ala heti uida): uinti alkaa vasta ~0,5 s päästä
-    const inWater = depth > 1.3 && pos.y < WATER_LEVEL - 0.6;
+    const inWater = depth > 1.3 && pos.y < WL - 0.6;
     if (inWater && !this.swimming && !(this.dive > 0) && !this.divedIn && vel.y < -2) { this.dive = 0.5; this.divedIn = true; }
     if (!inWater) { this.divedIn = false; this.dive = 0; }
     if (this.dive > 0) this.dive -= dt;
@@ -625,7 +626,7 @@ export class Player {
     // Märkyys: vedessä (uiden tai syvällä kahlaten) märkä 3 min; vedestä noustessa hahmo pudistaa päätään ja
     // pyyhkäisee kasvojaan
     // Kahlatessa jalat kastuvat vesirajaan asti (2 min); yli vyötärön (~0,95 m) koko hahmo on märkä kuten uidessa.
-    const wd = WATER_LEVEL - pos.y;
+    const wd = WL - pos.y;
     if (this.swimming || wd > 0.95) this.wetT = 180;
     else if (this.wetT > 0) this.wetT = Math.max(0, this.wetT - dt);
     if (wd > 0.04 && !this.swimming && !game.dev?.fly) { this.legWetT = 120; this.wetLine = Math.max(this.wetLine || 0, Math.min(1.1, wd + 0.05)); }
@@ -798,6 +799,7 @@ export class Player {
     const px = pos.x, pz = pos.z, py = pos.y;
     pos.addScaledVector(vel, dt);
     this.world.resolveCollisions(pos, 0.4);
+    if (this.world.caves.refresh(pos) && !dev?.fly) this.world.caves.collide(pos, vel);
     // Kivet: kupolin loivalle osalle voi astua ja päälle hypätä; jyrkkä kylki on seinä, jota pitkin liu'utaan
     let rock = this.world.rocksAt(pos.x, pos.z, Math.max(pos.y, py), ROCK_STEP);
     if (rock.wall) {

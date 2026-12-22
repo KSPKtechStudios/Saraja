@@ -274,3 +274,10 @@ Kuu on kalevalainen tulkinta: kultainen tai hopeinen, "kumottava" elävä kiekko
 - **Aloitus:** nollapisteen ympärillä on noin 200 m niittyä. Suo alkaa aikaisintaan noin 330 m:n aarnimetsä noin 500 m:n ja vaara noin 360 m:n päässä.
 - **Vanhat tallennukset:** tallennuksessa on `gen`. Ilman sitä käytetään jäädytettyä `src/terrain1.js`:ää, joten vanhat maailmat ja rakennukset pysyvät ennallaan. Uusi generointi näkyy vain uudessa maailmassa.
 - **Seidat:** uusissa maailmoissa jokainen seita haetaan omaan biomiinsa laajemmalta alueelta (Ukko vaara, Tapio aarnimetsä, Ahti ranta, Mielikki niitty tai havumetsä, Väinämöinen suo).
+
+## Luolat (v0.100.0, ohje 294)
+- Vain vaaran jyrkässä kallioseinämässä, 0–2 luolaa vaaraa kohti (noin 35 / 45 / 20 %). Vain uusissa maailmoissa (`gen: 2`).
+- **Pieni:** noin 80–150 m käytävää, 13–30 m syvä, 2–5 kammiota. **Suuri:** noin 200–400 m, 34–74 m syvä, 2–10 kammiota, 5–8 haaraa ja joskus silmukka.
+- Tunnelma: suuaukon päivänvalo loppuu noin 15 metrissä, sen jälkeen näkee vain soihdun tai nuotion valossa. Kosteat seinät kiiltävät, katosta tippuu vettä, kammioissa on tippukiviä, pylväitä ja lätäköitä.
+- Sisään kävellään suoraan, ilman latausruutua. Luolaan voi tehdä nuotion, pudottaa tavaraa ja tallentaa. Rakentaa ei voi. Maanpinnan eläimet ja viholliset odottavat, kun pelaaja on syvällä.
+- **Myöhemmin:** mobit ja aarteet. Paikat ovat valmiina: `cave.nodes`, `room` = kammio, `tip` = haaran pää, `end` = perimmäinen kammio. Lisäksi äänet ja löydetyn luolan merkki kartalle.

@@ -156,7 +156,7 @@ class Game {
     const p = this.player;
     const data = {
       v: 1, gen: this.world.gen, seed: this.world.seed, pos: [p.pos.x, p.pos.y, p.pos.z], hp: p.hp, inv: this.inv.toJSON(),
-      removed: [...this.world.removed], cracked: [...this.world.cracked], fires: this.campfires.list.map((f) => [f.x, f.z]),
+      removed: [...this.world.removed], cracked: [...this.world.cracked], fires: this.campfires.list.map((f) => [f.x, f.z, f.y]),
       awake: this.world.seitas.filter((s) => s.awake).map((s) => s.god.id),
       t: this.sky.t, day: this.sky.day, respawn: this.respawn, won: this.won,
       buffs: (p.buffs || []).map((b) => [b.k, Math.round(b.t)]), markers: this.map?.markers || [], builds: this.builds?.toJSON() || [],
@@ -190,7 +190,7 @@ class Game {
     this.sky.weather = this.weather.cur;
     this.debris = new Particles(this.scene, 500, 0.17); // tuulessa lentävät lehdet ja roskat
     this.world = new World(this.scene, seed, new Set(save?.removed || []), new Set(save?.cracked || []), save ? save.gen || 1 : GEN);
-    this.gore?.clear(); this.gore = new Gore(this.scene, this.world.terrain);
+    this.gore?.clear(); this.gore = new Gore(this.scene, this.world.ground);
     if (this.waterfx) this.waterfx.T = this.world.terrain;
     this.player = new Player(this.scene, this.world);
     this.grass = new Grass(this.scene, this.world);
@@ -224,7 +224,7 @@ class Game {
     if (save) {
       p.pos.set(save.pos[0], save.pos[1], save.pos[2]);
       this.inv.load(save.inv);
-      (save.fires || []).forEach(([x, z]) => this.campfires.add(x, z));
+      (save.fires || []).forEach(([x, z, y]) => this.campfires.add(x, z, y));
       for (const s of this.world.seitas) if ((save.awake || []).includes(s.god.id)) { this.world.awakenSeita(s); this.blessed.add(s.god.id); }
       this.sky.t = save.t ?? 0.3;
       this.sky.day = save.day ?? 1;
@@ -238,6 +238,7 @@ class Game {
     if (save) p.hp = clamp(save.hp ?? p.maxHp, 1, p.maxHp);
     p.facing = this.camYaw + Math.PI;
     p.animate(0, 0, false);
+    this.world.caves.prime(p.pos);
     this.world.preload(p.pos.x, p.pos.z, 2);
     this.saveTimer = 0; this.ukkoTimer = 8; this.songCd = 0;
     this.wasNight = this.sky.isNight;
@@ -756,13 +757,15 @@ class Game {
 
   nearWater() {
     const p = this.player, T = this.world.terrain, fx = Math.sin(p.facing), fz = Math.cos(p.facing);
+    if (this.world.caves.inside) return false;
     return p.swimming || T.height(p.pos.x, p.pos.z) < WATER_LEVEL - 0.05 || T.height(p.pos.x + fx * 1.3, p.pos.z + fz * 1.3) < WATER_LEVEL - 0.15;
   }
 
   findFocus() {
     const p = this.player;
     let best = null, bd = Infinity;
-    for (const s of this.world.seitas) {
+    const inCave = !!this.world.caves.inside;   // maan päällä olevat kohteet eivät ole luolassa ulottuvilla
+    for (const s of inCave ? [] : this.world.seitas) {
       const d = Math.hypot(s.x - p.pos.x, s.z - p.pos.z);
       if (d < 4.5 && d < bd) { bd = d; best = { kind: 'seita', target: s }; }
     }
@@ -780,14 +783,14 @@ class Game {
       const d = Math.hypot(it.x - p.pos.x, it.z - p.pos.z);
       if (d < bd) { bd = d; best = { kind: 'pick', target: it }; }
     }
-    const dr = this.drops.near(p.pos.x, p.pos.z);
+    const dr = this.drops.near(p.pos.x, p.pos.z, undefined, p.pos.y);
     if (dr && dr.dist < bd) best = { kind: 'drop', target: dr.d };
     if (best) return best;
-    const bo = this.builds?.focus(p.pos.x, p.pos.z);
+    const bo = inCave ? null : this.builds?.focus(p.pos.x, p.pos.z);
     if (bo) return { kind: 'build', target: bo };
     const car = this.animals.carcassNear(p.pos.x, p.pos.z) || this.hares.carcassNear(p.pos.x, p.pos.z) || this.wild.carcassNear(p.pos.x, p.pos.z);
-    if (car) return { kind: 'carcass', target: car };
-    const nf = this.campfires.nearest(p.pos.x, p.pos.z);
+    if (car && Math.abs(car.pos.y - p.pos.y) < 4) return { kind: 'carcass', target: car };
+    const nf = this.campfires.nearest(p.pos.x, p.pos.z, p.pos.y);
     if (nf && nf.dist < 3.2 && this.ui.selectedItem() === 'sammunutsoihtu') return { kind: 'relight', target: nf };
     if (nf && nf.dist < 3.2 && !this.cook && this.cookable()) return { kind: 'cook', target: nf };
     if (this.inv.countFill('tuohiastia', null) && this.nearWater()) return { kind: 'fill' };
@@ -975,10 +978,12 @@ class Game {
     let x = p.pos.x + Math.sin(p.facing) * 2.2, z = p.pos.z + Math.cos(p.facing) * 2.2;
     const f = this.findFocus();   // kvartsisuonen edessä tuli sytytetään kallion juurelle suonen alle
     if (f?.kind === 'vein') { x = f.target.x + (f.target.nx || 0) * 1.0; z = f.target.z + (f.target.nz || 0) * 1.0; }
-    if (this.world.terrain.height(x, z) < 0.3) { this.ui.toast('Et voi sytyttää tulta veteen.', 'bad'); return; }
+    const cave = this.world.caves.inside;   // luolassa nuotio ei saa osua seinän sisään
+    for (let d = 2.0; cave && d >= 0 && !((cave.sample(x, z)?.t ?? -1) > 0.8); d -= 0.2) { x = p.pos.x + Math.sin(p.facing) * d; z = p.pos.z + Math.cos(p.facing) * d; }
+    if (!cave && this.world.terrain.height(x, z) < 0.3) { this.ui.toast('Et voi sytyttää tulta veteen.', 'bad'); return; }
     this.inv.remove('puu', 5); this.inv.remove('kivi', 3);
-    this.campfires.add(x, z);
-    this.respawn = { x, z };
+    const f2 = this.campfires.add(x, z);
+    this.respawn = cave ? { x, z, y: f2.y } : { x, z };
     this.sfx.fire();
     this.ui.toast('Nuotio sytytetty. Se lämmittää, karkottaa hiidet ja on nyt lepopaikkasi.', 'good');
     this.save();
@@ -1029,7 +1034,8 @@ class Game {
     setTimeout(() => {
       const p = this.player, T = this.world.terrain;
       p.endRagdoll(false);
-      p.pos.set(this.respawn.x, T.height(this.respawn.x, this.respawn.z) + 0.5, this.respawn.z);
+      p.pos.set(this.respawn.x, (this.respawn.y ?? this.world.terrain.height(this.respawn.x, this.respawn.z)) + 0.5, this.respawn.z);
+      this.world.caves.prime(p.pos);
       p.vel.set(0, 0, 0);
       p.hp = p.maxHp * 0.6; p.stamina = p.maxSt; p.alive = true;
       for (const k of ['mustikka', 'vadelma', 'lakka', 'paisti', 'paistettuliha', 'raakaliha', 'liha']) { const c = this.inv.count(k); this.inv.remove(k, c - Math.floor(c / 2)); }
@@ -1044,7 +1050,7 @@ class Game {
 
   // ---------- Silmukka ----------
   updateGame(dt) {
-    const p = this.player, inp = this.input, T = this.world.terrain;
+    const p = this.player, inp = this.input, T = this.world.ground, cave = this.world.caves, deep = cave.inside && cave.k > 0.35;
     if (this.mapOpen && (inp.consume('Escape') || inp.consume('KeyM'))) this.toggleMap(false);
     else if (!this.mapOpen && !this.invOpen && !this.buildOpen && inp.consume('KeyM')) this.toggleMap(true);
     else if (this.buildOpen && (inp.consume('Escape') || inp.consume('Tab'))) this.toggleBuild(false);
@@ -1053,7 +1059,7 @@ class Game {
     if (this.mapOpen || this.map.closing) this.map.draw();
     // Vasara: oikea avaa aina rakennusvalikon; vasen avaa sen vain, kun palaa ei ole valittu.
     // Valittua palaa asetetaan vasemmalla ja puretaan X:llä.
-    const hammer = !this.invOpen && !this.buildOpen && !this.mapOpen && this.ui.selectedItem() === 'vasara';
+    const hammer = !this.invOpen && !this.buildOpen && !this.mapOpen && this.ui.selectedItem() === 'vasara' && !cave.inside;
     if (hammer && inp.consume('KeyB')) this.toggleBuild(true); // vaihda rakennettavaa palaa avaamatta muuta käyttöliittymää
     if (hammer && (inp.consume('Attack2') || (!this.buildSel && inp.consume('Attack')))) this.toggleBuild(true);
     this.building = this.builds.update(dt, inp, hammer && !this.buildOpen && !p.swimming);
@@ -1065,13 +1071,15 @@ class Game {
     p.update(dt, ci, this.camYaw, this);
     if (this.dev?.noFoes) { this.hiisi.clearAll(); this.hiisi.spawnT = 1e9; }   // kehittäjätyökalut: ei vihollisia
     else if (this.hiisi.spawnT > 1e8) this.hiisi.spawnT = 3;
-    this.hiisi.update(dt, p, this.sky.isNight, this.campfires.list, this);
-    this.animals.update(dt, p, this.camera, this);
-    this.hares.update(dt, p, this.camera);
-    this.wild.update(dt, p, this.sky);
+    if (!deep) {   // syvällä luolassa maanpinnan eläimet ja viholliset odottavat paikallaan
+      this.hiisi.update(dt, p, this.sky.isNight, this.campfires.list, this);
+      this.animals.update(dt, p, this.camera, this);
+      this.hares.update(dt, p, this.camera);
+      this.wild.update(dt, p, this.sky);
+      this.maahiset.update(dt, p, this);
+      this.birds.update(dt, p, this.sky, this.weather.cur, this.biome);
+    } else this.hiisi.dread = 0;
     this.drops.update(dt, p);
-    this.maahiset.update(dt, p, this);
-    this.birds.update(dt, p, this.sky, this.weather.cur, this.biome);
     this.plates.update(dt, p, this.camera);
 
     const focus = open ? null : this.findFocus();
@@ -1110,7 +1118,7 @@ class Game {
     if (!this.building) this.ui.prompt(prompt);
 
     // Nuotion lämpö
-    const nf = this.campfires.nearest(p.pos.x, p.pos.z);
+    const nf = this.campfires.nearest(p.pos.x, p.pos.z, p.pos.y);
     const warm = nf && nf.dist < 6;
     if (warm) p.hp = Math.min(p.maxHp, p.hp + 3 * dt);
     if (warm && p.wetT > 0) p.wetT = Math.max(0, p.wetT - 5 * dt);   // tuli kuivattaa nopeasti
@@ -1125,7 +1133,7 @@ class Game {
       if (!under && tm0?.visible) {
         tm0.updateWorldMatrix(true, false);
         const q = tm0.localToWorld(new THREE.Vector3(0, 0.4, 0));
-        under = q.y < WATER_LEVEL && this.world.terrain.height(q.x, q.z) < WATER_LEVEL;
+        under = !cave.inside && q.y < WATER_LEVEL && this.world.terrain.height(q.x, q.z) < WATER_LEVEL;
       }
       if (under) {
         const s = this.inv.slots[this.ui.sel]; s.k = 'sammunutsoihtu'; this.inv.changed(); this.ui.inv(this.inv);
@@ -1209,13 +1217,13 @@ class Game {
 
     // Ilmassa leijuvaa hienoa pölyä päivällä, vain aarnimetsässä ja suolla ja hillitysti
     // (muualla valkoiset leijuvat hiukkaset näyttivät häiritseviltä, ohje 137)
-    const misty = this.biome === BIOME.AARNI || this.biome === BIOME.SUO;
+    const misty = !cave.inside && (this.biome === BIOME.AARNI || this.biome === BIOME.SUO);
     if (misty && !this.sky.isNight && Math.random() < dt * 3) {
       const a = Math.random() * Math.PI * 2, r = 2 + Math.random() * 14;
       const x = p.pos.x + Math.cos(a) * r, z = p.pos.z + Math.sin(a) * r, y = T.height(x, z) + 0.4 + Math.random() * 2.5;
       if (y > 0.5) this.particles.emit(x, y, z, 1, 0xd8d0b4, { speed: 0.2, up: 0.1, grav: -0.02, life: 6, spread: 0, glow: 0.7 });
     }
-    this.biome = T.biome(p.pos.x, p.pos.z, p.pos.y);
+    this.biome = cave.inside ? this.world.terrain.biome(p.pos.x, p.pos.z) : T.biome(p.pos.x, p.pos.z, p.pos.y);
     // Metsän tiheys kameran ympärillä -> sumu, hämärä ja valonsäteet (sky.forest)
     this.forestT = (this.forestT || 0) - dt;
     if (this.forestT <= 0) {
@@ -1249,7 +1257,7 @@ class Game {
       this.sky.heat = (this.sky.heat || 0) + (target - (this.sky.heat || 0)) * Math.min(1, dt * 0.3);
     }
     this.core = (this.core || 0) + ((this.coreTarget || 0) - (this.core || 0)) * Math.min(1, dt * 0.3);   // syvemmällä hämärämpää
-    this.renderer.toneMappingExposure = 1.05 - (this.sky.deep * 0.34 + this.core * 0.12 + this.hiisi.dread * 0.08) * (1 - this.sky.night) + this.sky.lehto * 0.1 * (1 - this.sky.night);
+    this.renderer.toneMappingExposure = 1.05 - (this.sky.deep * 0.34 + this.core * 0.12 + this.hiisi.dread * 0.08) * (1 - this.sky.night) * (1 - cave.k) + this.sky.lehto * 0.1 * (1 - this.sky.night) * (1 - cave.k);
     if (this.biome !== this.lastBiome) {
       if (this.biome === BIOME.AARNI && !this.aarniSeen) {
         this.aarniSeen = true;
@@ -1257,7 +1265,7 @@ class Game {
       }
       this.lastBiome = this.biome;
     }
-    this.ui.info(`Päivä ${this.sky.day} · ${this.sky.timeName()} · ${BIOME_NAMES[this.biome]}`);
+    this.ui.info(`Päivä ${this.sky.day} · ${this.sky.timeName()} · ${cave.inside ? 'Luola' : BIOME_NAMES[this.biome]}`);
     this.ui.bars(p);
     this.ui.inv(this.inv);
 
@@ -1287,9 +1295,10 @@ class Game {
     const cp = Math.cos(pitchO), sp = Math.sin(pitchO);
     const ox = Math.sin(this.camYaw) * cp, oy = sp, oz = Math.cos(this.camYaw) * cp;
     let dist = this.camDist;
-    for (let i = 1; i <= 10; i++) {
-      const d = this.camDist * i / 10;
-      if (T.height(tx + ox * d, tz + oz * d) + 0.4 > ty + oy * d) { dist = Math.max(1.2, d - this.camDist / 10); break; }
+    const cave = this.world.caves, NS = cave.inside ? 28 : 10;
+    for (let i = 1; i <= NS; i++) {
+      const d = this.camDist * i / NS;
+      if (cave.inside ? !cave.open(tx + ox * d, ty + oy * d, tz + oz * d) : T.height(tx + ox * d, tz + oz * d) + 0.4 > ty + oy * d) { dist = Math.max(cave.inside ? 0.35 : 1.2, d - this.camDist / NS); break; }
     }
     // Ettei kamera jää puun latvuksen sisään
     for (const it of this.world.nearbyItems(tx, tz, this.camDist + 2)) {
@@ -1309,7 +1318,7 @@ class Game {
     this.curDist = dist < this.curDist ? dist : this.curDist + (dist - this.curDist) * Math.min(1, dt * 4);
     const cam = this.camera.position;
     cam.set(tx + ox * this.curDist, ty + oy * this.curDist, tz + oz * this.curDist);
-    cam.y = Math.max(cam.y, Math.max(T.height(cam.x, cam.z), WATER_LEVEL) + 0.35);
+    if (!cave.inside) cam.y = Math.max(cam.y, Math.max(T.height(cam.x, cam.z), WATER_LEVEL) + 0.35);
     this.camera.lookAt(tx, ty, tz);
     if (skyLook > 0) {
       const v = (this._skyV ||= new THREE.Vector3()).set(tx - cam.x, ty - cam.y, tz - cam.z).normalize();
@@ -1350,17 +1359,24 @@ class Game {
     if (this.mapOpen && !playing) this.toggleMap(false);
     if (playing) this.updateGame(dt);
     else if (this.state === 'dead') { this.player.ragdollTick(dt, this); this.hiisi.update(dt, this.player, this.sky.isNight, this.campfires.list, this); this.animals.update(dt, this.player, this.camera, this); }
+    const cave = this.world.caves;
+    cave.update(this.paused ? 0 : dt, this.player.pos, this.particles);
+    this.sky.cave = this.post.cave = cave.k;
+    const far = cave.k === 1 ? 90 : 800;   // syvällä luolassa maanpinnan maisemaa ei piirretä
+    if (this.camera.far !== far) { this.camera.far = far; this.camera.updateProjectionMatrix(); }
+    this.sky.sun.shadow.autoUpdate = cave.k < 1;
     this.sky.fogMul = this.dev.fogMul;
     this.sky.update(this.paused ? 0 : dt * this.dev.timeScale, this.player.pos, this.camera);
     this.weather.update(this.paused ? 0 : dt, this.sky, this.camera.position, windState.value);
-    this.sfx.setRain(this.weather.cur.rain);
+    if (cave.k > 0.6 && this.weather.rain) this.weather.rain.lines.visible = false;
+    this.sfx.setRain(this.weather.cur.rain * (1 - cave.k));
     this.dev.update(dt);
     this.world.update(this.player.pos.x, this.player.pos.z, this.paused ? 0 : dt);
     this.grass.update(this.player.pos.x, this.player.pos.z);
     this.updateCamera(dt);
     this.particles.update(dt);
     this.gore?.update(this.paused && this.state !== 'dead' ? 0 : dt);
-    if (this.state === 'play' && !this.paused) this.waterfx.update(dt, this.player, this.sky);
+    if (this.state === 'play' && !this.paused && !cave.inside) this.waterfx.update(dt, this.player, this.sky);
     this.post.waves = this.waterfx.uniforms;
     this.bogMap ||= new BogMap();
     this.bogMap.update(this.world?.terrain, this.player.pos.x, this.player.pos.z);
