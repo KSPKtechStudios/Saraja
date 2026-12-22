@@ -305,6 +305,7 @@ Kuu on kalevalainen tulkinta: kultainen tai hopeinen, "kumottava" elävä kiekko
 
 ## Jokaisella esineellä oma torjunta ja isku (ohjeet 303 ja 304)
 - Tavoite: jokaisella kädessä pidettävällä esineellä on oma torjunta- ja lyöntianimaatio. Tehdään yksi kerrallaan.
+- Kirveen torjunta (ohje 312, kivikirves ja kvartsikirves): varsi vinossa rinnan edessä kaksin käsin, oikea käsi varren tyvessä ja vasen terän alla, terä vihollista kohti. Eri näköinen kuin nuijan vaakasuora torjunta. Oikea käsi liukuu tyveen torjunnan ajaksi (`gripR` / `GUARDS`, `src/axe.js`).
 - Valmiina: nuijan torjunta (poikittain edessä kaksin käsin) ja nopeampi isku (0,82 s), vasaran oma rakennusisku.
 - Nuija lyö vielä kirveen liikkeellä, koska käyttäjä piti siitä. Muut esineet käyttävät toistaiseksi kirveen iskua ja nyrkkisuojaa.
 - Jonossa: kivikirves, hiottukirves, sarvikuokka, keihäs, soihtu, jousi.

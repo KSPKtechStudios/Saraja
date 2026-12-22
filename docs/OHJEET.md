@@ -687,3 +687,4 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
 309. "Okei, seuraavaksi: olisko semmonen soihdulle, että kun sillä lyö mobia niin se mobi syttyy tuleen ja menee paniikkiin, ja sitten mitä tulee itse soihtuun, niin oma lyömisanimaatio ja blokkaus. Blokkaus ei voi olla sellanen mikä on naamaa lähellä, ettei hairase tukkaan ne liekit, mutta joku sellanen että se vähän koittais lyödä sitä soihtua siihen eteen esteeksi. Mitä tulee lyöntiin, niin vähän sellanen huitominen / paukuttaminen sillä soihdulla vaan sitä vihua, kun kerran eihän soihtu mikään ase ole, niin se ukko vaan koittas paukuttaa parhaansa mukaan mobeja sillä kun lyö."
 310. "Tee nuotioon että välillä lentää pieniä kekäleitä, ja liekkiä realistisemmaksi, toi ei vakuuta."
 311. "Kun mää katon tuota lyömisanimaatiota, ni huomaan et se käsi vääntyy jällee suht luonnottomasti."
+312. "Joo julkaise vaan, ja sitten seuraava etappi voisi olla, että miten hahmo blokkaa kirves kädessä?" (0.101.1 julkaistu)

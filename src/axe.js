@@ -976,8 +976,11 @@ export function swingArms(rp, facing, t, hand, handL, mir = false) {
 // ---------- Torjunta esineellä ----------
 // Jokaisella esineellä on oma torjunta-asentonsa (ohje 303). Vartalon suunnissa [eteen, oikealle, ylös], hartioiden keskeltä mitattuna:
 // c = otteiden keskikohta (m), dir = varren suunta oikeasta kädestä vasempaan, gripL = vasemman käden kohta varressa (mallin y, m),
-// e = sormien suunta otteessa. Oikea käsi pitää omasta otteestaan (userData.grip).
+// e = sormien suunta otteessa (terä osoittaa samaan suuntaan). Oikea käsi pitää omasta otteestaan (userData.grip) tai liukuu
+// torjunnan ajaksi kohtaan gripR. sway = varren hidas keinunta.
+const AXE_GUARD = { c: [0.44, 0, -0.12], dir: [0.12, -0.65, 0.66], gripL: 0.22, gripR: -0.1, e: [1, 0.2, 0], eL: [0.55, 0.3, 0.65], sway: 0.05 };   // varsi vinossa rinnan edessä, terä vihollista kohti
 export const GUARDS = {
+  kivikirves: AXE_GUARD, hiottukirves: AXE_GUARD,
   nuija: { c: [0.5, 0.04, 0.0], dir: [0.02, -0.96, 0.24], gripL: 0.31, e: [0.78, 0, 0.62] },
 };
 // w = paino, hit = osuman painallus 0-1 (varsi antaa periksi kohti rintaa), clock = juokseva aika
@@ -993,10 +996,11 @@ export function guardArms(rp, facing, w, tool, G, hit, clock) {
   B[8].parent.updateMatrixWorld(true); B[6].parent.updateMatrixWorld(true);
   const F = bodyFrame(rp, facing), Hl = makeHull(rp, F, facing);
   const dir = (a) => new THREE.Vector3().addScaledVector(F.FB, a[0]).addScaledVector(F.side, a[1]).addScaledVector(F.U, a[2]);
-  const br = Math.sin(clock * 2.1) * 0.006;                               // varsi elää hengityksen mukana
+  if (G.gripR != null) { const g0 = tool.userData.grip || 0; tool.position.copy(GRIP).addScaledVector(RT.tk, -(g0 + (G.gripR - g0) * w) * tool.scale.x); }   // oikea käsi liukuu varren tyveen
+  const br = Math.sin(clock * 2.1) * 0.006, sw = (G.sway || 0) * Math.sin(clock * 1.3);                               // varsi elää hengityksen mukana
   const C = F.M.clone().add(dir([G.c[0] - 0.09 * hit, G.c[1], G.c[2] + br - 0.05 * hit]));
-  const H = dir([G.dir[0], G.dir[1], G.dir[2] - 0.16 * hit]).normalize(), E = dir(G.e); E.addScaledVector(H, -E.dot(H)).normalize();
-  const gap = G.gripL - (tool.userData.grip || 0);
+  const H = dir([G.dir[0] + sw * 0.6, G.dir[1], G.dir[2] + sw - 0.16 * hit]).normalize(), E = dir(G.e); E.addScaledVector(H, -E.dot(H)).normalize();
+  const gap = G.gripL - (G.gripR ?? (tool.userData.grip || 0));
   const sr = hand.getWorldScale(new THREE.Vector3()).x, sl = handL.getWorldScale(new THREE.Vector3()).x, q = new THREE.Quaternion();
   const place = (A, g, h) => {
     handQ(q, A.axes, E, h);
@@ -1006,6 +1010,7 @@ export function guardArms(rp, facing, w, tool, G, hit, clock) {
   // vasen käsi tarttuu varteen siinä, missä varsi oikean käden jälkeen todella on
   tool.updateWorldMatrix(true, false);
   const g = tool.localToWorld(new THREE.Vector3(0, G.gripL, 0)), Ha = new THREE.Vector3(0, 1, 0).transformDirection(tool.matrixWorld);
+  if (G.eL) E.copy(dir(G.eL));   // vasemman käden sormien suunta erikseen
   E.addScaledVector(Ha, -E.dot(Ha)).normalize();
   place({ up: upL, lo: loL, hand: handL, tw: rp.laTw[0], axes: axL, rest: save[5], sd: -1, sc: sl }, g, Ha.negate());
   list.forEach((b, i) => { if (!b) return; const r = b.quaternion.clone(); b.quaternion.copy(save[i]).slerp(r, w); });
