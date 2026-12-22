@@ -47,7 +47,7 @@ export const WEAPONS = {
   // tree = vahinko isoon puuhun muulla kuin kirveellä (naarmu; taimet ja suopuut kaatuvat chop-arvolla)
   _nyrkki: { dmg: 6, foe: 9, reach: 2.4, chop: 1, mine: 1, t: 0.55, tier: 1, tree: 0.02 },
   kivikirves: { dmg: 14, foe: 25, reach: 2.4, chop: 2, mine: 1, t: 1.25, tier: 1, axe: true },
-  nuija: { dmg: 18, foe: 25, reach: 2.4, chop: 1, mine: 1, t: 1.25, tree: 0.08 },
+  nuija: { dmg: 18, foe: 25, reach: 2.4, chop: 1, mine: 1, t: 0.82, st: 13, tree: 0.08 },   // nopea taisteluase: st = iskun kestävyys (oletus 18)
   keihas: { dmg: 26, foe: 25, reach: 3.3, chop: 1, mine: 1, t: 1.25, tree: 0.02 },
   soihtu: { dmg: 6, foe: 25, reach: 2.4, chop: 1, mine: 1, t: 1.25, tree: 0.01 },
   sammunutsoihtu: { dmg: 6, foe: 25, reach: 2.4, chop: 1, mine: 1, t: 1.25, tree: 0.01 },

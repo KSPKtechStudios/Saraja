@@ -299,15 +299,13 @@ export function torchPose(C) {
 }
 // Nuija: rauhassa ja kävellessä painava pää lepää oikealla olalla. Juostessa, hypätessä ja hiipiessä (low = 1) nuija on
 // irti olalta käden varassa, varsi viistosti eteen ja ylös, ja käsi pumppaa vauhtia.
-export function clubPose(C, low, block = 0) {
+export function clubPose(C, low) {
   const s = Math.max(-0.35, Math.min(0.35, C.f));
   const A = { olka: [0.3 + 0.25 * s, 0.24, -0.92], kyyn: [0.42 + 0.2 * s, -0.22, 0.88], varsi: [-0.85, -0.06, 0.52 + 0.12 * s] };
   const B = { olka: [0.05 + 0.75 * C.f, 0.34, -0.92 + 0.3 * C.u], kyyn: [0.86, 0.04, 0.32 + 0.45 * C.f + 0.15 * C.u], varsi: [0.42 - 0.03 * C.vf, 0.3, 0.85] };
-  // suojassa nuija on vinosti kasvojen edessä iskua vastaanottamassa
-  const D = { olka: [0.62, 0.3, -0.62], kyyn: [0.72, -0.1, 0.62], varsi: [0.3, -0.72, 0.62] };
   const mix = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k), P = {};
-  for (const k in A) P[k] = mix(mix(A[k], B[k], low), D[k], block);
-  P.lepo = (1 - low) * (1 - block); P.A = A;
+  for (const k in A) P[k] = mix(A[k], B[k], low);
+  P.lepo = 1 - low; P.A = A;
   return P;
 }
 

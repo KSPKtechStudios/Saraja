@@ -302,3 +302,10 @@ Kuu on kalevalainen tulkinta: kultainen tai hopeinen, "kumottava" elävä kiekko
 - **Vahinko** on pieni (4 / puraisu): susi on kiusa, ei tappaja.
 - **Ulvonta** yöllä silloin tällöin, täysikuun aikaan noin kaksi kertaa useammin.
 - **Liikkeet:** mallin omat seisonta, kävely, ravi, murina ja puraisu. Laukka, ulvonta, osuma ja kaatuminen lasketaan (`src/susigait.js`).
+
+## Jokaisella esineellä oma torjunta ja isku (ohjeet 303 ja 304)
+- Tavoite: jokaisella kädessä pidettävällä esineellä on oma torjunta- ja lyöntianimaatio. Tehdään yksi kerrallaan.
+- Valmiina: nuijan torjunta (poikittain edessä kaksin käsin) ja nopeampi isku (0,82 s), vasaran oma rakennusisku.
+- Nuija lyö vielä kirveen liikkeellä, koska käyttäjä piti siitä. Muut esineet käyttävät toistaiseksi kirveen iskua ja nyrkkisuojaa.
+- Jonossa: kivikirves, hiottukirves, sarvikuokka, keihäs, soihtu, jousi.
+- Torjunta-asennot ovat taulukossa `GUARDS` (`src/axe.js`), iskun kesto ja kestävyys taulukossa `WEAPONS` (`src/inventory.js`, `t` ja `st`).

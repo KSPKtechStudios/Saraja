@@ -678,3 +678,6 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
 300. "Tehään nyt niin, että se (susi) ei alustavasti droppaa mitään, vaan on vaan pelotteena / yöajan haasteena ja kiusana pelaajalle."
 301. "Ja ne on usein 2-4 laumoissa, joskus ulvovat (täysikuun aikaan enemmän)."
 302. "Korjaus, että ne (sudet) kyllä tulee aloitusniityllekin, että sentään jotakin haastetta. Ne vaan ei tee niin mahdottomasti damagea noi sudet, et ei oo mitään silleen pahoja vihuja. Julkaise sitten vaan."
+303. "Nuijan lyömisanimaatiota voisi tehdä vähän nopeammaksi. Se on kyllä hyvä ja siinä toimii kohtalaisen hyvin toi kirveestä kopioitu huitomistyyli, mutta se sais olla vähän nopeampi, että se toimii combatissa oikeasti mukavasti. Sitten toinen asia on se, että jokaisella itemillä pitää olla oma blokkaus- ja lyömisanimaatio, mikä on vähän kova työ mutta pakko tehdä. Lähetään nyt siitä samasta nuijasta: se pitää kaksin käsin sitä silleen poikittain siinä edessä ja pyrkii blokkaamaan sillä."
+304. "Eikös toi pidä tota vasaraa ehkä hieman liian ylhäältä kiinni, ja se vasaralla lyömisanimaatio on kyllä liian nopea, kun sitä hädin tuskin huomaa."
+305. "Ja ootko varma, ettei susien askeleet ole inasen liian vikkelät?"

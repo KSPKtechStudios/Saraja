@@ -747,7 +747,7 @@ function placeArm(up, lo, hand, tw, wrist, Rw, axes, rest, F, sd, dev, low, H, G
     let mn = Infinity; for (let k = 0; k < 36; k++) mn = Math.min(mn, C0[k]);
     _sq0.copy(up.quaternion); _sq1.copy(lo.quaternion);
     // edellisen kuvan kyynärpään suunta: pieni kustannus muutokselle, ettei valinta hypi ehdokkaiden välillä
-    const sp0 = up.userData.swPole, prevOk = sp0 && _swT - sp0.t > 0 && _swT - sp0.t < 0.1;
+    const sp0 = up.userData.swPole, prevOk = sp0 && _swT - sp0.t > 0 && _swT - sp0.t < 0.16;
     const total = (ph) => {
       _pa.copy(_du).multiplyScalar(Math.cos(ph)).addScaledVector(_dv, Math.sin(ph));
       up.quaternion.copy(_sq0); lo.quaternion.copy(_sq1); up.updateMatrixWorld(true);
@@ -773,7 +773,7 @@ function placeArm(up, lo, hand, tw, wrist, Rw, axes, rest, F, sd, dev, low, H, G
   // kyynärpään suunnan kääntymisnopeus rajataan: kun käsi lähes suoristuu alaslyönnissä, suunta voi muuten kääntyä
   // yhdessä kuvassa ja koko olkavarsi pyörähtää (mitattu 154°/kuva)
   const st = up.userData.swPole, dt = _swT - (st ? st.t : -1);
-  if (st && dt > 0 && dt < 0.1) {
+  if (st && dt > 0 && dt < 0.16) {
     const ang = st.p.angleTo(pole), mx = POLE_RATE * dt;
     if (ang > mx) {
       _ha.crossVectors(st.p, pole); if (_ha.lengthSq() < 1e-8) _ha.copy(F.U);
@@ -915,7 +915,7 @@ export function swingArms(rp, facing, t, hand, handL, mir = false) {
   // Käden kierto varren ympäri (nyrkki puristaa pyöreää vartta missä kulmassa tahansa): haetaan kierto, jolla ranne
   // taipuu ja kyynärvarsi kiertyy mahdollisimman vähän. Ea = terän suunta, Ha = varren suunta, G = otteen kohta.
   const rollSearch = (A, Ea, Ha, G, key) => {
-    const st = A.up.userData[key], prevOk = st && t - st.t > 0 && t - st.t < 0.1;
+    const st = A.up.userData[key], prevOk = st && t - st.t > 0 && t - st.t < 0.16;
     const sp0 = A.up.userData.swPole;
     // peilatun iskun kantava käsi on alempi: sen kierto haetaan luontevalla kyynärpäällä (alas, taakse ja ulos), muuten
     // haku jäi edellisen kuvan ylös nousseeseen kyynärpäähän
@@ -971,4 +971,43 @@ export function swingArms(rp, facing, t, hand, handL, mir = false) {
   const WB = [P.wR, P.wR, P.wR, P.wL, P.wL, P.wL, P.wL, P.wR];
   [up, lo, hand, upL, loL, handL, tws[0], tws[1]].forEach((b, i) => { if (!b) return; const r = b.quaternion.clone(); b.quaternion.copy(save[i]).slerp(r, WB[i]); b.updateMatrixWorld(true); });
   placeTools(rp, hand, handL, 1, gOff, psiR, corr);
+}
+
+// ---------- Torjunta esineellä ----------
+// Jokaisella esineellä on oma torjunta-asentonsa (ohje 303). Vartalon suunnissa [eteen, oikealle, ylös], hartioiden keskeltä mitattuna:
+// c = otteiden keskikohta (m), dir = varren suunta oikeasta kädestä vasempaan, gripL = vasemman käden kohta varressa (mallin y, m),
+// e = sormien suunta otteessa. Oikea käsi pitää omasta otteestaan (userData.grip).
+export const GUARDS = {
+  nuija: { c: [0.5, 0.04, 0.0], dir: [0.02, -0.96, 0.24], gripL: 0.31, e: [0.78, 0, 0.62] },
+};
+// w = paino, hit = osuman painallus 0-1 (varsi antaa periksi kohti rintaa), clock = juokseva aika
+export function guardArms(rp, facing, w, tool, G, hit, clock) {
+  const B = rp.runBones, up = B[8], lo = B[9], upL = B[6], loL = B[7], hand = rp.fHand?.[1], handL = rp.fHand?.[0];
+  if (w < 0.005 || !tool || !up || !lo || !upL || !loL || !hand || !handL) return;
+  const axL = leftAxes(rp, handL);
+  if (!axL) return;
+  _swT = 1000 + clock;
+  if (!rp.laTw) { const f = (n) => { let r = null; rp.model.traverse((o) => { if (!r && o.isBone && o.name.endsWith(n)) r = o; }); return r; }; rp.laTw = [f('_lowerarm_twist_l'), f('_lowerarm_twist_r')]; }
+  const list = [up, lo, hand, upL, loL, handL, rp.laTw[0], rp.laTw[1]], save = list.map((b) => b && b.quaternion.clone());
+  for (const i of [6, 7, 8, 9]) B[i].quaternion.copy(rp.runBase[i]);
+  B[8].parent.updateMatrixWorld(true); B[6].parent.updateMatrixWorld(true);
+  const F = bodyFrame(rp, facing), Hl = makeHull(rp, F, facing);
+  const dir = (a) => new THREE.Vector3().addScaledVector(F.FB, a[0]).addScaledVector(F.side, a[1]).addScaledVector(F.U, a[2]);
+  const br = Math.sin(clock * 2.1) * 0.006;                               // varsi elää hengityksen mukana
+  const C = F.M.clone().add(dir([G.c[0] - 0.09 * hit, G.c[1], G.c[2] + br - 0.05 * hit]));
+  const H = dir([G.dir[0], G.dir[1], G.dir[2] - 0.16 * hit]).normalize(), E = dir(G.e); E.addScaledVector(H, -E.dot(H)).normalize();
+  const gap = G.gripL - (tool.userData.grip || 0);
+  const sr = hand.getWorldScale(new THREE.Vector3()).x, sl = handL.getWorldScale(new THREE.Vector3()).x, q = new THREE.Quaternion();
+  const place = (A, g, h) => {
+    handQ(q, A.axes, E, h);
+    placeArm(A.up, A.lo, A.hand, A.tw, g.clone().sub(_v.copy(A.axes.grip).multiplyScalar(A.sc).applyQuaternion(q)), q.clone(), A.axes, A.rest, F, A.sd, 0, 0, Hl, g.clone());
+  };
+  place({ up, lo, hand, tw: rp.laTw[1], axes: RAX, rest: save[2], sd: 1, sc: sr }, C.clone().addScaledVector(H, -gap / 2), H.clone());
+  // vasen käsi tarttuu varteen siinä, missä varsi oikean käden jälkeen todella on
+  tool.updateWorldMatrix(true, false);
+  const g = tool.localToWorld(new THREE.Vector3(0, G.gripL, 0)), Ha = new THREE.Vector3(0, 1, 0).transformDirection(tool.matrixWorld);
+  E.addScaledVector(Ha, -E.dot(Ha)).normalize();
+  place({ up: upL, lo: loL, hand: handL, tw: rp.laTw[0], axes: axL, rest: save[5], sd: -1, sc: sl }, g, Ha.negate());
+  list.forEach((b, i) => { if (!b) return; const r = b.quaternion.clone(); b.quaternion.copy(save[i]).slerp(r, w); });
+  up.updateMatrixWorld(true); upL.updateMatrixWorld(true);
 }
