@@ -212,7 +212,7 @@ Kuu on kalevalainen tulkinta: kultainen tai hopeinen, "kumottava" elävä kiekko
 - Kärkilintu vaihtuu aurassa, siiveniskut kulkevat aaltona haaroja pitkin, ja haukka kaartelee liitäen. Ei yöllä, sateella eikä aarnimetsän yllä.
 - **Myöhemmin:** käyttäjän oma 3D-malli metsästettävälle linnulle, joka lähtee oksalta tai maasta lentoon. Äänet tehdään lopuksi kaikki kerralla.
 
-### Metsästettävät linnut (käyttäjän harakkamalli, ohjeet 282 ja 283)
+### Metsästettävät linnut (käyttäjän harakkamalli, ohjeet 283 ja 284)
 
 - Käyttäjän harakkamallista (`assets/models/harakka.glb`) tehdään kuusi eri näköistä lintua: oma tekstuuri (`tools/linnut_tekstuurit.py`)
   ja pienet muutokset kokoon, nokkaan, pyrstöön, päähän ja vartaloon. Ulkonäön esikuvat: harakka, varis, korppi, kuukkeli, teeri, rastas.

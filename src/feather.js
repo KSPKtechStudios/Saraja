@@ -1,4 +1,4 @@
-// Höyhen (ohje 283): yksi siipisulka linnulta. Low poly -malli ja 64 x 64 px pikselitekstuuri samaan tyyliin kuin muissa
+// Höyhen (ohje 284): yksi siipisulka linnulta. Low poly -malli ja 64 x 64 px pikselitekstuuri samaan tyyliin kuin muissa
 // esineissä: kaareva ruoto, kapea etu- ja leveä takahöyhenliuska, takareunassa kaksi rakoa ja tyvessä untuvaa.
 // Tekstuuri: liuskat x 0-47 (u = etureuna ... takareuna, ruoto kohdassa x 14), v pituus (y 0 = kärki), ruoto x 48-63.
 import * as THREE from 'three';

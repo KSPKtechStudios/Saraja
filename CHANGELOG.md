@@ -2,6 +2,10 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
+## [0.97.1] — 2026-12-22
+### Muutettu
+- Rintauintianimaatiossa pää pysyy pinnalla, kädet hakevat uuden otteen jo potkun lopussa ja jalkaterät seuraavat säärten liikettä.
+
 ## [0.97.0] — 2026-12-22
 ### Lisätty
 - **Vaaniminen:** aarnimetsässä hiisi piileskelee puiden takana, hiipii lähemmäs kun et katso ja jähmettyy katsottaessa. Nuotion äärellä olet turvassa.

@@ -1,4 +1,4 @@
-// Metsästettävät linnut (ohje 282). Malli ja animaatiot: assets/models/harakka.glb (käyttäjän oma). Muut lajit tehdään samasta
+// Metsästettävät linnut (ohje 283). Malli ja animaatiot: assets/models/harakka.glb (käyttäjän oma). Muut lajit tehdään samasta
 // mallista: oma tekstuuri (tools/linnut_tekstuurit.py), koko sekä nokan, pyrstön, pään ja vartalon muoto (SPECIES).
 // Linnut kävelevät ja nokkivat maassa tai istuvat puiden oksilla. Ne lähtevät aina lentoon, kun pelaaja tulee lähelle, joten
 // ne saa vain jousella tai hiipimällä selän taakse keihään mitan päähän.
