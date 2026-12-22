@@ -1,4 +1,5 @@
 // Maailma: maastolohkot (chunkit), kasvillisuus, vesi ja seitakivet.
+import { makeSolid, column, pushOut, inside } from './kivet.js';
 import * as THREE from 'three';
 import { Terrain, BIOME, smooth, WATER_LEVEL } from './terrain.js';
 import { Caves } from './caves.js';
@@ -162,6 +163,8 @@ export function surface(T, x, z, h, ny, out) {
   out.multiplyScalar(0.92 + n2 * 0.14);
   return [g, r, s];
 }
+
+const BODY = [0.6, 1.2];   // korkeudet jaloista, joilla vartalo törmää kallioon
 
 export class World {
   constructor(scene, seed, removed = new Set(), cracked = new Set(), gen = 2) {
@@ -713,6 +716,22 @@ export class World {
       });
       for (let i = items.length - 1; i >= 0; i--) if (items[i].type === 'kivi' && !items[i].alive) items.splice(i, 1);
     }
+    // Mikään kasvi tai esine ei kasva kalliolohkareen läpi: jos lohkare on sen kohdalla maan yläpuolella, kasvi jää pois.
+    // Lohkareen päällä kasvavat kitupuut (onRock) on sijoitettu pinnalle, joten ne säilyvät.
+    if (this.block.length) {
+      for (const type in lists) {
+        const def = TYPES[type];
+        if (def.rock || def.float) continue;
+        lists[type] = lists[type].filter(({ item: it }) => {
+          if (it.onRock) return true;
+          const foot = Math.min(1, it.r) + (def.tree || type === 'taimi' ? 0.2 : 0.05), P = it.log ? [0, 0.25, 0.5, 0.75, 1].map((k) => [it.log.ax + (it.log.bx - it.log.ax) * k, it.log.az + (it.log.bz - it.log.az) * k]) : [[it.x, it.z]];
+          if (P.some(([x, z]) => { const h = T.height(x, z); return this.block.some((S) => { const c = column(S, x, z, foot); return c && c.h > h + 0.1 && c.b < h + 3; }); })) { it.alive = false; return false; }
+          return true;
+        });
+        if (!lists[type].length) delete lists[type];
+      }
+      for (let i = items.length - 1; i >= 0; i--) if (!items[i].alive) items.splice(i, 1);
+    }
     const lodNow = this.lodFor(cx, cz);
     const inst = [];
     for (const type in lists) {
@@ -730,7 +749,7 @@ export class World {
       arr.forEach((e, k) => {
         im.setMatrixAt(k, e.m);
         im.setColorAt(k, e.c);
-        if (e.item) { e.item.mesh = im; e.item.index = k; }
+        if (e.item) { e.item.mesh = im; e.item.index = k; if (e.item.s) e.item.m = e.m; }
       });
       im.castShadow = !im.userData.noShadow || this.chunkDist(cx, cz) <= 1;
       im.receiveShadow = true;
@@ -782,15 +801,17 @@ export class World {
       e.set(rx, yaw, rz, 'YXZ');
       return geo.clone().applyMatrix4(m4.compose(p3.set(x, y, z), q.setFromEuler(e), s3.set(sx, sy, sz)));
     };
-    const geos = [], cols = [], mouths = this.caves.mouths(cx, cz, CHUNK);
+    const geos = [], cols = [], block = [], onRock = [], mouths = this.caves.mouths(cx, cz, CHUNK);
     const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), s3 = new THREE.Vector3(), p3 = new THREE.Vector3();
     const tc = new THREE.Color(), va = new THREE.Vector3(), vb = new THREE.Vector3(), vc = new THREE.Vector3();
     const white = new THREE.Color(1, 1, 1);
-    const addItem = (type, id, x, z, y, sc, syc, rx, ry, rz, tint, extra) => {
+    const addItem = (type, id, x, z, y, sc, syc, rx, ry, rz, tint, extra, here = true) => {
       if (meshOnly || (mouths.length && Caves.clear(mouths, x, z, 0.5))) return;
       e.set(rx, ry, rz, 'XYZ');
       m4.compose(p3.set(x, y, z), q.setFromEuler(e), s3.set(sc[0], syc, sc[1]));
       const def = TYPES[type];
+      if (extra?.s) block.push(makeSolid(this.geos[def.geo], m4));
+      if (!here) return;   // naapurilohkon kivi: vain esteeksi puille
       const item = { type, x, y: T.height(x, z), z, r: (def.r || 0) * Math.max(sc[0], sc[1]), hp: def.hp || 1, id, alive: true, ...extra };
       (lists[type] ||= []).push({ m: m4.clone(), c: tint, item });
       items.push(item);
@@ -883,7 +904,7 @@ export class World {
         if (!steep && !edge) continue;
         const sl = Math.hypot(G.gx, G.gz), dx = -G.gx / sl, dz = -G.gz / sl;   // alarinteen suunta
         const own = inChunk(x, z);
-        if (own && !(mouths.length && Caves.clear(mouths, x, z, 1.1))) {
+        if ((own || !meshOnly) && !(mouths.length && Caves.clear(mouths, x, z, 1.1))) {
           const key = gx * 7919 + gz * 131 + seed;
           // kokoluokka: pieni (35 %), tavallinen, iso monoliitti (15 %); mittasuhteet vaihtelevat lohkareittain
           // Koko sidotaan maaston todelliseen korkeuseroon (rinteen yläpuoli - alapuoli 4 m päässä): matala rantapenger
@@ -899,6 +920,12 @@ export class World {
           tc.set(GRANITE[Math.floor(R(7) * GRANITE.length)]);
           const yaw = Math.atan2(dx, dz) + (R(8) - 0.5) * (cr < 0.35 ? 1.6 : 0.4);   // pienet lohkareet missä asennossa vain
           const fr = size > 1.4 ? 0.28 + R(44) * 0.72 : R(44), brx = -0.05 + (R(10) - 0.5) * 0.3, brz = (R(11) - 0.5) * 0.3;   // isot monoliitit kantikkaita tai laattoja
+          // törmäysmuoto aina kevyestä mallista, jotta se on sama lähellä ja kaukana
+          e.set(brx, yaw, brz, 'YXZ');
+          const sol = makeSolid(pick(fr, R(9), pools.lo), m4.compose(p3.set(ccx, yc, ccz), q.setFromEuler(e), s3.set(bw, hr, dep)));
+          block.push(sol);
+          if (own) {
+          cols.push(sol);
           const bg = addBlock(pick(fr, R(9), lo ? pools.lo : (hr > 3 || bw > 4.2) ? pools.big : pools.hi), ccx, yc, ccz, bw, hr, dep, yaw, brx, brz, tc.multiplyScalar(0.92 + R(12) * 0.1).getHex(), key);
           // harvinainen punamultainen kalliomaalaus pystyhkölle seinälle (pääsiäismuna), useimmiten veden äärellä
           // kuten oikeat kalliomaalaukset; paikka ratkaistaan vasta kun kaikki lohkareet ovat valmiina (ks. alla)
@@ -912,21 +939,22 @@ export class World {
           if (!meshOnly && steep && hr > 1.0 && bw > 1.2 && R(70) < 0.12 && !this.removed.has(qid)) {
             veinC.push({ id: qid, bg, tg: tgOf(), x: ccx, z: ccz, yc, hr, dep, d: new THREE.Vector3(dx, 0, dz), a: R(71), s1: R(72), s2: R(73) });
           }
-          cols.push({ x: ccx, z: ccz, fx: Math.sin(yaw), fz: Math.cos(yaw), hw: bw * 0.42, hd: dep * 0.42, top: yc + hr * 0.42 });
           // kallion raosta kasvava kitumänty tai koivu lohkareen päällä
           if (steep && size > 0.6 && R(50) < 0.16) {
             const id = 'KP' + gx + ':' + gz;
-            if (!this.removed.has(id)) {
-              const tx = ccx - dx * (dep * 0.15), tz = ccz - dz * (dep * 0.15), ty = yc + hr * 0.36;
+            if (!meshOnly && !this.removed.has(id)) onRock.push(() => {
+              const tx = ccx - dx * (dep * 0.15), tz = ccz - dz * (dep * 0.15), c = column(sol, tx, tz), ty = c ? c.h : 0;
+              if (!c || c.slope > 0.8 || T.height(tx, tz) > ty - 0.1 || block.some((S) => S !== sol && (column(S, tx, tz, 0.15)?.h ?? -Infinity) > ty - 0.05)) return;   // vain avoimelle, loivalle päälle
               const t = R(51) < 0.55 ? 'suomanty' : R(51) < 0.8 ? 'koivu' : 'ohutkoivu';
               const sc = t === 'suomanty' ? 0.55 + R(52) * 0.45 : t === 'koivu' ? 0.3 + R(52) * 0.14 : 0.35 + R(52) * 0.22;
               const sy = sc * (t === 'suomanty' ? 0.65 + R(53) * 0.35 : 0.8 + R(53) * 0.25);
               addItem(t, id, tx, tz, ty - 0.25, [sc, sc], sy, (R(54) - 0.5) * 0.25, R(55) * 6.28, (R(56) - 0.5) * 0.25, white,
-                t === 'koivu' ? { y: ty, small: true, tier: 1, hp: Math.max(3, Math.round(TYPES.koivu.hp * 0.4)) } : { y: ty });
-            }
+                t === 'koivu' ? { y: ty, small: true, tier: 1, hp: Math.max(3, Math.round(TYPES.koivu.hp * 0.4)), onRock: true } : { y: ty, onRock: true });
+            });
           }
           // reunalle kitukasvuinen puu, rinteen yläpuolelle
           if (steep && R(13) < 0.05) tryStunt('KT' + gx + ':' + gz, x - dx * (dep + 1.5), z - dz * (dep + 1.5), R(14), R, 15);
+          }
         }
         if (!steep) continue;
         // louhikko alarinteeseen: lohkareita, irtokiviä, sammalmättäitä ja harvoin siirtolohkare
@@ -935,7 +963,8 @@ export class World {
           const r = (t) => hash2(gx * 13 + k, gz, seed + 2200 + t);
           const isRock = k < nT, dd = (isRock ? 1.5 : 1) + r(1) * (isRock ? 6 : 8), lat = (r(2) - 0.5) * sp * 1.5;
           const tx = x + dx * dd - dz * lat, tz = z + dz * dd + dx * lat;
-          if (!inChunk(tx, tz)) continue;
+          const here = inChunk(tx, tz);
+          if (!here && (!isRock || meshOnly || tx < x0 - 4 || tz < z0 - 4 || tx > x0 + CHUNK + 4 || tz > z0 + CHUNK + 4)) continue;
           const th = T.height(tx, tz);
           if (th < -0.6 || th > h - 0.3) continue;
           if (isRock) {
@@ -945,7 +974,7 @@ export class World {
             const s = huge ? 1.8 + r(4) * 1.4 : 0.3 + r(4) ** 1.8 * 1.6;
             const v = 1 + Math.floor(r(9) * 4), t = 0.88 + r(10) * 0.2;
             addItem('lohkare' + (v > 1 ? v : ''), id, tx, tz, th - s * 0.22, [s * (0.7 + r(5) * 0.7), s * (0.7 + r(6) * 0.7)], s * (0.55 + r(7) * 0.7),
-              (r(11) - 0.5) * 0.5, r(8) * 6.28, (r(12) - 0.5) * 0.5, new THREE.Color(t * 1.02, t * 0.98, t * 0.95), { s, sy: s * 0.75 });
+              (r(11) - 0.5) * 0.5, r(8) * 6.28, (r(12) - 0.5) * 0.5, new THREE.Color(t * 1.02, t * 0.98, t * 0.95), { s, sy: s * 0.75 }, here);
           } else if (r(3) < 0.55) {
             const id = 'KI' + gx + ':' + gz + ':' + k;
             if (this.removed.has(id) || th < -0.3) continue;
@@ -969,6 +998,8 @@ export class World {
           }
         }
       }
+    for (const f of onRock) f();
+    if (!meshOnly) this.block = block;
     if (!geos.length) return null;
     const mesh = new THREE.Mesh(mergeGeometries(geos), this.mats.cliffRock);
     mesh.castShadow = mesh.receiveShadow = true;
@@ -1106,7 +1137,30 @@ export class World {
   // Palauttaa { h: pinnan korkeus, nx/nz: vaakasuora ulospäin osoittava suunta, slope: kaltevuus, low: korkeus
   // maasta, out: etäisyys keskilinjasta, jolla ollaan varmasti ulkona } tai null, jos piste ei osu esineeseen.
   // Jalan säteen (foot) verran armoa, jotta reunalle voi astua.
-  solidAt(it, x, z, foot = 0.25) {
+  solidOf(it) { if (!it.sol) { it.sol = makeSolid(this.geos[TYPES[it.type].geo], it.m); it.r = Math.min(it.r, it.sol.r); } return it.sol; }
+  solidHit(S, c, x, y, z, foot, low) {
+    const h = c.h, bot = c.b, slope = c.slope, e = pushOut(S, x, Math.max(bot + 0.05, Math.min(h - 0.05, y)), z, foot);
+    return { h, bot, slope, low, nx: e ? e.nx : 0, nz: e ? e.nz : 0, l: 0, out: e ? e.k : 0 };
+  }
+
+  // Pelaajan lähellä olevat seinälohkareet (jyrkänteet)
+  crags(x, z, r) {
+    const out = [];
+    if (this.caves.inside) return out;
+    const cx = Math.floor(x / CHUNK), cz = Math.floor(z / CHUNK);
+    for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) {
+      const cs = this.chunks.get(this.key(cx + i, cz + j))?.cliff?.userData.cols;
+      if (cs) for (const S of cs) { const dx = x - S.x, dz = z - S.z, R = S.rad + r; if (dx * dx + dz * dz < R * R) out.push(S); }
+    }
+    return out;
+  }
+  inCrag(x, y, z) { return this.crags(x, z, 0).some((S) => inside(S, x, y, z)); }
+
+  solidAt(it, x, z, foot = 0.25, y) {
+    if (it.m) {   // kivi: oikea muoto mallista (kivet.js)
+      const S = this.solidOf(it), c = column(S, x, z, foot);
+      return c && this.solidHit(S, c, x, y ?? c.h - 0.2, z, foot, S.top - it.y);
+    }
     if (it.s) {
       const h = this.rockSurface(it, x, z, foot);
       if (h === -Infinity) return null;
@@ -1141,15 +1195,22 @@ export class World {
     let top = -Infinity, wall = null;
     for (const it of this.nearbyItems(x, z, 0.4)) {
       if (!it.s && !it.cyl && !it.log) continue;
-      const S = this.solidAt(it, x, z);
-      if (!S) continue;
+      const S = this.solidAt(it, x, z, 0.25, feetY + 0.2);
+      if (S) test(S, it);
+    }
+    for (const C of this.crags(x, z, 0.4)) {
+      const c = column(C, x, z, 0.25);
+      if (c) test(this.solidHit(C, c, x, feetY + 0.2, z, 0.25, 9), C);
+    }
+    return { top, wall };
+    function test(S, it) {
+      if (S.bot > feetY + 0.3) return;   // ulkoneva kylki pään yläpuolella: vartalon törmäys hoitaa (resolveCollisions)
       const h = S.h;
       let ok = feetY >= h - 0.03;                                      // jalat pinnan tasalla tai yläpuolella (hyppy, alas)
       if (!ok && feetY >= h - step.up) ok = S.flat ? feetY >= h - STUMP.step : S.slope < step.slope || S.low < step.small;
       if (ok) top = Math.max(top, h);
       else if (!wall || h > wall.h) wall = { it, h, nx: S.nx, nz: S.nz, l: S.l, out: S.out };
     }
-    return { top, wall };
   }
 
   // Etäisyys esineeseen vaakatasossa (maapuulle etäisyys rungon keskilinjaan)
@@ -1162,20 +1223,13 @@ export class World {
 
   resolveCollisions(pos, radius) {
     if (this.caves.inside) return;
-    // jyrkänteiden lohkareet: suunnatut laatikot (vain kun ollaan lohkareen yläpinnan alapuolella)
-    const ccx = Math.floor(pos.x / CHUNK), ccz = Math.floor(pos.z / CHUNK);
-    for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) {
-      const ch = this.chunks.get(this.key(ccx + i, ccz + j));
-      const cs = ch && ch.cliff && ch.cliff.userData.cols;
-      if (!cs) continue;
-      for (const b of cs) {
-        const ox = pos.x - b.x, oz = pos.z - b.z;
-        if (Math.abs(ox) > 6 || Math.abs(oz) > 6 || pos.y > b.top - 0.35) continue;
-        const d = ox * b.fx + oz * b.fz, u = ox * b.fz - oz * b.fx;
-        const pd = b.hd + radius - Math.abs(d), pu = b.hw + radius - Math.abs(u);
-        if (pd <= 0 || pu <= 0) continue;
-        if (pd < pu) { const k = Math.sign(d || 1) * pd; pos.x += b.fx * k; pos.z += b.fz * k; }
-        else { const k = Math.sign(u || 1) * pu; pos.x += b.fz * k; pos.z -= b.fx * k; }
+    // jyrkänteiden lohkareet: vartalo (lantio ja rinta) ei mahdu kiven sisään. Päällä seisominen hoituu rocksAt-pinnoista.
+    const near = this.crags(pos.x, pos.z, radius);
+    for (let n = 0, hit = near.length > 0; hit && n < 3; n++) {
+      hit = false;
+      for (const S of near) for (const y of BODY) {
+        const e = pushOut(S, pos.x, pos.y + y, pos.z, Math.min(radius, 0.35));
+        if (e) { pos.x += e.nx * (e.k + 0.001); pos.z += e.nz * (e.k + 0.001); hit = true; }
       }
     }
     for (const it of this.nearbyItems(pos.x, pos.z, radius)) {

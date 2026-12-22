@@ -683,3 +683,4 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
 305. "Ja ootko varma, ettei susien askeleet ole inasen liian vikkelät?"
 306. "Ja yksi juttu vielä, että kun pelaajalla on työkalu kädessä, niin ei voi tulla idle-animaatiota, koska muutenhan se menee se työkalu kehosta läpi, eli se voi tulla vain tyhjin käsin (a.k.a. silloin kun ei ole työkalua)."
 307. (virhekuva: drawImage, canvas width or height of 0) "Kävi kun koitin syödä, jokin yhteys vai randomilla?"
+308. "Vielä muutama bugfixi & optimointi: kalliokivissä on collisionit aika perseellään, joistain kivistä pääsee läpi, ja joissain on liian suuret hitboxit. Sitten niistä kasvaa läpi puita usein. Sitten toi peli jälleen kerran lagii aika paljon, niin ajakko pienet testit ja katsot mikä tota hidastaa ja sen jälkeen optimoit."

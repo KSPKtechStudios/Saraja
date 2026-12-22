@@ -90,11 +90,12 @@ export class Arrows {
       game.sfx?.chop?.();
       return true;
     }
+    if (game.world.inCrag(p.x, p.y, p.z)) { a.stuck = true; a.t = 0; this.thud(p, game); return true; }   // kallioseinä
     // puut runkoon asti, kivet, kannot ja maapuut todelliseen pintaansa, muut (taimet, juurakot, keot) matalina
     for (const it of game.world.nearbyItems(p.x, p.z, 0.1)) {
       if (!it.type) continue;
       let hit;
-      if (it.s || it.cyl || it.log) { const S = game.world.solidAt(it, p.x, p.z, 0); hit = S && p.y < S.h; }
+      if (it.s || it.cyl || it.log) { const S = game.world.solidAt(it, p.x, p.z, 0); hit = S && p.y < S.h && !(p.y < S.bot); }
       else hit = it.r > 0.1 && Math.hypot(it.x - p.x, it.z - p.z) < it.r && p.y < it.y + (TYPES[it.type]?.tree ? 8 : 1.6);
       if (hit) { a.stuck = true; a.t = 0; this.thud(p, game); return true; }
     }
