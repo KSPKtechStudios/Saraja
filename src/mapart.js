@@ -1,8 +1,7 @@
 // Kartan kaiverruskuvitus: muinaisten karttojen (Carta Marina, 1539) tyyliin seepiamusteella piirretyt koristeet
 // tuntemattomalle pergamentille. Ei pikselitaidetta: ohuet vapaat viivat, varjostus viivoituksella, hieman
 // epätarkka käsi (kiinteä hajautus). Jokaisesta aiheesta on muutama muunnelma, jotka piirretään kerran omille
-// canvaksilleen ja kopioidaan kartalle. Lopussa tuuliruusu ja pelaajan nuoli, jotka ovat pikselitaidetta kuten kehyksetkin.
-import { blit, dprOf } from './uiskin.js';
+// canvaksilleen ja kopioidaan kartalle.
 const INK = '#3a2816';
 
 // kiinteä näennäissatunnaisuus muunnelmille
@@ -226,62 +225,23 @@ export function artSprite(kind, variant, scale, snow = false) {
   return c;
 }
 
-// ---------- tuuliruusu ja pelaajan nuoli taidepikseleinä: tasaiset tahkot, ei pehmennystä ----------
-// draw(poly, dot) piirtää n × n ruudulle (origo keskellä); kuva suurennetaan terävästi, ap = taidepikselin koko CSS-pikseleinä
-const pix = new Map();
-function pixSprite(key, n, ap, draw) {
-  const d = dprOf(), id = key + '|' + n + '|' + ap + '|' + d; let c = pix.get(id);
-  if (c) return c;
-  if (pix.size > 200) pix.clear();
-  const s = document.createElement('canvas'); s.width = s.height = n;
-  const q = s.getContext('2d'), h = n / 2;
-  const dot = (x, y, col) => { q.fillStyle = col; q.fillRect(Math.floor(x + h), Math.floor(y + h), 1, 1); };
-  const poly = (P, col) => {
-    q.fillStyle = col;
-    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
-      const u = x + 0.5 - h, v = y + 0.5 - h; let inside = false;
-      for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i][1] > v) !== (P[j][1] > v) && u < (P[j][0] - P[i][0]) * (v - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) inside = !inside;
-      if (inside) q.fillRect(x, y, 1, 1);
-    }
+// ---------- tuuliruusu: 32 sakaraa, puolet varjostettu, kehä asteikolla, pohjoisessa P ----------
+export function compassRose(g, cx, cy, R) {
+  g.save(); g.translate(cx, cy); g.strokeStyle = INK; g.lineJoin = 'round';
+  g.lineWidth = 1.2; g.beginPath(); g.arc(0, 0, R * 0.98, 0, 7); g.stroke();
+  g.lineWidth = 0.7; g.beginPath(); g.arc(0, 0, R * 0.88, 0, 7); g.stroke();
+  for (let k = 0; k < 64; k++) { const a = k / 64 * Math.PI * 2, r0 = k % 2 ? R * 0.92 : R * 0.88; g.beginPath(); g.moveTo(Math.sin(a) * r0, -Math.cos(a) * r0); g.lineTo(Math.sin(a) * R * 0.98, -Math.cos(a) * R * 0.98); g.stroke(); }
+  const point = (a, len, wd, dark) => {
+    const tx = Math.sin(a) * len, ty = -Math.cos(a) * len, px = Math.cos(a) * wd, py = Math.sin(a) * wd;
+    g.beginPath(); g.moveTo(0, 0); g.lineTo(tx, ty); g.lineTo(px, py); g.closePath(); g.fillStyle = dark ? INK : '#efe0bb'; g.fill(); g.lineWidth = 0.6; g.stroke();
+    g.beginPath(); g.moveTo(0, 0); g.lineTo(tx, ty); g.lineTo(-px, -py); g.closePath(); g.fillStyle = dark ? '#efe0bb' : INK; g.fill(); g.stroke();
   };
-  draw(poly, dot, q);
-  c = document.createElement('canvas'); c.width = c.height = Math.round(n * ap * d); c._n = n * ap;
-  blit(c.getContext('2d'), s, 0, 0, c.width, c.height);
-  pix.set(id, c); return c;
-}
-const put = (g, c, x, y) => { const s = g.imageSmoothingEnabled; g.imageSmoothingEnabled = false; g.drawImage(c, Math.round(x - c._n / 2), Math.round(y - c._n / 2), c._n, c._n); g.imageSmoothingEnabled = s; };
-// 1 px ääriviiva kuvan ympärille
-function rim(q, n, col) {
-  const a = q.getImageData(0, 0, n, n).data, on = (x, y) => x >= 0 && y >= 0 && x < n && y < n && a[(y * n + x) * 4 + 3] > 0;
-  q.fillStyle = col;
-  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (!on(x, y) && (on(x - 1, y) || on(x + 1, y) || on(x, y - 1) || on(x, y + 1))) q.fillRect(x, y, 1, 1);
-}
-
-export function compassRose(g, cx, cy, R, ap) {
-  const r = Math.round(R / ap), n = r * 2 + 2;
-  put(g, pixSprite('ruusu', n, ap, (poly, dot, q) => {
-    const I = '#4a321c', D = '#6d4826', L = '#e6cc9f', M = '#c29a62', ring = (a, col) => { const N = Math.ceil(a * 8); for (let i = 0; i < N; i++) dot(Math.cos(i / N * 2 * Math.PI) * a, Math.sin(i / N * 2 * Math.PI) * a, col); };
-    ring(r - 0.5, I); ring(r - 4, D);
-    for (let k = 0; k < 16; k++) { const a = k * Math.PI / 8; for (let t = r - 4; t < r; t += 0.5) dot(Math.sin(a) * t, -Math.cos(a) * t, I); }
-    const star = (off, len, w, A, B) => {
-      for (let k = 0; k < 4; k++) {
-        const a = off + k * Math.PI / 2, tip = [Math.sin(a) * len, -Math.cos(a) * len], b = Math.PI / 4, side = (s) => [Math.sin(a + s * b) * w, -Math.cos(a + s * b) * w];
-        poly([[0, 0], tip, side(-1)], A); poly([[0, 0], tip, side(1)], B);
-      }
-    };
-    star(Math.PI / 4, r * 0.62, r * 0.2, M, D); star(0, r * 0.86, r * 0.26, L, I);
-    q.fillStyle = I; q.fillRect(r - 1, r - 1, 4, 4); q.fillStyle = M; q.fillRect(r, r, 2, 2);
-  }), cx, cy);
-  g.fillStyle = '#7a2a14'; g.font = `700 ${Math.round(R * 0.3)}px 'Cinzel', Georgia, serif`; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
-  g.fillText('P', cx, cy - R * 1.06);
-}
-
-// nuoli: vasen tahko valossa, oikea varjossa; kulma pyöristetään 64 suuntaan
-export function playerArrow(g, x, y, ang, L, ap) {
-  const k = ((Math.round(ang / (2 * Math.PI) * 64) % 64) + 64) % 64, a = k / 64 * 2 * Math.PI, l = Math.max(6, Math.round(L / ap)), n = l * 2 + 6;
-  put(g, pixSprite('nuoli' + k + '-' + l, n, ap, (poly, dot, q) => {
-    const c = Math.cos(a), s = Math.sin(a), T = (u, v) => [u * c - v * s, u * s + v * c], w = l * 0.72, lit = c > -0.2;
-    poly([T(0, -l), T(0, l * 0.3), T(-w, l * 0.75)], lit ? '#c8452a' : '#8a2413'); poly([T(0, -l), T(w, l * 0.75), T(0, l * 0.3)], lit ? '#8a2413' : '#c8452a');
-    rim(q, n, '#2a140a'); rim(q, n, '#f0e0bc');
-  }), x, y);
+  for (let k = 0; k < 16; k++) point(k * Math.PI / 8 + Math.PI / 16, R * 0.5, R * 0.05, k % 2);
+  for (let k = 0; k < 8; k++) point(k * Math.PI / 4 + Math.PI / 8, R * 0.66, R * 0.08, k % 2);
+  for (let k = 0; k < 4; k++) point(k * Math.PI / 2 + Math.PI / 4, R * 0.72, R * 0.11, k % 2);
+  for (let k = 0; k < 4; k++) point(k * Math.PI / 2, R * 0.86, R * 0.14, k % 2 === 0);
+  g.beginPath(); g.arc(0, 0, R * 0.07, 0, 7); g.fillStyle = '#efe0bb'; g.fill(); g.lineWidth = 0.8; g.stroke();
+  g.fillStyle = '#7a2a14'; g.font = `700 ${Math.round(R * 0.32)}px 'Cinzel', Georgia, serif`; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+  g.fillText('P', 0, -R * 1.04);
+  g.restore();
 }

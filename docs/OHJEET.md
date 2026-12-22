@@ -637,3 +637,4 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
     - "Ja tuon fontin ei tarvitse olla pikseliä, vaan voi olla ihan se sama kuin menussa!"
     - "Ei, älä sitä elinvoimaa ja niitä palkkeja muuta!" Ja heti perään: "Tai itse asiassa jatka vain, kun tajusin, että se muuttuu vain inventoryssa."
     - **Sääntö:** käyttöliittymä on yksinkertainen: tasainen tumma pinta, paljon tyhjää ja yksi korostusväri. Ei kehyksiä, kultaa eikä riippuvia koristeita. Pieni hannunvaakuna silloin tällöin riittää. Fontti on sama kuin päävalikossa. Pelinäkymän elinvoima- ja kestävyyspalkkeja ei muuteta.
+272. "Se sinun aiempi karttatyylisi oli hyvä, vai onko se vieläkin? Se, minkä teit, kun käskin sinun tehdä uuden ja high quality UI:n. Siinä kartassa oli hyvin tarkkuutta, ja siinä näkyi niitä puita ym. piirrettyinä." (Kartta pidetään 0.93.0:n tyylisenä: tarkka ja yksityiskohtainen. Karsinta koskee muita valikoita.)

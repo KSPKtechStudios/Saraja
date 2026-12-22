@@ -9,7 +9,7 @@
 // Omat karttamerkit: oikea napsautus, kaksoisnapsautus tai pitkä painallus luo merkin. Merkille valitaan muoto
 // (10 riimua), väri (valmiit tai oma värivalitsin) ja nimi. Merkit näkyvät kartalla nimineen.
 import { BIOME, WORLD_RADIUS } from './terrain.js';
-import { artSprite, ART_SIZE, compassRose, playerArrow } from './mapart.js';
+import { artSprite, ART_SIZE, compassRose } from './mapart.js';
 import { installSkin, onSkin, fitUnit, skinVars, panelSkin, dprOf, blit, IMG, K, keyRow } from './uiskin.js';
 import { PAL, InkLayer, stretch } from './mapui.js';
 
@@ -489,11 +489,11 @@ export class GameMap {
       if (m.name && z > 0.1) this.label(g, m.name, p.x, p.y + 6.5 * P + 10, '#2a1e12');
     }
     this.drawPlayer(g, z);
-    compassRose(g, rc.x, rc.y, cr, ap);
-    // mittakaava: yhden taidepikselin viiva ja päätyviivat musteella
+    g.globalAlpha = 0.9; compassRose(g, rc.x, rc.y, cr); g.globalAlpha = 1;
+    // mittakaava: ohut viiva ja päätyviivat musteella
     const sl = Math.round(step * z), sx = Math.round(rc.x + cr + this.sc * 7), sy = Math.round(rc.y + cr * 0.85);
-    g.fillStyle = '#4a321c';
-    for (const [x, y, w, h] of [[0, 0, sl, ap], [0, -3 * ap, ap, 3 * ap], [sl - ap, -3 * ap, ap, 3 * ap], [Math.round(sl / 2), -2 * ap, ap, 2 * ap]]) g.fillRect(sx + x, sy + y, w, h);
+    g.strokeStyle = '#4a321c'; g.lineWidth = 2; g.lineCap = 'butt'; g.beginPath();
+    g.moveTo(sx, sy - 5); g.lineTo(sx, sy); g.lineTo(sx + sl, sy); g.lineTo(sx + sl, sy - 5); g.moveTo(sx + sl / 2, sy - 3); g.lineTo(sx + sl / 2, sy); g.stroke();
     g.font = `600 ${Math.max(12, this.sc * 4.6).toFixed(1)}px 'EB Garamond', Georgia, serif`; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.fillStyle = '#4a321c';
     g.fillText(step >= 1000 ? `${step / 1000} km` : `${step} m`, sx + 5, sy - 6);
     // osoittimen kohta: koordinaatit ja tunnettu maasto
@@ -534,7 +534,16 @@ export class GameMap {
   // Pelaaja: pieni perusnuoli (navigointiosoitin) katseen suuntaan, vaalea reunus erottaa sen kaikilta pohjilta.
   drawPlayer(g, z) {
     const pl = this.g.player, pp = this.toScreen(pl.pos.x, pl.pos.z), S = Math.max(1, this.sc * 0.36) * (1 + Math.min(0.3, z * 0.15));
-    playerArrow(g, pp.x, pp.y, -pl.facing + Math.PI, 11 * S, this.ap);
+    const L = 10 * S, Wd = 7 * S, T = 7 * S, N = 2.5 * S;   // kärki, puolileveys, takakulmat, lovi
+    g.save(); g.translate(Math.round(pp.x), Math.round(pp.y)); g.rotate(-pl.facing + Math.PI);
+    g.beginPath(); g.moveTo(0, -L); g.lineTo(Wd, T); g.lineTo(0, N); g.lineTo(-Wd, T); g.closePath();
+    g.lineJoin = 'round';
+    g.shadowColor = 'rgba(20, 10, 4, 0.5)'; g.shadowBlur = 3; g.shadowOffsetY = 1;
+    g.strokeStyle = '#f4e8cc'; g.lineWidth = 3.5; g.stroke();
+    g.shadowColor = 'transparent';
+    g.fillStyle = '#9c2a14'; g.fill();
+    g.strokeStyle = '#2a140a'; g.lineWidth = 1; g.stroke();
+    g.restore();
   }
   // nimi suoraan paperille musteella; vaalea reunus pitää sen luettavana maaston päällä
   label(g, txt, x, y, col) {

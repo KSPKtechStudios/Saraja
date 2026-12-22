@@ -3,8 +3,9 @@
 Ajo:  python tools/ui_draw.py [nimi ...]        (OUT = kohdekansio, oletus assets/ui)
 
 Periaate: tasainen tumma pinta, yksi korostusväri ja paljon tyhjää. Ei kehyksiä, kultaa eikä roikkuvia koristeita; ainoa
-koriste on hillitty hannunvaakuna muutamassa kohdassa. Kivet, paperi ja rakennuspalat ovat karkeita särmikkäitä muotoja,
+koriste on hillitty hannunvaakuna muutamassa kohdassa. Kivet, tuohi ja rakennuspalat ovat karkeita särmikkäitä muotoja,
 joiden jokainen tahko on yksi tasainen väri (valo ylävasemmalta). K = 2 taidepikseliä käyttöliittymän yksikköä kohden.
+Kartan paperi ja puukepit (kartta.webp, rulla.webp) ovat Blender-malleista: arkisto/ui-093/tools.
 Aiemmat ulkoasut: arkisto/ui-vanha ja arkisto/ui-093.
 """
 import math
@@ -16,7 +17,7 @@ from PIL import Image
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 OUT = os.environ.get('OUT', os.path.join(ROOT, 'assets', 'ui'))
-OLD = os.path.join(ROOT, 'arkisto', 'ui-093', 'assets-ui')                    # repaleisten reunojen muoto (kartta, tuohi)
+OLD = os.path.join(ROOT, 'arkisto', 'ui-093', 'assets-ui')                    # repaleisten reunan muoto (tuohi)
 
 
 def hexes(t):
@@ -25,8 +26,6 @@ def hexes(t):
 
 BR = hexes('2b170d 55321a 83521f b57c32 dcab58 f7dc96')          # pronssi
 LU = hexes('6e5a42 a08a66 cdb88c efdfb4')                        # luunvaalea lanka
-WO = hexes('24120b 45250f 683a1c 8c542b')                        # puu
-PP = hexes('6b4a2c 93703f b28c58 c5a26d cdab78 d3b381 d9bb8b e6cc9f')   # paperi
 TU = hexes('7d5f3d a88a60 cbb58c dccfae e4d8bc eadfc6')          # vaalea tuohi: mittapiirrosten pohja (sävy vanhasta valikosta)
 KI = hexes('29292c 414144 5a5a5a 757470 918f87 aeaba0 c9c5b8')   # kivi
 SA = hexes('2f3f1b 475c26 637a31')                               # sammal
@@ -183,7 +182,7 @@ def cross():   # sulkemisnappi
     A.save('risti', (1, 2), 110)
 
 
-# ---------- paperi, tuohi, rullat ----------
+# ---------- tuohi ----------
 def edge_dist(on):
     d = np.zeros(on.shape, int)
     cur = on.copy()
@@ -227,30 +226,6 @@ def old_mask(name):
     return (a[..., 3] == 255) & (a[..., :3].max(-1) > 40)
 
 
-def sheet():
-    on = old_mask('kartta')
-    h, w = on.shape
-    A = Art(w, h)
-    A.on = on.copy()
-    f = facets(w, h, 74, 21, 0.7)
-    k = np.full((h, w), 5)
-    k[f > 0.05] = 6
-    k[f < -0.05] = 4
-    d = edge_dist(on) + facets(w, h, 34, 5) * 14                               # tummunut reuna kulmikkaina portaina
-    k[d < 15] = 3
-    k[d < 8] = 2
-    k[d < 3] = 1
-    A.c[:] = np.where((k >= 4)[..., None], hexes('6b4a2c 6b4a2c 6b4a2c 6b4a2c cfae7c d3b381 d7b887')[k], PP[k])   # arkin tahkot erottuvat vain vähän
-    for x in (round(w * 0.25), round(w * 0.5), round(w * 0.75)):              # taitteet
-        A.c[:, x][on[:, x] & (d[:, x] > 8)] = PP[3]
-        A.c[:, x + 1][on[:, x + 1] & (d[:, x + 1] > 8)] = PP[7]
-    for i in range(210):                                                       # harvat syyt
-        x, y, L = int(h2(i, 1, 4) * (w - 40)) + 14, int(h2(i, 2, 4) * (h - 40)) + 20, 3 + int(h2(i, 3, 4) * 6)
-        if on[y, x:x + L].all() and d[y, x] > 15:
-            A.c[y, x:x + L] = PP[np.maximum(k[y, x:x + L] - 1, 0)]
-    A.save('kartta', None)
-
-
 def bark():
     on = old_mask('tuohi')
     h, w = on.shape
@@ -272,40 +247,6 @@ def bark():
                 A.c[y + 1, x + 3:x + L - 4] = TU[2]
     A.outline()
     A.save('tuohi')
-
-
-def roll():
-    w, h = 40, 512
-    A = Art(w, h)
-    y0, y1 = 32, h - 32
-    for a, b in ((y0 - 9, y0), (y1, y1 + 9)):                                  # suora puutappi rullan sisältä
-        for q, k in ((11, 2), (14, 3), (20, 2), (25, 1)):
-            A.rect(q, a, 29, b, WO[k])
-    A.outline()
-    # kahdeksankulmainen paperirulla: pystyt tahkot tasaisina väreinä, reunassa muutama painauma
-    B = Art(w, h)
-    nx = [3, 7, 14, 22, 28, 33, 37]
-    tone = [4, 7, 6, 4, 3, 2]
-    for i in range(6):
-        B.rect(nx[i], y0, nx[i + 1], y1, PP[tone[i]])
-    for q in range(16):                                                        # tahkojen taitteet elävät kolmioina
-        i = 1 + int(h2(q, 1, 3) * 4)
-        cy, L = y0 + 12 + int(h2(q, 2, 3) * (y1 - y0 - 40)), 8 + int(h2(q, 3, 3) * 12)
-        for e in range(-L, L):
-            ww = round((1 - abs(e) / L) * 3)
-            B.c[cy + e, nx[i]:nx[i] + ww] = PP[tone[i - 1] if h2(q, 4, 3) > 0.4 else max(0, tone[i] - 1)]
-    x = 21                                                                     # paperin irtoreuna
-    for y in range(y0, y1):
-        if y % 23 == 0:
-            x = 20 + int(h2(y, 1, 7) * 4)
-        B.c[y, x] = PP[1]
-        B.c[y, x - 1] = PP[7]
-    B.c[y0:y0 + 2, 3:37] = PP[2]
-    B.c[y1 - 2:y1, 3:37] = PP[1]
-    B.outline()
-    A.c[B.on] = B.c[B.on]
-    A.on |= B.on
-    A.save('rulla', None)
 
 
 # ---------- seidat ----------
@@ -614,7 +555,7 @@ def pieces2d():
 
 
 JOBS = {k: (lambda k=k: panel(k)) for k in PANELS}
-JOBS.update(risti=cross, kartta=sheet, tuohi=bark, rulla=roll, seidat=stones, palat2d=pieces2d)
+JOBS.update(risti=cross, tuohi=bark, seidat=stones, palat2d=pieces2d)
 
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
