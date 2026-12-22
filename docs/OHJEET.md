@@ -640,3 +640,4 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
 272. "Se sinun aiempi karttatyylisi oli hyvä, vai onko se vieläkin? Se, minkä teit, kun käskin sinun tehdä uuden ja high quality UI:n. Siinä kartassa oli hyvin tarkkuutta, ja siinä näkyi niitä puita ym. piirrettyinä." (Kartta pidetään 0.93.0:n tyylisenä: tarkka ja yksityiskohtainen. Karsinta koskee muita valikoita.)
 273. "Joo, julkaise vaan. Sen jälkeen voisi alkaa tekemään vielä vasaralle animaatioita, tosin se nyt varmaan on vain sellainen heilautus, kun pelaaja päättää rakentaa jonkun asian."
 274. "Joo, julkaise, ja lisää sama isku purkamiseenkin."
+275. "Tein Claudella tällaisen. Se on Hiisi, 3D-malli ja animaatiot. Se on tarkoituksella pelottava, koska myöhemmin minulla olisi ideana tehdä niin, että tuo aarnimetsä ei todellakaan ole mikään rauhallinen alkubiomi." (Malli: `assets/models/hiisi_kauhu.glb`.)
