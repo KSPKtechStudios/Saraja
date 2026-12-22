@@ -643,3 +643,4 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
 275. "Tein Claudella tällaisen. Se on Hiisi, 3D-malli ja animaatiot. Se on tarkoituksella pelottava, koska myöhemmin minulla olisi ideana tehdä niin, että tuo aarnimetsä ei todellakaan ole mikään rauhallinen alkubiomi." (Malli: `assets/models/hiisi_kauhu.glb`.)
 276. "Voit tehdä pikkumuokkauksia, jos haluat, että sopii peliin." (Hiiden malli vaihdetaan peliin ja sovitetaan.)
 277. "Ehkä se voisi olla vähän lyhyempi." (Hiisi.)
+278. "Joo, julkaise, ja tee sitten se aarnimetsän vaaniminen."

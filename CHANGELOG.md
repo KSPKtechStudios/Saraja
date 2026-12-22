@@ -2,6 +2,12 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
+## [0.96.0] — 2026-12-22
+### Muutettu
+- **Hiisi on uusittu:** uusi pelottava malli, jolla on sarvet ja hehkuvat silmät, sekä omat animaatiot kävelyyn, juoksuun, karjaisuun, iskuihin, osumaan ja kuolemaan.
+- **Taistelu:** hiisi karjaisee ennen hyökkäystä, ja vahinko tulee vasta kynsien osuessa. Iskun ehtii väistää. Maahan lyönti tekee enemmän vahinkoa kuin kynsäisy.
+- Hiidet eivät enää kulje puiden eivätkä toistensa läpi.
+
 ## [0.95.0] — 2026-12-22
 ### Lisätty
 - **Vasaran isku:** hahmo heilauttaa vasaraa, kun pala asetetaan tai puretaan. Pala ilmestyy tai irtoaa osumahetkellä, ja isku suuntautuu palan korkeudelle.

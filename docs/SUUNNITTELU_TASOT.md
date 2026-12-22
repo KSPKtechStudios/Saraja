@@ -183,7 +183,7 @@ Kuu on kalevalainen tulkinta: kultainen tai hopeinen, "kumottava" elävä kiekko
 - **Seuraavaksi:** nuijan oma iskuanimaatio (nyt sama kuin kirveellä), sitten muiden aseiden ja työkalujen otteet ja iskut.
 - **Vasara (v0.95.0):** yhden käden rakennusisku, kun pala asetetaan tai puretaan. Nosto korvan viereen, nopea isku ja pieni kimmahdus. Pala ilmestyy ja ääni kuuluu osumahetkellä (0,21 s). Hahmo kääntyy palaan päin, ja isku suuntautuu palan korkeudelle. Nopea klikkaus jatkaa suoraan uuteen iskuun. Koodi: `hammerPhase` (src/hammer.js), `startHammer` (src/player.js), `commit` ja `dismantle` (src/builds.js).
 
-## Hiisi (tulossa)
+## Hiisi (v0.96.0)
 
 - **Malli:** `assets/models/hiisi_kauhu.glb`, käyttäjän oma. Pelissä 2,3–2,8 m sarvineen (käyttäjä toivoi alkuperäistä lyhyempää), 7 692 kolmiota, 29 luuta, hehkuvat silmät. Animaatiot: Idle, Walk, Run, Roar, Attack_Swipe, Attack_Slam, Hit, Death. Kaikki ovat käytössä (src/hiisi.js).
 - **Käytös:** huomaa pelaajan, pysähtyy ja karjaisee, juoksee kohti ja lyö. Kuollessaan kaatuu, silmät sammuvat ja ruumis haihtuu savuksi.

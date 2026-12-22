@@ -2,6 +2,9 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
+## 2026-12-22 — Hiiden uusi malli (v0.96.0)
+- Käyttäjän tekemä malli `hiisi_kauhu.glb` korvasi vanhan koodilla tehdyn hiiden. Osumahetket ja askelten vauhti mitattiin animaatioiden luista.
+
 ## 2026-12-22 — Vasaran isku (v0.95.0)
 - Yhden käden isku asetuksessa ja purkamisessa (`hammerPhase`, `startHammer`). Varsinainen teko tehdään osumahetkellä (`commit`, `dismantle`), ja ehdot tarkistetaan silloin uudelleen.
 
