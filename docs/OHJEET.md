@@ -630,3 +630,4 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
     - **Sääntö:** käyttöliittymä on pikselitaidetta, ei hyperrealismia. Mallinnettu kuva kelpaa vain pohjaksi, joka muunnetaan pikselitaiteeksi rajatulla paletilla.
     - "Pystytkö pitämään sen siten, että laita nyt tuo uusi UI, mutta kun en ole varma siitä, niin sillä lailla, että se vanha on vielä jemmassa, että senkin saa takaisin myöhemmin, jos haluaa. Ja sitten saa julkistaa."
 269. "Se soihtu, kun on kädessä, niin se soihtukäsi ei juostessa tai hyppiessäkään liiku ollenkaan. Korjaa se. Sitten pitäisi alkaa tekemään noille aseille ja työkaluille otteita ja iskuanimaatioita. Tee nyt alkuun vaikka tuolle nuijalle vain sopiva pitely."
+270. "Kiinnittäisin huomioni siihen, että tällä hetkellä nuija EI itse asiassa nojaa tuohon olalle, ja se näyttääkin sen vuoksi typerältä." (Kosketus pitää mitata ihon pinnasta, ei arvioida kuvasta.)

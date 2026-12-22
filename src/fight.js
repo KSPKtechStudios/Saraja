@@ -307,10 +307,41 @@ export function clubPose(C, low, block = 0) {
   const D = { olka: [0.62, 0.3, -0.62], kyyn: [0.72, -0.1, 0.62], varsi: [0.3, -0.72, 0.62] };
   const mix = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k), P = {};
   for (const k in A) P[k] = mix(mix(A[k], B[k], low), D[k], block);
+  P.lepo = (1 - low) * (1 - block);
   return P;
 }
 
-// Vie oikean käden kantoasentoon. w = paino (0-1), tool = kädessä oleva malli (varsi +Y), P = asento.
+// Olan iho: hartian ja niskan sivun verteksit, joihin olalla lepäävä varsi voi nojata (haetaan kerran).
+function shoulderSkin(rp) {
+  if (rp.olka) return rp.olka;
+  const out = [], v = new THREE.Vector3(), S = rp.runBones[8].getWorldPosition(new THREE.Vector3());
+  rp.model.traverse((m) => {
+    if (!m.isSkinnedMesh) return;
+    const { skinIndex: SI, skinWeight: SW, position } = m.geometry.attributes;
+    for (let i = 0; i < position.count; i++) {
+      m.getVertexPosition(i, v).applyMatrix4(m.matrixWorld);
+      if (v.distanceTo(S) > 0.24 || v.y < S.y - 0.05) continue;
+      let w = 0;
+      for (let k = 0; k < 4; k++) if (/lowerarm|hand|index|middle|ring|pinky|thumb|head|jaw|eye/.test(m.skeleton.bones[SI.getComponent(i, k)].name)) w += SW.getComponent(i, k);
+      if (w < 0.2) out.push([m, i]);
+    }
+  });
+  return rp.olka = out;
+}
+// Pienin rako varren pinnan ja olan ihon välillä (m, - = sisällä)
+const _im = new THREE.Matrix4(), _sv = new THREE.Vector3();
+function restGap(rp, tool) {
+  tool.updateWorldMatrix(true, false);
+  const s = tool.getWorldScale(_sv).x; _im.copy(tool.matrixWorld).invert();
+  let g = 1;
+  for (const [m, i] of shoulderSkin(rp)) {
+    m.getVertexPosition(i, _sv).applyMatrix4(m.matrixWorld).applyMatrix4(_im);
+    if (_sv.y > 0.03 && _sv.y < 0.5) g = Math.min(g, Math.hypot(_sv.x, _sv.z) - tool.userData.radius(_sv.y));
+  }
+  return g * s;
+}
+
+// Vie oikean käden kantoasentoon. P.lepo (0-1): varsi lasketaan olan ihoa vasten. w = paino (0-1), tool = kädessä oleva malli (varsi +Y), P = asento.
 export function carryArm(rp, facing, w, tool, P) {
   if (w < 0.01 || !bones(rp) || !rp.carry) return;
   const B = rp.runBones, up = B[8], lo = B[9], hand = rp.fHand[1];
@@ -322,24 +353,38 @@ export function carryArm(rp, facing, w, tool, P) {
   const dir = (a) => new THREE.Vector3().addScaledVector(_cF, a[0]).addScaledVector(_cS, a[1]).addScaledVector(_U, a[2]).normalize();
   const la = up.getWorldPosition(_v1).distanceTo(lo.getWorldPosition(_v2)), lb = _v2.distanceTo(hand.getWorldPosition(_v1));
   const ed = dir(P.olka), T = new THREE.Vector3().copy(_SR).addScaledVector(ed, la).addScaledVector(dir(P.kyyn), lb);
-  armIK(up, lo, hand, T, ed.clone().addScaledVector(_cF, -0.3));
-  hand.quaternion.copy(rp.carry.hand); hand.updateMatrixWorld(true);
-  if (tool) {
-    const want = dir(P.varsi);
-    // 1) kyynärvarren kierto (pronaatio) oman akselinsa ympäri: varsi niin lähelle tavoitetta kuin kierrolla pääsee
-    lo.getWorldPosition(_SL); hand.getWorldPosition(_SR);
-    const ax = new THREE.Vector3().subVectors(_SR, _SL).normalize();
-    tool.updateMatrixWorld(true);
-    _v1.set(0, 1, 0).transformDirection(tool.matrixWorld);
-    const p1 = _v1.clone().addScaledVector(ax, -_v1.dot(ax)), p2 = want.clone().addScaledVector(ax, -want.dot(ax));
-    if (p1.lengthSq() > 1e-6 && p2.lengthSq() > 1e-6) {
-      p1.normalize(); p2.normalize();
-      rotW(lo, _rq.setFromAxisAngle(ax, Math.atan2(_F.crossVectors(p1, p2).dot(ax), p1.dot(p2))));
+  const start = [up.quaternion.clone(), lo.quaternion.clone()], pole = ed.clone().addScaledVector(_cF, -0.3);
+  const solve = () => {
+    up.quaternion.copy(start[0]); lo.quaternion.copy(start[1]); up.updateMatrixWorld(true);
+    armIK(up, lo, hand, T, pole);
+    hand.quaternion.copy(rp.carry.hand); hand.updateMatrixWorld(true);
+    if (tool) {
+      const want = dir(P.varsi);
+      // 1) kyynärvarren kierto (pronaatio) oman akselinsa ympäri: varsi niin lähelle tavoitetta kuin kierrolla pääsee
+      lo.getWorldPosition(_SL); hand.getWorldPosition(_SR);
+      const ax = new THREE.Vector3().subVectors(_SR, _SL).normalize();
+      tool.updateMatrixWorld(true);
+      _v1.set(0, 1, 0).transformDirection(tool.matrixWorld);
+      const p1 = _v1.clone().addScaledVector(ax, -_v1.dot(ax)), p2 = want.clone().addScaledVector(ax, -want.dot(ax));
+      if (p1.lengthSq() > 1e-6 && p2.lengthSq() > 1e-6) {
+        p1.normalize(); p2.normalize();
+        rotW(lo, _rq.setFromAxisAngle(ax, Math.atan2(_F.crossVectors(p1, p2).dot(ax), p1.dot(p2))));
+      }
+      // 2) loppu pienenä ranteen taivutuksena
+      tool.updateMatrixWorld(true);
+      _v1.set(0, 1, 0).transformDirection(tool.matrixWorld);
+      rotW(hand, _rq.setFromUnitVectors(_v1, want));
     }
-    // 2) loppu pienenä ranteen taivutuksena
-    tool.updateMatrixWorld(true);
-    _v1.set(0, 1, 0).transformDirection(tool.matrixWorld);
-    rotW(hand, _rq.setFromUnitVectors(_v1, want));
+  };
+  solve();
+  if (tool && P.lepo > 0.01 && tool.userData.radius) {
+    const d = dir(P.varsi), down = d.clone().multiplyScalar(d.y).sub(_U).normalize(), T0 = T.clone();
+    for (let n = 0; n < 4; n++) {
+      const g = restGap(rp, tool) + 0.003;   // iho antaa hieman periksi
+      if (Math.abs(g) < 0.0015) break;
+      T.addScaledVector(down, Math.max(-0.08, Math.min(0.08, g))); solve();
+    }
+    if (P.lepo < 1) { T.lerpVectors(T0, T, P.lepo); solve(); }
   }
   [up, lo, hand].forEach((b, i) => { const r = b.quaternion.clone(); b.quaternion.copy(save[i]).slerp(r, w); });
   up.updateMatrixWorld(true);

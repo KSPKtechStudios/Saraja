@@ -174,5 +174,5 @@ Kuu on kalevalainen tulkinta: kultainen tai hopeinen, "kumottava" elävä kiekko
 ## Esineiden otteet ja kanto (tulossa)
 - **Periaate:** kantava käsi ei ole jäykkä. Animaation oma käsivarren heilahdus siirtyy jousen kautta kantoasentoon (`carrySway`, `carryArm` tiedostossa src/fight.js). Uusi ote on uusi asento-funktio: olkavarren, kyynärvarren ja varren suunta.
 - **Soihtu:** pystyssä pään sivulla. Käsi pumppaa juostessa ja nousee hypyssä, ja soihdun pää jää liikkeestä hieman jälkeen.
-- **Nuija:** paino lepää oikealla olalla paikallaan ja kävellessä. Juostessa, hypätessä ja hiipiessä nuija on irti olalta. Suojassa se on vinosti kasvojen edessä.
+- **Nuija:** paino lepää oikealla olalla paikallaan ja kävellessä. Nuija lasketaan joka ruudussa kiinni olan todelliseen ihopintaan (`restGap`), joten väliin ei jää ilmaa. Juostessa, hypätessä ja hiipiessä nuija on irti olalta. Suojassa se on vinosti kasvojen edessä.
 - **Seuraavaksi:** nuijan oma iskuanimaatio (nyt sama kuin kirveellä), sitten muiden aseiden ja työkalujen otteet ja iskut.

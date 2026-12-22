@@ -82,6 +82,6 @@ export function makeClub() {
   }
   const m = _club.clone();
   m.traverse((o) => { if (o.isMesh) o.castShadow = true; });
-  m.name = 'nuija';
+  m.name = 'nuija'; m.userData.radius = rad;
   return m;
 }
