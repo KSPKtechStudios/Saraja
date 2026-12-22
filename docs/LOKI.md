@@ -2,6 +2,11 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
+## 2026-12-22 — Linnut (v0.98.0)
+- Taivaan linnut (`src/birds.js`) ja metsästettävät linnut käyttäjän harakkamallista (`src/wildbirds.js`). Kaikkien nimi on "Lintu". Uusi esine höyhen (`src/feather.js`), jolla ei ole vielä reseptiä.
+- Linnut istuvat vain näkyvillä paikoilla, koska tuuhea latvus ja pitkä heinä peittivät ne. Nuolen törmäys kiviin ja kantoihin noudattaa nyt niiden todellista pintaa.
+- Yhdistetty Codexin rintauintiin (v0.97.1).
+
 ## 2026-12-22 — Rintauintianimaatio (v0.97.1)
 - Vain hahmon uintianimaatio päivitettiin. Kolmesta kuvakulmasta sovitettu käsiveto, kapea potku, nilkan taivutus ja pään kannattelu. 1,68 sekunnin vetokierros vaihtuu pysähtyessä veden polkemiseen. Animaation vaihe on erillään etenemisestä ja kellunnasta.
 - Vertailu v0.97.0:aan Chromiumissa, siemen 77, 25, 30, 60 ja 120 kuvaa/s. Sijainti, vaakanopeus ja kestävyys täsmäsivät 3 784 mittauspisteessä. Testattu myös rantaan nousu ja paluu uimaan.

@@ -2,6 +2,14 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
+## [0.98.0] — 2026-12-22
+### Lisätty
+- **Taivaan linnut:** silloin tällöin yksittäisiä lintuja, pareja ja parvia, harvemmin kurkien tai joutsenten aura.
+- **Metsästettävät linnut:** kuusi eri näköistä lintua istuu latvoissa, kivillä ja kannoilla tai kävelee maassa. Ne pakenevat aina, kun tulet lähelle: jousi tai hiipien takaa keihäs on ainoa keino.
+- **Höyhen:** uusi materiaali. Linnusta saa 2–4 höyhentä ja vähän raakaa lihaa.
+### Korjattu
+- Nuoli ei enää pysähdy ilmaan kivien ja kantojen yläpuolella.
+
 ## [0.97.1] — 2026-12-22
 ### Muutettu
 - Rintauintianimaatiossa pää pysyy pinnalla, kädet hakevat uuden otteen jo potkun lopussa ja jalkaterät seuraavat säärten liikettä.
