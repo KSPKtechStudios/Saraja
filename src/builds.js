@@ -459,15 +459,23 @@ export class BuildSystem {
     if (inp.consume('Attack')) {
       if (!ok) { this.g.ui.toast(reason, 'bad'); this.g.sfx.uiSound?.('naps', 0.4); }
       else {
-        for (const [k2, n2] of Object.entries(pc.cost)) this.g.inv.remove(k2, n2);
-        if (id === 'nuotio') { this.g.campfires.add(S.x, S.z); this.g.respawn = { x: S.x, z: S.z }; this.g.sfx.fire(); }
-        else { this.add(id, S.x, S.y, S.z, S.rot); this.g.sfx.chop(); }
-        this.g.particles.emit(S.x, S.y + 0.3, S.z, 14, 0xc9a26b, { speed: 2.2, up: 1.6 });
-        this.g.ui.inv(this.g.inv); this.g.save();
+        const box = new THREE.Box3().setFromObject(this.ghost), y = Math.min(Math.max(this.g.player.pos.y + 1.2, box.min.y), box.max.y);   // isku palan lähimpään korkeuteen
+        this.g.sfx.swish();
+        this.g.player.startHammer(S.x, y, S.z, () => this.commit(id, { ...S }));
       }
     }
     if (inp.consume('KeyX')) this.removeAimed();
     return true;
+  }
+
+  // Vasara osui: pala paikalleen, aineet repusta. Ehdot tarkistetaan uudelleen, koska tilanne on voinut muuttua iskun aikana.
+  commit(id, S) {
+    if (!this.canAfford(id) || this.occupied(id, S) || this.stabAt(id, S) <= 0.001) return;
+    for (const [k, n] of Object.entries(PIECES.find((p) => p.id === id).cost)) this.g.inv.remove(k, n);
+    if (id === 'nuotio') { this.g.campfires.add(S.x, S.z); this.g.respawn = { x: S.x, z: S.z }; this.g.sfx.fire(); }
+    else { this.add(id, S.x, S.y, S.z, S.rot); this.g.sfx.chop(); }
+    this.g.particles.emit(S.x, S.y + 0.3, S.z, 14, 0xc9a26b, { speed: 2.2, up: 1.6 });
+    this.g.ui.inv(this.g.inv); this.g.save();
   }
 
   // rakennus-HUD: valittu pala, kierto, napsautus, kantavuus, hinta ja ohjeet

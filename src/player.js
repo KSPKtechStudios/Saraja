@@ -15,7 +15,7 @@ const SWING_RATE = 1.2, SWING_ST = 18, PUNCH_ST = 7;   // kestävyyden hinta: ki
 // Pikavalikon esineet, joilla lyödään heilauttamalla (muuten nyrkit); vasara ja jousi ovat omia toimintojaan
 import { makeClub } from './club.js';
 import { makeSpear } from './spear.js';
-import { makeHammer } from './hammer.js';
+import { makeHammer, hammerPhase, HAMMER_T, HAMMER_HIT } from './hammer.js';
 import { makeTorch } from './torch.js';
 // v0.89: keihäs, soihtu ja vasara näkyvät nyt kädessä (itemmodels.js: varsi +Y, ote origossa kuten kirveessä)
 const held = (k) => () => { const g = ITEM_MODELS[k](); g.traverse((o) => { if (o.isMesh) o.castShadow = true; }); g.name = k; return g; };
@@ -523,6 +523,15 @@ export class Player {
     this.knockT = this.knockDur = this.getup.dur; this.onGround = true;
   }
 
+  // Vasaran isku kohti pistettä; onHit kutsutaan osumahetkellä. Nopea uusi isku jatkaa edellisen asennosta.
+  startHammer(x, y, z, onHit) {
+    const o = this.hammer, p = this.pos;
+    if (o && !o.hit) { o.hit = true; o.onHit(); }
+    const q = this.hammer ? hammerPhase(o) : null, d = Math.hypot(x - p.x, z - p.z);
+    const pitch = Math.atan2(y - (p.y + 1.45), Math.max(0.8, d)) + 0.42;
+    this.hammer = { t: 0, hit: false, onHit, dir: d > 0.3 ? Math.atan2(x - p.x, z - p.z) : this.facing, pitch: Math.max(-0.2, Math.min(0.75, pitch)), from: q?.P, w0: q?.w || 0, b0: q?.body || 0 };
+  }
+
   startPunch(fx, fz, game) {
     if (this.stamina < PUNCH_ST * this.weak()) return;
     this.punch = { t: 0, side: Math.random() < 0.5 ? 0 : 1, hit: false };   // kumpi käsi iskee: 50/50
@@ -713,6 +722,18 @@ export class Player {
       }
     }
     if (this.fightT > 0) this.fightT -= dt;
+
+    // Vasaran isku palan asetuksessa: käännytään palaan päin, ja pala ilmestyy osumahetkellä
+    if (this.hammer) {
+      const H = this.hammer;
+      H.t += dt;
+      if (H.t < HAMMER_HIT + 0.08) this.facing = wrapAngle(this.facing + wrapAngle(H.dir - this.facing) * Math.min(1, dt * 18));
+      if (this.swimming || this.knockT > 0 || !this.alive) this.hammer = null;
+      else {
+        if (!H.hit && H.t >= HAMMER_HIT) { H.hit = true; H.onHit(); }
+        if (H.t >= HAMMER_T) this.hammer = null;
+      }
+    }
 
     // Hyökkäys / kirveen isku
     if (!this.unarmed && this.swingT < 0 && !this.swimming && !this.blocking && !this.punch && SWING_ITEMS.includes(this.heldItem) && atkWant) {
@@ -936,7 +957,7 @@ export class Player {
     if (grounded && hs > 0.1) rp.sneakPh = ((rp.sneakPh || 0) + dt * hs / SNEAK_CYCLE) % 1;
     rp.idleW += ((moving ? 0 : 1) - rp.idleW) * Math.min(1, dt * 3.5);
     const iw = rp.idleW * rp.idleW * (3 - 2 * rp.idleW);
-    this.idleTime = moving || this.swingT >= 0 || !this.onGround || this.punch || this.blocking || this.fightT > 0 ? 0 : (this.idleTime || 0) + dt;
+    this.idleTime = moving || this.swingT >= 0 || this.hammer || !this.onGround || this.punch || this.blocking || this.fightT > 0 ? 0 : (this.idleTime || 0) + dt;
     // Mixer kirjoittaa luun arvon vain, kun se muuttuu: palautetaan ensin animaation oma asento kaikille luille,
     // muuten alla olevat korjaukset kertautuisivat joka ruudulla paikallaan seistessä
     const B = rp.all;
@@ -1315,9 +1336,17 @@ export class Player {
       bones(rp);   // käsien ja pään luut haetaan kerran
       swingArms(rp, this.facing, this.swingT, rp.fHand?.[1], rp.fHand?.[0], this.swingMir);
     } else restoreTools(rp);   // keskeytynyt peilattu isku: kirves takaisin oikeaan käteen
+    // vasaran isku: ylävartalo kiertyy noston ja iskun mukana, pää katsoo palaan
+    const ham = this.hammer && dry > 0.01 ? hammerPhase(this.hammer) : null;
+    if (ham) {
+      const tw = (ham.body < 0 ? 0.2 : 0.16) * ham.body * dry, ln = (ham.body < 0 ? 0.05 : 0.13) * ham.body * dry;
+      if (rp.sp2) { rot(rp.sp2, tw * 0.45, 0, 1, 0); rot(rp.sp2, ln * 0.55); rp.sp2.updateMatrixWorld(true); }
+      if (rp.sp3) { rot(rp.sp3, tw * 0.55, 0, 1, 0); rot(rp.sp3, ln * 0.45); rp.sp3.updateMatrixWorld(true); }
+      if (rp.neck) { rot(rp.neck, -tw * 0.85, 0, 1, 0); rot(rp.neck, -ln * 0.5); rp.neck.updateMatrixWorld(true); }
+    }
     // Esine kädessä: kirves näkyy oikeassa kädessä, ja oikea käsi puristaa vartta
     const held = this.heldItem;
-    const tool = SWING_ITEMS.includes(held) && !this.swimming;
+    const tool = (SWING_ITEMS.includes(held) || held === 'vasara') && !this.swimming;
     rp.holdP = ramp(rp.holdP, tool, 0.15, 0.2);
     const mk = HELD_MODELS[held];
     if (mk && !rp.tools?.[held]) { let h = null; rp.model.traverse((o) => { if (!h && o.isBone && o.name.endsWith('_hand_r')) h = o; }); if (h) attachTool(rp, h, held, mk); }
@@ -1332,10 +1361,11 @@ export class Player {
     rp.clubLow = ramp(rp.clubLow, this.swingT >= 0 || this.blocking || run > 0.4 || (rp.airW || 0) > 0.3 || rp.prepW > 0.2 || (rp.sneakW || 0) > 0.3, 0.22, 0.45);
     const clubW = sm(rp.clubP) * dry * (1 - (rp.wipeW || 0)) * (this.swingT >= 0 ? 1 - swingPhase(this.swingT).wR : 1);
     if (clubW > 0.01) { m.root.updateMatrixWorld(true); carryArm(rp, this.facing, clubW, rp.tools?.nuija, clubPose(rp.carry, sm(rp.clubLow), rp.blockW || 0)); }
+    if (ham && ham.w > 0.01) { m.root.updateMatrixWorld(true); carryArm(rp, this.facing, ham.w * dry, rp.tools?.vasara, ham.P); }
     const fw = Math.max(rp.guardW, rp.blockW * 0.85) * dry;
     const sw = this.swingT >= 0 && !this.swimming ? swingPhase(this.swingT).wL : 0;   // heilautuksessa myös vasen puristaa vartta (päästää irti palautuksessa)
     fists(rp, [Math.max(fw, sw), Math.max(fw, sm(rp.holdP) * 0.9)]);
     // olkapään iho ei kierry ohueksi, kun käsiä ohjataan IK:lla (nyrkkeily, suoja, heilautus)
-    twistSplit(rp, Math.max(sw, (rp.guardW || 0) * dry, (rp.blockW || 0) * dry, this.punch ? 1 : 0));
+    twistSplit(rp, Math.max(sw, (rp.guardW || 0) * dry, (rp.blockW || 0) * dry, this.punch ? 1 : 0, ham ? ham.w * dry : 0));
   }
 }
