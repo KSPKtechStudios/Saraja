@@ -325,3 +325,16 @@ Kuu on kalevalainen tulkinta: kultainen tai hopeinen, "kumottava" elävä kiekko
 - Maailma rakennetaan pieninä paloina (generaattorit, muutama ms kuvaa kohden). Uusi raskas rakennustyö tehdään samalla tavalla, ei kerralla.
 - Varjokartta ja veden heijastus piirtävät puut kevyillä malleilla. Uusi yli 1 000 kolmion kasvi tarvitsee kevyen mallin tai harvennuksen (`thinGeometry`).
 - Piirtotarkkuus laskee itsestään, kun peli jää alle noin 38 kuvaan sekunnissa, ja palaa, jos laskusta ei ole apua.
+
+## Soihtu lyödessä ja palavat olennot (ohje 309)
+- Soihtu ei ole ase. Oma vahinko on pieni (5, hiiteen 8), mutta palavan soihdun osuma sytyttää: noin 6 s paloa, 3 vahinkoa sekunnissa. Sammunut soihtu vain kolhii.
+- Huitominen (`src/torchfight.js`): yhdellä kädellä oikealta, takaisin vasemmalta ja ylhäältä. Pohjassa pidetty nappi jatkaa edellisen asennosta. Tauon jälkeen alkaa taas oikealta.
+- Torjunta: soihtu työnnetään suoralla kädellä eteen, sitä heilutellaan ja tyrkitään noin kerran sekunnissa, ja vapaa käsi suojaa kasvoja kuumuudelta. Liekki pysyy yli 0,6 m päässä päästä.
+- Palaminen (`src/palo.js`): olennon oma malli piirretään päällekkäisinä, nousevina kuorina (`src/palokuori.js`), joten tuli noudattaa kehon muotoa, ja turkki hiiltyy. Irralliset pystyliekit näyttivät kynttilöiltä, niitä ei käytetä. Valo tulee nuotioiden valoista, uusia valoja ei lisätä. Vesi sammuttaa heti, sade nopeuttaa sammumista.
+- Paniikki on lajin oma pako, joka lukee tilan `o.fire`: susi säntäilee ja muu lauma säikähtää, hiisi pakenee huitoen, maahinen juoksee kiljuen ja sukeltaa maan alle sammumaan, sorkkaeläimet ja jänis käyttävät omaa paniikkiaan. Uusi olento tarvitsee rivin `KIND`-tauluun ja haaran `panic()`-kohtaan.
+
+## Tuli: nuotio ja soihtu (ohje 310)
+- Liekki on kolmiulotteinen (`src/flame.js`): varjostin kulkee laatikon läpi ja kerää hehkua nousevasta kohinasta. Ei litteitä liekkitasoja. Sama liekki on nuotiossa ja soihdussa, ja halot peittävät sen oikein.
+- Tulen värit valitaan näytön arvoina ja muunnetaan varjostimessa lineaarisiksi. Muuten jälkikäsittely vaalentaa tulen valkoiseksi.
+- Nuotio paukahtaa 1,5-7,5 sekunnin välein ja sinkoaa 1-5 kekälettä. Ne lentävät kaaressa, pomppaavat maasta ja hiipuvat keltaisesta punaisen kautta mustaksi. Ne eivät satuta eivätkä sytytä mitään.
+- Nuotion ympärillä (1,15 m) ei kasva ruohoa.

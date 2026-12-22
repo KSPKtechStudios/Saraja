@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import * as SkeletonUtils from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { floatDamage } from './plates.js';
+import { charK } from './palo.js';
 import { BIOME } from './terrain.js';
 import { bakeHiisiGaits, turn, GAITS } from './hiisigait.js';
 import hiisiGlb from '../assets/models/hiisi_kauhu.glb';
@@ -333,7 +334,11 @@ export class HiisiManager {
       const inWoods = game.biome === BIOME.AARNI;
       if (h.stalk && !inWoods && isNight && d < 14) h.stalk = false;   // yöllä seuraa metsän ulkopuolellekin
       let rev = false, mixFace = 0, free = false;   // free = saa liikkua aivan pelaajan vieressäkin
-      if (h.panic) {
+      if (h.fire && !h.panic) {
+        // soihdusta syttynyt: pakenee huitoen poispäin pelaajasta (palo.js)
+        const w = Math.sin((h.zig += dt * 6)) * 0.9; h.rest = 0;
+        mx = -dx / d - dz / d * w; mz = -dz / d + dx / d * w; top = 5.6; free = true;
+      } else if (h.panic) {
         // paniikki: täyttä vauhtia lähimpään pimeyteen, mutkitellen
         const ex = h.panic.x - h.pos.x, ez = h.panic.z - h.pos.z, ed = Math.hypot(ex, ez) || 1, w = Math.sin((h.zig += dt * 7)) * 0.45;
         mx = ex / ed + ez / ed * w; mz = ez / ed - ex / ed * w; top = 5.6; free = true;
@@ -398,10 +403,10 @@ export class HiisiManager {
       h.kx *= kd; h.kz *= kd;
       h.pos.y = T.height(h.pos.x, h.pos.z);
       const move = Math.atan2(mx, mz), face = Math.atan2(dx, dz);
-      let target = h.speed > 0.4 && ml > 0.05 && !h.noticed ? move : h.panic || h.rest > 0 ? move : h.noticed || (h.stalk && d < 45) ? face : h.facing;
+      let target = h.speed > 0.4 && ml > 0.05 && !h.noticed ? move : h.panic || h.fire || h.rest > 0 ? move : h.noticed || (h.stalk && d < 45) ? face : h.facing;
       if (mixFace && h.speed > 0.4) target = face + wrapAngle(move - face) * mixFace;
       // iskun alussa kääntyy vielä perässä, juuri ennen osumaa suunta lukittuu: sivulle ehtii väistää
-      const turn = h.atk ? (h.atk.t < h.atk.A.hit - 0.22 ? 5 : 0) : h.panic ? 10 : 6;
+      const turn = h.atk ? (h.atk.t < h.atk.A.hit - 0.22 ? 5 : 0) : h.panic || h.fire ? 10 : 6;
       h.facing += wrapAngle(target - h.facing) * Math.min(1, dt * turn);
 
       if (h.atk) {
@@ -420,7 +425,7 @@ export class HiisiManager {
           const q = Math.random();   // iskun jälkeen: perääntyy, kiertää tai jatkaa heti päälle
           this.pick(h, q < 0.45 ? 'back' : q < 0.7 ? 'circle' : 'charge');
         }
-      } else if (d < 2.3 * h.s && h.atkCd <= 0 && h.busy <= 0 && !h.stalk && !h.panic && !(h.rest > 0) && h.tac !== 'back' && player.alive && game.state === 'play') {
+      } else if (d < 2.3 * h.s && h.atkCd <= 0 && h.busy <= 0 && !h.stalk && !h.panic && !h.fire && !(h.rest > 0) && h.tac !== 'back' && player.alive && game.state === 'play') {
         const name = Math.random() < 0.3 ? 'Attack_Slam' : 'Attack_Swipe';
         h.atk = { name, A: ATTACKS[name], t: 0, done: false }; play(h, name, 0.12);
       }
@@ -429,8 +434,8 @@ export class HiisiManager {
       if (!h.atk && h.busy <= 0) play(h, h.speed > (h.cur === 'Run' ? 2.7 : 3.1) ? 'Run' : h.speed > (h.cur === 'Walk' ? 1.3 : 1.1) ? 'Prowl' : h.speed > 0.12 ? 'Walk' : 'Idle', 0.3);
       for (const n in GAITS) h.act[n].timeScale = Math.max(0.35, h.speed / (GAITS[n].v * h.s)) * (rev && n === 'Walk' ? -1 : 1);
       unlook(h); h.mixer.update(dt);
-      lookAt(h, !h.atk && h.busy <= 0 && !h.panic && !(h.lost > 0) && (h.noticed || h.stalk) && d < 45 ? wrapAngle(face - h.facing) : 0, dt);
-      if (h.flash > 0) { h.flash -= dt; h.skin.color.setRGB(2.2, 0.9, 0.7); } else if (h.burn > 0) { const k = Math.min(1, h.burn) * (0.75 + 0.25 * Math.sin(h.burn * 23)); h.skin.color.setRGB(1 + 1.3 * k, 1 + 0.25 * k, 1 - 0.3 * k); } else h.skin.color.setRGB(1, 1, 1);
+      lookAt(h, !h.atk && h.busy <= 0 && !h.panic && !h.fire && !(h.lost > 0) && (h.noticed || h.stalk) && d < 45 ? wrapAngle(face - h.facing) : 0, dt);
+      if (h.flash > 0) { h.flash -= dt; h.skin.color.setRGB(2.2, 0.9, 0.7); } else if (h.burn > 0) { const k = Math.min(1, h.burn) * (0.75 + 0.25 * Math.sin(h.burn * 23)); h.skin.color.setRGB(1 + 1.3 * k, 1 + 0.25 * k, 1 - 0.3 * k); } else h.skin.color.setScalar(charK(h));
       h.group.position.copy(h.pos);
       h.group.rotation.y = h.facing;
     }

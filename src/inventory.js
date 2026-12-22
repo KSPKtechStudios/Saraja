@@ -23,7 +23,7 @@ export const ITEMS = {
   sieni: { tag: 'Tunne sienesi ennen kuin syöt.', kind: 'Ruoka', name: 'Sieni', stack: 30, desc: 'Metsän sieniä. Parantaa heti 15 elinvoimaa.' },
   tuohi: { tag: 'Syttyy märkänäkin.', kind: 'Materiaali', name: 'Tuohi', stack: 40, desc: 'Koivun kuorta. Sytyke, katteet ja soihdut.' },
   pihka: { tag: 'Puun kultainen veri.', kind: 'Materiaali', name: 'Pihka', stack: 30, desc: 'Havupuun pihkaa. Palaa kauan: soihtuihin ja liimaksi.' },
-  soihtu: { tag: 'Pieni tuli pitää pimeän loitolla.', kind: 'Työkalu', name: 'Soihtu', stack: 1, desc: 'Pihkaisista tervaspäreistä sidottu soihtu. Valaisee kädessä yön pimeyttä. Sammuu veteen.' },
+  soihtu: { tag: 'Pieni tuli pitää pimeän loitolla.', kind: 'Työkalu', name: 'Soihtu', stack: 1, desc: 'Pihkaisista tervaspäreistä sidottu soihtu. Valaisee kädessä yön pimeyttä ja sytyttää sen, mihin sillä huitaisee. Sammuu veteen.' },
   sammunutsoihtu: { tag: 'Tervas syttyy vielä.', kind: 'Työkalu', name: 'Sammunut soihtu', stack: 1, desc: 'Vesi sammutti soihdun. Sytytä se uudelleen nuotiosta.' },
   keihas: { tag: 'Pidä peto keihään mitan päässä.', kind: 'Ase', name: 'Keihäs', stack: 1, desc: 'Pitkä varsi ja kivikärki. Ulottuu kauemmas ja puree syvemmälle kuin kirves.' },
   jousi: { tag: 'Hiljainen kuolema kaukaa.', kind: 'Ase', name: 'Jousi', stack: 1, desc: 'Ampuu puunuolia (hiiren vasen, tähtää kameralla). Metsästäjän ase.' },
@@ -49,8 +49,9 @@ export const WEAPONS = {
   kivikirves: { dmg: 14, foe: 25, reach: 2.4, chop: 2, mine: 1, t: 1.25, tier: 1, axe: true },
   nuija: { dmg: 18, foe: 25, reach: 2.4, chop: 1, mine: 1, t: 0.82, st: 13, tree: 0.08 },   // nopea taisteluase: st = iskun kestävyys (oletus 18)
   keihas: { dmg: 26, foe: 25, reach: 3.3, chop: 1, mine: 1, t: 1.25, tree: 0.02 },
-  soihtu: { dmg: 6, foe: 25, reach: 2.4, chop: 1, mine: 1, t: 1.25, tree: 0.01 },
-  sammunutsoihtu: { dmg: 6, foe: 25, reach: 2.4, chop: 1, mine: 1, t: 1.25, tree: 0.01 },
+  // soihtu ei ole ase: pieni vahinko ja nopea huitominen, mutta palava soihtu sytyttää osuman saaneen (palo.js)
+  soihtu: { dmg: 5, foe: 8, reach: 2.4, chop: 1, mine: 1, t: 0.84, st: 10, tree: 0.01 },
+  sammunutsoihtu: { dmg: 5, foe: 8, reach: 2.4, chop: 1, mine: 1, t: 0.84, st: 10, tree: 0.01 },
   vasara: { dmg: 6, foe: 9, reach: 2.4, chop: 1, mine: 2, t: 0.55, tree: 0.06 },
   sarvikuokka: { dmg: 12, foe: 22, reach: 2.4, chop: 1, mine: 2, t: 1.25, tree: 0.04, pry: true },
   hiottukirves: { dmg: 18, foe: 30, reach: 2.4, chop: 3, mine: 1, t: 1.25, tier: 2, axe: true },

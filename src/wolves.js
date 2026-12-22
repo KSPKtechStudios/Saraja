@@ -8,6 +8,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import * as SkeletonUtils from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { floatDamage } from './plates.js';
+import { charK } from './palo.js';
 import { BIOME } from './terrain.js';
 import { pressGrass } from './materials.js';
 import { bakeWolf, GALLOP, LOPE } from './susigait.js';
@@ -166,6 +167,7 @@ export class WolfManager {
   // Minne susi haluaa: suunta, vauhti ja katse
   think(w, dt, player, I, fires) {
     const P = w.pack, p = player.pos, dx = p.x - w.pos.x, dz = p.z - w.pos.z, d = Math.hypot(dx, dz) || 0.01, to = Math.atan2(dx, dz), o = { a: w.facing, v: 0, look: false, low: 0 };
+    if (w.fire) { o.a = to + Math.PI + Math.sin(w.fire.age * 3.1 + w.fire.seed) * 1.1; o.v = 7; w.back = 0; return o; }   // palaa: holtitonta pakoa sinne tänne
     if (w.run > 0 || P.mood === 'flee') {
       w.run = Math.max(0, (w.run || 0) - dt); o.a = to + Math.PI + w.side * 0.4 + Math.sin(P.age * 1.7 + w.slot) * 0.25; o.v = d > 45 ? 3 : 6.6;
       return o;
@@ -218,7 +220,7 @@ export class WolfManager {
     for (let i = this.list.length - 1; i >= 0; i--) {
       const w = this.list[i], dx = p.x - w.pos.x, dz = p.z - w.pos.z, d = Math.hypot(dx, dz) || 0.01;
       if (w.dead) {
-        w.deadT += dt; w.mixer.update(dt); w.skin.emissiveIntensity = 0; w.skin.color.setScalar(1);
+        w.deadT += dt; w.mixer.update(dt); w.skin.emissiveIntensity = 0; w.skin.color.setScalar(charK(w));
         if (w.deadT > 20) w.group.position.y = w.pos.y - (w.deadT - 20) * 0.12;   // ruumis vajoaa hiljalleen maahan
         if (w.deadT > 25 || d > 120) this.remove(i);
         continue;
@@ -280,7 +282,7 @@ export class WolfManager {
       w.group.position.copy(w.pos); w.group.rotation.set(w.tilt, w.facing, w.roll);
       if (d < 45) pressGrass(w.pos.x, w.pos.z, 0.85, dt, Math.sin(w.facing) * Math.min(1, v), Math.cos(w.facing) * Math.min(1, v));
       if (v > 1.4 && (w.scT = (w.scT || 0) - dt) <= 0) { w.scT = 1.2; game.hares.scare(w.pos.x, w.pos.z, 13); game.animals.scare(w.pos.x, w.pos.z, 13); game.wild.scare(w.pos.x, w.pos.z); }   // muut eläimet pelkäävät sutta
-      if (w.flash > 0) { w.flash -= dt; w.skin.color.setRGB(2.2, 0.8, 0.7); } else w.skin.color.setScalar(1);
+      if (w.flash > 0) { w.flash -= dt; w.skin.color.setRGB(2.2, 0.8, 0.7); } else w.skin.color.setScalar(charK(w));
       w.skin.emissiveIntensity = game.sky.night * 1.6;
     }
   }

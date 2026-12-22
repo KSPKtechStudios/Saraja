@@ -4,6 +4,8 @@ import * as THREE from 'three';
 import { World, TYPES, CRACKED } from './world.js';
 import { WATER_LEVEL, BIOME_NAMES, BIOME } from './terrain.js';
 import { Player } from './player.js';
+import { Palo } from './palo.js';
+import { isTorch } from './torchfight.js';
 import { HiisiManager, loadHiisiModel } from './hiisi.js';
 import { SkyBirds } from './birds.js';
 import { WildBirds, loadBirdModel } from './wildbirds.js';
@@ -213,6 +215,7 @@ class Game {
     this.player = new Player(this.scene, this.world);
     this.grass = new Grass(this.scene, this.world);
     this.world.water.visible = !this.quality; // korkealla laadulla vesi piirretään jälkikäsittelyssä (SSR)
+    this.palo?.clear(); this.palo = new Palo(this);
     this.hiisi = new HiisiManager(this.scene, this.world, this.particles, this.sfx);
     this.animals = new AnimalManager(this.scene, this.world);
     this.hares = new HareManager(this.scene, this.world);
@@ -229,6 +232,7 @@ class Game {
     this.minimap ||= new MiniMap(this, fxIcon);
     this.builds?.clear(); this.builds = new BuildSystem(this); this.builds.load(save?.builds);
     this.campfires = new Campfires(this.scene, this.world, this.particles);
+    this.campfires.grass = this.grass; this.grass.fires = this.campfires;
     this.inv = new Inventory();
     if (this.invOpen) this.toggleInventory(false);
     this.blessed = new Set();
@@ -600,13 +604,15 @@ class Game {
   // ---------- Toiminnot ----------
   resolveSwing(fist = false) {
     const p = this.player;
+    const lit = !fist && this.ui.selectedItem() === 'soihtu', fire = (kind, o) => { if (lit) this.palo.ignite(kind, o, p.pos); };   // palava soihtu sytyttää (palo.js)
+    const foe = fist ? WEAPONS._nyrkki.foe : isTorch(this.ui.selectedItem()) ? WEAPONS.soihtu.foe : 25;
     const fx = Math.sin(p.facing), fz = Math.cos(p.facing);
     let hitAny = false;
     for (const h of this.hiisi.list) {
       if (h.dead) continue;
       const dx = h.pos.x - p.pos.x, dz = h.pos.z - p.pos.z, d = Math.hypot(dx, dz);
       if (d < 2.7 && (dx * fx + dz * fz) / Math.max(d, 0.01) > 0.35) {
-        this.hiisi.damage(h, fist ? (this.blessed.has('ukko') ? 14 : 9) : (this.blessed.has('ukko') ? 35 : 25), fx, fz);
+        this.hiisi.damage(h, foe + (this.blessed.has('ukko') ? (fist ? 5 : 10) : 0), fx, fz); fire('hiisi', h);
         if (h.dead) this.ui.toast('Hiisi hajosi savuksi.', 'good');
         hitAny = true;
       }
@@ -617,27 +623,27 @@ class Game {
     for (const a of this.animals.list) {
       if (a.dead) continue;
       const dx = a.pos.x - p.pos.x, dz = a.pos.z - p.pos.z, d = Math.hypot(dx, dz) - a.S.r * a.s;
-      if (d < reach && (dx * fx + dz * fz) / Math.max(Math.hypot(dx, dz), 0.01) > 0.3) { this.animals.damage(a, dmg, p.pos.x, p.pos.z, this); return; }
+      if (d < reach && (dx * fx + dz * fz) / Math.max(Math.hypot(dx, dz), 0.01) > 0.3) { this.animals.damage(a, dmg, p.pos.x, p.pos.z, this); fire('animal', a); return; }
     }
     for (const h of this.hares.list) {
       if (h.dead) continue;
       const dx = h.pos.x - p.pos.x, dz = h.pos.z - p.pos.z, d = Math.hypot(dx, dz);
-      if (d < reach && (dx * fx + dz * fz) / Math.max(d, 0.01) > 0.3) { this.hares.damage(h, dmg, p.pos.x, p.pos.z, this); return; }
+      if (d < reach && (dx * fx + dz * fz) / Math.max(d, 0.01) > 0.3) { this.hares.damage(h, dmg, p.pos.x, p.pos.z, this); fire('hare', h); return; }
     }
     for (const w of this.wolves.list) {
       if (w.dead) continue;
       const dx = w.pos.x - p.pos.x, dz = w.pos.z - p.pos.z, d = Math.hypot(dx, dz) - 0.35;
-      if (d < reach && (dx * fx + dz * fz) / Math.max(Math.hypot(dx, dz), 0.01) > 0.3) { this.wolves.damage(w, dmg, fx, fz, this); return; }
+      if (d < reach && (dx * fx + dz * fz) / Math.max(Math.hypot(dx, dz), 0.01) > 0.3) { this.wolves.damage(w, dmg, fx, fz, this); fire('wolf', w); return; }
     }
     for (const m of this.maahiset.list) {
       if (m.dead || m.st === 'dive') continue;
       const dx = m.pos.x - p.pos.x, dz = m.pos.z - p.pos.z, d = Math.hypot(dx, dz);
-      if (d < reach && (dx * fx + dz * fz) / Math.max(d, 0.01) > 0.35) { this.maahiset.damage(m, Math.min(20, dmg), fx, fz, this); return; }
+      if (d < reach && (dx * fx + dz * fz) / Math.max(d, 0.01) > 0.35) { this.maahiset.damage(m, Math.min(20, dmg), fx, fz, this); fire('maahinen', m); return; }
     }
     for (const b of this.wild.list) {
       if (b.dead || b.pos.y > p.pos.y + 2.6) continue;
       const dx = b.pos.x - p.pos.x, dz = b.pos.z - p.pos.z, d = Math.hypot(dx, dz);
-      if (d < reach && (dx * fx + dz * fz) / Math.max(d, 0.01) > 0.55) { this.wild.damage(b, dmg, p.pos.x, p.pos.z, this); return; }
+      if (d < reach && (dx * fx + dz * fz) / Math.max(d, 0.01) > 0.55) { this.wild.damage(b, dmg, p.pos.x, p.pos.z, this); fire('bird', b); return; }
     }
     const cx = p.pos.x + fx * 1.1, cz = p.pos.z + fz * 1.1;
     let best = null, bd = Infinity;
@@ -1102,6 +1108,7 @@ class Game {
       if (this.dev?.noFoes) this.wolves.clear(); else this.wolves.update(dt, p, this);
       this.wild.update(dt, p, this.sky);
       this.maahiset.update(dt, p, this);
+      this.palo.update(dt);
       this.birds.update(dt, p, this.sky, this.weather.cur, this.biome);
     } else this.hiisi.dread = 0;
     this.drops.update(dt, p);
@@ -1383,7 +1390,7 @@ class Game {
     if (this.buildOpen && !playing) this.toggleBuild(false);
     if (this.mapOpen && !playing) this.toggleMap(false);
     if (playing) this.updateGame(dt);
-    else if (this.state === 'dead') { this.player.ragdollTick(dt, this); this.hiisi.update(dt, this.player, this.sky.isNight, this.campfires.list, this); this.wolves.update(dt, this.player, this); this.animals.update(dt, this.player, this.camera, this); }
+    else if (this.state === 'dead') { this.player.ragdollTick(dt, this); this.hiisi.update(dt, this.player, this.sky.isNight, this.campfires.list, this); this.wolves.update(dt, this.player, this); this.animals.update(dt, this.player, this.camera, this); this.palo.update(dt); }
     const cave = this.world.caves;
     cave.update(this.paused ? 0 : dt, this.player.pos, this.particles);
     this.sky.cave = this.post.cave = cave.k;

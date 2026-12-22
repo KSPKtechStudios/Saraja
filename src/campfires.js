@@ -1,6 +1,7 @@
 // Nuotiot: valo, lämpö, lepopaikka ja suoja hiisiltä.
-// Liekit ovat realistisia varjostinliekkejä (flame.js), jotka kallistuvat tuulen mukana. Kipinät ja savu ovat
-// pikselimäisiä hiukkasia (neliöpisteitä), ja nekin ajautuvat tuulen suuntaan.
+// Liekki on kolmiulotteinen varjostinliekki (flame.js), joka kallistuu tuulen mukana. Kipinät ja savu ovat
+// pikselimäisiä hiukkasia (neliöpisteitä), ja nekin ajautuvat tuulen suuntaan. Välillä tuli paukahtaa ja sinkoaa
+// kekäleitä (Embers): hiilenpaloja, jotka lentävät kaaressa, pomppaavat maasta ja hiipuvat hehkusta mustaksi.
 import * as THREE from 'three';
 import { makeFireStones } from './models.js';
 import { terrainRockTexture } from './textures.js';
@@ -9,11 +10,57 @@ import { Particles } from './particles.js';
 import { windState } from './materials.js';
 import { Smoke } from './smoke.js';
 
+// Kekäleet: kaikki yhtenä piirtokutsuna
+const EMBERS = 40, _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _p = new THREE.Vector3(), _s = new THREE.Vector3(), _c = new THREE.Color();
+const HOT = new THREE.Color(1.0, 0.62, 0.2), GLOW = new THREE.Color(1.0, 0.2, 0.03), COLD = new THREE.Color(0.035, 0.028, 0.025);
+class Embers {
+  constructor(scene, world, sparks) {
+    this.world = world; this.sparks = sparks; this.list = [];
+    this.mesh = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(1, 0), new THREE.MeshBasicMaterial({ fog: true }), EMBERS);
+    this.mesh.setColorAt(0, COLD); this.mesh.frustumCulled = false; this.mesh.count = 0; scene.add(this.mesh);
+  }
+
+  // Paukahdus: muutama kekäle ja kipinäryöppy samaan suuntaan
+  pop(f) {
+    const a = Math.random() * 6.28, n = 1 + ((Math.random() * Math.random() * 5) | 0);
+    for (let i = 0; i < n && this.list.length < EMBERS; i++) {
+      const b = a + (Math.random() - 0.5) * 1.3, v = 0.7 + Math.random() * 1.1;
+      this.list.push({ x: f.x + Math.sin(b) * 0.12, y: f.y + 0.3, z: f.z + Math.cos(b) * 0.12, vx: Math.sin(b) * v, vy: 2.3 + Math.random() * 1.6, vz: Math.cos(b) * v,
+        r: 0.011 + Math.random() * 0.014, t: 0, life: 3.5 + Math.random() * 3.5, rx: Math.random() * 6, rz: Math.random() * 6, spin: 6 + Math.random() * 10, trail: 0 });
+    }
+    this.sparks.emit(f.x, f.y + 0.4, f.z, 5 + ((Math.random() * 7) | 0), 0xffb050, { speed: 0.7, up: 2.6, grav: -1.2, life: 0.8, spread: 0.2, vel: [Math.sin(a) * 0.6, 0.4, Math.cos(a) * 0.6] });
+  }
+
+  update(dt) {
+    for (let i = this.list.length - 1; i >= 0; i--) {
+      const e = this.list[i];
+      if ((e.t += dt) > e.life) { this.list.splice(i, 1); continue; }
+      if (e.rest) continue;
+      e.vy -= 9.8 * dt; e.x += e.vx * dt; e.y += e.vy * dt; e.z += e.vz * dt; e.rx += e.spin * dt; e.rz += e.spin * 0.7 * dt;
+      if ((e.trail += dt) > 0.05) { e.trail = 0; this.sparks.emit(e.x, e.y, e.z, 1, 0xff7a24, { speed: 0.12, up: 0.1, grav: -0.5, life: 0.28, spread: 0.01 }); }
+      const g = this.world.ground.height(e.x, e.z) + e.r * 0.8;
+      if (e.y < g && e.vy < 0) {
+        e.y = g;
+        if (e.vy < -0.9) { this.sparks.emit(e.x, e.y + 0.02, e.z, 3, 0xffa040, { speed: 0.6, up: 0.9, grav: -4, life: 0.35, spread: 0.02 }); e.vy *= -0.33; e.vx *= 0.55; e.vz *= 0.55; e.spin *= 0.5; } else e.rest = true;
+      }
+    }
+    const M = this.mesh; M.count = this.list.length; M.visible = M.count > 0;
+    for (const [i, e] of this.list.entries()) {
+      const u = e.t / e.life, k = Math.min(1, (e.life - e.t) / 0.7) * e.r;
+      _m.compose(_p.set(e.x, e.y, e.z), _q.setFromEuler(_e.set(e.rx, 0, e.rz)), _s.set(k, k * 0.75, k * 1.25)); M.setMatrixAt(i, _m);
+      const w = 0.85 + 0.15 * Math.sin(e.t * 9 + e.rx);                       // hehku elää hiljaa
+      M.setColorAt(i, u < 0.35 ? _c.copy(HOT).lerp(GLOW, u / 0.35) : _c.copy(GLOW).lerp(COLD, Math.min(1, (u - 0.35) / 0.5)).multiplyScalar(w));
+    }
+    M.instanceMatrix.needsUpdate = true; M.instanceColor.needsUpdate = true;
+  }
+}
+
 export class Campfires {
   constructor(scene, world, particles) {
     this.scene = scene; this.world = world; this.particles = particles;
     this.smoke = new Smoke(scene, 700);             // savu: oma fysiikka (smoke.js)
     this.sparks = new Particles(scene, 200, 0.028); // kipinät: pieniä hehkuvia pikseleitä (myös soihdun kipinät)
+    this.embers = new Embers(scene, world, this.sparks);
     this.list = [];
     this.lights = [];
     for (let i = 0; i < 4; i++) {
@@ -32,16 +79,13 @@ export class Campfires {
     const stones = new THREE.Mesh(this.stoneGeo, this.stoneMat);
     stones.castShadow = stones.receiveShadow = true;
     group.add(stones);
-    // yksi iso liekki ja kaksi pienempää sivuilla, kukin omassa tahdissaan
-    const seed = Math.random() * 50;
-    for (const [ox, oz, w, h, s] of [[0, 0, 0.85, 1.35, 0], [0.16, 0.08, 0.5, 0.8, 13], [-0.14, -0.1, 0.45, 0.7, 27]]) {
-      const f = makeFlame(w, h, { seed: seed + s, bright: 1.1 });
-      f.position.set(ox, 0.12, oz);
-      group.add(f);
-    }
+    const seed = Math.random() * 50, f = makeFlame(1.15, 1.35, { seed, bright: 1.1 });
+    f.position.y = 0.1;
+    group.add(f);
     this.scene.add(group);
-    const fire = { x, y, z, group, seed };
+    const fire = { x, y, z, group, seed, popT: 1 + Math.random() * 3 };
     this.list.push(fire);
+    if (Math.abs(y - this.world.terrain.height(x, z)) < 1.5) this.grass?.clearAt(x, z);
     return fire;
   }
 
@@ -72,18 +116,21 @@ export class Campfires {
     for (const f of this.list) {
       if (Math.hypot(f.x - px, f.z - pz) < 70) {
         if (Math.random() < dt * 3) this.sparks.emit(f.x + (Math.random() - 0.5) * 0.3, f.y + 0.5 + Math.random() * 0.4, f.z + (Math.random() - 0.5) * 0.3, 1, Math.random() < 0.5 ? 0xffc050 : 0xff7a24, { speed: 0.4, up: 2.2, grav: 0.3, life: 0.8 + Math.random() * 0.8, spread: 0.1, glow: 1, vel: [w.x * ws, 0, w.y * ws] });
+        if ((f.popT -= dt) <= 0) { f.popT = 1.5 + Math.random() * 6; this.embers.pop(f); }
         if (Math.random() < dt * 15) this.puff(f.x + (Math.random() - 0.5) * 0.25, f.y + 1.05, f.z + (Math.random() - 0.5) * 0.25, 'fire');
       }
     }
+    this.embers.update(dt);
     this.smoke.setStirrer(ppos);
     this.smoke.update(dt);
     this.sparks.update(dt);
-    const sorted = [...this.list].sort((a, b) => Math.hypot(a.x - px, a.z - pz) - Math.hypot(b.x - px, b.z - pz));
+    const sorted = [...this.list, ...(this.extra || [])].sort((a, b) => Math.hypot(a.x - px, a.z - pz) - Math.hypot(b.x - px, b.z - pz));
     this.lights.forEach((l, i) => {
       const f = sorted[i];
       if (!f) { l.intensity = 0; return; }
       l.position.set(f.x + w.x * w.z * 0.3, f.y + 1.3, f.z + w.y * w.z * 0.3);
-      l.intensity = (7 + night * 14) * (0.85 + Math.sin(this.t * 11 + f.seed) * 0.1 + Math.sin(this.t * 17 + f.seed) * 0.05);
+      if (f.K) { const dx = px - f.x, dz = pz - f.z, d = Math.hypot(dx, dz) || 1, q = Math.min(1, d * 0.5); l.position.set(f.x + dx / d * q, f.y + 0.7 + f.K.y * 0.5, f.z + dz / d * q); }   // palava olento: valo pelaajan puolella, jotta kylki näkyy
+      l.intensity = (f.K ? f.k * Math.min(1, 0.25 + f.K.h) : 1) * (7 + night * 14) * (0.85 + Math.sin(this.t * 11 + f.seed) * 0.1 + Math.sin(this.t * 17 + f.seed) * 0.05);
     });
   }
 }

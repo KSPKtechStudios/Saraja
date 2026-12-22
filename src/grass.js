@@ -79,6 +79,8 @@ function makeCard() {
   return g;
 }
 
+const BARE = 1.15;   // nuotion paljas ympyrä (m)
+
 export class Grass {
   constructor(scene, world) {
     this.scene = scene; this.world = world;
@@ -139,6 +141,17 @@ export class Grass {
     return false;
   }
 
+  // Uusi nuotio: jo kasvanut ruoho pois tulen alta ja ympäriltä
+  clearAt(x, z) {
+    const m = new THREE.Matrix4(), O = new THREE.Matrix4().makeScale(0, 0, 0);
+    this.scene.traverse((o) => {
+      if (!o.isInstancedMesh || (o.material !== this.mat && o.material !== this.fernMat && o.material !== this.cottonMat)) return;
+      let hit = false;
+      for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, m); const e = m.elements; if ((e[12] - x) ** 2 + (e[14] - z) ** 2 < BARE * BARE) { o.setMatrixAt(i, O); hit = true; } }
+      if (hit) o.instanceMatrix.needsUpdate = true;
+    });
+  }
+
   build(cx, cz) { return this.world.drain(this.gen(cx, cz)); }
 
   *gen(cx, cz) {
@@ -148,11 +161,13 @@ export class Grass {
     const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0);
     const pos = new THREE.Vector3(), scl = new THREE.Vector3(), col = new THREE.Color();
     const mouths = this.world.caves.mouths(cx, cz, PATCH);   // luolan suulla ei ruohoa
+    const fires = (this.fires?.list || []).filter((f) => Math.abs(f.x / PATCH - cx - 0.5) < 1 && Math.abs(f.z / PATCH - cz - 0.5) < 1 && Math.abs(f.y - T.height(f.x, f.z)) < 1.5);
     for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
       if (i === 0) yield;
       const gx = cx * n + i, gz = cz * n + j;
       const x = (gx + hash2(gx, gz, seed + 1)) * CELL, z = (gz + hash2(gx, gz, seed + 2)) * CELL;
       const h = T.height(x, z);
+      if (fires.some((f) => (f.x - x) ** 2 + (f.z - z) ** 2 < BARE * BARE)) continue;   // nuotion ympärys on paljas
       if (h < -0.32 || (mouths.length && Caves.clear(mouths, x, z, -0.2))) continue;
       const b = T.biome(x, z, h);
       if (h < 0.25 && b !== BIOME.SUO) continue;               // suolla sara kasvaa myös matalasta vedestä (rimmet)

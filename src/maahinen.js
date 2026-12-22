@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import * as SkeletonUtils from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { floatDamage } from './plates.js';
+import { charK } from './palo.js';
 import { groundModel } from './drops.js';
 import { BIOME } from './terrain.js';
 import glb from '../assets/models/maahinen.glb';
@@ -214,6 +215,7 @@ export class Maahiset {
       this.think(m, dt, player, d, dx / d, dz / d, game, awake);
       if (m.st === 'gone') { this.remove(m); continue; }
       if (m.flash > 0) { m.flash -= dt; const f = m.flash > 0; for (const t of m.mats) t.color.setRGB(TINT * (f ? 2 : 1), TINT * (f ? 0.8 : 1), TINT * (f ? 0.6 : 1)); }
+      else if (m.char > 0) for (const t of m.mats) t.color.setScalar(TINT * charK(m));
       m.group.position.copy(m.pos); m.group.rotation.y = m.facing;
       if (d < 45 || m.st !== 'mound') m.mixer.update(dt);
     }
@@ -312,6 +314,11 @@ export class Maahiset {
         away(RUN_V * 1.05);
         if (d > 17 || m.t > 9) this.set(m, d > 7 ? 'laugh' : 'dive', { last: true });
         break;
+      case 'burn':
+        // palaa: kiljuen ympäriinsä ja sitten maan alle sammumaan (palo.js)
+        away(RUN_V * 1.2, Math.sin(m.t * 5.3) * 1.3);
+        if (!m.fire || m.t > 3.6) this.set(m, 'dive');
+        break;
       case 'hurt': turn = 4; if (m.t >= dur('Osuma')) { if (m.beaten) this.set(m, 'dive'); else if (this.bait(m) && Math.random() < 0.5) this.set(m, 'fetch'); else this.set(m, 'scurry'); } break;
       case 'dive':
         turn = 0;
@@ -322,7 +329,7 @@ export class Maahiset {
     if (m.dead) return;
     // liike: pehmeä kiihdytys, ei kulje veteen, tuleen eikä ulos metsästä
     m.speed += (v - m.speed) * Math.min(1, dt * (v ? 9 : 14));
-    const moving = m.st === 'scurry' || m.st === 'flee' || m.st === 'fetch' || m.st === 'chase' || m.st === 'sneak';
+    const moving = m.st === 'burn' || m.st === 'scurry' || m.st === 'flee' || m.st === 'fetch' || m.st === 'chase' || m.st === 'sneak';
     if (m.speed > 0.05 || Math.abs(m.kx) + Math.abs(m.kz) > 0.05) {
       let vx = mx * m.speed + m.kx, vz = mz * m.speed + m.kz;
       for (const f of game.campfires?.list || []) { const fx = m.pos.x - f.x, fz = m.pos.z - f.z, fd = Math.hypot(fx, fz) || 0.01; if (fd < 2.4) { vx += fx / fd * (2.4 - fd) * 4; vz += fz / fd * (2.4 - fd) * 4; } }
@@ -331,7 +338,7 @@ export class Maahiset {
       if (ok) { m.pos.x = nx; m.pos.z = nz; }
       this.world.resolveCollisions(m.pos, 0.34);
       // jumissa (puu, ranta, metsän reuna): valitaan uusi suunta tai luovutaan
-      if (moving && v > 0) { m.stuck = Math.hypot(m.pos.x - px, m.pos.z - pz) < v * dt * 0.25 ? m.stuck + dt : 0; if (m.stuck > 0.5) { m.stuck = 0; if (m.st === 'flee') this.set(m, 'dive'); else if (m.st === 'scurry') m.goal = this.spot(m, player, rnd(4, 9)); else this.next(m, d, player); } }
+      if (moving && v > 0) { m.stuck = Math.hypot(m.pos.x - px, m.pos.z - pz) < v * dt * 0.25 ? m.stuck + dt : 0; if (m.stuck > 0.5) { m.stuck = 0; if (m.st === 'flee' || m.st === 'burn') this.set(m, 'dive'); else if (m.st === 'scurry') m.goal = this.spot(m, player, rnd(4, 9)); else this.next(m, d, player); } }
       const k = Math.pow(0.01, dt); m.kx *= k; m.kz *= k;
     }
     m.pos.y = this.drops.ground(m.pos.x, m.pos.z, m.pos.y);

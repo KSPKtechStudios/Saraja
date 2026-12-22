@@ -1,8 +1,8 @@
 // Realistinen liekki kaikkiin tulisiin (soihtu, nuotio). Kipinät ja savu pysyvät pikselimäisinä hiukkasina.
 //
-// Liekki on kameraa kohti kääntyvä tasoliekki (taivutus maailman koordinaateissa). Varjostin piirtää
-// kyynelen muotoisen liekin, jonka sisällä kaksi nousevaa kohinakenttää repii reunat lepattaviksi kielekkeiksi.
-// Väri kulkee tyven sinertävästä hehkusta keltaiseen ytimeen, oranssiin ja punaiseen reunaan.
+// Liekki on kolmiulotteinen: varjostin kulkee pienen laatikon läpi ja kerää hehkua kohinasta, joka nousee ja repeilee
+// (ei tasoja, jotka näyttävät litteiltä sivusta tai ylhäältä). Väri kulkee tyven sinertävästä hehkusta keltaiseen ytimeen,
+// oranssiin ja punaisiin kärkiin. Käytössä nuotiossa ja soihdussa; palavan olennon turkki on palokuori.js.
 //
 // Fysiikka (stepFlame, ajetaan jokaiselle liekille ennen piirtoa): liekin keskikohta ja kärki ovat jousi-massa-
 // pisteitä, jotka hakeutuvat ilmavirran suuntaan. Ilmavirta = tuuli (windState) miinus liekin tyven oma nopeus,
@@ -14,57 +14,97 @@ import { windState } from './materials.js';
 
 export const flameTime = { value: 0 };   // main.js kasvattaa joka ruudussa
 
+// Kohinakuutio: 32^3 satunnaisarvoa, jotka näytönohjain pehmentää. Yksi luku vastaa neljää kohinakenttää, joten tuli on halpa.
+export const fireNoise = (() => {
+  const n = 32, d = new Uint8Array(n * n * n * 4); let s = 1234567;
+  for (let i = 0; i < d.length; i++) { s = (Math.imul(s, 1103515245) + 12345) >>> 0; d[i] = s >>> 23 & 255; }
+  const t = new THREE.Data3DTexture(d, n, n, n); t.format = THREE.RGBAFormat; t.minFilter = t.magFilter = THREE.LinearFilter;
+  t.wrapS = t.wrapT = t.wrapR = THREE.RepeatWrapping; t.needsUpdate = true; return { value: t };
+})();
+// n4(p): neljä kohinaa 0-1, solun koko 1
+export const NOISE4 = /* glsl */`
+  precision highp sampler3D;
+  uniform sampler3D uNoise;
+  vec4 n4(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return textureLod(uNoise, (i + f + 0.5) / 32.0, 0.0); }`;
+
+// Tilavuusliekki: laatikon sisällä kuljetaan katseen suuntaan ja kerätään hehkua. Liekki on leveä tyveltä, kapenee ja
+// repeilee ylhäällä irtoaviksi kielekkeiksi. Laatikko ei kierry mallin mukana: liekki nousee aina ylöspäin.
 const VERT = /* glsl */`
-  uniform float uTime, uSeed, uStretch, uTurb;
-  uniform vec3 uMid, uTip;
-  varying vec2 vUv;
-  varying float vTurb;
+  uniform float uStretch;
+  uniform vec3 uTip, uSize;
+  varying vec3 vW;
+  varying vec3 vC;      // tyvi maailmassa
+  varying vec2 vS;      // säde ja korkeus maailmassa
   void main() {
-    vTurb = uTurb;
-    vUv = uv;
-    vec3 c = (modelMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
-    float sx = length(modelMatrix[0].xyz), sy = length(modelMatrix[1].xyz);
-    // kameran oikea ja ylös -suunta maailmassa: taso on aina kohtisuorassa katsetta vastaan (ennen se kääntyi vain
-    // pystyakselin ympäri ja katosi näkyvistä, kun liekkiä katsottiin ylhäältä)
-    vec3 r = vec3(viewMatrix[0][0], viewMatrix[1][0], viewMatrix[2][0]);
-    vec3 u = vec3(viewMatrix[0][1], viewMatrix[1][1], viewMatrix[2][1]);
-    float h = uv.y;
-    float t = uTime + uSeed;
-    float sway = (sin(t * 2.3) * 0.06 + sin(t * 5.7) * 0.035 + sin(t * 11.0) * 0.015) * (1.0 + 2.0 * uTurb);
-    float H = position.y / max(h, 1e-3) * sy;                     // liekin korkeus maailmassa
-    vec3 bend = (2.0 * h * (1.0 - h)) * uMid + (h * h) * uTip;   // toisen asteen käyrä: tyvi paikallaan, keskikohta ja kärki jousina
-    vec3 p = c + r * position.x * sx / sqrt(uStretch) + u * (position.y * sy * uStretch) + (bend + r * sway * h * h) * H;
-    gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0);
+    vC = (modelMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
+    float s = length(modelMatrix[0].xyz);
+    vS = vec2(uSize.x, uSize.y * uStretch) * s;
+    float lean = length(uTip.xz) * vS.y;
+    vW = vC + vec3(position.x * (vS.x * 2.4 + lean), (position.y * 1.3 - 0.08) * vS.y, position.z * (vS.x * 2.4 + lean));
+    gl_Position = projectionMatrix * viewMatrix * vec4(vW, 1.0);
   }`;
 
 const FRAG = /* glsl */`
-  uniform float uTime, uSeed, uBright, uPhase;
-  varying vec2 vUv;
-  varying float vTurb;
-  float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-  float noise(vec2 p) {
-    vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
-    return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
+  uniform float uSeed, uBright, uPhase, uTurb;
+  uniform vec3 uMid, uTip;
+  uniform mat4 projectionMatrix;
+  varying vec3 vW;
+  varying vec3 vC;
+  varying vec2 vS;
+  ${NOISE4}
+  // hehku pisteessä p (metreinä tyvestä): 0 = ei liekkiä
+  float heat;            // paikallinen kuumuusvaihtelu: juovat liekin sisällä
+  float fire(vec3 p) {
+    float h = p.y / vS.y;
+    if (h < -0.02 || h > 1.2) return 0.0;
+    float k = clamp(h, 0.0, 1.2);
+    p.xz -= ((2.0 * k * (1.0 - min(k, 1.0))) * uMid.xz + k * k * uTip.xz) * vS.y;      // tuuli ja oma liike taivuttavat
+    vec2 q = p.xz / vS.x;
+    if (dot(q, q) > 3.6) return 0.0;
+    float rise = p.y / vS.x;
+    vec4 a = n4(vec3(q.x * 1.25, rise * 0.46 - uPhase * 1.9, q.y * 1.25) + uSeed);          // isot pyörteet
+    q += (a.xy - 0.5) * (0.35 + 1.9 * smoothstep(0.05, 0.85, h)) * (1.0 + 0.5 * uTurb);
+    vec4 b = n4(vec3(q.x * 3.1, rise * 0.85 - uPhase * 3.4, q.y * 3.1) + uSeed * 1.7);    // pienet kielekkeet
+    float body = (0.6 + 1.1 * k * (0.35 - k)) * (1.0 - smoothstep(0.12, 1.1, k));       // vartalo: pullistuu alhaalla, kapenee ylös
+    float n = a.z * 0.55 + b.z * 0.45;
+    heat = b.w * 0.65 + a.w * 0.35;
+    float d = body * 1.5 - length(q) + (n - 0.5) * (1.0 + 2.3 * k) - k * 0.1;
+    return clamp(d * 2.6, 0.0, 1.0) * smoothstep(-0.02, 0.07, h) * (1.0 - smoothstep(0.95, 1.2, h));
   }
-  float fbm(vec2 p) { float v = 0.0, a = 0.5; for (int i = 0; i < 4; i++) { v += a * noise(p); p = p * 2.03 + 1.7; a *= 0.5; } return v; }
   void main() {
-    vec2 uv = vUv;
-    // uPhase kertyy CPU:lla (nopeus kasvaa pyörteisyyden mukana); ennen t * sp hyppäsi koko kuluneen ajan verran,
-    // kun pyörteisyys muuttui, ja liekki lepatti hulluna
-    float n = fbm(vec2(uv.x * 3.2 + uSeed, uv.y * 2.0 - uPhase * 2.4));
-    float n2 = fbm(vec2(uv.x * 7.0 - uSeed, uv.y * 4.5 - uPhase * 4.2) + 7.3);
-    float x = (uv.x - 0.5) + (n - 0.5) * (0.4 + 0.35 * vTurb) * uv.y;
-    float width = 0.42 * pow(1.0 - uv.y, 0.8) * smoothstep(0.0, 0.22, uv.y + 0.06);
-    float d = abs(x) / max(width, 1e-3);
-    float inten = 1.0 - d + (n2 - 0.5) * (0.7 + 0.5 * vTurb) * uv.y - uv.y * (0.3 + 0.25 * vTurb);
-    inten = clamp(inten, 0.0, 1.0) * smoothstep(0.0, 0.05, uv.y);
-    if (inten < 0.02) discard;
-    vec3 col = mix(vec3(0.75, 0.12, 0.02), vec3(1.0, 0.45, 0.08), smoothstep(0.05, 0.4, inten));
-    col = mix(col, vec3(1.0, 0.72, 0.28), smoothstep(0.4, 0.8, inten));
-    col = mix(col, vec3(1.0, 0.88, 0.58), smoothstep(0.88, 1.0, inten) * (1.0 - uv.y) * 0.7);
-    col = mix(col, vec3(0.25, 0.4, 1.0), (1.0 - smoothstep(0.0, 0.14, uv.y)) * 0.45 * smoothstep(0.3, 0.8, inten));   // sininen tyvi
-    float a = smoothstep(0.0, 0.3, inten);
-    gl_FragColor = vec4(col * a * uBright, a * 0.55);   // osittain peittävä: näkyy myös kirkasta taivasta vasten
+    vec3 ro = isOrthographic ? vW - 10.0 * -vec3(viewMatrix[0][2], viewMatrix[1][2], viewMatrix[2][2]) : cameraPosition;
+    vec3 rd = normalize(vW - ro);
+    // laatikon läpikulku
+    float lean = length(uTip.xz) * vS.y, w = (vS.x * 2.4 + lean) * 0.5;
+    vec3 lo = vC + vec3(-w, -0.08 * vS.y, -w), hi = vC + vec3(w, 1.22 * vS.y, w);
+    vec3 t0 = (lo - ro) / rd, t1 = (hi - ro) / rd, tn = min(t0, t1), tf = max(t0, t1);
+    float ta = max(max(tn.x, tn.y), max(tn.z, 0.02)), tb = min(tf.x, min(tf.y, tf.z));
+    if (tb <= ta) discard;
+    const int N = 22;
+    float dt = (tb - ta) / float(N), dn = dt / vS.x;
+    float t = ta + dt * fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453);
+    vec3 col = vec3(0.0); float A = 0.0, td = 0.0;
+    for (int i = 0; i < N; i++) {
+      vec3 p = ro + rd * t - vC;
+      float d = fire(p);
+      if (d > 0.005) {
+        float h = clamp(p.y / vS.y, 0.0, 1.0);
+        float T = d * (1.2 - 0.6 * h) * (0.35 + 1.15 * smoothstep(0.25, 0.75, heat));                                   // kuumin alhaalla keskellä
+        vec3 c = mix(vec3(0.55, 0.045, 0.004), vec3(1.0, 0.24, 0.02), smoothstep(0.02, 0.32, T));
+        c = mix(c, vec3(1.0, 0.56, 0.11), smoothstep(0.3, 0.72, T));
+        c = mix(c, vec3(1.0, 0.8, 0.36), smoothstep(0.7, 1.05, T));
+        c = mix(c, vec3(0.16, 0.26, 0.9), (1.0 - smoothstep(0.0, 0.1, h)) * 0.4 * (1.0 - T));   // sininen tyvi
+        float a = 1.0 - exp(-d * dn * (1.2 + 2.6 * smoothstep(0.2, 0.75, heat)));
+        col += c * a * (1.0 - A); td += t * a * (1.0 - A); A += a * (1.0 - A);
+        if (A > 0.97) break;
+      }
+      t += dt;
+    }
+    if (A < 0.015) discard;
+    vec4 clip = projectionMatrix * viewMatrix * vec4(ro + rd * (td / A), 1.0);
+    gl_FragDepth = clamp(clip.z / clip.w * 0.5 + 0.5, 0.0, 1.0);             // edessä olevat halot peittävät liekin oikein
+    gl_FragColor = vec4(pow(col, vec3(2.2)) * uBright, A * 0.7);             // värit valittu näytön arvoina, piirto lineaarisena
+    #include <colorspace_fragment>
   }`;
 
 // ---------- Fysiikka ----------
@@ -107,25 +147,26 @@ function stepFlame(mesh) {
   U.uPhase.value = (U.uPhase.value + dt * (1 + U.uTurb.value * 1.5)) % 5000;
 }
 
+const BOX = new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0);
 // Liekki leveydeltään w ja korkeudeltaan h; tyvi mallin origossa. seed erottaa liekit toisistaan.
 export function makeFlame(w, h, { seed = Math.random() * 50, bright = 1.4 } = {}) {
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h, 1, 8).translate(0, h / 2, 0), flameMaterial(seed, bright));
+  const m = new THREE.Mesh(BOX, flameMaterial(seed, bright, w, h));
   m.frustumCulled = false; m.renderOrder = 3; m.name = 'liekki';
   resetFlame(m, seed);
   m.onBeforeRender = () => stepFlame(m);
   return m;
 }
-export function flameMaterial(seed, bright) {
+export function flameMaterial(seed, bright, w, h) {
   return new THREE.ShaderMaterial({
-    uniforms: { uTime: flameTime, uSeed: { value: seed }, uBright: { value: bright }, uStretch: { value: 1 }, uTurb: { value: 0 }, uPhase: { value: seed },
+    uniforms: { uNoise: fireNoise, uSize: { value: new THREE.Vector3(w * 0.36, h, 0) }, uSeed: { value: seed }, uBright: { value: bright }, uStretch: { value: 1 }, uTurb: { value: 0 }, uPhase: { value: seed },
       uMid: { value: new THREE.Vector3() }, uTip: { value: new THREE.Vector3() } },
     vertexShader: VERT, fragmentShader: FRAG,
-    transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, side: THREE.DoubleSide, toneMapped: false,
+    transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, side: THREE.BackSide, toneMapped: false,
   });
 }
 // Kloonatulle liekille (soihtu kädessä) oma materiaali ja oma fysiikkatila
 export function resetFlame(m, seed = Math.random() * 50) {
-  if (m.userData.sim) m.material = flameMaterial(seed, m.material.uniforms.uBright.value);
+  if (m.userData.sim) { const U = m.material.uniforms; m.material = flameMaterial(seed, U.uBright.value, U.uSize.value.x / 0.36, U.uSize.value.y); }
   m.userData = { sim: { t: -1, seed, prev: new THREE.Vector3(), vel: new THREE.Vector3(), ay: 0,
     mid: new THREE.Vector3(), mv: new THREE.Vector3(), tip: new THREE.Vector3(), tv: new THREE.Vector3(), st: 1, sv: 0 } };
   m.onBeforeRender = () => stepFlame(m);
