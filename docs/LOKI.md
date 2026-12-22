@@ -2,6 +2,11 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
+## 2026-12-22 — Kivipuukko, nylkeminen ja kirveen torjunta (v0.101.2)
+- Kivipuukko (`src/knife.js`) ja nylkeminen (`src/nylky.js`): ohjeet 314 ja 316. Käsien, terän ja reiden etäisyydet mitattu kaikilla neljällä eläinlajilla.
+- Kirveen torjunta (312), soihdun sulavampi sarja ja torjunta (313), nuijan isku 0,82 -> 0,92 s (315).
+- Vahinko hiisiin luetaan aseen `foe`-arvosta. Kuollut jänis nostettu maan pinnalle.
+
 ## 2026-12-22 — Tuli, omat lyönnit, kivet ja sujuvuus (v0.101.1)
 - Palaminen `src/palo.js` ja `src/palokuori.js`, soihdun liikkeet `src/torchfight.js`, liekki `src/flame.js`, kekäleet `src/campfires.js`.
 - Ensimmäiset palavat mobit näyttivät kynttilöiltä (irralliset liekit). Ratkaisu on mallin oma muoto nousevina kuorina.

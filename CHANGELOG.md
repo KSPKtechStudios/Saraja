@@ -2,6 +2,18 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
+## [0.101.2] — 2026-12-22
+### Lisätty
+- **Kivipuukko** (1 puu, 2 kiveä): nopea mutta lyhyt ja heikko ase, jolla on oma iskusarja ja torjunta.
+- **Nylkeminen:** saaliin saa vain kivipuukolla. Hahmo polvistuu ruhon viereen ja nylkee sen, linnut kynitään. Työ keskeytyy liikkeestä tai osumasta ja jatkuu samasta kohdasta.
+- **Kirveellä torjutaan omalla tavallaan:** varsi vinossa rinnan edessä kaksin käsin.
+### Muutettu
+- Nuijan isku on aavistuksen hitaampi (0,92 s).
+- Soihdun iskusarja ja torjunta liikkuvat sulavammin.
+### Korjattu
+- Aseen vahinko hiisiin on nyt sama kuin tietoruudussa.
+- Kuollut jänis ei enää makaa puoliksi maan sisällä.
+
 ## [0.101.1] — 2026-12-22
 ### Lisätty
 - **Palavat viholliset ja eläimet:** palavalla soihdulla lyöty syttyy tuleen, joutuu paniikkiin ja ottaa vahinkoa. Vesi sammuttaa palon.

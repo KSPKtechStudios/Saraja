@@ -692,3 +692,4 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
 314. "Okei, olisiko jopa uus itemi, eli kivestä tehtävä metsästyspuukko, jolla vaan pystyy (ainaki nyt alkuun) nylkeä elukoita? Eli pelin alussa pitää elää marjoilla ennen ku saa sen kivipuukon, ja toki se toimii aseenakin ja nopeena sellasena, mut pääfunktio on eläinten nylkeminen. Itse asiassa nylkemiseenkin tarvittais kunnon animaatio."
 315. "Btw nuijalla lyönti nyt jo hieman turhan nopea, hidasta aivan pikkuisen."
 316. "Näyttäs vähä gifin perusteella että jänistä nyljettäessä käsi menis toisen läpi, fiksaa pikasesti."
+317. "Julkase" (0.101.2 julkaistu)
