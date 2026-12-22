@@ -663,3 +663,6 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
 289. "Mää muuten tein jo Louhellekin mallin ja animaatiot. Joskus tulevaisuudessa, kun muut on valmiina, niin kartan ylhäälle tulee meren taakse Pohjola, täysluminen maaginen paikka. Siellä piilee pelin viimeinen boss Louhi." (ei tehdä vielä)
     - (louhi_kokko.glb) "Louhi jo valmiiksi pelin filuihin, vaikkei vielä tarvitakaan pitkiin aikoihin."
     - "Joo julkaise 0.99.2, ja mietin vain, että voisiko tuon ratkaista siten, että jäniksiä vain vähän suurentaisi." (suurennettiin, ruohon painuminen jäi lisäksi)
+290. "Pitäisikö tehdä niin, että lihojakin olisi eri tyyppejä, eli esim. peurasta ja hirvestä saatava kunnon liha ja esim. jäniksestä ja linnusta saatavaa 'höttölihaa', joka ei ole niin hyvää ruokaa. Keksi itse paremmat nimet ja speksit niille."
+    - "Hiukopala ei ole musta hyvä nimi, sen pitäisi olla enemmänkin joku -liha." (kokeiltu nimi Hentoliha: "Ei")
+    - "Onko sille oikeasti virallista nimeä, tuolle lihatyypille? Vai olisiko tuo pelkkä LIHA ja tuo isompi liha RIISTAA?" (nimet: Liha / Paistettu liha ja Riistaliha / Riistapaisti)

@@ -364,8 +364,8 @@ function iconPainter(key) {
     if (T.d < e) return [...handle(T), edge(T.d, e)];
     return null;
   };
-  if (key === 'raakaliha') return meat(false);
-  if (key === 'paisti') return meat(true);
+  if (key === 'raakaliha' || key === 'liha') return meat(false);
+  if (key === 'paisti' || key === 'paistettuliha') return meat(true);
   if (key === 'nahka') return (u, v, e) => {
     const x = u - 8, y = v - 8.4;
     const lobes = [[-5.2, -4.6], [5.2, -4.6], [-5.4, 4.8], [5.4, 4.8]];

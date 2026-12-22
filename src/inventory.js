@@ -13,8 +13,10 @@ export const ITEMS = {
   mustikka: { tag: 'Siniset sormet ja kevyt askel.', kind: 'Ruoka', name: 'Mustikka', stack: 30, desc: 'Kevyt välipala. Pidentää kestävyyspalkkia +15 neljäksi minuutiksi.' },
   vadelma: { tag: 'Makea palkinto piikkien keskeltä.', kind: 'Ruoka', name: 'Vadelma', stack: 30, desc: 'Villivadelmat koivulehdosta. Pidentää kestävyyspalkkia +15 neljäksi minuutiksi.' },
   lakka: { tag: 'Suon kultaa, harvinaista herkkua.', kind: 'Ruoka', name: 'Lakka', stack: 30, desc: 'Suon kulta. Pidentää kestävyyspalkkia +30 neljäksi minuutiksi.' },
-  paisti: { tag: 'Nuotion lämpö vatsan pohjalla.', kind: 'Ruoka', name: 'Paisti', stack: 20, desc: 'Nuotiolla paistettu liha. Pidentää elinvoimapalkkia +30 neljäksi minuutiksi.' },
-  raakaliha: { tag: 'Ei vielä ruokaa. Tuli tekee siitä sellaista.', kind: 'Materiaali', name: 'Raaka liha', stack: 20, desc: 'Paista nuotiolla (E nuotion vieressä) ennen syömistä.' },
+  paisti: { tag: 'Nuotion lämpö vatsan pohjalla.', kind: 'Ruoka', name: 'Riistapaisti', stack: 20, desc: 'Nuotiolla paistettua hirveä tai peuraa. Pidentää elinvoimapalkkia +30 neljäksi minuutiksi.' },
+  paistettuliha: { tag: 'Pitää nälän loitolla, vaan ei kauaa.', kind: 'Ruoka', name: 'Paistettu liha', stack: 20, desc: 'Paistettua jänistä tai lintua. Pidentää elinvoimapalkkia +10 kahdeksi minuutiksi. Vaikuttaa yhtä aikaa riistapaistin kanssa.' },
+  raakaliha: { tag: 'Ei vielä ruokaa. Tuli tekee siitä sellaista.', kind: 'Materiaali', name: 'Riistaliha', stack: 20, desc: 'Hirven ja peuran ruokaisaa lihaa. Paista nuotiolla (E nuotion vieressä) riistapaistiksi.' },
+  liha: { tag: 'Enemmän luuta kuin lihaa.', kind: 'Materiaali', name: 'Liha', stack: 20, desc: 'Jäniksen ja lintujen vähäistä lihaa. Kypsyy nuotiolla nopeasti (E nuotion vieressä).' },
   nahka: { tag: 'Lämmin, sitkeä ja aina tarpeen.', kind: 'Materiaali', name: 'Nahka', stack: 20, desc: 'Saaliseläimen nahka. Jousen jänteisiin ja vaatteisiin.' },
   hoyhen: { tag: 'Kevyt kuin lupaus.', kind: 'Materiaali', name: 'Höyhen', stack: 50, desc: 'Linnun siipisulka. Pitää nuolen suorassa lennossa.' },
   luu: { tag: 'Mikään saaliista ei mene hukkaan.', kind: 'Materiaali', name: 'Luu', stack: 30, desc: 'Luusta tehdään kärkiä ja työkaluja.' },
@@ -67,8 +69,8 @@ export function itemStats(k, foods, arrowDmg) {
   } else if (foods[k]) {
     const f = foods[k];
     out.push(['Parantaa heti', '+' + Math.round((f.heal || 0) + f.fill * 0.25), ((f.heal || 0) + f.fill * 0.25) / 30]);
-    if (f.st) out.push(['Kestävyysbonus', '+' + f.st + ' (4 min)', f.st / 30]);
-    if (f.hp) out.push(['Elinvoimabonus', '+' + f.hp + ' (4 min)', f.hp / 30]);
+    if (f.st) out.push(['Kestävyysbonus', '+' + f.st + ` (${(f.dur || 240) / 60} min)`, f.st / 30]);
+    if (f.hp) out.push(['Elinvoimabonus', '+' + f.hp + ` (${(f.dur || 240) / 60} min)`, f.hp / 30]);
   }
   if (k === 'soihtu') out.push(['Valo', 'kädessä', null]);
   const it = ITEMS[k];

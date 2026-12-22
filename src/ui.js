@@ -1,4 +1,4 @@
-import { FOODS, BONUS_T } from './food.js';
+import { FOODS, foodTime } from './food.js';
 import { ITEMS, vkey } from './inventory.js';
 const ITEMS_NAME = (k) => ITEMS[k]?.name || k;
 // HUD ja valikot (DOM-pohjainen käyttöliittymä).
@@ -124,7 +124,7 @@ export class UI {
       if (el._pos !== pos) { el._pos = pos; Object.assign(el.style, { left: x.toFixed(0) + 'px', top: A.y.toFixed(0) + 'px', width: sz + 'px', height: sz + 'px' }); }
       const cv = el.querySelector('canvas');
       if (cv._k !== b.k) { cv._k = b.k; const g = cv.getContext('2d'); g.clearRect(0, 0, 28, 28); g.drawImage(this.invui.iconImg(b.k, 28), 0, 0); }
-      const r = Math.max(0, b.t / BONUS_T);
+      const r = Math.max(0, b.t / foodTime(b.k));
       el.querySelector('i').style.setProperty('--p', (r * 100).toFixed(1));
       el.classList.toggle('low', r < 0.15);
       el.title = `${ITEMS_NAME(b.k)}: ${Math.ceil(b.t / 60)} min jäljellä`;

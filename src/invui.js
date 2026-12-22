@@ -16,7 +16,7 @@ import { Canvas, pixelize, iconPainter } from './hud.js';
 import { installSkin, onSkin, fitUnit, skinVars, panelSkin, pixIcon, blit, dprOf, IMG, keyRow } from './uiskin.js';
 import { GODS } from './lore.js';
 import { MENU_VOL } from './audio.js';
-import { FOODS } from './food.js';
+import { FOODS, COOKS } from './food.js';
 
 // ---------- mitat yksiköissä (koko näkymä W × H, keskitetään ruutuun) ----------
 const W = 480, H = 270;
@@ -471,7 +471,7 @@ export class InvUI {
     if (e.button === 2 && !this.drag) {   // hiiren oikea: repussa ruoka syödään, muuten puolet pinosta käteen
       const i = this.slotFrom(e.clientX, e.clientY), s = i != null ? this.inv.at(i) : null, k = s?.k;
       if (!this.chest && i < INV_N && k && FOODS[k]) { e.preventDefault(); if (this.g.eatItem(k, i)) { this.pop(i); this.render(true); } }
-      else if (!this.chest && k === 'raakaliha') this.g.eatItem(k, i);
+      else if (!this.chest && COOKS[k]) this.g.eatItem(k, i);
       else if (s) { e.preventDefault(); this.takeToHand(i, s.n > 1 ? Math.ceil(s.n / 2) : 1, e.clientX, e.clientY); }
       return;
     }

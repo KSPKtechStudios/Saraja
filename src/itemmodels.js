@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { hash } from './axe.js';
 import { makeStone } from './stone.js';
-import { makeRawMeat, makeRoast } from './meat.js';
+import { makeRawMeat, makeRoast, makeLeanMeat } from './meat.js';
 import { makeHide, makeBone } from './hidebone.js';
 import { makeFeather } from './feather.js';
 import { GOODS_MODELS } from './goods.js';
@@ -500,6 +500,7 @@ export const ITEM_MODELS = {
   lakka: () => berryCluster('lak', PAL.amber, [[-0.05, -0.01, 0, 1], [0.06, 0.03, -0.01, 0.88]], 0.015, 20, 0.052, true),
 
   paisti: () => makeRoast(),         // v0.91.7: paisti vartaassa (meat.js)
+  liha: () => makeLeanMeat(false), paistettuliha: () => makeLeanMeat(true),   // jäniksen ja linnun fileet (ohje 290)
   raakaliha: () => makeRawMeat(),     // v0.91.7: hirvenlihapala (meat.js)
   nahka: () => makeHide(),            // v0.91.7: peuranvuota (hidebone.js)
   hoyhen: () => makeFeather(),       // linnun siipisulka (feather.js)

@@ -250,3 +250,14 @@ Kuu on kalevalainen tulkinta: kultainen tai hopeinen, "kumottava" elävä kiekko
 - **Mallin tiedot:** 7 306 kolmiota, siipiväli noin 17 m, korkeus noin 7 m, 2 materiaalia (keho ja kortit), 3 kuvaa. Animaatiot: Leijuu, Lentää, Liitää, Vaanii, Laskeutuu, Nousee, Syöksy, Viikateisku, Siipimyrsky, Miehet maahan, Osuma, Osuma maassa, Hylky, Kyhäytyy, Hajoaa.
 - Hylky, Kyhäytyy ja Hajoaa viittaavat Kalevalan Sammon ryöstöön: Louhi kyhää itsensä kokoksi laivan hylystä. Sopii pomotaistelun alkuun ja loppuun.
 - Muistettavaa: tarina valmiiksi tähän suuntaan (Louhi varasti Sammon, `docs/TODO.md`), ja karttaa tai merta laajennettaessa pohjoinen jätetään Pohjolalle.
+
+## Lihat (ohje 290)
+| Raaka | Saalis | Paistoaika | Kypsä | Vaikutus |
+|---|---|---|---|---|
+| Riistaliha (`raakaliha`) | hirvi 5, peura 3 | 6 s | Riistapaisti (`paisti`) | elinvoimapalkki +30, 4 min, heti +10 |
+| Liha (`liha`) | jänis 1, lintu 0–1 | 3 s | Paistettu liha (`paistettuliha`) | elinvoimapalkki +10, 2 min, heti +4 |
+
+- Kumpikin vaikuttaa yhtä aikaa, joten paistettu liha on myös lisä riistapaistin päälle (kolmen eri ruoan raja pätee).
+- Vanhojen tallennusten raaka liha ja paisti muuttuvat riistalihaksi ja riistapaistiksi, koska tunnisteet ovat samat.
+- Nuotiolla paistuu kädessä valittu liha, muuten riistaliha ensin.
+- Nimet: metsästyksessä jänis ja linnut ovat pienriistaa, hirvieläimet suurriistaa. Pelissä pidetään yksinkertaiset nimet Liha ja Riistaliha.

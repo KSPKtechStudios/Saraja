@@ -11,17 +11,28 @@ import * as THREE from 'three';
 import { canvasTex } from './textures.js';
 import { flatGeo, hash } from './axe.js';
 
-const RAW = {
+const RAW_BIG = {
   m: [[92, 16, 22], [128, 26, 32], [160, 40, 44], [192, 62, 62], [222, 104, 98]],                // lihas
   f: [[196, 170, 140], [226, 206, 180], [244, 232, 214]],                                        // rasva
   s: [[150, 120, 120], [184, 160, 160], [214, 200, 200]],                                        // hopeakalvo
 };
-const COOK = {
+const COOK_BIG = {
   c: [[34, 16, 10], [70, 30, 18], [108, 48, 28], [142, 70, 40], [174, 98, 56], [206, 136, 80]],  // paistokuori (punaruskea)
   g: [[236, 184, 96], [252, 226, 150]],                                                          // kiiltävä rasva
 };
 
-function meatTexture(cooked) {
+// Liha (jänis, lintu): vaalea, vähärasvainen, kypsänä kullanruskea
+const LEAN_RAW = {
+  m: [[150, 78, 76], [186, 108, 100], [212, 138, 124], [230, 166, 148], [248, 206, 190]],
+  f: [[196, 124, 110], [204, 132, 116], [212, 142, 126]],
+  s: [[198, 158, 146], [220, 184, 170], [236, 208, 194]],
+};
+const LEAN_COOK = {
+  c: [[72, 38, 18], [124, 72, 32], [164, 102, 46], [196, 134, 66], [218, 164, 90], [236, 194, 124]],
+  g: [[150, 90, 40], [172, 108, 50]],
+};
+
+function meatTexture(cooked, RAW = RAW_BIG, COOK = COOK_BIG) {
   return canvasTex(64, 64, (g) => {
     const img = g.createImageData(64, 64);
     const put = (x, y, c) => { const i = (y * 64 + x) * 4; img.data[i] = c[0]; img.data[i + 1] = c[1]; img.data[i + 2] = c[2]; img.data[i + 3] = 255; };
@@ -83,8 +94,8 @@ function meatTexture(cooked) {
 
 // Pala: epäsäännöllinen ääriviiva (kiinteät säteet), neljä rengasta alhaalta ylös ja kupera yläpinta.
 // Paistissa pala on pienempi, korkeampi ja pyöreämpi.
-const OUT = [1.0, 0.86, 0.95, 1.08, 0.9, 0.8, 0.98, 1.05, 0.88];
-function slab(RX, RZ, H, dome, cooked) {
+const OUT_BIG = [1.0, 0.86, 0.95, 1.08, 0.9, 0.8, 0.98, 1.05, 0.88];
+function slab(RX, RZ, H, dome, cooked, OUT = OUT_BIG) {
   const n = OUT.length, tris = [];
   const ring = (f, y) => OUT.map((r, k) => { const a = (k / n) * Math.PI * 2 + 0.2, rr = r * f; return [Math.cos(a) * RX * rr, y, Math.sin(a) * RZ * rr]; });
   const rings = cooked
@@ -130,5 +141,22 @@ export function makeRoast() {
     _roast = grp;
   }
   const g = _roast.clone(); g.traverse((o) => { if (o.isMesh) o.castShadow = true; }); g.name = 'paisti';
+  return g;
+}
+
+// Liha raakana ja paistettuna: kaksi kapeaa, toisesta päästä suippenevaa fileetä vierekkäin (erottuu riistalihan paksusta palasta)
+const OUT_LEAN = [1.25, 0.8, 0.86, 0.94, 1.0, 1.02, 0.94, 0.86, 0.78];
+const _lean = [null, null];
+export function makeLeanMeat(cooked) {
+  const i = cooked ? 1 : 0;
+  if (!_lean[i]) {
+    const mat = new THREE.MeshPhongMaterial({ map: meatTexture(cooked, LEAN_RAW, LEAN_COOK), flatShading: true, shininess: cooked ? 45 : 35, specular: cooked ? 0x3a2a14 : 0x2c1c1a });
+    const f = cooked ? 0.93 : 1, geo = flatGeo(slab(0.105 * f, 0.042 * f, 0.036, 0.01, cooked, OUT_LEAN)), grp = new THREE.Group();
+    for (const [x, y, z, ry, s] of [[0.005, -0.02, -0.036, 0.16, 1], [-0.012, -0.022, 0.044, -0.2, 0.84]]) {
+      const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.y = ry; m.scale.setScalar(s); grp.add(m);
+    }
+    _lean[i] = grp;
+  }
+  const g = _lean[i].clone(); g.traverse((o) => { if (o.isMesh) o.castShadow = true; }); g.name = cooked ? 'paistettuliha' : 'liha';
   return g;
 }

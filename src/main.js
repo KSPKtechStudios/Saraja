@@ -16,7 +16,7 @@ import { Arrows } from './arrows.js';
 import { GameMap } from './map.js';
 import { BuildSystem } from './builds.js';
 import { WetDrips } from './wet.js';
-import { FOODS, BASE_HP, BASE_ST, BONUS_T, FOOD_MAX } from './food.js';
+import { FOODS, BASE_HP, BASE_ST, foodTime, COOKS, FOOD_MAX } from './food.js';
 import { Sky } from './sky.js';
 import { Particles } from './particles.js';
 import { Gore } from './gore.js';
@@ -35,7 +35,8 @@ import { Inventory, ITEMS, WEAPONS, itemInfo } from './inventory.js';
 const NULL_INPUT = { down: () => false, consume: () => false, moveX: 0, moveZ: 0, moveMag: 0 };
 const LOAD_TIPS = [
   'Ruoka ei ole pakollista, mutta vatsa täynnä hyvää ruokaa olet selvästi vahvempi. Enintään kolme eri ruokaa vaikuttaa kerrallaan.',
-  'Marjat pidentävät kestävyyspalkkia ja paisti elinvoimapalkkia muutamaksi minuutiksi.',
+  'Marjat pidentävät kestävyyspalkkia ja paistettu liha elinvoimapalkkia muutamaksi minuutiksi.',
+  'Hirvestä ja peurasta saa ruokaisaa riistalihaa, jäniksestä ja linnusta vain vähän tavallista lihaa.',
   'Syö ruoka valitsemalla se pikavalikosta tai repussa hiiren oikealla. Samaa ruokaa ei voi syödä uudelleen ennen kuin sen vaikutus loppuu.',
   'Metsästä keihäällä tai jousella. Nylje kaatunut eläin (E) ja paista liha nuotiolla.',
   'Kartta (M) piirtyy vasta, kun olet kulkenut siellä. Merkitse tärkeät paikat omilla merkeillä.',
@@ -787,7 +788,7 @@ class Game {
     if (car) return { kind: 'carcass', target: car };
     const nf = this.campfires.nearest(p.pos.x, p.pos.z);
     if (nf && nf.dist < 3.2 && this.ui.selectedItem() === 'sammunutsoihtu') return { kind: 'relight', target: nf };
-    if (nf && nf.dist < 3.2 && this.inv.count('raakaliha') && !this.cook) return { kind: 'cook', target: nf };
+    if (nf && nf.dist < 3.2 && !this.cook && this.cookable()) return { kind: 'cook', target: nf };
     if (this.inv.countFill('tuohiastia', null) && this.nearWater()) return { kind: 'fill' };
     const fx = Math.sin(p.facing), fz = Math.cos(p.facing);
     for (const it of this.world.nearbyItems(p.pos.x + fx * 1.1, p.pos.z + fz * 1.1, 0.9)) {
@@ -808,7 +809,7 @@ class Game {
     } else if (focus.kind === 'carcass') {
       const a = focus.target;
       a.looted = true;
-      const loot = a.S ? a.S.loot : { raakaliha: 1, nahka: 1 };
+      const loot = a.S ? a.S.loot : { liha: 1, nahka: 1 };
       for (const [k, n] of Object.entries(loot)) this.gain(k, n);
       this.sfx.chop();
       this.particles.emit(a.pos.x, a.pos.y + 0.4, a.pos.z, 12, 0x7a1414, { speed: 2, up: 2, life: 0.7 });
@@ -823,8 +824,9 @@ class Game {
       const s = this.inv.slots[this.ui.sel];
       if (s?.k === 'sammunutsoihtu') { s.k = 'soihtu'; this.inv.changed(); this.ui.inv(this.inv); this.sfx.fire(); }
     } else if (focus.kind === 'cook') {
-      this.inv.remove('raakaliha', 1);
-      this.cook = { t: 0, dur: 6, x: focus.target.x, z: focus.target.z };
+      const raw = this.cookable(), [out, dur] = COOKS[raw];
+      this.inv.remove(raw, 1);
+      this.cook = { t: 0, dur, out, x: focus.target.x, z: focus.target.z };
       this.sfx.fire();
       this.ui.inv(this.inv);
     } else if (focus.kind === 'vein') {
@@ -913,16 +915,16 @@ class Game {
   // Syö yksi annos ruokaa k repun paikasta i (tai mistä tahansa). Enintään FOOD_MAX eri ruokaa kerrallaan.
   eatItem(k, i = null) {
     const p = this.player, F = FOODS[k];
-    if (!F) { if (k === 'raakaliha') this.ui.toast('Raakaa lihaa ei syödä. Paista se nuotiolla (E nuotion vieressä).', 'bad'); return false; }
+    if (!F) { if (COOKS[k]) this.ui.toast('Raakaa lihaa ei syödä. Paista se nuotiolla (E nuotion vieressä).', 'bad'); return false; }
     if (!Array.isArray(p.buffs)) p.buffs = [];
     const lasting = F.st || F.hp;
     if (lasting && p.buffs.some((b) => b.k === k)) { this.ui.toast(`Olet jo syönyt ${F.name}. Samaa ruokaa ei voi syödä uudelleen ennen kuin sen vaikutus loppuu.`, 'bad'); return false; }
     if (lasting && p.buffs.length >= FOOD_MAX) { this.ui.toast(`Vatsassa on jo ${FOOD_MAX} ruokaa. Odota, että jonkin vaikutus loppuu.`, 'bad'); return false; }
     if (i != null && this.inv.slots[i]?.k === k) this.inv.takeAt(i); else if (!this.inv.remove(k, 1) && !this.inv.count(k)) return false;
     const parts = [];
-    if (lasting) p.buffs.push({ k, t: BONUS_T });
-    if (F.st) { parts.push(`kestävyys +${F.st} (${BONUS_T / 60} min)`); }
-    if (F.hp) { parts.push(`elinvoima +${Math.round(F.hp * (this.blessed.has('mielikki') ? 1.25 : 1))} (${BONUS_T / 60} min)`); }
+    if (lasting) p.buffs.push({ k, t: foodTime(k) });
+    if (F.st) { parts.push(`kestävyys +${F.st} (${foodTime(k) / 60} min)`); }
+    if (F.hp) { parts.push(`elinvoima +${Math.round(F.hp * (this.blessed.has('mielikki') ? 1.25 : 1))} (${foodTime(k) / 60} min)`); }
     this.updateFood(0);
     p.hp = Math.min(p.maxHp, p.hp + (F.heal || 0) + F.fill * 0.25);   // syödessä vähän elinvoimaa heti (sieni enemmän)
     if (F.heal) parts.push(`parantaa ${F.heal}`);
@@ -932,12 +934,19 @@ class Game {
     return true;
   }
 
+  // Paistettava liha: kädessä valittu, muuten COOKS-järjestyksessä ensimmäinen repussa oleva
+  cookable() {
+    const s = this.ui.selectedItem();
+    return COOKS[s] && this.inv.count(s) ? s : Object.keys(COOKS).find((k) => this.inv.count(k)) || null;
+  }
+
   // F: valittu ruoka, muuten ravitsevin repussa oleva
   eat() {
     const si = this.ui.sel, s = this.inv.slots[si];
     if (s && FOODS[s.k]) { this.eatItem(s.k, si); return; }
-    const best = Object.keys(FOODS).filter((k) => this.inv.count(k)).sort((a, b) => FOODS[b].fill - FOODS[a].fill)[0];
-    if (!best) { this.ui.toast(this.inv.count('raakaliha') ? 'Paista liha nuotiolla ennen syömistä.' : 'Sinulla ei ole ruokaa. Poimi marjoja tai metsästä.', 'bad'); return; }
+    const on = (k) => ((this.player.buffs || []).some((b) => b.k === k) ? 1 : 0);   // jo vaikuttava ruoka viimeiseksi
+    const best = Object.keys(FOODS).filter((k) => this.inv.count(k)).sort((a, b) => on(a) - on(b) || FOODS[b].fill - FOODS[a].fill)[0];
+    if (!best) { this.ui.toast(this.cookable() ? 'Paista liha nuotiolla ennen syömistä.' : 'Sinulla ei ole ruokaa. Poimi marjoja tai metsästä.', 'bad'); return; }
     this.eatItem(best);
   }
 
@@ -1022,7 +1031,7 @@ class Game {
       p.pos.set(this.respawn.x, T.height(this.respawn.x, this.respawn.z) + 0.5, this.respawn.z);
       p.vel.set(0, 0, 0);
       p.hp = p.maxHp * 0.6; p.stamina = p.maxSt; p.alive = true;
-      for (const k of ['mustikka', 'vadelma', 'lakka', 'paisti', 'raakaliha']) { const c = this.inv.count(k); this.inv.remove(k, c - Math.floor(c / 2)); }
+      for (const k of ['mustikka', 'vadelma', 'lakka', 'paisti', 'paistettuliha', 'raakaliha', 'liha']) { const c = this.inv.count(k); this.inv.remove(k, c - Math.floor(c / 2)); }
       p.buffs = []; this.updateFood(0); p.hp = p.maxHp * 0.6;
       this.hiisi.clearAll();
       this.ui.showDeath(false);
@@ -1085,7 +1094,7 @@ class Game {
     else if (focus?.kind === 'carcass') prompt = `<b>[E]</b> ${focus.target.S?.bird ? 'Kyni' : 'Nylje'}: ${focus.target.S ? focus.target.S.name.toLowerCase() : 'jänis'}`;
     else if (focus?.kind === 'drop') { const o = focus.target; prompt = `<b>[E]</b> Poimi: ${itemInfo(o).name.toLowerCase()}${o.n > 1 ? ` (${o.n})` : ''}`; }
     else if (focus?.kind === 'relight') prompt = '<b>[E]</b> Sytytä soihtu nuotiosta';
-    else if (focus?.kind === 'cook') prompt = `<b>[E]</b> Paista liha (${this.inv.count('raakaliha')})`;
+    else if (focus?.kind === 'cook') prompt = `<b>[E]</b> Paista ${ITEMS[this.cookable()].name.toLowerCase()} (${this.inv.count(this.cookable())})`;
     else if (this.cook) prompt = `Liha paistuu… ${Math.ceil(this.cook.dur - this.cook.t)} s`;
     else if (focus?.kind === 'vein') {
       const st = this.veinState(focus.target), pct = Math.round(100 * Math.min(1, (this.world.veinHeat.get(focus.target.id) || 0) / VEIN_HEAT));
@@ -1142,7 +1151,7 @@ class Game {
     if (this.cook) {
       this.cook.t += dt;
       if (Math.random() < dt * 6) this.particles.emit(this.cook.x, T.height(this.cook.x, this.cook.z) + 0.7, this.cook.z, 1, 0xd8d0c0, { speed: 0.2, up: 1.2, grav: 0.5, life: 1.2, glow: 0.3 });
-      if (this.cook.t >= this.cook.dur) { this.cook = null; this.gain('paisti', 1); this.sfx.pick(); }
+      if (this.cook.t >= this.cook.dur) { const out = this.cook.out; this.cook = null; this.gain(out, 1); this.sfx.pick(); }
     }
     // märästä hahmosta tippuu vettä tukasta, leuasta, sormista ja lahkeista (wet.js)
     (this.wetFx ||= new WetDrips(this.scene)).update(dt, p, this);

@@ -37,7 +37,7 @@ const LOOP = new Set(['Idle', 'Walk', 'Fly', 'Glide', 'Hop']);
 const rnd = (a, b) => a + Math.random() * (b - a), wrap = (a) => { while (a > Math.PI) a -= Math.PI * 2; while (a < -Math.PI) a += Math.PI * 2; return a; };
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 // saalis: höyheniä aina, lihaa vähän (pienestä linnusta ei aina riitä paistiksi)
-const loot = (S) => { const o = { hoyhen: 2 + ((Math.random() * 3) | 0) }; if (S.size > 0.9 || Math.random() < 0.5) o.raakaliha = 1; return o; };
+const loot = (S) => { const o = { hoyhen: 2 + ((Math.random() * 3) | 0) }; if (S.size > 0.9 || Math.random() < 0.5) o.liha = 1; return o; };
 const _v = new THREE.Vector3(), _m = new THREE.Matrix4();
 
 let model = null;
