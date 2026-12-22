@@ -2,6 +2,13 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
+## [0.97.0] — 2026-12-22
+### Lisätty
+- **Vaaniminen:** aarnimetsässä hiisi piileskelee puiden takana, hiipii lähemmäs kun et katso ja jähmettyy katsottaessa. Nuotion äärellä olet turvassa.
+- **Jahdin taktiikat:** hiisi ryntää, kiertelee, katkaisee pakoreitin, harhauttaa ja perääntyy. Se luovuttaa, jos pääset karkuun, ja voi paeta haavoittuneena.
+- **Valo:** päivänvaloon joutunut hiisi alkaa palaa ja säntää paniikissa takaisin aarnimetsän pimeyteen.
+- **Tunnelma:** oksien rasahduksia ja hengitystä. Metsä hiljenee vaanijan lähestyessä, ja metsän sydämessä on hämärämpää.
+
 ## [0.96.0] — 2026-12-22
 ### Muutettu
 - **Hiisi on uusittu:** uusi pelottava malli, jolla on sarvet ja hehkuvat silmät, sekä omat animaatiot kävelyyn, juoksuun, karjaisuun, iskuihin, osumaan ja kuolemaan.

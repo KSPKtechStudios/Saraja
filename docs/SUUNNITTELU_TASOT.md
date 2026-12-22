@@ -190,7 +190,7 @@ Kuu on kalevalainen tulkinta: kultainen tai hopeinen, "kumottava" elävä kiekko
 - **Reilu taistelu:** vahinko tulee vasta, kun kynnet osuvat (kynsäisy 0,58 s ja 12 vahinkoa, maahan lyönti 0,86 s ja 18 vahinkoa). Suunta lukittuu 0,22 s ennen osumaa, joten sivulle ehtii väistää.
 - **Jalat eivät luista:** askelten tahti lasketaan todellisesta vauhdista (mitattu tukijalasta: kävely 0,73 m/s, juoksu 2,51 m/s).
 
-## Aarnimetsä pelottavaksi (tulossa)
+## Aarnimetsä pelottavaksi (v0.97.0)
 
 - **Käyttäjän idea:** aarnimetsä ei ole rauhallinen alkubiomi, vaan pelottava ja vaarallinen.
 - **Vaaniminen** (`stalk`, src/hiisi.js): aarnimetsässä hiisi piileskelee puiden takana ja lähestyy, kun pelaaja ei katso. Katsottaessa se jähmettyy tuijottamaan ja vetäytyy noin kolmen sekunnin päästä. Vaanijalla ei ole nimikylttiä.

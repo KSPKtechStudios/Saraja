@@ -2,6 +2,9 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
+## 2026-12-22 — Hiiden vaaniminen ja taktiikat (v0.97.0)
+- Hiisi vaanii aarnimetsässä, vaihtelee jahdin taktiikoita ja pakenee valosta pimeyteen. Näkin malli otettiin talteen, mutta se ei ole vielä pelissä.
+
 ## 2026-12-22 — Hiiden uusi malli (v0.96.0)
 - Käyttäjän tekemä malli `hiisi_kauhu.glb` korvasi vanhan koodilla tehdyn hiiden. Osumahetket ja askelten vauhti mitattiin animaatioiden luista.
 
