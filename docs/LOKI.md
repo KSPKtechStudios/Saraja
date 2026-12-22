@@ -2,6 +2,10 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
+## 2026-12-22 — Rintauintianimaatio (v0.97.1)
+- Vain hahmon uintianimaatio päivitettiin. Kolmesta kuvakulmasta sovitettu käsiveto, kapea potku, nilkan taivutus ja pään kannattelu. 1,68 sekunnin vetokierros vaihtuu pysähtyessä veden polkemiseen. Animaation vaihe on erillään etenemisestä ja kellunnasta.
+- Vertailu v0.97.0:aan Chromiumissa, siemen 77, 25, 30, 60 ja 120 kuvaa/s. Sijainti, vaakanopeus ja kestävyys täsmäsivät 3 784 mittauspisteessä. Testattu myös rantaan nousu ja paluu uimaan.
+
 ## 2026-12-22 — Hiiden vaaniminen ja taktiikat (v0.97.0)
 - Hiisi vaanii aarnimetsässä, vaihtelee jahdin taktiikoita ja pakenee valosta pimeyteen. Näkin malli otettiin talteen, mutta se ei ole vielä pelissä.
 
