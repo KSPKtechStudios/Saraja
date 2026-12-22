@@ -2,6 +2,7 @@
 // Tähdätessä asennot ovat katseen suunnissa [eteen, oikealle, ylös] hartioiden keskeltä, kallistettuna tähtäyksen mukaan.
 import * as THREE from 'three';
 import { shieldArm, faceFrame, leftAxes } from './axe.js';
+import { clavicle, bodyFrame } from './fight.js';
 import { bowParts, makeArrow, BOW_X } from './bow.js';
 
 export const DRAW_T = 0.62, LOOSE_T = 0.42;   // jännitys täyteen ja laukaisun jälkeinen pito (s)
@@ -37,17 +38,23 @@ export function updateBow(m, hand, k, arrow, dt) {
 
 // ---------- Tähtäys ----------
 // t = aika jännityksen alusta, loose = aika laukaisusta (< 0 = ei vielä). Vartalo kylki edellä, vasen käsi suorana, oikea leualle.
-export function bowPose(t, loose) {
-  const up = ease(t / 0.24), d = ease((t - 0.2) / (DRAW_T - 0.2)), r = loose >= 0 ? ease(loose / 0.1) : 0;
-  const L = { p: [m1(0.36, 0.54, up), -0.04, m1(-0.24, 0.05, up)], f: [1, 0.06, 0.02], h: [0.02, 0.1, 1] };
-  const nock = [L.p[0] + BOW_X + 0.01, L.p[1], L.p[2]];
-  const R = { p: [m1(nock[0], 0.06, d) - 0.07 * r, m1(nock[1], 0.05, d) + 0.05 * r, m1(nock[2], 0.07, d) - 0.01 * r], f: [m1(0.75, 0.9, d), m1(-0.6, -0.34, d), 0.06], h: [0, 0.1, 1] };
-  return { L, R, d: loose >= 0 ? 0 : d, tw: -0.72 * up, arrow: loose < 0 && t > 0.16 };
+// out = paluu: 1 = täysi asento, 0 = kädet vyötärön edessä
+export function bowPose(t, loose, out = 1) {
+  const up = ease(t / 0.3) * out, d = ease((t - 0.22) / (DRAW_T - 0.22)) * out, r = loose >= 0 ? ease(loose / 0.1) * out : 0;
+  const L = { f: [1, 0.06, 0.02], h: [0.02, 0.1, 1], k: [0, -0.35 - 0.6 * up, -0.94 + 0.5 * up] };
+  const R = { f: [m1(0.95, 0.82, d), m1(-0.3, -0.5, d), m1(0.05, -0.08, d)], h: [0, m1(-0.6, 0.1, d), 1], k: [m1(-0.1, -0.3, d), m1(0.75, 0.95, d), m1(-0.6, 0.05, d)] };
+  return { L, R, up, dr: d, r, d: loose >= 0 ? 0 : d, tw: -1.25 * up, arrow: loose < 0 && t > 0.16 };
 }
 export const bowLegs = (w, d) => [w, -0.35 * d * w, 0.03 * w];
+// Jousikäsi on suorana olkapäästä tähtäyslinjalle, joten se ei taivu ylös tai alas tähdätessä eikä kävellessä, ja nuoli osoittaa maaliin.
+const REACH = 0.63, LINE = [0.05, 0.08];   // olkapää - ote (m); tähtäyslinja hartioiden keskeltä: oikealle, ylös (leuan korkeus)
 export function bowArms(rp, facing, w, P, pitch, clock) {
-  const D = faceFrame(facing, pitch), s = Math.sin(clock * 2.3) * 0.003;
-  P.L.p[2] += s; P.R.p[2] += s;
+  const D = faceFrame(facing, pitch), s = Math.sin(clock * 2.3) * 0.003, { up, dr: d, r } = P;
+  clavicle(rp, 0, bodyFrame(rp, facing), 0.35 * w, 0); rp.runBones[6].parent.updateMatrixWorld(true);   // jousikäden olkapää kohoaa käden mukana
+  const S = rp.runBones[6].getWorldPosition(V()).sub(bodyFrame(rp, facing).M), x = S.dot(D.FB), y = LINE[0] - S.dot(D.side), z = LINE[1] - S.dot(D.U);
+  const f = x + Math.sqrt(Math.max(0.2, REACH * REACH - y * y - z * z));
+  const L = P.L.p = [m1(0.36, f, up), m1(-0.04, LINE[0], up), m1(-0.24, LINE[1], up) + s];
+  P.R.p = [m1(L[0] + BOW_X + 0.01, 0.075, d) - 0.09 * r, m1(L[1], 0.1, d) + 0.05 * r, m1(L[2], 0.1 + s, d) - 0.01 * r];
   shieldArm(rp, facing, w, P.L, clock, 0, D);
   shieldArm(rp, facing, w, P.R, clock, 1, D);
 }

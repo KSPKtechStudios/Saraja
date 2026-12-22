@@ -2,6 +2,13 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
+## 2026-12-22 — Käsien korjaus ja työkalujen omat speksit (julkaisematon, ohjeet 334-335)
+- Vika: nostossa vasen käsi kulki kaulan läpi, olkapää litistyi ja käsi irtosi varresta. Pienet kuvat kahdesta suunnasta eivät paljastaneet sitä: tarkista asennot läheltä neljästä suunnasta.
+- Louhinta `src/louhinta.js`, kvartsikirveen ja hakun taisteluiskut `src/kaksin.js`: vasen käsi pysyy tyvessä ja oikea liukuu nostossa terää kohti. Entiset `CLEAVES`, `SPIKES` ja `MINE` poistettiin.
+- Jousi: koko vartalo kääntyy kylki edelle (`bowH`), jousikäsi on suorana tähtäyslinjalla kaikissa kulmissa ja kädet laskevat samaa reittiä kuin nousivat (ennen vetokäsi hyppäsi 30 cm yhdessä ruudussa).
+- Työkalut `src/tyokalut.js`: teho, kesto, teroitus ja työvaltti. Kuluma on ruudun kentässä `w` ja säilyy tallennuksessa, kirstussa ja maassa. Vain työisku kuluttaa.
+- Taisteluvaltit poistettiin työkaluilta (kirveet, hakku, lapio, kuokka, soihtu, vasara). Lapio osuu taas yhteen kohteeseen.
+
 ## 2026-12-22 — Puuttuvat iskut, mittarit ja valtit (julkaisematon, ohjeet 332-333)
 - Keihäs `src/spearfight.js`, jousi `src/bowfight.js`, kirveet ja hakku `HACKS`, `CLEAVES`, `SPIKES`, `MINE` (`src/torchfight.js`), torjunnat `GUARDS` (`src/axe.js`).
 - `workTarget` (`src/main.js`) valitsee iskun: puu tai kivi edessä eikä olentoja lähellä = työisku, muuten taisteluisku. Kiven louhinta 1,9 s isku (`louhi`, ennen 1,25 s).

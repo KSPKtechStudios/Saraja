@@ -2,6 +2,7 @@
 // Jokainen paikka on null tai { k: esineen tunniste, n: määrä, f?: astian sisältö (FILLS) }. Esineet pinoutuvat esinekohtaiseen enimmäismäärään.
 
 import { VALTIT } from './valtti.js';
+import { TYOKALUT, tylsa } from './tyokalut.js';
 export const HOTBAR_N = 8;
 export const INV_N = 32;
 export const CHEST_N = 24;   // kirstu: kokonainen repullinen (6 × 4)
@@ -28,13 +29,13 @@ export const ITEMS = {
   sammunutsoihtu: { tag: 'Tervas syttyy vielä.', kind: 'Työkalu', name: 'Sammunut soihtu', stack: 1, desc: 'Vesi sammutti soihdun. Sytytä se uudelleen nuotiosta.' },
   keihas: { tag: 'Pidä peto keihään mitan päässä.', kind: 'Ase', name: 'Keihäs', stack: 1, desc: 'Pitkä varsi ja kivikärki. Pitää pedon mitan päässä.' },
   jousi: { tag: 'Hiljainen kuolema kaukaa.', kind: 'Ase', name: 'Jousi', stack: 1, desc: 'Ampuu puunuolia. Hiiren vasen jännittää, ja pohjassa pitämällä voit tähdätä.' },
-  kivipuukko: { tag: 'Ilman puukkoa saalis on vain ruho.', kind: 'Työkalu', name: 'Kivipuukko', stack: 1, desc: 'Lohkottu kiviterä koivukahvassa. Vain puukolla voi nylkeä saaliin (E ruhon vieressä).' },
+  kivipuukko: { tag: 'Ilman puukkoa saalis on vain ruho.', kind: 'Ase', name: 'Kivipuukko', stack: 1, desc: 'Lohkottu kiviterä koivukahvassa. Vain puukolla voi nylkeä saaliin (E ruhon vieressä).' },
   kivikirves: { tag: 'Alkukantainen, mutta ajaa asiansa.', kind: 'Työkalu', name: 'Kivikirves', stack: 1, desc: 'Terä on lohkottu kivestä. Kaataa nuoret ja pienet puut, mutta kimpoaa järeistä.' },
   nuija: { tag: 'Yksinkertainen kuin kivi, ja yhtä vakuuttava.', kind: 'Ase', name: 'Nuija', stack: 1, desc: 'Raskas puinen nuija, vuoltu hieman kieroon kasvaneesta puusta.' },
   puumiekka: { tag: 'Ei leikkaa, mutta ehtii väliin.', kind: 'Ase', name: 'Puumiekka', stack: 1, desc: 'Tulessa karkaistu koivumiekka. Ajoitettuun torjuntaan on enemmän aikaa kuin muilla aseilla.' },
   puukilpi: { tag: 'Viisi lautaa sinun ja hampaiden välissä.', kind: 'Suoja', name: 'Puukilpi', stack: 1, desc: 'Vasempaan käteen (F tai hiiren oikea repussa). Paljain käsin sillä voi myös työntää.' },
-  kivilapio: { tag: 'Maa antaa periksi, kivi ei.', kind: 'Työkalu', name: 'Kivilapio', stack: 1, desc: 'Ohut liuskelaatta halkaistussa varressa. Kaivaminen ei vielä onnistu.' },
-  kivikuokka: { tag: 'Ensin kuokka, sitten leipä.', kind: 'Työkalu', name: 'Kivikuokka', stack: 1, desc: 'Koivun koukkuhaara ja leveä kiviterä. Viljely ei vielä onnistu.' },
+  kivilapio: { tag: 'Maa antaa periksi, kivi ei.', kind: 'Työkalu', name: 'Kivilapio', stack: 1, desc: 'Ohut liuskelaatta halkaistussa varressa, sidottu nahalla.' },
+  kivikuokka: { tag: 'Ensin kuokka, sitten leipä.', kind: 'Työkalu', name: 'Kivikuokka', stack: 1, desc: 'Koivun koukkuhaara, johon on sidottu leveä kiviterä.' },
   vasara: { tag: 'Kivi kepin päässä. Rakentajan paras ystävä.', kind: 'Työkalu', name: 'Vasara', stack: 1, desc: 'Uurrettu rantakivi vitsalla ja nahkahihnalla varressa. Rakentamiseen.' },
   puunuoli: { tag: 'Suora varsi, terävä pää.', kind: 'Ammus', name: 'Puunuoli', stack: 40, desc: 'Suora varsi ja kivikärki.' },
   // Kvartsiketju (taso 2): suoni kalliossa -> tulenteko (nuotio + vesi tuohiastiasta) -> sarvihakku (avain sarvikuokka) -> kvartsi -> kvartsikirves (avain hiottukirves)
@@ -67,7 +68,7 @@ export const WEAPONS = {
   // suojaSt = torjutun iskun kestävyys (muilla 14)
   puukilpi: { dmg: 8, reach: 2.2, chop: 1, mine: 1, t: 0.75, st: 12, tree: 0.01, huti: 0.7, push: 2.4, suoja: 0.08, suojaSt: 7 },
   // dig = maan työkalu: isku maahan ei ole huti
-  kivilapio: { dmg: 14, reach: 2.6, suoja: 0.28, chop: 1, mine: 1, t: 1.2, st: 14, tree: 0.02, dig: true, kaari: true },
+  kivilapio: { dmg: 14, reach: 2.6, suoja: 0.28, chop: 1, mine: 1, t: 1.2, st: 14, tree: 0.02, dig: true },
   kivikuokka: { dmg: 18, reach: 2.5, suoja: 0.35, chop: 1, mine: 1, t: 1.25, st: 16, tree: 0.03, dig: true },
   keihas: { dmg: 34, reach: 3.3, suoja: 0.25, chop: 1, mine: 1, t: 1.25, tree: 0.02 },
   // soihtu ei ole ase: pieni vahinko ja nopea huitominen, mutta palava soihtu sytyttää osuman saaneen (palo.js)
@@ -82,14 +83,22 @@ export const WEAPONS = {
 };
 
 // Tietoruudun speksit: [nimi, arvo tekstinä, palkin täyttö 0-1 tai null]
-export function itemStats(k, foods) {
+export function itemStats(k, foods, s = null) {
   const W = WEAPONS[k], out = [], pil = (n, d) => n.toFixed(d).replace('.', ',');
-  if (W) {   // kaikille samat neljä, sitten oma valtti
+  const Y = TYOKALUT[k];
+  if (Y) {   // työkalu: tehokkuus, työtahti, kestävyys ja työhön liittyvä valtti
+    if (Y.kesto) {
+      const power = W.axe ? W.chop : W.mine, w = Math.min(Y.kesto, s?.w || 0), rate = 1 / (W.louhi || W.t);
+      out.push(['Tehokkuus', tylsa(s) ? '×' + pil(power / 2, 1) : '×' + power, power / (tylsa(s) ? 2 : 1) / 3], ['Työtahti', pil(rate, 1) + ' / s', rate]);
+      out.push(['Kestävyys', `${Y.kesto - w} / ${Y.kesto}`, 1 - w / Y.kesto]);
+    }
+    out.push([Y.valtti[0], Y.valtti[1], 'valtti', Y.valtti[2]]);
+    if (Y.kesto && s?.w > 0) out.push([`Teroita (1 ${ITEMS[Y.hoito].name.toLowerCase()})`, '', 'nappi']);
+  } else if (W) {   // ase: kaikille samat neljä, sitten oma valtti
     out.push(['Vahinko', String(W.dmg), W.dmg / 36], ['Nopeus', pil(1 / W.t, 1) + ' / s', 1 / W.t / 1.9]);
     out.push(['Ulottuvuus', W.reach > 9 ? 'kauas' : pil(W.reach, 1) + ' m', W.reach / 3.5], ['Torjunta', Math.round((1 - W.suoja) * 100) + ' %', 1 - W.suoja]);
     const V = VALTIT[k];
     if (V) out.push([V.nimi, V.n ? '+' + V.n : V.arvo, 'valtti', V.ehto]);
-    if (W.axe || W.mine > 1) out.push(W.axe ? ['Puunkaato', '×' + W.chop, null] : ['Louhinta', '×' + W.mine, null]);
   } else if (foods[k]) {
     const f = foods[k];
     out.push(['Parantaa heti', '+' + Math.round((f.heal || 0) + f.fill * 0.25), ((f.heal || 0) + f.fill * 0.25) / 30]);
@@ -138,7 +147,9 @@ export const vkey = (s) => (s ? (s.f ? `${s.k}.${s.f}` : s.k) : undefined);
 export const itemInfo = (s) => ({ ...ITEMS[s.k], ...(s.f ? FILLS[s.k]?.[s.f] : null) });
 export const itemInfoKey = (key) => { const [k, f] = (key || '').split('.'); return itemInfo({ k, f }); };
 const same = (a, b) => a.k === b.k && (a.f || null) === (b.f || null);
-const cell = (s) => (s ? (s.f ? [s.k, s.n, s.f] : [s.k, s.n]) : 0);
+const cell = (s) => (s ? (s.w ? [s.k, s.n, s.f || 0, s.w] : s.f ? [s.k, s.n, s.f] : [s.k, s.n]) : 0);
+// sama esine toiseen ruutuun: f = astian sisältö, w = työkalun kuluma (tyokalut.js)
+export const cellOf = (h, n = h.n) => ({ k: h.k, n, ...(h.f ? { f: h.f } : null), ...(h.w ? { w: h.w } : null) });
 // tallennuksesta: vanha "vesiastia" oli oma esineensä (v0.91.7 asti) -> tuohiastia, jossa on vettä
 export function readCell(s) {
   if (!s) return null;
@@ -146,6 +157,7 @@ export function readCell(s) {
   if (!ITEMS[s[0]]) return null;
   const c = { k: s[0], n: s[1] };
   if (s[2] && FILLS[s[0]]?.[s[2]]) c.f = s[2];
+  if (s[3] > 0 && TYOKALUT[s[0]]?.kesto) c.w = +s[3];
   return c;
 }
 export const writeCell = cell;
@@ -182,9 +194,9 @@ export class Inventory {
   }
 
   // lisää ruudullisen { k, n, f } (myös täytetty astia); palauttaa määrän, joka ei mahtunut
-  addCell({ k, n, f }) {
-    if (!f) return this.add(k, n);
-    for (const i of ADD_ORDER) if (n > 0 && !this.slots[i]) { this.slots[i] = { k, n, f }; n = 0; }
+  addCell({ k, n, f, w }) {
+    if (!f && !w) return this.add(k, n);
+    for (const i of ADD_ORDER) if (n > 0 && !this.slots[i]) { this.slots[i] = cellOf({ k, n, f, w }); n = 0; this.found.add(k); }
     this.changed();
     return n;
   }
@@ -282,7 +294,7 @@ export class Inventory {
     }
     for (const j of target) {
       if (s.n <= 0) break;
-      if (!this.at(j)) { this.put(j, s.f ? { k: s.k, n: s.n, f: s.f } : { k: s.k, n: s.n }); s.n = 0; hit.push(j); }
+      if (!this.at(j)) { this.put(j, cellOf(s)); s.n = 0; hit.push(j); }
     }
     if (s.n <= 0) this.put(i, null);
     if (hit.length) this.changed();

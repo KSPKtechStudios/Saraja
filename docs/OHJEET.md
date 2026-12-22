@@ -709,3 +709,5 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
 331. "Pitäisikö sun tehdä kaikille uusille aseille ja työkaluille lyömis- ja puolustusanimaatiot, EI TARVI LAPIOLLE JA KUOKALLE, ja kilven saa vasempaan käteen painamalla F tai inventoryssä hiiren oikeasta equipattua. Myös soihdun saa vasempaan käteen."
 332. "Mitkä työkaluista jäi uupumaan oma blokkaus tai lyönti, vasaraa ei lasketa?" (keihäs, sarvihakku ja jousi kokonaan, kirveet osittain) "Tee kaikki noi, ja hakku tarvii sen kiven louhinta-animaationkin, eli sen hitaan olan takaa louhimisen."
 333. "Lisää ominaisuuksia: haluaisin, että kaikilla aseilla olisi 3 tai 4 kpl jotain universaalia benchmarkkia, esimerkkinä vaikka vahinko, nopeus tms., ja sitten olisi yksi sellainen jokaisen aseen oma bonus tai valttikortti, esim. taaksepäinisku +7."
+334. "Sarvihakulla louhiminen ja jousella ampumine ni kädet iha bugissa."
+335. "Ja sun pitää ymmärtää toi, että vain aseilla on noi valtit ja ominaisuudet, työkaluilla ei. Niillä on taas sitten eri; speksit voisi olla vaikka tehokkuus, kestävyys, ja valtit voisi olla vaikka tyyliin 'puree halkopuuhun'."

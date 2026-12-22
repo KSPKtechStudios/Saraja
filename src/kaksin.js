@@ -1,0 +1,38 @@
+// Kahden käden taisteluiskut: kvartsikirves ja sarvihakku (ohjeet 332 ja 334). Sama tapa kuin louhinnassa (louhinta.js): vasen käsi pysyy
+// varren tyvessä rinnan edessä ja oikea liukuu nostossa ylös kohti terää, joten kumpikaan käsi ei kulje kaulan läpi eikä irtoa varresta.
+// Suunnat vartalon mukaan [eteen, oikealle, ylös] hartioiden keskeltä (axe.js guardArms). Aika on swingT (0-1,5, osuma 0,92).
+import { curve } from './kilpi.js';
+const TYVI = { hiottukirves: -0.17, sarvikuokka: -0.15 };   // vasemman käden ote varressa (m)
+// [vasen käsi 3, varren suunta terään 3, käsien väli, terän suunta 3, vartalon kierto, kumarrus]
+const VALMIS = [0.32, 0.02, -0.36, 0.45, 0.3, 0.8, 0.2, 0.9, 0, -0.45, -0.05, 0.05];
+const YLHAALTA = (n) => [[0.55, 0.3, 0.22, -0.05, -0.56, 0.26, 0.76, 0.33, 0.82, 0, 0.6, -0.48, -0.14], [0.74, 0.4, 0.07, 0.06, 0.05, 0.08, 1, 0.22, 1, 0, -0.05, -0.12, 0.02],
+  [0.92, 0.42, 0, -0.26, 0.9, 0, 0.36, 0.12, 0.36, 0, -0.9, 0.08, 0.3 + 0.08 * n], [1.22, 0.33, -0.01, -0.44, 0.96, 0, -0.16, 0.11, -0.16, 0, -0.96, 0.12, 0.42 + 0.12 * n]];
+const ISKUT = {
+  hiottukirves: [
+    // oikealta olalta viistosti vasemmalle alas
+    [[0.5, 0.29, 0.18, -0.1, -0.6, 0.44, 0.6, 0.32, 0.65, 0, 0.65, -0.55, -0.08], [0.74, 0.4, 0.09, 0.0, 0.12, 0.4, 0.9, 0.22, 0.95, -0.25, 0, -0.12, 0.06],
+      [0.92, 0.42, 0.01, -0.28, 0.9, -0.1, 0.32, 0.12, 0.3, -0.3, -0.88, 0.2, 0.25], [1.22, 0.36, -0.02, -0.44, 0.93, -0.28, -0.12, 0.11, -0.15, -0.12, -0.96, 0.46, 0.34]],
+    // vasemman olan yli oikealle alas
+    [[0.5, 0.3, -0.16, -0.14, -0.45, -0.45, 0.75, 0.18, 0.8, 0.05, 0.5, 0.46, -0.02], [0.74, 0.4, -0.08, -0.08, 0.2, -0.28, 0.92, 0.16, 0.95, 0.2, -0.15, 0.14, 0.08],
+      [0.92, 0.42, 0, -0.28, 0.92, 0.1, 0.26, 0.12, 0.2, 0.5, -0.84, -0.12, 0.24], [1.22, 0.31, 0.07, -0.46, 0.7, 0.6, -0.26, 0.12, -0.35, 0, -0.92, -0.36, 0.3]],
+    YLHAALTA(1),
+  ],
+  sarvikuokka: [
+    YLHAALTA(0),
+    // vaakaan oikealta: piikki koukkaa sivusta
+    [[0.5, 0.31, 0.16, -0.2, -0.25, 0.9, 0.36, 0.28, 0.95, 0.25, 0.05, -0.58, 0], [0.74, 0.41, 0.09, -0.2, 0.45, 0.8, 0.28, 0.2, 0.85, -0.5, 0, -0.16, 0.1],
+      [0.92, 0.42, 0, -0.26, 0.96, 0.08, 0.2, 0.12, 0.08, -0.98, -0.1, 0.2, 0.2], [1.22, 0.3, -0.09, -0.32, 0.66, -0.72, 0.1, 0.12, -0.72, -0.66, 0, 0.46, 0.22]],
+  ],
+};
+export const isKaksin = (k) => !!ISKUT[k];
+// Uusi isku alkaa siitä asennosta, johon edellinen jäi. sw = { id, n, t } tai null (iskujen välissä valmiina)
+export function kaksinMotion(rp, k, sw) {
+  const M = rp.kkM ||= { id: -1, x: VALMIS };
+  if (!(rp.kaksinP > 0.02)) M.x = VALMIS;
+  if (sw) {
+    if (M.id !== sw.id) { M.id = sw.id; M.from = M.x; }
+    M.x = curve([[0, ...M.from], ...ISKUT[k][sw.n % ISKUT[k].length], [1.5, ...VALMIS]], sw.t);
+  }
+  const [a, b, c, d, e, f, g, ...r] = M.x, q = g / 2 / Math.hypot(d, e, f), y = TYVI[k];
+  return { G: { c: [a + d * q, b + e * q, c + f * q], dir: [d, e, f], e: r.slice(0, 3), gripR: y + g, gripL: y, thumb: 1 }, tw: r[3], ln: r[4], w: 1 };
+}

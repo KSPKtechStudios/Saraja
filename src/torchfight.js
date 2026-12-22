@@ -87,33 +87,6 @@ const HACKS = [
     hit: { olka: [0.8, 0.04, -0.5], kyyn: [0.9, -0.18, -0.24], varsi: [0.82, 0.02, 0.5] },
     end: { olka: [0.6, 0.04, -0.8], kyyn: [0.8, -0.26, -0.5], varsi: [0.9, 0, 0.1] }, tw: [-0.2, 0.12, 0.08], ln: [-0.14, 0.26, 0.38] },
 ];
-// Kvartsikirves taistelussa: raskas, aina kaksin käsin. Leveät viistot kaaret kummaltakin olalta ja syvä halkaisu ylhäältä.
-const CLEAVES = [
-  { up: { olka: [0.62, 0.6, 0.2], kyyn: [0.02, -0.02, 1], varsi: [-0.6, 0.6, 0.5] },
-    hit: { olka: [0.76, 0, -0.56], kyyn: [0.86, -0.36, -0.2], varsi: [0.84, -0.3, 0.42] },
-    end: { olka: [0.54, -0.2, -0.78], kyyn: [0.58, -0.66, -0.46], varsi: [0.4, -0.88, -0.1] }, tw: [-0.6, 0.34, 0.62], ln: [-0.08, 0.24, 0.34] },
-  { up: { olka: [0.78, -0.34, 0.14], kyyn: [0.12, -0.66, 0.76], varsi: [-0.45, -0.6, 0.6] },
-    hit: { olka: [0.78, 0.06, -0.52], kyyn: [0.92, 0.02, -0.2], varsi: [0.84, 0.16, 0.45] },
-    end: { olka: [0.56, 0.3, -0.76], kyyn: [0.72, 0.4, -0.52], varsi: [0.66, 0.6, -0.12] }, tw: [0.6, -0.14, -0.5], ln: [0, 0.24, 0.32] },
-  { up: { olka: [0.78, 0.16, 0.56], kyyn: [0.04, -0.3, 0.95], varsi: [-0.86, 0, 0.45] },
-    hit: { olka: [0.78, 0, -0.52], kyyn: [0.88, -0.24, -0.34], varsi: [0.86, 0, 0.42] },
-    end: { olka: [0.54, 0, -0.84], kyyn: [0.7, -0.26, -0.66], varsi: [0.96, 0, -0.1] }, tw: [-0.12, 0.08, 0.05], ln: [-0.18, 0.36, 0.56] },
-];
-// Sarvihakku taistelussa: piikki edellä alas, ja toinen isku koukkaa vaakaan oikealta. Kaksin käsin.
-const SPIKES = [
-  { up: { olka: [0.7, 0.4, 0.42], kyyn: [0.02, -0.16, 1], varsi: [-0.7, 0.25, 0.65] },
-    hit: { olka: [0.8, 0.02, -0.46], kyyn: [0.9, -0.24, -0.2], varsi: [0.76, -0.06, 0.6] },
-    end: { olka: [0.58, 0, -0.8], kyyn: [0.76, -0.3, -0.52], varsi: [0.92, -0.1, 0.16] }, tw: [-0.34, 0.14, 0.2], ln: [-0.14, 0.3, 0.42] },
-  { up: { olka: [0.5, 0.62, -0.42], kyyn: [0.36, 0.3, 0.86], varsi: [-0.3, 0.85, 0.42] },
-    hit: { olka: [0.78, 0.04, -0.56], kyyn: [0.88, -0.36, 0], varsi: [0.72, 0.1, 0.62] },
-    end: { olka: [0.6, -0.16, -0.72], kyyn: [0.62, -0.72, -0.1], varsi: [0.3, -0.6, 0.6] }, tw: [-0.62, 0.3, 0.56], ln: [0, 0.2, 0.22] },
-];
-// Louhinta (ohje 332): hakku painuu hitaasti oikean olan yli selän taakse, vartalo kiertyy ja taipuu mukaan, ja isku tulee koko painolla alas.
-const MINE = [
-  { up: { olka: [0.5, 0.62, 0.34], kyyn: [-0.42, -0.36, 0.83], varsi: [-0.94, 0.12, 0.2] },
-    hit: { olka: [0.8, 0.02, -0.5], kyyn: [0.9, -0.24, -0.24], varsi: [0.8, -0.06, 0.5] },
-    end: { olka: [0.56, 0, -0.82], kyyn: [0.74, -0.3, -0.56], varsi: [0.95, -0.1, 0.05] }, tw: [-0.62, 0.12, 0.2], ln: [-0.32, 0.36, 0.54] },
-];
 const KBLOCK = { olka: [0.5, 0.2, -0.84], kyyn: [0.74, -0.5, 0.42], varsi: [0.1, -0.52, 0.85] };   // terä rinnan edessä poikittain, vasen kyynärvarsi kilpenä
 const KREADY = { olka: [0.3, 0.26, -0.92], kyyn: [0.92, -0.1, 0.12], varsi: [0.7, -0.1, 0.72] };
 const BLOCK = { olka: [0.84, -0.16, -0.44], kyyn: [0.9, -0.36, -0.06], varsi: [0.62, -0.3, 0.62] };
@@ -122,10 +95,10 @@ export const mixArm = (a, b, k) => { const o = {}; for (const n of ['olka', 'kyy
 const m1 = (a, b, k) => a + (b - a) * k;
 // asento yhtenä 11 luvun rivinä: olka, kyyn, varsi, vartalon kierto ja kumarrus
 const flat = (P, tw, ln) => [...P.olka, ...P.kyyn, ...P.varsi, tw, ln], pose = (x) => ({ olka: x.slice(0, 3), kyyn: x.slice(3, 6), varsi: x.slice(6, 9) });
-const KEYS = [...SWINGS, ...STABS, ...MAULS, ...CUTS, ...HOE, ...HACKS, ...CLEAVES, ...SPIKES, ...MINE].map((S) => ['up', 'hit', 'end'].map((n, i) => flat(S[n], S.tw[i], S.ln[i])));   // 0-2 soihtu, 3-5 puukko, 6-8 nuija, 9-11 puumiekka, 12 kivikuokka, 13-15 kivikirves, 16-18 kvartsikirves, 19-20 sarvihakku
-export const KIND = { nuija: 6, puumiekka: 9, kivikuokka: 12, kivikirves: 13, hiottukirves: 16, sarvikuokka: 19 }, isTwo = (n) => n === 15 || n > 15;   // isTwo: kaksin käsin alusta loppuun
+const KEYS = [...SWINGS, ...STABS, ...MAULS, ...CUTS, ...HOE, ...HACKS].map((S) => ['up', 'hit', 'end'].map((n, i) => flat(S[n], S.tw[i], S.ln[i])));   // 0-2 soihtu, 3-5 puukko, 6-8 nuija, 9-11 puumiekka, 12 kivikuokka, 13-15 kivikirves, 16-18 kvartsikirves, 19-20 sarvihakku
+export const KIND = { nuija: 6, puumiekka: 9, kivikuokka: 12, kivikirves: 13}, isTwo = (n) => n === 15 || n > 15;   // isTwo: kaksin käsin alusta loppuun
 // [noston loppu, läpiviennin loppu, paluun kesto]: nuijan nosto on pitkä, isku kiihtyy nopeasti ja paino vie vielä osuman jälkeen
-const TIME = KEYS.map((_, i) => i > 20 ? [0.66, 1.2, 0.8] : i > 12 ? [0.55, 1.24, 0.8] : i > 11 ? [0.54, 1.2, 0.34] : i > 8 ? [0.5, 1.18, 0.74] : i > 5 ? [0.54, 1.26, 0.8] : [UP, END, BACK]);
+const TIME = KEYS.map((_, i) => i > 12 ? [0.55, 1.24, 0.8] : i > 11 ? [0.54, 1.2, 0.34] : i > 8 ? [0.5, 1.18, 0.74] : i > 5 ? [0.54, 1.26, 0.8] : [UP, END, BACK]);
 export const knifeReady = () => KREADY;
 // käyrä paikasta a (vauhti va) paikkaan b (vauhti vb) ajassa T
 const herm = (a, va, b, vb, T, u) => { const u2 = u * u, u3 = u2 * u; return a * (2 * u3 - 3 * u2 + 1) + va * T * (u3 - 2 * u2 + u) + b * (3 * u2 - 2 * u3) + vb * T * (u3 - u2); };

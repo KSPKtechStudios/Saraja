@@ -75,8 +75,8 @@ export class Drops {
 
   remove(d) { this.scene.remove(d.g); const i = this.list.indexOf(d); if (i >= 0) this.list.splice(i, 1); }
 
-  toJSON() { return this.list.map((d) => [d.k, d.n, d.f || 0, +d.pos.x.toFixed(2), +d.pos.z.toFixed(2), +d.pos.y.toFixed(2)]); }
+  toJSON() { return this.list.map((d) => [d.k, d.n, d.f || 0, +d.pos.x.toFixed(2), +d.pos.z.toFixed(2), +d.pos.y.toFixed(2), d.w || 0]); }
   load(a) {
-    for (const [k, n, f, x, z, y] of Array.isArray(a) ? a : []) if (ITEMS[k] && n > 0 && isFinite(x + z)) { const d = this.add(k, n, FILLS[k]?.[f] ? f : null, x, 0, z); if (y > d.pos.y || d.pos.y - y > 3) { d.pos.y = y; d.g.position.y = y; } }
+    for (const [k, n, f, x, z, y, w] of Array.isArray(a) ? a : []) if (ITEMS[k] && n > 0 && isFinite(x + z)) { const d = this.add(k, n, FILLS[k]?.[f] ? f : null, x, 0, z); d.w = w || 0; if (y > d.pos.y || d.pos.y - y > 3) { d.pos.y = y; d.g.position.y = y; } }
   }
 }

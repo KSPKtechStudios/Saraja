@@ -44,15 +44,24 @@ raaka-aineen saaminen vaatii edellisen tason työkaluilla tehtyä työtä, ei pe
 | kivipuukko | 11 | 1,8/s | 2,0 m | 45 % | Selkäisku +7: kohde on selin |
 | puumiekka | 17 | 1,4/s | 2,7 m | 80 % | Vastaisku +12: heti ajoitetun torjunnan jälkeen |
 | nuija | 25 | 1,1/s | 2,4 m | 75 % | Kolmas isku +12: joka kolmas perättäinen osuma |
-| kivikirves | 25 | 0,8/s | 2,4 m | 70 % | Avausisku +10: vahingoittumaton kohde |
-| kvartsikirves | 30 | 0,8/s | 2,4 m | 73 % | Viimeistely +15: kohteella alle kolmannes elinvoimasta |
 | keihäs | 34 | 0,8/s | 3,3 m | 75 % | Kärjen mitta +9: kohde yli 2,2 m päässä |
 | jousi | 30 | 1,0/s | kauas | 50 % | Yllätys +15: kohde ei ole huomannut |
-| sarvihakku | 22 | 0,8/s | 2,4 m | 70 % | Väliinisku +12: kohde on juuri lyömässä |
-| kivikuokka | 18 | 0,8/s | 2,5 m | 65 % | Koukkaus +10: karkaava kohde |
-| kivilapio | 14 | 0,8/s | 2,6 m | 72 % | Kaari-isku: osuu kaikkiin edessä |
 | puukilpi | 8 | 1,3/s | 2,2 m | 92 % | Tönäisy ×2,4 |
-| soihtu | 8 | 1,2/s | 2,4 m | 55 % | Tulenpurema: sytyttää, 4 vahinkoa sekunnissa |
+
+## Työkalujen speksit ja valtit (ohje 335)
+- **[PÄÄTETTY]** Taistelumittarit ja taisteluvaltit ovat vain aseilla. Työkaluilla on tehokkuus, työtahti ja kestävyys sekä oma valtti, joka auttaa työssä (`src/tyokalut.js`).
+- Työkalu ei hajoa. Tylsänä se puree puolet huonommin, kunnes se teroitetaan. Taistelu ei kuluta terää. (Oma ehdotus, luvut saa säätää.)
+- Työkalulla voi yhä lyödä vihollista, mutta ilman etuja.
+
+| Työkalu | Tehokkuus | Työtahti | Kestävyys | Teroitus | Valtti |
+|---|---|---|---|---|---|
+| kivikirves | ×2 | 0,8/s | 120 iskua | 1 kivi | Puree nuoreen puuhun +1 |
+| kvartsikirves | ×3 | 0,8/s | 300 iskua | 1 kvartsi | Puree hirsipuuhun +1 (honka, kelo, konkelo) |
+| sarvihakku | ×2 | 0,5/s | 160 iskua | 1 kivi | Puree kvartsiin: ainoa, joka irrottaa sen |
+| kivilapio | – | – | – | – | Puree pehmeään maahan (tulossa) |
+| kivikuokka | – | – | – | – | Puree peltomaahan (tulossa) |
+| vasara | – | – | – | – | Rakentajan käsi |
+| soihtu | – | – | – | – | Tarttuva tuli |
 
 - **Työisku ja taisteluisku (ohje 332):** sama työkalu lyö puuhun ja kiveen hitaasti olan takaa ja vihollista vastaan nopeammin. Peli valitsee sen mukaan, mitä edessä on.
 

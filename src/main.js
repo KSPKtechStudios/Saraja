@@ -35,6 +35,7 @@ import { TouchControls, isTouchDevice } from './touch.js';
 import { GODS, INTRO, ITEM_NAMES } from './lore.js';
 import { Inventory, ITEMS, WEAPONS, itemInfo } from './inventory.js';
 import { valtti } from './valtti.js';
+import { TYOKALUT, tylsa, teho } from './tyokalut.js';
 
 // inventaarion ollessa auki pelaajan ohjaus on vapaa (ukko seisoo paikallaan, maailma jatkaa)
 const NULL_INPUT = { down: () => false, consume: () => false, moveX: 0, moveZ: 0, moveMag: 0 };
@@ -630,7 +631,6 @@ class Game {
     const W = (fist ? null : WEAPONS[wpn]) || WEAPONS._nyrkki, reach = W.reach;
     // vahinko = aseen vahinko + valtti, jos sen ehto täyttyy (valtti.js); valtin osuma näkyy keltaisena lukuna
     const lyo = (kind, o, d, fn, extra = 0) => { const v = fist ? 0 : valtti(wpn, kind, o, p, d); osuma.valtti = v > 0; try { fn(W.dmg + v + extra); } finally { osuma.valtti = false; } fire(kind, o); };
-    const arc = W.kaari ? 0 : 0.3;   // kaari = isku pyyhkäisee koko edustan ja osuu kaikkiin
     const fx = Math.sin(p.facing), fz = Math.cos(p.facing);
     let hitAny = false;
     const wall = (o, h) => Math.hypot(o.pos.x - p.pos.x, o.pos.z - p.pos.z) < 5 && this.builds?.wallBetween(p.pos, o.pos, 1.25, h);   // seinän läpi ei lyödä
@@ -638,44 +638,43 @@ class Game {
       if (h.dead) continue;
       if (wall(h, 1.2)) continue;
       const dx = h.pos.x - p.pos.x, dz = h.pos.z - p.pos.z, d = Math.hypot(dx, dz);
-      if (d < reach + (wpn === 'kivipuukko' ? 0.4 : 0.3) && (dx * fx + dz * fz) / Math.max(d, 0.01) > arc + 0.05) {
+      if (d < reach + (wpn === 'kivipuukko' ? 0.4 : 0.3) && (dx * fx + dz * fz) / Math.max(d, 0.01) > 0.35) {
         lyo('hiisi', h, d, (n) => this.hiisi.damage(h, n, fx * push, fz * push), this.blessed.has('ukko') ? (fist ? 5 : 10) : 0);
         if (h.dead) this.ui.toast('Hiisi hajosi savuksi.', 'good');
         hitAny = true;
       }
     }
-    if (hitAny && !W.kaari) return 'osuma';
+    if (hitAny) return 'osuma';
     // metsästys: lyönti tai keihäs eläimeen tai jänikseen edessä
     for (const a of this.animals.list) {
       if (a.dead) continue;
       if (wall(a, 1)) continue;
       const dx = a.pos.x - p.pos.x, dz = a.pos.z - p.pos.z, d = Math.hypot(dx, dz) - a.S.r * a.s;
-      if (d < reach && (dx * fx + dz * fz) / Math.max(Math.hypot(dx, dz), 0.01) > arc) { lyo('animal', a, d, (n) => this.animals.damage(a, n, p.pos.x, p.pos.z, this)); if (!W.kaari) return 'osuma'; hitAny = true; }
+      if (d < reach && (dx * fx + dz * fz) / Math.max(Math.hypot(dx, dz), 0.01) > 0.3) { lyo('animal', a, d, (n) => this.animals.damage(a, n, p.pos.x, p.pos.z, this)); return 'osuma'; }
     }
     for (const h of this.hares.list) {
       if (h.dead) continue;
       if (wall(h, 0.4)) continue;
       const dx = h.pos.x - p.pos.x, dz = h.pos.z - p.pos.z, d = Math.hypot(dx, dz);
-      if (d < reach && (dx * fx + dz * fz) / Math.max(d, 0.01) > arc) { lyo('hare', h, d, (n) => this.hares.damage(h, n, p.pos.x, p.pos.z, this)); if (!W.kaari) return 'osuma'; hitAny = true; }
+      if (d < reach && (dx * fx + dz * fz) / Math.max(d, 0.01) > 0.3) { lyo('hare', h, d, (n) => this.hares.damage(h, n, p.pos.x, p.pos.z, this)); return 'osuma'; }
     }
     for (const w of this.wolves.list) {
       if (w.dead) continue;
       if (wall(w, 0.7)) continue;
       const dx = w.pos.x - p.pos.x, dz = w.pos.z - p.pos.z, d = Math.hypot(dx, dz) - 0.35;
-      if (d < reach && (dx * fx + dz * fz) / Math.max(Math.hypot(dx, dz), 0.01) > arc) { lyo('wolf', w, d, (n) => this.wolves.damage(w, n, fx * push, fz * push, this)); if (!W.kaari) return 'osuma'; hitAny = true; }
+      if (d < reach && (dx * fx + dz * fz) / Math.max(Math.hypot(dx, dz), 0.01) > 0.3) { lyo('wolf', w, d, (n) => this.wolves.damage(w, n, fx * push, fz * push, this)); return 'osuma'; }
     }
     for (const m of this.maahiset.list) {
       if (m.dead || m.st === 'dive') continue;
       if (wall(m, 0.6)) continue;
       const dx = m.pos.x - p.pos.x, dz = m.pos.z - p.pos.z, d = Math.hypot(dx, dz);
-      if (d < reach && (dx * fx + dz * fz) / Math.max(d, 0.01) > arc + 0.05) { lyo('maahinen', m, d, (n) => this.maahiset.damage(m, Math.min(30, n), fx * push, fz * push, this)); if (!W.kaari) return 'osuma'; hitAny = true; }
+      if (d < reach && (dx * fx + dz * fz) / Math.max(d, 0.01) > 0.35) { lyo('maahinen', m, d, (n) => this.maahiset.damage(m, Math.min(30, n), fx * push, fz * push, this)); return 'osuma'; }
     }
     for (const b of this.wild.list) {
       if (b.dead || b.pos.y > p.pos.y + 2.6) continue;
       const dx = b.pos.x - p.pos.x, dz = b.pos.z - p.pos.z, d = Math.hypot(dx, dz);
       if (d < reach && (dx * fx + dz * fz) / Math.max(d, 0.01) > 0.55) { lyo('bird', b, d, (n) => this.wild.damage(b, n, p.pos.x, p.pos.z, this)); return 'osuma'; }
     }
-    if (hitAny) return 'osuma';
     const best = this.swingItem(fx, fz);
     if (!best && W.dig && p.onGround) {   // lapio ja kuokka iskeytyvät maahan
       const q = [p.pos.x + fx * 0.95, p.pos.z + fz * 0.95], y = this.world.terrain.height(q[0], q[1]);
@@ -683,7 +682,8 @@ class Game {
     }
     if (!best) return this.missed(fist, W, reach, fx, fz) ? 'huti' : undefined;
     const def = TYPES[best.type];
-    if (def.vein) { this.hitVein(best, W); return; }
+    const cell = fist ? null : this.inv.slots[this.ui.sel], tool = cell?.k === wpn ? cell : null;   // terä kuluu vain työssä, ei taistelussa
+    if (def.vein) { this.hitVein(best, W, tool); return; }
     if (W.axe && (best.tier ?? def.tier ?? 1) > (this.dev?.axe2 ? 2 : W.tier || 1)) {   // järeä tai kova puu: kivikauden terä kimpoaa
       this.sfx.stone(); this.particles.emit(best.x, Math.max(best.y, p.pos.y) + 1, best.z, 5, 0xd8d0b8, { speed: 2, up: 2 });
       if (!(this.hardT > performance.now())) { this.hardT = performance.now() + 4000; this.ui.toast(`Terä kimpoaa. ${def.tier >= 2 && ['honka', 'kelo', 'konkelo'].includes(best.type) ? 'Puu on liian kova' : 'Puu on liian järeä'} kivikirveelle: tarvitset paremman kirveen. Kivikirveellä kaatuvat nuoret ja pienet puut.`, 'bad'); }
@@ -692,7 +692,8 @@ class Game {
     // kirves kaataa puuta, vasara louhii kiveä; nyrkki ja muut välineet kaatavat vain pehmeät taimet ja suopuut,
     // isoon puuhun ne tekevät naarmun (WEAPONS.tree). Puu ei toivu iskuista.
     const now = performance.now();
-    best.hp -= def.rock ? W.mine : (W.axe || def.soft) ? W.chop : (W.tree ?? 0.02);
+    best.hp -= def.rock ? (W.pry ? teho(tool, W.mine, best, def) : W.mine) : (W.axe || def.soft) ? teho(tool, W.chop, best, def) : (W.tree ?? 0.02);
+    if (def.rock ? W.pry : W.axe) this.wear(tool);
     if (!def.rock && !W.axe && !def.soft && !(this.fistT > now)) { this.fistT = now + 6000; this.ui.toast(`${WEAPONS[wpn] ? 'Tällä työkalulla' : 'Nyrkein'} ei isoa puuta kaadeta. Tarvitset kirveen; taimia ja suopuita saa ilmankin.`); }
     const hy = Math.max(best.y, p.pos.y) + 1;
     if (!def.rock) { this.sfx.chop(); this.particles.emit(best.x, hy, best.z, 8, 0xc9a26b, { speed: 3, up: 3 }); }
@@ -728,7 +729,7 @@ class Game {
   veinFire(v) { return this.campfires.lit.some((f) => Math.hypot(f.x - v.x, f.z - v.z) < 3.4); }
   veinPos(v, out = 0.12) { return [v.x + (v.nx || 0) * out, v.y, v.z + (v.nz || 0) * out]; }
 
-  hitVein(v, W) {
+  hitVein(v, W, tool = null) {
     const now = performance.now(), [x, y, z] = this.veinPos(v), st = this.veinState(v);
     this.sfx.stone();
     if (st !== 'cracked' || !W.pry) {
@@ -741,7 +742,7 @@ class Game {
       }
       return;
     }
-    v.hp -= W.mine || 1;
+    v.hp -= teho(tool, W.mine || 1, v, {}); this.wear(tool);
     this.particles.emit(x, y, z, 10, 0xeeeeea, { speed: 3, up: 3, life: 0.6 });
     if (v.hp > 0) return;
     this.world.removeItem(v);
@@ -937,16 +938,30 @@ class Game {
   }
 
   // Esine maahan pelaajan eteen (reppu: raahaus paneelien ohi tai Q, peli: Q)
-  dropItem(k, n, f = null) {
+  // Työkalu kuluu yhden iskun verran (tyokalut.js). Tylsä terä ei hajoa, vaan puree puolet huonommin.
+  wear(s) {
+    const Y = s && TYOKALUT[s.k]; if (!Y?.kesto || tylsa(s)) return;
+    s.w = (s.w || 0) + 1; this.inv.changed();
+    if (tylsa(s)) this.ui.toast(`${ITEMS[s.k].name} tylsyi. Teroita se repussa: 1 ${ITEMS[Y.hoito].name.toLowerCase()}.`, 'bad');
+  }
+  sharpen(i) {
+    const s = this.inv.slots[i], Y = s && TYOKALUT[s.k]; if (!Y?.kesto || !s.w) return false;
+    if (!this.inv.remove(Y.hoito, 1)) { this.ui.toast(`Teroitukseen tarvitaan 1 ${ITEMS[Y.hoito].name.toLowerCase()}.`, 'bad'); return false; }
+    delete s.w; this.inv.changed(); this.ui.inv(this.inv); this.sfx.stone();
+    this.ui.toast(`${ITEMS[s.k].name} on taas terävä.`, 'good');
+    return true;
+  }
+
+  dropItem(k, n, f = null, w = 0) {
     const p = this.player, a = p.facing, s = 1.7;
     if (this.state !== 'play' || !p.alive) return false;
-    this.drops.add(k, n, f, p.pos.x + Math.sin(a) * 0.4, p.pos.y + 1.05, p.pos.z + Math.cos(a) * 0.4, { x: Math.sin(a) * s + p.vel.x * 0.4, y: 1.6, z: Math.cos(a) * s + p.vel.z * 0.4 });
+    this.drops.add(k, n, f, p.pos.x + Math.sin(a) * 0.4, p.pos.y + 1.05, p.pos.z + Math.cos(a) * 0.4, { x: Math.sin(a) * s + p.vel.x * 0.4, y: 1.6, z: Math.cos(a) * s + p.vel.z * 0.4 }).w = w || 0;
     this.sfx.swish();
     return true;
   }
   dropSelected() {
     const i = this.ui.sel, s = this.inv.slots[i];
-    if (!s || !this.dropItem(s.k, 1, s.f || null)) return;
+    if (!s || !this.dropItem(s.k, 1, s.f || null, s.w)) return;
     if (--s.n <= 0) this.inv.slots[i] = null;
     this.inv.changed(); this.ui.inv(this.inv);
   }

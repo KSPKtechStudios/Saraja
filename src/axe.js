@@ -724,7 +724,7 @@ function clampWrist(lo, hand, axes) {
   hand.quaternion.copy(_cq2.invert().multiply(_cq));
   hand.updateMatrixWorld(true);
 }
-function placeArm(up, lo, hand, tw, wrist, Rw, axes, rest, F, sd, dev, low, H, G) {
+function placeArm(up, lo, hand, tw, wrist, Rw, axes, rest, F, sd, dev, low, H, G, elbow = null) {   // elbow = toivottu kyynärpään suunta maailmassa
   const fingers = axes.f;
   lo.getWorldPosition(_pa); hand.getWorldPosition(_pb);
   const lb = _pa.distanceTo(_pb);
@@ -735,6 +735,7 @@ function placeArm(up, lo, hand, tw, wrist, Rw, axes, rest, F, sd, dev, low, H, G
   // luonteva kyynärpään suunta: alas ja vähän ulos; iskussa ja osumassa alas, taakse ja ulos (kohti lantiota)
   const pole = _pa.copy(F.U).multiplyScalar(-1).addScaledVector(F.side, 0.45 * sd).addScaledVector(F.FB, -0.1).normalize();
   if (low > 0) pole.multiplyScalar(1 - low).addScaledVector(_pb.copy(F.U).multiplyScalar(-0.85).addScaledVector(F.FB, -0.3).addScaledVector(F.side, 0.35 * sd).normalize(), low);
+  if (elbow) pole.copy(elbow);
   pole.normalize();
   // kyynärpää valitaan: ei vartalon tai pään läpi, ranne korkeintaan vähän taittunut, muuten luontevin suunta
   // Lisäksi kyynärvarren kierto mitataan oikeasti ratkaisemalla käsivarsi jokaiselle ehdokkaalle: kun kyynärpää kääntyy,
@@ -1069,7 +1070,7 @@ export function shieldArm(rp, facing, w, S, clock, sd = 0, D = null) {   // D = 
   const q = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(f, h, new THREE.Vector3().crossVectors(f, h))
     .multiply(new THREE.Matrix4().makeBasis(axes.f, axes.k, new THREE.Vector3().crossVectors(axes.f, axes.k)).transpose()));
   const g = F.M.clone().add(dir(S.p)), wr = g.clone().sub(axes.grip.clone().multiplyScalar(hand.getWorldScale(new THREE.Vector3()).x).applyQuaternion(q));
-  placeArm(up, lo, hand, rp.laTw[sd], wr, q, axes, save[2], F, sd ? 1 : -1, 0, 0, H, g);
+  placeArm(up, lo, hand, rp.laTw[sd], wr, q, axes, save[2], F, sd ? 1 : -1, 0, 0, H, g, S.k ? dir(S.k) : null);
   list.forEach((b, i) => { if (!b) return; const r = b.quaternion.clone(); b.quaternion.copy(save[i]).slerp(r, w); });
   up.updateMatrixWorld(true);
 }
