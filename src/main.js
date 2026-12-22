@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { World, TYPES, CRACKED } from './world.js';
 import { WATER_LEVEL, BIOME_NAMES, BIOME } from './terrain.js';
 import { Player } from './player.js';
-import { HiisiManager } from './hiisi.js';
+import { HiisiManager, loadHiisiModel } from './hiisi.js';
 import { AnimalManager, loadAnimalModels } from './animals.js';
 import { HareManager, loadHareModel } from './hares.js';
 import { BuildUI } from './buildui.js';
@@ -1345,6 +1345,7 @@ console.error = (...a) => { origError(...a); reportError(a.map((x) => (x && x.me
 Promise.all([
   loadTreeModels().catch((e) => console.error('Puumallien lataus epäonnistui, käytetään varamalleja', e)),
   loadAnimalModels().catch((e) => console.error('Eläinmallien lataus epäonnistui', e)),
+  loadHiisiModel().catch((e) => console.error('Hiiden lataus epäonnistui', e)),
   loadHareModel().catch((e) => console.error('Jäniksen lataus epäonnistui', e)),
 ])
   .finally(() => { window.__saraja = new Game(); });

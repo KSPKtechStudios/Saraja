@@ -183,9 +183,14 @@ Kuu on kalevalainen tulkinta: kultainen tai hopeinen, "kumottava" elävä kiekko
 - **Seuraavaksi:** nuijan oma iskuanimaatio (nyt sama kuin kirveellä), sitten muiden aseiden ja työkalujen otteet ja iskut.
 - **Vasara (v0.95.0):** yhden käden rakennusisku, kun pala asetetaan tai puretaan. Nosto korvan viereen, nopea isku ja pieni kimmahdus. Pala ilmestyy ja ääni kuuluu osumahetkellä (0,21 s). Hahmo kääntyy palaan päin, ja isku suuntautuu palan korkeudelle. Nopea klikkaus jatkaa suoraan uuteen iskuun. Koodi: `hammerPhase` (src/hammer.js), `startHammer` (src/player.js), `commit` ja `dismantle` (src/builds.js).
 
-## Hiisi ja aarnimetsä (idea, ei vielä pelissä)
+## Hiisi (tulossa)
 
-- **Käyttäjän idea:** aarnimetsä ei ole rauhallinen alkubiomi, vaan pelottava ja vaarallinen. Hiisi on tarkoituksella pelottava.
-- **Malli:** `assets/models/hiisi_kauhu.glb`, käyttäjän oma. Noin 3 m sarvineen, 7 692 kolmiota, 29 luuta, yksi materiaali ja hehkuvat silmät.
-- **Animaatiot:** Idle, Walk, Run, Roar, Attack_Swipe, Attack_Slam, Hit, Death.
-- **Huomio liitettäessä:** nykyinen hiisi (src/hiisi.js) liikkuu 3,7 m/s, mutta mallin juoksu vastaa arviolta noin 2,3 m/s. Animaation nopeus pitää sovittaa vauhtiin, etteivät jalat luista.
+- **Malli:** `assets/models/hiisi_kauhu.glb`, käyttäjän oma. Pelissä 2,3–2,8 m sarvineen (käyttäjä toivoi alkuperäistä lyhyempää), 7 692 kolmiota, 29 luuta, hehkuvat silmät. Animaatiot: Idle, Walk, Run, Roar, Attack_Swipe, Attack_Slam, Hit, Death. Kaikki ovat käytössä (src/hiisi.js).
+- **Käytös:** huomaa pelaajan, pysähtyy ja karjaisee, juoksee kohti ja lyö. Kuollessaan kaatuu, silmät sammuvat ja ruumis haihtuu savuksi.
+- **Reilu taistelu:** vahinko tulee vasta, kun kynnet osuvat (kynsäisy 0,58 s ja 12 vahinkoa, maahan lyönti 0,86 s ja 18 vahinkoa). Suunta lukittuu 0,22 s ennen osumaa, joten sivulle ehtii väistää.
+- **Jalat eivät luista:** askelten tahti lasketaan todellisesta vauhdista (mitattu tukijalasta: kävely 0,73 m/s, juoksu 2,51 m/s).
+
+## Aarnimetsä pelottavaksi (käyttäjän idea, ei vielä pelissä)
+
+- Aarnimetsä ei ole rauhallinen alkubiomi, vaan pelottava ja vaarallinen.
+- Ehdotus: ensin puiden välissä näkyvät pelkät silmät, hiisi seuraa hiljaa kauempana ja hyökkää vasta lähellä. Mitä syvemmällä, sitä hämärämpää ja hiljaisempaa.

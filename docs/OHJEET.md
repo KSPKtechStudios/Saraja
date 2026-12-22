@@ -641,3 +641,5 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
 273. "Joo, julkaise vaan. Sen jälkeen voisi alkaa tekemään vielä vasaralle animaatioita, tosin se nyt varmaan on vain sellainen heilautus, kun pelaaja päättää rakentaa jonkun asian."
 274. "Joo, julkaise, ja lisää sama isku purkamiseenkin."
 275. "Tein Claudella tällaisen. Se on Hiisi, 3D-malli ja animaatiot. Se on tarkoituksella pelottava, koska myöhemmin minulla olisi ideana tehdä niin, että tuo aarnimetsä ei todellakaan ole mikään rauhallinen alkubiomi." (Malli: `assets/models/hiisi_kauhu.glb`.)
+276. "Voit tehdä pikkumuokkauksia, jos haluat, että sopii peliin." (Hiiden malli vaihdetaan peliin ja sovitetaan.)
+277. "Ehkä se voisi olla vähän lyhyempi." (Hiisi.)

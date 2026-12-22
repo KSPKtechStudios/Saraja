@@ -200,6 +200,12 @@ export class Sfx {
   hit() { this.tone(220, 0.15, 'sawtooth', 0.22, 70); this.noise(0.1, 700, 1, 0.4); }
   splat() { this.noise(0.5, 320, 0.6, 1.1, 'lowpass'); this.noise(0.28, 1400, 1.2, 0.6, 'bandpass', 0.03); this.tone(62, 0.35, 'sine', 0.5, 28); this.noise(0.35, 700, 2.5, 0.35, 'bandpass', 0.12); }   // läts
   hurt() { this.tone(320, 0.22, 'square', 0.18, 110); }
+  // hiiden karjaisu: matala, rosoinen ja pitkä; v = voimakkuus etäisyydestä 0..1
+  roar(v) {
+    this.tone(88, 1.5, 'sawtooth', 0.2 * v, 44); this.tone(131, 1.3, 'sawtooth', 0.12 * v, 58, 0.05); this.tone(61, 1.7, 'square', 0.08 * v, 36, 0.05);
+    this.noise(1.4, 520, 0.9, 0.4 * v, 'bandpass'); this.noise(1.1, 1300, 1.4, 0.16 * v, 'bandpass', 0.1); this.noise(0.9, 240, 0.7, 0.35 * v, 'lowpass', 0.6);
+  }
+  slam(v) { this.tone(58, 0.35, 'sine', 0.6 * v, 28); this.noise(0.25, 260, 0.7, 0.8 * v, 'lowpass'); }
   growl() { this.tone(75, 0.8, 'sawtooth', 0.14, 48); this.tone(110, 0.6, 'sawtooth', 0.06, 60, 0.1); }
   pick() { this.tone(660, 0.08, 'triangle', 0.25); this.tone(990, 0.1, 'triangle', 0.2, null, 0.07); }
   // eläinten hätä-äänet osumasta: hirven ähkäisy, peuran parkaisu, jäniksen kiljaisu (v = voimakkuus etäisyydestä 0..1)

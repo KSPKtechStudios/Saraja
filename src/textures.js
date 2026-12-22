@@ -1020,15 +1020,6 @@ export function hairTexture() {
   const r = rng(97);
   return genTex(8, 8, (x) => { const v = (r() * 30) | 0 + (x % 2) * 10; return [cl(206 - v), cl(160 - v), cl(84 - v)]; });
 }
-export function hiisiSkinTexture() {
-  const r = rng(98), n = pnoise(16, 16, 4, 99);
-  return genTex(16, 16, (x, y) => {
-    const l = 0.6 + n(x, y) * 0.5 + (r() - 0.5) * 0.2;
-    if (r() < 0.12) return [cl(70 * l), cl(96 * l), cl(48 * l)]; // sammalta
-    return [cl(74 * l), cl(80 * l), cl(66 * l)];
-  });
-}
-
 export function waterNormalTexture() {
   const n1 = pnoise(64, 64, 8, 101), n2 = pnoise(64, 64, 16, 102);
   return genTex(64, 64, (x, y) => {

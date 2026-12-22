@@ -59,7 +59,7 @@ export class Arrows {
     }
     for (const h of game.hiisi.list) {
       if (h.dead) continue;
-      if ((p.x - h.pos.x) ** 2 + (p.y - h.pos.y - 1) ** 2 + (p.z - h.pos.z) ** 2 < 0.7 * 0.7) {
+      if ((p.x - h.pos.x) ** 2 + (p.z - h.pos.z) ** 2 < 0.6 * 0.6 && p.y > h.pos.y && p.y < h.pos.y + 2.3 * h.s) {
         const l = Math.hypot(a.vel.x, a.vel.z) || 1;
         game.hiisi.damage(h, 20, a.vel.x / l, a.vel.z / l);
         return 'gone';
