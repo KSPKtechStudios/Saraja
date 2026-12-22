@@ -199,9 +199,10 @@ Kuu on kalevalainen tulkinta: kultainen tai hopeinen, "kumottava" elävä kiekko
 - **Tunnelma:** oksien rasahduksia ja hengitystä, metsä hiljenee vaanijan lähestyessä, ja metsän sydämessä on hämärämpää.
 - **Jahdin taktiikat** (`tactic`): rynnäkkö, kiertely, pakoreitin katkaisu sivulta, harhautus ja perääntyminen iskun jälkeen. Useasta hiidestä vain yksi hyökkää kerrallaan (yli neljän joukossa kaksi), muut kiertävät.
 - **Luovutus** (ohje 285): hiisi kadottaa jäljen, kun pelaaja on yli 23 m päässä 2 sekuntia, tai väsyy noin 15–25 sekunnin takaa-ajossa (vauhti hidastuu).
-  Se karjaisee turhautuneena ja kävelee pois. Se palaa jahtiin vain, jos pelaaja tulee itse 9 m päähän (hiipien 5 m). Uusi hiisi ilmestyy aikaisintaan 40 s päästä.
+  Se karjaisee turhautuneena ja kävelee pois. Se palaa jahtiin vain, jos pelaaja tulee itse 9 m päähän (hiipien 5 m; ensimmäiset 9 sekuntia vasta 2,6 m päästä). Uusi hiisi ilmestyy aikaisintaan 40 s päästä.
   Vaanija luovuttaa, kun väliä on yli 36 m. Hiisi huomaa pelaajan 20 m päästä (hiipivän 10 m). Haavoittunut hiisi voi yhä paeta kerran.
-- **Kävely:** 0,85 m/s, raskas ja rauhallinen, askeleet vastaavat vauhtia. Aiempi 1,4 m/s sai jalat vipattamaan.
+- **Askellukset** (ohje 287, `src/hiisigait.js`): mallin oma kävely ja juoksu on korvattu, koska kädet harittivat sivuille ja lyhyt askel naputti. Kolme askellajia: kävely 0,68 m/s (noin 1,2 askelta sekunnissa), hiipivä lönkytys noin 2 m/s ja juoksu 3–5 m/s. Kädet roikkuvat vartalon vieressä ja keinuvat vain eteen ja taakse, tukijalka pysyy maassa.
+- **Katse:** kiertäessään ja vaaniessaan hiisi kulkee menosuuntaan, mutta pää kääntyy pelaajaa kohti.
 - **Päivänvalo:** rohkea hiisi voi rynnätä päivällä metsän reunan yli. Valossa se alkaa käryä, parkaisee, menettää elinvoimaa ja säntää mutkitellen lähimpään aarnimetsän pimeyteen. Sen jälkeen se ei enää uskaltaudu valoon.
 
 ## Näkki (jemmassa, ei vielä pelissä)
@@ -230,9 +231,9 @@ Kuu on kalevalainen tulkinta: kultainen tai hopeinen, "kumottava" elävä kiekko
 ## Maahinen ja maahan pudotetut esineet (ohje 286)
 - **Koko:** noin 1,1 m (käyttäjän toive: hitusen suurempi kuin ensimmäinen 0,95 m). Väinämöisen laulu siirtyi Q:sta T:hen.
 - **Luonne:** jekuttaja ja ärsyttäjä, ei vihollinen. Tarkoitus on säikytellä. Se ei koskaan tapa: kun elinvoimaa on alle 8, se vain nauraa ja säikyttelee.
-- **Paikat:** mäntymetsä ja aarnimetsä. Mätäs ilmestyy 26–44 m päähän näkymättömissä, paljaaseen kohtaan ruohotuppaiden väliin, enintään kolme kerrallaan. Oikeitakin mättäitä on, joten ansan voi erottaa vain tarkkaavainen (sieni ja puolukat, välillä kurkistavat silmät).
-- **Herääminen:** ponkaisee esiin, kun pelaaja on noin 3 m päässä (selän takana 4,6 m, hiipivälle 2,2 m). Kamera hätkähtää hetken. Vain yksi maahinen kerrallaan on hereillä, ja jekkujen jälkeen metsä on rauhassa 70–130 s.
+- **Paikat:** mäntymetsä ja aarnimetsä. Mätäs ilmestyy 13–36 m päähän näkymättömissä, paljaaseen kohtaan ruohotuppaiden väliin, enintään kuusi kerrallaan. Oikeitakin mättäitä on, joten ansan voi erottaa vain tarkkaavainen (sieni ja puolukat, välillä kurkistavat silmät).
+- **Herääminen:** ponkaisee esiin, kun pelaaja on noin 4,5 m päässä (selän takana 7 m, hiipivälle 2,6 m). Jos metsässä on kuljettu 20 s ilman kohtaamista, lähin mätäs nousee itse ja lähtee hiipimään perään tai heittää kävyn (ohje 287: maahisia ei löytynyt). Kamera hätkähtää hetken. Vain yksi maahinen kerrallaan on hereillä, ja jekkujen jälkeen metsä on rauhassa 40–75 s.
 - **Jekut (3–5 kohtaamista kohti):** käpyheitto (2 vahinkoa), selän taakse hiipiminen ja näpäytys kepillä (3 vahinkoa, seuraavilla kerroilla useimmiten vain nauru korvan juuressa), pinkaisu, piiloutuminen takaisin mättääksi, naurut. Katsottaessa hiipijä jähmettyy. Lopuksi se sukeltaa maan alle.
-- **Varastaminen:** maahan pudotettu esine 16–18 m sisällä houkuttelee sen. Se nappaa esineen ja juoksee karkuun. Osuma pudottaa saaliin. Jos se pääsee maan alle, tavara jää maahisten piiloon (tallentuu), ja seuraava maahinen kantaa sitä: mitään ei katoa lopullisesti.
+- **Varastaminen:** maahan pudotettu esine 16–24 m sisällä houkuttelee sen. Se nappaa esineen ja juoksee karkuun. Osuma pudottaa saaliin. Jos se pääsee maan alle, tavara jää maahisten piiloon (tallentuu), ja seuraava maahinen kantaa sitä: mitään ei katoa lopullisesti.
 - **Kestävyys:** 40, yksi lyönti vie enintään 20. Kahdesta osumasta se saa tarpeekseen, pudottaa sieniä ja pakenee maan alle.
 - **Pudottaminen (Minecraftin tapaan):** Q pudottaa pikavalikon valitun esineen. Repussa Q pudottaa yhden osoittimen alta ja Shift + Q koko pinon, tai esine raahataan paneelien ohi maailman päälle, jolloin osoittimessa lukee ”Pudota maahan” (myös kädessä oleva osa pinosta). Esine lentää pienessä kaaressa, jää maahan omana mallinaan ja välähtää välillä. E poimii. Enintään 60 esinettä, tallentuvat peliin.

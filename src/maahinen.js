@@ -17,6 +17,7 @@ const SNEAK_A = 0.38, RUN_A = 2.1, SNEAK_V = 0.8, RUN_V = 3.6;
 const CONE_DMG = 2, STICK_DMG = 3, MERCY = 8;      // MERCY: tämän alle elinvoiman mennessä se vain säikyttelee
 const THROW_T = 0.84, HIT_T = 0.6, GRAB_T = 0.55;  // heiton irrotus, kepin osuma ja näpistyksen tarttuminen (s)
 const TINT = 1.5;                                  // vaalennus: mallin tekstuuri on tumma metsän varjoon
+const MOUNDS = 6, EAGER = 20;                      // mättäitä pelaajan ympärillä; EAGER s ilman kohtaamista: lähin lähtee itse liikkeelle
 const LOOPS = new Set(['Lepo', 'Hiipii', 'Juoksu', 'Mätäs', 'Nauru']);
 const rnd = (a, b) => a + Math.random() * (b - a);
 const wrap = (a) => { while (a > Math.PI) a -= Math.PI * 2; while (a < -Math.PI) a += Math.PI * 2; return a; };
@@ -86,7 +87,7 @@ function cone() {
 export class Maahiset {
   constructor(scene, world, particles, sfx, drops, grass) {
     this.scene = scene; this.world = world; this.T = world.terrain; this.particles = particles; this.sfx = sfx; this.drops = drops; this.grass = grass;
-    this.list = []; this.cones = []; this.stash = []; this.spawnT = 3; this.calm = 12;   // calm: tauko, jonka aikana mättäät pysyvät mättäinä
+    this.list = []; this.cones = []; this.stash = []; this.spawnT = 1; this.calm = 4; this.wait = 0;   // calm: tauko, jonka aikana mättäät pysyvät mättäinä; wait: aika metsässä ilman kohtaamista
   }
 
   home(x, z) { const b = this.T.biome(x, z); return b === BIOME.HAVU || b === BIOME.AARNI; }
@@ -109,12 +110,12 @@ export class Maahiset {
 
   // Uudet mättäät ilmestyvät metsään kauemmas, mieluiten sinne, minne pelaaja on menossa
   trySpawn(player, cam) {
-    if (this.list.length >= 3 || !this.home(player.pos.x, player.pos.z)) return;
+    if (this.list.length >= MOUNDS || !this.home(player.pos.x, player.pos.z)) return;
     const v = player.vel, go = Math.hypot(v.x, v.z) > 1, dir = Math.atan2(v.x, v.z);
-    for (let k = 0; k < 8; k++) {
-      const a = go ? dir + rnd(-0.55, 0.55) : rnd(-3.14, 3.14), d = rnd(26, 44), x = player.pos.x + Math.sin(a) * d, z = player.pos.z + Math.cos(a) * d;
-      if (!this.okSpot(x, z) || this.list.some((m) => Math.hypot(m.pos.x - x, m.pos.z - z) < 14)) continue;
-      if (cam && d < 32) { cam.getWorldDirection(_v); if (_v.x * (x - cam.position.x) + _v.z * (z - cam.position.z) > 0) continue; }   // ei ilmesty silmien eteen
+    for (let k = 0; k < 14; k++) {
+      const a = go && k < 10 ? dir + rnd(-0.8, 0.8) : rnd(-3.14, 3.14), d = rnd(13, 36), x = player.pos.x + Math.sin(a) * d, z = player.pos.z + Math.cos(a) * d;
+      if (!this.okSpot(x, z) || this.list.some((m) => Math.hypot(m.pos.x - x, m.pos.z - z) < 9)) continue;
+      if (cam && d < 25) { cam.getWorldDirection(_v); if (_v.x * (x - cam.position.x) + _v.z * (z - cam.position.z) > 0) continue; }   // ei ilmesty silmien eteen
       this.spawn(x, z); return;
     }
   }
@@ -202,11 +203,12 @@ export class Maahiset {
   update(dt, player, game) {
     if (!model || dt <= 0) return;
     this.calm -= dt;
-    if ((this.spawnT -= dt) <= 0) { this.spawnT = 4; this.trySpawn(player, game.camera); }
+    if ((this.spawnT -= dt) <= 0) { this.spawnT = this.list.length < 3 ? 0.7 : 2; this.trySpawn(player, game.camera); }
     const awake = this.list.some((m) => m.st !== 'mound');
+    this.wait = awake || this.calm > 0 || !this.home(player.pos.x, player.pos.z) ? 0 : this.wait + dt;
     for (let i = this.list.length - 1; i >= 0; i--) {
       const m = this.list[i], dx = player.pos.x - m.pos.x, dz = player.pos.z - m.pos.z, d = Math.hypot(dx, dz) || 0.001;
-      if (d > 75) { if (m.loot) this.stash.push(...m.loot); this.remove(m); continue; }
+      if (d > (m.st === 'mound' ? 48 : 75)) { if (m.loot) this.stash.push(...m.loot); this.remove(m); continue; }
       m.t += dt;
       this.think(m, dt, player, d, dx / d, dz / d, game, awake);
       if (m.st === 'gone') { this.remove(m); continue; }
@@ -229,13 +231,15 @@ export class Maahiset {
         const a = m.act['Mätäs'], look1 = d < 10 && this.seen(m, d, game.camera);
         if (look1 && a.time > 1.75 && a.time < 2.05) a.time = 0.2;
         if (awake || !player.alive || player.swimming) break;
-        const bait = this.bait(m, 18);
+        const bait = this.bait(m, 24);
         if (bait && m.t > 1 && d > 2.5) { this.wake(m, false); this.boo(m, false); break; }
         // näkyvissä odottaa, että pelaaja tulee aivan viereen; selän takana ponkaisee aiemmin
-        if (this.calm <= 0 && d < (player.sneak ? 2.2 : look1 ? 3.2 : 4.6)) { m.facing = face; this.wake(m); this.boo(m, true); }
+        if (this.calm <= 0 && d < (player.sneak ? 2.6 : look1 ? 4.5 : 7)) { m.facing = face; this.wake(m); this.boo(m, d < 6); break; }
+        // pelaaja kulkee ohi huomaamatta: mätäs nousee omia aikojaan ja lähtee hiipimään perään
+        if (this.wait > EAGER && d < 22 && !this.seen(m, d, game.camera)) { this.wait = 0; m.facing = face; this.wake(m); this.boo(m, false); m.sly = true; }
         break;
       }
-      case 'boo': turn = 12; if (m.t >= dur('Böö') - 0.05) { if (m.loot || this.bait(m)) this.next(m, d, player); else this.set(m, 'laugh'); } break;
+      case 'boo': turn = 12; if (m.t >= dur('Böö') - 0.05) { if (m.sly && !m.loot) { m.sly = false; this.set(m, Math.random() < 0.6 ? 'sneak' : 'throw'); } else if (m.loot || this.bait(m)) this.next(m, d, player); else this.set(m, 'laugh'); } break;
       case 'laugh':
         if (m.t > (m.last ? 1.7 : 2.3) || (d < 1.6 && m.t > 0.8)) { if (m.last) this.set(m, 'dive'); else if (d < 1.9 && player.hp >= MERCY && !m.whacks && Math.random() < 0.5) this.set(m, 'whack'); else this.next(m, d, player); }
         break;
@@ -313,7 +317,7 @@ export class Maahiset {
       case 'dive':
         turn = 0;
         if (!m.done && m.t > 0.72) { m.done = true; this.particles.emit(m.pos.x, m.pos.y + 0.15, m.pos.z, 22, 0x4a3a26, { speed: 2.4, up: 2.8, spread: 0.5 }); this.particles.emit(m.pos.x, m.pos.y + 0.2, m.pos.z, 8, 0x5f7a34, { speed: 1.8, up: 2.2, spread: 0.5 }); this.sfx.oksa(Math.max(0.1, 0.8 - d / 30)); }
-        if (m.t >= dur('Maan alle')) { if (m.loot) this.stash.push(...m.loot); this.calm = rnd(70, 130); m.dead = true; m.st = 'gone'; return; }
+        if (m.t >= dur('Maan alle')) { if (m.loot) this.stash.push(...m.loot); this.calm = rnd(40, 75); m.dead = true; m.st = 'gone'; return; }
         break;
     }
     if (m.dead) return;
