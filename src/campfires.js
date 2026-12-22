@@ -55,6 +55,10 @@ class Embers {
   }
 }
 
+// Polttoaine sekunteina: uusi nuotio (5 puuta) palaa koko yön, yksi puu lisää 2 min. Sade kuluttaa tulta nopeammin, katto suojaa.
+export const FIRE_START = 600, FIRE_WOOD = 120, FIRE_MAX = 1200;
+const LOW = 75;   // s, joiden aikana liekki kutistuu ennen sammumista
+
 export class Campfires {
   constructor(scene, world, particles) {
     this.scene = scene; this.world = world; this.particles = particles;
@@ -73,7 +77,7 @@ export class Campfires {
     this.t = 0; this.night = 0;
   }
 
-  add(x, z, y = this.world.ground.height(x, z)) {
+  add(x, z, y = this.world.ground.height(x, z), fuel = FIRE_START) {
     const group = new THREE.Group();
     group.position.set(x, y, z);
     const stones = new THREE.Mesh(this.stoneGeo, this.stoneMat);
@@ -83,16 +87,34 @@ export class Campfires {
     f.position.y = 0.1;
     group.add(f);
     this.scene.add(group);
-    const fire = { x, y, z, group, seed, popT: 1 + Math.random() * 3 };
+    const fire = { x, y, z, group, seed, flame: f, fuel, popT: 1 + Math.random() * 3 };
+    f.visible = fuel > 0;
     this.list.push(fire);
     if (Math.abs(y - this.world.terrain.height(x, z)) < 1.5) this.grass?.clearAt(x, z);
     return fire;
   }
 
+  get lit() { return this.list.filter((f) => f.fuel > 0); }
+  addWood(f) { f.fuel = Math.min(FIRE_MAX, Math.max(0, f.fuel) + FIRE_WOOD); f.flame.visible = true; }
+
+  // Palaminen: rain = sateen voima (0-1), roofed(f) = onko tulen päällä katto. Palauttaa juuri sammuneet.
+  burn(dt, rain, roofed) {
+    const out = [];
+    for (const f of this.list) {
+      if (f.fuel <= 0) continue;
+      f.wet = rain > 0.05 && Math.abs(f.y - this.world.terrain.height(f.x, f.z)) < 1.5 && !roofed(f);
+      f.fuel -= dt * (f.wet ? 1 + 2.5 * rain : 1);
+      f.k = Math.max(0.35, Math.min(1, f.fuel / LOW));
+      f.flame.scale.setScalar(f.k);
+      if (f.fuel <= 0) { f.fuel = 0; f.flame.visible = false; for (let i = 0; i < 12; i++) this.puff(f.x + (Math.random() - 0.5) * 0.5, f.y + 0.3 + Math.random() * 0.3, f.z + (Math.random() - 0.5) * 0.5, f.wet ? 'steam' : 'fire'); out.push(f); }
+    }
+    return out;
+  }
+
   // y: vain samalla tasolla olevat (luolan nuotio ei lämmitä maan päällä eikä päinvastoin)
-  nearest(x, z, y = null) {
+  nearest(x, z, y = null, all = false) {   // all: myös sammuneet
     let best = null, bd = Infinity;
-    for (const f of this.list) { if (y !== null && Math.abs(f.y - y) > 5) continue; const d = Math.hypot(f.x - x, f.z - z); if (d < bd) { bd = d; best = f; } }
+    for (const f of this.list) { if (!all && f.fuel <= 0) continue; if (y !== null && Math.abs(f.y - y) > 5) continue; const d = Math.hypot(f.x - x, f.z - z); if (d < bd) { bd = d; best = f; } }
     return best ? { fire: best, dist: bd } : null;
   }
 
@@ -114,7 +136,7 @@ export class Campfires {
     this.t += dt; this.night = night;
     const w = windState.value, ws = 0.6 + w.z * 3;
     for (const f of this.list) {
-      if (Math.hypot(f.x - px, f.z - pz) < 70) {
+      if (f.fuel > 0 && Math.hypot(f.x - px, f.z - pz) < 70) {
         if (Math.random() < dt * 3) this.sparks.emit(f.x + (Math.random() - 0.5) * 0.3, f.y + 0.5 + Math.random() * 0.4, f.z + (Math.random() - 0.5) * 0.3, 1, Math.random() < 0.5 ? 0xffc050 : 0xff7a24, { speed: 0.4, up: 2.2, grav: 0.3, life: 0.8 + Math.random() * 0.8, spread: 0.1, glow: 1, vel: [w.x * ws, 0, w.y * ws] });
         if ((f.popT -= dt) <= 0) { f.popT = 1.5 + Math.random() * 6; this.embers.pop(f); }
         if (Math.random() < dt * 15) this.puff(f.x + (Math.random() - 0.5) * 0.25, f.y + 1.05, f.z + (Math.random() - 0.5) * 0.25, 'fire');
@@ -124,13 +146,13 @@ export class Campfires {
     this.smoke.setStirrer(ppos);
     this.smoke.update(dt);
     this.sparks.update(dt);
-    const sorted = [...this.list, ...(this.extra || [])].sort((a, b) => Math.hypot(a.x - px, a.z - pz) - Math.hypot(b.x - px, b.z - pz));
+    const sorted = [...this.lit, ...(this.extra || [])].sort((a, b) => Math.hypot(a.x - px, a.z - pz) - Math.hypot(b.x - px, b.z - pz));
     this.lights.forEach((l, i) => {
       const f = sorted[i];
       if (!f) { l.intensity = 0; return; }
       l.position.set(f.x + w.x * w.z * 0.3, f.y + 1.3, f.z + w.y * w.z * 0.3);
       if (f.K) { const dx = px - f.x, dz = pz - f.z, d = Math.hypot(dx, dz) || 1, q = Math.min(1, d * 0.5); l.position.set(f.x + dx / d * q, f.y + 0.7 + f.K.y * 0.5, f.z + dz / d * q); }   // palava olento: valo pelaajan puolella, jotta kylki näkyy
-      l.intensity = (f.K ? f.k * Math.min(1, 0.25 + f.K.h) : 1) * (7 + night * 14) * (0.85 + Math.sin(this.t * 11 + f.seed) * 0.1 + Math.sin(this.t * 17 + f.seed) * 0.05);
+      l.intensity = (f.K ? f.k * Math.min(1, 0.25 + f.K.h) : f.k ?? 1) * (7 + night * 14) * (0.85 + Math.sin(this.t * 11 + f.seed) * 0.1 + Math.sin(this.t * 17 + f.seed) * 0.05);
     });
   }
 }

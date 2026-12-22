@@ -24,7 +24,7 @@ import { Sky } from './sky.js';
 import { Particles } from './particles.js';
 import { Gore } from './gore.js';
 import { WaterFX, BogMap } from './waterfx.js';
-import { Campfires } from './campfires.js';
+import { Campfires, FIRE_WOOD, FIRE_MAX } from './campfires.js';
 import { flameTime } from './flame.js';
 import { Sfx, MENU_VOL } from './audio.js';
 import { UI, fxIcon } from './ui.js';
@@ -48,6 +48,7 @@ const LOAD_TIPS = [
   'Kivikirves kaataa vain nuoria ja pieniä puita: nuoria kuusia ja mäntyjä, ohuita koivuja ja tervaleppiä. Järeät puut vaativat paremman kirveen.',
   'Pikkukiviä löytyy eniten rantakivikoista, mutta niitä on siellä täällä metsissäkin.',
   'Nuotio (B) pitää hiidet loitolla yön pimeydessä. Siihen tarvitaan viisi puuta ja kolme kiveä.',
+  'Nuotio palaa yhden yön. Lisää siihen puuta (E) ja rakenna sen päälle katto, niin sade ei sammuta sitä.',
   'Seitakivien valopylväät näkyvät kauas. Herätä kaikki viisi seitaa.',
   'Lakka palauttaa elinvoimaa paljon enemmän kuin mustikka. Lakkoja kasvaa soilla.',
   'Reppu aukeaa Tab-näppäimellä. Siellä voit myös valmistaa yksinkertaisia esineitä.',
@@ -181,7 +182,7 @@ class Game {
     const p = this.player;
     const data = {
       v: 1, gen: this.world.gen, seed: this.world.seed, pos: [p.pos.x, p.pos.y, p.pos.z], hp: p.hp, inv: this.inv.toJSON(),
-      removed: [...this.world.removed], cracked: [...this.world.cracked], fires: this.campfires.list.map((f) => [f.x, f.z, f.y]),
+      removed: [...this.world.removed], cracked: [...this.world.cracked], fires: this.campfires.list.map((f) => [f.x, f.z, f.y, Math.round(f.fuel)]),
       awake: this.world.seitas.filter((s) => s.awake).map((s) => s.god.id),
       t: this.sky.t, day: this.sky.day, respawn: this.respawn, won: this.won,
       buffs: (p.buffs || []).map((b) => [b.k, Math.round(b.t)]), markers: this.map?.markers || [], builds: this.builds?.toJSON() || [],
@@ -253,7 +254,7 @@ class Game {
     if (save) {
       p.pos.set(save.pos[0], save.pos[1], save.pos[2]);
       this.inv.load(save.inv);
-      (save.fires || []).forEach(([x, z, y]) => this.campfires.add(x, z, y));
+      (save.fires || []).forEach(([x, z, y, fuel]) => this.campfires.add(x, z, y, fuel));
       for (const s of this.world.seitas) if ((save.awake || []).includes(s.god.id)) { this.world.awakenSeita(s); this.blessed.add(s.god.id); }
       this.sky.t = save.t ?? 0.3;
       this.sky.day = save.day ?? 1;
@@ -626,10 +627,12 @@ class Game {
     const foe = (fist ? null : WEAPONS[this.ui.selectedItem()] || null)?.foe ?? WEAPONS._nyrkki.foe;
     const fx = Math.sin(p.facing), fz = Math.cos(p.facing);
     let hitAny = false;
+    const wall = (o, h) => Math.hypot(o.pos.x - p.pos.x, o.pos.z - p.pos.z) < 5 && this.builds?.wallBetween(p.pos, o.pos, 1.25, h);   // seinän läpi ei lyödä
     for (const h of this.hiisi.list) {
       if (h.dead) continue;
+      if (wall(h, 1.2)) continue;
       const dx = h.pos.x - p.pos.x, dz = h.pos.z - p.pos.z, d = Math.hypot(dx, dz);
-      if (d < (this.ui.selectedItem() === 'kivipuukko' ? 2.4 : 2.7) && (dx * fx + dz * fz) / Math.max(d, 0.01) > 0.35) {
+      if (d < (fist ? 2.7 : { kivipuukko: 2.4, keihas: 3.6 }[this.ui.selectedItem()] || 2.7) && (dx * fx + dz * fz) / Math.max(d, 0.01) > 0.35) {
         this.hiisi.damage(h, foe + (this.blessed.has('ukko') ? (fist ? 5 : 10) : 0), fx, fz); fire('hiisi', h);
         if (h.dead) this.ui.toast('Hiisi hajosi savuksi.', 'good');
         hitAny = true;
@@ -640,21 +643,25 @@ class Game {
     const wpn = this.ui.selectedItem(), W = WEAPONS[wpn] || WEAPONS._nyrkki, dmg = W.dmg, reach = W.reach;
     for (const a of this.animals.list) {
       if (a.dead) continue;
+      if (wall(a, 1)) continue;
       const dx = a.pos.x - p.pos.x, dz = a.pos.z - p.pos.z, d = Math.hypot(dx, dz) - a.S.r * a.s;
       if (d < reach && (dx * fx + dz * fz) / Math.max(Math.hypot(dx, dz), 0.01) > 0.3) { this.animals.damage(a, dmg, p.pos.x, p.pos.z, this); fire('animal', a); return 'osuma'; }
     }
     for (const h of this.hares.list) {
       if (h.dead) continue;
+      if (wall(h, 0.4)) continue;
       const dx = h.pos.x - p.pos.x, dz = h.pos.z - p.pos.z, d = Math.hypot(dx, dz);
       if (d < reach && (dx * fx + dz * fz) / Math.max(d, 0.01) > 0.3) { this.hares.damage(h, dmg, p.pos.x, p.pos.z, this); fire('hare', h); return 'osuma'; }
     }
     for (const w of this.wolves.list) {
       if (w.dead) continue;
+      if (wall(w, 0.7)) continue;
       const dx = w.pos.x - p.pos.x, dz = w.pos.z - p.pos.z, d = Math.hypot(dx, dz) - 0.35;
       if (d < reach && (dx * fx + dz * fz) / Math.max(Math.hypot(dx, dz), 0.01) > 0.3) { this.wolves.damage(w, dmg, fx, fz, this); fire('wolf', w); return 'osuma'; }
     }
     for (const m of this.maahiset.list) {
       if (m.dead || m.st === 'dive') continue;
+      if (wall(m, 0.6)) continue;
       const dx = m.pos.x - p.pos.x, dz = m.pos.z - p.pos.z, d = Math.hypot(dx, dz);
       if (d < reach && (dx * fx + dz * fz) / Math.max(d, 0.01) > 0.35) { this.maahiset.damage(m, Math.min(20, dmg), fx, fz, this); fire('maahinen', m); return 'osuma'; }
     }
@@ -716,7 +723,7 @@ class Game {
     const h = this.world.veinHeat.get(v.id) || 0;
     return h >= VEIN_HEAT ? 'hot' : h > 0.5 && this.veinFire(v) ? 'heating' : 'cold';
   }
-  veinFire(v) { return this.campfires.list.some((f) => Math.hypot(f.x - v.x, f.z - v.z) < 3.4); }
+  veinFire(v) { return this.campfires.lit.some((f) => Math.hypot(f.x - v.x, f.z - v.z) < 3.4); }
   veinPos(v, out = 0.12) { return [v.x + (v.nx || 0) * out, v.y, v.z + (v.nz || 0) * out]; }
 
   hitVein(v, W) {
@@ -840,7 +847,9 @@ class Game {
     if (car && Math.abs(car.pos.y - p.pos.y) < 4) return { kind: 'carcass', target: car };
     const nf = this.campfires.nearest(p.pos.x, p.pos.z, p.pos.y);
     if (nf && nf.dist < 3.2 && this.ui.selectedItem() === 'sammunutsoihtu') return { kind: 'relight', target: nf };
-    if (nf && nf.dist < 3.2 && !this.cook && this.cookable()) return { kind: 'cook', target: nf };
+    if (nf && nf.dist < 3.2 && !this.cook && this.cookable()) return { kind: 'cook', target: nf.fire };
+    const af = this.cook ? null : this.campfires.nearest(p.pos.x, p.pos.z, p.pos.y, true);
+    if (af && af.dist < 2.6 && af.fire.fuel <= FIRE_MAX - FIRE_WOOD) return { kind: 'fuel', target: af.fire };
     if (this.inv.countFill('tuohiastia', null) && this.nearWater()) return { kind: 'fill' };
     const fx = Math.sin(p.facing), fz = Math.cos(p.facing);
     for (const it of this.world.nearbyItems(p.pos.x + fx * 1.1, p.pos.z + fz * 1.1, 0.9)) {
@@ -876,6 +885,14 @@ class Game {
       this.cook = { t: 0, dur, out, x: focus.target.x, z: focus.target.z };
       this.sfx.fire();
       this.ui.inv(this.inv);
+    } else if (focus.kind === 'fuel') {
+      const f = focus.target, out = f.fuel <= 0;
+      if (!this.inv.count('puu')) { this.ui.toast('Nuotioon tarvitaan puuta.', 'bad'); return; }
+      this.inv.remove('puu', 1); this.campfires.addWood(f);
+      this.sfx.fire(); this.ui.inv(this.inv);
+      this.campfires.sparks.emit(f.x, f.y + 0.4, f.z, 14, 0xffa040, { speed: 0.9, up: 2.4, grav: 0.3, life: 0.9, spread: 0.3 });
+      if (out) this.ui.toast('Nuotio syttyy uudelleen.', 'good');
+      this.save();
     } else if (focus.kind === 'vein') {
       const v = focus.target, st = this.veinState(v);
       if (st === 'hot' && this.inv.countFill('tuohiastia', 'vesi')) this.douseVein(v);
@@ -1028,7 +1045,7 @@ class Game {
     const f2 = this.campfires.add(x, z);
     this.respawn = cave ? { x, z, y: f2.y } : { x, z };
     this.sfx.fire();
-    this.ui.toast('Nuotio sytytetty. Se lämmittää, karkottaa hiidet ja on nyt lepopaikkasi.', 'good');
+    this.ui.toast('Nuotio sytytetty. Se palaa yhden yön ja on nyt lepopaikkasi. Lisää puuta, ennen kuin se sammuu.', 'good');
     this.save();
   }
 
@@ -1115,7 +1132,7 @@ class Game {
     if (this.dev?.noFoes) { this.hiisi.clearAll(); this.hiisi.spawnT = 1e9; }   // kehittäjätyökalut: ei vihollisia
     else if (this.hiisi.spawnT > 1e8) this.hiisi.spawnT = 3;
     if (!deep) {   // syvällä luolassa maanpinnan eläimet ja viholliset odottavat paikallaan
-      this.hiisi.update(dt, p, this.sky.isNight, this.campfires.list, this);
+      this.hiisi.update(dt, p, this.sky.isNight, this.campfires.lit, this);
       this.animals.update(dt, p, this.camera, this);
       this.hares.update(dt, p, this.camera);
       if (this.dev?.noFoes) this.wolves.clear(); else this.wolves.update(dt, p, this);
@@ -1152,6 +1169,11 @@ class Game {
     else if (focus?.kind === 'drop') { const o = focus.target; prompt = `<b>[E]</b> Poimi: ${itemInfo(o).name.toLowerCase()}${o.n > 1 ? ` (${o.n})` : ''}`; }
     else if (focus?.kind === 'relight') prompt = '<b>[E]</b> Sytytä soihtu nuotiosta';
     else if (focus?.kind === 'cook') prompt = `<b>[E]</b> Paista ${ITEMS[this.cookable()].name.toLowerCase()} (${this.inv.count(this.cookable())})`;
+    else if (focus?.kind === 'fuel') {
+      const f = focus.target, m = Math.max(1, Math.round(f.fuel / 60)), has = this.inv.count('puu');
+      prompt = f.fuel <= 0 ? (has ? '<b>[E]</b> Sytytä nuotio uudelleen (1 puu)' : 'Nuotio on sammunut. Tarvitset puuta.')
+        : `${has ? '<b>[E]</b> Lisää puu nuotioon' : 'Nuotio'} (palaa noin ${m} min${f.wet ? ', sade sammuttaa tulta' : ''})`;
+    }
     else if (this.cook) prompt = `Liha paistuu… ${Math.ceil(this.cook.dur - this.cook.t)} s`;
     else if (focus?.kind === 'vein') {
       const st = this.veinState(focus.target), pct = Math.round(100 * Math.min(1, (this.world.veinHeat.get(focus.target.id) || 0) / VEIN_HEAT));
@@ -1164,6 +1186,11 @@ class Game {
     else if (focus?.kind === 'chop') prompt = '<b>[Hiiri]</b> Kaada puu';
     else if (focus?.kind === 'mine') prompt = '<b>[Hiiri]</b> Louhi kiveä';
     if (!this.building) this.ui.prompt(prompt);
+
+    // Sade kastelee pelaajan ja syö nuotioita; katto ja luola suojaavat
+    const rain = this.weather.cur.rain, dry = (x, y, z) => !!this.builds?.roofed(x, y, z);
+    if (rain > 0.05 && !cave.inside && !p.swimming && (p.wetT || 0) < 90 && !dry(p.pos.x, p.pos.y, p.pos.z)) p.wetT = Math.min(90, (p.wetT || 0) + dt * (1 + 4 * rain));
+    for (const f of this.campfires.burn(dt, rain, (f) => dry(f.x, f.y, f.z))) if (Math.hypot(f.x - p.pos.x, f.z - p.pos.z) < 30) { this.sfx.hiss(); this.ui.toast(f.wet ? 'Sade sammutti nuotion.' : 'Nuotio paloi loppuun. Lisää puuta.', 'bad'); }
 
     // Nuotion lämpö
     const nf = this.campfires.nearest(p.pos.x, p.pos.z, p.pos.y);
@@ -1407,7 +1434,7 @@ class Game {
     if (this.buildOpen && !playing) this.toggleBuild(false);
     if (this.mapOpen && !playing) this.toggleMap(false);
     if (playing) this.updateGame(dt);
-    else if (this.state === 'dead') { this.player.ragdollTick(dt, this); this.hiisi.update(dt, this.player, this.sky.isNight, this.campfires.list, this); this.wolves.update(dt, this.player, this); this.animals.update(dt, this.player, this.camera, this); this.palo.update(dt); }
+    else if (this.state === 'dead') { this.player.ragdollTick(dt, this); this.hiisi.update(dt, this.player, this.sky.isNight, this.campfires.lit, this); this.wolves.update(dt, this.player, this); this.animals.update(dt, this.player, this.camera, this); this.palo.update(dt); }
     const cave = this.world.caves;
     cave.update(this.paused ? 0 : dt, this.player.pos, this.particles);
     this.sky.cave = this.post.cave = cave.k;

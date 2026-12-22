@@ -2,6 +2,16 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
+## [Julkaisematon]
+### Korjattu
+- Hiidet, maahiset ja sudet eivät kulje seinien läpi. Iskut, puremat, kävyt ja nuolet pysähtyvät seinään. Hiisi tulee sisään avoimesta ovesta.
+- Lattialle ja portaille voi kävellä ilman hyppyä.
+- Keihään pidempi ulottuvuus toimii myös hiittä vastaan.
+### Muutettu
+- Keihäs tekee hiiteen 34 vahinkoa (oli 25).
+- Nuotio palaa yhden yön ja tarvitsee lisää puuta (E). Sade kuluttaa sitä nopeammin, katto suojaa.
+- Sade kastelee pelaajan, jos pään päällä ei ole kattoa.
+
 ## [0.101.4] — 2026-12-22
 ### Lisätty
 - **Oikea-aikainen torjunta:** juuri ennen osumaa nostettu suoja torjuu iskun kokonaan ja horjauttaa vihollisen.

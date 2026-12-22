@@ -8,6 +8,26 @@ Pelaaja ei saa hypätä tasolta toiselle Minecraft-tyyliin ("kivihakku → heti 
 Jokaisen tason pitää **pakottaa** elämään hetki edellisen tason työkaluilla: seuraavan tason
 raaka-aineen saaminen vaatii edellisen tason työkaluilla tehtyä työtä, ei pelkkää uutta reseptiä.
 
+## Työkalujen ja aseiden periaate (ohje 329)
+
+- **[PÄÄTETTY]** Ei samaa sarjaa (hakku, miekka, kirves…) uudelleen joka materiaalista. Jokaisella esineellä on oma käyttötarkoitus, ja pelin eri vaiheissa on keskenään erilaisia esineitä.
+- **[PÄÄTETTY]** Tierit ovat vain projektin apuväline, jolla pysytään kärryillä. Niitä ei näytetä pelaajalle.
+- Tarkistus ennen uutta esinettä: mitä sillä voi tehdä, mitä millään aiemmalla ei voi? Jos vastaus on "sama, mutta isompi luku", esinettä ei lisätä.
+
+| Tier | Materiaalit | Esineet nyt | Mihin |
+|---|---|---|---|
+| 1 | puu, kivi, tuohi, luu, nahka | kivipuukko | nylkeminen, nopea lyhyt ase |
+| 1 | | kivikirves | pienet puut |
+| 1 | | nuija | nopea taisteluase |
+| 1 | | keihäs | pisin ulottuvuus, kova yksittäinen isku |
+| 1 | | vasara | rakentaminen |
+| 1 | | jousi, puunuolet | kaukaa |
+| 1 | | soihtu | valo, sytyttäminen |
+| 1 | | tuohiastia | vesi |
+| 2 | sarvi, kvartsi | sarvihakku | haljenneen kvartsin irrotus (avain tier 2:een) |
+| 2 | | kvartsikirves | järeät ja kovat puut |
+| 3 | rauta (suomalmi) | ei vielä | suunnitellaan myöhemmin |
+
 ## Tasot
 
 | Taso | Työkalut | Kaatuu | Puutyyppi |
@@ -365,3 +385,11 @@ Kuu on kalevalainen tulkinta: kultainen tai hopeinen, "kumottava" elävä kiekko
 - Tulen värit valitaan näytön arvoina ja muunnetaan varjostimessa lineaarisiksi. Muuten jälkikäsittely vaalentaa tulen valkoiseksi.
 - Nuotio paukahtaa 1,5-7,5 sekunnin välein ja sinkoaa 1-5 kekälettä. Ne lentävät kaaressa, pomppaavat maasta ja hiipuvat keltaisesta punaisen kautta mustaksi. Ne eivät satuta eivätkä sytytä mitään.
 - Nuotion ympärillä (1,15 m) ei kasva ruohoa.
+
+## Nuotio, sade ja seinät (ohje 328)
+
+- Uusi nuotio palaa 10 min eli yhden yön (`FIRE_START`), yksi puu lisää 2 min, enintään 20 min. Sade 2,5-kertaistaa ja myrsky 3,5-kertaistaa kulutuksen. Katto tai luola suojaa.
+- Sammunut nuotio ei lämmitä, valaise, paista, kuumenna kvartsisuonta eikä karkota ketään. Se syttyy uudelleen yhdellä puulla ja pysyy herätyspaikkana.
+- Sade kastelee pelaajan, jos pään päällä ei ole kattoa.
+- Seinät pysäyttävät hiidet, maahiset ja sudet sekä iskut, puremat, kävyt ja nuolet molempiin suuntiin. Avoimesta ovesta hiisi tulee sisään. Aidan yli ylettyy lyömään.
+- Keihäs: 34 vahinkoa hiiteen ja 3,6 m ulottuvuus (nuija 25 ja 2,7 m), mutta hitaampi.

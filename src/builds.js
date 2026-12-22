@@ -11,6 +11,7 @@ import * as THREE from 'three';
 import { PIECES, WOOD, pieceWood } from './building.js';
 import { ITEMS, CHEST_N, readCell, writeCell } from './inventory.js';
 import { makeFireStones } from './models.js';
+import { FIRE_START } from './campfires.js';
 
 const G = 2;                 // ruudukko (m)
 const STEP_UP = 0.55;
@@ -213,7 +214,7 @@ export class BuildSystem {
       const inX = pos.x > B.x0 - rad && pos.x < B.x1 + rad, inZ = pos.z > B.z0 - rad && pos.z < B.z1 + rad;
       if (!inX || !inZ) continue;
       const onTopZone = pos.x > B.x0 - 0.15 && pos.x < B.x1 + 0.15 && pos.z > B.z0 - 0.15 && pos.z < B.z1 + 0.15;
-      if (feetY >= B.y1 - STEP_UP && onTopZone) { top = Math.max(top, B.y1); continue; }   // päälle / askel ylös
+      if (feetY >= B.y1 - STEP_UP) { if (onTopZone) top = Math.max(top, B.y1); continue; }   // päälle / askel ylös; matala reuna ei työnnä pois
       if (feetY + 1.7 < B.y0 || feetY >= B.y1 - 0.02) continue;                             // alla tai yllä
       const px = Math.min(pos.x - (B.x0 - rad), (B.x1 + rad) - pos.x), pz = Math.min(pos.z - (B.z0 - rad), (B.z1 + rad) - pos.z);
       if (px < pz) pos.x = pos.x - (B.x0 - rad) < (B.x1 + rad) - pos.x ? B.x0 - rad : B.x1 + rad;
@@ -221,6 +222,48 @@ export class BuildSystem {
     }
     return top;
   }
+
+  // Onko pisteiden välissä seinä, ovi tai muu pala? Iskut, puremat ja heitot eivät mene niiden läpi.
+  blocks(ax, ay, az, bx, by, bz) {
+    const dx = bx - ax, dy = by - ay, dz = bz - az;
+    for (const b of this.near((ax + bx) / 2, (az + bz) / 2, Math.hypot(dx, dz) / 2)) for (const B of b.boxes) {
+      let t0 = 0, t1 = 1;
+      for (const [o, d, lo, hi] of [[ax, dx, B.x0, B.x1], [ay, dy, B.y0, B.y1], [az, dz, B.z0, B.z1]]) {
+        if (Math.abs(d) < 1e-6) { if (o < lo || o > hi) t1 = -1; continue; }
+        const u = (lo - o) / d, v = (hi - o) / d;
+        t0 = Math.max(t0, Math.min(u, v)); t1 = Math.min(t1, Math.max(u, v));
+      }
+      if (t0 <= t1) return true;
+    }
+    return false;
+  }
+  // Isku olennosta toiseen rinnan korkeudella (matalan aidan yli ylettyy)
+  wallBetween(a, b, ha = 1.15, hb = 1.15) { return this.list.length > 0 && this.blocks(a.x, a.y + ha, a.z, b.x, b.y + hb, b.z); }
+  // Reitti avoimesta ovesta: jos olennon ja kohteen välissä on seinä, palauttaa pisteen, jota kohti kulkea (tai null)
+  doorway(o, to) {
+    if (!this.list.length) return null;
+    const wall = this.wallBetween(o, to);
+    let best = null, bd = Infinity;
+    for (const b of this.near(to.x, to.z, 7)) {
+      if (!b.open || !BP[b.id].door || Math.abs(b.y - to.y) > 1.2) continue;
+      if (!wall) {   // aukko näkyy jo: silti keskeltä läpi, jos ovi on vielä välissä
+        const a = b.rot * Math.PI / 180, nx = Math.sin(a), nz = Math.cos(a), u = (o.x - b.x) * nx + (o.z - b.z) * nz;
+        if (Math.hypot(b.x - o.x, b.z - o.z) > 1.7 || (Math.abs(u) > 0.5 && u * ((to.x - b.x) * nx + (to.z - b.z) * nz) > 0)) continue;
+      }
+      const d = Math.hypot(b.x - o.x, b.z - o.z) + Math.hypot(b.x - to.x, b.z - to.z);
+      if (d < bd) { bd = d; best = b; }
+    }
+    if (!best) return null;
+    const a = best.rot * Math.PI / 180, nx = Math.sin(a), nz = Math.cos(a), dx = o.x - best.x, dz = o.z - best.z;
+    const u = dx * nx + dz * nz, w = dx * nz - dz * nx, v = Math.abs(w), s = Math.sign((to.x - best.x) * nx + (to.z - best.z) * nz) * -1 || 1;
+    const k = v > 0.35 && Math.abs(u) > 0.25 ? 1.2 * s : -1.2 * s;   // ensin oven eteen, sitten suoraan läpi
+    // sx, sz: sivusiirtymä aukon keskilinjalle, jotta hartiat eivät jää karmiin
+    const q = Math.abs(u) < 1.4 && v < 0.6 ? -w : 0;
+    return { x: best.x + nx * k, z: best.z + nz * k, sx: nz * q, sz: -nx * q, near: Math.abs(u) < 1.8 && v < 1.2 };
+  }
+  inside(x, y, z) { return this.near(x, z, 0).some((b) => b.boxes.some((B) => x > B.x0 && x < B.x1 && y > B.y0 && y < B.y1 && z > B.z0 && z < B.z1)); }
+  // Onko pään päällä katto tai ylemmän kerroksen lattia (sade ei pääse läpi)
+  roofed(x, y, z) { return this.near(x, z, 0).some((b) => ['katto', 'harja', 'lattia', 'kivilattia'].includes(b.id) && b.y > y + 0.8 && Math.abs(b.x - x) < 1.15 && Math.abs(b.z - z) < 1.15); }
 
   // ---------- tähtäys ----------
   aim() {
@@ -515,8 +558,8 @@ export class BuildSystem {
       this.g.campfires.list = this.g.campfires.list.filter((f) => f !== b.fire);
       if (this.g.respawn && Math.hypot(this.g.respawn.x - b.x, this.g.respawn.z - b.z) < 0.1) this.g.respawn = { x: this.g.spawnPoint.x, z: this.g.spawnPoint.z };
       const pcFire = PIECES.find((p) => p.id === 'nuotio');
-      for (const [k, n] of Object.entries(pcFire?.cost || {})) this.g.gain(k, n);
-      this.g.ui.inv(this.g.inv); this.g.ui.toast('Nuotio purettu. Aineet palautettiin.', 'good'); this.g.sfx.chop(); this.g.save();
+      for (const [k, n] of Object.entries(pcFire?.cost || {})) { const m = k === 'puu' ? Math.floor(n * Math.min(1, b.fire.fuel / FIRE_START)) : n; if (m > 0) this.g.gain(k, m); }   // palanut puu ei palaudu
+      this.g.ui.inv(this.g.inv); this.g.ui.toast('Nuotio purettu. Kivet ja palamaton puu palautettiin.', 'good'); this.g.sfx.chop(); this.g.save();
       return;
     }
     this.list = this.list.filter((q) => q !== b); this.dirty = true;

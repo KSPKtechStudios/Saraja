@@ -80,6 +80,7 @@ export class Arrows {
         return 'gone';
       }
     }
+    if (game.builds?.inside(p.x, p.y, p.z)) { a.stuck = true; a.t = 0; this.thud(p, game); return true; }   // seinä, ovi, lattia
     // maa tai vesi: nuoli jää pystyyn maahan, vedessä uppoaa
     const cv = game.world.caves;
     if (cv.inside) { if (cv.open(p.x, p.y, p.z)) return false; a.stuck = true; a.t = 0; game.sfx?.chop?.(); return true; }   // luolan seinä, katto tai lattia

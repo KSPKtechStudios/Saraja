@@ -54,7 +54,7 @@ export const WEAPONS = {
   kivipuukko: { dmg: 7, foe: 11, reach: 2.0, chop: 1, mine: 1, t: 0.56, st: 6, tree: 0.01, huti: 0.65 },
   kivikirves: { dmg: 14, foe: 25, reach: 2.4, chop: 2, mine: 1, t: 1.25, tier: 1, axe: true },
   nuija: { dmg: 18, foe: 25, reach: 2.4, chop: 1, mine: 1, t: 0.92, st: 13, tree: 0.08, huti: 1.1 },   // nopea taisteluase: st = iskun kestävyys (oletus 18)
-  keihas: { dmg: 26, foe: 25, reach: 3.3, chop: 1, mine: 1, t: 1.25, tree: 0.02 },
+  keihas: { dmg: 26, foe: 34, reach: 3.3, chop: 1, mine: 1, t: 1.25, tree: 0.02 },
   // soihtu ei ole ase: pieni vahinko ja nopea huitominen, mutta palava soihtu sytyttää osuman saaneen (palo.js)
   soihtu: { dmg: 5, foe: 8, reach: 2.4, chop: 1, mine: 1, t: 0.84, st: 10, tree: 0.01, huti: 0.85 },
   sammunutsoihtu: { dmg: 5, foe: 8, reach: 2.4, chop: 1, mine: 1, t: 0.84, st: 10, tree: 0.01, huti: 0.85 },
@@ -67,12 +67,12 @@ export const WEAPONS = {
 export function itemStats(k, foods, arrowDmg) {
   const W = WEAPONS[k], out = [];
   if (W) {
-    out.push(['Hyökkäys', String(W.dmg), W.dmg / 30], ['Vahinko hiisiin', String(W.foe), W.foe / 30]);
+    out.push(['Hyökkäys', String(W.dmg), W.dmg / 35], ['Vahinko hiisiin', String(W.foe), W.foe / 35]);
     out.push(['Ulottuvuus', W.reach.toFixed(1).replace('.', ',') + ' m', W.reach / 3.5]);
     out.push(['Iskunopeus', W.t.toFixed(2).replace('.', ',') + ' s', 0.4 / W.t]);
     out.push(['Puunkaato', '×' + W.chop, W.chop / 2], ['Louhinta', '×' + W.mine, W.mine / 2]);
   } else if (k === 'jousi') {
-    out.push(['Hyökkäys', arrowDmg + ' / nuoli', arrowDmg / 30], ['Vahinko hiisiin', '20 / nuoli', 20 / 30], ['Kantama', 'pitkä', 1], ['Ammukset', 'puunuolet', null]);
+    out.push(['Hyökkäys', arrowDmg + ' / nuoli', arrowDmg / 35], ['Vahinko hiisiin', '25 / nuoli', 25 / 35], ['Kantama', 'pitkä', 1], ['Ammukset', 'puunuolet', null]);
   } else if (foods[k]) {
     const f = foods[k];
     out.push(['Parantaa heti', '+' + Math.round((f.heal || 0) + f.fill * 0.25), ((f.heal || 0) + f.fill * 0.25) / 30]);

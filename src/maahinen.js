@@ -95,7 +95,7 @@ export class Maahiset {
   // bare: ei ruohotuppaiden keskelle, jotta mätäs näkyy
   okSpot(x, z, bare = true) {
     const h = this.T.height(x, z);
-    return h > 0.7 && this.T.normal(x, z).y > 0.93 && this.home(x, z) && !this.world.nearbyItems(x, z, 0.75).some((i) => i.r > 0.1 || i.s || i.log || i.cyl) && !(bare && this.grass?.covered(x, z, 0.75));
+    return h > 0.7 && !this.builds?.near(x, z, 1).length && this.T.normal(x, z).y > 0.93 && this.home(x, z) && !this.world.nearbyItems(x, z, 0.75).some((i) => i.r > 0.1 || i.s || i.log || i.cyl) && !(bare && this.grass?.covered(x, z, 0.75));
   }
 
   spawn(x, z) {
@@ -191,6 +191,7 @@ export class Maahiset {
       const c = this.cones[i], p = c.m.position; c.t += dt;
       if (c.rest) { if (c.t > 14) { c.m.scale.multiplyScalar(1 - Math.min(1, dt * 3)); if (c.t > 16) { this.scene.remove(c.m); this.cones.splice(i, 1); } } continue; }
       c.vel.y -= 9.8 * dt; p.addScaledVector(c.vel, dt); c.m.rotation.x += dt * 13; c.m.rotation.z += dt * 6;
+      if (game.builds?.inside(p.x, p.y, p.z)) { p.addScaledVector(c.vel, -dt); c.vel.x *= -0.25; c.vel.z *= -0.25; c.hit = true; }   // käpy kimpoaa seinästä
       if (!c.hit && player.alive && Math.hypot(p.x - player.pos.x, p.z - player.pos.z) < 0.42 && p.y > player.pos.y && p.y < player.pos.y + 1.9) {
         c.hit = true;
         if (player.hp > MERCY) player.damage(CONE_DMG, game, p);
@@ -203,7 +204,7 @@ export class Maahiset {
 
   update(dt, player, game) {
     if (!model || dt <= 0) return;
-    this.calm -= dt;
+    this.calm -= dt; this.builds = game.builds;
     const dark = game.sky.night > 0.5;   // maahiset ovat yön väkeä
     if (!dark) this.dayT -= dt;
     if ((this.spawnT -= dt) <= 0) { this.spawnT = 4; if (dark) this.trySpawn(player, game.camera, MOUNDS); else if (this.dayT <= 0 && this.trySpawn(player, game.camera, 1)) this.dayT = rnd(...DAY_GAP); }
@@ -270,7 +271,7 @@ export class Maahiset {
         if (!m.done && m.t >= HIT_T) {
           m.done = true; m.whacks = (m.whacks || 0) + 1;
           const front = ux * Math.sin(m.facing) + uz * Math.cos(m.facing); let parry = false;
-          if (d < 1.55 && front > 0.5 && player.alive && Math.abs(player.pos.y - m.pos.y) < 1.2) { if (player.hp > MERCY) player.damage(STICK_DMG, game, m.pos, () => { parry = true; }); m.hits = 1; }
+          if (d < 1.55 && front > 0.5 && player.alive && Math.abs(player.pos.y - m.pos.y) < 1.2 && !game.builds?.wallBetween(m.pos, player.pos, 0.7)) { if (player.hp > MERCY) player.damage(STICK_DMG, game, m.pos, () => { parry = true; }); m.hits = 1; }
           this.particles.emit(m.pos.x + Math.sin(m.facing) * 0.7, m.pos.y + 0.1, m.pos.z + Math.cos(m.facing) * 0.7, 6, 0x5a4630, { speed: 1.4, up: 1.2 });
           this.sfx.tomahdys(Math.max(0.15, 0.7 - d / 30));
           if (parry) { this.set(m, 'hurt'); m.t = -0.8; m.kx = -ux * 2.5; m.kz = -uz * 2.5; break; }   // torjuttu: kimpoaa taaksepäin ja huojuu hetken
@@ -333,16 +334,17 @@ export class Maahiset {
     const moving = m.st === 'burn' || m.st === 'scurry' || m.st === 'flee' || m.st === 'fetch' || m.st === 'chase' || m.st === 'sneak';
     if (m.speed > 0.05 || Math.abs(m.kx) + Math.abs(m.kz) > 0.05) {
       let vx = mx * m.speed + m.kx, vz = mz * m.speed + m.kz;
-      for (const f of game.campfires?.list || []) { const fx = m.pos.x - f.x, fz = m.pos.z - f.z, fd = Math.hypot(fx, fz) || 0.01; if (fd < 2.4) { vx += fx / fd * (2.4 - fd) * 4; vz += fz / fd * (2.4 - fd) * 4; } }
+      for (const f of game.campfires?.lit || []) { const fx = m.pos.x - f.x, fz = m.pos.z - f.z, fd = Math.hypot(fx, fz) || 0.01; if (fd < 2.4) { vx += fx / fd * (2.4 - fd) * 4; vz += fz / fd * (2.4 - fd) * 4; } }
       const nx = m.pos.x + vx * dt, nz = m.pos.z + vz * dt, ok = this.T.height(nx, nz) > 0.35 && (this.home(nx, nz) || !this.home(m.pos.x, m.pos.z));
       const px = m.pos.x, pz = m.pos.z;
       if (ok) { m.pos.x = nx; m.pos.z = nz; }
       this.world.resolveCollisions(m.pos, 0.34);
+      m.floor = game.builds?.collide(m.pos, m.pos.y, 0.34) ?? -Infinity;
       // jumissa (puu, ranta, metsän reuna): valitaan uusi suunta tai luovutaan
       if (moving && v > 0) { m.stuck = Math.hypot(m.pos.x - px, m.pos.z - pz) < v * dt * 0.25 ? m.stuck + dt : 0; if (m.stuck > 0.5) { m.stuck = 0; if (m.st === 'flee' || m.st === 'burn') this.set(m, 'dive'); else if (m.st === 'scurry') m.goal = this.spot(m, player, rnd(4, 9)); else this.next(m, d, player); } }
       const k = Math.pow(0.01, dt); m.kx *= k; m.kz *= k;
     }
-    m.pos.y = this.drops.ground(m.pos.x, m.pos.z, m.pos.y);
+    m.pos.y = Math.max(this.drops.ground(m.pos.x, m.pos.z, m.pos.y), m.floor ?? -Infinity);
     if (turn) m.facing += wrap(look - m.facing) * Math.min(1, dt * turn);
     if (moving) {
       play(m, m.speed > 1.5 ? 'Juoksu' : m.speed > 0.15 ? 'Hiipii' : 'Lepo', 0.14);

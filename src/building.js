@@ -36,7 +36,7 @@ export const PIECES = [
   { id: 'tyopenkki', cat: 3, name: 'Höyläpenkki', cost: { puu: 10 }, desc: 'Puusepän penkki. Täällä koivusta veistetään jalopuuta (E), ja myöhemmin se avaa uudet työkalut.', spec: { saa: 1, luja: 3, ika: 'Pitkä' } },
   { id: 'arkku', cat: 3, name: 'Kirstu', cost: { jalopuu: 3, puu: 5 }, desc: 'Raudoitettu jalopuukirstu tavaroiden säilytykseen. Visainen kansi on isännän ylpeys.', spec: { saa: 2, luja: 3, ika: 'Pitkä' } },
   { id: 'vuode', cat: 3, name: 'Laveri', cost: { puu: 8 }, desc: 'Olkipatja puulavalla. Täältä herätään, kun Tuoni päästää takaisin.', spec: { saa: 1, luja: 2, ika: 'Kohtalainen' } },
-  { id: 'nuotio', cat: 4, name: 'Nuotio', cost: { puu: 5, kivi: 3 }, desc: 'Kivikehä ja tuli: lämpöä, valoa ja suoja hiisiltä.', spec: { saa: 3, luja: 4, ika: 'Pitkä' } },
+  { id: 'nuotio', cat: 4, name: 'Nuotio', cost: { puu: 5, kivi: 3 }, desc: 'Kivikehä ja tuli: lämpöä, valoa ja suoja hiisiltä. Palaa yhden yön, joten lisää puuta (E). Katto suojaa sateelta.', spec: { saa: 3, luja: 4, ika: 'Pitkä' } },
   { id: 'aita', cat: 4, name: 'Riukuaita', cost: { puu: 1 }, desc: 'Vinoista riu\'uista punottu. Pitää lehmät sisällä, hiisiä ei.', spec: { kanto: 50, saa: 2, luja: 1, ika: 'Lyhyt' } },
 ];
 // Vanhan kansan rakentamisuskomuksia (vaihtuvat rakennusvalikon alareunassa)

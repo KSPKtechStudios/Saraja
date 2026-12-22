@@ -94,7 +94,7 @@ export class HiisiManager {
       const x = px + Math.cos(a) * d, z = pz + Math.sin(a) * d;
       if (T.height(x, z) < 0.5) continue;
       if (deepOnly && T.biome(x, z) !== BIOME.AARNI) continue;
-      if (fires.some((f) => Math.hypot(f.x - x, f.z - z) < 16)) continue;
+      if (fires.some((f) => Math.hypot(f.x - x, f.z - z) < 16) || this.builds?.near(x, z, 2).length) continue;   // ei tulen viereen eikä rakennuksiin
       // ei ilmesty avoimesti silmien eteen
       if (cam) { cam.getWorldDirection(_v); if ((_v.x * (x - px) + _v.z * (z - pz)) / (d * (Math.hypot(_v.x, _v.z) || 1)) > 0.5 && tries < 10) continue; }
       const m = makeHiisi();
@@ -296,6 +296,7 @@ export class HiisiManager {
   }
 
   update(dt, player, isNight, fires, game) {
+    this.builds = game.builds;
     this.px = player.pos.x; this.pz = player.pos.z;
     const T = this.world.terrain;
     // Aarnimetsän hämärässä hiidet liikkuvat myös päivällä (harvemmin)
@@ -394,9 +395,17 @@ export class HiisiManager {
       }
       let ml = Math.hypot(mx, mz);
       if (ml > 1) { mx /= ml; mz /= ml; ml = 1; }
+      const via = h.noticed && !h.panic && !h.fire && !h.atk && d < 14 ? game.builds?.doorway(h.pos, player.pos) : null;
+      if (via) {   // avoin ovi: siitä sisään
+        mx = via.x - h.pos.x; mz = via.z - h.pos.z; ml = Math.hypot(mx, mz) || 1; mx /= ml; mz /= ml; ml = 1; h.wallT = 0;
+        top = via.near ? 1.2 : 1.8; h.kx += (via.sx * 3 - h.kx) * Math.min(1, dt * 8); h.kz += (via.sz * 3 - h.kz) * Math.min(1, dt * 8);
+      } else if (h.wallT > 0) {   // seinä edessä: kierretään taloa ja etsitään aukko
+        h.wallT -= dt;
+        const x = mx, c = 0.2, s = 0.98 * h.wallS; mx = x * c + mz * s; mz = mz * c - x * s;
+      }
       h.busy -= dt; h.atkCd -= dt;
       if (h.roarT > 0 && (h.roarT -= dt) <= 0) this.sfx.roar(Math.max(0.25, 1 - d / 45));
-      const still = h.atk || h.busy > 0 || (d < 1.5 && !free);
+      const still = h.atk || h.busy > 0 || (d < 1.5 && !free && !via);
       h.speed += ((still ? 0 : ml * top) - h.speed) * Math.min(1, dt * (still ? 5 : 2.2));   // iso ruho lähtee ja pysähtyy hitaasti
       if (ml > 0.01) {   // kulkusuunta kaartuu: täydestä vauhdista ei käännytä paikallaan
         const a = Math.atan2(mx, mz), m = dt * (h.panic || h.fire ? TURN_PANIC : TURN) * (h.speed > 0.5 ? 1.3 : 20);
@@ -418,10 +427,15 @@ export class HiisiManager {
       const ox0 = h.pos.x, oz0 = h.pos.z;
       if (shade && T.height(nx, nz) > -0.6) { h.pos.x = nx; h.pos.z = nz; }
       this.world.resolveCollisions(h.pos, 0.45);
+      const bx = h.pos.x, bz = h.pos.z, floor = game.builds?.collide(h.pos, h.pos.y, 0.36) ?? -Infinity;
+      if (h.pos.x !== bx || h.pos.z !== bz) {
+        h.pushT = Math.hypot(h.pos.x - ox0, h.pos.z - oz0) < h.speed * dt * 0.4 && h.speed > 0.3 ? (h.pushT || 0) + dt : 0;
+        if (h.pushT > 0.5) { h.pushT = 0; h.wallS = h.wallT > 0 ? -h.wallS : h.wallS || (Math.random() < 0.5 ? 1 : -1); h.wallT = 2 + Math.random() * 2; }
+      }
       if (!isNight && !sun && (h.stalk || !h.dare) && T.biome(h.pos.x, h.pos.z) !== BIOME.AARNI) { h.pos.x = ox0; h.pos.z = oz0; h.spot = null; }   // puu ei työnnä varjosta ulos
       const kd = Math.pow(0.01, dt);
       h.kx *= kd; h.kz *= kd;
-      h.pos.y = T.height(h.pos.x, h.pos.z);
+      h.pos.y = Math.max(T.height(h.pos.x, h.pos.z), floor);
       const move = Math.atan2(mx, mz), face = Math.atan2(dx, dz);
       let target = h.speed > 0.4 && ml > 0.05 && !h.noticed ? move : h.panic || h.fire || h.rest > 0 ? move : h.noticed || (h.stalk && d < 45) ? face : h.facing;
       if (mixFace && h.speed > 0.4) target = face + wrapAngle(move - face) * mixFace;
@@ -434,7 +448,7 @@ export class HiisiManager {
         if (!K.done && K.t >= K.A.hit) {
           K.done = true;
           const front = (dx * Math.sin(h.facing) + dz * Math.cos(h.facing)) / d;
-          if (d < K.A.reach * h.s && front > K.A.arc && Math.abs(player.pos.y - h.pos.y) < 2 && player.alive) player.damage(K.A.dmg, game, h.pos, () => this.parried(h, player));
+          if (d < K.A.reach * h.s && front > K.A.arc && Math.abs(player.pos.y - h.pos.y) < 2 && player.alive && !game.builds?.wallBetween(h.pos, player.pos)) player.damage(K.A.dmg, game, h.pos, () => this.parried(h, player));
           if (K.name === 'Attack_Slam') {
             this.sfx.slam(Math.max(0.2, 1 - d / 30));
             this.particles.emit(h.pos.x + Math.sin(h.facing) * 1.1, h.pos.y + 0.15, h.pos.z + Math.cos(h.facing) * 1.1, 16, 0x4a3a26, { speed: 2.6, up: 1.8 });

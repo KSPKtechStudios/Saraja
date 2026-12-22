@@ -63,7 +63,7 @@ export class WolfManager {
   // 0..1: kuinka lähellä täysikuuta ollaan
   fullMoon(sky) { return clamp((0.5 - 0.5 * Math.cos(sky.uniforms.mPhase.value * Math.PI * 2) - 0.8) / 0.15, 0, 1); }
 
-  okSpot(x, z) { return this.T.height(x, z) > 0.6 && this.T.normal(x, z).y > 0.8 && !this.world.nearbyItems(x, z, 0.8).some((i) => i.r > 0.1); }
+  okSpot(x, z) { return !this.builds?.near(x, z, 2).length && this.T.height(x, z) > 0.6 && this.T.normal(x, z).y > 0.8 && !this.world.nearbyItems(x, z, 0.8).some((i) => i.r > 0.1); }
 
   // Lauma ilmestyy näkymättömiin 45-62 m päähän
   trySpawn(p, cam, night) {
@@ -217,7 +217,8 @@ export class WolfManager {
 
   update(dt, player, game) {
     if (!model) return;
-    const p = player.pos, night = game.sky.isNight, fires = game.campfires.list, T = this.T;
+    this.builds = game.builds;
+    const p = player.pos, night = game.sky.isNight, fires = game.campfires.lit, T = this.T;
     if (!this.alive().length) {
       if (this.pack) { this.pack = null; this.gap = rnd(...(night ? NIGHT_GAP : DAY_GAP)); }
       this.gap -= dt * (night && this.gap > NIGHT_GAP[1] ? 3 : 1);
@@ -261,8 +262,8 @@ export class WolfManager {
       const nx = w.pos.x + (vx + w.kx) * dt, nz = w.pos.z + (vz + w.kz) * dt, nh = T.height(nx, nz);
       if (nh > 0.1) { w.pos.x = nx; w.pos.z = nz; } else { w.speed *= 0.5; w.dir = -w.dir; if (w.lead) P.dir += 0.8; }
       this.world.resolveCollisions(w.pos, 0.42);
-      w.pos.y = T.height(w.pos.x, w.pos.z);
-      if (d < 40) game.builds?.collide(w.pos, w.pos.y, 0.42);
+      const floor = game.builds?.collide(w.pos, w.pos.y, 0.36) ?? -Infinity;
+      w.pos.y = Math.max(T.height(w.pos.x, w.pos.z), floor);
 
       // puraisu: yksi vahinko syöksyä kohti, sivulle ehtii väistää
       if (w.atk) {
@@ -270,7 +271,7 @@ export class WolfManager {
         if (!K.done && K.t >= BITE.from) {
           const front = (dx * Math.sin(w.facing) + dz * Math.cos(w.facing)) / d;
           if (!K.snap) { K.snap = true; this.sfx.puraisu(clamp(1.1 - d / 25, 0.2, 1)); }
-          if (d < BITE.reach * w.s && front > BITE.arc && Math.abs(p.y - w.pos.y) < 1.3 && player.alive) { K.done = true; player.damage(BITE.dmg, game, w.pos, () => this.parried(w, player)); }
+          if (d < BITE.reach * w.s && front > BITE.arc && Math.abs(p.y - w.pos.y) < 1.3 && player.alive && !game.builds?.wallBetween(w.pos, p, 0.7)) { K.done = true; player.damage(BITE.dmg, game, w.pos, () => this.parried(w, player)); }
           else if (K.t > BITE.to) K.done = true;
         }
         if (w.atk && K.t >= 1.22) { w.atk = null; w.cd = rnd(1.2, 2.4); w.back = rnd(1.2, 2.2); w.dir = Math.random() < 0.5 ? 1 : -1; if (P.turn === w) { P.turn = null; P.wait = rnd(0.8, 2.2); } }
