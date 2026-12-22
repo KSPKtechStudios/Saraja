@@ -30,7 +30,7 @@ export const GODS = [
   {
     id: 'vainamoinen', name: 'Väinämöinen', title: 'Tietäjä iänikuinen', color: 0xffe08a,
     verse: ['Vaka vanha Väinämöinen,', 'tietäjä iänikuinen,', 'lainaa laulu suulleni,', 'sanat suuret, syntysanat.'],
-    blessing: 'Syntysanat: paina Q laulaaksesi lähellä olevat hiidet suohon (40 s välein).',
+    blessing: 'Syntysanat: paina T laulaaksesi lähellä olevat hiidet suohon (40 s välein).',
   },
 ];
 

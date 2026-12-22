@@ -2,7 +2,7 @@
 // pakotus osoitteella ?mobiili=1 tai ?mobiili=0.
 //  - vasen puoli: virtuaalitatti ilmestyy sinne, mihin peukalo osuu (liikkuminen, analoginen nopeus)
 //  - oikea puoli: raahaus kääntää kameraa, kahden sormen nipistys zoomaa
-//  - painikkeet: isku, hyppy, toiminto (E), nuotio (B), syö (F), laulu (Q), juoksu ja hiipiminen (päälle/pois), tauko
+//  - painikkeet: isku, hyppy, toiminto (E), nuotio (B), syö (F), laulu (T), pudota (Q), juoksu ja hiipiminen (päälle/pois), tauko
 
 export function isTouchDevice() {
   try {
@@ -23,7 +23,7 @@ const BUTTONS = [
   ['use', 'E', 'KeyE', ''],
   ['fire', 'NUOTIO', 'KeyB', ''],
   ['eat', 'SYÖ', 'KeyF', ''],
-  ['song', 'LAULU', 'KeyQ', ''],
+  ['song', 'LAULU', 'KeyT', ''],
   ['run', 'JUOKSU', 'ShiftLeft', 'toggle'],
   ['sneak', 'HIIVI', 'Sneak', ''],
   ['inv', 'REPPU', 'Tab', ''],

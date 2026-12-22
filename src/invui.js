@@ -311,7 +311,7 @@ export class InvUI {
       this.txt(this.btn, this.making ? 'Valmistetaan…' : 'Valmista');
       this.keys.innerHTML = this.touch ? '' : keyRow(chest
         ? [['Pikasiirto', 'Shift+LMB'], ['Puolet käteen', 'RMB'], ['Valitse määrä', 'Ctrl+LMB'], ['Sulje', 'Tab']]
-        : [['Pikasiirto', 'Shift+LMB'], ['Syö / puolita', 'RMB'], ['Pikavalikkoon', '1–8'], ['Pudota maahan', 'Raahaa ulos'], ['Sulje', 'Tab']]);
+        : [['Pikasiirto', 'Shift+LMB'], ['Syö / puolita', 'RMB'], ['Pikavalikkoon', '1–8'], ['Pudota maahan', 'Q'], ['Sulje', 'Tab']]);
       this.updStats();
     }
     for (let i = 0; i < INV_N + (this.chest ? CHEST_N : 0); i++) {
@@ -449,6 +449,15 @@ export class InvUI {
   throwOut(i) {
     const s = this.inv.at(i);
     if (s && this.g.dropItem(s.k, s.n, s.f || null)) { this.inv.put(i, null); this.inv.changed(); this.g.ui.inv(this.inv); }
+  }
+  // Q osoittimen alla olevaan ruutuun: yksi maahan, Shift + Q koko pino (peli kutsuu)
+  dropHover(all) {
+    const i = this.hover, s = typeof i === 'number' && !this.drag && !this.hand ? this.inv.at(i) : null;
+    if (!s) return;
+    const n = all ? s.n : 1;
+    if (!this.g.dropItem(s.k, n, s.f || null)) return;
+    if ((s.n -= n) <= 0) this.inv.put(i, null);
+    this.inv.changed(); this.pop(i); this.render(); this.g.ui.inv(this.inv);
   }
   slotFrom(x, y) { const h = this.hitAt(x, y); return typeof h === 'number' ? h : null; }
 

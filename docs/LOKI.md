@@ -2,6 +2,11 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
+## 2026-12-22 — Maahinen ja esineiden pudottaminen (v0.99.0)
+- Käyttäjän maahismalli (`assets/models/maahinen.glb`) peliin, `src/maahinen.js`. Kaikki 12 animaatiota käytössä. Juoksun ja hiipimisen askelta pidennettiin koodissa, jotta lyhyet jalat eivät luista.
+- Maahan pudotetut esineet (`src/drops.js`), koska maahisella ei muuten ollut varastettavaa. Näppäin on Q Minecraftin tapaan, joten Väinämöisen laulu siirtyi T:hen.
+- Hiiden kävely hidastui ja se luovuttaa takaa-ajon. Testattu juosten, pyrähdellen, kävellen ja paikallaan.
+
 ## 2026-12-22 — Linnut (v0.98.0)
 - Taivaan linnut (`src/birds.js`) ja metsästettävät linnut käyttäjän harakkamallista (`src/wildbirds.js`). Kaikkien nimi on "Lintu". Uusi esine höyhen (`src/feather.js`), jolla ei ole vielä reseptiä.
 - Linnut istuvat vain näkyvillä paikoilla, koska tuuhea latvus ja pitkä heinä peittivät ne. Nuolen törmäys kiviin ja kantoihin noudattaa nyt niiden todellista pintaa.

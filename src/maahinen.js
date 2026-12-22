@@ -11,9 +11,9 @@ import { groundModel } from './drops.js';
 import { BIOME } from './terrain.js';
 import glb from '../assets/models/maahinen.glb';
 
-const HP = 40, SCALE = 1.2;                        // noin 0,95 m korkea
+const HP = 40, SCALE = 1.42;                       // noin 1,1 m korkea
 // askelten vauhti animaatioissa (m/s, kun mallin koko = 1; mitattu tukijalasta askeleen pidennyksen jälkeen)
-const SNEAK_A = 0.38, RUN_A = 2.1, SNEAK_V = 0.75, RUN_V = 3.4;
+const SNEAK_A = 0.38, RUN_A = 2.1, SNEAK_V = 0.8, RUN_V = 3.6;
 const CONE_DMG = 2, STICK_DMG = 3, MERCY = 8;      // MERCY: tämän alle elinvoiman mennessä se vain säikyttelee
 const THROW_T = 0.84, HIT_T = 0.6, GRAB_T = 0.55;  // heiton irrotus, kepin osuma ja näpistyksen tarttuminen (s)
 const TINT = 1.5;                                  // vaalennus: mallin tekstuuri on tumma metsän varjoon
@@ -131,7 +131,7 @@ export class Maahiset {
     if (m.dead || m.st === 'dive') return;
     if (m.st === 'mound') this.wake(m);
     m.hp -= n; m.flash = 0.15; m.kx = fx * 5; m.kz = fz * 5; m.tricks = Math.min(m.tricks, 2);
-    floatDamage('maahinen', m, m.pos.x, m.pos.y + 1.1, m.pos.z, n);
+    floatDamage('maahinen', m, m.pos.x, m.pos.y + 0.92 * SCALE, m.pos.z, n);
     this.sfx.hit(); this.particles.emit(m.pos.x, m.pos.y + 0.6, m.pos.z, 10, 0x5f7a34, { speed: 2.2, up: 2.4 });
     if (m.loot) this.giveBack(m, game);
     if (m.hp <= 0) {
@@ -146,9 +146,10 @@ export class Maahiset {
   }
   unhold(m) { if (m.held) { m.held.parent?.remove(m.held); m.held = null; } }
 
-  wake(m) {
+  // carry: ottaa piilosta aiemmin vietyä tavaraa kantoon (ei silloin, kun lähtee hakemaan uutta)
+  wake(m, carry = true) {
     m.tricks = 3 + ((Math.random() * 3) | 0);
-    if (this.stash.length) { m.loot = this.stash.splice(0, 3); }     // kantaa aiemmin vietyä tavaraa
+    if (carry && this.stash.length) m.loot = this.stash.splice(0, 3);
   }
 
   set(m, st, o = {}) {
@@ -229,7 +230,7 @@ export class Maahiset {
         if (look1 && a.time > 1.75 && a.time < 2.05) a.time = 0.2;
         if (awake || !player.alive || player.swimming) break;
         const bait = this.bait(m, 18);
-        if (bait && m.t > 1 && d > 2.5) { this.wake(m); m.loot = null; this.boo(m, false); break; }
+        if (bait && m.t > 1 && d > 2.5) { this.wake(m, false); this.boo(m, false); break; }
         // näkyvissä odottaa, että pelaaja tulee aivan viereen; selän takana ponkaisee aiemmin
         if (this.calm <= 0 && d < (player.sneak ? 2.2 : look1 ? 3.2 : 4.6)) { m.facing = face; this.wake(m); this.boo(m, true); }
         break;
@@ -294,7 +295,7 @@ export class Maahiset {
           m.done = true;
           if (b && this.drops.list.includes(b)) {
             m.loot = [[b.k, b.n, b.f || 0]]; this.drops.remove(b);
-            m.held = groundModel(b.k, 1, b.f); m.held.scale.setScalar(0.7 / SCALE); m.held.position.set(0, -0.07, 0.02); m.hand.add(m.held);
+            m.held = groundModel(b.k, 1, b.f); m.held.scale.setScalar(0.8 / SCALE); m.held.position.set(0, -0.07, 0.02); m.hand.add(m.held);
             this.sfx.pick(); game.ui.toast('Maahinen nappasi tavarasi! Osu siihen, niin saat sen takaisin.', 'bad');
           }
           m.target = null;
@@ -325,7 +326,7 @@ export class Maahiset {
       const nx = m.pos.x + vx * dt, nz = m.pos.z + vz * dt, ok = this.T.height(nx, nz) > 0.35 && (this.home(nx, nz) || !this.home(m.pos.x, m.pos.z));
       const px = m.pos.x, pz = m.pos.z;
       if (ok) { m.pos.x = nx; m.pos.z = nz; }
-      this.world.resolveCollisions(m.pos, 0.3);
+      this.world.resolveCollisions(m.pos, 0.34);
       // jumissa (puu, ranta, metsän reuna): valitaan uusi suunta tai luovutaan
       if (moving && v > 0) { m.stuck = Math.hypot(m.pos.x - px, m.pos.z - pz) < v * dt * 0.25 ? m.stuck + dt : 0; if (m.stuck > 0.5) { m.stuck = 0; if (m.st === 'flee') this.set(m, 'dive'); else if (m.st === 'scurry') m.goal = this.spot(m, player, rnd(4, 9)); else this.next(m, d, player); } }
       const k = Math.pow(0.01, dt); m.kx *= k; m.kz *= k;

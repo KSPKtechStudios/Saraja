@@ -867,7 +867,7 @@ class Game {
     this.save();
   }
 
-  // Esine maahan pelaajan eteen (reppu: raahaus paneelien ohi, peli: T)
+  // Esine maahan pelaajan eteen (reppu: raahaus paneelien ohi tai Q, peli: Q)
   dropItem(k, n, f = null) {
     const p = this.player, a = p.facing, s = 1.7;
     if (this.state !== 'play' || !p.alive) return false;
@@ -1067,14 +1067,15 @@ class Game {
     const focus = open ? null : this.findFocus();
     if (open) {
       for (let i = 0; i < 8; i++) if (inp.consume('Digit' + (i + 1))) this.ui.invui.hotkey(i);
+      if (inp.consume('KeyQ')) this.ui.invui.dropHover(inp.keys.has('ShiftLeft') || inp.keys.has('ShiftRight'));
       for (const c of ['KeyE', 'KeyB', 'KeyF', 'KeyQ', 'KeyT', 'Attack', 'Space']) inp.consume(c);
     } else {
       if (inp.consume('KeyE')) this.interact(focus);
       if (inp.consume('KeyB')) this.build();
       if (inp.consume('KeyF')) this.eat();
       for (let i = 0; i < 8; i++) if (inp.consume('Digit' + (i + 1))) this.ui.selectSlot(i, true);   // pikavalikon paikka (ruoka syödään valitessa)
-      if (inp.consume('KeyQ')) this.song();
-      if (inp.consume('KeyT')) this.dropSelected();
+      if (inp.consume('KeyT')) this.song();
+      if (inp.consume('KeyQ')) this.dropSelected();
     }
 
     let prompt = '';
@@ -1152,7 +1153,7 @@ class Game {
     const st = [];
     if (warm) st.push('🔥 Tulen lämpö');
     if (p.swimming) st.push(this.blessed.has('ahti') ? '🌊 Ahti kantaa' : '🌊 Uit — kestävyys kuluu');
-    if (this.blessed.has('vainamoinen')) st.push(this.songCd > 0 ? `Laulu ${Math.ceil(this.songCd)} s` : 'Laulu valmis [Q]');
+    if (this.blessed.has('vainamoinen')) st.push(this.songCd > 0 ? `Laulu ${Math.ceil(this.songCd)} s` : 'Laulu valmis [T]');
     this.ui.status(st.join('<br>'));
     // Näppäinvihjeet oikeassa alakulmassa: vain tilanteeseen sopivat toiminnot
     const K = [];
@@ -1167,7 +1168,7 @@ class Game {
       if (!p.swimming && !p.sneak) K.push(['Juokse', 'Shift']);
       if (Object.keys(FOODS).some((k) => this.inv.count(k))) K.push(['Syö', 'F']);
       if (!warm && this.inv.count('puu') >= 5 && this.inv.count('kivi') >= 3) K.push(['Nuotio', 'B']);
-      if (this.blessed.has('vainamoinen') && this.songCd <= 0) K.push(['Laulu', 'Q']);
+      if (this.blessed.has('vainamoinen') && this.songCd <= 0) K.push(['Laulu', 'T']);
       K.push(['Reppu', 'Tab']);
     }
     this.ui.keyHints(K);

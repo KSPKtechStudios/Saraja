@@ -65,7 +65,7 @@ export class Arrows {
     for (const m of game.maahiset.list) {
       if (m.dead || m.st === 'dive') continue;
       const low = m.st === 'mound' || m.st === 'hide';
-      if ((p.x - m.pos.x) ** 2 + (p.z - m.pos.z) ** 2 < 0.36 * 0.36 && p.y > m.pos.y - 0.05 && p.y < m.pos.y + (low ? 0.5 : 1.05)) { const l = Math.hypot(a.vel.x, a.vel.z) || 1; game.maahiset.damage(m, 20, a.vel.x / l, a.vel.z / l, game); return 'gone'; }
+      if ((p.x - m.pos.x) ** 2 + (p.z - m.pos.z) ** 2 < (0.3 * m.s) ** 2 && p.y > m.pos.y - 0.05 && p.y < m.pos.y + (low ? 0.42 : 0.88) * m.s) { const l = Math.hypot(a.vel.x, a.vel.z) || 1; game.maahiset.damage(m, 20, a.vel.x / l, a.vel.z / l, game); return 'gone'; }
     }
     for (const h of game.hiisi.list) {
       if (h.dead) continue;

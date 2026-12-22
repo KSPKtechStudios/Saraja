@@ -2,6 +2,15 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
+## [0.99.0] — 2026-12-22
+### Lisätty
+- **Maahinen:** mäntymetsän ja aarnimetsän jekuttaja. Se makaa mättäänä, kunnes tulet viereen, ponkaisee esiin, nauraa, viskoo käpyjä, hiipii selän taakse ja näpäyttää kepillä. Vahinko on pientä, eikä se koskaan tapa.
+- **Varastaminen:** maahinen voi napata maahan pudotetun esineen. Osuma siihen palauttaa saaliin, ja jos se pääsee karkuun, seuraava maahinen kantaa tavaraa.
+- **Esineiden pudottaminen:** Q pudottaa valitun esineen. Repussa Q pudottaa yhden osoittimen alta, Shift + Q koko pinon, ja esineen voi myös raahata paneelien ohi. E poimii takaisin. Pudotetut esineet tallentuvat.
+### Muutettu
+- Hiisi kävelee rauhallisemmin ja luovuttaa, kun pääset tarpeeksi kauas tai se väsyy.
+- Väinämöisen laulu siirtyi Q-näppäimestä T-näppäimeen.
+
 ## [0.98.0] — 2026-12-22
 ### Lisätty
 - **Taivaan linnut:** silloin tällöin yksittäisiä lintuja, pareja ja parvia, harvemmin kurkien tai joutsenten aura.
