@@ -1,4 +1,4 @@
-// Jänikset koivulehdoissa (ja harvakseltaan niityillä). Malli: Sketchfab "Rabbit Rigged" (FourthGreen, CC BY 4.0),
+// Jänikset lehdoissa ja niityillä, satunnaisesti mäntymetsässä, ei koskaan aarnimetsässä (ohje 288). Malli: Sketchfab "Rabbit Rigged" (FourthGreen, CC BY 4.0),
 // yksinkertaistettu ja pikselitekstuuri (tools/blender/convert_rabbit.py). Mallin oma juoksuanimaatio: paikallaan
 // jänis istuu (animaation kyyristynyt alkuasento), välillä se loikkii muutaman hypyn ja nyhtää pää maassa.
 // Kun pelaaja tulee lähelle (juosten kauempaa, hiipien tuskin lainkaan), se säikähtää, jähmettyy hetkeksi
@@ -8,6 +8,7 @@ import { floatDamage } from './plates.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import * as SkeletonUtils from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { BIOME } from './terrain.js';
+import { pressGrass } from './materials.js';
 import janisGlb from '../assets/models/janis.glb';
 
 let model = null;
@@ -21,8 +22,11 @@ export async function loadHareModel() {
   model = { scene: g.scene, clip: g.animations[0], mat: new THREE.MeshLambertMaterial({ map }), h: box.max.y - box.min.y, y0: box.min.y };
 }
 
-const H = 0.42;                 // istuvan jäniksen korkeus korvineen (m)
-const MAX = 5;
+const _v = new THREE.Vector3();
+const H = 0.5;                 // istuvan jäniksen korkeus korvineen (m)
+// eläviä jäniksiä enintään pelaajan ympärillä: [määrä, todennäköisyys, että paikka kelpaa]
+const HOMES = { [BIOME.LEHTO]: [8, 1], [BIOME.NIITTY]: [7, 0.8], [BIOME.HAVU]: [2, 0.12] };
+const MAX = 12, FAR = 85;
 const rnd = (a, b) => a + Math.random() * (b - a);
 const wrap = (a) => { while (a > Math.PI) a -= Math.PI * 2; while (a < -Math.PI) a += Math.PI * 2; return a; };
 
@@ -35,8 +39,8 @@ export class HareManager {
   okSpot(x, z) {
     const T = this.T, h = T.height(x, z);
     if (h < 0.6 || T.normal(x, z).y < 0.85) return false;
-    const b = T.biome(x, z, h);
-    return b === BIOME.LEHTO || (b === BIOME.NIITTY && Math.random() < 0.15);
+    const b = T.biome(x, z, h), o = HOMES[b];
+    return !!o && Math.random() < o[1] && this.list.filter((q) => !q.dead && (q.home === b || this.T.biome(q.pos.x, q.pos.z) === b)).length < o[0] && !this.world.nearbyItems(x, z, 0.4).some((i) => i.r > 0.1);
   }
 
   spawn(x, z) {
@@ -50,29 +54,33 @@ export class HareManager {
     const mixer = new THREE.AnimationMixer(root);
     const act = mixer.clipAction(model.clip); act.play(); act.paused = true; act.time = 0;
     const h = {
-      group, root, mixer, act, s, pos: new THREE.Vector3(x, this.T.height(x, z), z), facing: rnd(-Math.PI, Math.PI),
+      group, root, mixer, act, s, pos: new THREE.Vector3(x, this.T.height(x, z), z), facing: rnd(-Math.PI, Math.PI), home: this.T.biome(x, z),
       state: 'sit', t: rnd(1, 4), speed: 0, hops: 0, aw: 0, zig: 0, nib: 0, hp: 8,
     };
     this.list.push(h);
   }
 
-  update(dt, player) {
+  update(dt, player, cam = null) {
     if (!model) return;
     const T = this.T, p = player.pos;
     // ilmestyminen ja poistuminen pelaajan ympäriltä
     this.spawnT -= dt;
     if (this.spawnT <= 0) {
-      this.spawnT = 3;
-      if (this.list.length < MAX) {
-        for (let k = 0; k < 6; k++) {
-          const a = Math.random() * Math.PI * 2, d = rnd(30, 60), x = p.x + Math.cos(a) * d, z = p.z + Math.sin(a) * d;
-          if (this.okSpot(x, z)) { this.spawn(x, z); break; }
-        }
+      const n = this.list.filter((h) => !h.dead).length;
+      this.spawnT = n < 4 ? 1 : 3;
+      for (let k = 0; k < 6 && n < MAX; k++) {
+        const a = Math.random() * Math.PI * 2, d = rnd(28, 62), x = p.x + Math.cos(a) * d, z = p.z + Math.sin(a) * d;
+        if (cam && d < 48) { cam.getWorldDirection(_v); if ((_v.x * (x - p.x) + _v.z * (z - p.z)) / d > 0.45) continue; }   // ei ilmesty silmien eteen
+        if (!this.okSpot(x, z)) continue;
+        this.spawn(x, z);
+        // usein kaveri tai kaksi vierellä (ei mäntymetsässä)
+        for (let j = this.list[this.list.length - 1].home === BIOME.HAVU ? 0 : (Math.random() * 3) | 0; j > 0; j--) { const u = x + rnd(-4, 4), w = z + rnd(-4, 4); if (this.okSpot(u, w)) this.spawn(u, w); }
+        break;
       }
     }
     for (let i = this.list.length - 1; i >= 0; i--) {
       const h = this.list[i];
-      if (Math.hypot(h.pos.x - p.x, h.pos.z - p.z) > 110 || (h.dead && (h.deadT += dt) > 300)) { this.scene.remove(h.group); this.list.splice(i, 1); continue; }
+      if (Math.hypot(h.pos.x - p.x, h.pos.z - p.z) > FAR || (h.dead && (h.deadT += dt) > 300)) { this.scene.remove(h.group); this.list.splice(i, 1); continue; }
       if (h.dead) { h.group.position.y = h.pos.y; h.group.rotation.x = 0; const u = Math.min(1, h.deadT / 0.4); h.group.rotation.z = h.fallSide * 1.5 * u * u * (3 - 2 * u); continue; }
       this.think(h, dt, player);
       this.move(h, dt);
@@ -82,7 +90,7 @@ export class HareManager {
   think(h, dt, player) {
     const p = player.pos, dx = p.x - h.pos.x, dz = p.z - h.pos.z, d = Math.hypot(dx, dz);
     const hs = Math.hypot(player.vel.x, player.vel.z);
-    const near = hs > 5 ? 22 : hs > 2.6 ? 14 : hs > 0.3 ? (player.sneak ? 4 : 10) : (player.sneak ? 2.5 : 5);
+    const near = hs > 5 ? 17 : hs > 2.6 ? 10 : hs > 0.3 ? (player.sneak ? 3.5 : 8) : (player.sneak ? 2.5 : 5);
     h.t -= dt;
     if (h.panic > 0) h.panic -= dt;
     if (h.state !== 'flee' && h.state !== 'freeze' && d < near && player.alive !== false) {
@@ -115,12 +123,20 @@ export class HareManager {
     h.speed += (tgt - h.speed) * Math.min(1, dt * (h.state === 'flee' ? 6 : 8));
     if (h.speed > 0.05) {
       const nx = h.pos.x + Math.sin(h.facing) * h.speed * dt, nz = h.pos.z + Math.cos(h.facing) * h.speed * dt;
-      if (T.height(nx, nz) < 0.35) { h.facing += Math.PI * 0.6; if (h.state === 'flee') h.fleeDir = h.facing; }   // ei veteen
+      const deep = T.biome(nx, nz) === BIOME.AARNI && T.biome(h.pos.x, h.pos.z) !== BIOME.AARNI;   // aarnimetsään jänis ei mene
+      if (deep || T.height(nx, nz) < 0.35) { h.facing += Math.PI * 0.6; if (h.state === 'flee') h.fleeDir = h.facing; }   // ei veteen
       else { h.pos.x = nx; h.pos.z = nz; }
     }
     h.pos.y = T.height(h.pos.x, h.pos.z);
     h.group.position.copy(h.pos);
     h.group.rotation.x = h.group.rotation.z = 0;
+    // pakenevan pitkät loikat: joka neljäs niin korkea, että jänis näkyy heinän yli
+    if (h.speed > 0.4 && !h.jump) {
+      h.ph = (h.ph || 0) + h.speed * dt / (h.state === 'flee' ? 2.3 : 0.9);
+      const w = h.ph % 1, top = h.state !== 'flee' ? 0.14 : Math.floor(h.ph) % 4 === 3 ? 0.85 : 0.34, k = Math.min(1, h.speed / 4 + (h.state === 'flee' ? 0 : 0.4));
+      h.group.position.y += top * k * 4 * w * (1 - w); h.group.rotation.x = -(1 - 2 * w) * Math.min(0.45, top * 0.6) * k;
+    }
+    pressGrass(h.pos.x, h.pos.z, h.speed > 3 ? 0.7 : 1.25, dt, Math.sin(h.facing) * Math.min(1, h.speed), Math.cos(h.facing) * Math.min(1, h.speed));   // pesä tai vana heinässä
     if (h.jump) {                                              // pomppu: kaari ilmaan ja kiepsahdus
       const u = Math.min(1, (h.jump.t += dt) / 0.42), w = Math.sin(Math.PI * u);
       h.group.position.y += h.jump.h * w; h.group.rotation.x = -0.5 * Math.cos(Math.PI * u) * w; h.group.rotation.z = h.jump.spin * w * 0.5;

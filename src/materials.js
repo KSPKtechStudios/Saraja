@@ -43,6 +43,19 @@ const tpData = new Uint8Array(TP_N * TP_N * 4);
 const trampleTex = new THREE.DataTexture(tpData, TP_N, TP_N, THREE.RGBAFormat);
 trampleTex.magFilter = trampleTex.minFilter = THREE.LinearFilter; trampleTex.needsUpdate = true;
 export const trampleMap = { tex: { value: trampleTex }, origin: { value: new THREE.Vector2(-1e5, -1e5) }, size: { value: TP_SIZE }, move: { value: 0 } };
+// Eläimet painavat ruohoa samaan karttaan: r = säde, dirX/dirZ = kulkusuunta (paikallaan 0, jolloin ruoho kaatuu poispäin)
+export function pressGrass(x, z, r, dt, dirX = 0, dirZ = 0) {
+  const o = trampleMap.origin.value, ci = Math.floor((x - o.x) / TP_CELL), cj = Math.floor((z - o.y) / TP_CELL), rc = Math.ceil(r / TP_CELL) + 1;
+  if (ci < -rc || cj < -rc || ci > TP_N + rc || cj > TP_N + rc) return;
+  for (let j = Math.max(0, cj - rc); j <= Math.min(TP_N - 1, cj + rc); j++) for (let i = Math.max(0, ci - rc); i <= Math.min(TP_N - 1, ci + rc); i++) {
+    const dx = o.x + (i + 0.5) * TP_CELL - x, dz = o.y + (j + 0.5) * TP_CELL - z, l = Math.hypot(dx, dz);
+    if (l > r) continue;
+    const t = Math.min(1, Math.max(0, (l - r * 0.55) / (r * 0.45))), v = (1 + 0.3 / TP_FADE) * (1 - t * t * (3 - 2 * t)), a = j * TP_N + i;
+    if (v <= tpP[a]) continue;
+    const u = dirX + dx / (l || 1) * 0.6, w = dirZ + dz / (l || 1) * 0.6, n = Math.hypot(u, w) || 1;
+    tpP[a] = Math.min(v, tpP[a] + dt * TP_RATE); tpD[a * 2] = u / n; tpD[a * 2 + 1] = w / n;
+  }
+}
 let mvLast = null;
 let tpLast = null, tpDirX = 0, tpDirZ = 1, tpWrite = 0;
 export function updateTrample(x, z, dt, onGround) {

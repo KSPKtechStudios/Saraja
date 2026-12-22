@@ -1057,7 +1057,7 @@ class Game {
     else if (this.hiisi.spawnT > 1e8) this.hiisi.spawnT = 3;
     this.hiisi.update(dt, p, this.sky.isNight, this.campfires.list, this);
     this.animals.update(dt, p, this.camera, this);
-    this.hares.update(dt, p);
+    this.hares.update(dt, p, this.camera);
     this.wild.update(dt, p, this.sky);
     this.drops.update(dt, p);
     this.maahiset.update(dt, p, this);

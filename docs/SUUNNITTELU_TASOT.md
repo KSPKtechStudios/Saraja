@@ -237,3 +237,15 @@ Kuu on kalevalainen tulkinta: kultainen tai hopeinen, "kumottava" elävä kiekko
 - **Varastaminen:** maahan pudotettu esine 16–24 m sisällä houkuttelee sen. Se nappaa esineen ja juoksee karkuun. Osuma pudottaa saaliin. Jos se pääsee maan alle, tavara jää maahisten piiloon (tallentuu), ja seuraava maahinen kantaa sitä: mitään ei katoa lopullisesti.
 - **Kestävyys:** 40, yksi lyönti vie enintään 20. Kahdesta osumasta se saa tarpeekseen, pudottaa sieniä ja pakenee maan alle.
 - **Pudottaminen (Minecraftin tapaan):** Q pudottaa pikavalikon valitun esineen. Repussa Q pudottaa yhden osoittimen alta ja Shift + Q koko pinon, tai esine raahataan paneelien ohi maailman päälle, jolloin osoittimessa lukee ”Pudota maahan” (myös kädessä oleva osa pinosta). Esine lentää pienessä kaaressa, jää maahan omana mallinaan ja välähtää välillä. E poimii. Enintään 60 esinettä, tallentuvat peliin.
+
+## Jänikset (ohje 288)
+- **Paikat:** lehto (enintään 8), niitty (7) ja satunnaisesti mäntymetsä (2). Aarnimetsään ne eivät ilmesty eivätkä mene edes paetessaan. Usein 1–3 yhdessä, enintään 12 pelaajan ympärillä.
+- **Näkyminen:** heinä peitti jänikset kokonaan. Nyt ne painavat ruohoa (`pressGrass`, sama kartta kuin pelaajan jalanjäljissä): istuvan ympärillä on matala pesä ja pakeneva jättää vanan. Pakoloikista joka neljäs nousee heinän yli.
+- **Arkuus:** kävelijää pakoon 10 m, juoksijaa 17 m, hiipijää 3,5 m päästä.
+
+## Pohjola ja Louhi (tulevaisuus, vasta kun muu on valmiina, ohje 289)
+- Kartan yläreunaan, meren taakse, tulee **Pohjola**: täysin luminen, maaginen paikka.
+- Siellä piilee pelin viimeinen pomo **Louhi**. Käyttäjän malli on jemmassa: `assets/models/louhi_kokko.glb` (Louhi kokkona eli jättikotkana). Peli ei vielä lataa sitä, joten se ei kasvata pelin kokoa.
+- **Mallin tiedot:** 7 306 kolmiota, siipiväli noin 17 m, korkeus noin 7 m, 2 materiaalia (keho ja kortit), 3 kuvaa. Animaatiot: Leijuu, Lentää, Liitää, Vaanii, Laskeutuu, Nousee, Syöksy, Viikateisku, Siipimyrsky, Miehet maahan, Osuma, Osuma maassa, Hylky, Kyhäytyy, Hajoaa.
+- Hylky, Kyhäytyy ja Hajoaa viittaavat Kalevalan Sammon ryöstöön: Louhi kyhää itsensä kokoksi laivan hylystä. Sopii pomotaistelun alkuun ja loppuun.
+- Muistettavaa: tarina valmiiksi tähän suuntaan (Louhi varasti Sammon, `docs/TODO.md`), ja karttaa tai merta laajennettaessa pohjoinen jätetään Pohjolalle.
