@@ -44,6 +44,8 @@ const DRAW = {
   kuusi: [['...k...', '...k...', '..kgk..', '..kgk..', '.kogkk.', '..kgk..', '.koggk.', 'koggkkk', '...k...'], ['..k..', '..k..', '.kgk.', '.kgk.', 'koggk', 'kkkkk', '..k..'], ['...k...', '..kgk..', '..kgk..', '.kogkk.', '..kgk..', 'kogggkk', '.kkkkk.', '...k...']],
   aarni: [['....k....', '....k....', '...kgk...', '..kogkk..', '...kgk...', '..kogkk..', '.koggkkk.', '..kogkk..', '.koggkkk.', 'kogggkkkk', '....k....', '....k....'], ['...k...', '...k...', '..kgk..', '.kogkk.', '..kgk..', '.kogkk.', 'kogggkk', '.kogkk.', 'kogggkk', '...k...']],
   koivu: [['..kkk..', '.koogk.', 'kooggkk', 'koogggk', '.kggkk.', '..kkk..', '...k...', '...k...'], ['.kkk.', 'koogk', 'kogkk', '.kkk.', '..k..', '..k..']],
+  manty: [['..kkk..', '.kogkk.', 'kogggkk', '.kkkkk.', '...k...', '..kk...', '...k...', '...k...'], ['.kkk..', 'kogkk.', '.kkkkk', '..k...', '..k...', '..k...']],
+  vaara: [['....kkkkk.....', '..kkooogkkk...', '.kooooogggkkk.', 'koook.ooggk.gk', '..k.k...k.k.kk'], ['...kkkk...', '.kkoogkkk.', 'koooogggkk', '.k.k..k.kk']],
   tunturi: [['......kk.......', '....kkogk......', '...kooogkk.....', '..koooogggk....', '.koooooggkgkk..', 'kooooooggggkgk.', '.........k.k.kk'], ['....kk.....', '..kkogk....', '.kooogkgk..', 'koooogggkgk', '......k.k.k']],
   suo: [['.k.k.k..', '..kkk...', '........', 'kkk.kkkk'], ['..k.k..', '...k...', 'kkkkkkk']],
   niitty: [['k.k.k', '.kkk.'], ['k..k', '.kk.']],
@@ -53,7 +55,7 @@ const SPR = {};
 const sprites = (k) => (SPR[k] ||= DRAW[k].map((rows) => {
   const c = document.createElement('canvas'); c.width = Math.max(...rows.map((r) => r.length)); c.height = rows.length;
   const g = c.getContext('2d');
-  rows.forEach((r, y) => [...r].forEach((ch, x) => { if (INKS[ch]) { g.fillStyle = k === 'aalto' ? '#8b978c' : k === 'koivu' && ch !== 'k' ? { g: '#a5b06c', o: '#d6dc9e' }[ch] : (k === 'kuusi' || k === 'aarni' ? GREEN : INKS)[ch]; g.fillRect(x, y, 1, 1); } }));
+  rows.forEach((r, y) => [...r].forEach((ch, x) => { if (INKS[ch]) { g.fillStyle = k === 'aalto' ? '#8b978c' : k === 'koivu' && ch !== 'k' ? { g: '#a5b06c', o: '#d6dc9e' }[ch] : (k === 'kuusi' || k === 'aarni' || k === 'manty' ? GREEN : INKS)[ch]; g.fillRect(x, y, 1, 1); } }));
   return c;
 }));
 const rnd = (x, y, s) => { let h = (x * 374761393 + y * 668265263 + s * 974711) ^ 0x5bd1e995; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
@@ -131,6 +133,7 @@ export class InkLayer {
       case BIOME.HAVU: return r < 0.72 ? 'kuusi' : null;
       case BIOME.AARNI: return r < 0.85 ? (r < 0.66 ? 'aarni' : 'kuusi') : null;
       case BIOME.LEHTO: return r < 0.55 ? 'koivu' : null;
+      case BIOME.VAARA: return r < 0.42 ? 'manty' : r < 0.58 ? 'vaara' : null;
       case BIOME.TUNTURI: return r < 0.34 ? 'tunturi' : null;
       case BIOME.SUO: return r < 0.4 ? 'suo' : null;
       case BIOME.NIITTY: return r < 0.18 ? 'niitty' : null;

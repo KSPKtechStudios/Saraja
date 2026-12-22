@@ -90,7 +90,7 @@ export class Maahiset {
     this.list = []; this.cones = []; this.stash = []; this.spawnT = 1; this.calm = 4; this.wait = 0;   // calm: tauko, jonka aikana mättäät pysyvät mättäinä; wait: aika metsässä ilman kohtaamista
   }
 
-  home(x, z) { const b = this.T.biome(x, z); return b === BIOME.HAVU || b === BIOME.AARNI; }
+  home(x, z) { const b = this.T.biome(x, z); return b === BIOME.HAVU || b === BIOME.AARNI || b === BIOME.VAARA; }
   // bare: ei ruohotuppaiden keskelle, jotta mätäs näkyy
   okSpot(x, z, bare = true) {
     const h = this.T.height(x, z);

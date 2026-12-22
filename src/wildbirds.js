@@ -30,7 +30,7 @@ export const SPECIES = {
 // Lajit elinympäristöittäin (painot). Aarnimetsässä ei ole lintuja: sen hiljaisuus on osa pelottavuutta.
 const HOME = {
   [BIOME.NIITTY]: { harakka: 4, varis: 3, rastas: 3 }, [BIOME.LEHTO]: { rastas: 4, harakka: 2, teeri: 1 }, [BIOME.HAVU]: { kuukkeli: 4, teeri: 2, korppi: 1.5, harakka: 1 },
-  [BIOME.SUO]: { teeri: 4, korppi: 1.5, varis: 1 }, [BIOME.RANTA]: { varis: 4, harakka: 2 }, [BIOME.TUNTURI]: { korppi: 3 },
+  [BIOME.SUO]: { teeri: 4, korppi: 1.5, varis: 1 }, [BIOME.RANTA]: { varis: 4, harakka: 2 }, [BIOME.TUNTURI]: { korppi: 3 }, [BIOME.VAARA]: { kuukkeli: 3, teeri: 2, korppi: 2 },
 };
 const MAX = 8, FEET = 0.004, LAND_T = 0.8, LAND_CLIP = 0.56;   // LAND_CLIP = hetki, jolloin jalat osuvat maahan Land-animaatiossa
 const LOOP = new Set(['Idle', 'Walk', 'Fly', 'Glide', 'Hop']);

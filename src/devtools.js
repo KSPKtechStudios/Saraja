@@ -1,11 +1,11 @@
 // Kehittäjätyökalut (F2 tai §): aika, pelaaja (kuolemattomuus, lento, nopeus), sää, tuuli, sumu,
 // teleporttaus, seidat, hiidet ja suorituskykytiedot.
-import { BIOME } from './terrain.js';
+import { BIOME, BIOME_NAMES } from './terrain.js';
 import { PRESETS } from './weather.js';
 import { ITEMS, WEAPONS } from './inventory.js';
 import { FOODS } from './food.js';
 
-const BIOMES = [['Niitty', BIOME.NIITTY], ['Havumetsä', BIOME.HAVU], ['Aarnimetsä', BIOME.AARNI], ['Suo', BIOME.SUO], ['Tunturi', BIOME.TUNTURI], ['Ranta', BIOME.RANTA], ['Koivulehto', BIOME.LEHTO]];
+const BIOMES = [['Niitty', BIOME.NIITTY], ['Havumetsä', BIOME.HAVU], ['Aarnimetsä', BIOME.AARNI], ['Suo', BIOME.SUO], ['Vaara', BIOME.VAARA], ['Ranta', BIOME.RANTA], ['Koivulehto', BIOME.LEHTO]];
 
 export class DevTools {
   constructor(game) {
@@ -190,7 +190,7 @@ export class DevTools {
     this.el.querySelector('#dv-info').textContent =
       `${this.fps.toFixed(0)} FPS · kolmiot ${tris} · lohkot ${g.world.chunks.size}\n` +
       `Resoluutio ${g.renderer.domElement.width}×${g.renderer.domElement.height} (näyttö ${Math.round(innerWidth * devicePixelRatio)}×${Math.round(innerHeight * devicePixelRatio)}, dpr ${devicePixelRatio.toFixed(2)})\n` +
-      `x ${p.x.toFixed(0)} z ${p.z.toFixed(0)} y ${p.y.toFixed(1)} · ${['Ranta', 'Niitty', 'Havumetsä', 'Suo', 'Tunturi', 'Meri', 'Aarnimetsä'][g.biome]}\n` +
+      `x ${p.x.toFixed(0)} z ${p.z.toFixed(0)} y ${p.y.toFixed(1)} · ${BIOME_NAMES[g.biome]}\n` +
       `Sää: ${PRESETS[g.weather.target].name}${g.weather.mode === 'auto' ? ' (auto)' : ''} · tuuli ${(g.windCtl ? g.windCtl.strength : 0).toFixed(2)} · metsä ${g.sky.forest.toFixed(2)}`;
   }
 }

@@ -10,7 +10,7 @@ import { surface } from './world.js';
 
 const PATCH = 16, CELL = 0.8;
 const smooth01 = (v, a, b) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
-const DENSITY = { [BIOME.NIITTY]: 0.9, [BIOME.HAVU]: 0.13, [BIOME.SUO]: 0.9, [BIOME.RANTA]: 0.22, [BIOME.TUNTURI]: 0.25, [BIOME.MERI]: 0, [BIOME.AARNI]: 0.3, [BIOME.LEHTO]: 0.6 };   // metsässä harvaa (ei nurmikkoa)
+const DENSITY = { [BIOME.NIITTY]: 0.9, [BIOME.HAVU]: 0.13, [BIOME.SUO]: 0.9, [BIOME.RANTA]: 0.22, [BIOME.TUNTURI]: 0.25, [BIOME.MERI]: 0, [BIOME.AARNI]: 0.3, [BIOME.LEHTO]: 0.6, [BIOME.VAARA]: 0.1 };   // metsässä harvaa (ei nurmikkoa)
 const FERNS = { [BIOME.HAVU]: 0.03, [BIOME.AARNI]: 0.07, [BIOME.LEHTO]: 0.6 };   // lehdossa saniaiset tiheässä
 
 // Saniainen: 9 eripituista lehteä säteittäin. Lehti nousee tyvestä kaarena, levittäytyy ulospäin ja taipuu kärjestä
@@ -172,6 +172,7 @@ export class Grass {
         }
         col.set(sn < 0.45 ? 0x86a83e : sn < 0.7 ? 0xb4a452 : 0xa86a3c).lerp(new THREE.Color(0x8a5a36), smooth01(sr, 0.65, 0.85) * 0.6);
       }
+      if (b === BIOME.VAARA) { hh *= 0.6; w *= 0.8; col.lerp(new THREE.Color(0x8a9450), 0.5); }   // kuivaa lampaannataa
       if (b === BIOME.HAVU) { hh *= 0.8; col.lerp(new THREE.Color(0x5f8a34), 0.55); }
       if (b === BIOME.LEHTO) { hh *= 1.15; col.lerp(new THREE.Color(0x7ec23a), 0.5); }   // kirkas, rehevä
       if (b === BIOME.AARNI) { hh *= 0.42; w *= 0.85; col.lerp(new THREE.Color(0x33502a), 0.75); } // mustikkavarvikko

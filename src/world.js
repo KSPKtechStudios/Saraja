@@ -90,7 +90,7 @@ export const TYPES = {
 // Ruoho hoidetaan grass.js:ssä, joten taulukossa on vain esineet
 // Jättipuut (honka, aarnikuusi) omassa 8 m ruudukossaan: väljä metsä, rungot eivät kasva toistensa läpi
 const GIANT_CELL = 6.5;
-const GIANT_P = { [BIOME.AARNI]: 0.82, [BIOME.HAVU]: 0.07 };
+const GIANT_P = { [BIOME.AARNI]: 0.82, [BIOME.HAVU]: 0.07, [BIOME.VAARA]: 0.05 };
 
 const TABLE = {
   [BIOME.NIITTY]: [['koivu', 0.035], ['kuusi', 0.012], ['kivi', 0.01], ['mustikka', 0.012], ['risu', 0.012], ['pikkukivi', 0.02]],
@@ -101,12 +101,14 @@ const TABLE = {
   [BIOME.SUO]: [['suomanty', 0.09], ['koivu', 0.025], ['manty', 0.02], ['lakka', 0.05], ['tupas', 0.11], ['varpu', 0.14], ['pokkelo', 0.012], ['matas', 0.02], ['osmankaami', 0.05], ['lumme', 0.05], ['risu', 0.008], ['pikkukivi', 0.004]],
   [BIOME.RANTA]: [['manty', 0.02], ['kivi', 0.03], ['risu', 0.01], ['pikkukivi', 0.05]],
   [BIOME.TUNTURI]: [['kivi', 0.05], ['koivu', 0.015], ['risu', 0.004], ['pikkukivi', 0.03]],
+  // Vaara: harvahko mäntykangas kalliolla
+  [BIOME.VAARA]: [['manty', 0.17], ['kivi', 0.045], ['pikkukivi', 0.035], ['kataja', 0.022], ['kelo', 0.008], ['kuusi', 0.006], ['koivu', 0.008], ['kanto', 0.006], ['mustikka', 0.025], ['varpu', 0.05], ['risu', 0.025], ['sieni', 0.006], ['keko', 0.002]],
   [BIOME.MERI]: [],
   [BIOME.LEHTO]: [['ohutkoivu', 0.72], ['koivu', 0.05], ['vadelma', 0.03], ['pensas', 0.03], ['risu', 0.02], ['pikkukivi', 0.01], ['sieni', 0.01], ['kanto', 0.006]],
   [BIOME.JARVI]: [],
 };
 
-const C = (hex) => new THREE.Color(hex);
+const C = (hex) => new THREE.Color(hex), _vr = new THREE.Color();
 const COL = {
   sand: C(0xcdb98a), wetsand: C(0x8a7c5c), grass: C(0x6a9636), grass2: C(0x93ab46), dry: C(0xa8a050),
   forest: C(0x4c5a2c), lehto: C(0x6aa032), lehto2: C(0x88b040), needles: C(0x6e5a38), moss: C(0x6f8236), peat: C(0x5a4630),
@@ -136,6 +138,12 @@ export function surface(T, x, z, h, ny, out) {
   } else if (b === BIOME.TUNTURI) {
     if (h > 46) { out.copy(COL.snow); snow = true; g = 0.3; s = 0.7; }
     else { out.copy(COL.lichen).lerp(COL.rock, n1); r = 0.55; g = 0.45; }
+  } else if (b === BIOME.VAARA) {
+    // paljas graniitti ja jäkälä laikkuina, välissä neulasmattoa ja sammalta
+    const n3 = T.nDetail(x * 0.03 - 60, z * 0.03 + 15) * 0.5 + 0.5, bare = smooth(0.5, 0.68, n3 + (n2 - 0.5) * 0.16);
+    out.copy(COL.needles).lerp(COL.moss, smooth(0.45, 0.8, n1) * 0.6).lerp(COL.reindeer, smooth(0.6, 0.85, n2) * 0.3);
+    out.lerp(_vr.copy(COL.rock).lerp(COL.granite, 0.45).lerp(COL.lichen, smooth(0.5, 0.8, n1) * 0.4), bare);
+    r = 0.12 + 0.78 * bare; g = 0.35 * (1 - bare); s = 1 - r - g;
   } else if (b === BIOME.AARNI) {
     out.copy(COL.deepMoss).lerp(COL.needles, smooth(0.5, 0.8, n1) * 0.7).lerp(COL.moss, smooth(0.6, 0.9, n2) * 0.4); g = 0.55; s = 0.45;
   } else if (b === BIOME.LEHTO) {
@@ -219,7 +227,7 @@ export class World {
       let best = null;
       for (let tries = 0; tries < 3000 && !best; tries++) {
         const relax = tries / 3000;
-        // Iso maailma: seidat 450-1900 m päässä, kukin jumala omaan biomiinsa (Ukko tuntureille, Tapio aarnimetsään,
+        // Iso maailma: seidat 450-1900 m päässä, kukin jumala omaan biomiinsa (Ukko vaaralle, Tapio aarnimetsään,
         // Ahti järven tai meren rannalle, Mielikki niitylle tai havumetsään, Väinämöinen suolle)
         const a = (k / GODS.length) * Math.PI * 2 + (rng() - 0.5) * (0.9 + relax * (g2 ? 6 : 2));
         const rad = g2 ? 450 + rng() * (1450 + relax * 900) : 450 + rng() * 1450 * (1 - relax * 0.5);
@@ -227,7 +235,7 @@ export class World {
         const h = T.height(x, z);
         if (h < (g2 && god.id === 'ahti' ? 0.6 : 1.6) || h > 55) continue;   // Ahti rannalla (ranta on alle 1,4 m)
         if (g2 && this.seitas.some((s) => Math.hypot(s.x - x, s.z - z) < 350)) continue;
-        const want = { ukko: [BIOME.TUNTURI], tapio: [BIOME.AARNI], ahti: [BIOME.RANTA], mielikki: [BIOME.NIITTY, BIOME.HAVU], vainamoinen: [BIOME.SUO] }[god.id];
+        const want = { ukko: [g2 ? BIOME.VAARA : BIOME.TUNTURI], tapio: [BIOME.AARNI], ahti: [BIOME.RANTA], mielikki: [BIOME.NIITTY, BIOME.HAVU], vainamoinen: [BIOME.SUO] }[god.id];
         if (want && relax < (g2 ? 0.98 : 0.7) && !want.includes(T.biome(x, z, h))) continue;
         if (T.normal(x, z).y < 0.88 - relax * 0.2) continue;
         best = { x, z, h };
@@ -272,7 +280,7 @@ export class World {
     const b = T.biome(x, z, h);
     if (hash2(ggx, ggz, seed) > (GIANT_P[b] || 0)) return null;
     if (T.normal(x, z).y < 0.82) return null;
-    return { x, z, h, b, type: hash2(ggx, ggz, seed + 3) < 0.45 ? 'honka' : 'aarnikuusi', id: 'G' + ggx + ':' + ggz, ggx, ggz };
+    return { x, z, h, b, type: b === BIOME.VAARA || hash2(ggx, ggz, seed + 3) < 0.45 ? 'honka' : 'aarnikuusi', id: 'G' + ggx + ':' + ggz, ggx, ggz };
   }
 
   nearGiant(x, z, d) {

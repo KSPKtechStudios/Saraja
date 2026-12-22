@@ -25,7 +25,7 @@ export async function loadHareModel() {
 const _v = new THREE.Vector3();
 const H = 0.62;                 // istuvan jäniksen korkeus korvineen (m)
 // eläviä jäniksiä enintään pelaajan ympärillä: [määrä, todennäköisyys, että paikka kelpaa]
-const HOMES = { [BIOME.LEHTO]: [8, 1], [BIOME.NIITTY]: [7, 0.8], [BIOME.HAVU]: [2, 0.12] };
+const HOMES = { [BIOME.LEHTO]: [8, 1], [BIOME.NIITTY]: [7, 0.8], [BIOME.HAVU]: [2, 0.12], [BIOME.VAARA]: [2, 0.12] };
 const MAX = 12, FAR = 85;
 const rnd = (a, b) => a + Math.random() * (b - a);
 const wrap = (a) => { while (a > Math.PI) a -= Math.PI * 2; while (a < -Math.PI) a += Math.PI * 2; return a; };

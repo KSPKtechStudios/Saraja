@@ -265,11 +265,12 @@ Kuu on kalevalainen tulkinta: kultainen tai hopeinen, "kumottava" elävä kiekko
 
 ## Maailman rakenne ja generointi (ohje 292)
 - **Kosmos:** Saraja on litteä ympyrä, joka leijuu avaruudessa. Alhaalla (etelässä) on normaali pelimaailma, sen yläpuolella valtameri tursaineen ja ylimpänä Pohjola. Käyttäjän luonnokset: `docs/luonnokset/maailma_avaruudessa.jpg` ja `maailma_rakenne.jpg`. **Tätä ei tehdä vielä.** Nykyinen maailma on pyöreä saari, jota meri ympäröi joka puolelta.
-- **Biomien järjestys (tehty, generaattori 2, `src/terrain.js`):** hidas kohina "villeys" jakaa maailman vyöhykkeisiin: niitty + lehto → havumetsä + suo → aarnimetsä ja tunturi.
-  - Aarnimetsän ja niityn tai lehdon välissä on aina havumetsää, vähintään noin 40 m. Tunturisolu ei asetu avoimen maan naapuriksi.
+- **Biomien järjestys (tehty, generaattori 2, `src/terrain.js`):** hidas kohina "villeys" jakaa maailman vyöhykkeisiin: niitty + lehto → havumetsä + suo + vaarat → aarnimetsä.
+  - Aarnimetsän ja niityn tai lehdon välissä on aina havumetsää, vähintään noin 40 m.
   - Lehto kulkee niityn kanssa ja reunustaa niittyjen vesiä ja jokivarsia. Suo kulkee havumetsän kanssa ja täyttää sen notkoja ja rantoja.
-  - Järviä, lampia ja jokia on missä vain, paitsi tuntureilla.
+  - Järviä, lampia ja jokia on missä vain, paitsi vaaroilla.
+  - **Vaara (ohje 293, tunturin tilalla):** pieni, noin 300 m leveä ja 12–20 m ympäristöään korkeampi kalliomäki havumetsän keskellä. Laella on avokalliota, jäkälää, mäntyjä ja katajaa. Noin 40 % reunasta on jyrkkää seinämää, jonka juurella on louhikkoa ja kvartsisuonia. Muualta rinne on loiva, joten laelle pääsee aina kävellen. Kaksi vaaraa ei kasva yhteen. Lunta ei ole: luminen maisema säästetään Pohjolaan.
 - **Koot:** biomisolujen väli on 340 m (ennen 460). Suot kutistuivat noin 480 metristä 250 metriin. Lehdot ovat yhtenäisiä, noin 150 m, eivätkä 70 m:n silppua.
-- **Aloitus:** nollapisteen ympärillä on noin 200 m niittyä. Suo alkaa aikaisintaan noin 330 m:n ja aarnimetsä tai tunturi noin 500 m:n päässä.
+- **Aloitus:** nollapisteen ympärillä on noin 200 m niittyä. Suo alkaa aikaisintaan noin 330 m:n aarnimetsä noin 500 m:n ja vaara noin 360 m:n päässä.
 - **Vanhat tallennukset:** tallennuksessa on `gen`. Ilman sitä käytetään jäädytettyä `src/terrain1.js`:ää, joten vanhat maailmat ja rakennukset pysyvät ennallaan. Uusi generointi näkyy vain uudessa maailmassa.
-- **Seidat:** uusissa maailmoissa jokainen seita haetaan omaan biomiinsa laajemmalta alueelta (Ukko tunturi, Tapio aarnimetsä, Ahti ranta, Mielikki niitty tai havumetsä, Väinämöinen suo).
+- **Seidat:** uusissa maailmoissa jokainen seita haetaan omaan biomiinsa laajemmalta alueelta (Ukko vaara, Tapio aarnimetsä, Ahti ranta, Mielikki niitty tai havumetsä, Väinämöinen suo).

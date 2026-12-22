@@ -224,13 +224,13 @@ export class GameMap {
     } else {
       const b = T.biome(x, z, h);
       const pal = b === BIOME.RANTA ? PAL.sand : b === BIOME.NIITTY ? PAL.niitty : b === BIOME.HAVU ? PAL.havu : b === BIOME.AARNI ? PAL.aarni
-        : b === BIOME.SUO ? PAL.suo : b === BIOME.TUNTURI ? (h > 46 ? PAL.snow : PAL.tunturi) : b === BIOME.LEHTO ? PAL.lehto : PAL.niitty;
+        : b === BIOME.SUO ? PAL.suo : b === BIOME.TUNTURI ? (h > 46 ? PAL.snow : PAL.tunturi) : b === BIOME.LEHTO ? PAL.lehto : b === BIOME.VAARA ? PAL.tunturi : PAL.niitty;
       const n = hash2(ix >> 3, iz >> 3) * 0.5 + hash2(ix >> 2, iz >> 2) * 0.3 + hash2(ix >> 1, iz >> 1) * 0.12 + rnd * 0.08;
       let t = 0.5 + sh * 0.42 + (n - 0.5) * 0.16;
       // metsän latvukset pehmeinä tummina täplinä, joiden luoteisreuna saa valon
       // (6 m latvus = 4 x 4 pikseliä: kulmat jäävät pois, joten latvus on pyöreä)
       const tr = hash2(ix >> 2, iz >> 2), lx = ix & 3, lz = iz & 3, corner = (lx === 0 || lx === 3) && (lz === 0 || lz === 3);
-      if (!corner && ((b === BIOME.HAVU && tr < 0.32) || (b === BIOME.AARNI && tr < 0.5) || (b === BIOME.LEHTO && tr < 0.22))) t -= (lx + lz <= 2) ? 0.07 : 0.24;
+      if (!corner && ((b === BIOME.HAVU && tr < 0.32) || (b === BIOME.AARNI && tr < 0.5) || (b === BIOME.LEHTO && tr < 0.22) || (b === BIOME.VAARA && tr < 0.2))) t -= (lx + lz <= 2) ? 0.07 : 0.24;
       else if (b === BIOME.SUO && rnd < 0.1) t += 0.18;
       c = lerp3(pal, t);
     }

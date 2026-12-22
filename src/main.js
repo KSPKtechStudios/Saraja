@@ -1224,7 +1224,7 @@ class Game {
       const c = this.camera.position;
       for (const [ox, oz] of [[0, 0], [14, 0], [-14, 0], [0, 14], [0, -14], [10, 10], [-10, -10]]) {
         const b = T.biome(c.x + ox, c.z + oz);
-        f += b === BIOME.AARNI ? 1 : b === BIOME.HAVU ? 0.35 : 0;
+        f += b === BIOME.AARNI ? 1 : b === BIOME.HAVU ? 0.35 : b === BIOME.VAARA ? 0.2 : 0;
         deep += b === BIOME.AARNI ? 1 : 0;
         bog += b === BIOME.SUO ? 1 : 0;
         leh += b === BIOME.LEHTO ? 1 : 0;

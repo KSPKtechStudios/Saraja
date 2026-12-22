@@ -123,7 +123,7 @@ export class AnimalManager {
     const T = this.T, h = T.height(x, z);
     if (h < 0.6) return false;
     const b = T.biome(x, z, h);
-    return (b === BIOME.HAVU || b === BIOME.AARNI) && T.startArea(x, z) < 0.05;
+    return (b === BIOME.HAVU || b === BIOME.AARNI || b === BIOME.VAARA) && T.startArea(x, z) < 0.05;
   }
 
   spawnHerd(kind, x, z) {
