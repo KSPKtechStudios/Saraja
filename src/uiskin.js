@@ -1,8 +1,7 @@
-// Repun, rakennusvalikon ja kartan yhteinen pinta: pikselitaiteena piirretyt esineet.
+// Repun, rakennusvalikon ja kartan yhteinen pinta: yksinkertaista pikselitaidetta.
 //
-// Aihe on rautakauden suomalainen puku. Paneeli on musta villavaate, joka on nyöritetty kierrettyyn pronssitankoon;
-// helmassa on pronssikierukkaa ja hanhenjalkariipuksia. Kuvat (assets/ui) piirtää tools/ui_draw.py: karkeita särmikkäitä
-// muotoja, joiden jokainen tahko on yksi tasainen väri. Edellinen, Blenderissä mallinnettu ulkoasu: arkisto/ui-093.
+// Tasaiset tummat paneelit ilman kehyksiä, yksi korostusväri valitulle ja koristeena vain hillitty hannunvaakuna. Kuvat
+// (assets/ui) piirtää tools/ui_draw.py. Aiemmat ulkoasut: arkisto/ui-vanha ja arkisto/ui-093.
 //
 // Mitat: K = 2 taidepikseliä käyttöliittymän yksikköä kohden. Ruudulle kuvat skaalataan niin, että jokainen taidepikseli
 // on samankokoinen ja teräväreunainen myös silloin, kun suurennus ei ole kokonaisluku (blit).
@@ -15,25 +14,15 @@ import arkku from '../assets/ui/arkku.webp';
 import arkkureppu from '../assets/ui/arkkureppu.webp';
 import merkki from '../assets/ui/merkki.webp';
 import tuohi from '../assets/ui/tuohi.webp';
-import kehys from '../assets/ui/kehys.webp';
 import seidat from '../assets/ui/seidat.webp';
 import kartta from '../assets/ui/kartta.webp';
 import rulla from '../assets/ui/rulla.webp';
-import lokero from '../assets/ui/lokero.webp';
-import nappi0 from '../assets/ui/nappi0.webp';
-import nappi1 from '../assets/ui/nappi1.webp';
-import nappi2 from '../assets/ui/nappi2.webp';
-import pikku0 from '../assets/ui/pikku0.webp';
-import pikku1 from '../assets/ui/pikku1.webp';
-import solki from '../assets/ui/solki.webp';
 import risti from '../assets/ui/risti.webp';
-import niitti from '../assets/ui/niitti.webp';
-import reika from '../assets/ui/reika.webp';
 import palat2d from '../assets/ui/palat2d.webp';
 
-const SRC = { valmistus, reppu, iso, palat, tiedot, arkku, arkkureppu, merkki, tuohi, kehys, seidat, kartta, rulla, lokero, nappi0, nappi1, nappi2, pikku0, pikku1, solki, risti, niitti, reika, palat2d };
+const SRC = { valmistus, reppu, iso, palat, tiedot, arkku, arkkureppu, merkki, tuohi, seidat, kartta, rulla, risti, palat2d };
 // pienet kuvat annetaan CSS:lle muuttujina (--s-nimi) ruudun tarkkuudella
-const CSS = ['lokero', 'nappi0', 'nappi1', 'nappi2', 'pikku0', 'pikku1', 'solki', 'risti', 'niitti', 'reika', 'kehys'];
+const CSS = ['risti'];
 export const K = 2;
 export const IMG = {};
 let ready = false; const waiting = [];
@@ -66,7 +55,7 @@ export function blit(g, img, dx, dy, dw, dh, sx = 0, sy = 0, sw = img.width, sh 
 }
 
 let varKey = '';
-// CSS-muuttujat nykyiselle mittakaavalle: --u, --ap, kuvat ja leikkausten koko (näytön pikseliä / yksikkö)
+// CSS-muuttujat nykyiselle mittakaavalle: --u, --ap ja kuvat
 export function skinVars(root, sc) {
   root.classList.toggle('pieni', sc < 1.9); root.style.setProperty('--u', sc + 'px'); root.style.setProperty('--ap', sc / K + 'px');
   const d = dprOf(), key = sc + '|' + d;
@@ -78,7 +67,6 @@ export function skinVars(root, sc) {
     blit(c.getContext('2d'), im, 0, 0, w, h);
     st.setProperty('--s-' + n, `url(${c.toDataURL()})`);
   }
-  st.setProperty('--px', (sc * d).toFixed(3));
 }
 
 // Paneelin kuva elementin taakse. (x, y) = elementin vasen yläkulma kuvassa yksikköinä (paneeleissa marginaali 12 ja 14).

@@ -145,22 +145,27 @@ Kuu on kalevalainen tulkinta: kultainen tai hopeinen, "kumottava" elävä kiekko
 - Haavoittunut ontuu eikä jaksa täyttä vauhtia, joten sen saa sitkeällä seuraamisella kiinni. Se on pari minuuttia tavallista varuillaan.
 - Ohi mennyt nuoli säikäyttää lähellä olevat. Jänis kiljaisee, pomppaa ilmaan ja säntää ristiin rastiin.
 
-## Kartta, reppu ja rakennusvalikko pikselitaiteena (v0.93.0)
+## Kartta, reppu ja rakennusvalikko: karsittu linja (tulossa)
 
-**Aihe:** rautakauden suomalainen puku ja vanha karttakäärö. Jokainen paneeli on esine, ei laatikko.
-- Paneeli on musta villavaate, joka on nyöritetty punaisella nauhalla kierrettyyn pronssitankoon. Tangon päät ovat rullalla kuin hevosenkenkäsoljessa, välissä on lautanauha, helmassa pronssikierukkaa ja kulmissa hanhenjalkariipukset.
-- Esineruutu on taottu tumma metallilokero, jossa on kulunut pronssireuna. Päätoiminto on valettu pronssilaatta.
-- Kartta on paperikäärö kahden puukepin välissä. Tutkittu alue on vesiväriä ja mustetta: rantaviivat, vedessä rannan suuntaiset viivat ja pienet piirretyt puut, tunturit ja suot biomin mukaan. Tutkimaton alue on tyhjää paperia.
-- Mittapiirros on naulattu tuohelle. Seidat ovat kiviä, joihin herätessä ilmestyy punamultamaalaus; nukkuva kivi on sammaleinen.
-- Kirjaimet ovat oikeita fontteja (Grenze ja EB Garamond), eivät pikselikirjaimia.
+**Periaate:** esineet, kartta ja teksti ovat pääosassa, käyttöliittymä itse on lähes huomaamaton. Koristeellinen v0.93.0 (villavaate, pronssitangot, kehykset, riipukset) näytti halvalta juuri siksi, että jokainen reuna oli koristeltu.
+- **Paneeli** on tasainen tumma pinta, jossa on yhden pikselin reunaviiva ja viistetyt pikselikulmat. Ei kehyksiä, tankoja, nyörejä, helmoja eikä nauloja.
+- **Yksi korostusväri** (himmeä okra) kertoo vain valinnan: valittu välilehti, resepti, pala ja lokero. Päätoiminto on ruskea laatta. Muu on luunvaaleaa ja harmaata.
+- **Elinvoima- ja kestävyyspalkit:** pelinäkymässä pidetään koristeelliset palkit ennallaan (pyöreä pronssisolki, kierukkanauha ja vinoneliöpääty), eikä niitä muuteta ilman käyttäjän pyyntöä. Repussa samat arvot näkyvät yksinkertaisina palkkeina.
+- **Koriste:** pieni himmeä hannunvaakuna repun ja valmistuksen jakoviivalla sekä isojen sivujen alareunassa. Uusia koristeita ei lisätä ilman syytä.
+- **Fontti** on sama kuin päävalikossa: Cinzel otsikoissa, välilehdissä, painikkeissa ja nimissä, EB Garamond leipätekstissä. Ei pikselikirjaimia.
+- **Kartta** on edelleen paperikäärö, jossa on vesiväriä ja mustetta. Kompassi, pelaajan nuoli ja mittakaava ovat samaa pikseliruutua kuin muukin.
+- **Mittapiirros** on vaalealla tuohella. Seidat ovat särmikkäitä kiviä, joihin herätessä ilmestyy punamultamaalaus; nukkuva kivi on sammaleinen.
+- **Rakennuspalat** näkyvät 3D-malleina tai pikselipiirroksina. Kytkin "3D-näkymä" on palojen yläpuolella oikealla, ja valinta muistetaan.
+- **Kuvien tyyli:** low poly ja pikselit tasapainossa. Muodot ovat karkeita ja särmikkäitä, ja jokainen tahko on yksi tasainen väri. Ei kohinaa, kiiltoja eikä liukuja.
 
 **Työtapa (samalla tavalla voi tehdä uusia osia):**
-1. `tools/blender/make_ui.py <osa>` mallintaa ja valaisee osan (bpy, valo vasemmalta ylhäältä). Tulos on vain pohja, sitä ei viedä peliin.
-2. `tools/ui_pixels.py <kansio> [osa]` tekee siitä pikselitaidetta: 2 taidepikseliä käyttöliittymän yksikköä kohden, käsin valittu paletti joka aineelle, ei rasterointia eikä yksinäisiä pikseleitä, tumma ääriviiva ja porrastettu varjo. Villa ja lautanauha piirretään suoraan pikseleinä. Tulos: `assets/ui/*.webp`, yhteensä noin 0,2 Mt.
-3. `src/uiskin.js` skaalaa kuvat ruudulle niin, että pikselit ovat tasakokoisia ja teräviä myös silloin, kun suurennus ei ole kokonaisluku. Näkymä on 480 × 270 yksikköä, joten 1920 × 1080 -näytöllä taidepikseli on tasan 2 × 2 näytön pikseliä.
-4. Esineiden ja rakennuspalojen kuvakkeet tehdään pelin omista 3D-malleista ja muunnetaan samaan pikselityyliin (`toPixels`), joten uusi esine saa oikean kuvakkeen itsestään.
+1. `tools/ui_draw.py [nimi]` piirtää kuvat suoraan taidepikseleinä: 2 taidepikseliä käyttöliittymän yksikköä kohden, käsin valittu paletti joka aineelle. Tulos: `assets/ui/*.webp`. Painikkeet, lokerot ja mittarit ovat pelkkiä tyylisääntöjä (src/index.html).
+2. `src/uiskin.js` skaalaa kuvat ruudulle niin, että pikselit ovat tasakokoisia ja teräviä myös silloin, kun suurennus ei ole kokonaisluku. Näkymä on 480 × 270 yksikköä, joten 1920 × 1080 -näytöllä taidepikseli on tasan 2 × 2 näytön pikseliä.
+3. Esineiden ja rakennuspalojen 3D-kuvakkeet tehdään pelin omista malleista ja muunnetaan samaan pikselityyliin (`toPixels`), joten uusi esine saa oikean kuvakkeen itsestään. Uusi rakennuspala tarvitsee lisäksi piirroksen (`piece2` tiedostossa tools/ui_draw.py ja nimi listaan `KUVAT` tiedostossa src/buildui.js).
 
-**Asettelu:** sama tieto näytetään vain kerran. Vasemmalla on resepti ja sen aineet, oikealla osoitetun esineen (tai reseptin tuotteen) tiedot. Elinvoima ja kestävyys ovat samat palkit kuin pelinäkymässä. Pienellä ruudulla jätetään pois näppäinvihjeet ja pitkät kuvaukset.
+**Asettelu:** sama tieto näytetään vain kerran. Vasemmalla on resepti ja sen aineet, oikealla osoitetun esineen (tai reseptin tuotteen) tiedot. Pienellä ruudulla jätetään pois näppäinvihjeet ja pitkät kuvaukset.
+
+**Aiemmat ulkoasut** saa takaisin kansioista `arkisto/ui-vanha` (ennen v0.93.0) ja `arkisto/ui-093` (v0.93.0).
 
 ## Esineiden tyyli (v0.89.1)
 

@@ -2,8 +2,8 @@
 // keskellä (main.js piirtää sen WebGL:llä omalla kameralla). Vasemmalla valmistus, oikealla reppu, alhaalla
 // pikavalikko. Ylhäällä välilehdet: Reppu, Taidot, Löydöt, Seidat.
 //
-// Ulkoasu on yhteinen rakennusvalikon ja kartan kanssa (uiskin.js + index.html: .villa, .kolo, .nappi): musta
-// villa, helmassa pronssikierukka. Otsikot ovat Grenzeä ja leipäteksti EB Garamondia. Mitat annetaan yksiköissä
+// Ulkoasu on yhteinen rakennusvalikon ja kartan kanssa (uiskin.js + index.html: .villa, .kolo, .nappi): tasainen
+// tumma pinta ilman kehyksiä. Otsikot ovat Cinzeliä kuten päävalikossa ja leipäteksti EB Garamondia. Mitat annetaan yksiköissä
 // (näkymä W × H), ja CSS saa yksikön pikselikoon muuttujana --u.
 //
 // Siirtely: napsautus valitsee esineen (ponnahtaa ja välkkyy) ja toinen napsautus vie sen ruutuun (tyhjään siirtyy,
@@ -13,8 +13,7 @@ import { itemIcon } from './itemicons.js';
 import { ITEMS, RECIPES, HOTBAR_N, INV_N, CHEST_N, itemStats, vkey, itemInfo, itemInfoKey } from './inventory.js';
 const cellOf = (h, n) => (h.f ? { k: h.k, n, f: h.f } : { k: h.k, n });
 import { Canvas, pixelize, iconPainter } from './hud.js';
-import { installSkin, onSkin, fitUnit, skinVars, panelSkin, pixIcon, blit, dprOf, IMG, K, keyRow } from './uiskin.js';
-import { stretch } from './mapui.js';
+import { installSkin, onSkin, fitUnit, skinVars, panelSkin, pixIcon, blit, dprOf, IMG, keyRow } from './uiskin.js';
 import { GODS } from './lore.js';
 import { MENU_VOL } from './audio.js';
 import { FOODS } from './food.js';
@@ -22,7 +21,7 @@ import { FOODS } from './food.js';
 // ---------- mitat yksiköissä (koko näkymä W × H, keskitetään ruutuun) ----------
 const W = 480, H = 270;
 const S = 18, STEP = 18;                                  // ruutu ja ruutuväli (lokeron kuva 36 taidepikseliä)
-const CRP = { x0: 20, y0: 32, x1: 140, y1: 228 };         // valmistuspaneeli (vaatteen koko, ks. make_ui.py PANELS)
+const CRP = { x0: 20, y0: 32, x1: 140, y1: 228 };         // valmistuspaneeli (koko kuten tools/ui_draw.py PANELS)
 const BAG = { x0: 340, y0: 32, x1: 460, y1: 228 };        // reppupaneeli
 const GX = BAG.x0 + 6, GY = 51;                           // repun ruudukko 6 × 4
 const HBX = 168, HBY = 243;                               // pikavalikko
@@ -67,7 +66,7 @@ export class InvUI {
         <div class="villa cr"><h2>Valmistus</h2><div class="recs"></div>
           <div class="det"><div class="nm"></div><div class="kd"></div><div class="need"></div></div>
           <button class="nappi mk"></button></div>
-        <div class="view"></div><div class="vit"><canvas></canvas><b></b></div>
+        <div class="view"></div><div class="vit"><div><p><span>Elinvoima</span><b></b></p><div class="palkki hp"><i></i></div></div><div><p><span>Kestävyys</span><b></b></p><div class="palkki"><i></i></div></div></div>
         <div class="villa bag"><h2></h2><span class="bagn"></span>
           <div class="info"><div class="top"><div class="kolo"><canvas class="ic"></canvas></div><div><div class="nm"></div><div class="kd"></div></div></div><div class="ds"></div><div class="sp"></div><div class="tg"></div></div></div>
         <div class="villa ch"><h2>Kirstu</h2><span class="bagn"></span><button class="pikku cb">Ota kaikki</button></div>
@@ -86,7 +85,7 @@ export class InvUI {
     this.view = $('.view');
     this.ghost = $('.ghost');
     this.slots = [...root.querySelectorAll('.slot')].map((el) => ({ el, cv: el.querySelector('canvas'), n: el.querySelector('.n'), hk: el.querySelector('.hk'), key: '' }));
-    this.vit = { el: $('.vit'), cv: $('.vit canvas'), n: $('.vit b') };
+    this.vit = { el: $('.vit'), n: [...root.querySelectorAll('.vit b')], i: [...root.querySelectorAll('.vit i')] };
     this.bag = $('.bag'); this.bagTtl = $('.bag h2'); this.bagN = $('.bag .bagn'); this.keys = $('.keys');
     this.info = { el: $('.info'), ic: $('.info canvas'), nm: $('.info .nm'), kd: $('.info .kd'), ds: $('.info .ds'), tg: $('.info .tg'), sp: $('.info .sp') };
     this.cr = { el: $('.cr'), recs: $('.cr .recs'), nm: $('.det .nm'), kd: $('.det .kd'), need: $('.det .need') };
@@ -138,7 +137,7 @@ export class InvUI {
     Object.assign(this.panel.style, { width: cw + 'px', height: ch + 'px' });
     const box = (el, P) => this.place(el, P.x0, P.y0, P.x1 - P.x0, P.y1 - P.y0);
     box(this.view, VIEW); box(this.cr.el, CRP); box(this.ch.el, KT);
-    panelSkin(this.cr.el, 'valmistus', sc); panelSkin(this.ch.el, 'arkku', sc); this.stretchFrame(); this.place(this.vit.el, VIEW.x0, 217, 176, 16);
+    panelSkin(this.cr.el, 'valmistus', sc); panelSkin(this.ch.el, 'arkku', sc); this.place(this.vit.el, VIEW.x0 + 16, 221, VIEW.x1 - VIEW.x0 - 32, 12);
     this.root.querySelectorAll('.big').forEach((el) => { this.place(el, 40, 32, 400, 190); });
     this.slots.forEach((s, i) => {
       this.iconCv(s.cv, 15); s.key = '';
@@ -393,27 +392,12 @@ export class InvUI {
     });
   }
 
-  // hahmon kehys: kuva on 200 yksikköä korkea, keskeltä poistetaan ylimääräinen
-  stretchFrame() {
-    let c = this.view._sk; if (!c) { c = this.view._sk = document.createElement('canvas'); c.className = 'tausta'; this.view.prepend(c); }
-    const im = IMG.kehys, d = dprOf(), sc = this.sc; if (!im) return;
-    const w = im.width, h = (VIEW.y1 - VIEW.y0 + 6) * K, f = sc / K;
-    c.width = Math.round(w * f * d); c.height = Math.round(h * f * d);
-    Object.assign(c.style, { left: -3 * sc + 'px', top: -3 * sc + 'px', width: w * f + 'px', height: h * f + 'px' });
-    blit(c.getContext('2d'), stretch(im, w, h), 0, 0, c.width, c.height);
-  }
-  // palkit ovat samat kuin pelinäkymässä (hud.js), vain suurempina: kopioidaan valmis kuva
+  // elinvoima ja kestävyys hahmon alla yksinkertaisina palkkeina (pelinäkymän koristeelliset palkit: hud.js)
   updStats() {
-    const p = this.g.player, hud = this.g.ui?.hud, V = this.vit;
-    if (!p || !hud) return;
-    // elinvoima vasemmalle, kestävyys oikealle: kumpikin 85 yksikköä leveä (1920 × 1080: tasan 2 × 2 näytön pikseliä)
-    const src = hud.v.c, css = 85 * this.sc / src.width, h = src.height / 2, d = dprOf(), off = 91 * this.sc;
-    const cw = Math.round((off + 85 * this.sc) * d), ch = Math.round(h * css * d), w1 = Math.round(src.width * css * d);
-    if (V.cv.width !== cw || V.cv.height !== ch) { V.cv.width = cw; V.cv.height = ch; Object.assign(V.cv.style, { width: cw / d + 'px', height: ch / d + 'px' }); }
-    const g = V.cv.getContext('2d'), sh = Math.floor(h), y2 = Math.round(h * 0.96); g.clearRect(0, 0, cw, ch);
-    blit(g, src, 0, 0, w1, sh * css * d, 0, 0, src.width, sh); blit(g, src, cw - w1, 0, w1, sh * css * d, 0, y2, src.width, sh);
-    const e = hud.hpEl.style; V.n.style.top = parseFloat(e.top) * css + 'px'; V.n.style.left = (src.width - parseFloat(e.right)) * css + 'px';
-    this.txt(V.n, `${Math.ceil(p.hp)} / ${p.maxHp}`);
+    const p = this.g.player, V = this.vit; if (!p) return;
+    [[p.hp, p.maxHp], [p.stamina, p.maxSt]].forEach(([v, m], k) => {
+      this.txt(V.n[k], `${Math.ceil(v)} / ${Math.round(m)}`); V.i[k].style.setProperty('--p', Math.max(0, Math.min(1, v / m)) * 100 + '%');
+    });
   }
   frame(dt) {
     this.statT = (this.statT || 0) - dt;

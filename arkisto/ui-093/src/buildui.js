@@ -1,0 +1,249 @@
+// Rakentaminen (rakennusvalikko): osastot ylhäällä välilehtinä, vasemmalla palat ja asetukset, oikealla valitun
+// palan tekninen kortti: mittapiirros tuohella (edestä ja ylhäältä, mitat metreinä) tai pyörivä 3D-malli,
+// kantavuus ja aineet. Kuvakkeet renderöidään palojen omista 3D-malleista. Ulkoasu on yhteinen repun kanssa
+// (uiskin.js + index.html). Vasemmassa alakulmassa vaihtuva vanhan kansan rakentamisuskomus.
+import * as THREE from 'three';
+import { PIECES, BUILD_CATS, BUILD_LORE, WOOD, pieceWood } from './building.js';
+import { BP } from './builds.js';
+import { ITEMS } from './inventory.js';
+import { itemIcon, renderIcon } from './itemicons.js';
+import { installSkin, onSkin, fitUnit, skinVars, panelSkin, pixIcon, blit, dprOf, K, keyRow } from './uiskin.js';
+import { MENU_VOL } from './audio.js';
+
+const W = 480, H = 270;                                   // sama yksikköruutu kuin repussa
+const PLAN = { w: 130, h: 62 };
+const YAW = { portaat: 2.5 };                              // kuvakkeen kiertokulma, jos etupuoli on muualla
+
+const NON_STRUCT = ['tyopenkki', 'arkku', 'vuode', 'nuotio'];
+// kantavuus kerroksina / ulokepaloina puulaadun menetyksistä (builds.js computeStab)
+const stabOf = (p) => { const w = WOOD[pieceWood(p)]; return { up: Math.floor(1 / w.v + 1e-6), out: Math.floor(1 / w.h + 1e-6), mat: w.name }; };
+const fmt = (v) => v.toFixed(1).replace('.', ',');
+
+// Palan mittapiirros: mallin laatikoiden särmät ortografisesti (edestä x–y, ylhäältä x–z)
+const DUMMY = new Proxy({}, { get: () => new THREE.MeshBasicMaterial() });
+const planCache = {};
+function planOf(id) {
+  if (planCache[id]) return planCache[id];
+  const root = new THREE.Group();
+  for (const m of BP[id].make(DUMMY)) root.add(m);
+  root.updateMatrixWorld(true);
+  const edges = [], lo = new THREE.Vector3(Infinity, Infinity, Infinity), hi = new THREE.Vector3(-Infinity, -Infinity, -Infinity);
+  root.traverse((m) => {
+    if (!m.isMesh) return;
+    const g = m.geometry; g.computeBoundingBox(); const b = g.boundingBox;
+    const P = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => new THREE.Vector3(i & 1 ? b.max.x : b.min.x, i & 2 ? b.max.y : b.min.y, i & 4 ? b.max.z : b.min.z).applyMatrix4(m.matrixWorld));
+    for (const p of P) { lo.min(p); hi.max(p); }
+    for (const [a, c] of [[0, 1], [2, 3], [4, 5], [6, 7], [0, 2], [1, 3], [4, 6], [5, 7], [0, 4], [1, 5], [2, 6], [3, 7]]) edges.push([P[a], P[c]]);
+  });
+  return (planCache[id] = { edges, lo, hi });
+}
+
+export class BuildUI {
+  constructor(game) {
+    installSkin();
+    this.g = game; this.open = false; this.sc = 0; this.sel = 0; this.cat = 0; this.icons = {}; this.lore = 0;
+    const root = this.root = document.createElement('div');
+    root.id = 'bld'; root.className = 'ui hidden';
+    root.innerHTML = `<div class="panel">
+      <div class="tabs">${BUILD_CATS.map((n, i) => `<button class="tab" data-i="${i}">${n}</button>`).join('')}</div>
+      <button class="sulje" title="Sulje (Esc)"></button>
+      <div class="villa pal"><h2>Rakentaminen</h2><div class="pieces"></div>
+        <div class="sets"><button class="set"></button><button class="set"></button><button class="set"></button></div></div>
+      <div class="villa det"><h2></h2><div class="vtog"><button class="pikku" data-m="0">Mitat</button><button class="pikku" data-m="1">3D</button></div>
+        <div class="kd"></div><div class="pv"><canvas class="plan"></canvas><canvas class="v3d"></canvas></div>
+        <p class="ds"></p><div class="spec"></div><div class="need"></div><button class="nappi mk">Rakenna</button></div>
+      <p class="lore"></p>
+      <div class="keys">${keyRow([['Valitse pala', 'LMB'], ['Rakenna heti', '2×+LMB'], ['Sulje', 'Esc']])}</div></div>`;
+    document.body.appendChild(root);
+    const $ = (q) => root.querySelector(q);
+    this.panel = $('.panel'); this.pieces = $('.pieces'); this.tabEls = [...root.querySelectorAll('.tab')];
+    this.det = { nm: $('.det h2'), sub: $('.det .kd'), plan: $('.det .plan'), v3d: $('.det .v3d'), pv: $('.det .pv'), ds: $('.det .ds'), spec: $('.det .spec'), need: $('.det .need') };
+    this.btn = $('button.mk'); this.hint = $('.lore');
+    // mittakuva / pyörivä 3D-malli (valinta muistetaan)
+    this.view = +(localStorage.getItem('saraja-build-view') || 0);
+    this.togs = [...root.querySelectorAll('.vtog button')];
+    this.togs.forEach((b) => b.addEventListener('click', () => {
+      this.view = +b.dataset.m; try { localStorage.setItem('saraja-build-view', this.view); } catch { /* */ }
+      this.snd('klikkaus'); this.render();
+    }));
+    this.setBtns = [...root.querySelectorAll('button.set')];
+    const B = () => this.g.builds;
+    const acts = [() => B().setSnap(!B().snapEnabled), () => B().setStep({ 90: 45, 45: 15, 15: 90 }[B().rotStep]), () => B().setShowStab(!B().showStab)];
+    this.setBtns.forEach((el, i) => el.addEventListener('click', () => { acts[i](); this.snd('klikkaus'); this.render(); }));
+    this.tabEls.forEach((el, i) => el.addEventListener('click', () => {
+      if (this.cat !== i) { this.cat = i; this.sel = PIECES.findIndex((p) => p.cat === i); this.snd('klikkaus'); this.render(); }
+    }));
+    this.cards = PIECES.map((p, i) => {
+      const el = document.createElement('button'); el.className = 'card';
+      el.innerHTML = `<canvas class="ic"></canvas><span class="nm">${p.name}</span><span class="cost">${Object.entries(p.cost).map(([k, n]) => `<span data-k="${k}" title="${ITEMS[k]?.name || k}"><canvas class="ic"></canvas>${n}</span>`).join('')}</span>`;
+      el.addEventListener('click', () => { if (this.sel !== i) { this.sel = i; this.snd('klikkaus'); this.render(); } });
+      el.addEventListener('dblclick', () => { this.sel = i; this.choose(); });
+      this.pieces.appendChild(el); return el;
+    });
+    $('.sulje').addEventListener('pointerdown', (e) => { e.preventDefault(); this.g.toggleBuild(false); });
+    this.btn.addEventListener('click', () => this.choose());
+    root.querySelectorAll('button').forEach((el) => el.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') this.snd('naps'); }));
+    root.addEventListener('contextmenu', (e) => e.preventDefault());
+    onSkin(() => { this.sc = 0; if (this.open) { this.layout(); this.render(); } });
+  }
+
+  snd(name) {
+    const t = performance.now();
+    if (name === 'naps') { if (t - (this.lastNaps || 0) < 90) return; this.lastNaps = t; }
+    this.g.sfx.uiSound(name, name === 'naps' ? MENU_VOL.hover : MENU_VOL.press);
+  }
+  show(v) {
+    this.open = v; this.root.classList.toggle('hidden', !v);
+    if (v) {
+      const cur = PIECES.findIndex((p) => p.id === this.g.buildSel);
+      if (cur >= 0) { this.sel = cur; this.cat = PIECES[cur].cat; }
+      this.lore = Math.floor(Math.random() * BUILD_LORE.length);
+      this.layout(); this.render();
+    }
+  }
+
+  layout() {
+    const sc = fitUnit();
+    if (sc === this.sc) return;
+    this.sc = sc; this.icons = {};
+    skinVars(this.root, sc);
+    Object.assign(this.panel.style, { width: Math.round(W * sc) + 'px', height: Math.round(H * sc) + 'px' });
+    panelSkin(this.root.querySelector('.pal'), 'palat', sc); panelSkin(this.root.querySelector('.det'), 'tiedot', sc); panelSkin(this.det.pv, 'tuohi', sc, 3, 3);
+    this.cards.forEach((el) => {
+      this.iconCv(el.querySelector(':scope > canvas'), 46);
+      el.querySelectorAll('.cost canvas').forEach((cv) => this.iconCv(cv, 9));
+    });
+    const pc = this.det.plan, d = dprOf(); pc.width = Math.round(PLAN.w * sc * d); pc.height = Math.round(PLAN.h * sc * d); pc._k = null;
+  }
+
+  iconCv(cv, u) {
+    const n = u * this.sc;
+    cv.width = cv.height = Math.round(n * dprOf()); cv._k = undefined; cv._u = u;
+    Object.assign(cv.style, { width: n + 'px', height: n + 'px' });
+  }
+  draw(cv, key, make, colors) {
+    if (cv._k === key) return;
+    cv._k = key;
+    const n = cv.width, img = this.icons[key + n] ||= pixIcon(make, cv._u, n, colors), g = cv.getContext('2d');
+    g.clearRect(0, 0, n, n); if (img) g.drawImage(img, 0, 0);
+  }
+  drawPiece(cv, id) { this.draw(cv, id, (n) => renderIcon(this.g.builds.build(id), n, [0.42, YAW[id] ?? -0.62, 0], 0.54), 16); }
+  drawItem(cv, k) { this.draw(cv, 'e:' + k, (n) => itemIcon(k, n)); }
+
+  // mittapiirros tuohelle: viivat taidepikseleinä (piirustusruudukko 0,5 m, särmät ja mittaviivat), luvut terävänä tekstinä
+  drawPlan(id) {
+    const cv = this.det.plan, g = cv.getContext('2d'), w = cv.width, h = cv.height, u = w / PLAN.w;
+    if (cv._k === id + w) return;
+    cv._k = id + w;
+    const L = document.createElement('canvas'); L.width = PLAN.w * K; L.height = PLAN.h * K;
+    const q = L.getContext('2d', { willReadFrequently: true });
+    const P = planOf(id), lo = P.lo, hi = P.hi, dx = hi.x - lo.x, dy = hi.y - lo.y, dz = hi.z - lo.z;
+    const k = Math.min(43 / Math.max(dx, 0.5), 36 / Math.max(dy, dz, 0.5)) * K;
+    const views = [
+      { cx: 41 * K, a: (p) => p.x, b: (p) => p.y, da: dx, db: dy, la: lo.x, lb: lo.y, name: 'Edestä' },
+      { cx: 101 * K, a: (p) => p.x, b: (p) => p.z, da: dx, db: dz, la: lo.x, lb: lo.z, name: 'Ylhäältä' },
+    ], cy = 30.5 * K, T = [];
+    const line = (col, segs) => {   // 1 px viiva ilman pehmennystä (Bresenham)
+      q.fillStyle = col;
+      for (let [x0, y0, x1, y1] of segs) {
+        x0 = Math.round(x0); y0 = Math.round(y0); x1 = Math.round(x1); y1 = Math.round(y1);
+        const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1);
+        for (let i = 0; i <= n; i++) q.fillRect(Math.round(x0 + (x1 - x0) * i / n), Math.round(y0 + (y1 - y0) * i / n), 1, 1);
+      }
+    };
+    for (const V of views) {
+      const x0 = V.cx - V.da * k / 2, y1 = cy + V.db * k / 2, X = (a) => x0 + (a - V.la) * k, Y = (b) => y1 - (b - V.lb) * k;
+      const xl = Math.round(X(V.la)), xr = Math.round(X(V.la + V.da)), yb = Math.round(Y(V.lb)), yt = Math.round(Y(V.lb + V.db));
+      q.fillStyle = 'rgba(150,88,36,.26)'; q.fillRect(xl, yt, xr - xl, yb - yt);
+      const gr = [];
+      for (let t = 0.5; t < V.da - 0.01; t += 0.5) gr.push([X(V.la + t), yb, X(V.la + t), yt]);
+      for (let t = 0.5; t < V.db - 0.01; t += 0.5) gr.push([xl, Y(V.lb + t), xr, Y(V.lb + t)]);
+      line('rgba(92,50,20,.32)', gr);
+      line('#2c170c', P.edges.map(([p, r]) => [X(V.a(p)), Y(V.b(p)), X(V.a(r)), Y(V.b(r))]));
+      const ya = yb + 4 * K, xa = xl - 4 * K, t = K;   // mittaviivat: leveys alle, korkeus tai syvyys vasemmalle
+      line('#7a4a26', [[xl, ya, xr, ya], [xl, ya - t, xl, ya + t], [xr, ya - t, xr, ya + t], [xa, yb, xa, yt], [xa - t, yb, xa + t, yb], [xa - t, yt, xa + t, yt]]);
+      T.push([fmt(V.da) + ' m', V.cx / K, ya / K + 4.4, 0], [fmt(V.db) + ' m', V.db * k < 13 * K ? xa / K - 2 : xa / K - 3.4, cy / K, V.db * k < 13 * K ? 1 : 2], [V.name, V.cx / K, 5.4, 3]);
+    }
+    g.clearRect(0, 0, w, h); blit(g, L, 0, 0, w, h);
+    g.font = `600 ${Math.max((this.sc < 1.9 ? 8 : 10) * dprOf(), 4.8 * u).toFixed(1)}px 'EB Garamond', Georgia, serif`; g.textBaseline = 'middle';
+    for (const [s, x, y, m] of T) {
+      g.fillStyle = m === 3 ? '#5a3216' : '#2c170c'; g.save(); g.translate(x * u, y * u);
+      if (m === 2) g.rotate(-Math.PI / 2);
+      g.textAlign = m === 1 ? 'right' : 'center'; g.fillText(s, 0, 0); g.restore();
+    }
+  }
+
+  render() {
+    if (!this.open) return;
+    const inv = this.g.inv, p = PIECES[this.sel], B = this.g.builds, cls = (el, c, v) => el.classList.toggle(c, !!v);
+    this.tabEls.forEach((el, i) => cls(el, 'on', i === this.cat));
+    this.cards.forEach((el, i) => {
+      const q = PIECES[i], vis = q.cat === this.cat; el.style.display = vis ? '' : 'none'; cls(el, 'on', i === this.sel);
+      if (!vis) return;
+      cls(el, 'poor', !Object.entries(q.cost).every(([k, n]) => inv.count(k) >= n));
+      this.drawPiece(el.firstChild, q.id);
+      el.querySelectorAll('.cost > span').forEach((c) => { cls(c, 'no', inv.count(c.dataset.k) < q.cost[c.dataset.k]); this.drawItem(c.firstChild, c.dataset.k); });
+    });
+    // tekninen kortti
+    const D = this.det, struct = !NON_STRUCT.includes(p.id), S = stabOf(p), P = planOf(p.id);
+    D.nm.textContent = p.name;
+    D.sub.textContent = `${struct ? S.mat : 'Kaluste, ' + S.mat.toLowerCase()}, ${fmt(P.hi.x - P.lo.x)} × ${fmt(P.hi.z - P.lo.z)} × ${fmt(P.hi.y - P.lo.y)} m`;
+    this.drawPlan(p.id);
+    cls(D.pv, 'm3d', this.view);
+    this.togs.forEach((b) => cls(b, 'on', +b.dataset.m === this.view));
+    if (this.view) this.start3d(p.id);
+    D.ds.textContent = p.desc;
+    const sp = p.spec || {}, kg = (v) => v >= 1000 ? `${fmt(v / 1000)} t` : `${v} kg`;
+    const row = (a, b) => `<div><span>${a}</span><b>${b}</b></div>`;
+    const pips = (v) => `<i class="niitit">${[0, 1, 2, 3, 4].map((j) => `<u class="${j < v ? 'on' : ''}"></u>`).join('')}</i>`;
+    D.spec.innerHTML = (struct && sp.kanto ? row('Kantokyky', kg(sp.kanto)) + row('Kantaa ylös', `${S.up} kerrosta, ${S.up * 2} m`) + row('Kantaa ulos', `${S.out} palaa, ${S.out * 2} m`) : row('Kantavuus', 'Ei kantava osa'))
+      + row('Käyttöikä', sp.ika || '–') + row('Sään kesto', pips(sp.saa || 0)) + row('Lujuus', pips(sp.luja || 0));
+    D.need.innerHTML = Object.entries(p.cost).map(([k, n]) => {
+      const have = inv.count(k);
+      return `<div class="nd ${have >= n ? 'ok' : 'no'}"><div class="kolo"><canvas class="ic"></canvas></div><div><span class="a">${ITEMS[k]?.name || k}</span><span class="b">[${have}/${n}]</span></div></div>`;
+    }).join('');
+    Object.keys(p.cost).forEach((k, i) => { const cv = D.need.children[i].querySelector('canvas'); this.iconCv(cv, 15); this.drawItem(cv, k); });
+    // asetukset
+    const opt = (el, label, val, on) => { el.innerHTML = `<span>${label}</span><b class="pikku${on ? ' on' : ''}">${val}</b>`; };
+    opt(this.setBtns[0], 'Ruudukko', B.snapEnabled ? 'Päällä' : 'Pois', B.snapEnabled);
+    opt(this.setBtns[1], 'Kiertoaskel', `${B.rotStep}°`, true);
+    opt(this.setBtns[2], 'Kantavuusvärit', B.showStab ? 'Päällä' : 'Pois', B.showStab);
+    this.hint.textContent = BUILD_LORE[this.lore % BUILD_LORE.length];
+  }
+  // pyörivä 3D-malli: oma pieni renderöijä (luodaan ensimmäisellä käyttökerralla), pyörii valikon ollessa auki
+  start3d(id) {
+    const cv = this.det.v3d;
+    if (!this.r3d) {
+      this.r3d = new THREE.WebGLRenderer({ canvas: cv, alpha: true, antialias: false });   // taidepikselin tarkkuudella, CSS suurentaa
+      this.r3d.setPixelRatio(1);
+      this.r3d.outputColorSpace = THREE.SRGBColorSpace;
+      this.s3d = new THREE.Scene();
+      this.s3d.add(new THREE.HemisphereLight(0xfff1d6, 0x5a4430, 2.4));
+      const sun = new THREE.DirectionalLight(0xffe8c4, 3.6); sun.position.set(-3, 5, 4); this.s3d.add(sun);
+      this.c3d = new THREE.PerspectiveCamera(30, PLAN.w / PLAN.h, 0.1, 100);
+    }
+    this.r3d.setSize(PLAN.w * K, PLAN.h * K, false);
+    if (this.m3dId !== id) {
+      if (this.m3d) this.s3d.remove(this.m3d);
+      const o = this.g.builds.build(id), box = new THREE.Box3().setFromObject(o), c = box.getCenter(new THREE.Vector3()), sz = box.getSize(new THREE.Vector3());
+      const pivot = new THREE.Group(); o.position.sub(c); pivot.add(o); this.s3d.add(pivot);
+      this.m3d = pivot; this.m3dId = id;
+      // sovitus: pallosäde näkökenttään (fov 30°) pienellä marginaalilla
+      const r = sz.length() / 2, d = r / Math.sin(THREE.MathUtils.degToRad(15)) * 1.05;
+      this.c3d.position.set(0, d * 0.22, d * 0.975); this.c3d.lookAt(0, 0, 0);
+    }
+    if (this.raf) return;
+    let last = performance.now();
+    const loop = (t) => {
+      if (!this.open || !this.view) { this.raf = 0; return; }
+      this.m3d.rotation.y += (t - last) / 1000 * 0.7; last = t;
+      this.r3d.render(this.s3d, this.c3d);
+      this.raf = requestAnimationFrame(loop);
+    };
+    this.raf = requestAnimationFrame(loop);
+  }
+  choose() {
+    const p = PIECES[this.sel]; this.g.buildSel = p.id; this.snd('klikkaus'); this.g.toggleBuild(false);
+    this.g.ui.toast(`${p.name} valittu.`, 'myth');
+  }
+}

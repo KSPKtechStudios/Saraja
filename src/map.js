@@ -538,7 +538,7 @@ export class GameMap {
   }
   // nimi suoraan paperille musteella; vaalea reunus pitää sen luettavana maaston päällä
   label(g, txt, x, y, col) {
-    g.font = `600 ${Math.max(13, this.sc * 6).toFixed(1)}px 'Grenze', Georgia, serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.font = `700 ${Math.max(11.5, this.sc * 5).toFixed(1)}px 'Cinzel', Georgia, serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
     g.lineJoin = 'round'; g.lineWidth = 4; g.strokeStyle = 'rgba(220, 192, 144, .9)'; g.strokeText(txt, x, y + 1);
     g.fillStyle = col; g.fillText(txt, x, y + 1);
   }

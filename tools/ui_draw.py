@@ -1,10 +1,11 @@
-"""Käyttöliittymän kuvat low poly -pikselitaiteena: piirtää assets/ui/*.webp suoraan taidepikseleinä (ei Blenderiä).
+"""Käyttöliittymän kuvat yksinkertaisena pikselitaiteena: piirtää assets/ui/*.webp suoraan taidepikseleinä.
 
 Ajo:  python tools/ui_draw.py [nimi ...]        (OUT = kohdekansio, oletus assets/ui)
 
-Periaate: muodot ovat karkeita särmikkäitä kappaleita, joiden jokainen tahko on yksi tasainen väri. Valo tulee ylävasemmalta.
-Ei kiiltoja, kohinaa eikä liukuja. K = 2 taidepikseliä käyttöliittymän yksikköä kohden. Edellinen, Blenderissä mallinnettu
-ulkoasu on tallessa kansiossa arkisto/ui-093.
+Periaate: tasainen tumma pinta, yksi korostusväri ja paljon tyhjää. Ei kehyksiä, kultaa eikä roikkuvia koristeita; ainoa
+koriste on hillitty hannunvaakuna muutamassa kohdassa. Kivet, paperi ja rakennuspalat ovat karkeita särmikkäitä muotoja,
+joiden jokainen tahko on yksi tasainen väri (valo ylävasemmalta). K = 2 taidepikseliä käyttöliittymän yksikköä kohden.
+Aiemmat ulkoasut: arkisto/ui-vanha ja arkisto/ui-093.
 """
 import math
 import os
@@ -23,11 +24,7 @@ def hexes(t):
 
 
 BR = hexes('2b170d 55321a 83521f b57c32 dcab58 f7dc96')          # pronssi
-VI = hexes('0e0b0c 141011 191415 1e1818 231c1b 2a2220')          # musta villa
-VF = hexes('191416 1c1717 1c1717 1f1918')                         # villan poimut: pienet sävyerot, jotta teksti lukeutuu
-PU = hexes('3a1210 641c18 8f3124')                               # punainen nyöri
 LU = hexes('6e5a42 a08a66 cdb88c efdfb4')                        # luunvaalea lanka
-PA = hexes('171213 211a19 2c2320 3a2f27 4b3c30')                 # tummunut metalli
 WO = hexes('24120b 45250f 683a1c 8c542b')                        # puu
 PP = hexes('6b4a2c 93703f b28c58 c5a26d cdab78 d3b381 d9bb8b e6cc9f')   # paperi
 TU = hexes('7d5f3d a88a60 cbb58c dccfae e4d8bc eadfc6')          # vaalea tuohi: mittapiirrosten pohja (sävy vanhasta valikosta)
@@ -42,8 +39,6 @@ def h2(i, j, s=0):
     v = math.sin(i * 127.1 + j * 311.7 + s * 74.7) * 43758.5453
     return v - math.floor(v)
 
-
-NAULA = ['.kkkk.', 'kabbck', 'kbbcck', 'kbccdk', 'kccddk', '.kkkk.']
 
 
 class Art:
@@ -147,249 +142,45 @@ class Art:
 
 
 # ---------- paneeli ----------
-KUVIO = ['KKKKKKKKKKKK', 'LL..LL..LL..', '............', 'L..LLL..L...', '..LLKLL...L.', '.LLKKKLL.LLL', 'LLKKLKKLL.L.', 'LKKLLLKKL...',
-         'LLKKLKKLL.L.', '.LLKKKLL.LLL', '..LLKLL...L.', 'L..LLL..L...', '............', 'LL..LL..LL..', 'KKKKKKKKKKKK']
+TAUSTA, REUNA, VIIVA, MERKKI = (hexes(h)[0] for h in ('1b1715', '2f2823', '3b322b', '75614a'))   # pinta, reunaviiva, jakoviiva, koriste
+VAAKUNA = ['..##.....##..', '.#..#...#..#.', '#...#...#...#', '.#..#...#..#.', '..#########..', '....#...#....', '....#...#....', '....#...#....', '..#########..',
+           '.#..#...#..#.', '#...#...#...#', '.#..#...#..#.', '..##.....##..']   # hannunvaakuna
 
-
-def band(A, x0, y0, w):   # lautanauha: joka pisto on 2 x 1 pikseliä
-    ramps = {'L': LU[1:], '.': PU, 'K': VI[[1, 3, 5]]}
-    for j, r in enumerate(KUVIO):
-        for x in range(w):
-            q = (x + (j & 1)) // 2
-            A.px(x0 + x, y0 + j, ramps[r[q % 12]][1 if (x + (j & 1)) % 2 else 2] if j < 13 else ramps[r[q % 12]][1])
-
-
-KIEHKURA = [   # tangon pää: särmikäs kiehkura, a = vaalein tahko ... e = tummin
-    '.....kkkkkk.....', '...kkaaaaabkk...', '..kaaaaaaabbbk..', '.kaaabbbbbbbbck.', '.kaabkkkkkkcbck.', 'kaabkkbbckkkcbck', 'kaabkbbcddkkcbck', 'kaabkbcdkkkkcbck',
-    'kbbbkccdkkkcccdk', 'kbbbckcddcccccdk', '.kbbbckddddddck.', '.kbbbbckkkkkkk..', '..kbcccccccccccc', '...kccccccccdddd', '....kkddddddeeee', '......kkkkkkkkkk']
-SOLMU = ['..kkkk...', '.kaabbk..', 'kaakkbbk.', 'kabkakck.', 'kbbkkkck.', '.kbbkcckk', '..kbcccdd', '...kkkkkk']
-
-
-def curl(A, x, y, side, rows):
-    """Kiehkura niin, että tangon jatke on oikealla (side -1) tai vasemmalla (side 1); valo pysyy ylävasemmalla."""
-    k = {'k': INK, 'a': BR[5], 'b': BR[4], 'c': BR[3], 'd': BR[2], 'e': BR[1]}
-    if side > 0:
-        k = {**k, 'a': BR[4], 'b': BR[3], 'c': BR[3], 'd': BR[2]}
-        rows = [r[::-1] for r in rows]
-    A.sprite(x, y, rows, k)
-
-
-def rod(A, x0, x1, y):
-    """Kierretty tanko: leveät vinot tahkot, kolme sävyä riviä kohden."""
-    prof = [4, 4, 3, 3, 2, 1, 1]
-    for j, k in enumerate(prof):
-        for x in range(x0, x1):
-            q = (x + j) % 12
-            A.px(x, y - 3 + j, BR[max(0, min(5, k + (1 if q in (1, 2, 3) and j < 4 else 0) - (1 if q >= 10 else 0)))])
-
-
-def cloth(A, x0, y0, w, h, seed):
-    """Villa karkeina poimuina: isot kolmiot, joiden sävyerot ovat pieniä (teksti lukeutuu päältä)."""
-    nx, ny = max(3, round(w / 46)), max(2, round(h / 104))
-    V = {}
-    for j in range(ny + 1):
-        for i in range(nx + 1):
-            jx = 0 if i in (0, nx) else (h2(i, j, seed) - 0.5) * 18
-            jy = 0 if j in (0, ny) else (h2(i, j, seed + 5) - 0.5) * 34
-            V[i, j] = (x0 + i * w / nx + jx, y0 + j * h / ny + jy, (1 if i % 2 else -1) * (7 - 3 * j / ny) + (h2(i, j, seed + 9) - 0.5) * 9)
-    for j in range(ny):
-        for i in range(nx):
-            a, b, c, d = V[i, j], V[i + 1, j], V[i + 1, j + 1], V[i, j + 1]
-            q = [(a, b, c), (a, c, d)] if h2(i, j, seed + 3) > 0.5 else [(a, b, d), (b, c, d)]
-            for t in q:
-                P = np.array([(p[0], p[1], p[2] - 50) for p in t])
-                n = np.cross(P[1] - P[0], P[2] - P[0])
-                n = n / np.linalg.norm(n) * (1 if n[2] > 0 else -1)
-                A.tri(*P, VF, bias=(float(n @ LIGHT) - 0.52) * 1.5)
-    A.on[y0:y0 + h, x0:x0 + w] = True
-    A.c[y0:y0 + 5, x0:x0 + w] = VI[0]                                          # tangon varjo kahtena portaana
-    A.c[y0 + 5:y0 + 9, x0:x0 + w] = VI[1]
-    A.c[y0:y0 + h, x0 + w - 2:x0 + w] = VI[0]
-    A.c[y0:y0 + h, x0:x0 + 1] = VI[5]
-    for y in range(y0 + 12, y0 + h - 14):                                      # reunan harsinpistot
-        if (y - y0) % 7 < 4:
-            A.c[y, x0 + 5:x0 + 6] = A.c[y, x0 + w - 7:x0 + w - 6] = (70, 54, 40)
-
-
-def cord(A, x, y):   # nyöri tangon ympäri ja pronssirengas vaatteessa
-    A.sprite(x - 2, y - 5, ['..aab', '..aab', '.aabb', '.aab.', '.aab.', '.aab.', '.aab.', 'aabb.', 'aab..', 'aab..', 'aab..', 'aab..'], {'a': PU[2], 'b': PU[0]})
-    A.sprite(x - 3, y + 6, ['.kkkk.', 'kbccdk', 'kbkkek', 'kckkek', 'kdeeek', '.kkkk.'], {'k': INK, 'b': BR[5], 'c': BR[4], 'd': BR[3], 'e': BR[2]})
-
-
-def tassel(A, x, y):   # kolmioriipus: kaksi tahkoa ja kolme varvasta
-    A.sprite(x - 6, y, ['.....kk.....', '....kabk....', '....kbck....', '.....kk.....', '....kack....', '....kack....', '...kabcdk...', '...kabcdk...', '..kabbcddk..', '..kabbcddk..',
-                        '.kabbbcdddk.', '.kabbbcdddk.', 'kkkkkkkkkkkk', 'kabkkbckkcdk', 'kabk.bck.cdk', '.kk..kk..kk.'], {'k': INK, 'a': BR[4], 'b': BR[3], 'c': BR[2], 'd': BR[1]})
-
-
-PANELS = {   # nimi: (leveys, korkeus, nauhat, siemen, riipukset)
-    'valmistus': (120, 196, (104,), 1, True), 'reppu': (120, 196, (96,), 4, True), 'iso': (400, 190, (), 6, True), 'palat': (288, 196, (163,), 8, True),
-    'tiedot': (142, 196, (), 11, True), 'arkku': (164, 80, (), 13, False), 'arkkureppu': (164, 104, (), 15, True), 'merkki': (124, 116, (), 17, False),
+PANELS = {   # nimi: (leveys, korkeus, jakoviivan korkeus, koriste: 'viiva' = viivan keskellä, 'ala' = alareunassa)
+    'valmistus': (120, 196, 108, 'viiva'), 'reppu': (120, 196, 100, 'viiva'), 'iso': (400, 190, 0, 'ala'), 'palat': (288, 196, 167, ''),
+    'tiedot': (142, 196, 0, ''), 'arkku': (164, 80, 0, ''), 'arkkureppu': (164, 104, 0, ''), 'merkki': (124, 116, 0, ''),
 }
 
 
 def panel(name):
-    W, H, bands, seed, pend = PANELS[name]
+    W, H, line, orn = PANELS[name]
     A = Art((W + 24) * 2, (H + 30) * 2)
     x0, y0, w, h = 24, 28, W * 2, H * 2
-    cloth(A, x0, y0, w, h, seed)
-    for b in bands:
-        y = y0 + b * 2
-        A.rect(x0, y, x0 + w, y + 17, INK)
-        band(A, x0, y + 1, w)
-        A.c[y + 17:y + 19, x0:x0 + w] = VI[0]
-    # helma: pronssikierukat leveinä paloina
-    y = y0 + h - 9
-    A.rect(x0, y - 1, x0 + w, y + 6, INK)
-    for x in range(x0 + 1, x0 + w - 1):
-        q = (x - x0 - 1) % 6
-        if q == 5:
-            continue
-        for j, k in enumerate((4, 4, 3, 2, 1)):
-            A.c[y + j, x] = BR[max(0, k + (1 if q == 0 and j < 2 else 0) - (1 if q >= 3 else 0))]
-    if pend:
-        for x in (x0 + 10, x0 + 25, x0 + w - 25, x0 + w - 10):
-            tassel(A, x, y0 + h - (1 if x in (x0 + 10, x0 + w - 10) else 4))
+    for y in range(h):
+        for x in range(w):
+            c = min(x, w - 1 - x) + min(y, h - 1 - y)
+            if c >= 3:                                                         # viistetyt kulmat
+                A.px(x0 + x, y0 + y, REUNA if c == 3 or min(x, w - 1 - x, y, h - 1 - y) == 0 else TAUSTA)
+    cx = x0 + w // 2
+    if line:
+        A.rect(x0 + 16, y0 + line * 2, x0 + w - 16, y0 + line * 2 + 1, VIIVA)
+    if orn:
+        y = y0 + line * 2 if orn == 'viiva' else y0 + h - 22
+        if orn == 'viiva':
+            A.rect(cx - 13, y, cx + 13, y + 1, TAUSTA)
+        A.sprite(cx - 7, y - 6, VAAKUNA, {'#': MERKKI})
     A.outline()
-    # tanko, nyörit ja rullatut päät vaatteen päälle
-    top = Art(A.w, A.h)
-    rod(top, x0 + 2, x0 + w - 2, 21)
-    n = max(5, round(w / 26))
-    top.outline()
-    curl(top, x0 - 12, 10, -1, KIEHKURA)
-    curl(top, x0 + w - 4, 10, 1, KIEHKURA)
-    A.c[top.on] = top.c[top.on]
-    A.on |= top.on
-    for i in range(n):
-        cord(A, round(x0 + 14 + i * (w - 28) / (n - 1)), 20)
     A.save(name)
 
 
-# ---------- painikkeet ja lokerot ----------
-def plate(A, x0, y0, x1, y1, ramp, bevel, tones, cut=2):
-    """Viistetty laatta: ylä- ja vasen viiste vaaleat, ala- ja oikea tummat, kulmat jiiriin. tones = (ylä, vasen, oikea, ala, pohja ylh., pohja alh.)"""
-    for y in range(y0, y1):
-        for x in range(x0, x1):
-            l, r, t, b = x - x0, x1 - 1 - x, y - y0, y1 - 1 - y
-            if min(l, r) + min(t, b) < cut:
-                continue
-            m = min(l, r, t, b)
-            if m >= bevel:
-                k = tones[4] if y < (y0 + y1) / 2 - 1 else tones[5]
-            else:
-                k = tones[0] if m == t else tones[1] if m == l else tones[3] if m == b else tones[2]
-            A.px(x, y, ramp[k])
-
-
-def button(name, ramp, outer, inner):
-    A = Art(240, 40)
-    plate(A, 2, 1, 235, 35, ramp, 5, outer, 3)
-    A.rect(7, 6, 230, 30, INK)
-    plate(A, 8, 7, 229, 29, ramp, 1, inner, 0)
-    for x in (4, 231):
-        for y in (3, 31):
-            A.px(x, y, ramp[-1])
-            A.px(x + 1, y, ramp[-2])
-            A.px(x, y + 1, ramp[-2])
-            A.px(x + 1, y + 1, ramp[0])
+def cross():   # sulkemisnappi
+    A = Art(34, 34)
+    for i in range(16):
+        for t in range(3):
+            A.px(8 + i + t, 7 + i, LU[2])
+            A.px(25 - i - t, 7 + i, LU[2])
     A.outline()
-    A.save(name, (2, 3), 120)
-
-
-def buttons():
-    button('nappi0', BR, (3, 3, 1, 1, 2, 2), (3, 2, 1, 1, 2, 1))
-    button('nappi1', BR, (4, 4, 2, 2, 3, 3), (5, 4, 2, 2, 3, 2))
-    button('nappi2', PA, (3, 3, 1, 1, 2, 2), (3, 2, 1, 1, 2, 1))
-
-
-def bits():
-    for name, ramp, t in (('pikku0', PA, (3, 2, 1, 1, 1, 0)), ('pikku1', BR, (4, 3, 1, 1, 2, 1))):
-        A = Art(86, 28)
-        plate(A, 2, 1, 81, 24, ramp, 2, t, 2)
-        A.outline()
-        A.save(name, (2, 2), 120)
-    A = Art(76, 18)                                                            # välilehden solki
-    for j, k in enumerate((4, 3, 2, 1)):
-        A.rect(10, 7 + j, 64, 8 + j, BR[k])
-    A.outline()
-    curl(A, 3, 4, -1, SOLMU)
-    curl(A, 62, 4, 1, SOLMU)
-    A.save('solki', (2, 3), 120)
-    A = Art(34, 34)                                                            # sulje: kaksi särmikästä tankoa ristissä
-    A.tube([(25, 5, 0), (5, 25, 0)], 2.7, BR, 4, 0, 1)
-    A.outline()
-    B = Art(34, 34)
-    B.tube([(5, 5, 0), (25, 25, 0)], 2.7, BR, 4, 0, 1)
-    B.outline()
-    A.c[B.on] = B.c[B.on]
-    A.on |= B.on
-    A.save('risti', (2, 3), 120)
-    A = Art(8, 8)
-    A.sprite(1, 1, ['.aab..', 'aabbbc', 'abbbcc', 'bbbccd', 'bbccdd', '.ccdd.'], {'a': BR[5], 'b': BR[4], 'c': BR[3], 'd': BR[2]})
-    A.outline()
-    A.save('niitti', None)
-    A = Art(8, 8)
-    A.sprite(1, 1, ['.aaaa.', 'aaaabb', 'aabbbb', 'aabbbc', 'abbbcc', '.bbcc.'], {'a': VI[0], 'b': PA[1], 'c': PA[3]})
-    A.outline()
-    A.save('reika', None)
-
-
-def slots():
-    A = Art(252, 36)
-    for i in range(7):
-        x, on = i * 36, i == 6
-        plate(A, x + 1, 1, x + 34, 34, BR, 3, (3, 3, 2, 2, 1, 1) if on else (2, 2, 1, 1, 1, 1), 2)
-        for q in range(2 if not on else 0):                                    # muutama kolhu kehyksessä
-            a, s = int(5 + h2(i, q, 3) * 22), int(h2(i, q, 8) * 4)
-            cx, cy = [(a, 2), (32, a), (a, 32), (2, a)][s]
-            L = (1, 0) if s in (0, 2) else (0, 1)
-            for e in range(3):
-                A.px(x + cx + L[0] * e, cy + L[1] * e, BR[1 if s in (0, 3) else 0])
-        fl = hexes('3d2313 4f2e18 66401f') if on else PA[:3]
-        A.rect(x + 4, 4, x + 31, 31, fl[0])
-        k = int(6 + h2(i, 1, 2) * 10)
-        for yy in range(6, 31):                                                # pohja: kaksi tahkoa vinolla saumalla
-            for xx in range(6, 31):
-                A.px(x + xx, yy, fl[2] if yy - 5 > k + (30 - xx) * 0.62 else fl[1])
-        A.rect(x + 30, 5, x + 31, 31, fl[2])
-        A.rect(x + 5, 30, x + 31, 31, fl[2])
-        for q in range(4, 31):
-            A.px(x + q, 4, INK)
-            A.px(x + 4, q, INK)
-    A.outline()
-    A.save('lokero', None)
-
-
-def frame():
-    w, h = 364, 412
-    A = Art(w, h)
-    # suorat listat: viiste kolmella sävyllä, ei helmikuviota
-    for j, (kt, kb) in enumerate(((4, 2), (3, 2), (1, 1))):
-        A.rect(26, 5 + j, w - 26, 6 + j, BR[kt])
-        A.rect(26, h - 8 + j, w - 26, h - 7 + j, BR[kb + (1 if j == 0 else 0)])
-        A.rect(5 + j, 26, 6 + j, h - 26, BR[kt])
-        A.rect(w - 8 + j, 26, w - 7 + j, h - 26, BR[kb + (1 if j == 0 else 0)])
-    A.nosh[:] = False
-    for sx, sy in ((0, 0), (1, 0), (0, 1), (1, 1)):                             # kulmarauta: kaksi viistopäistä haaraa ja nasta
-        B = Art(w, h)
-        for y in range(26):
-            for x in range(26):
-                for u, v in ((x, y), (y, x)):
-                    if 3 <= v < 11 and 3 <= u < 25 - abs(v - 6.5) * 1.2:
-                        B.px(w - 1 - x if sx else x, h - 1 - y if sy else y, BR[3])
-        o = B.on
-        up, dn = o & ~np.roll(o, 1, 0), o & ~np.roll(o, -1, 0)
-        lf, rt = o & ~np.roll(o, 1, 1), o & ~np.roll(o, -1, 1)
-        for m, k in ((dn, 1), (rt, 1), (up, 5), (lf, 4)):
-            B.c[m] = BR[k]
-        for m, k, d in ((dn, 2, (-1, 0)), (rt, 2, (0, -1)), (up, 4, (1, 0)), (lf, 4, (0, 1))):
-            q = np.roll(m, d, (0, 1)) & o & ~(up | dn | lf | rt)
-            B.c[q] = BR[k]
-        B.outline()
-        B.sprite((w - 11) if sx else 5, (h - 11) if sy else 5, NAULA, {'k': BR[0], 'a': BR[5], 'b': BR[5], 'c': BR[3], 'd': BR[2]})
-        A.c[B.on] = B.c[B.on]
-        A.on |= B.on
-    A.outline()
-    A.save('kehys', (2, 2), 90)
+    A.save('risti', (1, 2), 110)
 
 
 # ---------- paperi, tuohi, rullat ----------
@@ -480,9 +271,6 @@ def bark():
             if L > 13:
                 A.c[y + 1, x + 3:x + L - 4] = TU[2]
     A.outline()
-    for x in (10, 253):
-        for y in (8, 115):
-            A.sprite(x, y, NAULA, {'k': INK, 'a': BR[5], 'b': BR[4], 'c': BR[3], 'd': BR[1]})
     A.save('tuohi')
 
 
@@ -490,10 +278,9 @@ def roll():
     w, h = 40, 512
     A = Art(w, h)
     y0, y1 = 32, h - 32
-    for end in (0, 1):                                                         # särmikkäät puunupit
-        prof = [(0, 9), (5, 9), (6, 5), (10, 5), (12, 11), (17, 11), (22, 6), (26, 1.5)]
-        P = [(20, (y0 - a) if end == 0 else (y1 + a), 0) for a, _ in prof]
-        A.tube(P, [r for _, r in prof], WO, 6, 0)
+    for a, b in ((y0 - 9, y0), (y1, y1 + 9)):                                  # suora puutappi rullan sisältä
+        for q, k in ((11, 2), (14, 3), (20, 2), (25, 1)):
+            A.rect(q, a, 29, b, WO[k])
     A.outline()
     # kahdeksankulmainen paperirulla: pystyt tahkot tasaisina väreinä, reunassa muutama painauma
     B = Art(w, h)
@@ -827,7 +614,7 @@ def pieces2d():
 
 
 JOBS = {k: (lambda k=k: panel(k)) for k in PANELS}
-JOBS.update(nappi=buttons, pikku=bits, lokero=slots, kehys=frame, kartta=sheet, tuohi=bark, rulla=roll, seidat=stones, palat2d=pieces2d)
+JOBS.update(risti=cross, kartta=sheet, tuohi=bark, rulla=roll, seidat=stones, palat2d=pieces2d)
 
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)

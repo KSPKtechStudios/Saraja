@@ -272,7 +272,7 @@ export function compassRose(g, cx, cy, R, ap) {
     star(Math.PI / 4, r * 0.62, r * 0.2, M, D); star(0, r * 0.86, r * 0.26, L, I);
     q.fillStyle = I; q.fillRect(r - 1, r - 1, 4, 4); q.fillStyle = M; q.fillRect(r, r, 2, 2);
   }), cx, cy);
-  g.fillStyle = '#7a2a14'; g.font = `700 ${Math.round(R * 0.36)}px 'Grenze', Georgia, serif`; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+  g.fillStyle = '#7a2a14'; g.font = `700 ${Math.round(R * 0.3)}px 'Cinzel', Georgia, serif`; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
   g.fillText('P', cx, cy - R * 1.06);
 }
 
