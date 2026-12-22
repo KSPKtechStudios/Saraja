@@ -13,7 +13,7 @@ raaka-aineen saaminen vaatii edellisen tason työkaluilla tehtyä työtä, ei pe
 | Taso | Työkalut | Kaatuu | Puutyyppi |
 |---|---|---|---|
 | 0 Nyrkki | – | taimet, suopuut | vähän puuta |
-| 1 Lohkottu kivi | nuija, kivikirves, keihäs | vain pienet: nuoret kuuset ja männyt, ohutkoivu, tervaleppä, taimet, suopuut | puu |
+| 1 Lohkottu kivi | kivipuukko (vain sillä nyljetään), nuija, kivikirves, keihäs | vain pienet: nuoret kuuset ja männyt, ohutkoivu, tervaleppä, taimet, suopuut | puu |
 | 2 Kvartsi / hiottu kivi | hiottu kirves, kvartsiveitsi, jousi | + järeät kuuset, männyt ja koivut, aarnikuusi, honka, kelo | ydinpuu, jalopuu |
 | 3 Rauta (suomalmi) | rautakirves, puukko | kaikki | myöhemmin |
 
@@ -306,10 +306,20 @@ Kuu on kalevalainen tulkinta: kultainen tai hopeinen, "kumottava" elävä kiekko
 ## Jokaisella esineellä oma torjunta ja isku (ohjeet 303 ja 304)
 - Tavoite: jokaisella kädessä pidettävällä esineellä on oma torjunta- ja lyöntianimaatio. Tehdään yksi kerrallaan.
 - Kirveen torjunta (ohje 312, kivikirves ja kvartsikirves): varsi vinossa rinnan edessä kaksin käsin, oikea käsi varren tyvessä ja vasen terän alla, terä vihollista kohti. Eri näköinen kuin nuijan vaakasuora torjunta. Oikea käsi liukuu tyveen torjunnan ajaksi (`gripR` / `GUARDS`, `src/axe.js`).
-- Valmiina: nuijan torjunta (poikittain edessä kaksin käsin) ja nopeampi isku (0,82 s), vasaran oma rakennusisku.
+- Valmiina: nuijan torjunta (poikittain edessä kaksin käsin) ja nopeampi isku (0,92 s, hidastettu 0,82:sta ohjeessa 315), vasaran oma rakennusisku, soihdun ja kivipuukon isku ja torjunta.
 - Nuija lyö vielä kirveen liikkeellä, koska käyttäjä piti siitä. Muut esineet käyttävät toistaiseksi kirveen iskua ja nyrkkisuojaa.
-- Jonossa: kivikirves, hiottukirves, sarvikuokka, keihäs, soihtu, jousi.
+- Jonossa: kirveiden taisteluisku, sarvikuokka, keihäs, jousi.
 - Torjunta-asennot ovat taulukossa `GUARDS` (`src/axe.js`), iskun kesto ja kestävyys taulukossa `WEAPONS` (`src/inventory.js`, `t` ja `st`).
+
+## Kivipuukko ja nylkeminen (ohje 314)
+- **Pelin alku:** ilman puukkoa saaliista ei saa mitään, joten aluksi eletään marjoilla. Puukko tehdään risusta ja kahdesta kivestä (1 puu, 2 kiveä).
+- **Vain puukko nylkee** (toistaiseksi). Se koskee kaikkia ruhoja: hirvi, peura, jänis ja linnut (kyniminen). Puukon ei tarvitse olla valittuna, kunhan se on mukana: hahmo ottaa sen käteen työn ajaksi.
+- **Nylkeminen on työ, ei napsautus.** E ruhon vieressä: hahmo kävelee kyljen viereen, polvistuu, vasen käsi nostaa nahkaa ja oikea leikkaa sen alta. Hirvi vie noin 8 s, peura 6 s, jänis 4 s ja lintu 4 s. Isolla eläimellä polvistutaan vatsan puolelle jalkojen väliin tai selän viereen, kumpi on lähempänä.
+- **Liike, isku, hyppy, torjunta tai osuma keskeyttää.** Työ jatkuu siitä, mihin se jäi. Yöllä nylkeminen on siis riski.
+- Turkki punertuu työn edetessä, ja nyljetty raato vajoaa maahan. Kädessä ollut palava soihtu pistetään maahan viereen siksi aikaa.
+- **Aseena** puukko on nopein (isku 0,56 s, sarjassa noin 0,45 s) mutta lyhyt ja heikko: 7 vahinkoa (hiisiin 11), ulottuvuus 2,0 m. Sekunnissa se tekee vähemmän vahinkoa kuin nuija. Isku: viilto oikealta, viilto takaisin ja pisto. Torjunta: vasen kyynärvarsi edessä, terä sen takana.
+- Koodi: malli `src/knife.js`, nylkeminen `src/nylky.js` (kestot ja mitat taulukossa `LAJI`), iskut `src/torchfight.js` (`STABS`).
+- Hiisiin tehtävä vahinko luetaan nyt aseen omasta arvosta (`foe`), kuten tietoruudussa lukee. Ennen se oli kaikilla aseilla 25.
 
 ## Suden askeltiheys (ohje 305)
 - Mallin oma ravi on lyhytaskelinen: vauhdissa 3-4 m/s jalat tekivät 2,9-3,7 kiertoa sekunnissa. Oikealla sudella ravi on noin 2.

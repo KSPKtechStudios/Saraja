@@ -27,6 +27,7 @@ export const ITEMS = {
   sammunutsoihtu: { tag: 'Tervas syttyy vielä.', kind: 'Työkalu', name: 'Sammunut soihtu', stack: 1, desc: 'Vesi sammutti soihdun. Sytytä se uudelleen nuotiosta.' },
   keihas: { tag: 'Pidä peto keihään mitan päässä.', kind: 'Ase', name: 'Keihäs', stack: 1, desc: 'Pitkä varsi ja kivikärki. Ulottuu kauemmas ja puree syvemmälle kuin kirves.' },
   jousi: { tag: 'Hiljainen kuolema kaukaa.', kind: 'Ase', name: 'Jousi', stack: 1, desc: 'Ampuu puunuolia (hiiren vasen, tähtää kameralla). Metsästäjän ase.' },
+  kivipuukko: { tag: 'Ilman puukkoa saalis on vain ruho.', kind: 'Työkalu', name: 'Kivipuukko', stack: 1, desc: 'Lohkottu kiviterä koivukahvassa. Vain puukolla voi nylkeä saaliin (E ruhon vieressä, kun puukko on mukana). Nopea ase, mutta ulottuu lyhyelle.' },
   kivikirves: { tag: 'Alkukantainen, mutta ajaa asiansa.', kind: 'Työkalu', name: 'Kivikirves', stack: 1, desc: 'Puuvartinen kirves, jonka terä on lohkottu kivestä. Kaataa nuoret ja pienet puut; järeät kuuset, männyt ja koivut vaativat paremman kirveen.' },
   nuija: { tag: 'Yksinkertainen kuin kivi, ja yhtä vakuuttava.', kind: 'Ase', name: 'Nuija', stack: 1, desc: 'Raskas puinen nuija, vuoltu hieman kieroon kasvaneesta puusta.' },
   vasara: { tag: 'Kivi kepin päässä. Rakentajan paras ystävä.', kind: 'Työkalu', name: 'Vasara', stack: 1, desc: 'Uurrettu rantakivi vitsalla ja nahkahihnalla varressa. Rakentamiseen.' },
@@ -46,8 +47,10 @@ export const ITEMS = {
 export const WEAPONS = {
   // tree = vahinko isoon puuhun muulla kuin kirveellä (naarmu; taimet ja suopuut kaatuvat chop-arvolla)
   _nyrkki: { dmg: 6, foe: 9, reach: 2.4, chop: 1, mine: 1, t: 0.55, tier: 1, tree: 0.02 },
+  // puukko: nopea ja lyhyt, vähän voimaa iskua kohti
+  kivipuukko: { dmg: 7, foe: 11, reach: 2.0, chop: 1, mine: 1, t: 0.56, st: 6, tree: 0.01 },
   kivikirves: { dmg: 14, foe: 25, reach: 2.4, chop: 2, mine: 1, t: 1.25, tier: 1, axe: true },
-  nuija: { dmg: 18, foe: 25, reach: 2.4, chop: 1, mine: 1, t: 0.82, st: 13, tree: 0.08 },   // nopea taisteluase: st = iskun kestävyys (oletus 18)
+  nuija: { dmg: 18, foe: 25, reach: 2.4, chop: 1, mine: 1, t: 0.92, st: 13, tree: 0.08 },   // nopea taisteluase: st = iskun kestävyys (oletus 18)
   keihas: { dmg: 26, foe: 25, reach: 3.3, chop: 1, mine: 1, t: 1.25, tree: 0.02 },
   // soihtu ei ole ase: pieni vahinko ja nopea huitominen, mutta palava soihtu sytyttää osuman saaneen (palo.js)
   soihtu: { dmg: 5, foe: 8, reach: 2.4, chop: 1, mine: 1, t: 0.84, st: 10, tree: 0.01 },
@@ -83,6 +86,7 @@ export function itemStats(k, foods, arrowDmg) {
 
 // Inventaarion oma pieni valmistus: vain yksinkertaisimmat esineet (työpöytä tulee erikseen)
 export const RECIPES = [
+  { out: 'kivipuukko', n: 1, need: { puu: 1, kivi: 2 } },
   { out: 'kivikirves', n: 1, need: { puu: 3, kivi: 2 } },
   { out: 'nuija', n: 1, need: { puu: 4 } },
   { out: 'vasara', n: 1, need: { puu: 2, kivi: 3 } },

@@ -81,7 +81,7 @@ export class HareManager {
     for (let i = this.list.length - 1; i >= 0; i--) {
       const h = this.list[i];
       if (Math.hypot(h.pos.x - p.x, h.pos.z - p.z) > FAR || (h.dead && (h.deadT += dt) > 300)) { this.scene.remove(h.group); this.list.splice(i, 1); continue; }
-      if (h.dead) { h.group.position.y = h.pos.y; h.group.rotation.x = 0; const u = Math.min(1, h.deadT / 0.4); h.group.rotation.z = h.fallSide * 1.5 * u * u * (3 - 2 * u); continue; }
+      if (h.dead) { const u = Math.min(1, h.deadT / 0.4); h.group.position.y = h.pos.y + 0.13 * u * u * (3 - 2 * u); h.group.rotation.x = 0; h.group.rotation.z = h.fallSide * 1.5 * u * u * (3 - 2 * u); continue; }
       this.think(h, dt, player);
       this.move(h, dt);
     }

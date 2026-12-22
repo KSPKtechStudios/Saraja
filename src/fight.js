@@ -353,7 +353,7 @@ export function carryArm(rp, facing, w, tool, P) {
   const S0 = _SR.clone(), target = (Q) => S0.clone().addScaledVector(dir(Q.olka), la).addScaledVector(dir(Q.kyyn), lb);
   const start = [up.quaternion.clone(), lo.quaternion.clone()];
   const solve = (Q, T) => {
-    const pole = dir(Q.olka).addScaledVector(_cF, -0.3);
+    const pole = dir(Q.olka).addScaledVector(_cF, Q.tarkka ? 0 : -0.3);   // tarkka: kyynärpää täsmälleen annetussa suunnassa (nylky.js)
     up.quaternion.copy(start[0]); lo.quaternion.copy(start[1]); up.updateMatrixWorld(true);
     armIK(up, lo, hand, T, pole);
     hand.quaternion.copy(rp.carry.hand); hand.updateMatrixWorld(true);

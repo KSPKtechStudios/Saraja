@@ -8,6 +8,8 @@ import * as THREE from 'three';
 import { armIK, bodyFrame, bones } from './fight.js';
 
 export const isTorch = (k) => k === 'soihtu' || k === 'sammunutsoihtu';
+export const isKnife = (k) => k === 'kivipuukko';
+export const oneHand = (k) => isTorch(k) || isKnife(k);   // yhden käden iskusarja (tämä tiedosto)
 export const TORCH_CHAIN = 1.2;   // tästä eteenpäin seuraava huitaisu voi alkaa
 const UP = 0.48, HIT = 0.92, END = 1.14, BACK = 0.72;   // nosto, osuma, läpiviennin loppu ja paluun kesto (swingT-yksikköä)
 const cl = (x) => Math.min(1, Math.max(0, x)), ease = (x) => { const t = cl(x); return t * t * (3 - 2 * t); };
@@ -26,13 +28,28 @@ const SWINGS = [
     hit: { olka: [0.8, 0.1, -0.55], kyyn: [0.94, -0.06, -0.15], varsi: [0.8, 0, 0.6] },
     end: { olka: [0.66, 0.12, -0.72], kyyn: [0.9, -0.05, -0.2], varsi: [0.75, 0, 0.5] }, tw: [-0.18, 0.2, 0.12], ln: [-0.1, 0.24, 0.12] },
 ];
+// Kivipuukko: lyhyet, nopeat viillot vyötärön ja rinnan korkeudella (oikealta, takaisin vasemmalta) ja pisto suoraan eteen.
+const STABS = [
+  { up: { olka: [0.34, 0.46, -0.76], kyyn: [0.62, 0.4, 0.6], varsi: [0.1, 0.02, 1] },
+    hit: { olka: [0.7, 0.16, -0.68], kyyn: [0.94, -0.18, 0.06], varsi: [0.6, -0.34, 0.72] },
+    end: { olka: [0.56, -0.02, -0.82], kyyn: [0.72, -0.66, 0], varsi: [0.33, -0.6, 0.73] }, tw: [-0.2, 0.2, 0.3], ln: [0.02, 0.14, 0.15] },
+  { up: { olka: [0.6, -0.04, -0.78], kyyn: [0.54, -0.74, 0.32], varsi: [0.08, -0.4, 0.92] },
+    hit: { olka: [0.7, 0.2, -0.66], kyyn: [0.95, 0.1, 0.1], varsi: [0.56, 0.14, 0.82] },
+    end: { olka: [0.46, 0.44, -0.74], kyyn: [0.78, 0.55, 0.15], varsi: [0.3, 0.44, 0.85] }, tw: [0.3, -0.08, -0.22], ln: [0.1, 0.12, 0.08] },
+  { up: { olka: [0.06, 0.36, -0.92], kyyn: [0.95, -0.1, -0.14], varsi: [0.74, -0.1, 0.66] },
+    hit: { olka: [0.84, 0.06, -0.5], kyyn: [0.98, -0.08, -0.1], varsi: [0.78, -0.06, 0.62] },
+    end: { olka: [0.6, 0.12, -0.76], kyyn: [0.95, -0.08, -0.1], varsi: [0.72, -0.06, 0.68] }, tw: [-0.3, 0.32, 0.14], ln: [-0.02, 0.22, 0.12] },
+];
+const KBLOCK = { olka: [0.5, 0.2, -0.84], kyyn: [0.74, -0.5, 0.42], varsi: [0.1, -0.52, 0.85] };   // terä rinnan edessä poikittain, vasen kyynärvarsi kilpenä
+const KREADY = { olka: [0.3, 0.26, -0.92], kyyn: [0.92, -0.1, 0.12], varsi: [0.7, -0.1, 0.72] };
 const BLOCK = { olka: [0.84, -0.16, -0.44], kyyn: [0.9, -0.36, -0.06], varsi: [0.62, -0.3, 0.62] };
 
 export const mixArm = (a, b, k) => { const o = {}; for (const n of ['olka', 'kyyn', 'varsi']) o[n] = a[n].map((v, i) => v + (b[n][i] - v) * k); return o; };
 const m1 = (a, b, k) => a + (b - a) * k;
 // asento yhtenä 11 luvun rivinä: olka, kyyn, varsi, vartalon kierto ja kumarrus
 const flat = (P, tw, ln) => [...P.olka, ...P.kyyn, ...P.varsi, tw, ln], pose = (x) => ({ olka: x.slice(0, 3), kyyn: x.slice(3, 6), varsi: x.slice(6, 9) });
-const KEYS = SWINGS.map((S) => ['up', 'hit', 'end'].map((n, i) => flat(S[n], S.tw[i], S.ln[i])));
+const KEYS = [...SWINGS, ...STABS].map((S) => ['up', 'hit', 'end'].map((n, i) => flat(S[n], S.tw[i], S.ln[i])));   // 0-2 soihtu, 3-5 puukko
+export const knifeReady = () => KREADY;
 // käyrä paikasta a (vauhti va) paikkaan b (vauhti vb) ajassa T
 const herm = (a, va, b, vb, T, u) => { const u2 = u * u, u3 = u2 * u; return a * (2 * u3 - 3 * u2 + 1) + va * T * (u3 - 2 * u2 + u) + b * (3 * u2 - 2 * u3) + vb * T * (u3 - u2); };
 // vauhti osumassa: sama ennen ja jälkeen, joten soihtu kulkee osuman läpi eikä nykäise (ei myöskään ammu yli asennon)
@@ -94,17 +111,23 @@ export function torchBlock(clock, hit) {
   return { olka: [o[0] + f * 0.25, o[1] + s * 0.25, o[2] + f * 0.22 + z * 0.3], kyyn: [k[0], k[1] + s * 0.5, k[2] + z - f * 0.12 + hit * 0.35], varsi: [v[0] + f * 0.4, v[1] + s, v[2] + z * 0.5 - f * 0.2 + hit * 0.3] };
 }
 
-// Vasen käsi: torjunnassa kämmen kasvojen edessä kuumuutta vastaan, huitoessa sivulla tasapainona
+// Puukon torjunta: vasen kyynärvarsi edessä (torchLeft), terä sen takana valmiina; osuma painaa molempia kohti rintaa
+export function knifeBlock(clock, hit) {
+  const s = Math.sin(clock * 1.9) * 0.05, f = -hit * 0.35, [o, k, v] = [KBLOCK.olka, KBLOCK.kyyn, KBLOCK.varsi];
+  return { olka: [o[0] + f, o[1] + s, o[2]], kyyn: [k[0] + f * 0.4, k[1] + s, k[2] + hit * 0.2], varsi: [v[0], v[1] + s, v[2]] };
+}
+
+// Vasen käsi: torjunnassa kämmen kasvojen edessä kuumuutta vastaan (puukolla kyynärvarsi poikittain kaulan korkeudella), huitoessa sivulla tasapainona
 const _t = new THREE.Vector3(), _p = new THREE.Vector3(), _q = new THREE.Quaternion();
-const SHIELD = [0.32, -0.08, 0.04], BALANCE = [0.2, -0.24, -0.26];   // olkapäästä [eteen, oikealle, ylös] (m)
-export function torchLeft(rp, facing, w, block) {
+const SHIELD = [0.32, -0.08, 0.04], KSHIELD = [0.33, 0.17, -0.1], BALANCE = [0.2, -0.24, -0.26];   // olkapäästä [eteen, oikealle, ylös] (m)
+export function torchLeft(rp, facing, w, block, knife = false) {
   if (w < 0.01 || !bones(rp)) return;
   const up = rp.runBones[6], lo = rp.runBones[7], hand = rp.fHand[0];
   if (!up || !lo || !hand) return;
   const save = [up, lo, hand].map((b) => b.quaternion.clone());
   up.quaternion.copy(rp.runBase[6]); lo.quaternion.copy(rp.runBase[7]); up.parent.updateMatrixWorld(true);
   const F = bodyFrame(rp, facing), d = (o, i) => o.addScaledVector(F.FB, i[0]).addScaledVector(F.side, i[1]).addScaledVector(F.U, i[2]);
-  const a = SHIELD.map((v, i) => m1(BALANCE[i], v, block));
+  const a = (knife ? KSHIELD : SHIELD).map((v, i) => m1(BALANCE[i], v, block));
   up.getWorldPosition(_t); d(_t, a);
   armIK(up, lo, hand, _t, d(_p.set(0, 0, 0), [-0.2, -0.75 + 0.45 * block, -0.7]));
   [up, lo, hand].forEach((b, i) => { _q.copy(b.quaternion); b.quaternion.copy(save[i]).slerp(_q, w); });

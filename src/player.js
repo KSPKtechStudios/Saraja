@@ -18,11 +18,13 @@ import { makeClub } from './club.js';
 import { makeSpear } from './spear.js';
 import { makeHammer, hammerPhase, HAMMER_T, HAMMER_HIT } from './hammer.js';
 import { makeTorch } from './torch.js';
-import { isTorch, torchMotion, torchLegs, chainLegs, torchBlock, torchLeft, mixArm, TORCH_CHAIN } from './torchfight.js';
+import { makeKnife } from './knife.js';
+import { kneelBoth } from './nylky.js';
+import { isTorch, oneHand, knifeReady, knifeBlock, torchMotion, torchLegs, chainLegs, torchBlock, torchLeft, mixArm, TORCH_CHAIN } from './torchfight.js';
 // v0.89: keihäs, soihtu ja vasara näkyvät nyt kädessä (itemmodels.js: varsi +Y, ote origossa kuten kirveessä)
 const held = (k) => () => { const g = ITEM_MODELS[k](); g.traverse((o) => { if (o.isMesh) o.castShadow = true; }); g.name = k; return g; };
-const HELD_MODELS = { kivikirves: makeAxe, hiottukirves: makeGroundAxe, sarvikuokka: makePick, nuija: makeClub, keihas: makeSpear, soihtu: makeTorch, sammunutsoihtu: () => makeTorch(false), vasara: makeHammer };
-const SWING_ITEMS = ['kivikirves', 'hiottukirves', 'sarvikuokka', 'nuija', 'keihas', 'soihtu', 'sammunutsoihtu'];
+const HELD_MODELS = { kivikirves: makeAxe, hiottukirves: makeGroundAxe, sarvikuokka: makePick, nuija: makeClub, keihas: makeSpear, soihtu: makeTorch, sammunutsoihtu: () => makeTorch(false), vasara: makeHammer, kivipuukko: makeKnife };
+const SWING_ITEMS = ['kivipuukko', 'kivikirves', 'hiottukirves', 'sarvikuokka', 'nuija', 'keihas', 'soihtu', 'sammunutsoihtu'];
 import { Ragdoll } from './ragdoll.js';
 import * as SkeletonUtils from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { tunicTexture, pantsTexture, furTexture, leatherTexture, skinTexture, hairTexture, barkTexture } from './textures.js';
@@ -596,6 +598,7 @@ export class Player {
         if (this.stamina <= 0) { this.stamina = 0; this.blockBreak = 1.4; game.ui.toast('Suoja murtui!', 'bad'); }
       }
     }
+    game.nylky?.stop();   // osuma keskeyttää nylkemisen
     this.hp -= amount;
     this.lastHurt = 0;
     game.sfx.hurt();
@@ -617,7 +620,14 @@ export class Player {
     const rx = Math.cos(camYaw), rz = -Math.sin(camYaw);
     let mx = fx * iz + rx * ix, mz = fz * iz + rz * ix;
     if (this.knockT > 0) { mx = 0; mz = 0; }
-    const len = Math.hypot(mx, mz);
+    let len = Math.hypot(mx, mz);
+    // nylkeminen (nylky.js): ohjaus, isku, hyppy, torjunta tai hiipiminen keskeyttää; muuten kävellään ruhon viereen ja pysytään siinä
+    const nyl = game.nylky, busy = (this.model?.rp?.skW || 0) > 0.3;
+    if (nyl?.job) {
+      if (len > 0.05 || input.lmb || input.rmb && (input.locked || input.noLock) || input.down('Attack') || input.down('Block') || input.down('Space') || input.down('ControlLeft') || input.down('KeyC')) nyl.stop();
+      else { const s = nyl.steer(this); if (s) { mx = s[0]; mz = s[1]; analog = s[2]; len = 1; } }
+    }
+    if (nyl?.job || busy) { input.consume('Space'); input.consume('Attack'); }
     this.moving = len > 0.05;
     if (len > 0) { mx /= len; mz /= len; }
 
@@ -651,10 +661,10 @@ export class Player {
     let speed = 3.2;
     // Suojaus: hiiren oikea pohjassa (kosketuksella SUOJAA), ei vasara kädessä (silloin oikea avaa rakentamisen).
     // Kestävyyden loputtua suoja murtuu hetkeksi.
-    const held = this.heldItem = game.ui.selectedItem();
+    const held = this.heldItem = nyl && (nyl.job || busy) && this.swingT < 0 ? 'kivipuukko' : game.ui.selectedItem();
     this.unarmed = !SWING_ITEMS.includes(held) && held !== 'jousi' && held !== 'vasara';
     if (this.blockBreak > 0) this.blockBreak -= dt;
-    this.blocking = !!((input.rmb && (input.locked || input.noLock)) || input.down('Block')) && held !== 'vasara' && !this.swimming && this.alive
+    this.blocking = !!((input.rmb && (input.locked || input.noLock)) || input.down('Block')) && held !== 'vasara' && !this.swimming && this.alive && !busy
       && !(this.knockT > 0) && !(this.blockBreak > 0) && this.stamina > 0 && !game.invOpen && !game.buildOpen && !game.mapOpen
       && this.swingT < 0;   // heilautus viedään loppuun ennen suojaa
     const sprinting = input.down('ShiftLeft') && len > 0 && this.stamina > 0 && !this.swimming && !this.blocking;
@@ -671,6 +681,7 @@ export class Player {
     }
     speed *= analog * (this.bogSlow ?? 1);   // suolla rimmessä kahlataan hitaasti
     if (this.swingT >= 0) speed *= 0.5;
+    if (this.model?.rp?.skW > 0) speed *= 1 - 0.85 * this.model.rp.skW;   // polvilta noustessa ei liu'uta
     if (this.punch) speed *= 0.6;
     if (this.blocking) speed *= 0.4;   // suojassa hiivitään eteenpäin
     if (this.dive > 0) speed *= 0.3;
@@ -749,7 +760,7 @@ export class Player {
     // nappi pitää päästää ylös ennen seuraavaa sarjaa, ettei hahmo huitaise aina heti kun kestävyyttä palautuu.
     const atkHeld = !!(input.lmb || (input.down && input.down('Attack')));
     if (!atkHeld) this.atkTired = false;
-    const atkWant = (input.consume('Attack') || atkHeld) && !this.atkTired;
+    const atkWant = (input.consume('Attack') || atkHeld) && !this.atkTired && !busy;
     if (this.unarmed && !this.swimming && this.swingT < 0 && !this.blocking && !this.punch && atkWant) {
       if (this.stamina >= PUNCH_ST * this.weak()) this.startPunch(fx, fz, game); else this.atkTired = true;
     }
@@ -779,14 +790,14 @@ export class Player {
 
     // Hyökkäys / kirveen isku
     // soihdulla huidotaan: uusi huitaisu voi alkaa ennen kuin edellinen on palautunut
-    const chain = this.swingT > TORCH_CHAIN && isTorch(this.heldItem) && this.swingTorch;
+    const chain = this.swingT > TORCH_CHAIN && oneHand(this.heldItem) && this.swingTorch;
     if (!this.unarmed && (this.swingT < 0 || chain) && !this.swimming && !this.blocking && !this.punch && SWING_ITEMS.includes(this.heldItem) && atkWant) {
       const W = WEAPONS[this.heldItem] || {}, cost = (W.st || SWING_ST) * this.weak();
       if (this.stamina < cost) this.atkTired = true;
       else {
         this.swingT = 0; this.hitDone = false; this.turnHold = 0; this.turnV = 0;
         this.swingMir = Math.random() < 0.5;   // vaihtelua: isku oikean tai vasemman olan yli
-        this.swingTorch = isTorch(this.heldItem);
+        this.swingTorch = oneHand(this.heldItem);
         if (this.swingTorch) {   // oikealta, takaisin vasemmalta, ylhäältä; tauon jälkeen taas oikealta
           this.swingMir = false; this.torchId = (this.torchId || 0) + 1;
           this.torchN = chain || this.time - (this.torchLast ?? -9) < 1 ? ((this.torchN || 0) + 1) % 3 : 0; this.torchLast = this.time + (W.t || 1);
@@ -919,10 +930,16 @@ export class Player {
 
     // Suunta ja animaatio
     const hs = Math.hypot(vel.x, vel.z);
-    if (this.swingT < 0 && len > 0 && hs > 0.3) {
+    if (this.swingT < 0 && len > 0 && hs > 0.3 && !nyl?.job) {
       const target = Math.atan2(vel.x, vel.z);
-      this.facing += wrapAngle(target - this.facing) * Math.min(1, dt * 12);
+      const lim = busy || (this.model?.rp?.skW || 0) > 0.02 ? 5 * dt : 9;   // polvilta noustessa käännytään rauhallisesti
+      this.facing += Math.max(-lim, Math.min(lim, wrapAngle(target - this.facing) * Math.min(1, dt * 12)));
     }
+    if (nyl?.job) {   // ruhon viereen kävellessä ja polvistuessa käännytään rauhallisesti
+      const d = wrapAngle((nyl.job.phase === 'work' || nyl.job.near ? nyl.job.face : Math.atan2(vel.x, vel.z)) - this.facing);
+      this.facing = wrapAngle(this.facing + Math.max(-7 * dt, Math.min(7 * dt, d * Math.min(1, dt * 11))));
+    }
+    this.nyl = nyl;
     this.calmRate = game.invOpen ? 0.4 : 1;   // repussa hahmo on lähikuvassa: joutilaat pikkuliikkeet rauhallisemmin
     this.animate(dt, hs, sprinting);
   }
@@ -1002,7 +1019,11 @@ export class Player {
     const sLean = SNEAK_LEAN + (KNEEL_LEAN - SNEAK_LEAN) * rp.kneelW;
     // Rannalla palataan ensin pystyyn, sitten annetaan jaloille kävelyrytmi.
     const SB = (this.swimming || rp.swimW > 0) ? swimBody(rp, dt, hs, this.swimming && this.moving, !this.swimming) : null;
-    const lean = 0.05 * run + sLean * (rp.sneakW || 0) + (rp.accL || 0) * 0.45 + THREE.MathUtils.clamp(-this.vel.y * 0.012, -0.07, 0.07) * (this.swimming || this.fallMode ? 0 : rp.airW || 0);
+    // nylkeminen: polvilleen ja takaisin ylös (rp.skW = paino, mitat nylky.js:stä)
+    rp.skP = Math.min(1, Math.max(0, (rp.skP || 0) + (this.nyl?.job?.phase === 'work' ? dt / 0.85 : -dt / 0.7)));
+    rp.skW = rp.skP * rp.skP * (3 - 2 * rp.skP);
+    const skn = rp.skW > 0.001 && this.nyl?.last ? this.nyl.dims(this) : null;
+    const lean = 0.05 * run + (skn ? skn.lean * rp.skW : 0) + sLean * (rp.sneakW || 0) + (rp.accL || 0) * 0.45 + THREE.MathUtils.clamp(-this.vel.y * 0.012, -0.07, 0.07) * (this.swimming || this.fallMode ? 0 : rp.airW || 0);
     const dryPitch = m.inner.rotation.x + (lean - m.inner.rotation.x) * Math.min(1, dt * 8);
     m.inner.rotation.x = SB ? THREE.MathUtils.lerp(dryPitch, SB.pitch, rp.swimW) : dryPitch;
     rp.sneakW = (rp.sneakW || 0) + ((this.sneak && !this.swimming ? 1 : 0) - (rp.sneakW || 0)) * Math.min(1, dt * 7);
@@ -1019,7 +1040,7 @@ export class Player {
     if (grounded && hs > 0.1) rp.sneakPh = ((rp.sneakPh || 0) + dt * hs / SNEAK_CYCLE) % 1;
     rp.idleW += ((moving ? 0 : 1) - rp.idleW) * Math.min(1, dt * 3.5);
     const iw = rp.idleW * rp.idleW * (3 - 2 * rp.idleW);
-    this.idleTime = moving || this.swingT >= 0 || this.hammer || !this.onGround || this.punch || this.blocking || this.fightT > 0 ? 0 : (this.idleTime || 0) + dt;
+    this.idleTime = moving || this.swingT >= 0 || this.hammer || rp.skP > 0 || !this.onGround || this.punch || this.blocking || this.fightT > 0 ? 0 : (this.idleTime || 0) + dt;
     // Mixer kirjoittaa luun arvon vain, kun se muuttuu: palautetaan ensin animaation oma asento kaikille luille,
     // muuten alla olevat korjaukset kertautuisivat joka ruudulla paikallaan seistessä
     const B = rp.all;
@@ -1059,6 +1080,8 @@ export class Player {
       if (rp.kneelW > 0.01) { const k = rp.kneelW * rp.kneelW * (3 - 2 * rp.kneelW); P = mixPose(P, kneelPose(rp.leg, sLean, rp.kneelSide || 0), k); d += (kneelDip(rp.leg) - SNEAK_DIP) * k; }
       applyPose(rp, m.root, rp.sneakW, P); dip = d * rp.sneakW;
     }
+    const skl = skn && kneelBoth(rp.leg, skn.hipH, skn.lean);
+    if (skl) { applyPose(rp, m.root, rp.skW, skl.P); dip += (rp.leg.H0 - skn.hipH - dip) * rp.skW; }
     // Putoaminen korkealta: huitominen tai sekoilu
     const falling = !this.onGround && !this.swimming && this.fallMode > 0;
     rp.fallW = (rp.fallW || 0) + ((falling ? 1 : 0) - (rp.fallW || 0)) * Math.min(1, dt * (falling ? 5 : 14));
@@ -1124,7 +1147,7 @@ export class Player {
     // Suojassa tukeva asento paikallaan: jalat leveämmälle (reidet sivuille), vasen jalka hieman edessä, polvet joustossa
     // Jalkojen taisteluasennot vain, kun jalat ovat vapaina: ei hypyssä (ponnistus, ilma, alastulo), putoamisessa,
     // hiipiessä, uidessa eikä kaatuneena. Paino on liukuva (ei maakosketuksen totuusarvoa -> ei hyppäystä asentoon).
-    const legFree = (1 - (rp.airW || 0)) * (1 - (rp.prepW || 0)) * (1 - (rp.fallW || 0)) * (1 - (rp.landW || 0)) * (1 - (rp.sneakW || 0)) * (1 - (rp.swimW || 0)) * (this.knockT > 0 || this.getup ? 0 : 1);
+    const legFree = (1 - rp.skW) * (1 - (rp.airW || 0)) * (1 - (rp.prepW || 0)) * (1 - (rp.fallW || 0)) * (1 - (rp.landW || 0)) * (1 - (rp.sneakW || 0)) * (1 - (rp.swimW || 0)) * (this.knockT > 0 || this.getup ? 0 : 1);
     // Jalat nyrkkeilyssä ja kirveen heilautuksessa: asennossa polvet hieman koukussa (tasaisesti, ei heilahdusta).
     // Iskussa paino siirtyy eteen: vartalo liukuu eteen jalkaterien pysyessä maassa, ja lyövän puolen kantapää nousee
     // ja jalkaterä kiertyy päkiän varassa. Kirveen vauhdinotossa paino käy ensin takana.
@@ -1135,7 +1158,7 @@ export class Player {
     if (sPh) { fgw = Math.max(fgw, legs[0]); drv = legs[1]; ps = -1; amp = 0.08; }   // kahden käden isku: jalat maassa
     fgw *= iw * legFree;
     const shift = amp * drv * fgw;
-    m.inner.position.z = shift;
+    m.inner.position.z = shift + (skl ? skl.fwd * rp.skW : 0);
     if (fgw > 0.01) {
       // raskas, tukeva asento: jalat hieman haarassa (reidet sivuille), vasen jalka aavistuksen edessä, polvet joustossa
       const L = rp.leg, hipH = L.H0 - FIGHT_DIP;
@@ -1396,7 +1419,7 @@ export class Player {
     // uimaan mentäessä taisteluasennot häipyvät uinnin alle (ei hyppäystä vedenrajassa)
     const dry = 1 - (rp.swimW || 0);
     // esineen oma torjunta-asento (axe.js GUARDS) korvaa nyrkkisuojan
-    const guard = isTorch(this.heldItem) ? 'soihtu' : GUARDS[this.heldItem] && this.heldItem; if (guard) rp.itemGuard = guard;
+    const guard = oneHand(this.heldItem) ? 'soihtu' : GUARDS[this.heldItem] && this.heldItem; if (guard) rp.itemGuard = guard;
     rp.itemGP = ramp(rp.itemGP, !!guard, 0.12, 0.12);
     const igW = sm(Math.max(0, rp.blockP - 0.3) / 0.7) * sm(rp.itemGP) * dry,   // ensin esine irti olalta, sitten eteen: varsi ei kulje pään läpi
       fistBlock = rp.blockW * (1 - sm(rp.itemGP));
@@ -1427,16 +1450,20 @@ export class Player {
       if (rp.sp3) { rot(rp.sp3, tw * 0.55, 0, 1, 0); rot(rp.sp3, ln * 0.45); rp.sp3.updateMatrixWorld(true); }
       if (rp.neck) { rot(rp.neck, -tw * 0.85, 0, 1, 0); rot(rp.neck, -ln * 0.5); rp.neck.updateMatrixWorld(true); }
     }
+    if (skn) {   // nylkiessä selkä taipuu ruhon ylle ja katse käsiin
+      const s = skn.spine * rp.skW * dry;
+      for (const [b, a] of [[rp.runBones[10], s * 0.34], [rp.sp2, s * 0.36], [rp.sp3, s * 0.3], [rp.neck, skn.look * 0.5 * rp.skW], [rp.head, skn.look * 0.5 * rp.skW]]) if (b) { rot(b, a); b.updateMatrixWorld(true); }
+    }
     // soihtu: palava kannetaan pystyssä (fight.js torchPose); huitominen, torjunta ja paluu torchfight.js:stä.
     // Vartalo kiertyy huitaisun mukana, pää kääntyy pois liekistä; torjunnassa nojataan taaksepäin.
-    const torchHeld = isTorch(this.heldItem), tBlk = torchHeld ? sm(rp.blockP) : 0;
+    const torchHeld = oneHand(this.heldItem), knife = torchHeld && !isTorch(this.heldItem), tBlk = torchHeld ? sm(rp.blockP) : 0;
     rp.torchP = ramp(rp.torchP, this.heldItem === 'soihtu' && !this.swimming && !this.punch, 0.3, 0.15);
     if (!torchHeld || this.swimming) rp.tM = null;
     let torch = null;
     if (rp.torchP > 0.01 || tSwing || tBlk > 0.01 || rp.tM?.back) {
-      let P = torchPose(rp.carry), w = sm(rp.torchP);
-      if (tBlk > 0.005) { const B = torchBlock(this.time, rp.hitS); P = w > 0.5 ? mixArm(P, B, tBlk) : B; w = Math.max(w, tBlk); }
-      torch = torchMotion(rp, tSwing ? { id: this.torchId, kind: this.torchN, t: this.swingT, rate: this.swingRate } : null, P, w, dt);
+      let P = knife ? knifeReady() : torchPose(rp.carry), w = knife ? 0 : sm(rp.torchP);
+      if (tBlk > 0.005) { const B = (knife ? knifeBlock : torchBlock)(this.time, rp.hitS); P = w > 0.5 ? mixArm(P, B, tBlk) : B; w = Math.max(w, tBlk); }
+      torch = torchMotion(rp, tSwing ? { id: this.torchId, kind: this.torchN + (knife ? 3 : 0), t: this.swingT, rate: this.swingRate } : null, P, w, dt);
       const b = tBlk * dry, tw = torch.tw * dry - 0.12 * b, ln = torch.ln * dry - 0.13 * b;
       if (Math.abs(tw) + Math.abs(ln) > 1e-3) {
         if (rp.sp2) { rot(rp.sp2, tw * 0.45, 0, 1, 0); rot(rp.sp2, ln * 0.55); rp.sp2.updateMatrixWorld(true); }
@@ -1455,7 +1482,7 @@ export class Player {
     if (torch) {
       m.root.updateMatrixWorld(true);
       carryArm(rp, this.facing, torch.w * dry, rp.tools?.[held], torch.P);
-      torchLeft(rp, this.facing, Math.max(tBlk, torch.l * 0.8) * dry, tBlk);
+      torchLeft(rp, this.facing, Math.max(tBlk, torch.l * 0.8) * dry, tBlk, knife);
     }
     // nuija olalla; juostessa, hypätessä ja hiipiessä irti olalta (clubPose). Isku alkaa kannosta ja palaa siihen.
     const clubUp = held === 'nuija' && !this.swimming && !this.punch && !(this.knockT > 0) && !this.getup;
@@ -1468,10 +1495,11 @@ export class Player {
     if (igW > 0.005 && GUARDS[rp.itemGuard]?.gripR != null) rp.slid = rp.tools?.[rp.itemGuard] || null;
     if (igW > 0.005 && GUARDS[rp.itemGuard] && bones(rp) && rp.tools?.[rp.itemGuard]) { m.root.updateMatrixWorld(true); guardArms(rp, this.facing, igW, rp.tools[rp.itemGuard], GUARDS[rp.itemGuard], rp.hitS, this.time); }
     if (ham && ham.w > 0.01) { m.root.updateMatrixWorld(true); carryArm(rp, this.facing, ham.w * dry, rp.tools?.vasara, ham.P); }
+    if (skn) { m.root.updateMatrixWorld(true); this.nyl.arms(this, rp, rp.skW * dry, rp.tools?.kivipuukko); } else if (rp.skP <= 0) this.nyl?.end();
     const fw = Math.max(rp.guardW, rp.blockW * 0.85) * dry;
     const sw = this.swingT >= 0 && !tSwing && !this.swimming ? swingPhase(this.swingT).wL : 0;   // heilautuksessa myös vasen puristaa vartta (päästää irti palautuksessa)
-    fists(rp, [Math.max(fw * (1 - 0.75 * tBlk), sw), Math.max(fw, sm(rp.holdP) * 0.9)]);
+    fists(rp, [Math.max(fw * (1 - 0.75 * tBlk), sw, rp.skW * 0.8 * dry), Math.max(fw, sm(rp.holdP) * 0.9)]);
     // olkapään iho ei kierry ohueksi, kun käsiä ohjataan IK:lla (nyrkkeily, suoja, heilautus)
-    twistSplit(rp, Math.max(sw, (rp.guardW || 0) * dry, (rp.blockW || 0) * dry, this.punch ? 1 : 0, ham ? ham.w * dry : 0, torch ? torch.l * dry : 0));
+    twistSplit(rp, Math.max(sw, (rp.guardW || 0) * dry, (rp.blockW || 0) * dry, this.punch ? 1 : 0, ham ? ham.w * dry : 0, rp.skW * dry, torch ? torch.l * dry : 0));
   }
 }

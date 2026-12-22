@@ -16,6 +16,7 @@ import { makeSpear } from './spear.js';
 import { makeHammer } from './hammer.js';
 import { makeBow, makeArrow } from './bow.js';
 import { makeTorch } from './torch.js';
+import { makeKnife } from './knife.js';
 
 const _c = new THREE.Color();
 // Kokoaja: lisätään geometrioita värifunktiolla (tahkon normaali, keskipiste, tahkon numero) -> [r, g, b] 0-255
@@ -235,18 +236,20 @@ MODELS.puunuoli = () => makeArrow();
 // v0.91.2: soihtu omana mallinaan (torch.js)
 MODELS.soihtu = () => makeTorch();
 MODELS.sammunutsoihtu = () => makeTorch(false);
+// kivipuukko (knife.js)
+MODELS.kivipuukko = () => makeKnife();
 // v0.91.7: kivi omana mallinaan (stone.js, ITEM_MODELS.kivi)
 
 // kuvakkeen asento: pitkät esineet vinottain (varsi vasemmalta alhaalta oikealle ylös)
 const POSE = {
-  kivikirves: [0, 0.5, -0.75], hiottukirves: [0, 0.5, -0.75], sarvikuokka: [0, 0.5, -0.75], nuija: [0, 0.5, -0.75], vasara: [0, 0.5, -0.75], soihtu: [0, 0.4, -0.6], sammunutsoihtu: [0, 0.4, -0.6],
+  kivipuukko: [0, 0.45, -0.75], kivikirves: [0, 0.5, -0.75], hiottukirves: [0, 0.5, -0.75], sarvikuokka: [0, 0.5, -0.75], nuija: [0, 0.5, -0.75], vasara: [0, 0.5, -0.75], soihtu: [0, 0.4, -0.6], sammunutsoihtu: [0, 0.4, -0.6],
   sarvi: [0, 0.6, -0.35], kivi: [0.2, -0.35, 0], raakaliha: [0.6, 2.2, 0], paisti: [0.6, 2.2, 0], liha: [0.75, 0.5, 0], paistettuliha: [0.75, 0.5, 0], nahka: [0.75, 0.3, 0], hoyhen: [0, 0.25, -0.75], luu: [0, 0.4, -0.85], tuohi: [0.95, 0.35, 0], kvartsi: [0.55, 0.7, 0.35], pihka: [0.3, 0.5, 0],
   puu: [0.55, 0.3, -1.05], ydinpuu: [0.5, 0.45, -1.1], jalopuu: [0.45, -1.2, -1.0],
   keihas: [0, 0.3, -0.785], puunuoli: [0, 0.3, -0.785], jousi: [0, 0.2, -0.6],
 };
 
 // ohuet pitkät esineet paksunnetaan kuvakkeessa, muuten ne jäisivät yhden pikselin viivoiksi
-const THICK = { keihas: 1.5, puunuoli: 1.7, jousi: 1.8 };
+const THICK = { kivipuukko: 1.25, keihas: 1.5, puunuoli: 1.7, jousi: 1.8 };
 
 let R = null, scene, cam, holder;
 function setup() {

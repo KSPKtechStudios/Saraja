@@ -5,7 +5,7 @@ import { World, TYPES, CRACKED } from './world.js';
 import { WATER_LEVEL, BIOME_NAMES, BIOME } from './terrain.js';
 import { Player } from './player.js';
 import { Palo } from './palo.js';
-import { isTorch } from './torchfight.js';
+import { Nylky } from './nylky.js';
 import { HiisiManager, loadHiisiModel } from './hiisi.js';
 import { SkyBirds } from './birds.js';
 import { WildBirds, loadBirdModel } from './wildbirds.js';
@@ -41,7 +41,8 @@ const LOAD_TIPS = [
   'Marjat pidentävät kestävyyspalkkia ja paistettu liha elinvoimapalkkia muutamaksi minuutiksi.',
   'Hirvestä ja peurasta saa ruokaisaa riistalihaa, jäniksestä ja linnusta vain vähän tavallista lihaa.',
   'Syö ruoka valitsemalla se pikavalikosta tai repussa hiiren oikealla. Samaa ruokaa ei voi syödä uudelleen ennen kuin sen vaikutus loppuu.',
-  'Metsästä keihäällä tai jousella. Nylje kaatunut eläin (E) ja paista liha nuotiolla.',
+  'Metsästä keihäällä tai jousella. Nylje kaatunut eläin kivipuukolla (E) ja paista liha nuotiolla.',
+  'Tee heti alussa kivipuukko (1 puu, 2 kiveä): ilman sitä et saa saaliista mitään ja elät marjoilla.',
   'Kartta (M) piirtyy vasta, kun olet kulkenut siellä. Merkitse tärkeät paikat omilla merkeillä.',
   'Poimi maasta risuja ja pikkukiviä: niistä saa puuta ja kiveä ensimmäiseen kivikirveeseen ja vasaraan.',
   'Kivikirves kaataa vain nuoria ja pieniä puita: nuoria kuusia ja mäntyjä, ohuita koivuja ja tervaleppiä. Järeät puut vaativat paremman kirveen.',
@@ -216,6 +217,7 @@ class Game {
     this.grass = new Grass(this.scene, this.world);
     this.world.water.visible = !this.quality; // korkealla laadulla vesi piirretään jälkikäsittelyssä (SSR)
     this.palo?.clear(); this.palo = new Palo(this);
+    this.nylky?.stop(); this.nylky?.end(); this.nylky = new Nylky(this);
     this.hiisi = new HiisiManager(this.scene, this.world, this.particles, this.sfx);
     this.animals = new AnimalManager(this.scene, this.world);
     this.hares = new HareManager(this.scene, this.world);
@@ -605,13 +607,13 @@ class Game {
   resolveSwing(fist = false) {
     const p = this.player;
     const lit = !fist && this.ui.selectedItem() === 'soihtu', fire = (kind, o) => { if (lit) this.palo.ignite(kind, o, p.pos); };   // palava soihtu sytyttää (palo.js)
-    const foe = fist ? WEAPONS._nyrkki.foe : isTorch(this.ui.selectedItem()) ? WEAPONS.soihtu.foe : 25;
+    const foe = (fist ? null : WEAPONS[this.ui.selectedItem()] || null)?.foe ?? WEAPONS._nyrkki.foe;
     const fx = Math.sin(p.facing), fz = Math.cos(p.facing);
     let hitAny = false;
     for (const h of this.hiisi.list) {
       if (h.dead) continue;
       const dx = h.pos.x - p.pos.x, dz = h.pos.z - p.pos.z, d = Math.hypot(dx, dz);
-      if (d < 2.7 && (dx * fx + dz * fz) / Math.max(d, 0.01) > 0.35) {
+      if (d < (this.ui.selectedItem() === 'kivipuukko' ? 2.4 : 2.7) && (dx * fx + dz * fz) / Math.max(d, 0.01) > 0.35) {
         this.hiisi.damage(h, foe + (this.blessed.has('ukko') ? (fist ? 5 : 10) : 0), fx, fz); fire('hiisi', h);
         if (h.dead) this.ui.toast('Hiisi hajosi savuksi.', 'good');
         hitAny = true;
@@ -841,14 +843,9 @@ class Game {
     } else if (focus.kind === 'build') {
       this.builds.use(focus.target);
     } else if (focus.kind === 'carcass') {
-      const a = focus.target;
-      a.looted = true;
-      const loot = a.S ? a.S.loot : { liha: 1, nahka: 1 };
-      for (const [k, n] of Object.entries(loot)) this.gain(k, n);
-      this.sfx.chop();
-      this.particles.emit(a.pos.x, a.pos.y + 0.4, a.pos.z, 12, 0x7a1414, { speed: 2, up: 2, life: 0.7 });
-      // nyljetty raato vajoaa pois
-      if (a.group) setTimeout(() => { a.group.visible = false; if (a.deadT !== undefined) a.deadT = 1e9; }, 400);
+      // nyljetään vain kivipuukolla; työ animaatioineen on nylky.js:ssä
+      if (!this.inv.count('kivipuukko')) this.ui.toast('Tarvitset kivipuukon. Tee se repussa: 1 puu ja 2 kiveä.', 'bad');
+      else if (this.player.onGround && !this.player.swimming) this.nylky.start(focus.target);
     } else if (focus.kind === 'drop') {
       const o = focus.target, left = this.inv.addCell(o);
       if (left < o.n) { this.sfx.pick(); this.ui.toast(`+${o.n - left} ${ITEM_NAMES[o.k]}`, 'good'); this.ui.inv(this.inv); }
@@ -1094,7 +1091,7 @@ class Game {
     if (hammer && (inp.consume('Attack2') || (!this.buildSel && inp.consume('Attack')))) this.toggleBuild(true);
     this.building = this.builds.update(dt, inp, hammer && !this.buildOpen && !p.swimming);
     document.body.classList.toggle('building', !!hammer);
-    if (!this.invOpen && !this.buildOpen && !this.mapOpen && this.ui.selectedItem() === 'jousi' && !p.swimming && inp.consume('Attack')) this.shoot();
+    if (!this.invOpen && !this.buildOpen && !this.mapOpen && this.ui.selectedItem() === 'jousi' && !p.swimming && !this.nylky.job && !(p.model?.rp?.skW > 0.3) && inp.consume('Attack')) this.shoot();
     this.bowCd = Math.max(0, (this.bowCd || 0) - dt);
     document.body.classList.toggle('bow', this.ui.selectedItem() === 'jousi' && !this.invOpen && !this.buildOpen && !this.mapOpen);
     const open = this.invOpen || this.buildOpen || this.mapOpen, ci = open ? NULL_INPUT : inp;
@@ -1111,10 +1108,11 @@ class Game {
       this.palo.update(dt);
       this.birds.update(dt, p, this.sky, this.weather.cur, this.biome);
     } else this.hiisi.dread = 0;
+    this.nylky.update(dt);
     this.drops.update(dt, p);
     this.plates.update(dt, p, this.camera);
 
-    const focus = open ? null : this.findFocus();
+    const nylj = this.nylky.job, focus = open || nylj ? null : this.findFocus();
     if (open) {
       for (let i = 0; i < 8; i++) if (inp.consume('Digit' + (i + 1))) this.ui.invui.hotkey(i);
       if (inp.consume('KeyQ')) this.ui.invui.dropHover(inp.keys.has('ShiftLeft') || inp.keys.has('ShiftRight'));
@@ -1129,9 +1127,11 @@ class Game {
     }
 
     let prompt = '';
-    if (focus?.kind === 'seita') prompt = focus.target.awake ? `<b>[E]</b> Kuuntele: ${focus.target.god.name}` : `<b>[E]</b> Herätä seita: <span style="color:${hex(focus.target.god.color)}">${focus.target.god.name}</span>`;
+    if (nylj) { const n = Math.round(this.nylky.progress * 100); prompt = `${nylj.bird ? 'Kynitään' : 'Nyljetään'}: ${nylj.o.S ? nylj.o.S.name.toLowerCase() : 'jänis'}<i class="pbar" style="--p:${n}%"></i>`; }
+    else if (focus?.kind === 'seita') prompt = focus.target.awake ? `<b>[E]</b> Kuuntele: ${focus.target.god.name}` : `<b>[E]</b> Herätä seita: <span style="color:${hex(focus.target.god.color)}">${focus.target.god.name}</span>`;
     else if (focus?.kind === 'pick') prompt = `<b>[E]</b> Poimi ${{ lakka: 'lakat', mustikka: 'mustikat', vadelma: 'vadelmat', sieni: 'sienet', risu: 'risu', kelorisu: 'risu', pikkukivi: 'kivi', irtokivi: 'kivi' }[focus.target.type] || 'esine'}`;
     else if (focus?.kind === 'build') prompt = `<b>[E]</b> ${this.builds.label(focus.target)}`;
+    else if (focus?.kind === 'carcass' && !this.inv.count('kivipuukko')) prompt = `${focus.target.S?.bird ? 'Kynimiseen' : 'Nylkemiseen'} tarvitaan kivipuukko`;
     else if (focus?.kind === 'carcass') prompt = `<b>[E]</b> ${focus.target.S?.bird ? 'Kyni' : 'Nylje'}: ${focus.target.S ? focus.target.S.name.toLowerCase() : 'jänis'}`;
     else if (focus?.kind === 'drop') { const o = focus.target; prompt = `<b>[E]</b> Poimi: ${itemInfo(o).name.toLowerCase()}${o.n > 1 ? ` (${o.n})` : ''}`; }
     else if (focus?.kind === 'relight') prompt = '<b>[E]</b> Sytytä soihtu nuotiosta';
@@ -1181,7 +1181,7 @@ class Game {
       const fl = 0.85 + Math.sin(this.sky.elapsed * 13) * 0.08 + Math.sin(this.sky.elapsed * 31) * 0.05;
       this.torchLight.intensity += ((torch ? 11 * fl : 0) - this.torchLight.intensity) * Math.min(1, dt * 8);
       // valo ja kipinät soihdun liekistä (mallin pää 0,57 m varren otteesta), muuten olan vierestä
-      const tm = p.model?.rp?.tools?.soihtu, tp = (this._tp ||= new THREE.Vector3());
+      const tm = this.nylky.torch || p.model?.rp?.tools?.soihtu, tp = (this._tp ||= new THREE.Vector3());
       if (tm?.visible) { tm.updateWorldMatrix(true, false); tm.localToWorld(tp.set(0, 0.6, 0)); }
       else tp.set(p.pos.x + Math.sin(p.facing + 0.6) * 0.45, p.pos.y + 1.6, p.pos.z + Math.cos(p.facing + 0.6) * 0.45);
       this.torchLight.position.set(tp.x, tp.y + 0.1, tp.z);
