@@ -583,7 +583,8 @@ export class Post {
     vc.projectionMatrixInverse.copy(P).invert();
     const r = this.renderer, sm = r.shadowMap.autoUpdate;
     r.shadowMap.autoUpdate = false;                       // varjokartta on jo tältä ruudulta
-    r.setRenderTarget(this.rtRefl); r.render(scene, vc);
+    r.setRenderTarget(this.rtRefl);
+    if (this.world) this.world.withLod(() => r.render(scene, vc)); else r.render(scene, vc);   // heijastuksessa kevyet puut
     r.shadowMap.autoUpdate = sm;
     const cu = this.compMat.uniforms;
     cu.reflViewProj.value.multiplyMatrices(P, vc.matrixWorldInverse);

@@ -164,6 +164,7 @@ export function surface(T, x, z, h, ny, out) {
   return [g, r, s];
 }
 
+const THIN = new Set(['horsma', 'vadelma', 'ruoko', 'kataja']);   // harvennettu malli kauas, varjoon ja heijastukseen
 const BODY = [0.6, 1.2];   // korkeudet jaloista, joilla vartalo törmää kallioon
 
 export class World {
@@ -176,7 +177,7 @@ export class World {
     this.terrain = gen === 1 ? new Terrain1(seed) : new Terrain(seed);
     this.removed = removed;
     this.chunks = new Map();
-    this.queue = [];
+    this.queue = []; this.resQueue = []; this.job = null;
     this.viewRadius = 5;
     this.lastCenter = null;
     this.terrainMat = makeTerrainMaterial();
@@ -304,7 +305,62 @@ export class World {
   // ---------- Lohkot ----------
   key(cx, cz) { return cx + ',' + cz; }
 
+  // Rakentajat ovat generaattoreita (yield riveittäin): peli tekee niitä muutaman millisekunnin kuvaa kohden, joten uusi
+  // lohko ei pysäytä kuvaa (ohje 308). Kokonaan kerralla: drain().
+  drain(gen) { for (;;) { const s = gen.next(); if (s.done) return s.value; } }
+  buildTerrainMesh(cx, cz, RES) { return this.drain(this.genTerrain(cx, cz, RES)); }
+  buildChunk(cx, cz) { return this.drain(this.genChunk(cx, cz)); }
+  buildCliffs(...a) { return this.drain(this.genCliffs(...a)); }
+  finishJob() { if (this.job) { this.drain(this.job); this.job = null; } }
+
+  *genNew(cx, cz, k) {
+    const ch = yield* this.genChunk(cx, cz);
+    this.chunks.set(k, ch);
+    this.syncChunk(ch);   // pelaaja on voinut vaihtaa lohkoa kesken rakentamisen
+  }
+  *genSwap(ch) {   // maaston tai kallion tarkkuus vaihtuu: vanha verkko näkyy, kunnes uusi on valmis
+    const cliff = !!ch.cliffOnly; if (cliff) ch = ch.cliffOnly;
+    if (this.chunks.get(this.key(ch.cx, ch.cz)) !== ch) return;
+    if (cliff) {
+      if (!ch.cliff || ch.cliff.userData.lo === this.lodFor(ch.cx, ch.cz)) return;
+      const m = yield* this.genCliffs(ch.cx, ch.cz, null, null, true);
+      if (this.chunks.get(this.key(ch.cx, ch.cz)) !== ch) { this.scene.remove(m); m.traverse((o) => o.geometry && o.geometry.dispose()); return; }
+      m.userData.cols = ch.cliff.userData.cols;
+      this.scene.remove(ch.cliff); ch.cliff.traverse((o) => o.geometry && o.geometry.dispose()); ch.cliff = m;
+    } else {
+      const res = this.terrainRes(ch.cx, ch.cz);
+      if (ch.mesh.userData.res === res) return;
+      const m = yield* this.genTerrain(ch.cx, ch.cz, res);
+      if (this.chunks.get(this.key(ch.cx, ch.cz)) !== ch) { this.scene.remove(m); m.geometry.dispose(); return; }
+      this.scene.remove(ch.mesh); ch.mesh.geometry.dispose(); ch.mesh = m;
+    }
+  }
+
+  // Lohkon tarkkuudet pelaajan nykyisen etäisyyden mukaan
+  syncChunk(ch) {
+    if (ch.mesh.userData.res !== this.terrainRes(ch.cx, ch.cz)) this.resQueue.push(ch);   // maaston tarkkuus vaihtuu
+    const lo = this.lodFor(ch.cx, ch.cz);
+    if (ch.cliff && ch.cliff.userData.lo !== lo) this.resQueue[lo ? 'push' : 'unshift']({ cliffOnly: ch });   // kallioiden tarkkuus vaihtuu (lähimmät ensin)
+    const cd = this.chunkDist(ch.cx, ch.cz);
+    for (const im of ch.inst) {
+      if (im.userData.near) { im.visible = cd <= im.userData.near; im.castShadow = cd <= 1; }   // pienet kasvit vain lähilohkoissa
+      if (!im.userData.lo) continue;
+      const g = (im.userData.near ? cd > 1 : lo) ? im.userData.lo : im.userData.hi;
+      if (im.geometry !== g) { im.geometry = g; im.computeBoundingSphere(); }
+    }
+  }
+
+  // Varjokartta ja veden heijastus piirretään kevyillä malleilla: ajetaan draw() niin, että lähipuutkin ovat LOD-malleja.
+  withLod(draw) {
+    const sw = this._sw || (this._sw = []);
+    for (const ch of this.chunks.values()) for (const im of ch.inst) if (im.visible && im.userData.lo && im.geometry !== im.userData.lo) { sw.push(im); im.geometry = im.userData.lo; }
+    try { draw(); } finally { for (const im of sw) im.geometry = im.userData.hi; sw.length = 0; }
+  }
+
+  get busy() { return !!(this.queue.length || this.job); }
+
   preload(px, pz, R) {
+    this.finishJob();
     const pcx = Math.floor(px / CHUNK), pcz = Math.floor(pz / CHUNK);
     for (let dz = -R; dz <= R; dz++) for (let dx = -R; dx <= R; dx++) {
       const k = this.key(pcx + dx, pcz + dz);
@@ -320,16 +376,7 @@ export class World {
       this.centerC = [pcx, pcz];
       this.resQueue = [];
       for (const ch of this.chunks.values()) {
-        if (ch.mesh.userData.res !== this.terrainRes(ch.cx, ch.cz)) this.resQueue.push(ch);   // maaston tarkkuus vaihtuu
-        const lo = this.lodFor(ch.cx, ch.cz);
-        if (ch.cliff && ch.cliff.userData.lo !== lo) this.resQueue[lo ? 'push' : 'unshift']({ cliff: ch });   // kallioiden tarkkuus vaihtuu (lähimmät ensin)
-        const cd = this.chunkDist(ch.cx, ch.cz);
-        for (const im of ch.inst) {
-          if (im.userData.near) { im.visible = cd <= im.userData.near; im.castShadow = cd <= 1; }   // pienet kasvit vain lähilohkoissa
-          if (!im.userData.lo) continue;
-          const g = lo ? im.userData.lo : im.userData.hi;
-          if (im.geometry !== g) { im.geometry = g; im.computeBoundingSphere(); }
-        }
+        this.syncChunk(ch);
       }
       const R = this.viewRadius;
       const need = [];
@@ -347,25 +394,17 @@ export class World {
         if (dx * dx + dz * dz > lim) { this.disposeChunk(ch); this.chunks.delete(k); }
       }
     }
-    // Maastoverkon tarkkuuden vaihto yksi lohko ruudussa (ei nykäystä)
-    if (this.resQueue && this.resQueue.length) {
-      let ch = this.resQueue.shift();
-      if (ch.cliff) {   // kallioiden verkko uudelleen (esineet ja törmäyslaatikot pysyvät)
-        ch = ch.cliff;
-        if (this.chunks.get(this.key(ch.cx, ch.cz)) === ch && ch.cliff) {
-          const m = this.buildCliffs(ch.cx, ch.cz, null, null, true);
-          this.scene.remove(ch.cliff); ch.cliff.traverse((o) => o.geometry && o.geometry.dispose()); ch.cliff = m;
-        }
-      } else if (this.chunks.get(this.key(ch.cx, ch.cz)) === ch) {
-        const m = this.buildTerrainMesh(ch.cx, ch.cz, this.terrainRes(ch.cx, ch.cz));
-        this.scene.remove(ch.mesh); ch.mesh.geometry.dispose(); ch.mesh = m;
+    // Rakennustyöt aikarajalla: ladattaessa ja kun lähilohko puuttuu, enemmän kerralla
+    const near = this.queue.length && this.queue[0][0] <= 2;
+    const until = performance.now() + (near || this.queue.length > 30 ? 24 : 3.5);
+    do {
+      if (!this.job) {
+        if (this.queue.length && (near || !this.resQueue.length)) { const [, cx, cz, k] = this.queue.shift(); if (this.chunks.has(k)) continue; this.job = this.genNew(cx, cz, k); }
+        else if (this.resQueue.length) this.job = this.genSwap(this.resQueue.shift());
+        else break;
       }
-    }
-    let budget = this.queue.length > 20 ? 3 : 2;
-    while (budget-- > 0 && this.queue.length) {
-      const [, cx, cz, k] = this.queue.shift();
-      if (!this.chunks.has(k)) this.chunks.set(k, this.buildChunk(cx, cz));
-    }
+      if (this.job.next().done) this.job = null;
+    } while (performance.now() < until);
     // Vesi seuraa pelaajaa tekstuurin jakson verran pyöristettynä, jolloin kuvio pysyy paikallaan
     const P = this.waterPeriod;
     this.water.position.x = Math.round(px / P) * P;
@@ -400,16 +439,17 @@ export class World {
     } };
   }
 
-  buildTerrainMesh(cx, cz, RES) {
+  *genTerrain(cx, cz, RES) {
     const T = this.terrain;
     const n = CHUNK / RES, W = n + 1, B = W + 2;
     const x0 = cx * CHUNK, z0 = cz * CHUNK;
     // Korkeudet reunuksen kanssa, jotta normaalit jatkuvat saumattomasti lohkosta toiseen
     const H = new Float32Array(B * B);
-    for (let j = 0; j < B; j++) for (let i = 0; i < B; i++) H[j * B + i] = T.height(x0 + (i - 1) * RES, z0 + (j - 1) * RES);
+    for (let j = 0; j < B; j++) { if (j % 6 === 5) yield; for (let i = 0; i < B; i++) H[j * B + i] = T.height(x0 + (i - 1) * RES, z0 + (j - 1) * RES); }
     const pos = new Float32Array(W * W * 3), nor = new Float32Array(W * W * 3), col = new Float32Array(W * W * 3), spl = new Float32Array(W * W * 3);
     const c = new THREE.Color();
     for (let j = 0; j < W; j++) for (let i = 0; i < W; i++) {
+      if (i === 0 && j % 6 === 5) yield;
       const k = j * W + i, hb = (j + 1) * B + (i + 1);
       const x = x0 + i * RES, z = z0 + j * RES, h = H[hb];
       let nx = H[hb - 1] - H[hb + 1], ny = 2 * RES, nz = H[hb - B] - H[hb + B];
@@ -450,9 +490,9 @@ export class World {
     return mesh;
   }
 
-  buildChunk(cx, cz) {
+  *genChunk(cx, cz) {
     const T = this.terrain;
-    const mesh = this.buildTerrainMesh(cx, cz, this.terrainRes(cx, cz));
+    const mesh = yield* this.genTerrain(cx, cz, this.terrainRes(cx, cz));
 
     // Kasvillisuus
     const lists = {};
@@ -462,6 +502,7 @@ export class World {
     const seed = this.seed;
     const pendingLogs = [], mouths = this.caves.mouths(cx, cz, CHUNK);
     for (let j = 0; j < nc; j++) for (let i = 0; i < nc; i++) {
+      if (i === 0) yield;
       const gx = cx * nc + i, gz = cz * nc + j;
       const r = hash2(gx, gz, seed);
       const x = gx * CELL + hash2(gx, gz, seed + 1) * CELL;
@@ -649,7 +690,8 @@ export class World {
       (lists[type] ||= []).push({ m: m4.clone(), c: tint, item });
       if (item) items.push(item);
     }
-    const cliff = this.buildCliffs(cx, cz, lists, items);
+    const cliff = yield* this.genCliffs(cx, cz, lists, items);
+    yield;
     // Jättipuut
     // jättipuuruudut, joiden keskipiste osuu tähän lohkoon (6,5 m ei jaa 48 m tasan)
     const g0x = Math.floor(cx * CHUNK / GIANT_CELL) - 1, g0z = Math.floor(cz * CHUNK / GIANT_CELL) - 1, gn = Math.ceil(CHUNK / GIANT_CELL) + 2;
@@ -732,24 +774,25 @@ export class World {
       }
       for (let i = items.length - 1; i >= 0; i--) if (!items[i].alive) items.splice(i, 1);
     }
-    const lodNow = this.lodFor(cx, cz);
     const inst = [];
     for (const type in lists) {
+      yield;
       const arr = lists[type], def = TYPES[type];
       const mats = def.mats.map((m) => this.mats[m]);
       const im = new THREE.InstancedMesh(this.geos[def.geo], mats.length > 1 ? mats : mats[0], arr.length);
-      if (def.lod) { im.userData.hi = this.geos[def.geo]; im.userData.lo = this.geos[def.lod]; if (lodNow) im.geometry = im.userData.lo; }
+      if (def.lod) { im.userData.hi = this.geos[def.geo]; im.userData.lo = this.geos[def.lod]; if (this.lodFor(cx, cz)) im.geometry = im.userData.lo; }
       if (def.near) {
         // pienet kasvit: vain lähilohkoissa, varjo vain lähimmissä (varjokartta oli puolet kuvan hinnasta), ja ne ovat
         // kerroksessa 1, jota vesiheijastuksen kamera ei piirrä (pääkamera piirtää kerrokset 0 ja 1)
         const cd = this.chunkDist(cx, cz);
         im.userData.near = def.near; im.visible = cd <= def.near; im.userData.noShadow = true;
+        if (THIN.has(type)) { im.userData.hi = this.geos[def.geo]; im.userData.lo = this.thin(def.geo); if (cd > 1) im.geometry = im.userData.lo; }   // tuhansien kolmioiden kukat ja lehdet: kaukaa ja varjossa harvennettuna
         im.layers.set(1);
       }
       arr.forEach((e, k) => {
         im.setMatrixAt(k, e.m);
         im.setColorAt(k, e.c);
-        if (e.item) { e.item.mesh = im; e.item.index = k; if (e.item.s) e.item.m = e.m; }
+        if (e.item) { e.item.mesh = im; e.item.index = k; if (e.item.s) { e.item.m = e.m; this.solidOf(e.item); } }
       });
       im.castShadow = !im.userData.noShadow || this.chunkDist(cx, cz) <= 1;
       im.receiveShadow = true;
@@ -759,6 +802,8 @@ export class World {
     }
     return { cx, cz, mesh, inst, items, cliff };
   }
+
+  thin(name) { this.thins ||= {}; return this.thins[name] ||= M.thinGeometry(this.geos[name]); }
 
   // Lohkoetäisyys pelaajan lohkosta (Chebyshev). Pienet kasvit ja maassa olevat esineet (TYPES.near) piirretään vain
   // lähilohkoissa: horsma, ruoko ja vadelma ovat ~1 800-2 000 kolmion malleja, ja koko 240 m:n näkösäteellä niitä oli
@@ -779,7 +824,7 @@ export class World {
   // takaosa on rinteen sisällä, joten rinne näyttää porrastuneelta kalliojyrkänteeltä; maaston muotoa ei muuteta.
   // Lohkareiden päällä sammalta. Alarinteeseen vierinyt louhikko (louhittavia lohkareita), irtokiviä,
   // sammalmättäitä, välillä iso siirtolohkare ja reunoilla kitukasvuisia puita. Lohkareet ovat törmäyslaatikoita.
-  buildCliffs(cx, cz, lists, items, meshOnly = false) {
+  *genCliffs(cx, cz, lists, items, meshOnly = false) {
     const T = this.terrain, seed = this.seed, x0 = cx * CHUNK, z0 = cz * CHUNK;
     const inChunk = (x, z) => Math.floor(x / CHUNK) === cx && Math.floor(z / CHUNK) === cz;
     const GRANITE = [0xf2e6e0, 0xe8e0dc, 0xe2e0de, 0xf4e4d8, 0xdcdad8, 0xece0d6, 0xe6d8d0];
@@ -891,6 +936,7 @@ export class World {
     const SP = 2.6, M0 = 10;
     for (let gz = Math.floor((z0 - M0) / SP); gz <= Math.floor((z0 + CHUNK + M0) / SP); gz++)
       for (let gx = Math.floor((x0 - M0) / SP); gx <= Math.floor((x0 + CHUNK + M0) / SP); gx++) {
+        yield;
         const R = (k) => hash2(gx, gz, seed + 2100 + k);
         const mtn = T.mountainMask(gx * SP, gz * SP) > 0.35;
         if (mtn && ((gx & 1) || (gz & 1))) continue;   // tunturilla harvempi ja isompi lohkareisto
@@ -1001,6 +1047,7 @@ export class World {
     for (const f of onRock) f();
     if (!meshOnly) this.block = block;
     if (!geos.length) return null;
+    yield;
     const mesh = new THREE.Mesh(mergeGeometries(geos), this.mats.cliffRock);
     mesh.castShadow = mesh.receiveShadow = true;
     mesh.userData.cols = cols; mesh.userData.lo = lo;
@@ -1096,6 +1143,7 @@ export class World {
   }
 
   dispose() {
+    this.finishJob();
     this.caves.dispose();
     for (const ch of this.chunks.values()) this.disposeChunk(ch);
     this.chunks.clear();

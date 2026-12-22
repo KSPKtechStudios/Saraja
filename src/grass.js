@@ -106,7 +106,7 @@ export class Grass {
         const d = Math.hypot(mx, mz);
         if (d > this.radius + PATCH * 0.7) continue;
         const k = (cx + dx) + ',' + (cz + dz);
-        if (!this.patches.has(k)) need.push([d, cx + dx, cz + dz, k]);
+        if (!this.patches.has(k) && this.job?.k !== k) need.push([d, cx + dx, cz + dz, k]);
       }
       need.sort((a, b) => a[0] - b[0]);
       this.queue = need;
@@ -115,11 +115,18 @@ export class Grass {
         if (d > this.radius + PATCH * 1.6) { this.drop(p); this.patches.delete(k); }
       }
     }
-    let budget = this.queue.length > 10 ? 3 : 1;
-    while (budget-- > 0 && this.queue.length) {
-      const [, x, z, k] = this.queue.shift();
-      if (!this.patches.has(k)) this.patches.set(k, this.build(x, z));
-    }
+    // laikut riveittäin aikarajalla, ettei liikkuminen nyi
+    const until = performance.now() + (this.queue.length > 60 ? 12 : 2);
+    do {
+      if (!this.job) {
+        const nx = this.queue.shift();
+        if (!nx) break;
+        if (this.patches.has(nx[3])) continue;
+        this.job = { k: nx[3], g: this.gen(nx[1], nx[2]) };
+      }
+      const s = this.job.g.next();
+      if (s.done) { this.patches.set(this.job.k, s.value); this.job = null; }
+    } while (performance.now() < until);
   }
 
   // Kasvaako kohdassa ruohotupas tai saniainen r metrin säteellä (sama arvonta kuin build())
@@ -132,7 +139,9 @@ export class Grass {
     return false;
   }
 
-  build(cx, cz) {
+  build(cx, cz) { return this.world.drain(this.gen(cx, cz)); }
+
+  *gen(cx, cz) {
     const T = this.world.terrain, seed = this.world.seed + 991;
     const n = PATCH / CELL;
     const mats = [], cols = [], fmats = [], fcols = [], cmats = [];
@@ -140,6 +149,7 @@ export class Grass {
     const pos = new THREE.Vector3(), scl = new THREE.Vector3(), col = new THREE.Color();
     const mouths = this.world.caves.mouths(cx, cz, PATCH);   // luolan suulla ei ruohoa
     for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+      if (i === 0) yield;
       const gx = cx * n + i, gz = cz * n + j;
       const x = (gx + hash2(gx, gz, seed + 1)) * CELL, z = (gz + hash2(gx, gz, seed + 2)) * CELL;
       const h = T.height(x, z);
@@ -184,6 +194,7 @@ export class Grass {
       mats.push(m4.clone());
       cols.push(col.clone());
     }
+    yield;
     const im = new THREE.InstancedMesh(this.geo, this.mat, Math.max(1, mats.length));
     im.count = mats.length;
     mats.forEach((m, k) => { im.setMatrixAt(k, m); im.setColorAt(k, cols[k]); });
@@ -216,6 +227,7 @@ export class Grass {
   }
 
   dispose() {
+    this.job = null; this.queue = [];
     for (const p of this.patches.values()) this.drop(p);
     this.patches.clear();
   }

@@ -171,16 +171,16 @@ export class GameMap {
 
   // ---------- paljastaminen ja solujen värit ----------
   update(dt, pos) {
-    // jonossa olevat solut: noin 3 ms kuvaa kohden
+    // jonossa olevat solut: 2-4 ms kuvaa kohden, lähimmät ensin
     if (this.queue.length) {
       const t0 = performance.now();
-      while (this.queue.length && performance.now() - t0 < 3) for (let i = 0; i < 100 && this.queue.length; i++) this.paintCell(this.queue.pop());
+      while (this.queue.length && performance.now() - t0 < (this.queue.length > 150 ? 4 : 2)) for (let i = 0; i < 3 && this.queue.length; i++) this.paintCell(this.queue.pop());
     }
     this.revealT -= dt;
     if (this.revealT > 0) return;
     this.revealT = 0.3;
     const cx = Math.floor((pos.x + WORLD_RADIUS) / CELL), cz = Math.floor((pos.z + WORLD_RADIUS) / CELL), r = Math.ceil(REVEAL / CELL);
-    let any = false;
+    let any = false; const fresh = [];
     for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) {
       const x = cx + i, z = cz + j;
       const dd = Math.sqrt(i * i + j * j);
@@ -188,8 +188,9 @@ export class GameMap {
       const k = z * N + x, al = Math.round(Math.max(0.02, Math.min(1, (r - dd) / 4.6)) * 255);   // reuna häipyy
       if (this.fog[k] >= al) continue;
       const first = !this.fog[k];
-      this.fog[k] = al; if (first) this.paintCell(k); else this.setAlpha(k, al); any = true;
+      this.fog[k] = al; if (first) fresh.push([dd, k]); else this.setAlpha(k, al); any = true;
     }
+    for (const [, k] of fresh.sort((a, b) => b[0] - a[0])) this.queue.push(k);
     if (any) { this.saveT = (this.saveT || 0) + 1; if (this.saveT > 30) { this.saveT = 0; this.saveFog(); } }
   }
 

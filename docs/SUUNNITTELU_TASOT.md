@@ -318,3 +318,10 @@ Kuu on kalevalainen tulkinta: kultainen tai hopeinen, "kumottava" elävä kiekko
 ## Joutoliikkeet vain tyhjin käsin (ohje 306)
 - Rapsutus, puuska ja vilkuilu alkavat vain, kun kädessä ei ole työkalua tai asetta. Jos työkalu otetaan käteen kesken liikkeen, liike häipyy 0,2 sekunnissa.
 - Hengitys, painonsiirto ja pienet päänliikkeet jäävät. Vedestä noustessa pää pudistuu, mutta työkalukädellä ei pyyhitä kasvoja.
+
+## Kivien muoto ja pelin sujuvuus (ohje 308)
+- Kiven osuma-alue on sen näkyvä muoto (`src/kivet.js`: mallin kupera kuori kiven omalla matriisilla). Ei laatikoita eikä ympyröitä: uusi kivi tai lohkare saa törmäyksen samasta funktiosta. Lohkareen päällä voi seistä.
+- Mikään kasvi ei kasva lohkareen läpi. Kallion päällä kasvaa vain kitupuita, ja nekin avoimella, loivalla pinnalla.
+- Maailma rakennetaan pieninä paloina (generaattorit, muutama ms kuvaa kohden). Uusi raskas rakennustyö tehdään samalla tavalla, ei kerralla.
+- Varjokartta ja veden heijastus piirtävät puut kevyillä malleilla. Uusi yli 1 000 kolmion kasvi tarvitsee kevyen mallin tai harvennuksen (`thinGeometry`).
+- Piirtotarkkuus laskee itsestään, kun peli jää alle noin 38 kuvaan sekunnissa, ja palaa, jos laskusta ei ole apua.

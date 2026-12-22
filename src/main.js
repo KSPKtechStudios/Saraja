@@ -77,6 +77,9 @@ class Game {
     this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: false, powerPreference: 'high-performance' });
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    // varjokartta kevyillä puilla (sama varjo, neljäsosa kolmioista)
+    const sm = this.renderer.shadowMap, drawShadow = sm.render;
+    sm.render = (...a) => { if (this.world && (sm.autoUpdate || sm.needsUpdate)) this.world.withLod(() => drawShadow.apply(sm, a)); else drawShadow.apply(sm, a); };
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.05;
     this.pixelScale = 1;
@@ -134,17 +137,31 @@ class Game {
     this.camera.updateProjectionMatrix();
   }
 
-  // Automaattinen piirtotarkkuus: jos kuvat piirtyvät hitaasti (keskiarvo yli 42 ms ~ alle 24 kuvaa/s), tarkkuutta
-  // lasketaan 1/8 kerrallaan puoleen asti; kun peli pyörii taas sujuvasti (alle 18 ms noin 8 s), nostetaan takaisin.
-  // Estää sen, että raskas näkymä (tiheä lehto, myrsky järvellä) kuormittaa näytönohjaimen niin, että selain jäätyy.
+  // Automaattinen piirtotarkkuus: jos kuvat piirtyvät hitaasti (keskiarvo yli 26 ms ~ alle 38 kuvaa/s), tarkkuutta
+  // lasketaan 1/8 kerrallaan (0,625 asti, alle 24 kuvaa/s puoleen asti); sujuvana noin 8 s pysyneestä pelistä nostetaan takaisin.
+  // Jos lasku ei auta (näyttö tai selain rajoittaa 30 kuvaan/s tai prosessori on pullonkaula), tarkkuus palautetaan ja
+  // yritetään uudelleen vasta minuutin päästä. Jos nosto palautti hitauden, seuraavaa nostoa odotetaan pidempään.
   adaptRes(raw) {
     if (this.state !== 'play' || this.paused || raw <= 0 || raw > 2) { this.resT = 0; return; }
-    this.ftAvg = this.ftAvg ? this.ftAvg * 0.94 + raw * 0.06 : raw;
-    this.resT = (this.resT || 0) + raw;
-    const s = this.resScale || 1;
-    if (this.ftAvg > 0.042 && s > 0.5 && this.resT > 2) { this.resScale = Math.max(0.5, s - 0.125); this.resT = 0; this.ftAvg = 0.03; this.resize(); }
-    else if (this.ftAvg < 0.018 && s < 1 && this.resT > 8) { this.resScale = Math.min(1, s + 0.125); this.resT = 0; this.resize(); }
-    else if (this.ftAvg >= 0.018 && this.ftAvg <= 0.042 && this.resT > 8) this.resT = 2;
+    const R = this.resA || (this.resA = { hold: 0, up: 8, was: 0, raised: 0 });
+    const r = Math.min(raw, 0.1);   // yksittäinen nykäys ei laske tarkkuutta
+    this.ftAvg = this.ftAvg ? this.ftAvg * 0.96 + r * 0.04 : r;
+    this.resT = (this.resT || 0) + raw; R.hold -= raw; R.raised -= raw;
+    const s = this.resScale || 1, set = (v) => {
+      this.resScale = v; this.resT = 0; this.resize();
+      const sh = this.sky.sun.shadow, n = v <= 0.75 ? 2048 : 4096;   // hitaalla koneella myös kevyempi varjokartta
+      if (sh.mapSize.x !== n) { sh.mapSize.set(n, n); sh.map?.dispose(); sh.map = null; }
+    };
+    if (R.was && this.resT > 2.5) {   // auttoiko edellinen lasku?
+      const was = R.was; R.was = 0;
+      if (this.ftAvg > was * 0.93 && was < 0.042) { R.hold = 60; set(Math.min(1, s + 0.125)); return; }
+    }
+    if (this.resT < 2.5) return;
+    if (R.hold <= 0 && this.ftAvg > 0.026 && s > (this.ftAvg > 0.042 ? 0.5 : 0.625)) {
+      if (R.raised > 0) R.up = Math.min(120, R.up * 2);
+      R.was = this.ftAvg; set(Math.max(0.5, s - 0.125));
+    } else if (this.ftAvg > 0.018) this.resT = 2.5;
+    else if (s < 1 && this.resT > R.up) { R.raised = 20; set(Math.min(1, s + 0.125)); }
   }
 
   hasSave() { try { return !!localStorage.getItem(SAVE_KEY); } catch { return false; } }
@@ -355,7 +372,7 @@ class Game {
       if (fromMenu) this.ui.hideMenu();
       this.introCover = false;
       const poll = setInterval(() => {
-        const el2 = performance.now() - t0, ready = !this.world.queue.length;
+        const el2 = performance.now() - t0, ready = !this.world.busy;
         if (!((ready && el2 > (fromMenu ? 3800 : 4500)) || el2 > 20000)) return;
         clearInterval(poll);
         el.classList.add('dark');                                   // logo ja kuva himmenevät pimeään
@@ -1389,7 +1406,7 @@ class Game {
     this.bogMap ||= new BogMap();
     this.bogMap.update(this.world?.terrain, this.player.pos.x, this.player.pos.z);
     this.post.bogMap = this.bogMap;
-    this.post.terrain = this.world?.terrain;
+    this.post.terrain = this.world?.terrain; this.post.world = this.world;
     this.debris.update(dt);
     this.campfires.update(dt, this.player.pos.x, this.player.pos.z, this.sky.night, this.player.pos);
     for (let i = this.effects.length - 1; i >= 0; i--) {

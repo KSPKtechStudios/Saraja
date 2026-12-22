@@ -605,3 +605,43 @@ export function makeFireStones() {
   }
   return mergeGeometries(parts);
 }
+
+// Harvennettu kopio kasvista (kauas ja varjoon): irralliset palat (terälehdet, lehdet) eritellään, ja isoissa materiaaliryhmissä
+// säilytetään joka kolmas pala suurennettuna, joten kasvin hahmo ja väri pysyvät. Ryhmät (materiaalit) säilyvät.
+export function thinGeometry(geo, keep = 3) {
+  const P = geo.attributes.position, ix = geo.index, n = ix ? ix.count : P.count, at = (i) => (ix ? ix.getX(i) : i);
+  const par = new Map(), key = (v) => `${Math.round(P.getX(v) * 1e3)},${Math.round(P.getY(v) * 1e3)},${Math.round(P.getZ(v) * 1e3)}`;
+  const find = (k) => { while (par.get(k) !== k) k = par.get(k); return k; };
+  const K = [];
+  for (let i = 0; i < n; i++) { const k = key(at(i)); K.push(k); if (!par.has(k)) par.set(k, k); }
+  for (let i = 0; i < n; i += 3) { const a = find(K[i]); par.set(find(K[i + 1]), a); par.set(find(K[i + 2]), a); }
+  const names = Object.keys(geo.attributes), out = names.map(() => []), groups = geo.groups.length ? geo.groups : [{ start: 0, count: n, materialIndex: 0 }];
+  const res = new THREE.BufferGeometry(), c = new THREE.Vector3();
+  let start = 0;
+  for (const g of groups) {
+    const comps = new Map();
+    for (let i = g.start; i < Math.min(n, g.start + g.count); i += 3) { const r = find(K[i]); if (!comps.has(r)) comps.set(r, []); comps.get(r).push(i); }
+    const thin = g.count / 3 > 200 && comps.size >= 12;
+    let q = 0, cnt = 0;
+    for (const tris of comps.values()) {
+      if (thin && q++ % keep) continue;
+      c.set(0, 0, 0);
+      for (const t of tris) for (let k = 0; k < 3; k++) c.add(new THREE.Vector3().fromBufferAttribute(P, at(t + k)));
+      c.divideScalar(tris.length * 3);
+      const s = thin ? Math.sqrt(keep) * 0.92 : 1;
+      for (const t of tris) for (let k = 0; k < 3; k++) {
+        const v = at(t + k);
+        names.forEach((nm, a) => {
+          const A = geo.attributes[nm];
+          for (let d = 0; d < A.itemSize; d++) { let x = A.getComponent(v, d); if (nm === 'position') { const o = c.getComponent(d); x = o + (x - o) * s; } out[a].push(x); }
+        });
+        cnt++;
+      }
+    }
+    res.addGroup(start, cnt, g.materialIndex); start += cnt;
+  }
+  names.forEach((nm, a) => res.setAttribute(nm, new THREE.BufferAttribute(new Float32Array(out[a]), geo.attributes[nm].itemSize)));
+  if (!geo.groups.length) res.clearGroups();
+  res.computeBoundingSphere();
+  return res;
+}
