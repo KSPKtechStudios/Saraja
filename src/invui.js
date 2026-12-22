@@ -11,6 +11,7 @@
 // pikasiirto pikavalikon ja repun välillä. Numeronäppäin kursorin ollessa ruudun päällä vie esineen pikavalikkoon.
 import { itemIcon } from './itemicons.js';
 import { ITEMS, RECIPES, HOTBAR_N, INV_N, CHEST_N, itemStats, vkey, itemInfo, itemInfoKey } from './inventory.js';
+import { LEFT_ITEMS } from './kilpi.js';
 const cellOf = (h, n) => (h.f ? { k: h.k, n, f: h.f } : { k: h.k, n });
 import { Canvas, pixelize, iconPainter } from './hud.js';
 import { installSkin, onSkin, fitUnit, skinVars, panelSkin, pixIcon, blit, dprOf, IMG, keyRow } from './uiskin.js';
@@ -311,14 +312,16 @@ export class InvUI {
       this.txt(this.btn, this.making ? 'Valmistetaan…' : 'Valmista');
       this.keys.innerHTML = this.touch ? '' : keyRow(chest
         ? [['Pikasiirto', 'Shift+LMB'], ['Puolet käteen', 'RMB'], ['Valitse määrä', 'Ctrl+LMB'], ['Sulje', 'Tab']]
-        : [['Pikasiirto', 'Shift+LMB'], ['Syö / puolita', 'RMB'], ['Pikavalikkoon', '1–8'], ['Pudota maahan', 'Q'], ['Sulje', 'Tab']]);
+        : [['Pikasiirto', 'Shift+LMB'], ['Käytä / puolita', 'RMB'], ['Vasen käsi', 'F'], ['Pikavalikkoon', '1–8'], ['Pudota maahan', 'Q'], ['Sulje', 'Tab']]);
       this.updStats();
     }
+    const ls = this.g.leftSlot();
     for (let i = 0; i < INV_N + (this.chest ? CHEST_N : 0); i++) {
       const c = this.slots[i].el.classList;
       c.toggle('sel', this.sel === i);
       c.toggle('src', this.drag?.i === i);
       c.toggle('active', i === this.g.ui.sel);
+      c.toggle('worn', i === ls);
     }
     this.renderInfo();
   }
@@ -471,6 +474,7 @@ export class InvUI {
     if (e.button === 2 && !this.drag) {   // hiiren oikea: repussa ruoka syödään, muuten puolet pinosta käteen
       const i = this.slotFrom(e.clientX, e.clientY), s = i != null ? this.inv.at(i) : null, k = s?.k;
       if (!this.chest && i < INV_N && k && FOODS[k]) { e.preventDefault(); if (this.g.eatItem(k, i)) { this.pop(i); this.render(true); } }
+      else if (!this.chest && i < INV_N && LEFT_ITEMS.includes(k)) { e.preventDefault(); this.g.toggleLeft(k); this.pop(i); this.render(true); }
       else if (!this.chest && COOKS[k]) this.g.eatItem(k, i);
       else if (s) { e.preventDefault(); this.takeToHand(i, s.n > 1 ? Math.ceil(s.n / 2) : 1, e.clientX, e.clientY); }
       return;

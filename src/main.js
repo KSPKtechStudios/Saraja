@@ -26,6 +26,7 @@ import { Gore } from './gore.js';
 import { WaterFX, BogMap } from './waterfx.js';
 import { Campfires, FIRE_WOOD, FIRE_MAX } from './campfires.js';
 import { flameTime } from './flame.js';
+import { TWO_HANDED, LEFT_ITEMS } from './kilpi.js';
 import { Sfx, MENU_VOL } from './audio.js';
 import { UI, fxIcon } from './ui.js';
 import { MiniMap } from './minimap.js';
@@ -181,7 +182,7 @@ class Game {
     if (!this.world) return;
     const p = this.player;
     const data = {
-      v: 1, gen: this.world.gen, seed: this.world.seed, pos: [p.pos.x, p.pos.y, p.pos.z], hp: p.hp, inv: this.inv.toJSON(),
+      v: 1, gen: this.world.gen, seed: this.world.seed, pos: [p.pos.x, p.pos.y, p.pos.z], hp: p.hp, inv: this.inv.toJSON(), vasen: p.left || 0,
       removed: [...this.world.removed], cracked: [...this.world.cracked], fires: this.campfires.list.map((f) => [f.x, f.z, f.y, Math.round(f.fuel)]),
       awake: this.world.seitas.filter((s) => s.awake).map((s) => s.god.id),
       t: this.sky.t, day: this.sky.day, respawn: this.respawn, won: this.won,
@@ -253,7 +254,7 @@ class Game {
     p.pos.set(sp.x, T.height(sp.x, sp.z), sp.z);
     if (save) {
       p.pos.set(save.pos[0], save.pos[1], save.pos[2]);
-      this.inv.load(save.inv);
+      this.inv.load(save.inv); p.left = this.inv.count(save.vasen) ? save.vasen : null;
       (save.fires || []).forEach(([x, z, y, fuel]) => this.campfires.add(x, z, y, fuel));
       for (const s of this.world.seitas) if ((save.awake || []).includes(s.god.id)) { this.world.awakenSeita(s); this.blessed.add(s.god.id); }
       this.sky.t = save.t ?? 0.3;
@@ -617,14 +618,15 @@ class Game {
       const dx = o.pos.x - p.x, dz = o.pos.z - p.z, d = Math.hypot(dx, dz);
       if (o.dead) { if (d < reach + 0.8 && (dx * fx + dz * fz) / Math.max(d, 0.01) > 0) return false; } else if (d < 10) near = true;
     }
-    return near || !(fist || W.axe || W.pry);
+    return near || !(fist || W.axe || W.pry || W.dig);
   }
 
   // Palauttaa 'osuma' (elävä kohde), 'huti' (horjahdus, player.js) tai ei mitään (puu, kivi, ruho: sarja ei jatku eikä horjahda)
-  resolveSwing(fist = false) {
-    const p = this.player;
-    const lit = !fist && this.ui.selectedItem() === 'soihtu', fire = (kind, o) => { if (lit) this.palo.ignite(kind, o, p.pos); };   // palava soihtu sytyttää (palo.js)
-    const foe = (fist ? null : WEAPONS[this.ui.selectedItem()] || null)?.foe ?? WEAPONS._nyrkki.foe;
+  // other: ase, joka ei ole pikavalikossa valittuna (kilven työntö)
+  resolveSwing(fist = false, other = null) {
+    const p = this.player, wpn = other || this.ui.selectedItem(), push = WEAPONS[wpn]?.push || 1;
+    const lit = !fist && wpn === 'soihtu', fire = (kind, o) => { if (lit) this.palo.ignite(kind, o, p.pos); };   // palava soihtu sytyttää (palo.js)
+    const foe = (fist ? null : WEAPONS[wpn] || null)?.foe ?? WEAPONS._nyrkki.foe;
     const fx = Math.sin(p.facing), fz = Math.cos(p.facing);
     let hitAny = false;
     const wall = (o, h) => Math.hypot(o.pos.x - p.pos.x, o.pos.z - p.pos.z) < 5 && this.builds?.wallBetween(p.pos, o.pos, 1.25, h);   // seinän läpi ei lyödä
@@ -632,15 +634,15 @@ class Game {
       if (h.dead) continue;
       if (wall(h, 1.2)) continue;
       const dx = h.pos.x - p.pos.x, dz = h.pos.z - p.pos.z, d = Math.hypot(dx, dz);
-      if (d < (fist ? 2.7 : { kivipuukko: 2.4, keihas: 3.6 }[this.ui.selectedItem()] || 2.7) && (dx * fx + dz * fz) / Math.max(d, 0.01) > 0.35) {
-        this.hiisi.damage(h, foe + (this.blessed.has('ukko') ? (fist ? 5 : 10) : 0), fx, fz); fire('hiisi', h);
+      if (d < (fist ? 2.7 : { kivipuukko: 2.4, keihas: 3.6, puumiekka: 3, kivilapio: 2.9 }[wpn] || 2.7) && (dx * fx + dz * fz) / Math.max(d, 0.01) > 0.35) {
+        this.hiisi.damage(h, foe + (this.blessed.has('ukko') ? (fist ? 5 : 10) : 0), fx * push, fz * push); fire('hiisi', h);
         if (h.dead) this.ui.toast('Hiisi hajosi savuksi.', 'good');
         hitAny = true;
       }
     }
     if (hitAny) return 'osuma';
     // metsästys: lyönti tai keihäs eläimeen tai jänikseen edessä
-    const wpn = this.ui.selectedItem(), W = WEAPONS[wpn] || WEAPONS._nyrkki, dmg = W.dmg, reach = W.reach;
+    const W = WEAPONS[wpn] || WEAPONS._nyrkki, dmg = W.dmg, reach = W.reach;
     for (const a of this.animals.list) {
       if (a.dead) continue;
       if (wall(a, 1)) continue;
@@ -657,13 +659,13 @@ class Game {
       if (w.dead) continue;
       if (wall(w, 0.7)) continue;
       const dx = w.pos.x - p.pos.x, dz = w.pos.z - p.pos.z, d = Math.hypot(dx, dz) - 0.35;
-      if (d < reach && (dx * fx + dz * fz) / Math.max(Math.hypot(dx, dz), 0.01) > 0.3) { this.wolves.damage(w, dmg, fx, fz, this); fire('wolf', w); return 'osuma'; }
+      if (d < reach && (dx * fx + dz * fz) / Math.max(Math.hypot(dx, dz), 0.01) > 0.3) { this.wolves.damage(w, dmg, fx * push, fz * push, this); fire('wolf', w); return 'osuma'; }
     }
     for (const m of this.maahiset.list) {
       if (m.dead || m.st === 'dive') continue;
       if (wall(m, 0.6)) continue;
       const dx = m.pos.x - p.pos.x, dz = m.pos.z - p.pos.z, d = Math.hypot(dx, dz);
-      if (d < reach && (dx * fx + dz * fz) / Math.max(d, 0.01) > 0.35) { this.maahiset.damage(m, Math.min(20, dmg), fx, fz, this); fire('maahinen', m); return 'osuma'; }
+      if (d < reach && (dx * fx + dz * fz) / Math.max(d, 0.01) > 0.35) { this.maahiset.damage(m, Math.min(20, dmg), fx * push, fz * push, this); fire('maahinen', m); return 'osuma'; }
     }
     for (const b of this.wild.list) {
       if (b.dead || b.pos.y > p.pos.y + 2.6) continue;
@@ -678,6 +680,10 @@ class Game {
       const d = this.world.itemDist(it, cx, cz);   // maapuuta voi lyödä mistä kohtaa tahansa
       if (d > 0.9 + it.r + (it.log ? it.log.rad : 0)) continue;
       if (d < bd) { bd = d; best = it; }
+    }
+    if (!best && W.dig && p.onGround) {   // lapio ja kuokka iskeytyvät maahan
+      const q = [p.pos.x + fx * 0.95, p.pos.z + fz * 0.95], y = this.world.terrain.height(q[0], q[1]);
+      if (Math.abs(y - p.pos.y) < 0.7) { this.sfx.stone(); this.particles.emit(q[0], y + 0.08, q[1], 7, 0x5a4632, { speed: 1.6, up: 2.2 }); }
     }
     if (!best) return this.missed(fist, W, reach, fx, fz) ? 'huti' : undefined;
     const def = TYPES[best.type];
@@ -846,7 +852,7 @@ class Game {
     const car = this.animals.carcassNear(p.pos.x, p.pos.z) || this.hares.carcassNear(p.pos.x, p.pos.z) || this.wild.carcassNear(p.pos.x, p.pos.z);
     if (car && Math.abs(car.pos.y - p.pos.y) < 4) return { kind: 'carcass', target: car };
     const nf = this.campfires.nearest(p.pos.x, p.pos.z, p.pos.y);
-    if (nf && nf.dist < 3.2 && this.ui.selectedItem() === 'sammunutsoihtu') return { kind: 'relight', target: nf };
+    if (nf && nf.dist < 3.2 && (this.ui.selectedItem() === 'sammunutsoihtu' || this.player.left === 'sammunutsoihtu')) return { kind: 'relight', target: nf };
     if (nf && nf.dist < 3.2 && !this.cook && this.cookable()) return { kind: 'cook', target: nf.fire };
     const af = this.cook ? null : this.campfires.nearest(p.pos.x, p.pos.z, p.pos.y, true);
     if (af && af.dist < 2.6 && af.fire.fuel <= FIRE_MAX - FIRE_WOOD) return { kind: 'fuel', target: af.fire };
@@ -878,7 +884,8 @@ class Game {
     } else if (focus.kind === 'relight') {
       // sammunut soihtu sytytetään nuotiosta
       const s = this.inv.slots[this.ui.sel];
-      if (s?.k === 'sammunutsoihtu') { s.k = 'soihtu'; this.inv.changed(); this.ui.inv(this.inv); this.sfx.fire(); }
+      if (this.ui.selectedItem() === 'sammunutsoihtu') { s.k = 'soihtu'; this.inv.changed(); this.ui.inv(this.inv); this.sfx.fire(); }
+      if (this.player.left === 'sammunutsoihtu') { this.setLeft('soihtu'); this.sfx.fire(); }
     } else if (focus.kind === 'cook') {
       const raw = this.cookable(), [out, dur] = COOKS[raw];
       this.inv.remove(raw, 1);
@@ -998,20 +1005,26 @@ class Game {
     return true;
   }
 
+  // Vasen käsi (F, repussa hiiren oikea): kilpi tai soihtu. Ilman k:ta: pikavalikossa valittu, muuten nykyinen pois tai edellinen takaisin
+  toggleLeft(k = null) {
+    const p = this.player, s = this.inv.slots[this.ui.sel]?.k;
+    k ||= LEFT_ITEMS.includes(s) ? s : p.left || [p.leftLast, ...LEFT_ITEMS].find((x) => x && this.inv.count(x));
+    if (!k) { this.ui.toast('Vasempaan käteen käy kilpi tai soihtu.', 'bad'); return; }
+    if (p.left === k) p.left = null; else { p.left = p.leftLast = k; if (TWO_HANDED.has(this.ui.selectedItem())) this.ui.toast(`${ITEMS[k].name} odottaa, kunnes vasen käsi vapautuu.`); }
+    this.sfx.twig(0.6); this.ui.inv(this.inv);
+  }
+  // repun paikka, jonka esine on vasemmassa kädessä (-1 = ei mitään); jos samoja on kaksi, valittu on oikeassa
+  leftSlot() {
+    const k = this.player?.left, S = this.inv.slots; if (!k) return -1;
+    const i = S.findIndex((s, j) => s?.k === k && j !== this.ui.sel); return i >= 0 ? i : S[this.ui.sel]?.k === k ? this.ui.sel : -1;
+  }
+  setLeft(k) { const i = this.leftSlot(); if (i >= 0) { this.inv.slots[i].k = this.player.left = k; this.inv.changed(); this.ui.inv(this.inv); } }   // soihtu syttyi tai sammui
+  torchLit() { return this.ui.selectedItem() === 'soihtu' || this.player.torchL === 'soihtu'; }
+
   // Paistettava liha: kädessä valittu, muuten COOKS-järjestyksessä ensimmäinen repussa oleva
   cookable() {
     const s = this.ui.selectedItem();
     return COOKS[s] && this.inv.count(s) ? s : Object.keys(COOKS).find((k) => this.inv.count(k)) || null;
-  }
-
-  // F: valittu ruoka, muuten ravitsevin repussa oleva
-  eat() {
-    const si = this.ui.sel, s = this.inv.slots[si];
-    if (s && FOODS[s.k]) { this.eatItem(s.k, si); return; }
-    const on = (k) => ((this.player.buffs || []).some((b) => b.k === k) ? 1 : 0);   // jo vaikuttava ruoka viimeiseksi
-    const best = Object.keys(FOODS).filter((k) => this.inv.count(k)).sort((a, b) => on(a) - on(b) || FOODS[b].fill - FOODS[a].fill)[0];
-    if (!best) { this.ui.toast(this.cookable() ? 'Paista liha nuotiolla ennen syömistä.' : 'Sinulla ei ole ruokaa. Poimi marjoja tai metsästä.', 'bad'); return; }
-    this.eatItem(best);
   }
 
   // Jousi: nuoli pelaajan rinnalta kohti kameran keskisäteen pistettä
@@ -1149,11 +1162,12 @@ class Game {
     if (open) {
       for (let i = 0; i < 8; i++) if (inp.consume('Digit' + (i + 1))) this.ui.invui.hotkey(i);
       if (inp.consume('KeyQ')) this.ui.invui.dropHover(inp.keys.has('ShiftLeft') || inp.keys.has('ShiftRight'));
+      if (inp.consume('KeyF')) { const h = this.ui.invui.hover, k = typeof h === 'number' ? this.inv.slots[h]?.k : null; this.toggleLeft(LEFT_ITEMS.includes(k) ? k : null); }
       for (const c of ['KeyE', 'KeyB', 'KeyF', 'KeyQ', 'KeyT', 'Attack', 'Space']) inp.consume(c);
     } else {
       if (inp.consume('KeyE')) this.interact(focus);
       if (inp.consume('KeyB')) this.build();
-      if (inp.consume('KeyF')) this.eat();
+      if (inp.consume('KeyF')) this.toggleLeft();
       for (let i = 0; i < 8; i++) if (inp.consume('Digit' + (i + 1))) this.ui.selectSlot(i, true);   // pikavalikon paikka (ruoka syödään valitessa)
       if (inp.consume('KeyT')) this.song();
       if (inp.consume('KeyQ')) this.dropSelected();
@@ -1202,8 +1216,9 @@ class Game {
     this.updateRockArt(dt);
     this.arrows.update(dt, this);
     // soihtu sammuu, kun se joutuu veteen (uidessa tai kun liekki painuu pinnan alle); uusi tuli nuotiosta
-    if (this.ui.selectedItem() === 'soihtu' && p.alive) {
-      const tm0 = p.model?.rp?.tools?.soihtu;
+    for (const left of [false, true]) {
+      if (!p.alive || (left ? p.left : this.ui.selectedItem()) !== 'soihtu') continue;
+      const tm0 = left ? p.model?.rp?.torchLm?.soihtu : p.model?.rp?.tools?.soihtu;
       let under = p.swimming;
       if (!under && tm0?.visible) {
         tm0.updateWorldMatrix(true, false);
@@ -1211,20 +1226,20 @@ class Game {
         under = !cave.inside && q.y < WATER_LEVEL && this.world.terrain.height(q.x, q.z) < WATER_LEVEL;
       }
       if (under) {
-        const s = this.inv.slots[this.ui.sel]; s.k = 'sammunutsoihtu'; this.inv.changed(); this.ui.inv(this.inv);
+        if (left) this.setLeft('sammunutsoihtu'); else { this.inv.slots[this.ui.sel].k = 'sammunutsoihtu'; this.inv.changed(); this.ui.inv(this.inv); }
         this.sfx.hiss();
         for (let i = 0; i < 10; i++) this.campfires.puff(p.pos.x + (Math.random() - 0.5) * 0.5, p.pos.y + 1.0 + Math.random() * 0.4, p.pos.z + (Math.random() - 0.5) * 0.5, 'steam');
         this.ui.toast('Soihtu sammui veteen. Sytytä se uudelleen nuotiosta.', 'bad');
       }
     }
     // soihtu kädessä: lämmin lepattava valo ja kipinöitä
-    const torch = this.ui.selectedItem() === 'soihtu' && !p.swimming && p.alive;
+    const torch = (this.torchLit() || !!this.nylky.torch) && !p.swimming && p.alive;
     if (torch && !this.torchLight) { this.torchLight = new THREE.PointLight(0xffa24a, 0, 20, 1.3); this.scene.add(this.torchLight); }
     if (this.torchLight) {
       const fl = 0.85 + Math.sin(this.sky.elapsed * 13) * 0.08 + Math.sin(this.sky.elapsed * 31) * 0.05;
       this.torchLight.intensity += ((torch ? 11 * fl : 0) - this.torchLight.intensity) * Math.min(1, dt * 8);
       // valo ja kipinät soihdun liekistä (mallin pää 0,57 m varren otteesta), muuten olan vierestä
-      const tm = this.nylky.torch || p.model?.rp?.tools?.soihtu, tp = (this._tp ||= new THREE.Vector3());
+      const tm = this.nylky.torch || (this.ui.selectedItem() !== 'soihtu' && p.torchL && p.model?.rp?.torchLm?.soihtu) || p.model?.rp?.tools?.soihtu, tp = (this._tp ||= new THREE.Vector3());
       if (tm?.visible) { tm.updateWorldMatrix(true, false); tm.localToWorld(tp.set(0, 0.6, 0)); }
       else tp.set(p.pos.x + Math.sin(p.facing + 0.6) * 0.45, p.pos.y + 1.6, p.pos.z + Math.cos(p.facing + 0.6) * 0.45);
       this.torchLight.position.set(tp.x, tp.y + 0.1, tp.z);
@@ -1260,7 +1275,7 @@ class Game {
       if (p.blocking || p.dodge) K.push(['Väistä', 'Väli']);
       if (!p.swimming) K.push([p.sneak ? 'Nouse' : 'Hiivi', 'Ctrl']);
       if (!p.swimming && !p.sneak) K.push(['Juokse', 'Shift']);
-      if (Object.keys(FOODS).some((k) => this.inv.count(k))) K.push(['Syö', 'F']);
+      if (LEFT_ITEMS.some((k) => this.inv.count(k))) K.push([p.left ? 'Vasen käsi tyhjäksi' : 'Vasempaan käteen', 'F']);
       if (!warm && this.inv.count('puu') >= 5 && this.inv.count('kivi') >= 3) K.push(['Nuotio', 'B']);
       if (this.blessed.has('vainamoinen') && this.songCd <= 0) K.push(['Laulu', 'T']);
       K.push(['Reppu', 'Tab']);

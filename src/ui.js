@@ -92,15 +92,17 @@ export class UI {
   }
   // pikavalikko = repun paikat 0–7
   inv(inv) {
-    const items = inv.slots.slice(0, HOTBAR_N).map((s) => (s ? { key: vkey(s), count: s.n } : null));
+    const p = this.g.player; if (p?.left && !inv.count(p.left)) p.left = null;   // vasemman käden esine annettiin pois tai putosi
+    const ls = this.g.leftSlot?.() ?? -1;
+    const items = inv.slots.slice(0, HOTBAR_N).map((s, i) => (s ? { key: vkey(s), count: s.n, on: i === ls } : null));
     this.hud.hotbarUpdate(items, this.sel);
     if (this.invui.open) this.invui.render();
   }
   // user: pelaaja valitsi itse (numeronäppäin tai napautus) -> ruoka syödään saman tien
   selectSlot(i, user = false) {
     if (!(i >= 0 && i < HOTBAR_N)) return;
-    this.sel = i;
     const k = this.g.inv.slots[i]?.k;
+    this.sel = i;
     if (user && k && FOODS[k]) this.g.eatItem(k, i);
   }
   // Ruokabonukset: kuvake sen palkin perässä, jota bonus pidentää (kestävyys tai elinvoima); kehä = jäljellä oleva aika
@@ -130,7 +132,8 @@ export class UI {
       el.title = `${ITEMS_NAME(b.k)}: ${Math.ceil(b.t / 60)} min jäljellä`;
     }
   }
-  selectedItem() { return this.g.inv.slots[this.sel]?.k || null; }
+  // oikean käden esine; vasempaan käteen otettu ei ole samalla oikeassa (ellei niitä ole kahta)
+  selectedItem() { const k = this.g.inv.slots[this.sel]?.k || null; return k && k === this.g.player?.left && this.g.inv.count(k) < 2 ? null : k; }
   prompt(text) {
     const el = this.$('prompt');
     this.set(el, 'innerHTML', text || '');

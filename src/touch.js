@@ -23,7 +23,7 @@ const BUTTONS = [
   ['dodge', 'VÄISTÖ', 'Dodge', ''],
   ['use', 'E', 'KeyE', ''],
   ['fire', 'NUOTIO', 'KeyB', ''],
-  ['eat', 'SYÖ', 'KeyF', ''],
+  ['eat', 'VASEN', 'KeyF', ''],   // kilpi tai soihtu vasempaan käteen (ruoka syödään napauttamalla ruutua)
   ['song', 'LAULU', 'KeyT', ''],
   ['run', 'JUOKSU', 'ShiftLeft', 'toggle'],
   ['sneak', 'HIIVI', 'Sneak', ''],

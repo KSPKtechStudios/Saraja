@@ -2,6 +2,15 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
+## [Julkaisematon]
+### Lisätty
+- **Puumiekka:** nopea kolmen iskun sarja, oma torjunta ja muita aseita pidempi aika oikea-aikaiseen torjuntaan.
+- **Puukilpi:** torjuu 92 % iskusta ja kuluttaa vähemmän kestävyyttä. Paljain käsin sillä voi työntää.
+- **Kivilapio ja kivikuokka:** mallit, reseptit ja omat iskut. Kaivaminen ja viljely tulevat myöhemmin.
+- **Vasen käsi:** kilven tai soihdun saa vasempaan käteen F:llä tai repussa hiiren oikealla. Soihtu valaisee, sammuu veteen ja pelottaa susia myös vasemmassa kädessä.
+### Muutettu
+- F ei enää syö. Ruoka syödään numeronäppäimellä tai repussa hiiren oikealla.
+
 ## [0.101.5] — 2026-12-22
 ### Korjattu
 - Hiidet, maahiset ja sudet eivät kulje seinien läpi. Iskut, puremat, kävyt ja nuolet pysähtyvät seinään. Hiisi tulee sisään avoimesta ovesta.

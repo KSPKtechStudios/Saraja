@@ -27,7 +27,7 @@ palvelinta. Peli tallentuu automaattisesti selaimen `localStorage`en.
 | Rulla | kameran etäisyys |
 | E | poimi marjat / herätä seita |
 | B | rakenna nuotio (5 puuta + 3 kiveä) |
-| F | syö marja (lakka ensin) |
+| F | kilpi tai soihtu vasempaan käteen tai pois (repussa hiiren oikea); ruoka syödään numeronäppäimellä |
 | Q | Pudota valittu esine maahan (repussa: osoittimen alta, Shift + Q koko pino, tai raahaa paneelien ohi) |
 | T | Väinämöisen laulu (siunauksen jälkeen) |
 | G | grafiikka: korkea / kevyt (jos peli nykii) |

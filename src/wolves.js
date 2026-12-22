@@ -143,7 +143,7 @@ export class WolfManager {
     const W = this.list.filter((w) => w.pack === P && !w.dead), p = player.pos;
     P.age += dt; P.t -= dt;
     let d = 1e9; for (const w of W) d = Math.min(d, Math.hypot(w.pos.x - p.x, w.pos.z - p.z));
-    const hs = Math.hypot(player.vel.x, player.vel.z), torch = game.ui.selectedItem() === 'soihtu', camp = fires.some((f) => Math.hypot(f.x - p.x, f.z - p.z) < 10);
+    const hs = Math.hypot(player.vel.x, player.vel.z), torch = game.torchLit(), camp = fires.some((f) => Math.hypot(f.x - p.x, f.z - p.z) < 10);
     const off = !player.alive || !!game.world.caves.inside || this.T.height(p.x, p.z) < -0.7;   // ei tavoitettavissa
     const sense = (night ? 34 : 27) * (player.sneak ? 0.45 : hs > 4.5 ? 1.15 : 1);
     if (P.mood === 'roam') {

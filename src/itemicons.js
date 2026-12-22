@@ -10,6 +10,9 @@ import { makeAxe, makeGroundAxe, makePick, hash } from './axe.js';
 import { makeAntler } from './antler.js';
 import { WOOD_MODELS } from './woodmodels.js';
 import { makeClub } from './club.js';
+import { makeSword } from './sword.js';
+import { makeShield } from './shield.js';
+import { makeShovel, makeHoe } from './digtools.js';
 import { ITEM_MODELS } from './itemmodels.js';
 import { BERRY_MODELS } from './berrymodels.js';
 import { makeSpear } from './spear.js';
@@ -238,6 +241,8 @@ MODELS.soihtu = () => makeTorch();
 MODELS.sammunutsoihtu = () => makeTorch(false);
 // kivipuukko (knife.js)
 MODELS.kivipuukko = () => makeKnife();
+// v0.101.6: puumiekka, puukilpi, kivilapio ja kivikuokka (sword.js, shield.js, digtools.js)
+Object.assign(MODELS, { puumiekka: makeSword, puukilpi: makeShield, kivilapio: makeShovel, kivikuokka: makeHoe });
 // v0.91.7: kivi omana mallinaan (stone.js, ITEM_MODELS.kivi)
 
 // kuvakkeen asento: pitkät esineet vinottain (varsi vasemmalta alhaalta oikealle ylös)
@@ -245,11 +250,12 @@ const POSE = {
   kivipuukko: [0, 0.45, -0.75], kivikirves: [0, 0.5, -0.75], hiottukirves: [0, 0.5, -0.75], sarvikuokka: [0, 0.5, -0.75], nuija: [0, 0.5, -0.75], vasara: [0, 0.5, -0.75], soihtu: [0, 0.4, -0.6], sammunutsoihtu: [0, 0.4, -0.6],
   sarvi: [0, 0.6, -0.35], kivi: [0.2, -0.35, 0], raakaliha: [0.6, 2.2, 0], paisti: [0.6, 2.2, 0], liha: [0.75, 0.5, 0], paistettuliha: [0.75, 0.5, 0], nahka: [0.75, 0.3, 0], hoyhen: [0, 0.25, -0.75], luu: [0, 0.4, -0.85], tuohi: [0.95, 0.35, 0], kvartsi: [0.55, 0.7, 0.35], pihka: [0.3, 0.5, 0],
   puu: [0.55, 0.3, -1.05], ydinpuu: [0.5, 0.45, -1.1], jalopuu: [0.45, -1.2, -1.0],
+  puumiekka: [0, 0.5, -0.75], puukilpi: [0.1, 0.35, 0], kivilapio: [0, -1.0, -0.75], kivikuokka: [0, 0.5, -0.75],
   keihas: [0, 0.3, -0.785], puunuoli: [0, 0.3, -0.785], jousi: [0, 0.2, -0.6],
 };
 
 // ohuet pitkät esineet paksunnetaan kuvakkeessa, muuten ne jäisivät yhden pikselin viivoiksi
-const THICK = { kivipuukko: 1.25, keihas: 1.5, puunuoli: 1.7, jousi: 1.8 };
+const THICK = { puumiekka: 1.15, kivilapio: 1.4, kivikuokka: 1.35, kivipuukko: 1.25, keihas: 1.5, puunuoli: 1.7, jousi: 1.8 };
 
 let R = null, scene, cam, holder;
 function setup() {

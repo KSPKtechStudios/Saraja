@@ -2,6 +2,13 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
+## 2026-12-22 — Tier 1 -esineet ja vasen käsi (julkaisematon, ohjeet 330-331)
+- Mallit: `src/sword.js`, `src/shield.js`, `src/digtools.js` (apuna `src/loft.js`). Asennot: `src/kilpi.js`, miekan sarja ja kuokka `src/torchfight.js`.
+- Vasen käsi on yksi tieto, `player.left` (tallennuksessa `vasen`). `toggleLeft` ja `leftSlot` (`src/main.js`). `selectedItem()` palauttaa null, kun ainoa valittu esine on vasemmassa kädessä.
+- Kun molemmat kädet ovat varatut (`TWO_HANDED`, uinti, nylkeminen), kilpi on selässä ja soihtu poissa ilman valoa.
+- Mitattu pelissä hiiteen: miekka 17, kilven työntö 8, lapio 14, kuokka 18. Kilpi päästää 20 vahingosta 1,6. Torjuntojen vanhat testit menivät läpi.
+- Kuokan isku ei toiminut torjunnan käsilaskulla (kyynärpää kääntyi), joten se on oma avainnettu liikkeensä.
+
 ## 2026-12-22 — Seinät, keihäs, nuotio ja sade (v0.101.5, ohjeet 328-329)
 Olennot käyttävät nyt samaa rakennusten törmäystä kuin pelaaja, ja iskuille on näköyhteystarkistus (`builds.wallBetween`). Nuotiolla on polttoaine (`campfires.burn`), joka tallentuu. Vanhojen tallennusten nuotiot saavat täyden yön puut. Työkalujen tier-periaate on suunnitelmassa.
 

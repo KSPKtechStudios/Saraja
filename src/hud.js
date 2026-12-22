@@ -738,6 +738,7 @@ export class PixelHud {
       g.font = `600 ${Math.round(4.4 * P)}px Cinzel, Georgia, serif`;
       g.fillStyle = on ? 'rgba(250,214,140,.9)' : 'rgba(226,210,180,.45)';
       g.fillText(String(i + 1), (x0 + 2) * P, (y0 + 1.6) * P);
+      if (it?.on) { g.fillStyle = '#e0a94e'; g.fillRect(Math.round((x0 + S - 5.2) * P), Math.round((y0 + 2.2) * P), Math.round(3 * P), Math.round(3 * P)); }   // käytössä (kilpi)
       if (it && it.count > 0) {
         g.font = `700 ${Math.round(6 * P)}px Cinzel, Georgia, serif`; g.textAlign = 'right'; g.textBaseline = 'alphabetic';
         g.lineWidth = Math.max(2, P * 1.2); g.strokeStyle = 'rgba(16,8,4,.9)';

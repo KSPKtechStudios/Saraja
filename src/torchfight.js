@@ -11,7 +11,8 @@ export const isTorch = (k) => k === 'soihtu' || k === 'sammunutsoihtu';
 export const isKnife = (k) => k === 'kivipuukko';
 export const oneHand = (k) => isTorch(k) || isKnife(k);   // yhden käden iskusarja (tämä tiedosto)
 export const isClub = (k) => k === 'nuija';
-export const flowing = (k) => oneHand(k) || isClub(k);   // iskut sarjana tämän tiedoston liikkeellä
+export const isSword = (k) => k === 'puumiekka';
+export const flowing = (k) => oneHand(k) || isClub(k) || isSword(k);   // iskut sarjana tämän tiedoston liikkeellä
 export const TORCH_CHAIN = 1.2, CLUB_CHAIN = 1.44;   // tästä eteenpäin seuraava huitaisu voi alkaa
 const UP = 0.48, HIT = 0.92, END = 1.14, BACK = 0.72;   // nosto, osuma, läpiviennin loppu ja paluun kesto (swingT-yksikköä)
 const cl = (x) => Math.min(1, Math.max(0, x)), ease = (x) => { const t = cl(x); return t * t * (3 - 2 * t); };
@@ -54,6 +55,24 @@ const MAULS = [
     hit: { olka: [0.8, 0.02, -0.5], kyyn: [0.9, -0.2, -0.3], varsi: [0.8, 0.05, 0.5] },
     end: { olka: [0.6, 0.02, -0.8], kyyn: [0.82, -0.28, -0.46], varsi: [0.88, 0, 0.22] }, tw: [-0.16, 0.12, 0.1], ln: [-0.14, 0.28, 0.36] },
 ];
+// Puumiekka: pitkä lapa piirtää kaaren. Viisto isku olalta alas, nouseva takaisku vasemmalta ylös ja pitkä pisto koko vartalolla.
+const CUTS = [
+  { up: { olka: [0.46, 0.62, -0.16], kyyn: [0.04, 0.2, 0.98], varsi: [-0.7, 0.3, 0.64] },
+    hit: { olka: [0.76, 0.16, -0.56], kyyn: [0.94, -0.12, -0.12], varsi: [0.76, -0.26, 0.6] },
+    end: { olka: [0.54, -0.04, -0.8], kyyn: [0.7, -0.62, -0.34], varsi: [0.4, -0.86, 0.22] }, tw: [-0.38, 0.28, 0.48], ln: [-0.05, 0.15, 0.2] },
+  { up: { olka: [0.6, -0.14, -0.74], kyyn: [0.42, -0.84, -0.16], varsi: [-0.12, -0.86, 0.36] },
+    hit: { olka: [0.8, 0.2, -0.48], kyyn: [0.95, 0.06, 0.2], varsi: [0.74, 0.02, 0.68] },
+    end: { olka: [0.52, 0.66, -0.2], kyyn: [0.52, 0.6, 0.6], varsi: [0.16, 0.5, 0.86] }, tw: [0.46, -0.1, -0.38], ln: [0.16, 0.1, -0.02] },
+  { up: { olka: [0.02, 0.4, -0.9], kyyn: [0.94, -0.12, 0], varsi: [0.84, -0.1, 0.5] },
+    hit: { olka: [0.9, 0.02, -0.34], kyyn: [0.98, -0.1, -0.02], varsi: [0.88, -0.08, 0.44] },
+    end: { olka: [0.62, 0.14, -0.74], kyyn: [0.95, -0.08, -0.04], varsi: [0.8, -0.06, 0.56] }, tw: [-0.42, 0.46, 0.18], ln: [-0.04, 0.28, 0.14] },
+];
+// Kivikuokka: nosto olan yli, isku maahan selkä kumarassa ja veto itseä kohti. Vasen käsi pitää varren tyvestä.
+const HOE = [
+  { up: { olka: [0.72, 0.42, 0.12], kyyn: [0.3, -0.12, 1], varsi: [-0.4, 0.06, 1.15] },
+    hit: { olka: [0.62, 0.02, -0.78], kyyn: [0.5, -0.16, -0.88], varsi: [1, -0.06, -0.78] },
+    end: { olka: [0.3, 0.08, -0.95], kyyn: [0.36, -0.1, -0.92], varsi: [0.92, -0.06, -0.72] }, tw: [-0.2, 0.06, 0], ln: [-0.08, 0.92, 0.84] },
+];
 const KBLOCK = { olka: [0.5, 0.2, -0.84], kyyn: [0.74, -0.5, 0.42], varsi: [0.1, -0.52, 0.85] };   // terä rinnan edessä poikittain, vasen kyynärvarsi kilpenä
 const KREADY = { olka: [0.3, 0.26, -0.92], kyyn: [0.92, -0.1, 0.12], varsi: [0.7, -0.1, 0.72] };
 const BLOCK = { olka: [0.84, -0.16, -0.44], kyyn: [0.9, -0.36, -0.06], varsi: [0.62, -0.3, 0.62] };
@@ -62,9 +81,9 @@ export const mixArm = (a, b, k) => { const o = {}; for (const n of ['olka', 'kyy
 const m1 = (a, b, k) => a + (b - a) * k;
 // asento yhtenä 11 luvun rivinä: olka, kyyn, varsi, vartalon kierto ja kumarrus
 const flat = (P, tw, ln) => [...P.olka, ...P.kyyn, ...P.varsi, tw, ln], pose = (x) => ({ olka: x.slice(0, 3), kyyn: x.slice(3, 6), varsi: x.slice(6, 9) });
-const KEYS = [...SWINGS, ...STABS, ...MAULS].map((S) => ['up', 'hit', 'end'].map((n, i) => flat(S[n], S.tw[i], S.ln[i])));   // 0-2 soihtu, 3-5 puukko, 6-8 nuija
+const KEYS = [...SWINGS, ...STABS, ...MAULS, ...CUTS, ...HOE].map((S) => ['up', 'hit', 'end'].map((n, i) => flat(S[n], S.tw[i], S.ln[i])));   // 0-2 soihtu, 3-5 puukko, 6-8 nuija, 9-11 puumiekka, 12 kivikuokka
 // [noston loppu, läpiviennin loppu, paluun kesto]: nuijan nosto on pitkä, isku kiihtyy nopeasti ja paino vie vielä osuman jälkeen
-const TIME = KEYS.map((_, i) => i > 5 ? [0.54, 1.26, 0.8] : [UP, END, BACK]);
+const TIME = KEYS.map((_, i) => i > 11 ? [0.54, 1.2, 0.34] : i > 8 ? [0.5, 1.18, 0.74] : i > 5 ? [0.54, 1.26, 0.8] : [UP, END, BACK]);
 export const knifeReady = () => KREADY;
 // käyrä paikasta a (vauhti va) paikkaan b (vauhti vb) ajassa T
 const herm = (a, va, b, vb, T, u) => { const u2 = u * u, u3 = u2 * u; return a * (2 * u3 - 3 * u2 + 1) + va * T * (u3 - 2 * u2 + u) + b * (3 * u2 - 2 * u3) + vb * T * (u3 - u2); };
@@ -86,7 +105,7 @@ export function torchMotion(rp, sw, base, baseW, dt) {
       M.id = sw.id; M.f = M.x; M.l0 = M.l;
       M.fv = M.v.map((v) => Math.max(-3, Math.min(3, v / sw.rate)));
     }
-    l = m1(M.l0, 1, ease(t / 0.3));
+    l = m1(M.l0, 1, ease(t / (sw.kind > 8 ? 0.46 : 0.3)));   // miekka ja kuokka nousevat alhaalta asti: ei nykäystä
     if (t < UP) x = M.f ? M.f.map((a, i) => herm(a, M.fv[i], up[i], 0, UP, t / UP)) : up;
     else if (t < HIT) x = up.map((a, i) => herm(a, 0, hit[i], V[i], HIT - UP, (t - UP) / (HIT - UP)));
     else x = hit.map((a, i) => herm(a, V[i], end[i], 0, END - HIT, cl((t - HIT) / (END - HIT))));
@@ -101,7 +120,7 @@ export function torchMotion(rp, sw, base, baseW, dt) {
   const w = Math.max(baseW, l);
   if (dt > 0) M.v = M.x ? x.map((a, i) => (a - M.x[i]) / dt) : new Array(11).fill(0);
   M.x = w > 0.3 ? x : null; M.l = l;
-  const two = !!sw && sw.kind === 8 && sw.t < 1.22;   // vasen käsi mukaan varteen vain murskaavassa iskussa
+  const two = !!sw && ((sw.kind === 8 && !sw.kilpi && sw.t < 1.22) || (sw.kind === 12 && sw.t < 1.26));   // vasen käsi mukaan varteen vain murskaavassa iskussa
   M.two = cl((M.two || 0) + dt / (two ? 0.2 : -0.24));
   return { P: pose(x), tw: x[9], ln: x[10], w, l, two: ease(M.two) };
 }

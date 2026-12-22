@@ -19,7 +19,7 @@
 1. **Syöminen** (ruokapaikat elinvoimapalkin päällä, 3 kpl)
    - [x] Ruoka täyttää paikan: lisää enimmäiselinvoimaa ja -kestävyyttä määräajaksi; vaikutus hiipuu loppua kohti; samaa tai eri ruokaa
    - [ ] Ilman ruokaa pieni perustaso (esim. 40 elinvoimaa / 60 kestävyyttä), vatsa täynnä selvästi enemmän
-   - [ ] Pikselikuvakkeet paikoissa + kehän muotoinen ajastin; syönti F:llä tai repusta
+   - [ ] Pikselikuvakkeet paikoissa + kehän muotoinen ajastin; syönti numeronäppäimellä tai repusta
    - [ ] Ruokia: marjat (mustikka, vadelma, lakka), sienet, paistettu liha, pettuleipä, mesi; kypsennys nuotiolla
 2. **Metsästys ja saaliit** (ruoan ja materiaalien lähde)
    - [x] Eläimet kaadettavissa: jänis, peura, hirvi -> liha, nahka, luu, sarvi

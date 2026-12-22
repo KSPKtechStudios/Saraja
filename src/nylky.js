@@ -56,7 +56,7 @@ export class Nylky {
     const Q = V().set(cx + nx * q, C.y + hq, cz + nz * q);
     this.job = this.last = { o, kind, S, s, big, bird: kind === 'lintu', Q, x: cx + nx * off, z: cz + nz * off, face: Math.atan2(-nx, -nz), phase: 'go', t: 0, c: 0, n: -1 };
     if (p.sneak) p.setSneak(false);
-    if (!this.torch && g.ui.selectedItem() === 'soihtu') {   // palava soihtu pistetään maahan viereen siksi aikaa
+    if (!this.torch && (g.ui.selectedItem() === 'soihtu' || p.torchL === 'soihtu')) {   // palava soihtu pistetään maahan viereen siksi aikaa
       const t = this.torch = makeTorch(), sx = this.job.x + nz * 0.62 + nx * 0.1, sz = this.job.z - nx * 0.62 + nz * 0.1;
       t.position.set(sx, g.world.ground.height(sx, sz) + 0.16, sz); t.rotation.set(0.07, 0, 0.09); g.scene.add(t);
     }

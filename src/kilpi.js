@@ -1,0 +1,78 @@
+// Kilpi vasemmassa kädessä sekä lapion ja kuokan kahden käden isku. Asennot kuten axe.js GUARDS: vartalon suunnissa
+// [eteen, oikealle, ylös] hartioiden keskeltä. Aika t on player.js:n swingT (0-1,5, osuma 0,92).
+import { shieldArm } from './axe.js';
+
+export const LEFT_ITEMS = ['puukilpi', 'soihtu', 'sammunutsoihtu'];   // vasempaan käteen (F)
+
+export const isDig = (k) => k === 'kivilapio' || k === 'kivikuokka';
+// näiden kanssa vasen käsi on varattu, joten kilpi on selässä
+export const TWO_HANDED = new Set(['kivikirves', 'hiottukirves', 'sarvikuokka', 'keihas', 'jousi', 'kivilapio', 'kivikuokka']);
+
+const cl = (x) => Math.min(1, Math.max(0, x)), ease = (x) => { const t = cl(x); return t * t * (3 - 2 * t); };
+// Käyrä avainkohtien [t, arvot...] läpi ilman ylitystä: vauhti on jatkuva, ääripäissä nolla
+function curve(K, t) {
+  const n = K.length; if (t <= K[0][0]) return K[0].slice(1); if (t >= K[n - 1][0]) return K[n - 1].slice(1);
+  let i = 0; while (K[i + 1][0] < t) i++;
+  const slope = (a, j) => (K[a + 1][j] - K[a][j]) / (K[a + 1][0] - K[a][0]);
+  const vel = (a, j) => { if (a === 0 || a === n - 1) return 0; const p = slope(a - 1, j), q = slope(a, j); return p * q <= 0 ? 0 : 2 * p * q / (p + q); };
+  const T = K[i + 1][0] - K[i][0], u = (t - K[i][0]) / T, u2 = u * u, u3 = u2 * u;
+  return K[i].slice(1).map((_, m) => { const j = m + 1; return K[i][j] * (2 * u3 - 3 * u2 + 1) + vel(i, j) * T * (u3 - 2 * u2 + u) + K[i + 1][j] * (3 * u2 - 2 * u3) + vel(i + 1, j) * T * (u3 - u2); });
+}
+
+// ---------- Kilpi ----------
+// p = nyrkin paikka (m), f = kämmenen suunta ranteesta rystysiin, h = kilven yläreunan suunta
+const VALMIUS = { p: [0.3, -0.24, -0.2], f: [0.45, 0.88, 0.06], h: [-0.12, 0, 1] };      // vartalon edessä vasemmalla, kun oikea käsi lyö
+const SUOJA = { p: [0.37, -0.05, -0.05], f: [0.06, 1, 0.12], h: [-0.16, -0.1, 1] };       // rinnan ja leuan edessä, silmät näkevät yli
+// työntö: [t, eteen, oikealle, ylös, f eteen, f oikealle, h eteen, vartalon kierto, kumarrus]
+const TYONTO = [
+  [0, 0.3, -0.24, -0.2, 0.45, 0.88, -0.12, 0, 0], [0.5, 0.2, -0.17, -0.13, 0.25, 0.95, -0.2, 0.34, -0.05], [0.92, 0.47, -0.02, -0.04, 0.3, 0.95, 0.06, -0.3, 0.2],
+  [1.08, 0.5, 0, -0.05, 0.32, 0.95, 0.1, -0.34, 0.22], [1.5, 0.3, -0.24, -0.2, 0.45, 0.88, -0.12, 0, 0],
+];
+export function bashMotion(t) {
+  const [a, b, c, fe, fo, he, tw, ln] = curve(TYONTO, t);
+  return { S: { p: [a, b, c], f: [fe, fo, 0.06], h: [he, 0, 1] }, tw, ln, w: ease(t / 0.25) * (1 - ease((t - 1.12) / 0.38)) };
+}
+export function bashLegs(t) {
+  const back = ease(t / 0.5), go = ease((t - 0.46) / 0.5), off = ease((t - 1.08) / 0.42);
+  return [ease(t / 0.3) * (1 - off), (-0.4 * back + 1.5 * go) * (1 - off), (0.03 * back + 0.05 * go) * (1 - off)];
+}
+const mix = (A, B, k) => { const o = {}; for (const n of ['p', 'f', 'h']) o[n] = A[n].map((v, i) => v + (B[n][i] - v) * k); return o; };
+// block = suojan paino, ready = lyövän käden aikainen valmius, bash = työntö tai null, hit = osuma suojaan (+) tai torjunnan sysäys (-)
+export function shieldPose(rp, facing, block, ready, bash, hit, clock) {
+  let S = mix(VALMIUS, SUOJA, block), w = Math.max(block, ready);
+  if (bash) { S = mix(S, bash.S, bash.w); w = Math.max(w, bash.w); }
+  const br = Math.sin(clock * 2) * 0.005 * block;
+  S.p = [S.p[0] - 0.1 * hit * block, S.p[1], S.p[2] + br - 0.03 * hit * block]; S.h = [S.h[0] - 0.22 * hit * block, S.h[1], S.h[2]];
+  shieldArm(rp, facing, w, S, clock);
+}
+
+// ---------- Soihtu vasemmassa kädessä ----------
+// Kannetaan pystyssä edessä vasemmalla, kaukana hiuksista. Torjunnassa liekki työnnetään esteeksi eteen ja se keinuu hitaasti.
+const KANTO = { p: [0.36, -0.27, -0.27], f: [0.86, 0.3, 0.12], h: [0.1, -0.1, 1] };
+const ESTE = { p: [0.54, -0.1, -0.12], f: [0.72, 0.62, 0.05], h: [0.3, 0.3, 0.9] };
+export function torchPoseL(rp, facing, w, block, hit, clock) {
+  const S = mix(KANTO, ESTE, block), C = rp.carry || { f: 0, u: 0, vf: 0 }, k = 1 - block, c1 = (x, m) => Math.max(-m, Math.min(m, x || 0));
+  const s = Math.sin(clock * 1.7) * block, z = Math.sin(clock * 1.25 + 2) * block;
+  S.p = [S.p[0] - 0.12 * c1(C.f, 0.5) * k - 0.1 * hit * block, S.p[1] + 0.05 * s, S.p[2] + 0.06 * c1(C.u, 0.5) * k + 0.02 * z + Math.sin(clock * 2) * 0.004];
+  S.h = [S.h[0] + 0.03 * c1(C.vf, 3) * k - 0.35 * hit * block, S.h[1] + 0.22 * s, S.h[2]];
+  shieldArm(rp, facing, w, S, clock);
+}
+
+// ---------- Lapio (kuokan isku on torchfight.js:ssä) ----------
+// [t, c eteen, c oikealle, c ylös, varsi eteen, oikealle, ylös, terä eteen, oikealle, ylös, vartalon kierto, kumarrus]
+const LAPIO = [
+  [0, 0.32, 0.08, -0.45, 0.85, -0.2, -0.4, 0.5, 0, 0.85, 0, 0],
+  [0.5, 0.24, 0.12, -0.33, 0.62, -0.16, -0.66, 0.74, 0, 0.66, -0.22, 0.1],       // vedetään taakse, kärki maata kohti
+  [0.92, 0.46, 0.05, -0.52, 0.52, -0.12, -0.84, 0.84, 0, 0.52, 0.04, 0.46],          // lapa painuu maahan
+  [1.02, 0.46, 0.05, -0.55, 0.56, -0.12, -0.82, 0.82, 0, 0.56, 0.06, 0.5],
+  [1.26, 0.38, 0, -0.4, 0.93, -0.3, -0.18, 0.2, 0, 0.98, 0.2, 0.26],                // väännetään ja nostetaan
+  [1.5, 0.32, 0.08, -0.45, 0.9, -0.24, -0.2, 0.3, 0, 0.95, 0, 0],
+];
+export function digMotion(t) {
+  const x = curve(LAPIO, t);
+  return { G: { c: x.slice(0, 3), dir: x.slice(3, 6), e: x.slice(6, 9), gripR: -0.4, gripL: -0.04 }, tw: x[9], ln: x[10], w: ease(t / 0.28) * (1 - ease((t - 1.2) / 0.3)) };
+}
+export function digLegs(t, held) {
+  const go = ease((t - 0.5) / 0.45), back = held === 'kivikuokka' ? ease(t / 0.55) * 0.4 : 0.15 * ease(t / 0.5), off = ease((t - 1.1) / 0.4);
+  return [ease(t / 0.3) * (1 - off), (-back + 1.1 * go) * (1 - off), (held === 'kivikuokka' ? 0.24 : 0.13) * go * (1 - off)];
+}
