@@ -11,6 +11,7 @@ import { Drops } from './drops.js';
 import { Maahiset, loadMaahinenModel } from './maahinen.js';
 import { AnimalManager, loadAnimalModels } from './animals.js';
 import { HareManager, loadHareModel } from './hares.js';
+import { WolfManager, loadWolfModel } from './wolves.js';
 import { BuildUI } from './buildui.js';
 import { Arrows } from './arrows.js';
 import { GameMap } from './map.js';
@@ -198,6 +199,7 @@ class Game {
     this.hiisi = new HiisiManager(this.scene, this.world, this.particles, this.sfx);
     this.animals = new AnimalManager(this.scene, this.world);
     this.hares = new HareManager(this.scene, this.world);
+    this.wolves = new WolfManager(this.scene, this.world, this.particles, this.sfx);
     this.birds = new SkyBirds(this.scene, this.world);
     this.wild = new WildBirds(this.scene, this.world, this.particles, this.sfx);
     this.drops = new Drops(this.scene, this.world, this.particles); this.drops.load(save?.drops);
@@ -604,6 +606,11 @@ class Game {
       if (h.dead) continue;
       const dx = h.pos.x - p.pos.x, dz = h.pos.z - p.pos.z, d = Math.hypot(dx, dz);
       if (d < reach && (dx * fx + dz * fz) / Math.max(d, 0.01) > 0.3) { this.hares.damage(h, dmg, p.pos.x, p.pos.z, this); return; }
+    }
+    for (const w of this.wolves.list) {
+      if (w.dead) continue;
+      const dx = w.pos.x - p.pos.x, dz = w.pos.z - p.pos.z, d = Math.hypot(dx, dz) - 0.35;
+      if (d < reach && (dx * fx + dz * fz) / Math.max(Math.hypot(dx, dz), 0.01) > 0.3) { this.wolves.damage(w, dmg, fx, fz, this); return; }
     }
     for (const m of this.maahiset.list) {
       if (m.dead || m.st === 'dive') continue;
@@ -1075,6 +1082,7 @@ class Game {
       this.hiisi.update(dt, p, this.sky.isNight, this.campfires.list, this);
       this.animals.update(dt, p, this.camera, this);
       this.hares.update(dt, p, this.camera);
+      if (this.dev?.noFoes) this.wolves.clear(); else this.wolves.update(dt, p, this);
       this.wild.update(dt, p, this.sky);
       this.maahiset.update(dt, p, this);
       this.birds.update(dt, p, this.sky, this.weather.cur, this.biome);
@@ -1358,7 +1366,7 @@ class Game {
     if (this.buildOpen && !playing) this.toggleBuild(false);
     if (this.mapOpen && !playing) this.toggleMap(false);
     if (playing) this.updateGame(dt);
-    else if (this.state === 'dead') { this.player.ragdollTick(dt, this); this.hiisi.update(dt, this.player, this.sky.isNight, this.campfires.list, this); this.animals.update(dt, this.player, this.camera, this); }
+    else if (this.state === 'dead') { this.player.ragdollTick(dt, this); this.hiisi.update(dt, this.player, this.sky.isNight, this.campfires.list, this); this.wolves.update(dt, this.player, this); this.animals.update(dt, this.player, this.camera, this); }
     const cave = this.world.caves;
     cave.update(this.paused ? 0 : dt, this.player.pos, this.particles);
     this.sky.cave = this.post.cave = cave.k;
@@ -1430,6 +1438,7 @@ Promise.all([
   loadHiisiModel().catch((e) => console.error('Hiiden lataus epäonnistui', e)),
   loadMaahinenModel().catch((e) => console.error('Maahisen lataus epäonnistui', e)),
   loadBirdModel().catch((e) => console.error('Lintujen lataus epäonnistui', e)),
+  loadWolfModel().catch((e) => console.error('Suden lataus epäonnistui', e)),
   loadHareModel().catch((e) => console.error('Jäniksen lataus epäonnistui', e)),
 ])
   .finally(() => { window.__saraja = new Game(); });

@@ -292,3 +292,12 @@ Kuu on kalevalainen tulkinta: kultainen tai hopeinen, "kumottava" elävä kiekko
 ## Maahisten määrä ja yön värit (ohjeet 296 ja 297)
 - Maahiset ovat yön väkeä: yöllä enintään 3 mätästä, noin 4 kohtaamista 10 minuutissa. Päivällä harvinainen, yksi mätäs noin 3–7 minuutin välein.
 - Yöllä värit haalistuvat vain aivan pimeimmissä kohdissa ja lievästi.
+
+## Susi (ohjeet 299-301)
+- **Rooli:** yön pelote, haaste ja kiusa. Ei pudota toistaiseksi mitään, ja ruumis vajoaa maahan.
+- **Missä:** havumetsät ja vaarat, harvemmin lehto ja aarnimetsä. Niitylle eksytään vain yöllä silloin tällöin. Aloitusniitylle ei koskaan.
+- **Lauma:** yleensä 2-4 sutta, joskus yksinäinen. Kerrallaan ympärillä on yksi lauma.
+- **Päivällä** arka: katsoo kaukaa ja väistyy. Puolustautuu, jos sitä lyö.
+- **Yöllä** saartaa, murisee varoitukseksi ja puree vuorotellen. Juokseminen rohkaisee, soihtu hidastaa, nuotiolle ei tulla. Pakoon pääsee, koska susi väsyy.
+- **Ulvonta** yöllä silloin tällöin, täysikuun aikaan noin kaksi kertaa useammin.
+- **Liikkeet:** mallin omat seisonta, kävely, ravi, murina ja puraisu. Laukka, ulvonta, osuma ja kaatuminen lasketaan (`src/susigait.js`).

@@ -62,6 +62,11 @@ export class Arrows {
       if (b.dead) continue;
       if ((p.x - b.pos.x) ** 2 + (p.y - b.pos.y - 0.12 * b.s) ** 2 + (p.z - b.pos.z) ** 2 < (0.2 + 0.12 * b.s) ** 2) { game.wild.damage(b, DMG, p.x - a.vel.x, p.z - a.vel.z, game, a.vel); return 'gone'; }
     }
+    for (const w of game.wolves.list) {
+      if (w.dead) continue;
+      const fx = Math.sin(w.facing), fz = Math.cos(w.facing), ox = p.x - w.pos.x, oz = p.z - w.pos.z, u = Math.max(-0.4, Math.min(0.55, ox * fx + oz * fz)) * w.s;   // vartalo on pitkulainen
+      if ((ox - fx * u) ** 2 + (oz - fz * u) ** 2 + (p.y - w.pos.y - 0.62 * w.s) ** 2 < (0.36 * w.s) ** 2) { const l = Math.hypot(a.vel.x, a.vel.z) || 1; game.wolves.damage(w, DMG, a.vel.x / l, a.vel.z / l, game); return 'gone'; }
+    }
     for (const m of game.maahiset.list) {
       if (m.dead || m.st === 'dive') continue;
       const low = m.st === 'mound' || m.st === 'hide';

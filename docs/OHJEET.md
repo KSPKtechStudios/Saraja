@@ -675,3 +675,5 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
 297. "Ja vielä yksi huomio, että onko mustavalkoisuusefekti öisin vähän liian voimakas?"
 298. "Ja voiko vielä esim. juoksu- ja hyppyanimaatioita hieman tviikata? Ne on tosi hyvin jo perusluonteeltaan ja näin, mutta pientä hiomista: tehdä animaatioista smoothimpia ja eläväisempiä, tämmöisiä pieniä asioita."
 299. (Susi.zip) "Siinä on susi kuule metsiin (näitä eksyy öisin silloin tällöin niityillekin)."
+300. "Tehään nyt niin, että se (susi) ei alustavasti droppaa mitään, vaan on vaan pelotteena / yöajan haasteena ja kiusana pelaajalle."
+301. "Ja ne on usein 2-4 laumoissa, joskus ulvovat (täysikuun aikaan enemmän)."

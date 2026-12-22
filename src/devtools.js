@@ -51,7 +51,7 @@ export class DevTools {
       <section><h4>Maailma</h4>
         <div class="row">${BIOMES.map(([n, b]) => `<button data-b="${b}">${n}</button>`).join('')}</div>
         <div class="row"><button id="dv-spawn">Aloituspaikka</button><button id="dv-seita">Lähin seita</button><button data-luola="0">Pieni luola</button><button data-luola="1">Suuri luola</button><button id="dv-cliff">Lähin kallio</button><button id="dv-vein">Lähin kvartsisuoni</button><button id="dv-art">Lähin kalliomaalaus</button><button id="dv-awake">Herätä seidat</button></div>
-        <div class="row"><button id="dv-hiisi">Kutsu hiisi</button><button id="dv-clear">Poista hiidet</button><button id="dv-maahinen">Maahinen (mätäs)</button></div>
+        <div class="row"><button id="dv-hiisi">Kutsu hiisi</button><button id="dv-clear">Poista hiidet</button><button id="dv-susi">Susilauma</button><button id="dv-maahinen">Maahinen (mätäs)</button></div>
         <div class="row"><button id="dv-hirvi">Kutsu hirvi</button><button id="dv-peura">Kutsu peuroja</button><button id="dv-noanim">Poista eläimet</button></div>
         <div class="row"><button id="dv-lintu">Taivaan lintu</button><button id="dv-aura">Lintuaura</button></div>
         <div class="row">Linnut: ${['harakka', 'varis', 'korppi', 'kuukkeli', 'teeri', 'rastas'].map((k) => `<button data-lintu="${k}">${k}</button>`).join('')}</div>
@@ -141,6 +141,7 @@ export class DevTools {
       const h = game.hiisi.list[game.hiisi.list.length - 1];
       if (h) { h.pos.x = p.x + Math.sin(game.player.facing) * 10; h.pos.z = p.z + Math.cos(game.player.facing) * 10; }
     };
+    $('dv-susi').onclick = () => { const p = game.player; game.wolves.clear(); game.wolves.spawnPack(p.pos.x + Math.sin(p.facing) * 24, p.pos.z + Math.cos(p.facing) * 24, 3, p.facing + Math.PI); };
     $('dv-maahinen').onclick = () => { const p = game.player, M = game.maahiset; M.calm = 0; M.spawn(p.pos.x + Math.sin(p.facing) * 7, p.pos.z + Math.cos(p.facing) * 7); };
     $('dv-clear').onclick = () => game.hiisi.clearAll();
     // eläimet 18 m pelaajan eteen (myös niitylle, vaikka ne muuten elävät vain metsissä)
@@ -156,7 +157,7 @@ export class DevTools {
     $('dv-lintu').onclick = () => game.birds.spawn('pieni', game.player.pos, true);
     for (const b of el.querySelectorAll('[data-lintu]')) b.onclick = () => { const p = game.player.pos, a = game.camYaw; for (let k = 0; k < 20 && !game.wild.spawnFlock(b.dataset.lintu, p.x + Math.sin(a + k * 0.3) * 30, p.z + Math.cos(a + k * 0.3) * 30); k++); };
     $('dv-aura').onclick = () => game.birds.spawn('aura', game.player.pos, true);
-    $('dv-noanim').onclick = () => { game.animals.clear(); game.hares?.clear(); game.wild?.clear(); game.maahiset?.clear(); };
+    $('dv-noanim').onclick = () => { game.animals.clear(); game.hares?.clear(); game.wild?.clear(); game.maahiset?.clear(); game.wolves?.clear(); };
     el.addEventListener('mousedown', (e) => e.stopPropagation());
   }
 
