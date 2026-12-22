@@ -170,3 +170,9 @@ Kuu on kalevalainen tulkinta: kultainen tai hopeinen, "kumottava" elävä kiekko
 - **Astiat ja täyttö (v0.91.7):** täytetty astia ei ole oma esineensä, vaan saman esineen muoto. Tuohiastian sisältö (nyt vesi) on repun paikan tieto, ja uusia sisältöjä lisätään FILLS-tauluun.
 - Tasojen tuntu: kivikirves on kyhätty (kiero risu, naru). Kvartsikirves on jalompi: suora, osin kuorittu varsi ja paksunnettuun päähän kiilattu, hiottu terä ilman narua.
 
+
+## Esineiden otteet ja kanto (tulossa)
+- **Periaate:** kantava käsi ei ole jäykkä. Animaation oma käsivarren heilahdus siirtyy jousen kautta kantoasentoon (`carrySway`, `carryArm` tiedostossa src/fight.js). Uusi ote on uusi asento-funktio: olkavarren, kyynärvarren ja varren suunta.
+- **Soihtu:** pystyssä pään sivulla. Käsi pumppaa juostessa ja nousee hypyssä, ja soihdun pää jää liikkeestä hieman jälkeen.
+- **Nuija:** paino lepää oikealla olalla paikallaan ja kävellessä. Juostessa, hypätessä ja hiipiessä nuija on irti olalta. Suojassa se on vinosti kasvojen edessä.
+- **Seuraavaksi:** nuijan oma iskuanimaatio (nyt sama kuin kirveellä), sitten muiden aseiden ja työkalujen otteet ja iskut.

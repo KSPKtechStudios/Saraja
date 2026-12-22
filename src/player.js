@@ -7,7 +7,7 @@ import { playerModel, playerRP } from './models.js';
 import { wetU, wetify } from './wet.js';
 import { HP_REGEN } from './food.js';
 import { swimBody, swimLimbs, swimSurge, swimDepth, wipeFace } from './swim.js';
-import { fightBody, fightArms, fists, bones, torchArm, punchDrive, twistSplit, PUNCH_T, PUNCH_HIT, PUNCH_RATE } from './fight.js';
+import { fightBody, fightArms, fists, bones, carrySway, carryArm, torchPose, clubPose, punchDrive, twistSplit, PUNCH_T, PUNCH_HIT, PUNCH_RATE } from './fight.js';
 import { makeAxe, makeGroundAxe, makePick, attachTool, restoreTools, swingBody, swingArms, swingDrive, swingDip, swingPhase, SWING_T, SWING_HIT } from './axe.js';
 // Kirves on raskas työkalu: heilautus 1,5 s / 1,2 = 1,25 s, ja yksi isku vie 8 kestävyyttä (nyrkki 3).
 const SWING_RATE = 1.2, SWING_ST = 18, PUNCH_ST = 7;   // kestävyyden hinta: kirveen huitaisu raskas, nyrkkilyönti kohtalainen
@@ -1128,7 +1128,7 @@ export class Player {
         // vuorottelu: sama liike ei toistu peräkkäin, ja rapsutus tulee vähintään joka toisella kerralla
         // (ennen puhdas arpa: pitkä tympääntyminen saattoi toistua monesti ja rapsutus jäädä näkemättä)
         const prev = rp.lastAct;
-        const opts = prev === 'scratch' ? ['look', 'bored'] : ['scratch'];
+        const opts = this.heldItem === 'soihtu' || this.heldItem === 'nuija' ? ['look'] : prev === 'scratch' ? ['look', 'bored'] : ['scratch'];   // kantava käsi ei voi rapsuttaa eikä mennä puuskaan
         const type = opts[(Math.random() * opts.length) | 0];
         rp.lastAct = type;
         const side = Math.random() < 0.5 ? 1 : -1;
@@ -1306,6 +1306,7 @@ export class Player {
       m.root.updateMatrixWorld(true);
       fightArms(rp, this.facing, rp.guardW * dry, rp.blockW * dry, P, this.time, rp.flinch);   // paino max(asento, suoja): ei notkahdusta siirtymässä
     }
+    m.root.updateMatrixWorld(true); carrySway(rp, this.facing, dt);   // käsivarren oma heilahdus talteen ennen esineen kantoa
     // Kirveen (ja muiden varrellisten) heilautus: vartalo, oikea käsi kaarella ja vasen tasapainona (src/axe.js)
     if (this.swingT >= 0 && dry > 0.01) {
       m.root.updateMatrixWorld(true);
@@ -1321,10 +1322,16 @@ export class Player {
     const mk = HELD_MODELS[held];
     if (mk && !rp.tools?.[held]) { let h = null; rp.model.traverse((o) => { if (!h && o.isBone && o.name.endsWith('_hand_r')) h = o; }); if (h) attachTool(rp, h, held, mk); }
     if (rp.tools) for (const k in rp.tools) rp.tools[k].visible = k === held && !this.swimming;
-    // soihtu korkealla pystyssä, kun sillä ei lyödä eikä suojata (src/fight.js torchArm)
+    // soihtu korkealla pystyssä, kun sillä ei lyödä eikä suojata (src/fight.js torchPose, carryArm)
     const torchUp = held === 'soihtu' && this.swingT < 0 && !this.swimming && !this.punch && Math.max(rp.guardW || 0, rp.blockW || 0) < 0.05;
     rp.torchP = ramp(rp.torchP, torchUp, 0.3, 0.15);
-    if (rp.torchP * dry > 0.01) { m.root.updateMatrixWorld(true); torchArm(rp, this.facing, sm(rp.torchP) * dry, rp.tools?.soihtu); }
+    if (rp.torchP * dry > 0.01) { m.root.updateMatrixWorld(true); carryArm(rp, this.facing, sm(rp.torchP) * dry, rp.tools?.soihtu, torchPose(rp.carry)); }
+    // nuija olalla; juostessa, hypätessä ja hiipiessä irti olalta (clubPose). Isku alkaa kannosta ja palaa siihen.
+    const clubUp = held === 'nuija' && !this.swimming && !this.punch && !(this.knockT > 0) && !this.getup;
+    rp.clubP = ramp(rp.clubP, clubUp, 0.3, 0.15);
+    rp.clubLow = ramp(rp.clubLow, this.swingT >= 0 || this.blocking || run > 0.4 || (rp.airW || 0) > 0.3 || rp.prepW > 0.2 || (rp.sneakW || 0) > 0.3, 0.22, 0.45);
+    const clubW = sm(rp.clubP) * dry * (1 - (rp.wipeW || 0)) * (this.swingT >= 0 ? 1 - swingPhase(this.swingT).wR : 1);
+    if (clubW > 0.01) { m.root.updateMatrixWorld(true); carryArm(rp, this.facing, clubW, rp.tools?.nuija, clubPose(rp.carry, sm(rp.clubLow), rp.blockW || 0)); }
     const fw = Math.max(rp.guardW, rp.blockW * 0.85) * dry;
     const sw = this.swingT >= 0 && !this.swimming ? swingPhase(this.swingT).wL : 0;   // heilautuksessa myös vasen puristaa vartta (päästää irti palautuksessa)
     fists(rp, [Math.max(fw, sw), Math.max(fw, sm(rp.holdP) * 0.9)]);

@@ -264,40 +264,74 @@ export function bodyFrame(rp, facing) {
   return { M, side, FB, U };
 }
 
-// Soihtu: oikea käsi nostaa soihdun korkealle (ranne pään korkeudella, hieman edessä ja sivulla, kyynärpää alhaalla
-// ulkona) ja ranne kääntyy niin, että soihtu on pystyssä ja liekki valaisee ympäristön. w = paino (0-1), tool =
-// kädessä oleva soihtumalli (varsi +Y). Pieni heilunta kävellessä tulee kehon liikkeestä, koska kohde on hartioiden suhteen.
-export function torchArm(rp, facing, w, tool) {
-  if (w < 0.01 || !bones(rp)) return;
+// ---------- Esineen kanto (soihtu, nuija) ----------
+// Kantava käsi ohjataan IK:lla, mutta se ei ole jäykkä: animaation oma käsivarren heilahdus (kävely, juoksu, hyppy,
+// alastulo) mitataan ennen ohjausta ja siirtyy pehmeän jousen kautta kantoasentoon. Raskas esine seuraa siis kehoa
+// hieman jäljessä, ja varren pää jää heilahduksesta jälkeen.
+// Kutsutaan ennen heilautusta ja kantoa. rp.carry = { f: eteen (+) / taakse, u: ylös, vf, vu, hand: ranteen perusasento }.
+const _cF = new THREE.Vector3(), _cS = new THREE.Vector3();
+function carryFrame(rp, facing) {
+  const B = rp.runBones;
+  B[6].getWorldPosition(_SL); B[8].getWorldPosition(_SR);
+  _cS.subVectors(_SR, _SL).setY(0).normalize();
+  _cF.crossVectors(_cS, _U);
+  _F.set(Math.sin(facing), 0, Math.cos(facing));
+  if (_cF.dot(_F) < 0) _cF.negate();
+}
+export function carrySway(rp, facing, dt) {
+  if (!bones(rp) || !rp.runBones[6] || !rp.runBones[8] || !rp.runBones[9]) return;
+  carryFrame(rp, facing);
+  const C = rp.carry ||= { f: 0, u: 0, vf: 0, vu: 0, hand: new THREE.Quaternion() };
+  rp.runBones[9].getWorldPosition(_v1).sub(_SR).normalize();
+  const tf = Math.max(-1, Math.min(1, _v1.dot(_cF))), tu = Math.min(1.3, 1 + _v1.y);
+  for (let n = Math.max(1, Math.ceil(dt / 0.01)), h = dt / n; n > 0; n--) {   // lyhyet askeleet: vakaa hitaallakin koneella
+    C.vf += ((tf - C.f) * 380 - C.vf * 27) * h; C.f += C.vf * h;
+    C.vu += ((tu - C.u) * 260 - C.vu * 21) * h; C.u += C.vu * h;
+  }
+  C.hand.copy(rp.fHand[1].quaternion);
+}
+
+// Asennot vartalon suunnissa [eteen, oikealle, ylös]: olka = olkavarren suunta, kyyn = kyynärvarren suunta, varsi = esineen
+// varren suunta. Kun käsi heilahtaa eteen, kyynärpää nousee eteen ja kyynärvarsi koukistuu, kuten juoksussa muutenkin.
+// Soihtu: nyrkki olan edessä leuan korkeudella, varsi pystyssä pään sivulla.
+export function torchPose(C) {
+  return { olka: [0.45 + 0.5 * C.f, 0.32, -0.83 + 0.4 * C.u], kyyn: [0.72 + 0.1 * C.f, -0.08, 0.69 + 0.3 * C.f + 0.15 * C.u], varsi: [0.1 - 0.03 * C.vf, 0.04 * C.f, 1] };
+}
+// Nuija: rauhassa ja kävellessä painava pää lepää oikealla olalla. Juostessa, hypätessä ja hiipiessä (low = 1) nuija on
+// irti olalta käden varassa, varsi viistosti eteen ja ylös, ja käsi pumppaa vauhtia.
+export function clubPose(C, low, block = 0) {
+  const s = Math.max(-0.35, Math.min(0.35, C.f));
+  const A = { olka: [0.3 + 0.25 * s, 0.24, -0.92], kyyn: [0.42 + 0.2 * s, -0.22, 0.88], varsi: [-0.85, -0.06, 0.52 + 0.12 * s] };
+  const B = { olka: [0.05 + 0.75 * C.f, 0.34, -0.92 + 0.3 * C.u], kyyn: [0.86, 0.04, 0.32 + 0.45 * C.f + 0.15 * C.u], varsi: [0.42 - 0.03 * C.vf, 0.3, 0.85] };
+  // suojassa nuija on vinosti kasvojen edessä iskua vastaanottamassa
+  const D = { olka: [0.62, 0.3, -0.62], kyyn: [0.72, -0.1, 0.62], varsi: [0.3, -0.72, 0.62] };
+  const mix = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k), P = {};
+  for (const k in A) P[k] = mix(mix(A[k], B[k], low), D[k], block);
+  return P;
+}
+
+// Vie oikean käden kantoasentoon. w = paino (0-1), tool = kädessä oleva malli (varsi +Y), P = asento.
+export function carryArm(rp, facing, w, tool, P) {
+  if (w < 0.01 || !bones(rp) || !rp.carry) return;
   const B = rp.runBones, up = B[8], lo = B[9], hand = rp.fHand[1];
   if (!up || !lo || !hand || !B[6]) return;
   const save = [up, lo, hand].map((b) => b.quaternion.clone());
   up.quaternion.copy(rp.runBase[8]); lo.quaternion.copy(rp.runBase[9]);
   up.parent.updateMatrixWorld(true);
-  B[6].getWorldPosition(_SL); B[8].getWorldPosition(_SR);
-  const side = new THREE.Vector3().subVectors(_SR, _SL).setY(0).normalize();
-  const FB = new THREE.Vector3().crossVectors(side, _U);
-  _F.set(Math.sin(facing), 0, Math.cos(facing));
-  if (FB.dot(_F) < 0) FB.negate();
-  // Luonteva soihdun kanto: olkavarsi alas ja hieman eteen ja ulos (kyynärpää rinnan korkeudella sivussa),
-  // kyynärvarsi viistosti eteen ja ylös, nyrkki olan edessä leuan korkeudella. Varsi nousee nyrkin peukalopuolelta
-  // pystyyn pään sivulla; kyynärvarsi ei kulje kasvojen edestä.
+  carryFrame(rp, facing);
+  const dir = (a) => new THREE.Vector3().addScaledVector(_cF, a[0]).addScaledVector(_cS, a[1]).addScaledVector(_U, a[2]).normalize();
   const la = up.getWorldPosition(_v1).distanceTo(lo.getWorldPosition(_v2)), lb = _v2.distanceTo(hand.getWorldPosition(_v1));
-  const ed = new THREE.Vector3().copy(FB).multiplyScalar(0.45).addScaledVector(side, 0.32).addScaledVector(_U, -0.83).normalize();
-  const E = new THREE.Vector3().copy(_SR).addScaledVector(ed, la);
-  const fd = new THREE.Vector3().copy(FB).multiplyScalar(0.72).addScaledVector(side, -0.08).addScaledVector(_U, 0.69).normalize();
-  const T = new THREE.Vector3().copy(E).addScaledVector(fd, lb);
-  const pole = new THREE.Vector3().copy(ed).addScaledVector(FB, -0.3);
-  armIK(up, lo, hand, T, pole);
-  hand.quaternion.copy(save[2]); hand.updateMatrixWorld(true);
+  const ed = dir(P.olka), T = new THREE.Vector3().copy(_SR).addScaledVector(ed, la).addScaledVector(dir(P.kyyn), lb);
+  armIK(up, lo, hand, T, ed.clone().addScaledVector(_cF, -0.3));
+  hand.quaternion.copy(rp.carry.hand); hand.updateMatrixWorld(true);
   if (tool) {
-    _v2.copy(_U).addScaledVector(FB, 0.1).normalize();   // tavoite: varsi pystyyn, hieman eteen kallellaan
-    // 1) kyynärvarren kierto (pronaatio) oman akselinsa ympäri: varsi niin lähelle pystyä kuin kierrolla pääsee
+    const want = dir(P.varsi);
+    // 1) kyynärvarren kierto (pronaatio) oman akselinsa ympäri: varsi niin lähelle tavoitetta kuin kierrolla pääsee
     lo.getWorldPosition(_SL); hand.getWorldPosition(_SR);
     const ax = new THREE.Vector3().subVectors(_SR, _SL).normalize();
     tool.updateMatrixWorld(true);
     _v1.set(0, 1, 0).transformDirection(tool.matrixWorld);
-    const p1 = _v1.clone().addScaledVector(ax, -_v1.dot(ax)), p2 = _v2.clone().addScaledVector(ax, -_v2.dot(ax));
+    const p1 = _v1.clone().addScaledVector(ax, -_v1.dot(ax)), p2 = want.clone().addScaledVector(ax, -want.dot(ax));
     if (p1.lengthSq() > 1e-6 && p2.lengthSq() > 1e-6) {
       p1.normalize(); p2.normalize();
       rotW(lo, _rq.setFromAxisAngle(ax, Math.atan2(_F.crossVectors(p1, p2).dot(ax), p1.dot(p2))));
@@ -305,7 +339,7 @@ export function torchArm(rp, facing, w, tool) {
     // 2) loppu pienenä ranteen taivutuksena
     tool.updateMatrixWorld(true);
     _v1.set(0, 1, 0).transformDirection(tool.matrixWorld);
-    rotW(hand, _rq.setFromUnitVectors(_v1, _v2));
+    rotW(hand, _rq.setFromUnitVectors(_v1, want));
   }
   [up, lo, hand].forEach((b, i) => { const r = b.quaternion.clone(); b.quaternion.copy(save[i]).slerp(r, w); });
   up.updateMatrixWorld(true);
