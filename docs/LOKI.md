@@ -2,6 +2,11 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
+## 2026-12-22 — Taistelu: sarjan hinta ja huti (ohje 324)
+- `COMBO_ST` (`src/inventory.js`), `comboCost` ja `struck` (`src/player.js`), `missed` ja iskun tulos (`resolveSwing`, `src/main.js`).
+- Mitattu pelissä, kestävyys 60: nuija 3 osumaa (13, 18, 25), puukko 5, soihtu 3, nyrkki 4.
+- Puukon vasen käsi putosi hudin jälkeen yhdessä ruudussa, koska puukon liike loppui ennen horjahdusta: korjattu.
+
 ## 2026-12-22 — Nuijan oma isku, jänis ja hiidet rauhallisemmiksi (v0.101.3)
 - Nuija (318): kolmen iskun sarja `MAULS` (`src/torchfight.js`), vasen käsi mukaan kolmannessa iskussa (`leftGrip`, `src/axe.js`). Kiertoa enintään 81°, ranne enintään 28°.
 - Jänis (319): loikan kesto 0,78 s ja pituus 0,6 m, animaatio sidottu loikan vaiheeseen. Pako 9 -> 6,8 m/s, paniikki 10,5 -> 7,6 m/s. Nappi "Kutsu jänis" (320).

@@ -44,17 +44,20 @@ export const ITEMS = {
 // dmg = vahinko eläimiin, foe = vahinko hiisiin, reach = ulottuvuus (m), chop/mine = puunkaadon / louhinnan teho
 // (iskun vähentämät kestopisteet; ilman axe-merkintää puihin osuu vain pehmeisiin taimiin), t = iskun kesto (s), tier = työkalutaso: kovat puut (honka, kelo) vaativat
 // tason 2 kirveen (rautakausi, tulossa). Kivikauden välineet ovat tasoa 1.
+// Sarja (ohje 324): jokainen perättäinen osuma sarja-aseella tai nyrkillä maksaa kestävyyttä edellistä enemmän (kerroin osumien määrän mukaan)
+export const COMBO_ST = [1, 1.4, 1.9, 2.5, 3.2];
 export const WEAPONS = {
+  // huti = horjahduksen kesto osumahetkestä (s, oletus 1,15), jona ei voi lyödä
   // tree = vahinko isoon puuhun muulla kuin kirveellä (naarmu; taimet ja suopuut kaatuvat chop-arvolla)
-  _nyrkki: { dmg: 6, foe: 9, reach: 2.4, chop: 1, mine: 1, t: 0.55, tier: 1, tree: 0.02 },
+  _nyrkki: { dmg: 6, foe: 9, reach: 2.4, chop: 1, mine: 1, t: 0.55, tier: 1, tree: 0.02, huti: 0.6 },
   // puukko: nopea ja lyhyt, vähän voimaa iskua kohti
-  kivipuukko: { dmg: 7, foe: 11, reach: 2.0, chop: 1, mine: 1, t: 0.56, st: 6, tree: 0.01 },
+  kivipuukko: { dmg: 7, foe: 11, reach: 2.0, chop: 1, mine: 1, t: 0.56, st: 6, tree: 0.01, huti: 0.65 },
   kivikirves: { dmg: 14, foe: 25, reach: 2.4, chop: 2, mine: 1, t: 1.25, tier: 1, axe: true },
-  nuija: { dmg: 18, foe: 25, reach: 2.4, chop: 1, mine: 1, t: 0.92, st: 13, tree: 0.08 },   // nopea taisteluase: st = iskun kestävyys (oletus 18)
+  nuija: { dmg: 18, foe: 25, reach: 2.4, chop: 1, mine: 1, t: 0.92, st: 13, tree: 0.08, huti: 1.1 },   // nopea taisteluase: st = iskun kestävyys (oletus 18)
   keihas: { dmg: 26, foe: 25, reach: 3.3, chop: 1, mine: 1, t: 1.25, tree: 0.02 },
   // soihtu ei ole ase: pieni vahinko ja nopea huitominen, mutta palava soihtu sytyttää osuman saaneen (palo.js)
-  soihtu: { dmg: 5, foe: 8, reach: 2.4, chop: 1, mine: 1, t: 0.84, st: 10, tree: 0.01 },
-  sammunutsoihtu: { dmg: 5, foe: 8, reach: 2.4, chop: 1, mine: 1, t: 0.84, st: 10, tree: 0.01 },
+  soihtu: { dmg: 5, foe: 8, reach: 2.4, chop: 1, mine: 1, t: 0.84, st: 10, tree: 0.01, huti: 0.85 },
+  sammunutsoihtu: { dmg: 5, foe: 8, reach: 2.4, chop: 1, mine: 1, t: 0.84, st: 10, tree: 0.01, huti: 0.85 },
   vasara: { dmg: 6, foe: 9, reach: 2.4, chop: 1, mine: 2, t: 0.55, tree: 0.06 },
   sarvikuokka: { dmg: 12, foe: 22, reach: 2.4, chop: 1, mine: 2, t: 1.25, tree: 0.04, pry: true },
   hiottukirves: { dmg: 18, foe: 30, reach: 2.4, chop: 3, mine: 1, t: 1.25, tier: 2, axe: true },

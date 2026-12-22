@@ -699,3 +699,4 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
 321. "Soihdun kuvake hotbarissa on jostain syystä tosi pieni yhtäkkii."
 322. "Voisko hiiden liikkeitä saaha vielä pikkasen 'raskaammiksi', ku neki on tosi vikkeliä jotenkin?"
 323. "Ku oot tehny muutokset ni julkaise. Seuraava asia tiedossa jo: tohon peliin pitää tehä oikeesti fiksu combat system jossa on järkeä, esim combottamisen määrää sais vähä nerffata, koska tossa pystyy combottaa aivan liian paljon putkeen. Kysele vähä multa sitte mielipiteitä ja anna ehotuksia." (0.101.3 julkaistu)
+324. "Musta kombottamisen pitäs syödä paljon staminaa, ja tos on ideaa et ku lyö huti ni kombo menee pilalle, jolloin on lyhyt hetki milloin pelaaja vähä 'horjahtaa' tms ja ei voi heti lyödä."

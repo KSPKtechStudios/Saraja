@@ -90,8 +90,9 @@ export function torchMotion(rp, sw, base, baseW, dt) {
     if (t < UP) x = M.f ? M.f.map((a, i) => herm(a, M.fv[i], up[i], 0, UP, t / UP)) : up;
     else if (t < HIT) x = up.map((a, i) => herm(a, 0, hit[i], V[i], HIT - UP, (t - UP) / (HIT - UP)));
     else x = hit.map((a, i) => herm(a, V[i], end[i], 0, END - HIT, cl((t - HIT) / (END - HIT))));
-    M.back = { x, k: Math.max(0, (t - END) / BACK), rate: sw.rate, l };
-  } else { M.id = -1; if (M.back) M.back.k += dt * M.back.rate / M.BACK; }
+    M.slow = sw.miss ? 0.5 : 1;   // hudin jälkeen ase jää hetkeksi alas ja palaa hitaasti
+    M.back = { x, k: Math.max(0, (t - END) / BACK) * M.slow, rate: sw.rate, l };
+  } else { M.id = -1; if (M.back) M.back.k += dt * M.back.rate / M.BACK * M.slow; }
   if (M.back && M.back.k > 0) {
     const k = ease(M.back.k), r = flat(base, 0, 0);
     x = M.back.x.map((a, i) => m1(a, r[i], k)); l = M.back.l * (1 - k);
@@ -142,15 +143,15 @@ export function knifeBlock(clock, hit) {
 
 // Vasen käsi: torjunnassa kämmen kasvojen edessä kuumuutta vastaan (puukolla kyynärvarsi poikittain kaulan korkeudella), huitoessa sivulla tasapainona
 const _t = new THREE.Vector3(), _p = new THREE.Vector3(), _q = new THREE.Quaternion();
-const SHIELD = [0.32, -0.08, 0.04], KSHIELD = [0.33, 0.17, -0.1], BALANCE = [0.2, -0.24, -0.26];   // olkapäästä [eteen, oikealle, ylös] (m)
-export function torchLeft(rp, facing, w, block, knife = false) {
+const SHIELD = [0.32, -0.08, 0.04], KSHIELD = [0.33, 0.17, -0.1], BALANCE = [0.2, -0.24, -0.26], FLAIL = [0.06, -0.44, -0.04];   // olkapäästä [eteen, oikealle, ylös] (m)
+export function torchLeft(rp, facing, w, block, knife = false, flail = 0) {   // flail = hudin horjahdus: käsi levähtää sivulle
   if (w < 0.01 || !bones(rp)) return;
   const up = rp.runBones[6], lo = rp.runBones[7], hand = rp.fHand[0];
   if (!up || !lo || !hand) return;
   const save = [up, lo, hand].map((b) => b.quaternion.clone());
   up.quaternion.copy(rp.runBase[6]); lo.quaternion.copy(rp.runBase[7]); up.parent.updateMatrixWorld(true);
   const F = bodyFrame(rp, facing), d = (o, i) => o.addScaledVector(F.FB, i[0]).addScaledVector(F.side, i[1]).addScaledVector(F.U, i[2]);
-  const a = (knife ? KSHIELD : SHIELD).map((v, i) => m1(BALANCE[i], v, block));
+  const a = (knife ? KSHIELD : SHIELD).map((v, i) => m1(m1(BALANCE[i], FLAIL[i], flail), v, block));
   up.getWorldPosition(_t); d(_t, a);
   armIK(up, lo, hand, _t, d(_p.set(0, 0, 0), [-0.2, -0.75 + 0.45 * block, -0.7]));
   [up, lo, hand].forEach((b, i) => { _q.copy(b.quaternion); b.quaternion.copy(save[i]).slerp(_q, w); });

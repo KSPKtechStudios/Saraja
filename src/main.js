@@ -53,6 +53,7 @@ const LOAD_TIPS = [
   'Reppu aukeaa Tab-näppäimellä. Siellä voit myös valmistaa yksinkertaisia esineitä.',
   'Hiidet heräävät, kun yö laskeutuu. Pysy tulen lähellä.',
   'Juokseminen kuluttaa kestävyyttä. Hengähdä välillä.',
+  'Jokainen osuma putkeen vie enemmän kestävyyttä kuin edellinen. Huti horjauttaa, joten lyö vasta, kun vihollinen on lähellä.',
   'Syö marjoja (F), kun elinvoima on vähissä.',
   'Aarnimetsän jättiläiset ovat seisseet satoja vuosia. Niiden kaatamiseen tarvitaan sitkeyttä.',
 ];
@@ -604,6 +605,18 @@ class Game {
   }
 
   // ---------- Toiminnot ----------
+  // Oliko tyhjä isku huti? Ei, jos edessä on juuri kaadettu ruho tai jos työkalulla tai nyrkillä huidotaan eikä ketään ole lähellä
+  // (puun kaatuessa viimeinen isku menee usein tyhjään).
+  missed(fist, W, reach, fx, fz) {
+    const p = this.player.pos; let near = false;
+    for (const M of [this.hiisi, this.animals, this.hares, this.wolves, this.maahiset, this.wild]) for (const o of M.list) {
+      const dx = o.pos.x - p.x, dz = o.pos.z - p.z, d = Math.hypot(dx, dz);
+      if (o.dead) { if (d < reach + 0.8 && (dx * fx + dz * fz) / Math.max(d, 0.01) > 0) return false; } else if (d < 10) near = true;
+    }
+    return near || !(fist || W.axe || W.pry);
+  }
+
+  // Palauttaa 'osuma' (elävä kohde), 'huti' (horjahdus, player.js) tai ei mitään (puu, kivi, ruho: sarja ei jatku eikä horjahda)
   resolveSwing(fist = false) {
     const p = this.player;
     const lit = !fist && this.ui.selectedItem() === 'soihtu', fire = (kind, o) => { if (lit) this.palo.ignite(kind, o, p.pos); };   // palava soihtu sytyttää (palo.js)
@@ -619,33 +632,33 @@ class Game {
         hitAny = true;
       }
     }
-    if (hitAny) return;
+    if (hitAny) return 'osuma';
     // metsästys: lyönti tai keihäs eläimeen tai jänikseen edessä
     const wpn = this.ui.selectedItem(), W = WEAPONS[wpn] || WEAPONS._nyrkki, dmg = W.dmg, reach = W.reach;
     for (const a of this.animals.list) {
       if (a.dead) continue;
       const dx = a.pos.x - p.pos.x, dz = a.pos.z - p.pos.z, d = Math.hypot(dx, dz) - a.S.r * a.s;
-      if (d < reach && (dx * fx + dz * fz) / Math.max(Math.hypot(dx, dz), 0.01) > 0.3) { this.animals.damage(a, dmg, p.pos.x, p.pos.z, this); fire('animal', a); return; }
+      if (d < reach && (dx * fx + dz * fz) / Math.max(Math.hypot(dx, dz), 0.01) > 0.3) { this.animals.damage(a, dmg, p.pos.x, p.pos.z, this); fire('animal', a); return 'osuma'; }
     }
     for (const h of this.hares.list) {
       if (h.dead) continue;
       const dx = h.pos.x - p.pos.x, dz = h.pos.z - p.pos.z, d = Math.hypot(dx, dz);
-      if (d < reach && (dx * fx + dz * fz) / Math.max(d, 0.01) > 0.3) { this.hares.damage(h, dmg, p.pos.x, p.pos.z, this); fire('hare', h); return; }
+      if (d < reach && (dx * fx + dz * fz) / Math.max(d, 0.01) > 0.3) { this.hares.damage(h, dmg, p.pos.x, p.pos.z, this); fire('hare', h); return 'osuma'; }
     }
     for (const w of this.wolves.list) {
       if (w.dead) continue;
       const dx = w.pos.x - p.pos.x, dz = w.pos.z - p.pos.z, d = Math.hypot(dx, dz) - 0.35;
-      if (d < reach && (dx * fx + dz * fz) / Math.max(Math.hypot(dx, dz), 0.01) > 0.3) { this.wolves.damage(w, dmg, fx, fz, this); fire('wolf', w); return; }
+      if (d < reach && (dx * fx + dz * fz) / Math.max(Math.hypot(dx, dz), 0.01) > 0.3) { this.wolves.damage(w, dmg, fx, fz, this); fire('wolf', w); return 'osuma'; }
     }
     for (const m of this.maahiset.list) {
       if (m.dead || m.st === 'dive') continue;
       const dx = m.pos.x - p.pos.x, dz = m.pos.z - p.pos.z, d = Math.hypot(dx, dz);
-      if (d < reach && (dx * fx + dz * fz) / Math.max(d, 0.01) > 0.35) { this.maahiset.damage(m, Math.min(20, dmg), fx, fz, this); fire('maahinen', m); return; }
+      if (d < reach && (dx * fx + dz * fz) / Math.max(d, 0.01) > 0.35) { this.maahiset.damage(m, Math.min(20, dmg), fx, fz, this); fire('maahinen', m); return 'osuma'; }
     }
     for (const b of this.wild.list) {
       if (b.dead || b.pos.y > p.pos.y + 2.6) continue;
       const dx = b.pos.x - p.pos.x, dz = b.pos.z - p.pos.z, d = Math.hypot(dx, dz);
-      if (d < reach && (dx * fx + dz * fz) / Math.max(d, 0.01) > 0.55) { this.wild.damage(b, dmg, p.pos.x, p.pos.z, this); fire('bird', b); return; }
+      if (d < reach && (dx * fx + dz * fz) / Math.max(d, 0.01) > 0.55) { this.wild.damage(b, dmg, p.pos.x, p.pos.z, this); fire('bird', b); return 'osuma'; }
     }
     const cx = p.pos.x + fx * 1.1, cz = p.pos.z + fz * 1.1;
     let best = null, bd = Infinity;
@@ -656,7 +669,7 @@ class Game {
       if (d > 0.9 + it.r + (it.log ? it.log.rad : 0)) continue;
       if (d < bd) { bd = d; best = it; }
     }
-    if (!best) return;
+    if (!best) return this.missed(fist, W, reach, fx, fz) ? 'huti' : undefined;
     const def = TYPES[best.type];
     if (def.vein) { this.hitVein(best, W); return; }
     if (W.axe && (best.tier ?? def.tier ?? 1) > (this.dev?.axe2 ? 2 : W.tier || 1)) {   // järeä tai kova puu: kivikauden terä kimpoaa

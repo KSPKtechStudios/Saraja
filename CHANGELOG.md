@@ -2,6 +2,11 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
+## [Julkaisematon]
+### Muutettu
+- **Iskusarja väsyttää:** jokainen osuma putkeen maksaa enemmän kestävyyttä kuin edellinen (nuija, puukko, soihtu ja nyrkki).
+- **Huti horjauttaa:** ohi lyönti katkaisee sarjan, ja hahmo horjahtaa hetken pystymättä lyömään.
+
 ## [0.101.3] — 2026-12-22
 ### Lisätty
 - **Nuijalla on oma iskusarja:** viisto isku olalta, takakämmenisku ja kaksin käsin murskaava isku ylhäältä.

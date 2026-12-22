@@ -311,6 +311,12 @@ Kuu on kalevalainen tulkinta: kultainen tai hopeinen, "kumottava" elävä kiekko
 - Jonossa: kirveiden taisteluisku, sarvikuokka, keihäs, jousi.
 - Torjunta-asennot ovat taulukossa `GUARDS` (`src/axe.js`), iskun kesto ja kestävyys taulukossa `WEAPONS` (`src/inventory.js`, `t` ja `st`).
 
+## Taistelu: sarja ja huti (ohje 324)
+- **Sarja väsyttää:** perättäisten osumien hinta kasvaa kertoimilla 1 / 1,4 / 1,9 / 2,5 / 3,2 (`COMBO_ST`). Sarja nollautuu, kun edellisestä osumasta on 1,2 s. Koskee nuijaa, puukkoa, soihtua ja nyrkkiä. Kirveillä ja muilla hitailla esineillä hinta on tasainen.
+- **Huti horjauttaa:** sarja katkeaa, aseen paino vie askeleen eteen, eikä voi lyödä eikä juosta. Kesto `WEAPONS.huti` (nyrkki 0,6, puukko 0,65, soihtu 0,85, nuija 1,1, muut 1,15 s), ja kesken sarjan enintään 0,3 s lisää. Suojan saa nostettua, kun horjahduksesta on mennyt 60 %.
+- **Ei horjahdusta:** puuhun tai kiveen osuessa, kaatuneen eläimen kohdalla, eikä kirveellä, sarvihakulla tai nyrkillä, kun ketään ei ole 10 metrin sisällä. Puunhakkuu ei siis kärsi.
+- Avoinna käyttäjälle: hiiden horjahtaminen vasta kolmannesta iskusta, oikeaan aikaan tehty torjunta, väistöaskel ja hiiden kestävyys (nyt 3 nuijan osumaa).
+
 ## Eläinten ja hiisien paino (ohjeet 319 ja 322)
 - Liikkeen pitää näyttää painavalta: vauhti kiihtyy ja hidastuu, suunta kaartuu, ja askelten tahti seuraa vauhtia.
 - Jänis: rauhassa yksi loikka 0,78 s, eteen mennään vain ilmassa. Pako 6,8 m/s eli hieman pelaajan juoksua (6,2) nopeampi.
