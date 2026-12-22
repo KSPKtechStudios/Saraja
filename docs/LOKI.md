@@ -2,6 +2,11 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
+## 2026-12-22 — Uusi käyttöliittymä ja eläinten liike (v0.93.0)
+- Kartta, reppu ja rakennusvalikko pikselitaiteena: src/uiskin.js (kuvien skaalaus ja kuvakkeet), src/mapui.js (kartan vesiväri ja muste), assets/ui. Työtapa: SUUNNITTELU_TASOT.md.
+- Hirven ja peuran askellajit (gait.js), arjen eleet (eleet.js) sekä osumareaktio ja paniikki (animals.js).
+- Käyttäjä ei ollut vielä varma uudesta käyttöliittymästä, joten vanha on tallessa kansiossa arkisto/ui-vanha palautusohjeineen.
+
 ## 2026-12-21 — Maailmanpylväs (v0.92.0)
 - Uusi tiedosto src/worldpillar.js: maailmanpylväs, Pohjannaulan valo, kipinät ja kiertävät lohkareet. Taivaskuvun ja pylvään yhteiset GLSL-funktiot (pilvet, pilvivyö, revontulet, hehku, naula) ovat SKY_COMMON-lohkossa, ja sky.js käyttää niitä. Kirjokannen tähtipyörre on taivaskuvussa (sky.js).
 - **Tekniikka:** verkko seuraa kameraa kuten taivaskupu. Kolmiot lajitellaan kerran kaukaisimmasta lähimpään, eikä syvyyttä kirjoiteta, joten jälkikäsittely näkee pylvään taivaana ja maasto piirtyy sen päälle. Lohkareet lajitellaan joka ruudussa, ja pylvään taakse jäävät osat piilotetaan siluetin kohdalta.

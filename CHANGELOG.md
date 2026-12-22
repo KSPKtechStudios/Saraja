@@ -2,6 +2,20 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
+## [0.93.0] — 2026-12-22
+### Muutettu
+- **Kartta, reppu ja rakennusvalikko uusiksi pikselitaiteena.**
+  - **Paneelit:** musta villavaate pronssitangossa, lautanauha, pronssikierukkaa ja riipuksia. Esineruudut ovat metallilokeroita ja painikkeet pronssilaattoja.
+  - **Kartta:** paperikäärö kahden puukepin välissä. Tutkittu alue on vesiväriä ja mustetta, ja siihen piirtyy puita, soita ja tuntureita biomin mukaan.
+  - **Rakennusvalikko:** palojen kuvat tulevat niiden omista 3D-malleista, ja mittapiirros on tuohella.
+  - **Seidat:** jokaisella on oma kivi, johon ilmestyy punamultamaalaus, kun seita herää.
+- **Hirven ja peuran liike:** uudet askellajit. Sorkat pysyvät maassa, ja keho ja pää elävät askeleen mukana.
+### Lisätty
+- **Eläinten arki:** hirvi ja peura syövät, juovat, lepäävät ja katselevat ympärilleen.
+- **Säikähdys:** haavoitettu eläin säikähtää ja pakenee paniikissa poispäin.
+### Säilytetty
+- Vanha käyttöliittymä on tallessa kansiossa `arkisto/ui-vanha`, ja sen saa takaisin kansion ohjeella.
+
 ## [0.92.0] — 2026-12-21
 ### Lisätty
 - **Maailmanpylväs.** Kaukana pohjoisessa seisoo taivaankantta kannatteleva maailmanpylväs. Se on aina näkyvissä, mutta sinne ei pääse. Pylväs on juurtunut maaemoon, ja sen latva päättyy Pohjannaulaan eli Pohjantähteen, jonka ympäri taivas kiertyy. Tulkinta on oma: pylväs on Ilmarisen takoma rautatanko, ei puu.

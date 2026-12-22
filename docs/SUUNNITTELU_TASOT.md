@@ -121,7 +121,7 @@ Kuu on kalevalainen tulkinta: kultainen tai hopeinen, "kumottava" elävä kiekko
 - **Yöllä ei liian kirkas (käyttäjä):** pylväs on yöllä tumma ja juhlallinen siluetti. Hehku on vain hillitty korostus, ei valonheitin.
 - **Tekniikka (kokeiltu):** verkko seuraa kameraa kuten taivaskupu (aina äärettömän kaukana). Kolmiot lajitellaan kaukaisimmasta lähimpään, eikä syvyyttä kirjoiteta, joten jälkikäsittely näkee pylvään taivaana ja maasto piirtyy sen päälle. Utu, pilvet ja vuorokauden valo lasketaan samoista arvoista kuin taivaskuvussa.
 
-## Eläinten liike: hirvi ensin (tulossa)
+## Eläinten liike: hirvi ensin (v0.93.0)
 
 - Reitinhaku on kunnossa, liikkeen pitää näyttää elävältä eikä robotilta. Hirvi tehdään ensin, muut eläimet sen jälkeen samalla pohjalla (`src/gait.js`).
 - Sorkka pysyy tukivaiheessa paikallaan maassa ja keho kulkee sen yli. Jalat seuraavat maaston muotoa.
@@ -145,7 +145,7 @@ Kuu on kalevalainen tulkinta: kultainen tai hopeinen, "kumottava" elävä kiekko
 - Haavoittunut ontuu eikä jaksa täyttä vauhtia, joten sen saa sitkeällä seuraamisella kiinni. Se on pari minuuttia tavallista varuillaan.
 - Ohi mennyt nuoli säikäyttää lähellä olevat. Jänis kiljaisee, pomppaa ilmaan ja säntää ristiin rastiin.
 
-## Kartta, reppu ja rakennusvalikko pikselitaiteena (tulossa)
+## Kartta, reppu ja rakennusvalikko pikselitaiteena (v0.93.0)
 
 **Aihe:** rautakauden suomalainen puku ja vanha karttakäärö. Jokainen paneeli on esine, ei laatikko.
 - Paneeli on musta villavaate, joka on nyöritetty punaisella nauhalla kierrettyyn pronssitankoon. Tangon päät ovat rullalla kuin hevosenkenkäsoljessa, välissä on lautanauha, helmassa pronssikierukkaa ja kulmissa hanhenjalkariipukset.

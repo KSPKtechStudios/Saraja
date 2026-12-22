@@ -628,3 +628,4 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
     - "Joku tuossa näyttää halvalta."
     - "Ei! Et muistanut nyt yhtä kriteeriä: ei mitään hyperrealistisuutta, vaan pikselitaidetta. Toki nuo sinun uudet voidaan sitten pelissä vain muuttaa hieman pikseliteemaisiksi, joten sillä lailla hätää ei ole."
     - **Sääntö:** käyttöliittymä on pikselitaidetta, ei hyperrealismia. Mallinnettu kuva kelpaa vain pohjaksi, joka muunnetaan pikselitaiteeksi rajatulla paletilla.
+    - "Pystytkö pitämään sen siten, että laita nyt tuo uusi UI, mutta kun en ole varma siitä, niin sillä lailla, että se vanha on vielä jemmassa, että senkin saa takaisin myöhemmin, jos haluaa. Ja sitten saa julkistaa."
