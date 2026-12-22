@@ -2,6 +2,19 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
+## [0.94.0] — 2026-12-22
+### Muutettu
+- **Valikot karsittu:** reppu, valmistus, arkku ja rakennusvalikko ovat tasaisia tummia paneeleita ilman kehyksiä, kultaa ja riippuvia koristeita. Fontti on sama kuin päävalikossa.
+- **Mittapiirros** on taas vaalealla pohjalla.
+- **Kartta** on piirrokseltaan ennallaan, mutta fontti ja painikkeet ovat uutta tyyliä.
+- **Nuija** lepää kannettaessa olkapäällä.
+### Lisätty
+- **3D-näkymä-kytkin** rakennusvalikkoon: palat näkyvät 3D-malleina tai pikselipiirroksina, ja valinta muistetaan.
+### Korjattu
+- Soihtukäsi liikkuu nyt juostessa ja hypätessä.
+### Säilytetty
+- Version 0.93.0 käyttöliittymä on tallessa kansiossa `arkisto/ui-093`.
+
 ## [0.93.0] — 2026-12-22
 ### Muutettu
 - **Kartta, reppu ja rakennusvalikko uusiksi pikselitaiteena.**

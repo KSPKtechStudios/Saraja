@@ -2,6 +2,11 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
+## 2026-12-22 — Karsittu käyttöliittymä, soihtukäsi ja nuijan pito (v0.94.0)
+- **Käyttöliittymä:** koristeellinen ulkoasu näytti halvalta, koska jokainen reuna oli koristeltu. Paneelit ovat nyt tasaisia, ja kuvat piirtää `tools/ui_draw.py`. Painikkeet, lokerot ja mittarit ovat pelkkää CSS:ää.
+- **Kartta:** särmikäs paperi kuulsi piirroksen läpi ja sotki sen, joten 0.93.0:n paperi, puukepit ja kompassi palautettiin.
+- **Soihtu ja nuija:** soihtukäsi elää juoksussa ja hypyssä. Nuijan kosketus olkaan mitataan ihon pinnasta.
+
 ## 2026-12-22 — Uusi käyttöliittymä ja eläinten liike (v0.93.0)
 - Kartta, reppu ja rakennusvalikko pikselitaiteena: src/uiskin.js (kuvien skaalaus ja kuvakkeet), src/mapui.js (kartan vesiväri ja muste), assets/ui. Työtapa: SUUNNITTELU_TASOT.md.
 - Hirven ja peuran askellajit (gait.js), arjen eleet (eleet.js) sekä osumareaktio ja paniikki (animals.js).
