@@ -5,6 +5,7 @@ import { World, TYPES, CRACKED } from './world.js';
 import { WATER_LEVEL, BIOME_NAMES, BIOME } from './terrain.js';
 import { Player } from './player.js';
 import { HiisiManager, loadHiisiModel } from './hiisi.js';
+import { SkyBirds } from './birds.js';
 import { AnimalManager, loadAnimalModels } from './animals.js';
 import { HareManager, loadHareModel } from './hares.js';
 import { BuildUI } from './buildui.js';
@@ -191,6 +192,7 @@ class Game {
     this.hiisi = new HiisiManager(this.scene, this.world, this.particles, this.sfx);
     this.animals = new AnimalManager(this.scene, this.world);
     this.hares = new HareManager(this.scene, this.world);
+    this.birds = new SkyBirds(this.scene, this.world);
     this.plates = new Plates(this);
     this.arrows?.clear(); this.arrows = new Arrows(this.scene, this.world);
     this.map ||= new GameMap(this);
@@ -1017,6 +1019,7 @@ class Game {
     this.hiisi.update(dt, p, this.sky.isNight, this.campfires.list, this);
     this.animals.update(dt, p, this.camera, this);
     this.hares.update(dt, p);
+    this.birds.update(dt, p, this.sky, this.weather.cur, this.biome);
     this.plates.update(dt, p, this.camera);
 
     const focus = open ? null : this.findFocus();

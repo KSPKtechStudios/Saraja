@@ -53,6 +53,7 @@ export class DevTools {
         <div class="row"><button id="dv-spawn">Aloituspaikka</button><button id="dv-seita">Lähin seita</button><button id="dv-cliff">Lähin kallio</button><button id="dv-vein">Lähin kvartsisuoni</button><button id="dv-art">Lähin kalliomaalaus</button><button id="dv-awake">Herätä seidat</button></div>
         <div class="row"><button id="dv-hiisi">Kutsu hiisi</button><button id="dv-clear">Poista hiidet</button></div>
         <div class="row"><button id="dv-hirvi">Kutsu hirvi</button><button id="dv-peura">Kutsu peuroja</button><button id="dv-noanim">Poista eläimet</button></div>
+        <div class="row"><button id="dv-lintu">Kutsu lintuja</button><button id="dv-aura">Kutsu lintuaura</button></div>
       </section>`;
     document.body.appendChild(el);
     this.el = el;
@@ -144,6 +145,8 @@ export class DevTools {
     };
     $('dv-hirvi').onclick = () => animal('hirvi');
     $('dv-peura').onclick = () => animal('peura');
+    $('dv-lintu').onclick = () => game.birds.spawn('pieni', game.player.pos, true);
+    $('dv-aura').onclick = () => game.birds.spawn('aura', game.player.pos, true);
     $('dv-noanim').onclick = () => { game.animals.clear(); game.hares?.clear(); };
     el.addEventListener('mousedown', (e) => e.stopPropagation());
   }

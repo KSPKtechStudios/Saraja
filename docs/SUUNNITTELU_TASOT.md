@@ -205,3 +205,9 @@ Kuu on kalevalainen tulkinta: kultainen tai hopeinen, "kumottava" elävä kiekko
 
 - **Käyttäjän malli** `assets/models/nakki_haltija.glb` veden rannoille. Peli ei vielä lataa sitä.
 - 4 044 kolmiota, 25 luuta, korkeus 1,74 m. Animaatiot: Idle, Walk, Run, Swim, Lurk, Rest, Attack_Claw, Attack_Grab, Hit, Death.
+
+## Linnut (tulossa)
+
+- **Taivaan linnut** (src/birds.js): korppi, haukka, lokki (veden äärellä), rastasparvi ja joutsenpari silloin tällöin, noin 1,5–4 minuutin välein. Kurkien tai joutsenten aura noin 6–13 minuutin välein. Pelkkä koriste, ei metsästettävissä.
+- Kärkilintu vaihtuu aurassa, siiveniskut kulkevat aaltona haaroja pitkin, ja haukka kaartelee liitäen. Ei yöllä, sateella eikä aarnimetsän yllä.
+- **Myöhemmin:** käyttäjän oma 3D-malli metsästettävälle linnulle, joka lähtee oksalta tai maasta lentoon. Äänet tehdään lopuksi kaikki kerralla.

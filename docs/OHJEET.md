@@ -647,3 +647,5 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
 279. "Ja hiidelläkin voisi olla jotakin elämää, että esimerkiksi kun se tulee valoon ja alkaa 'palamaan', niin se panikoisi ja juoksisi äkkiä takaisin aarnimetsän pimeyteen."
     - "Tuo on vähän hölmöä, että tuo Hiisi vain juoksee pelaajan perässä äärettömyyksiin. Sillä voisi olla vähän jotakin 'taktiikoita' tai jotenkin vaihtelevia liikkeitä / jahtauksia."
 280. "Siinä on Näkki veden rannoille. Ei vielä lisätä, ota nyt alustavasti jemmaan."
+281. "Pitäisikö taivaalle tehdä silloin tällöin lentäviä lintuja, harvemmin lintuaura? Voisin tehdä Claudella lintu-3D-mallin, joka lähtisi välillä puiden oksilta tai maasta lentelemään, ja se olisi oikeasti tapettavissa."
+    - "Tee ne taivaan linnut. Ääniä ei edes tarvitse, kun lopuksi tulee kunnon äänet peliin."
