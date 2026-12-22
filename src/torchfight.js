@@ -12,17 +12,19 @@ export const TORCH_CHAIN = 1.2;   // tästä eteenpäin seuraava huitaisu voi al
 const UP = 0.46, TOP = 0.54, HIT = 0.92, END = 1.12;
 const cl = (x) => Math.min(1, Math.max(0, x)), ease = (x) => { const t = cl(x); return t * t * (3 - 2 * t); };
 
-// nosto, osuma ja läpivienti; tw = vartalon kierto (+ = vasemmalle) noston ja osuman kohdalla, ln = kumarrus
+// nosto, osuma ja läpivienti; tw = vartalon kierto (+ = vasemmalle) noston ja osuman kohdalla, ln = kumarrus.
+// Käden rajat: kyynärpää pysyy hartian etupuolella, kyynärvarsi kiertyy alle 100° kantoasennosta ja varsi on noin 50° kulmassa
+// kyynärvarteen (luonnollinen ote, ranne lähes suorana). Sivuttaisliike tulee vartalon kierrosta, ei käden vääntämisestä.
 const SWINGS = [
-  { up: { olka: [0.05, 0.86, 0.02], kyyn: [0.12, 0.42, 0.9], varsi: [-0.5, 0.62, 0.6] },          // oikealta alas vasemmalle
-    hit: { olka: [0.78, 0.12, -0.52], kyyn: [0.93, -0.22, -0.28], varsi: [0.72, 0.06, 0.68] },
-    end: { olka: [0.66, -0.3, -0.7], kyyn: [0.55, -0.78, -0.3], varsi: [0.55, -0.62, 0.3] }, tw: [-0.34, 0.26, 0.4], ln: [-0.05, 0.16, 0.2] },
-  { up: { olka: [0.74, -0.3, -0.5], kyyn: [0.5, -0.84, 0.1], varsi: [0.42, -0.76, 0.42] },      // takaisin vasemmalta oikealle
-    hit: { olka: [0.84, 0.2, -0.42], kyyn: [0.94, 0.12, -0.12], varsi: [0.68, -0.12, 0.7] },
-    end: { olka: [0.42, 0.72, -0.45], kyyn: [0.55, 0.8, -0.05], varsi: [0.3, 0.72, 0.6] }, tw: [0.36, -0.12, -0.3], ln: [0.08, 0.12, 0.05] },
-  { up: { olka: [0.42, 0.52, 0.42], kyyn: [0.02, 0.3, 1], varsi: [-0.5, 0.45, 0.74] },             // suoraan ylhäältä
-    hit: { olka: [0.82, 0.06, -0.48], kyyn: [0.9, -0.1, -0.36], varsi: [0.84, 0, 0.5] },
-    end: { olka: [0.7, 0.14, -0.62], kyyn: [0.92, -0.06, 0.08], varsi: [0.62, 0.05, 0.78] }, tw: [-0.2, 0.2, 0.12], ln: [-0.1, 0.24, 0.1] },
+  { up: { olka: [0.42, 0.7, -0.2], kyyn: [0.05, 0.25, 0.96], varsi: [-0.72, 0.25, 0.62] },         // oikealta alas vasemmalle
+    hit: { olka: [0.72, 0.2, -0.62], kyyn: [0.92, -0.12, -0.1], varsi: [0.6, -0.1, 0.78] },
+    end: { olka: [0.58, 0.04, -0.8], kyyn: [0.8, -0.46, -0.32], varsi: [0.7, -0.5, 0.45] }, tw: [-0.3, 0.3, 0.46], ln: [-0.05, 0.16, 0.2] },
+  { up: { olka: [0.72, 0, -0.65], kyyn: [0.56, -0.66, 0.45], varsi: [-0.05, -0.4, 0.92] },         // takaisin vasemmalta oikealle
+    hit: { olka: [0.78, 0.2, -0.55], kyyn: [0.92, 0.1, 0.05], varsi: [0.6, 0.05, 0.8] },
+    end: { olka: [0.52, 0.52, -0.65], kyyn: [0.7, 0.6, 0.1], varsi: [0.3, 0.4, 0.87] }, tw: [0.42, -0.14, -0.34], ln: [0.08, 0.12, 0.05] },
+  { up: { olka: [0.66, 0.42, 0.25], kyyn: [-0.05, 0.02, 1], varsi: [-0.78, 0.12, 0.6] },           // suoraan ylhäältä
+    hit: { olka: [0.8, 0.1, -0.55], kyyn: [0.94, -0.06, -0.15], varsi: [0.8, 0, 0.6] },
+    end: { olka: [0.66, 0.12, -0.72], kyyn: [0.9, -0.05, -0.2], varsi: [0.75, 0, 0.5] }, tw: [-0.18, 0.2, 0.12], ln: [-0.1, 0.24, 0.12] },
 ];
 const BLOCK = { olka: [0.84, -0.16, -0.44], kyyn: [0.9, -0.36, -0.06], varsi: [0.62, -0.3, 0.62] };
 

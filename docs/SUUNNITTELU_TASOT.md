@@ -329,6 +329,7 @@ Kuu on kalevalainen tulkinta: kultainen tai hopeinen, "kumottava" elävä kiekko
 ## Soihtu lyödessä ja palavat olennot (ohje 309)
 - Soihtu ei ole ase. Oma vahinko on pieni (5, hiiteen 8), mutta palavan soihdun osuma sytyttää: noin 6 s paloa, 3 vahinkoa sekunnissa. Sammunut soihtu vain kolhii.
 - Huitominen (`src/torchfight.js`): yhdellä kädellä oikealta, takaisin vasemmalta ja ylhäältä. Pohjassa pidetty nappi jatkaa edellisen asennosta. Tauon jälkeen alkaa taas oikealta.
+- Käden rajat kaikissa lyönneissä (ohje 311): kyynärpää ei mene hartian taakse, kyynärvarsi kiertyy alle 90° ja ranne taittuu alle 30°. Varsi on noin 50° kulmassa kyynärvarteen. Sivuttaisliike tehdään vartalon kierrolla. Mitataan jokaisesta uudesta lyönnistä.
 - Torjunta: soihtu työnnetään suoralla kädellä eteen, sitä heilutellaan ja tyrkitään noin kerran sekunnissa, ja vapaa käsi suojaa kasvoja kuumuudelta. Liekki pysyy yli 0,6 m päässä päästä.
 - Palaminen (`src/palo.js`): olennon oma malli piirretään päällekkäisinä, nousevina kuorina (`src/palokuori.js`), joten tuli noudattaa kehon muotoa, ja turkki hiiltyy. Irralliset pystyliekit näyttivät kynttilöiltä, niitä ei käytetä. Valo tulee nuotioiden valoista, uusia valoja ei lisätä. Vesi sammuttaa heti, sade nopeuttaa sammumista.
 - Paniikki on lajin oma pako, joka lukee tilan `o.fire`: susi säntäilee ja muu lauma säikähtää, hiisi pakenee huitoen, maahinen juoksee kiljuen ja sukeltaa maan alle sammumaan, sorkkaeläimet ja jänis käyttävät omaa paniikkiaan. Uusi olento tarvitsee rivin `KIND`-tauluun ja haaran `panic()`-kohtaan.
