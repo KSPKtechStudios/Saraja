@@ -2,6 +2,20 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
+## [0.101.1] — 2026-12-22
+### Lisätty
+- **Palavat viholliset ja eläimet:** palavalla soihdulla lyöty syttyy tuleen, joutuu paniikkiin ja ottaa vahinkoa. Vesi sammuttaa palon.
+- **Soihdulla huidotaan ja torjutaan omalla tavallaan.** Isku itsessään tekee vain vähän vahinkoa.
+- **Nuotio ja soihtu:** uusi kolmiulotteinen liekki. Nuotiosta lentää välillä kekäleitä, eikä ruoho enää kasva sen keskellä.
+- **Nuija ja vasara:** nuijalla torjutaan kaksin käsin varsi poikittain. Nuijan isku on nopeampi ja vasaran isku hitaampi ja selvempi.
+### Korjattu
+- Kivien läpi ei enää pääse, eikä niiden vieressä törmää tyhjään. Puut eivät kasva kivien läpi.
+- Syöminen ei enää kaada peliä.
+- Susien askeleet ovat rauhallisemmat.
+- Rapsutus ja muut joutoliikkeet tulevat vain tyhjin käsin, joten työkalu ei mene kehon läpi.
+### Muutettu
+- Peli nykii vähemmän liikkuessa: maailma rakentuu pienemmissä paloissa ja metsät piirtyvät kevyemmin.
+
 ## [0.101.0] — 2026-12-22
 ### Lisätty
 - **Sudet:** metsissä ja vaaroilla liikkuu susilaumoja, yleensä 2–4 sutta. Päivällä ne ovat arkoja ja väistyvät. Yöllä ne kiertävät ympärilläsi silmät kiiluen, murisevat ja purevat vuorotellen. Öisin ne eksyvät joskus niityille, myös aloitusniitylle.

@@ -2,6 +2,13 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
+## 2026-12-22 — Tuli, omat lyönnit, kivet ja sujuvuus (v0.101.1)
+- Palaminen `src/palo.js` ja `src/palokuori.js`, soihdun liikkeet `src/torchfight.js`, liekki `src/flame.js`, kekäleet `src/campfires.js`.
+- Ensimmäiset palavat mobit näyttivät kynttilöiltä (irralliset liekit). Ratkaisu on mallin oma muoto nousevina kuorina.
+- Soihdun ensimmäinen lyönti väänsi kyynärvartta 133°. Käden nivelkulmat mitataan nyt jokaisesta lyönnistä.
+- Nuija ja vasara `src/axe.js`, `src/hammer.js`. Kivien törmäys on kiven oma muoto (`src/kivet.js`): pelaaja kiven sisällä 0,33 % -> 0 %.
+- Pisin nykäys kävellessä testissä noin 170 ms -> 15-20 ms. Tulen raskautta ei ole mitattu oikealla näytönohjaimella.
+
 ## 2026-12-22 — Sudet (v0.101.0)
 - Käyttäjän susimalli peliin (`src/wolves.js`). Pelissä on pakattu versio `susi_peli.glb` (2,3 Mt -> 1,2 Mt, `tools/pakkaa_susi.py`).
 - Mallista puuttuneet laukka, ulvonta, osuma ja kaatuminen lasketaan luurangolle (`src/susigait.js`). Laukan tukijalat kulkevat maassa tasaista vauhtia, joten tassut eivät luista.
