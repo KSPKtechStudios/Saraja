@@ -198,7 +198,10 @@ Kuu on kalevalainen tulkinta: kultainen tai hopeinen, "kumottava" elävä kiekko
 - **Turva:** nuotion äärellä hiisi pysyy loitolla. Päivällä vaaniva hiisi ei astu metsän reunan yli. Karannut pelaaja pääsee rauhaan, ja hiisi alkaa vaania alusta.
 - **Tunnelma:** oksien rasahduksia ja hengitystä, metsä hiljenee vaanijan lähestyessä, ja metsän sydämessä on hämärämpää.
 - **Jahdin taktiikat** (`tactic`): rynnäkkö, kiertely, pakoreitin katkaisu sivulta, harhautus ja perääntyminen iskun jälkeen. Useasta hiidestä vain yksi hyökkää kerrallaan (yli neljän joukossa kaksi), muut kiertävät.
-- **Luovutus:** hiisi väsyy, jos pelaaja pysyy karussa noin 15–20 sekuntia. Se karjaisee turhautuneena ja palaa vaanimaan. Haavoittunut hiisi voi paeta kerran.
+- **Luovutus** (ohje 285): hiisi kadottaa jäljen, kun pelaaja on yli 23 m päässä 2 sekuntia, tai väsyy noin 15–25 sekunnin takaa-ajossa (vauhti hidastuu).
+  Se karjaisee turhautuneena ja kävelee pois. Se palaa jahtiin vain, jos pelaaja tulee itse 9 m päähän (hiipien 5 m). Uusi hiisi ilmestyy aikaisintaan 40 s päästä.
+  Vaanija luovuttaa, kun väliä on yli 36 m. Hiisi huomaa pelaajan 20 m päästä (hiipivän 10 m). Haavoittunut hiisi voi yhä paeta kerran.
+- **Kävely:** 0,85 m/s, raskas ja rauhallinen, askeleet vastaavat vauhtia. Aiempi 1,4 m/s sai jalat vipattamaan.
 - **Päivänvalo:** rohkea hiisi voi rynnätä päivällä metsän reunan yli. Valossa se alkaa käryä, parkaisee, menettää elinvoimaa ja säntää mutkitellen lähimpään aarnimetsän pimeyteen. Sen jälkeen se ei enää uskaltaudu valoon.
 
 ## Näkki (jemmassa, ei vielä pelissä)

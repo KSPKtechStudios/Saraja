@@ -654,3 +654,4 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
 283. "Siinä harakkalintu. Samalle mallille voit varmaan antaa eri tekstuureja ja vähän twiikata sen kokoa ja mallia, että saat eri lintulajeja. Tehdään niin, että se lähtee aina pakoon, jos pelaaja tulee yhtään lähelle. Käytännössä ainoa tapa saada se hengiltä on ampua jousipyssyllä tai keihästää."
 284. "Ja lintujen nimet ei tarvitse olla erikseen, esimerkiksi harakka. Kaikki niistä on vain nimellä lintu ja pudottaa höyheniä ja ehkä jotakin pientä lihaa."
     - "Julkaise." (v0.98.0)
+285. "Hiiden kävely on aivan liian vikkelää, ja olisi mun mielestä hyvä, jos ne jossakin vaiheessa luovuttaisivat pelaajan seuraamisen, jos pelaaja pääsee tarpeeksi kauas niistä."
