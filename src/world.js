@@ -1,6 +1,7 @@
 // Maailma: maastolohkot (chunkit), kasvillisuus, vesi ja seitakivet.
 import * as THREE from 'three';
 import { Terrain, BIOME, smooth, WATER_LEVEL } from './terrain.js';
+import { Terrain1 } from './terrain1.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { hash2, makeRng } from './noise.js';
 import * as M from './models.js';
@@ -154,12 +155,13 @@ export function surface(T, x, z, h, ny, out) {
 }
 
 export class World {
-  constructor(scene, seed, removed = new Set(), cracked = new Set()) {
+  constructor(scene, seed, removed = new Set(), cracked = new Set(), gen = 2) {
     this.scene = scene;
     this.cracked = cracked;   // tulella haljaistut kvartsisuonet (tallessa)
     this.veinHeat = new Map();   // suonen kuumuus (s tulen vieressä), ei tallenneta
     this.seed = seed;
-    this.terrain = new Terrain(seed);
+    this.gen = gen;                         // maailmangeneraattorin versio: 1 = ennen v0.100.0 tehdyt tallennukset
+    this.terrain = gen === 1 ? new Terrain1(seed) : new Terrain(seed);
     this.removed = removed;
     this.chunks = new Map();
     this.queue = [];
@@ -211,7 +213,7 @@ export class World {
   makeSeitas() {
     const T = this.terrain;
     const rng = makeRng(this.seed * 7 + 13);
-    const stones = M.makeSeitaStones();
+    const stones = M.makeSeitaStones(), g2 = this.gen !== 1;   // g2: biomit laajempina kokonaisuuksina, joten haku on laajempi
     this.seitas = [];
     GODS.forEach((god, k) => {
       let best = null;
@@ -219,13 +221,14 @@ export class World {
         const relax = tries / 3000;
         // Iso maailma: seidat 450-1900 m päässä, kukin jumala omaan biomiinsa (Ukko tuntureille, Tapio aarnimetsään,
         // Ahti järven tai meren rannalle, Mielikki niitylle tai havumetsään, Väinämöinen suolle)
-        const a = (k / GODS.length) * Math.PI * 2 + (rng() - 0.5) * (0.9 + relax * 2);
-        const rad = 450 + rng() * 1450 * (1 - relax * 0.5);
+        const a = (k / GODS.length) * Math.PI * 2 + (rng() - 0.5) * (0.9 + relax * (g2 ? 6 : 2));
+        const rad = g2 ? 450 + rng() * (1450 + relax * 900) : 450 + rng() * 1450 * (1 - relax * 0.5);
         const x = Math.cos(a) * rad, z = Math.sin(a) * rad;
         const h = T.height(x, z);
-        if (h < 1.6 || h > 55) continue;
+        if (h < (g2 && god.id === 'ahti' ? 0.6 : 1.6) || h > 55) continue;   // Ahti rannalla (ranta on alle 1,4 m)
+        if (g2 && this.seitas.some((s) => Math.hypot(s.x - x, s.z - z) < 350)) continue;
         const want = { ukko: [BIOME.TUNTURI], tapio: [BIOME.AARNI], ahti: [BIOME.RANTA], mielikki: [BIOME.NIITTY, BIOME.HAVU], vainamoinen: [BIOME.SUO] }[god.id];
-        if (want && relax < 0.7 && !want.includes(T.biome(x, z, h))) continue;
+        if (want && relax < (g2 ? 0.98 : 0.7) && !want.includes(T.biome(x, z, h))) continue;
         if (T.normal(x, z).y < 0.88 - relax * 0.2) continue;
         best = { x, z, h };
       }

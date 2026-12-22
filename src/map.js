@@ -114,7 +114,7 @@ export class GameMap {
   }
 
   // ---------- tallennus: sumu RLE:nä omaan avaimeensa (maailman siemenen mukaan), merkit pelitallennukseen ----------
-  key() { return 'saraja-kartta2-' + this.g.world.seed; }
+  key() { return (this.g.world.gen === 1 ? 'saraja-kartta2-' : 'saraja-kartta3-') + this.g.world.seed; }   // sama siemen, eri generaattori = eri kartta
   load(markers) {
     this.markers = Array.isArray(markers) ? markers.filter((m) => m && isFinite(m.x)).map((m) => ({ ...m, type: OLD_TYPES[m.type] || (MARKS[m.type] ? m.type : 'risti') })) : [];
     this.fog.fill(0); this.tiles.fill(null); this.queue = [];
@@ -131,7 +131,7 @@ export class GameMap {
       if (s) decode(s, N * N, (k, v) => { this.fog[k] = v; });
       else {
         // vanha 12 m kartta: jokainen solu neljäksi uudeksi
-        const old = localStorage.getItem('saraja-kartta-' + this.g.world.seed);
+        const old = this.g.world.gen === 1 && localStorage.getItem('saraja-kartta-' + this.g.world.seed);
         if (old) decode(old, OLD_N * OLD_N, (k, v) => {
           const x = (k % OLD_N) * 2, z = ((k / OLD_N) | 0) * 2;
           for (const [dx, dz] of [[0, 0], [1, 0], [0, 1], [1, 1]]) if (x + dx < N && z + dz < N) this.fog[(z + dz) * N + x + dx] = v;

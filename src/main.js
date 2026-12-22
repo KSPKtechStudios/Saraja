@@ -64,6 +64,7 @@ import introMp4 from '../assets/video/intro.mp4';
 import { Achievements } from './achievements.js';
 
 const SAVE_KEY = 'saraja-save-v1';
+const GEN = 2;   // uusien maailmojen generaattori (src/terrain.js); vanhat tallennukset käyttävät jäädytettyä src/terrain1.js:ää
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const hex = (c) => '#' + c.toString(16).padStart(6, '0');
 const VEIN_HEAT = 30;   // s tulen vieressä, kunnes kvartsisuonen kallio on tulikuuma
@@ -154,7 +155,7 @@ class Game {
     if (!this.world) return;
     const p = this.player;
     const data = {
-      v: 1, seed: this.world.seed, pos: [p.pos.x, p.pos.y, p.pos.z], hp: p.hp, inv: this.inv.toJSON(),
+      v: 1, gen: this.world.gen, seed: this.world.seed, pos: [p.pos.x, p.pos.y, p.pos.z], hp: p.hp, inv: this.inv.toJSON(),
       removed: [...this.world.removed], cracked: [...this.world.cracked], fires: this.campfires.list.map((f) => [f.x, f.z]),
       awake: this.world.seitas.filter((s) => s.awake).map((s) => s.god.id),
       t: this.sky.t, day: this.sky.day, respawn: this.respawn, won: this.won,
@@ -188,7 +189,7 @@ class Game {
     this.weather = new Weather(this.scene);
     this.sky.weather = this.weather.cur;
     this.debris = new Particles(this.scene, 500, 0.17); // tuulessa lentävät lehdet ja roskat
-    this.world = new World(this.scene, seed, new Set(save?.removed || []), new Set(save?.cracked || []));
+    this.world = new World(this.scene, seed, new Set(save?.removed || []), new Set(save?.cracked || []), save ? save.gen || 1 : GEN);
     this.gore?.clear(); this.gore = new Gore(this.scene, this.world.terrain);
     if (this.waterfx) this.waterfx.T = this.world.terrain;
     this.player = new Player(this.scene, this.world);

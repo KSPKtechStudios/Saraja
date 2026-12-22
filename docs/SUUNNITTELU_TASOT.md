@@ -262,3 +262,14 @@ Kuu on kalevalainen tulkinta: kultainen tai hopeinen, "kumottava" elävä kiekko
 - Vanhojen tallennusten raaka liha ja paisti muuttuvat riistalihaksi ja riistapaistiksi, koska tunnisteet ovat samat.
 - Nuotiolla paistuu kädessä valittu liha, muuten riistaliha ensin.
 - Nimet: metsästyksessä jänis ja linnut ovat pienriistaa, hirvieläimet suurriistaa. Pelissä pidetään yksinkertaiset nimet Liha ja Riistaliha.
+
+## Maailman rakenne ja generointi (ohje 292)
+- **Kosmos:** Saraja on litteä ympyrä, joka leijuu avaruudessa. Alhaalla (etelässä) on normaali pelimaailma, sen yläpuolella valtameri tursaineen ja ylimpänä Pohjola. Käyttäjän luonnokset: `docs/luonnokset/maailma_avaruudessa.jpg` ja `maailma_rakenne.jpg`. **Tätä ei tehdä vielä.** Nykyinen maailma on pyöreä saari, jota meri ympäröi joka puolelta.
+- **Biomien järjestys (tehty, generaattori 2, `src/terrain.js`):** hidas kohina "villeys" jakaa maailman vyöhykkeisiin: niitty + lehto → havumetsä + suo → aarnimetsä ja tunturi.
+  - Aarnimetsän ja niityn tai lehdon välissä on aina havumetsää, vähintään noin 40 m. Tunturisolu ei asetu avoimen maan naapuriksi.
+  - Lehto kulkee niityn kanssa ja reunustaa niittyjen vesiä ja jokivarsia. Suo kulkee havumetsän kanssa ja täyttää sen notkoja ja rantoja.
+  - Järviä, lampia ja jokia on missä vain, paitsi tuntureilla.
+- **Koot:** biomisolujen väli on 340 m (ennen 460). Suot kutistuivat noin 480 metristä 250 metriin. Lehdot ovat yhtenäisiä, noin 150 m, eivätkä 70 m:n silppua.
+- **Aloitus:** nollapisteen ympärillä on noin 200 m niittyä. Suo alkaa aikaisintaan noin 330 m:n ja aarnimetsä tai tunturi noin 500 m:n päässä.
+- **Vanhat tallennukset:** tallennuksessa on `gen`. Ilman sitä käytetään jäädytettyä `src/terrain1.js`:ää, joten vanhat maailmat ja rakennukset pysyvät ennallaan. Uusi generointi näkyy vain uudessa maailmassa.
+- **Seidat:** uusissa maailmoissa jokainen seita haetaan omaan biomiinsa laajemmalta alueelta (Ukko tunturi, Tapio aarnimetsä, Ahti ranta, Mielikki niitty tai havumetsä, Väinämöinen suo).
