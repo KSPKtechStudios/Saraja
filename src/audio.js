@@ -205,6 +205,10 @@ export class Sfx {
     this.tone(88, 1.5, 'sawtooth', 0.2 * v, 44); this.tone(131, 1.3, 'sawtooth', 0.12 * v, 58, 0.05); this.tone(61, 1.7, 'square', 0.08 * v, 36, 0.05);
     this.noise(1.4, 520, 0.9, 0.4 * v, 'bandpass'); this.noise(1.1, 1300, 1.4, 0.16 * v, 'bandpass', 0.1); this.noise(0.9, 240, 0.7, 0.35 * v, 'lowpass', 0.6);
   }
+  // aarnimetsän vaanija: oksan rasahdus ja matala hengitys
+  twig(v) { this.noise(0.05, 2300, 1.6, 0.5 * v); this.noise(0.09, 900, 1.2, 0.4 * v, 'bandpass', 0.03); if (Math.random() < 0.5) this.noise(0.05, 1700, 1.5, 0.3 * v, 'bandpass', 0.16); this.noise(0.4, 500, 0.6, 0.1 * v, 'lowpass', 0.05); }
+  breath(v) { this.noise(0.9, 420, 1.6, 0.22 * v); this.noise(1.2, 300, 1.4, 0.2 * v, 'bandpass', 1.0); this.tone(54, 1.0, 'sawtooth', 0.035 * v, 46, 1.0); }
+  shriek(v) { this.tone(620, 0.8, 'sawtooth', 0.12 * v, 240); this.tone(930, 0.55, 'sawtooth', 0.07 * v, 400, 0.04); this.tone(410, 0.9, 'square', 0.05 * v, 150, 0.25); this.noise(0.9, 1600, 1.2, 0.3 * v, 'bandpass'); this.noise(1.4, 3800, 0.8, 0.12 * v, 'highpass', 0.1); }   // valoon joutunut hiisi
   slam(v) { this.tone(58, 0.35, 'sine', 0.6 * v, 28); this.noise(0.25, 260, 0.7, 0.8 * v, 'lowpass'); }
   growl() { this.tone(75, 0.8, 'sawtooth', 0.14, 48); this.tone(110, 0.6, 'sawtooth', 0.06, 60, 0.1); }
   pick() { this.tone(660, 0.08, 'triangle', 0.25); this.tone(990, 0.1, 'triangle', 0.2, null, 0.07); }

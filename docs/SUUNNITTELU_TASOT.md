@@ -190,7 +190,18 @@ Kuu on kalevalainen tulkinta: kultainen tai hopeinen, "kumottava" elävä kiekko
 - **Reilu taistelu:** vahinko tulee vasta, kun kynnet osuvat (kynsäisy 0,58 s ja 12 vahinkoa, maahan lyönti 0,86 s ja 18 vahinkoa). Suunta lukittuu 0,22 s ennen osumaa, joten sivulle ehtii väistää.
 - **Jalat eivät luista:** askelten tahti lasketaan todellisesta vauhdista (mitattu tukijalasta: kävely 0,73 m/s, juoksu 2,51 m/s).
 
-## Aarnimetsä pelottavaksi (käyttäjän idea, ei vielä pelissä)
+## Aarnimetsä pelottavaksi (tulossa)
 
-- Aarnimetsä ei ole rauhallinen alkubiomi, vaan pelottava ja vaarallinen.
-- Ehdotus: ensin puiden välissä näkyvät pelkät silmät, hiisi seuraa hiljaa kauempana ja hyökkää vasta lähellä. Mitä syvemmällä, sitä hämärämpää ja hiljaisempaa.
+- **Käyttäjän idea:** aarnimetsä ei ole rauhallinen alkubiomi, vaan pelottava ja vaarallinen.
+- **Vaaniminen** (`stalk`, src/hiisi.js): aarnimetsässä hiisi piileskelee puiden takana ja lähestyy, kun pelaaja ei katso. Katsottaessa se jähmettyy tuijottamaan ja vetäytyy noin kolmen sekunnin päästä. Vaanijalla ei ole nimikylttiä.
+- **Rohkeus** kasvaa päivällä noin 55 sekunnissa ja yöllä 35 sekunnissa. Juokseminen ja haavoittuminen nopeuttavat, hiipiminen ja katsominen hidastavat. Hiisi hyökkää rohkeuden täytyttyä mieluiten selän takaa, tai heti alle 6,5 metrin päässä.
+- **Turva:** nuotion äärellä hiisi pysyy loitolla. Päivällä vaaniva hiisi ei astu metsän reunan yli. Karannut pelaaja pääsee rauhaan, ja hiisi alkaa vaania alusta.
+- **Tunnelma:** oksien rasahduksia ja hengitystä, metsä hiljenee vaanijan lähestyessä, ja metsän sydämessä on hämärämpää.
+- **Jahdin taktiikat** (`tactic`): rynnäkkö, kiertely, pakoreitin katkaisu sivulta, harhautus ja perääntyminen iskun jälkeen. Useasta hiidestä vain yksi hyökkää kerrallaan (yli neljän joukossa kaksi), muut kiertävät.
+- **Luovutus:** hiisi väsyy, jos pelaaja pysyy karussa noin 15–20 sekuntia. Se karjaisee turhautuneena ja palaa vaanimaan. Haavoittunut hiisi voi paeta kerran.
+- **Päivänvalo:** rohkea hiisi voi rynnätä päivällä metsän reunan yli. Valossa se alkaa käryä, parkaisee, menettää elinvoimaa ja säntää mutkitellen lähimpään aarnimetsän pimeyteen. Sen jälkeen se ei enää uskaltaudu valoon.
+
+## Näkki (jemmassa, ei vielä pelissä)
+
+- **Käyttäjän malli** `assets/models/nakki_haltija.glb` veden rannoille. Peli ei vielä lataa sitä.
+- 4 044 kolmiota, 25 luuta, korkeus 1,74 m. Animaatiot: Idle, Walk, Run, Swim, Lurk, Rest, Attack_Claw, Attack_Grab, Hit, Death.

@@ -81,7 +81,7 @@ export class Plates {
     };
     for (const a of g.animals?.list || []) consider('animal', a, a.pos.y + a.S.legLen * a.s * 1.1, Math.max(a.S.half, a.S.labelY * 0.32) * a.s);
     for (const h of g.hares?.list || []) consider('hare', h, h.pos.y + 0.22, 0.32);
-    for (const h of g.hiisi?.list || []) consider('hiisi', h, h.pos.y + 1.15 * h.s, 0.75 * h.s);
+    for (const h of g.hiisi?.list || []) if (!h.stalk) consider('hiisi', h, h.pos.y + 1.15 * h.s, 0.75 * h.s);
     return best;
   }
 

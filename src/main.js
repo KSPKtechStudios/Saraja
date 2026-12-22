@@ -529,7 +529,8 @@ class Game {
       while (W.debris >= 1) { W.debris -= 1; spawn(this.debris, new THREE.Color(cols[(Math.random() * cols.length) | 0]).multiplyScalar(light), 1); }
     }
     // Humina: hiljainen pohja, metsässä voimakkaampi (aarnimetsässä eniten), puuskassa hieman lisää
-    this.sfx.setWind(0.03 + this.sky.forest * 0.1 + this.sky.deep * 0.12 + W.strength * 0.1, W.strength);
+    const hush = 1 - 0.8 * this.hiisi.dread;   // metsä hiljenee, kun hiisi vaanii lähellä
+    this.sfx.setWind((0.03 + this.sky.forest * 0.1 + this.sky.deep * 0.12 + W.strength * 0.1) * hush, W.strength * hush);
   }
 
   forceGust() {
@@ -1173,6 +1174,8 @@ class Game {
       this.lehtoTarget = leh / 7;
       this.forestTarget = f / 7;
       this.deepTarget = deep / 7;
+      let far = 0; for (let k = 0; k < 8; k++) far += T.biome(p.pos.x + Math.cos(k * Math.PI / 4) * 55, p.pos.z + Math.sin(k * Math.PI / 4) * 55) === BIOME.AARNI ? 1 : 0;
+      this.coreTarget = this.deepTarget * far / 8;   // aarnimetsän sydän: metsää joka suunnassa
       this.bogTarget = bog / 7;
     }
     this.sky.forest += ((this.forestTarget || 0) - this.sky.forest) * Math.min(1, dt * 0.6);
@@ -1187,7 +1190,8 @@ class Game {
       const target = (this.bogTarget || 0) * (1 - (this.forestTarget || 0)) * sun * clear * (1 - Math.min(1, wc.rain * 3));
       this.sky.heat = (this.sky.heat || 0) + (target - (this.sky.heat || 0)) * Math.min(1, dt * 0.3);
     }
-    this.renderer.toneMappingExposure = 1.05 - this.sky.deep * 0.34 * (1 - this.sky.night) + this.sky.lehto * 0.1 * (1 - this.sky.night);
+    this.core = (this.core || 0) + ((this.coreTarget || 0) - (this.core || 0)) * Math.min(1, dt * 0.3);   // syvemmällä hämärämpää
+    this.renderer.toneMappingExposure = 1.05 - (this.sky.deep * 0.34 + this.core * 0.12 + this.hiisi.dread * 0.08) * (1 - this.sky.night) + this.sky.lehto * 0.1 * (1 - this.sky.night);
     if (this.biome !== this.lastBiome) {
       if (this.biome === BIOME.AARNI && !this.aarniSeen) {
         this.aarniSeen = true;

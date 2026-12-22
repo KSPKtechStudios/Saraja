@@ -1,4 +1,6 @@
 // Hiidet: yöllä korvesta nousevat pahat metsänhenget. Aarnimetsässä niitä liikkuu päivälläkin.
+// Aarnimetsässä hiisi vaanii ensin (stalk): piileskelee puiden takana, jähmettyy katsottaessa ja hyökkää vasta myöhemmin.
+// Jahdissa se vaihtelee taktiikkaa (tactic). Päivänvalossa se alkaa palaa ja säntää paniikissa takaisin aarnimetsän pimeyteen.
 // Malli ja animaatiot: assets/models/hiisi_kauhu.glb (käyttäjän oma). Hiisi karjaisee huomatessaan pelaajan, juoksee kohti ja
 // lyö kynsillä tai molemmin käsin maahan. Vahinko tulee vasta, kun kynnet osuvat, joten iskun ehtii väistää tai torjua.
 import * as THREE from 'three';
@@ -17,6 +19,9 @@ const ATTACKS = {
   Attack_Slam: { hit: 0.86, reach: 2.4, arc: 0.45, dmg: 18, pause: 0.7 },
 };
 const DEATH_T = 1.87, SMOKE_T = 0.9;
+
+const _v = new THREE.Vector3();
+const trunk = (it) => it.r > 0.12 && !it.pass && !it.s && !it.cyl && !it.log;
 
 let model = null;
 export async function loadHiisiModel() {
@@ -55,11 +60,12 @@ export class HiisiManager {
     this.scene = scene; this.world = world; this.particles = particles; this.sfx = sfx;
     this.list = [];
     this.spawnT = 4;
+    this.dread = 0;   // 0..1: kuinka lähellä vaanija on hyökkäystä (metsä hiljenee ja hämärtyy, main.js)
   }
 
   alive() { return this.list.filter((h) => !h.dead).length; }
 
-  spawn(px, pz, fires, deepOnly = false) {
+  spawn(px, pz, fires, deepOnly = false, cam = null) {
     if (!model) return;
     const T = this.world.terrain;
     for (let tries = 0; tries < 12; tries++) {
@@ -68,13 +74,16 @@ export class HiisiManager {
       if (T.height(x, z) < 0.5) continue;
       if (deepOnly && T.biome(x, z) !== BIOME.AARNI) continue;
       if (fires.some((f) => Math.hypot(f.x - x, f.z - z) < 16)) continue;
+      // ei ilmesty avoimesti silmien eteen
+      if (cam) { cam.getWorldDirection(_v); if ((_v.x * (x - px) + _v.z * (z - pz)) / (d * (Math.hypot(_v.x, _v.z) || 1)) > 0.5 && tries < 10) continue; }
       const m = makeHiisi();
       const s = 0.76 + Math.random() * 0.16;
       m.group.scale.setScalar(s);
       this.scene.add(m.group);
       this.list.push({
         ...m, s, pos: new THREE.Vector3(x, T.height(x, z), z), hp: 60, facing: Math.atan2(px - x, pz - z), speed: 0,
-        atkCd: 1, atk: null, busy: 0, stagger: 0, flash: 0, kx: 0, kz: 0, wanderA: Math.random() * 6.28, dead: false, burnT: null, noticed: false,
+        atkCd: 1, atk: null, busy: 0, stagger: 0, flash: 0, kx: 0, kz: 0, wanderA: Math.random() * 6.28, dead: false, burn: -Math.random() * 1.5, panic: null, noticed: false, tac: null, tacT: 0, tired: 0, rest: 0, dir: Math.random() < 0.5 ? -1 : 1,
+        stalk: T.biome(x, z) === BIOME.AARNI, nerve: 0, look: 0, watchT: 0, lookT: 0, spot: null, spotT: 0, flee: 0, twigT: 2, lostT: 0,
       });
       return;
     }
@@ -83,11 +92,13 @@ export class HiisiManager {
   damage(h, amount, kx, kz) {
     if (h.dead) return;
     h.hp -= amount;
+    if (h.stalk) { h.stalk = false; h.noticed = true; }   // paljastui: vaaniminen loppuu
     floatDamage('hiisi', h, h.pos.x, h.pos.y + 2.4 * h.s, h.pos.z, amount);
     h.flash = 0.15;
     h.kx = kx * 7; h.kz = kz * 7;
     this.sfx.hit();
     this.particles.emit(h.pos.x, h.pos.y + 1.2, h.pos.z, 10, 0x2a3320, { speed: 3, up: 2 });
+    if (h.hp > 0 && h.hp < 28 && !h.fled && Math.random() < 0.7) { h.fled = true; h.atk = null; this.leave(h, true); }   // haavoittuneena pakenee kerran
     if (h.hp <= 0) this.kill(h);
     else if (!h.atk && h.stagger <= 0) { h.stagger = 1.6; h.busy = 0.4; play(h, 'Hit', 0.06); }   // horjahtaa, mutta ei jää jumiin iskusarjaan
   }
@@ -98,6 +109,141 @@ export class HiisiManager {
     h.dieT = DEATH_T + SMOKE_T; h.atk = null;
     play(h, 'Death', 0.1);
     this.particles.emit(h.pos.x, h.pos.y + 1, h.pos.z, 12, 0x1a1f16, { speed: 2.5, up: 2, grav: 1, life: 1.2 });
+  }
+
+  // Lähin aarnimetsän pimeys (hieman reunan sisäpuolelta)
+  shade(p) {
+    const T = this.world.terrain;
+    for (let R = 3; R < 90; R += 4) for (let k = 0; k < 16; k++) {
+      const c = Math.cos(k * Math.PI / 8), n = Math.sin(k * Math.PI / 8);
+      if (T.biome(p.x + c * R, p.z + n * R) !== BIOME.AARNI) continue;
+      const q = R + 7;
+      return T.biome(p.x + c * q, p.z + n * q) === BIOME.AARNI ? { x: p.x + c * q, z: p.z + n * q } : { x: p.x + c * (R + 1), z: p.z + n * (R + 1) };
+    }
+    return null;
+  }
+
+  // Jättää jahdin: aarnimetsässä palaa vaanimaan, muualla poistuu hetkeksi
+  leave(h, hurry) {
+    h.tac = null; h.tired = 0;
+    if (this.world.terrain.biome(h.pos.x, h.pos.z) === BIOME.AARNI) Object.assign(h, { stalk: true, noticed: false, nerve: hurry ? 0.35 : 0.1, spot: null, flee: hurry ? 6 : 3 });
+    else { h.rest = hurry ? 7 : 14; h.hurry = hurry; }
+  }
+
+  pick(h, tac) {
+    h.tac = tac; h.dare = tac === 'charge' && !h.burned && Math.random() < 0.45;
+    h.tacT = { charge: 3 + Math.random() * 2, circle: 1.8 + Math.random() * 2.2, feint: 2.6, flank: 2.5 + Math.random() * 1.5, back: 0.9 + Math.random() * 0.7 }[tac];
+    if (Math.random() < 0.4) h.dir = -h.dir;
+  }
+
+  // Jahdin taktiikat: charge = suora rynnäkkö, circle = kiertää lähellä, flank = katkaisee pakoreitin sivulta,
+  // feint = ryntää lähelle, pysähtyy ja vetäytyy, back = perääntyy kasvot pelaajaan päin.
+  tactic(h, dt, player, d, fires) {
+    const p = player.pos, dx = (p.x - h.pos.x) / d, dz = (p.z - h.pos.z) / d;
+    const safe = fires.some((f) => Math.hypot(f.x - p.x, f.z - p.z) < 9);
+    // jahti väsyttää: kaukana juoksevaa ei seurata loputtomiin
+    h.tired += dt * (d > 14 ? 1.6 : d > 7 ? 1 : -0.5);
+    if (h.tired < 0) h.tired = 0;
+    if (h.tired > 13 && !h.atk) {
+      this.leave(h, false); h.busy = 1.9; h.roarT = 0.65; play(h, 'Roar', 0.25);   // turhautunut karjaisu
+      return { x: 0, z: 0, v: 0 };
+    }
+    // enintään yksi hyökkää kerrallaan (isossa joukossa kaksi), muut kiertävät
+    const busy = this.list.filter((o) => o !== h && !o.dead && !o.stalk && (o.atk || o.tac === 'charge')).length;
+    const full = busy >= (this.list.length > 4 ? 2 : 1);
+    if (!h.tac || (h.tacT -= dt) <= 0) {
+      const q = Math.random(), run = Math.hypot(player.vel.x, player.vel.z) > 2.5;
+      this.pick(h, safe || full ? 'circle' : d > 9 ? (q < 0.45 && run ? 'flank' : q < 0.6 ? 'flank' : 'charge') : q < 0.5 ? 'charge' : q < 0.72 ? 'circle' : q < 0.88 ? 'feint' : 'flank');
+    }
+    if (h.tac === 'charge' && (safe || (full && d > 4))) this.pick(h, 'circle');
+    if (h.tac === 'back') return { x: -dx, z: -dz, v: 1.7, rev: true };
+    if (h.tac === 'circle') {
+      const R = safe ? 12 : 5.5, k = Math.max(-1, Math.min(1, (d - R) / 2.5));
+      const x = dx * k + dz * h.dir * (1.1 - Math.abs(k) * 0.6), z = dz * k - dx * h.dir * (1.1 - Math.abs(k) * 0.6), l = Math.hypot(x, z) || 1;
+      return { x: x / l, z: z / l, v: d > R + 5 ? 4.2 : 2.6, mix: 0.7 };
+    }
+    if (h.tac === 'flank') {
+      // tähtää pelaajan kulkusuunnan eteen ja sivulle
+      const vx = player.vel.x, vz = player.vel.z, t = Math.min(2, d / 5), gx = p.x + vx * t + dz * h.dir * Math.min(6, d * 0.45), gz = p.z + vz * t - dx * h.dir * Math.min(6, d * 0.45);
+      const x = gx - h.pos.x, z = gz - h.pos.z, l = Math.hypot(x, z) || 1;
+      if (l < 2 || d < 3.5) this.pick(h, full ? 'circle' : 'charge');
+      return { x: x / l, z: z / l, v: 4.9, mix: 1 };
+    }
+    if (h.tac === 'feint') {
+      if (h.tacT > 1.5 && d > 3.4) return { x: dx, z: dz, v: 5 };
+      if (h.tacT > 1.5) h.tacT = 1.5;
+      if (h.tacT > 1.1) return { x: 0, z: 0, v: 0 };
+      return { x: -dx, z: -dz, v: 1.8, rev: true };
+    }
+    return { x: dx, z: dz, v: 4.4 };
+  }
+
+  // Vaaniminen. nerve 0..1 = rohkeus: kasvaa ajan myötä, nopeammin kun pelaaja juoksee tai on haavoittunut ja hitaammin kun hän
+  // hiipii tai on tulen äärellä. Rohkeuden kasvaessa hiisi piileskelee yhä lähempänä. Katsottaessa se jähmettyy tuijottamaan ja
+  // vetäytyy hetken päästä puiden taakse. Palauttaa liikesuunnan ja vauhdin.
+  stalk(h, dt, player, d, fires, game, isNight, inWoods) {
+    const p = player.pos, stop = { x: 0, z: 0, v: 0 };
+    const safe = fires.some((f) => Math.hypot(f.x - p.x, f.z - p.z) < 12);
+    if ((h.lookT -= dt) <= 0) { h.lookT = 0.2; h.look = this.seen(h, d, game.camera) ? 1 : 0; }
+    const hs = Math.hypot(player.vel.x, player.vel.z);
+    if (inWoods && d < 45 && !safe && player.alive) {
+      h.nerve += dt / (isNight ? 35 : 55) * (hs > 4.5 ? 1.8 : player.sneak ? 0.5 : 1) * (player.hp < player.maxHp * 0.5 ? 1.5 : 1) * (h.look ? 0.4 : 1);
+    } else h.nerve = Math.max(0, h.nerve - dt / 30);
+    // hyökkäys: rohkeus täynnä ja selkä käännettynä, tai pelaaja tulee liian lähelle
+    if (player.alive && !safe && ((h.nerve >= 1 && (!h.look || h.nerve > 1.25) && d < 24) || (d < 6.5 && h.flee <= 0))) { h.stalk = false; h.noticed = false; return stop; }
+    // rasahdus tai hengitys, kun hiisi liikkuu näkymättömissä
+    if ((h.twigT -= dt) <= 0) {
+      h.twigT = 4 + Math.random() * 7;
+      if (d < 30 && !h.look) { const v = Math.max(0.15, 1 - d / 34); if (h.speed > 0.4) this.sfx.twig(v); else if (d < 17) this.sfx.breath(v); }
+    }
+    if (h.look && h.flee <= 0) {
+      if ((h.watchT += dt) < 2.2 + h.s * 1.2) return stop;     // tuijottaa takaisin
+      h.flee = 3.5; h.watchT = 0; h.spot = null; h.nerve = Math.min(0.95, h.nerve + 0.08);
+    } else if (!h.look) h.watchT = Math.max(0, h.watchT - dt);
+    h.flee -= dt;
+    const ring = (safe ? 24 : 27 - 16 * Math.min(1, h.nerve)) + (h.flee > 0 ? 9 : 0);
+    if (!h.spot || (h.spotT -= dt) <= 0) { h.spot = this.hide(h, p, ring); h.spotT = h.flee > 0 ? 3.5 : 5 + Math.random() * 5; }
+    const sx = h.spot.x - h.pos.x, sz = h.spot.z - h.pos.z, sd = Math.hypot(sx, sz);
+    if (sd < 0.5) return stop;
+    let x = sx / sd, z = sz / sd;
+    // kiertää pelaajan, ei kulje tämän läpi
+    if (d < ring * 0.75) { x += (h.pos.x - p.x) / d * 0.9; z += (h.pos.z - p.z) / d * 0.9; }
+    const l = Math.hypot(x, z) || 1, k = Math.min(1, sd / 1.2);
+    return { x: x / l * k, z: z / l * k, v: h.flee > 0 || d > ring + 14 ? 3.2 : 1.4 };
+  }
+
+  // Näkeekö pelaaja hiiden: keskellä kuvaa eikä puunrunko ole välissä
+  seen(h, d, cam) {
+    if (!cam || d > 42) return false;
+    cam.getWorldDirection(_v);
+    const x = h.pos.x - cam.position.x, y = h.pos.y + 1.5 * h.s - cam.position.y, z = h.pos.z - cam.position.z, l = Math.hypot(x, y, z) || 1;
+    if ((x * _v.x + y * _v.y + z * _v.z) / l < 0.88) return false;
+    const L2 = x * x + z * z || 1;
+    for (const it of this.world.nearbyItems(h.pos.x, h.pos.z, 8)) {
+      if (!trunk(it)) continue;
+      const ix = it.x - cam.position.x, iz = it.z - cam.position.z, u = (ix * x + iz * z) / L2;
+      if (u > 0.05 && u < 0.99 && Math.hypot(ix - x * u, iz - z * u) < it.r * 0.8) return false;
+    }
+    return true;
+  }
+
+  // Piilopaikka: puun takana pelaajasta katsoen, hieman sivussa niin että hiisi kurkistaa rungon takaa
+  hide(h, p, ring) {
+    const T = this.world.terrain, a0 = Math.atan2(h.pos.x - p.x, h.pos.z - p.z);
+    let best = null, bs = 1e9;
+    for (let n = 0; n < 12 && !(n > 4 && best); n++) {   // ellei läheltä löydy, etsitään sivummalta ja lähempää
+      const a = a0 + (Math.random() - 0.5) * (1.5 + n * 0.4), R = ring * (1 - n * 0.035), x = p.x + Math.sin(a) * R, z = p.z + Math.cos(a) * R;
+      if (T.height(x, z) < 0.3 || T.biome(x, z) !== BIOME.AARNI) continue;
+      if (!best) best = { x, z };
+      for (const it of this.world.nearbyItems(x, z, 7)) {
+        if (!trunk(it) || it.r < 0.22) continue;
+        const dx = it.x - p.x, dz = it.z - p.z, d = Math.hypot(dx, dz) || 1, s = Math.abs(d - ring) - it.r * 4 + Math.random() * 3;
+        if (s >= bs) continue;
+        const side = (Math.random() < 0.5 ? -1 : 1) * (it.r * 0.6 + 0.15), b = it.r + 0.6, q = { x: it.x + dx / d * b + dz / d * side, z: it.z + dz / d * b - dx / d * side };
+        if (T.biome(q.x, q.z) === BIOME.AARNI) { bs = s; best = q; }
+      }
+    }
+    return best || { x: h.pos.x, z: h.pos.z };
   }
 
   clearAll() {
@@ -113,12 +259,13 @@ export class HiisiManager {
       const max = deepWoods ? 2 : Math.min(2 + game.sky.day, 8);
       if (this.spawnT <= 0) {
         this.spawnT = 6 + Math.random() * 6;
-        if (this.alive() < max) this.spawn(player.pos.x, player.pos.z, fires, deepWoods);
+        if (this.alive() < max) this.spawn(player.pos.x, player.pos.z, fires, deepWoods, game.camera);
       }
     } else {
       this.spawnT = 3;
     }
 
+    let dread = 0;
     for (let i = this.list.length - 1; i >= 0; i--) {
       const h = this.list[i];
       if (h.dead) {
@@ -134,29 +281,57 @@ export class HiisiManager {
         if (h.dieT <= 0) { this.scene.remove(h.group); h.skin.dispose(); this.list.splice(i, 1); }
         continue;
       }
-      if (!isNight && !(h.burnT === null && T.biome(h.pos.x, h.pos.z) === BIOME.AARNI)) {
-        if (h.burnT === null) h.burnT = Math.random() * 3;
-        h.burnT -= dt;
-        if (Math.random() < 0.6) this.particles.emit(h.pos.x, h.pos.y + 1.2, h.pos.z, 1, 0xff8a3a, { speed: 0.6, up: 2, grav: 0.5, life: 0.7 });
-        if (h.burnT <= 0) this.kill(h);
-      }
+      // päivänvalo polttaa: ensin käryää, sitten paniikki; varjossa palo sammuu
+      const sun = !isNight && T.biome(h.pos.x, h.pos.z) !== BIOME.AARNI;
+      if (sun) {
+        h.burn += dt;
+        if (Math.random() < 0.8) this.particles.emit(h.pos.x + (Math.random() - 0.5) * 0.6, h.pos.y + 0.6 + Math.random() * 1.4, h.pos.z + (Math.random() - 0.5) * 0.6, 1, Math.random() < 0.45 ? 0x2a2622 : 0xff8a3a, { speed: 0.6, up: 2, grav: -0.2, life: 0.8 });
+        if (h.burn > 0.5) {
+          if (!h.panic) {
+            h.panic = this.shade(h.pos) || { x: h.pos.x + (h.pos.x - player.pos.x), z: h.pos.z + (h.pos.z - player.pos.z), none: true };
+            h.atk = null; h.stalk = false; h.busy = 0.35; h.zig = Math.random() * 6; play(h, 'Hit', 0.08);
+            this.sfx.shriek(Math.max(0.2, 1 - Math.hypot(player.pos.x - h.pos.x, player.pos.z - h.pos.z) / 50));
+          }
+          h.hp -= dt * 6;
+          if (h.hp <= 0) { this.kill(h); continue; }
+        }
+      } else h.burn = h.burn > 0 ? Math.max(0, h.burn - dt * 0.6) : h.burn;
       const dx = player.pos.x - h.pos.x, dz = player.pos.z - h.pos.z;
       const d = Math.hypot(dx, dz) || 0.001;
       if (d > 110) { this.scene.remove(h.group); h.skin.dispose(); this.list.splice(i, 1); continue; }
 
-      let mx = 0, mz = 0;
-      if (d < 45 && player.alive) {
-        mx = dx / d; mz = dz / d;
+      let mx = 0, mz = 0, top = SPEED;
+      const inWoods = game.biome === BIOME.AARNI;
+      if (h.stalk && !inWoods && isNight && d < 30) h.stalk = false;   // yöllä seuraa metsän ulkopuolellekin
+      let rev = false, mixFace = 0, free = false;   // free = saa liikkua aivan pelaajan vieressäkin
+      if (h.panic) {
+        // paniikki: täyttä vauhtia lähimpään pimeyteen, mutkitellen
+        const ex = h.panic.x - h.pos.x, ez = h.panic.z - h.pos.z, ed = Math.hypot(ex, ez) || 1, w = Math.sin((h.zig += dt * 7)) * 0.45;
+        mx = ex / ed + ez / ed * w; mz = ez / ed - ex / ed * w; top = 5.6; free = true;
+        if (ed < 1.5 && !h.panic.none) {
+          // pimeässä taas: rauhoittuu, pysyy kaukana eikä enää uskaltaudu valoon
+          h.panic = null; h.burned = true; Object.assign(h, { stalk: true, noticed: false, nerve: 0, spot: null, flee: 4, tac: null });
+        }
+      } else if (h.stalk) {
+        const o = this.stalk(h, dt, player, d, fires, game, isNight, inWoods);
+        mx = o.x; mz = o.z; top = o.v; dread = Math.max(dread, h.nerve * Math.min(1, Math.max(0, (40 - d) / 15)));
+      } else if (h.rest > 0) {
+        // luovutti tai pakeni: jolkottelee poispäin
+        h.rest -= dt; mx = -dx / d; mz = -dz / d; top = h.hurry ? 4.6 : 1.4; free = true;
+        if (h.rest <= 0) { h.noticed = false; h.hurry = false; }
+      } else if (d < 45 && player.alive) {
         if (!h.noticed) {
           // huomaa: pysähtyy ja karjaisee ennen hyökkäystä (aivan vieressä ei jää karjumaan)
-          h.noticed = true;
+          h.noticed = true; h.tired = 0; h.tac = null;
           if (d < 35 && d > 5 && h.busy <= 0) { h.busy = 2.3; h.roarT = 0.65; play(h, 'Roar', 0.25); }
         }
+        const o = this.tactic(h, dt, player, d, fires);
+        mx = o.x; mz = o.z; top = o.v; rev = !!o.rev; mixFace = o.mix || 0; free = rev;
       } else {
         h.wanderA += (Math.random() - 0.5) * dt * 2;
         mx = Math.sin(h.wanderA) * 0.4; mz = Math.cos(h.wanderA) * 0.4;
       }
-      for (const f of fires) {
+      if (!h.panic) for (const f of fires) {
         const fdx = h.pos.x - f.x, fdz = h.pos.z - f.z, fd = Math.hypot(fdx, fdz) || 0.01;
         if (fd < 9) { const w = (9 - fd) / 9 * 2.5; mx += fdx / fd * w; mz += fdz / fd * w; }
       }
@@ -164,8 +339,8 @@ export class HiisiManager {
       if (ml > 1) { mx /= ml; mz /= ml; ml = 1; }
       h.busy -= dt; h.stagger -= dt; h.atkCd -= dt;
       if (h.roarT > 0 && (h.roarT -= dt) <= 0) this.sfx.roar(Math.max(0.25, 1 - d / 45));
-      const still = h.atk || h.busy > 0 || d < 1.5;
-      h.speed += ((still ? 0 : ml * SPEED) - h.speed) * Math.min(1, dt * (still ? 9 : 4));
+      const still = h.atk || h.busy > 0 || (d < 1.5 && !free);
+      h.speed += ((still ? 0 : ml * top) - h.speed) * Math.min(1, dt * (still ? 9 : 4));
       const dirX = ml > 0.01 ? mx / ml : 0, dirZ = ml > 0.01 ? mz / ml : 0;
       let vx = dirX * h.speed, vz = dirZ * h.speed;
       if (h.atk && d > 1.5) { const u = h.atk.A.hit - h.atk.t; if (u > 0 && u < 0.25) { vx = Math.sin(h.facing) * 2.6; vz = Math.cos(h.facing) * 2.6; } }   // syöksähdys iskuun
@@ -175,14 +350,22 @@ export class HiisiManager {
         if (od < 1.5) { vx += ox / od * (1.5 - od) * 3; vz += oz / od * (1.5 - od) * 3; }
       }
       const nx = h.pos.x + (vx + h.kx) * dt, nz = h.pos.z + (vz + h.kz) * dt;
-      if (T.height(nx, nz) > -0.6) { h.pos.x = nx; h.pos.z = nz; }
+      // päivällä hiisi välttää aurinkoa: vain rohkea hyökkäys (h.dare) vie metsän reunan yli
+      const lit = !isNight && !sun && T.biome(nx, nz) !== BIOME.AARNI;
+      const shade = !lit || (h.dare && !h.stalk && h.tac === 'charge');
+      if (!shade) h.speed = 0;
+      const ox0 = h.pos.x, oz0 = h.pos.z;
+      if (shade && T.height(nx, nz) > -0.6) { h.pos.x = nx; h.pos.z = nz; }
       this.world.resolveCollisions(h.pos, 0.45);
+      if (!isNight && !sun && (h.stalk || !h.dare) && T.biome(h.pos.x, h.pos.z) !== BIOME.AARNI) { h.pos.x = ox0; h.pos.z = oz0; h.spot = null; }   // puu ei työnnä varjosta ulos
       const kd = Math.pow(0.01, dt);
       h.kx *= kd; h.kz *= kd;
       h.pos.y = T.height(h.pos.x, h.pos.z);
-      const target = d < 45 ? Math.atan2(dx, dz) : Math.atan2(mx, mz);
+      const move = Math.atan2(mx, mz), face = Math.atan2(dx, dz);
+      let target = h.speed > 0.4 && ml > 0.05 && (h.stalk || h.panic || h.rest > 0) ? move : d < 45 && !h.panic && !(h.rest > 0) ? face : move;
+      if (mixFace && h.speed > 0.4) target = face + wrapAngle(move - face) * mixFace;
       // iskun alussa kääntyy vielä perässä, juuri ennen osumaa suunta lukittuu: sivulle ehtii väistää
-      const turn = h.atk ? (h.atk.t < h.atk.A.hit - 0.22 ? 5 : 0) : 6;
+      const turn = h.atk ? (h.atk.t < h.atk.A.hit - 0.22 ? 5 : 0) : h.panic ? 10 : 6;
       h.facing += wrapAngle(target - h.facing) * Math.min(1, dt * turn);
 
       if (h.atk) {
@@ -196,19 +379,24 @@ export class HiisiManager {
             this.particles.emit(h.pos.x + Math.sin(h.facing) * 1.1, h.pos.y + 0.15, h.pos.z + Math.cos(h.facing) * 1.1, 16, 0x4a3a26, { speed: 2.6, up: 1.8 });
           }
         }
-        if (K.t >= h.act[K.name].getClip().duration - 0.12) { h.atkCd = K.A.pause; h.atk = null; }
-      } else if (d < 2.3 * h.s && h.atkCd <= 0 && h.busy <= 0 && player.alive && game.state === 'play') {
+        if (K.t >= h.act[K.name].getClip().duration - 0.12) {
+          h.atkCd = K.A.pause; h.atk = null;
+          const q = Math.random();   // iskun jälkeen: perääntyy, kiertää tai jatkaa heti päälle
+          this.pick(h, q < 0.45 ? 'back' : q < 0.7 ? 'circle' : 'charge');
+        }
+      } else if (d < 2.3 * h.s && h.atkCd <= 0 && h.busy <= 0 && !h.stalk && !h.panic && !(h.rest > 0) && h.tac !== 'back' && player.alive && game.state === 'play') {
         const name = Math.random() < 0.3 ? 'Attack_Slam' : 'Attack_Swipe';
         h.atk = { name, A: ATTACKS[name], t: 0, done: false }; play(h, name, 0.12);
       }
 
       // liike: askelten tahti seuraa todellista vauhtia, joten jalat eivät luista
       if (!h.atk && h.busy <= 0) play(h, h.speed > 1.7 ? 'Run' : h.speed > 0.15 ? 'Walk' : 'Idle', 0.22);
-      h.act.Run.timeScale = Math.max(0.6, h.speed / (RUN_V * h.s)); h.act.Walk.timeScale = Math.max(0.5, Math.min(2.4, h.speed / (WALK_V * h.s)));
+      h.act.Run.timeScale = Math.max(0.6, h.speed / (RUN_V * h.s)); h.act.Walk.timeScale = Math.max(0.5, Math.min(2.4, h.speed / (WALK_V * h.s))) * (rev ? -1 : 1);
       h.mixer.update(dt);
-      if (h.flash > 0) { h.flash -= dt; h.skin.color.setRGB(2.2, 0.9, 0.7); } else h.skin.color.setRGB(1, 1, 1);
+      if (h.flash > 0) { h.flash -= dt; h.skin.color.setRGB(2.2, 0.9, 0.7); } else if (h.burn > 0) { const k = Math.min(1, h.burn) * (0.75 + 0.25 * Math.sin(h.burn * 23)); h.skin.color.setRGB(1 + 1.3 * k, 1 + 0.25 * k, 1 - 0.3 * k); } else h.skin.color.setRGB(1, 1, 1);
       h.group.position.copy(h.pos);
       h.group.rotation.y = h.facing;
     }
+    this.dread += (dread - this.dread) * Math.min(1, dt * 0.8);
   }
 }
