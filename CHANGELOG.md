@@ -2,6 +2,16 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
+## [0.101.3] — 2026-12-22
+### Lisätty
+- **Nuijalla on oma iskusarja:** viisto isku olalta, takakämmenisku ja kaksin käsin murskaava isku ylhäältä.
+- Kehitystyökaluissa voi kutsua jäniksen.
+### Muutettu
+- **Jänis liikkuu rauhallisemmin:** loikassa on ponnistus, lento ja lasku, ja pako on hitaampi.
+- **Hiidet ovat raskaampia:** hitaampi vauhti, kaartuva kulku ja painavammat lyönnit.
+### Korjattu
+- Soihdun kuvake on taas muiden kokoinen.
+
 ## [0.101.2] — 2026-12-22
 ### Lisätty
 - **Kivipuukko** (1 puu, 2 kiveä): nopea mutta lyhyt ja heikko ase, jolla on oma iskusarja ja torjunta.

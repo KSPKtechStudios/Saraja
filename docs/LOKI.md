@@ -2,6 +2,12 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
+## 2026-12-22 — Nuijan oma isku, jänis ja hiidet rauhallisemmiksi (v0.101.3)
+- Nuija (318): kolmen iskun sarja `MAULS` (`src/torchfight.js`), vasen käsi mukaan kolmannessa iskussa (`leftGrip`, `src/axe.js`). Kiertoa enintään 81°, ranne enintään 28°.
+- Jänis (319): loikan kesto 0,78 s ja pituus 0,6 m, animaatio sidottu loikan vaiheeseen. Pako 9 -> 6,8 m/s, paniikki 10,5 -> 7,6 m/s. Nappi "Kutsu jänis" (320).
+- Soihdun kuvake (321): liekin iso näkymätön laatikko laskettiin kuvakkeen rajaukseen.
+- Hiisi (322): rynnäkkö 4,5 -> 3,7 m/s, kääntyminen enintään 2,6 rad/s (ennen mitattu lähes 19), iskut 0,8-kertaisella nopeudella.
+
 ## 2026-12-22 — Kivipuukko, nylkeminen ja kirveen torjunta (v0.101.2)
 - Kivipuukko (`src/knife.js`) ja nylkeminen (`src/nylky.js`): ohjeet 314 ja 316. Käsien, terän ja reiden etäisyydet mitattu kaikilla neljällä eläinlajilla.
 - Kirveen torjunta (312), soihdun sulavampi sarja ja torjunta (313), nuijan isku 0,82 -> 0,92 s (315).

@@ -17,10 +17,12 @@ const EYE = 4;                                     // silmien hehku (ylittää b
 const WALK = 0.68;                                 // rauhallinen, raskas kävely m/s: noin 1,2 askelta sekunnissa (pelaaja kävelee 3,2 ja juoksee 6,2)
 // Huomaa pelaajan (hiipivän) tältä etäisyydeltä; kadottaa jäljen, kun pelaaja on LOSE m päässä LOSE_T s; vaanija luovuttaa, kun väliä on STALK_LOSE
 const NOTICE = 20, NOTICE_SNEAK = 10, LOSE = 23, LOSE_T = 2, STALK_LOSE = 36;
-// hit = osumahetki (s, mitattu kynsien radasta), reach = ulottuvuus, arc = osumakeilan kosini
+// Raskas liike (ohje 322): rate = iskun nopeus mallin omaan verrattuna, TURN = suurin kääntymisnopeus (rad/s)
+const TURN = 2.6, TURN_ATK = 2.4, TURN_PANIC = 4.5;
+// hit = osumahetki (s mallin omaa aikaa, mitattu kynsien radasta), reach = ulottuvuus, arc = osumakeilan kosini
 const ATTACKS = {
-  Attack_Swipe: { hit: 0.58, reach: 2.5, arc: 0.3, dmg: 12, pause: 0.45 },
-  Attack_Slam: { hit: 0.86, reach: 2.4, arc: 0.45, dmg: 18, pause: 0.7 },
+  Attack_Swipe: { hit: 0.58, reach: 2.5, arc: 0.3, dmg: 12, pause: 0.7, rate: 0.8 },
+  Attack_Slam: { hit: 0.86, reach: 2.4, arc: 0.45, dmg: 18, pause: 1, rate: 0.82 },
 };
 const DEATH_T = 1.87, SMOKE_T = 0.9;
 
@@ -49,7 +51,7 @@ function makeHiisi() {
   const mixer = new THREE.AnimationMixer(root), act = {};
   for (const n in model.clips) {
     const a = act[n] = mixer.clipAction(model.clips[n]);
-    if (n !== 'Idle' && !GAITS[n]) { a.setLoop(THREE.LoopOnce); a.clampWhenFinished = true; }
+    if (n !== 'Idle' && !GAITS[n]) { a.setLoop(THREE.LoopOnce); a.clampWhenFinished = true; a.timeScale = ATTACKS[n]?.rate || 1; }
   }
   act.Idle.play(); act.Idle.time = Math.random() * 2;
   const look = ['neck', 'head'].map((n) => root.getObjectByName(n)).filter(Boolean).map((b) => ({ b, q: b.quaternion.clone(), on: false }));
@@ -181,26 +183,26 @@ export class HiisiManager {
       this.pick(h, safe || full ? 'circle' : d > 9 ? (q < 0.45 && run ? 'flank' : q < 0.6 ? 'flank' : 'charge') : q < 0.5 ? 'charge' : q < 0.72 ? 'circle' : q < 0.88 ? 'feint' : 'flank');
     }
     if (h.tac === 'charge' && (safe || (full && d > 4))) this.pick(h, 'circle');
-    if (h.tac === 'back') return { x: -dx, z: -dz, v: 0.9, rev: true };
+    if (h.tac === 'back') return { x: -dx, z: -dz, v: 0.75, rev: true };
     if (h.tac === 'circle') {
       const R = safe ? 12 : 5.5, k = Math.max(-1, Math.min(1, (d - R) / 2.5));
       const x = dx * k + dz * h.dir * (1.1 - Math.abs(k) * 0.6), z = dz * k - dx * h.dir * (1.1 - Math.abs(k) * 0.6), l = Math.hypot(x, z) || 1;
-      return { x: x / l, z: z / l, v: (d > R + 5 ? 3.7 : 2) * pace, mix: 0.92 };
+      return { x: x / l, z: z / l, v: (d > R + 5 ? 3.1 : 1.6) * pace, mix: 0.92 };
     }
     if (h.tac === 'flank') {
       // tähtää pelaajan kulkusuunnan eteen ja sivulle
       const vx = player.vel.x, vz = player.vel.z, t = Math.min(2, d / 5), gx = p.x + vx * t + dz * h.dir * Math.min(6, d * 0.45), gz = p.z + vz * t - dx * h.dir * Math.min(6, d * 0.45);
       const x = gx - h.pos.x, z = gz - h.pos.z, l = Math.hypot(x, z) || 1;
       if (l < 2 || d < 3.5) this.pick(h, full ? 'circle' : 'charge');
-      return { x: x / l, z: z / l, v: 4.6 * pace, mix: 1 };
+      return { x: x / l, z: z / l, v: 3.8 * pace, mix: 1 };
     }
     if (h.tac === 'feint') {
-      if (h.tacT > 1.5 && d > 3.4) return { x: dx, z: dz, v: 4.3 * pace };
+      if (h.tacT > 1.5 && d > 3.4) return { x: dx, z: dz, v: 3.5 * pace };
       if (h.tacT > 1.5) h.tacT = 1.5;
       if (h.tacT > 1.1) return { x: 0, z: 0, v: 0 };
       return { x: -dx, z: -dz, v: 0.9, rev: true };
     }
-    return { x: dx, z: dz, v: 4.5 * pace };
+    return { x: dx, z: dz, v: 3.7 * pace };
   }
 
   // Vaaniminen. nerve 0..1 = rohkeus: kasvaa ajan myötä, nopeammin kun pelaaja juoksee tai on haavoittunut ja hitaammin kun hän
@@ -238,7 +240,7 @@ export class HiisiManager {
     // kiertää pelaajan, ei kulje tämän läpi
     if (d < ring * 0.75) { x += (h.pos.x - p.x) / d * 0.9; z += (h.pos.z - p.z) / d * 0.9; }
     const l = Math.hypot(x, z) || 1, k = Math.min(1, sd / 1.2);
-    return { x: x / l * k, z: z / l * k, v: h.flee > 0 ? 2.4 : !h.near && d > ring + 8 ? 1 : WALK };
+    return { x: x / l * k, z: z / l * k, v: h.flee > 0 ? 1.9 : !h.near && d > ring + 8 ? 1 : WALK };
   }
 
   // Näkeekö pelaaja hiiden: keskellä kuvaa eikä puunrunko ole välissä
@@ -337,11 +339,11 @@ export class HiisiManager {
       if (h.fire && !h.panic) {
         // soihdusta syttynyt: pakenee huitoen poispäin pelaajasta (palo.js)
         const w = Math.sin((h.zig += dt * 6)) * 0.9; h.rest = 0;
-        mx = -dx / d - dz / d * w; mz = -dz / d + dx / d * w; top = 5.6; free = true;
+        mx = -dx / d - dz / d * w; mz = -dz / d + dx / d * w; top = 4.6; free = true;
       } else if (h.panic) {
         // paniikki: täyttä vauhtia lähimpään pimeyteen, mutkitellen
         const ex = h.panic.x - h.pos.x, ez = h.panic.z - h.pos.z, ed = Math.hypot(ex, ez) || 1, w = Math.sin((h.zig += dt * 7)) * 0.45;
-        mx = ex / ed + ez / ed * w; mz = ez / ed - ex / ed * w; top = 5.6; free = true;
+        mx = ex / ed + ez / ed * w; mz = ez / ed - ex / ed * w; top = 4.6; free = true;
         if (ed < 1.5 && !h.panic.none) {
           // pimeässä taas: rauhoittuu, pysyy kaukana eikä enää uskaltaudu valoon
           h.panic = null; h.burned = true; Object.assign(h, { stalk: true, noticed: false, nerve: 0, spot: null, flee: 4, tac: null });
@@ -351,7 +353,7 @@ export class HiisiManager {
         mx = o.x; mz = o.z; top = o.v; dread = Math.max(dread, h.nerve * Math.min(1, Math.max(0, (40 - d) / 15)));
       } else if (h.rest > 0) {
         // haavoittunut juoksee poispäin ja luovuttaa sitten
-        h.rest -= dt; mx = -dx / d; mz = -dz / d; top = 4; free = true;
+        h.rest -= dt; mx = -dx / d; mz = -dz / d; top = 3.4; free = true;
         if (h.rest <= 0) { h.hurry = false; this.giveUp(h, d, false); }
       } else if (h.lost > 0 && !(player.alive && d < ((h.calmT -= dt) > 0 ? 2.6 : player.sneak ? 5 : 9))) {
         // luovuttanut: kävelee rauhassa poispäin
@@ -370,7 +372,7 @@ export class HiisiManager {
       } else {
         h.wanderA += (Math.random() - 0.5) * dt * 2;
         mx = Math.sin(h.wanderA); mz = Math.cos(h.wanderA); h.noticed = false;
-        if (h.hunt && player.alive) { mx = mx * 0.7 + dx / d; mz = mz * 0.7 + dz / d; top = d > 26 ? 2 : 1; }   // uusi hiisi hakeutuu pelaajaa kohti
+        if (h.hunt && player.alive) { mx = mx * 0.7 + dx / d; mz = mz * 0.7 + dz / d; top = d > 26 ? 1.7 : 0.9; }   // uusi hiisi hakeutuu pelaajaa kohti
       }
       if (!h.panic) for (const f of fires) {
         const fdx = h.pos.x - f.x, fdz = h.pos.z - f.z, fd = Math.hypot(fdx, fdz) || 0.01;
@@ -381,10 +383,14 @@ export class HiisiManager {
       h.busy -= dt; h.stagger -= dt; h.atkCd -= dt;
       if (h.roarT > 0 && (h.roarT -= dt) <= 0) this.sfx.roar(Math.max(0.25, 1 - d / 45));
       const still = h.atk || h.busy > 0 || (d < 1.5 && !free);
-      h.speed += ((still ? 0 : ml * top) - h.speed) * Math.min(1, dt * (still ? 9 : 4));
-      const dirX = ml > 0.01 ? mx / ml : 0, dirZ = ml > 0.01 ? mz / ml : 0;
+      h.speed += ((still ? 0 : ml * top) - h.speed) * Math.min(1, dt * (still ? 5 : 2.2));   // iso ruho lähtee ja pysähtyy hitaasti
+      if (ml > 0.01) {   // kulkusuunta kaartuu: täydestä vauhdista ei käännytä paikallaan
+        const a = Math.atan2(mx, mz), m = dt * (h.panic || h.fire ? TURN_PANIC : TURN) * (h.speed > 0.5 ? 1.3 : 20);
+        h.mvA = h.mvA == null ? a : h.mvA + Math.max(-m, Math.min(m, wrapAngle(a - h.mvA)));
+      }
+      const dirX = Math.sin(h.mvA || 0), dirZ = Math.cos(h.mvA || 0);
       let vx = dirX * h.speed, vz = dirZ * h.speed;
-      if (h.atk && d > 1.5) { const u = h.atk.A.hit - h.atk.t; if (u > 0 && u < 0.25) { vx = Math.sin(h.facing) * 2.6; vz = Math.cos(h.facing) * 2.6; } }   // syöksähdys iskuun
+      if (h.atk && d > 1.5) { const u = h.atk.A.hit - h.atk.t; if (u > 0 && u < 0.25) { vx = Math.sin(h.facing) * 2.2; vz = Math.cos(h.facing) * 2.2; } }   // syöksähdys iskuun
       for (const o of this.list) {   // hiidet eivät kulje toistensa sisällä
         if (o === h || o.dead) continue;
         const ox = h.pos.x - o.pos.x, oz = h.pos.z - o.pos.z, od = Math.hypot(ox, oz) || 0.01;
@@ -406,11 +412,11 @@ export class HiisiManager {
       let target = h.speed > 0.4 && ml > 0.05 && !h.noticed ? move : h.panic || h.fire || h.rest > 0 ? move : h.noticed || (h.stalk && d < 45) ? face : h.facing;
       if (mixFace && h.speed > 0.4) target = face + wrapAngle(move - face) * mixFace;
       // iskun alussa kääntyy vielä perässä, juuri ennen osumaa suunta lukittuu: sivulle ehtii väistää
-      const turn = h.atk ? (h.atk.t < h.atk.A.hit - 0.22 ? 5 : 0) : h.panic || h.fire ? 10 : 6;
-      h.facing += wrapAngle(target - h.facing) * Math.min(1, dt * turn);
+      const turn = h.atk ? (h.atk.t < h.atk.A.hit - 0.22 ? 4 : 0) : h.panic || h.fire ? 7 : 4, tm = dt * (h.atk ? TURN_ATK : h.panic || h.fire ? TURN_PANIC : TURN);
+      h.facing += Math.max(-tm, Math.min(tm, wrapAngle(target - h.facing) * Math.min(1, dt * turn)));
 
       if (h.atk) {
-        const K = h.atk; K.t += dt;
+        const K = h.atk; K.t += dt * K.A.rate;
         if (!K.done && K.t >= K.A.hit) {
           K.done = true;
           const front = (dx * Math.sin(h.facing) + dz * Math.cos(h.facing)) / d;
@@ -431,7 +437,7 @@ export class HiisiManager {
       }
 
       // liike: askelten tahti seuraa todellista vauhtia, joten jalat eivät luista
-      if (!h.atk && h.busy <= 0) play(h, h.speed > (h.cur === 'Run' ? 2.7 : 3.1) ? 'Run' : h.speed > (h.cur === 'Walk' ? 1.3 : 1.1) ? 'Prowl' : h.speed > 0.12 ? 'Walk' : 'Idle', 0.3);
+      if (!h.atk && h.busy <= 0) play(h, h.speed > (h.cur === 'Run' ? 2.3 : 2.6) ? 'Run' : h.speed > (h.cur === 'Walk' ? 1.3 : 1.1) ? 'Prowl' : h.speed > 0.12 ? 'Walk' : 'Idle', 0.3);
       for (const n in GAITS) h.act[n].timeScale = Math.max(0.35, h.speed / (GAITS[n].v * h.s)) * (rev && n === 'Walk' ? -1 : 1);
       unlook(h); h.mixer.update(dt);
       lookAt(h, !h.atk && h.busy <= 0 && !h.panic && !h.fire && !(h.lost > 0) && (h.noticed || h.stalk) && d < 45 ? wrapAngle(face - h.facing) : 0, dt);

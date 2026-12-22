@@ -693,3 +693,9 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
 315. "Btw nuijalla lyönti nyt jo hieman turhan nopea, hidasta aivan pikkuisen."
 316. "Näyttäs vähä gifin perusteella että jänistä nyljettäessä käsi menis toisen läpi, fiksaa pikasesti."
 317. "Julkase" (0.101.2 julkaistu)
+318. "No kyl sää voisit tehä nyt kokonaan uuden vaikka iskun tolle nuijalle, ku toi kirveen isku mikä otettiin ni ei oikein pelaa noilla nopeuksilla..."
+319. "Jäniksen hypyt ja liikkeet on aivan liian nopeita."
+320. "Miksei devtooleista saa spawnattuu jänistä?"
+321. "Soihdun kuvake hotbarissa on jostain syystä tosi pieni yhtäkkii."
+322. "Voisko hiiden liikkeitä saaha vielä pikkasen 'raskaammiksi', ku neki on tosi vikkeliä jotenkin?"
+323. "Ku oot tehny muutokset ni julkaise. Seuraava asia tiedossa jo: tohon peliin pitää tehä oikeesti fiksu combat system jossa on järkeä, esim combottamisen määrää sais vähä nerffata, koska tossa pystyy combottaa aivan liian paljon putkeen. Kysele vähä multa sitte mielipiteitä ja anna ehotuksia." (0.101.3 julkaistu)

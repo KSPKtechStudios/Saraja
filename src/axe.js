@@ -1014,3 +1014,22 @@ export function guardArms(rp, facing, w, tool, G, hit, clock) {
   list.forEach((b, i) => { if (!b) return; const r = b.quaternion.clone(); b.quaternion.copy(save[i]).slerp(r, w); });
   up.updateMatrixWorld(true); upL.updateMatrixWorld(true);
 }
+
+// Vasen käsi mukaan varteen (nuijan murskaava isku): sormet samaan suuntaan kuin oikealla. y = kohta varressa (m), w = paino
+export function leftGrip(rp, facing, w, tool, y, clock) {
+  const B = rp.runBones, up = B[6], lo = B[7], hand = rp.fHand?.[0];
+  if (w < 0.005 || !tool || !up || !lo || !hand) return;
+  const axes = leftAxes(rp, hand); if (!axes) return;
+  _swT = 1000 + clock;
+  if (!rp.laTw) { const f = (n) => { let r = null; rp.model.traverse((o) => { if (!r && o.isBone && o.name.endsWith(n)) r = o; }); return r; }; rp.laTw = [f('_lowerarm_twist_l'), f('_lowerarm_twist_r')]; }
+  const list = [up, lo, hand, rp.laTw[0]], save = list.map((b) => b && b.quaternion.clone());
+  up.quaternion.copy(rp.runBase[6]); lo.quaternion.copy(rp.runBase[7]); up.parent.updateMatrixWorld(true);
+  const F = bodyFrame(rp, facing), H = makeHull(rp, F, facing), q = new THREE.Quaternion();
+  tool.updateWorldMatrix(true, false);
+  const g = tool.localToWorld(new THREE.Vector3(0, y, 0)), h = new THREE.Vector3(0, 1, 0).transformDirection(tool.matrixWorld), e = new THREE.Vector3(1, 0, 0).transformDirection(tool.matrixWorld);
+  handQ(q, axes, e, h);
+  const wr = g.clone().sub(_v.copy(axes.grip).multiplyScalar(hand.getWorldScale(new THREE.Vector3()).x).applyQuaternion(q));
+  placeArm(up, lo, hand, rp.laTw[0], wr, q.clone(), axes, save[2], F, -1, 0, 0, H, g);
+  list.forEach((b, i) => { if (!b) return; const r = b.quaternion.clone(); b.quaternion.copy(save[i]).slerp(r, w); });
+  up.updateMatrixWorld(true);
+}

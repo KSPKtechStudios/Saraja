@@ -27,6 +27,9 @@ const H = 0.62;                 // istuvan jäniksen korkeus korvineen (m)
 // eläviä jäniksiä enintään pelaajan ympärillä: [määrä, todennäköisyys, että paikka kelpaa]
 const HOMES = { [BIOME.LEHTO]: [8, 1], [BIOME.NIITTY]: [7, 0.8], [BIOME.HAVU]: [2, 0.12], [BIOME.VAARA]: [2, 0.12] };
 const MAX = 12, FAR = 85;
+// Rauhallinen loikka: kesto (s) ja pituus (m). Pako: vauhti ja vauhti paniikissa (m/s); pelaajan juoksu on 6,2.
+const HOP_T = 0.78, HOP_D = 0.6, FLEE = 6.8, PANIC = 7.6;
+const AIR0 = 0.27, AIR1 = 0.82;   // ilmalento juoksuanimaation vaiheessa: takajalat ponnistavat, etutassut laskeutuvat
 const rnd = (a, b) => a + Math.random() * (b - a);
 const wrap = (a) => { while (a > Math.PI) a -= Math.PI * 2; while (a < -Math.PI) a += Math.PI * 2; return a; };
 
@@ -102,15 +105,15 @@ export class HareManager {
         break;
       case 'flee':
         h.zig -= dt;
-        if (h.zig <= 0) { const w = h.panic > 0 ? 1.25 : 0.8; h.zig = h.panic > 0 ? rnd(0.18, 0.45) : rnd(0.4, 0.9); h.fleeDir = Math.atan2(-dx, -dz) + rnd(-w, w); if (h.panic > 0 && !h.jump && Math.random() < 0.22) h.jump = { t: 0, h: rnd(0.25, 0.5), spin: rnd(-1.2, 1.2) }; }   // siksak
+        if (h.zig <= 0) { const w = h.panic > 0 ? 1.25 : 0.8; h.zig = h.panic > 0 ? rnd(0.4, 0.8) : rnd(0.7, 1.4); h.fleeDir = Math.atan2(-dx, -dz) + rnd(-w, w); if (h.panic > 0 && !h.jump && Math.random() < 0.22) h.jump = { t: 0, h: rnd(0.25, 0.5), spin: rnd(-1.2, 1.2) }; }   // siksak
         if (h.t <= 0 && d > 25) { h.state = 'sit'; h.t = rnd(2, 5); }
         break;
       case 'hop':
-        if (h.t <= 0) { h.hops--; if (h.hops <= 0) { h.state = Math.random() < 0.5 ? 'nibble' : 'sit'; h.t = rnd(2, 6); } else h.t = 0.45; }
+        if (h.t <= 0) { h.hops--; if (h.hops <= 0) { h.state = Math.random() < 0.5 ? 'nibble' : 'sit'; h.t = rnd(2, 6); } else h.t = HOP_T; }
         break;
       default:   // sit, nibble
         if (h.t <= 0) {
-          if (Math.random() < 0.55) { h.state = 'hop'; h.hops = 1 + ((Math.random() * 4) | 0); h.t = 0.45; h.facing += rnd(-1.2, 1.2); }
+          if (Math.random() < 0.55) { h.state = 'hop'; h.hops = 1 + ((Math.random() * 4) | 0); h.t = HOP_T; h.ph = 0; h.turnTo = h.facing + rnd(-1.2, 1.2); }
           else { h.state = h.state === 'sit' ? 'nibble' : 'sit'; h.t = rnd(2, 6); }
         }
     }
@@ -118,9 +121,14 @@ export class HareManager {
 
   move(h, dt) {
     const T = this.T;
-    const tgt = h.state === 'flee' ? (h.panic > 0 ? 10.5 : 9) : h.state === 'hop' ? 2.6 : 0;
-    if (h.state === 'flee') { const m = dt * (h.panic > 0 ? 11 : 6); h.facing += Math.max(-m, Math.min(m, wrap(h.fleeDir - h.facing))); }
-    h.speed += (tgt - h.speed) * Math.min(1, dt * (h.state === 'flee' ? 6 : 8));
+    const calm = h.state === 'hop', tgt = h.state === 'flee' ? (h.panic > 0 ? PANIC : FLEE) : 0;
+    if (h.state === 'flee') { const m = dt * (h.panic > 0 ? 5.5 : 3.6); h.facing += Math.max(-m, Math.min(m, wrap(h.fleeDir - h.facing))); }
+    if (calm) {   // loikka: kyyristys, ponnistus, lyhyt lento ja lasku; eteen mennään vain ilmassa
+      h.ph = 1 - Math.max(0, h.t) / HOP_T;
+      const a = Math.max(0, Math.min(1, (h.ph - AIR0) / (AIR1 - AIR0)));
+      h.speed = HOP_D / HOP_T / (AIR1 - AIR0) * Math.PI / 2 * Math.sin(Math.PI * a);
+      const m = dt * 2.2; h.facing += Math.max(-m, Math.min(m, wrap(h.turnTo - h.facing)));
+    } else h.speed += (tgt - h.speed) * Math.min(1, dt * (h.state === 'flee' ? 5 : 8));
     if (h.speed > 0.05) {
       const nx = h.pos.x + Math.sin(h.facing) * h.speed * dt, nz = h.pos.z + Math.cos(h.facing) * h.speed * dt;
       const deep = T.biome(nx, nz) === BIOME.AARNI && T.biome(h.pos.x, h.pos.z) !== BIOME.AARNI;   // aarnimetsään jänis ei mene
@@ -132,23 +140,25 @@ export class HareManager {
     h.group.rotation.x = h.group.rotation.z = 0;
     // pakenevan pitkät loikat: joka neljäs niin korkea, että jänis näkyy heinän yli
     if (h.speed > 0.4 && !h.jump) {
-      h.ph = (h.ph || 0) + h.speed * dt / (h.state === 'flee' ? 2.3 : 0.9);
-      const w = h.ph % 1, top = h.state !== 'flee' ? 0.14 : Math.floor(h.ph) % 4 === 3 ? 0.85 : 0.34, k = Math.min(1, h.speed / 4 + (h.state === 'flee' ? 0 : 0.4));
-      h.group.position.y += top * k * 4 * w * (1 - w); h.group.rotation.x = -(1 - 2 * w) * Math.min(0.45, top * 0.6) * k;
+      const big = !calm && Math.floor(h.ph || 0) % 4 === 3;
+      if (!calm) h.ph = (h.ph || 0) + h.speed * dt / (big ? 3.9 : 2.7);
+      const w = Math.max(0, Math.min(1, (h.ph % 1 - AIR0) / (AIR1 - AIR0))), top = calm ? 0.1 : big ? 0.6 : 0.26, k = calm ? 1 : Math.min(1, h.speed / 4);
+      h.group.position.y += top * k * 4 * w * (1 - w); if (w > 0 && w < 1) h.group.rotation.x = -(1 - 2 * w) * Math.min(1, w * 6, (1 - w) * 6) * Math.min(0.4, 0.08 + top * 0.6) * k;
     }
     pressGrass(h.pos.x, h.pos.z, h.speed > 3 ? 0.7 : 1.25, dt, Math.sin(h.facing) * Math.min(1, h.speed), Math.cos(h.facing) * Math.min(1, h.speed));   // pesä tai vana heinässä
     if (h.jump) {                                              // pomppu: kaari ilmaan ja kiepsahdus
-      const u = Math.min(1, (h.jump.t += dt) / 0.42), w = Math.sin(Math.PI * u);
+      const u = Math.min(1, (h.jump.t += dt) / 0.62), w = Math.sin(Math.PI * u);
       h.group.position.y += h.jump.h * w; h.group.rotation.x = -0.5 * Math.cos(Math.PI * u) * w; h.group.rotation.z = h.jump.spin * w * 0.5;
       if (u >= 1) h.jump = null;
     }
     h.group.rotation.y = h.facing;
     // animaatio: liikkuessa juoksusykli nopeuden mukaan; paikallaan kyyristynyt alkuasento, nyhtäessä pää nyökkii
-    const moving = h.speed > 0.3;
-    if (moving) { h.act.paused = false; h.mixer.timeScale = Math.min(2.2, 0.5 + h.speed * 0.2); h.mixer.update(dt); }
+    // juoksusykli on sidottu loikan vaiheeseen: yksi kierros loikkaa kohti, joten jalat ja lento osuvat yhteen
+    const D = model.clip.duration;
+    if (calm || h.speed > 0.4) { h.act.time = D * Math.min(0.999, (h.ph || 0) % 1); h.mixer.update(0); }
     else {
-      h.act.paused = true;
-      const t0 = h.state === 'nibble' ? 0.04 + Math.max(0, Math.sin(performance.now() * 0.009 + h.s * 40)) * 0.04 : 0;
+      if (h.act.time > D * 0.8) h.act.time = 0;   // syklin loppu on sama asento kuin alku
+      const t0 = h.state === 'nibble' ? 0.04 + Math.max(0, Math.sin(performance.now() * 0.006 + h.s * 40)) * 0.04 : 0;
       h.act.time += (t0 - h.act.time) * Math.min(1, dt * 8);
       h.mixer.update(0);
     }

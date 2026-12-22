@@ -289,7 +289,11 @@ export function renderIcon(obj, n, [rx, ry, rz], fit = 0.54) {
   const pivot = new THREE.Group(); pivot.add(obj); holder.add(pivot);
   pivot.quaternion.copy(cam.quaternion);   // malli kameran tasoon: x oikealle, y ylös
   pivot.updateMatrixWorld(true);
+  // liekin laatikko on paljon näkyvää liekkiä suurempi: rajataan näkyvän liekin mukaan, muuten soihtu kutistuu
+  const fire = obj.getObjectByName('liekki'), par = fire?.parent;
+  if (fire) par.remove(fire);
   _box.setFromObject(obj, true);
+  if (fire) { par.add(fire); _box.expandByPoint(fire.localToWorld(new THREE.Vector3(0, fire.material.uniforms.uSize.value.y * 0.75, 0))); }
   _box.getSize(_sz); _box.getCenter(_ctr);
   pivot.position.sub(_ctr);
   const ext = Math.max(_sz.x, _sz.y, _sz.z * 0.4) * fit;

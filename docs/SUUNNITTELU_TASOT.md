@@ -307,9 +307,14 @@ Kuu on kalevalainen tulkinta: kultainen tai hopeinen, "kumottava" elävä kiekko
 - Tavoite: jokaisella kädessä pidettävällä esineellä on oma torjunta- ja lyöntianimaatio. Tehdään yksi kerrallaan.
 - Kirveen torjunta (ohje 312, kivikirves ja kvartsikirves): varsi vinossa rinnan edessä kaksin käsin, oikea käsi varren tyvessä ja vasen terän alla, terä vihollista kohti. Eri näköinen kuin nuijan vaakasuora torjunta. Oikea käsi liukuu tyveen torjunnan ajaksi (`gripR` / `GUARDS`, `src/axe.js`).
 - Valmiina: nuijan torjunta (poikittain edessä kaksin käsin) ja nopeampi isku (0,92 s, hidastettu 0,82:sta ohjeessa 315), vasaran oma rakennusisku, soihdun ja kivipuukon isku ja torjunta.
-- Nuija lyö vielä kirveen liikkeellä, koska käyttäjä piti siitä. Muut esineet käyttävät toistaiseksi kirveen iskua ja nyrkkisuojaa.
+- Nuijan isku (ohje 318): kirveen puunhakkuuliike ei toiminut nopeana, joten nuijalla on oma sarja (`MAULS`, `src/torchfight.js`): viisto isku suoraan olalta, takakämmenellä takaisin ja kaksin käsin ylhäältä. Muut esineet käyttävät toistaiseksi kirveen iskua ja nyrkkisuojaa.
 - Jonossa: kirveiden taisteluisku, sarvikuokka, keihäs, jousi.
 - Torjunta-asennot ovat taulukossa `GUARDS` (`src/axe.js`), iskun kesto ja kestävyys taulukossa `WEAPONS` (`src/inventory.js`, `t` ja `st`).
+
+## Eläinten ja hiisien paino (ohjeet 319 ja 322)
+- Liikkeen pitää näyttää painavalta: vauhti kiihtyy ja hidastuu, suunta kaartuu, ja askelten tahti seuraa vauhtia.
+- Jänis: rauhassa yksi loikka 0,78 s, eteen mennään vain ilmassa. Pako 6,8 m/s eli hieman pelaajan juoksua (6,2) nopeampi.
+- Hiisi: rynnäkkö 3,7 m/s, eli kävelevän pelaajan (3,2) saa kiinni mutta juoksevaa ei.
 
 ## Kivipuukko ja nylkeminen (ohje 314)
 - **Pelin alku:** ilman puukkoa saaliista ei saa mitään, joten aluksi eletään marjoilla. Puukko tehdään risusta ja kahdesta kivestä (1 puu, 2 kiveä).

@@ -10,7 +10,9 @@ import { armIK, bodyFrame, bones } from './fight.js';
 export const isTorch = (k) => k === 'soihtu' || k === 'sammunutsoihtu';
 export const isKnife = (k) => k === 'kivipuukko';
 export const oneHand = (k) => isTorch(k) || isKnife(k);   // yhden käden iskusarja (tämä tiedosto)
-export const TORCH_CHAIN = 1.2;   // tästä eteenpäin seuraava huitaisu voi alkaa
+export const isClub = (k) => k === 'nuija';
+export const flowing = (k) => oneHand(k) || isClub(k);   // iskut sarjana tämän tiedoston liikkeellä
+export const TORCH_CHAIN = 1.2, CLUB_CHAIN = 1.44;   // tästä eteenpäin seuraava huitaisu voi alkaa
 const UP = 0.48, HIT = 0.92, END = 1.14, BACK = 0.72;   // nosto, osuma, läpiviennin loppu ja paluun kesto (swingT-yksikköä)
 const cl = (x) => Math.min(1, Math.max(0, x)), ease = (x) => { const t = cl(x); return t * t * (3 - 2 * t); };
 
@@ -40,6 +42,18 @@ const STABS = [
     hit: { olka: [0.84, 0.06, -0.5], kyyn: [0.98, -0.08, -0.1], varsi: [0.78, -0.06, 0.62] },
     end: { olka: [0.6, 0.12, -0.76], kyyn: [0.95, -0.08, -0.1], varsi: [0.72, -0.06, 0.68] }, tw: [-0.3, 0.32, 0.14], ln: [-0.02, 0.22, 0.12] },
 ];
+// Nuija: raskas pää vie kättä. Viisto isku suoraan olalta, takakämmenellä vasemmalta takaisin ja lopuksi kaksin käsin ylhäältä.
+const MAULS = [
+  { up: { olka: [0.5, 0.6, -0.12], kyyn: [0.02, 0.12, 1], varsi: [-0.74, 0.16, 0.62] },
+    hit: { olka: [0.78, 0.12, -0.5], kyyn: [0.9, -0.2, -0.22], varsi: [0.7, -0.3, 0.55] },
+    end: { olka: [0.5, -0.08, -0.8], kyyn: [0.6, -0.7, -0.35], varsi: [-0.05, -0.85, 0.35] }, tw: [-0.5, 0.3, 0.52], ln: [-0.08, 0.2, 0.28] },
+  { up: { olka: [0.7, -0.22, -0.45], kyyn: [0.25, -0.85, 0.42], varsi: [-0.55, -0.6, 0.6] },
+    hit: { olka: [0.8, 0.25, -0.42], kyyn: [0.92, 0.12, 0.08], varsi: [0.62, 0.1, 0.78] },
+    end: { olka: [0.42, 0.74, -0.35], kyyn: [0.45, 0.86, 0.15], varsi: [0.05, 0.55, 0.83] }, tw: [0.5, -0.14, -0.45], ln: [0.12, 0.14, 0.05] },
+  { up: { olka: [0.8, 0.2, 0.46], kyyn: [0.08, -0.26, 0.95], varsi: [-0.72, 0.12, 0.62] },
+    hit: { olka: [0.8, 0.02, -0.5], kyyn: [0.9, -0.2, -0.3], varsi: [0.8, 0.05, 0.5] },
+    end: { olka: [0.6, 0.02, -0.8], kyyn: [0.82, -0.28, -0.46], varsi: [0.88, 0, 0.22] }, tw: [-0.16, 0.12, 0.1], ln: [-0.14, 0.28, 0.36] },
+];
 const KBLOCK = { olka: [0.5, 0.2, -0.84], kyyn: [0.74, -0.5, 0.42], varsi: [0.1, -0.52, 0.85] };   // terä rinnan edessä poikittain, vasen kyynärvarsi kilpenä
 const KREADY = { olka: [0.3, 0.26, -0.92], kyyn: [0.92, -0.1, 0.12], varsi: [0.7, -0.1, 0.72] };
 const BLOCK = { olka: [0.84, -0.16, -0.44], kyyn: [0.9, -0.36, -0.06], varsi: [0.62, -0.3, 0.62] };
@@ -48,13 +62,15 @@ export const mixArm = (a, b, k) => { const o = {}; for (const n of ['olka', 'kyy
 const m1 = (a, b, k) => a + (b - a) * k;
 // asento yhtenä 11 luvun rivinä: olka, kyyn, varsi, vartalon kierto ja kumarrus
 const flat = (P, tw, ln) => [...P.olka, ...P.kyyn, ...P.varsi, tw, ln], pose = (x) => ({ olka: x.slice(0, 3), kyyn: x.slice(3, 6), varsi: x.slice(6, 9) });
-const KEYS = [...SWINGS, ...STABS].map((S) => ['up', 'hit', 'end'].map((n, i) => flat(S[n], S.tw[i], S.ln[i])));   // 0-2 soihtu, 3-5 puukko
+const KEYS = [...SWINGS, ...STABS, ...MAULS].map((S) => ['up', 'hit', 'end'].map((n, i) => flat(S[n], S.tw[i], S.ln[i])));   // 0-2 soihtu, 3-5 puukko, 6-8 nuija
+// [noston loppu, läpiviennin loppu, paluun kesto]: nuijan nosto on pitkä, isku kiihtyy nopeasti ja paino vie vielä osuman jälkeen
+const TIME = KEYS.map((_, i) => i > 5 ? [0.54, 1.26, 0.8] : [UP, END, BACK]);
 export const knifeReady = () => KREADY;
 // käyrä paikasta a (vauhti va) paikkaan b (vauhti vb) ajassa T
 const herm = (a, va, b, vb, T, u) => { const u2 = u * u, u3 = u2 * u; return a * (2 * u3 - 3 * u2 + 1) + va * T * (u3 - 2 * u2 + u) + b * (3 * u2 - 2 * u3) + vb * T * (u3 - u2); };
 // vauhti osumassa: sama ennen ja jälkeen, joten soihtu kulkee osuman läpi eikä nykäise (ei myöskään ammu yli asennon)
-const VEL = KEYS.map(([a, b, c]) => a.map((_, i) => {
-  const d1 = (b[i] - a[i]) / (HIT - UP), d2 = (c[i] - b[i]) / (END - HIT);
+const VEL = KEYS.map(([a, b, c], n) => a.map((_, i) => {
+  const [UP, END] = TIME[n], d1 = (b[i] - a[i]) / (HIT - UP), d2 = (c[i] - b[i]) / (END - HIT);
   return d1 * d2 <= 0 ? 0 : Math.sign(d1) * Math.min(2.6 * Math.abs(d1), 2.6 * Math.abs(d2), 0.9 * (Math.abs(d1) + Math.abs(d2)));
 }));
 
@@ -65,7 +81,7 @@ export function torchMotion(rp, sw, base, baseW, dt) {
   const M = rp.tM || (rp.tM = { x: null, v: new Array(11).fill(0), l: 0, id: -1, back: null });
   let x = flat(base, 0, 0), l = 0;
   if (sw) {
-    const [up, hit, end] = KEYS[sw.kind], V = VEL[sw.kind], t = sw.t;
+    const [up, hit, end] = KEYS[sw.kind], V = VEL[sw.kind], t = sw.t, [UP, END, BACK] = TIME[sw.kind]; M.BACK = BACK;
     if (M.id !== sw.id) {
       M.id = sw.id; M.f = M.x; M.l0 = M.l;
       M.fv = M.v.map((v) => Math.max(-3, Math.min(3, v / sw.rate)));
@@ -75,7 +91,7 @@ export function torchMotion(rp, sw, base, baseW, dt) {
     else if (t < HIT) x = up.map((a, i) => herm(a, 0, hit[i], V[i], HIT - UP, (t - UP) / (HIT - UP)));
     else x = hit.map((a, i) => herm(a, V[i], end[i], 0, END - HIT, cl((t - HIT) / (END - HIT))));
     M.back = { x, k: Math.max(0, (t - END) / BACK), rate: sw.rate, l };
-  } else { M.id = -1; if (M.back) M.back.k += dt * M.back.rate / BACK; }
+  } else { M.id = -1; if (M.back) M.back.k += dt * M.back.rate / M.BACK; }
   if (M.back && M.back.k > 0) {
     const k = ease(M.back.k), r = flat(base, 0, 0);
     x = M.back.x.map((a, i) => m1(a, r[i], k)); l = M.back.l * (1 - k);
@@ -84,13 +100,20 @@ export function torchMotion(rp, sw, base, baseW, dt) {
   const w = Math.max(baseW, l);
   if (dt > 0) M.v = M.x ? x.map((a, i) => (a - M.x[i]) / dt) : new Array(11).fill(0);
   M.x = w > 0.3 ? x : null; M.l = l;
-  return { P: pose(x), tw: x[9], ln: x[10], w, l };
+  const two = !!sw && sw.kind === 8 && sw.t < 1.22;   // vasen käsi mukaan varteen vain murskaavassa iskussa
+  M.two = cl((M.two || 0) + dt / (two ? 0.2 : -0.24));
+  return { P: pose(x), tw: x[9], ln: x[10], w, l, two: ease(M.two) };
 }
 
 // Huitaisun jalat: kevyempi ja pehmeämpi painonsiirto kuin kirveellä. [asennon paino, painonsiirto, notkahdus]
 export function torchLegs(t) {
   const back = ease(t / UP), go = ease((t - UP + 0.06) / 0.56), off = ease((t - 1.02) / 0.48);
   return [ease(t / 0.3) * (1 - off), (-0.3 * back + 1.1 * go) * (1 - off), (0.02 * back + 0.06 * go) * (1 - off)];
+}
+// Nuijan jalat: paino takajalalle nostossa ja koko vartalo iskuun; murskaavassa iskussa (n = 2) polvet joustavat syvemmälle
+export function clubLegs(t, n) {
+  const back = ease(t / 0.54), go = ease((t - 0.5) / 0.5), off = ease((t - 1.12) / 0.38);
+  return [ease(t / 0.3) * (1 - off), (-0.45 * back + 1.4 * go) * (1 - off), (0.03 * back + (n === 2 ? 0.1 : 0.055) * go) * (1 - off)];
 }
 // Jalat ja painonsiirto sarjassa: [asennon paino, painonsiirto, notkahdus] jatkuu edellisen iskun arvoista ja vauhdista
 export function chainLegs(rp, id, t, rate, now, dt) {
