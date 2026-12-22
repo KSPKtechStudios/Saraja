@@ -2,6 +2,14 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
+## 2026-12-22 — Lintukaatuminen, järvivesi, maahiset, yö ja liike (v0.100.1)
+- Kaatuminen (`reading 'x'` of null): `src/wildbirds.js` aloitti laskeutumisen, vaikka laskeutumispaikka oli juuri peruttu pelaajan takia. Vanha versio kaatui testissä 144 kertaa noin 5400 tilanteessa, korjattu ei kertaakaan noin 4450 tilanteessa.
+- Järvivesi (`COMP_FS`, `src/post.js`): valkoiset laatat olivat vaahtoa, jonka pikseliruutu kasvoi kaukana jopa metriin. Ruutu on nyt aina 5 cm. Aallot, heijastus ja syvyysväri uusiksi, välkyntä väheni.
+- Maahisten määrät palautettiin v0.99.0:n arvoihin ja synty siirrettiin yöhön. Kymmenen minuutin kävelyssä yöllä 4 kohtaamista, päivällä 0.
+- Yön harmaannus: kevyin kokeiltu arvo teki niitystä liian vihreän, joten valittiin välimuoto.
+- Juoksu ja hyppy (`src/player.js`): siirtymät vaimennetuilla jousilla, loikka yhtenä käyränä avainasentojen läpi. Perusasennot ennallaan.
+- Käyttäjän susimalli (`assets/models/susi.glb`) talteen, ei vielä pelissä. Laukka ja kuolema puuttuvat mallista.
+
 ## 2026-12-22 — Luolat, vaara ja uusi maailman generointi (v0.100.0)
 - Luolat: pohja `src/cavegen.js` (pelkkää laskentaa), verkko ja pelin sisäinen osa `src/caves.js`. Luola on oikealla paikallaan maaston alla, joten latausruutua ei ole. Maastoverkkoon leikataan aukko (`World.cutMouths`).
 - Koska maasto on korkeuskartta, luolassa käytetään `world.ground`-maata, joka palauttaa luolan lattian. Puut, kivet, eläimet, vedenpinta ja sää eivät vaikuta luolan sisällä.

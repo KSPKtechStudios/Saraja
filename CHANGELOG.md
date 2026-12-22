@@ -2,6 +2,15 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
+## [0.100.1] — 2026-12-22
+### Korjattu
+- **Peli ei enää kaadu**, kun kävelet lähelle paikkaa, johon lintu on juuri laskeutumassa.
+### Muutettu
+- **Järvivesi on tehty uusiksi:** rannassa kirkas ja vihertävä, syvemmällä sinivihreä. Puut heijastuvat siitä, ja tuulella näkyy ohutta vaahtoa. Valkoiset laatat ja raidat ovat poissa.
+- **Maahiset ovat yön väkeä:** niitä on taas vähemmän, ja päivällä ne ovat harvinaisia.
+- **Yön värit:** harmaus on lievempi ja soihdun valo lämmin.
+- **Juoksu ja hyppy** ovat sulavampia: pehmeämpi ponnistus, alastulo ja pysähtyminen, nojaus kiihdyttäessä ja kallistus käännöksissä.
+
 ## [0.100.0] — 2026-12-22
 ### Lisätty
 - **Luolat:** vaaran kallioseinämässä voi olla yksi tai kaksi luolan suuta. Sieltä alkaa pimeä ja kostea tunnelisto, joka kiemurtelee syvälle kallion sisään. Jokainen luola on erilainen, ja niitä on pieniä ja suuria. Ota soihtu mukaan. Vihollisia ja aarteita luolissa ei vielä ole.
