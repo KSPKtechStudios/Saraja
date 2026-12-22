@@ -2,7 +2,7 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
-## [Julkaisematon]
+## [0.101.4] — 2026-12-22
 ### Lisätty
 - **Oikea-aikainen torjunta:** juuri ennen osumaa nostettu suoja torjuu iskun kokonaan ja horjauttaa vihollisen.
 - **Väistöaskel:** suoja ylhäällä ja välilyönti (puhelimella VÄISTÖ). Väistön alussa isku menee ohi.

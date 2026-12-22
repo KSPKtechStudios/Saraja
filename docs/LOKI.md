@@ -2,7 +2,7 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
-## 2026-12-22 — Taistelu: sarjan hinta ja huti (ohje 324)
+## 2026-12-22 — Taistelu: sarja, huti, torjunta ja väistö (v0.101.4)
 - `COMBO_ST` (`src/inventory.js`), `comboCost` ja `struck` (`src/player.js`), `missed` ja iskun tulos (`resolveSwing`, `src/main.js`).
 - Mitattu pelissä, kestävyys 60: nuija 3 osumaa (13, 18, 25), puukko 5, soihtu 3, nyrkki 4.
 - Torjunta, väistö ja kesto (ohje 325): `damage(…, parried)`, `startDodge` (`src/player.js`), `stun` ja `parried` (`src/hiisi.js`, `src/wolves.js`), maahisella tila `hurt`.

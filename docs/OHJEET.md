@@ -702,3 +702,4 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
 324. "Musta kombottamisen pitäs syödä paljon staminaa, ja tos on ideaa et ku lyö huti ni kombo menee pilalle, jolloin on lyhyt hetki milloin pelaaja vähä 'horjahtaa' tms ja ei voi heti lyödä."
 325. "Joo on järkeä mitä sanot noissa asioissa, kaikki on hyviä. Eli hiisille enemmän hp:ta (melkein kaikilla mobeilla sitä vois vähäsen nostaa, se on aika matala) ja sitten parry-mekanismi ja näin."
 326. "No tarviiko mobien horjua iskuista ollenkaan, eikös se parry-blokkaus riittäis?"
+327. "Joo julkaise. Ja uusi asia: olis kyllä paljon tehtävää, mutta havaitsetko tästä pelistä tähän asti jotain puutteita tai typeriä epäloogisuuksia, tai sitten jotain mikä vaatisi parantelua ja huomioita?" (0.101.4 julkaistu)
