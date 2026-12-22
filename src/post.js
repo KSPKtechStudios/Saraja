@@ -149,28 +149,29 @@ const COMP_FS = COMMON + `
     return acc / max(ws, 1e-5);
   }
   float distAt(vec2 uv){ float z = textureLod(tDepth, uv, 0.0).x; return z >= 0.99999 ? 1e5 : length(worldAt(uv, z) - camPos); }
-  // Tuulen nostamat aallot: komponentit tuulen suunnan ympärillä, syvän veden dispersio w = sqrt(g k)
-  // (pitkät aallot kulkevat nopeammin). Voimakkuus tuulen mukaan; lyhyet väreet häivytetään kaukana.
-  vec2 waveGrad(vec2 p, float foot, float dist){
-    // Aaltojen suunta on kiinteä: jos suunta seuraisi tuulta, vaihe dot(d, p) * k muuttuisi kaukana origosta (p satoja
-    // metrejä) satoja radiaaneja sekunnissa tuulen kääntyessä -> pinta väreili levottomasti. Tuuli muuttaa vain voimakkuutta.
-    vec2 wd = waveDir;
-    float amp = 0.45 + windAmt * 2.4;                                     // tyynellä väreitä, myrskyllä kunnon aallokko
-    vec2 g = vec2(0.0);
-    // järven tuuliaallokko on lyhyttä (lyhyt pyyhkäisymatka): pisin aalto ~5 m, ei meren 15 m mainingit
-    float k = 1.2;
-    for (int i = 0; i < 7; i++) {
-      float fi = float(i);
-      float a = (fract(sin(fi * 12.9898) * 43758.5453) - 0.5) * 1.3;      // suunnan hajonta
-      vec2 d = vec2(wd.x * cos(a) - wd.y * sin(a), wd.x * sin(a) + wd.y * cos(a));
-      // suodatus pikselin jalanjäljen mukaan: aalto, jonka pituus on alle ~3 pikseliä, häivytetään (muuten se
-      // laskostuu pikselöityyn kuvaan ja heijastukset/kiilto välkkyvät ruudusta toiseen = "tärinä")
-      // lyhyillä aalloilla pienempi jyrkkyys (luonnollinen spektri), ja ne häivytetään jo lähellä
-      float s = 0.034 * amp * sqrt(1.2 / k) * 1.35 * (1.0 - smoothstep(0.3, 1.2, k * foot)) * (1.0 - smoothstep(30.0 / k, 140.0 / k, dist));   // ennen 6/k-30/k: pisinkin aalto katosi jo ~25 m päässä -> järvi näytti tyyneltä
-      g += d * cos(dot(d, p) * k - time * sqrt(9.81 * k) * 0.55 + fi * 1.7) * s;   // hidastettu: rauhallisempi liike
-      k *= 1.45;
+  // Kohina ja sen kaltevuus (x = arvo, yz = derivaatat): aaltojen muoto ilman säännöllisiä raitoja
+  vec3 noised(vec2 p){
+    vec2 i = floor(p), f = fract(p), u = f * f * f * (f * (f * 6.0 - 15.0) + 10.0), du = 30.0 * f * f * (f * (f - 2.0) + 1.0);
+    float a = hash12(i), b = hash12(i + vec2(1.0, 0.0)), c = hash12(i + vec2(0.0, 1.0)), d = hash12(i + 1.0);
+    return vec3(a + (b - a) * u.x + (c - a) * u.y + (a - b - c + d) * u.x * u.y, du * (vec2(b - a, c - a) + (a - b - c + d) * u.yx));
+  }
+  // Tuulen nostamat aallot. Järven aallokko on lyhyttä ja epäsäännöllistä: viisi kerrosta kohina-aaltoja, joiden harjat ovat
+  // poikittain tuuleen ja jotka kulkevat hieman eri suuntiin syvän veden nopeudella (pitkät nopeammin). Suunta on kiinteä;
+  // tuuli muuttaa vain voimakkuutta (muuten vaihe hyppisi kaukana origosta). xy = kallistus, z = pikseliä pienempien
+  // aaltojen karheus: ne eivät väreile, vaan pehmentävät heijastusta.
+  vec3 waveGrad(vec2 p, float foot){
+    float amp = 0.3 + windAmt * 1.15, rough = 0.0; vec2 g = vec2(0.0);
+    float L = 3.4;
+    for (int i = 0; i < 5; i++) {
+      float fi = float(i), a = (mod(fi, 2.0) < 0.5 ? 1.0 : -1.0) * (0.22 + fi * 0.09), ca = cos(a), sa = sin(a);
+      vec2 d = vec2(waveDir.x * ca - waveDir.y * sa, waveDir.x * sa + waveDir.y * ca), e = vec2(-d.y, d.x);
+      vec2 q = vec2((dot(p, d) - time * sqrt(1.56 * L) * 0.5) * 2.0 / L, dot(p, e) * 0.85 / L) + fi * 19.7;
+      vec3 n = noised(q);
+      float s = 0.062 * amp * (1.0 - fi * 0.07), w = 1.0 - smoothstep(0.16, 0.5, foot / L);
+      g += (d * n.y + e * n.z * 0.425) * s * w; rough += s * (1.0 - w);
+      L *= 0.56;
     }
-    return g;
+    return vec3(g, rough);
   }
   // Heijastuksen näyte: pieni ristisumennus (5 näytettä), jotta ohuet rungot eivät välky pikselistä toiseen
   vec3 reflTap(vec2 uv){
@@ -186,6 +187,26 @@ const COMP_FS = COMMON + `
     float m = (1.0 - exp(-dist * 0.035)) * exp(-max(wp.y - 0.6, 0.0) * 0.38) * mist * wave;
     fog = clamp(fog + m * (1.0 - fog), 0.0, 0.97);
     return mix(col, fc, fog);
+  }
+  // Peiliheijastus suuntaan r pisteestä P: peilikameran kuvasta otetaan kohta, johon heijastunut säde osuu
+  vec3 planarTap(vec3 P, vec3 r){
+    r.y = max(abs(r.y), 0.015);
+    vec4 c = reflViewProj * vec4(P + r * 45.0, 1.0);
+    vec2 uv = clamp(c.xy / max(c.w, 0.01) * 0.5 + 0.5, vec2(0.001), vec2(0.999));
+    vec3 rc = min(textureLod(tRefl, uv, 0.0).rgb, vec3(4.0));
+    float rz = textureLod(tReflDepth, uv, 0.0).x;
+    if (rz < 0.99999) {
+      vec4 vv = reflProjInv * vec4(uv * 2.0 - 1.0, rz * 2.0 - 1.0, 1.0);
+      vec3 rw = (reflCamWorld * vec4(vv.xyz / vv.w, 1.0)).xyz;
+      rc = applyFog(rc, rw, length(rw - reflCamPos), r);   // sama ilmakehä kuin suoraan katsottuna (kuljettu matka)
+    }
+    return rc;
+  }
+  // Vaahto pikselitaiteena: ruutu 5 cm, kaukana (ruutu alle näyttöpikselin) pehmeä keskiarvo. Ruutu ei koskaan kasva laataksi.
+  float pixMask(vec2 p, float amt, float foot){
+    vec2 c = floor(p * 20.0);
+    float v = hash12(c) * 0.6 + hash12(floor(c / 2.0) + 7.0) * 0.4;
+    return mix(step(1.0 - amt, v), amt, smoothstep(0.03, 0.1, foot));
   }
   void main(){
     float z = textureLod(tDepth, vUv, 0.0).x;
@@ -214,16 +235,18 @@ const COMP_FS = COMMON + `
       vec3 P = camPos + rd * tw;
       // Valheimin tapaan pinta on sileä ja realistinen; pikseligrafiikkaa on vain vaahdossa ja levässä
       vec2 Pq = P.xz;
-      vec2 g = waveGrad(Pq, clamp(foot, 0.002, 5.0), tw) * mix(1.0, 0.6, smoothstep(60.0, 260.0, tw));
-      // Myrskyaallokko avovedellä: pitkä (~9 m) aalto tuulen suunnassa, jonka harjoille syntyy vaahtopäitä.
-      // Avoimuus arvioidaan veden syvyydestä katseen suunnassa (matalalla rannassa ei aallokkoa).
-      float openW = smoothstep(1.2, 4.0, dist - tw);
-      float storm = smoothstep(0.38, 0.85, windAmt) * openW;
+      float under = sky ? 60.0 : dist - tw, depth = sky ? 30.0 : max(P.y - wp.y, 0.0);   // matka vedessä ja pystysyvyys
+      vec3 wg = waveGrad(Pq, clamp(foot, 0.002, 5.0));
+      float calm = mix(0.35, 1.0, smoothstep(0.05, 0.9, depth));   // rannan matalassa aallot vaimenevat
+      vec2 g = wg.xy * calm; float rough = wg.z * calm;
+      // Myrskyaallokko avovedellä: pitkä (~9 m) aalto tuulen suunnassa. Harjan voimakkuus vaihtelee, joten raitoja ei synny.
+      float storm = smoothstep(0.38, 0.85, windAmt) * smoothstep(0.8, 2.5, depth);
       const float KS = 0.7;
       float phS = dot(waveDir, Pq) * KS - time * sqrt(9.81 * KS) * 0.62;
       vec2 wd2 = vec2(-waveDir.y, waveDir.x);
-      float phS2 = dot(normalize(waveDir + wd2 * 0.45), Pq) * KS * 1.37 - time * sqrt(9.81 * KS * 1.37) * 0.62 + 1.3;
-      g += (waveDir * cos(phS) * 0.11 + normalize(waveDir + wd2 * 0.45) * cos(phS2) * 0.06) * storm * (1.0 - smoothstep(0.6, 1.6, KS * foot));
+      float gust = vnoise(Pq * 0.09 + 4.0);
+      phS += (vnoise(Pq * 0.13) - 0.5) * 3.0;
+      g += waveDir * cos(phS) * 0.09 * storm * gust * (1.0 - smoothstep(0.6, 1.6, KS * foot));
       // Pelaajan ympärillä simuloitu aaltokenttä (waterfx.js): kallistus korkeuskentän keskeiserotuksista
       vec2 wuv = (Pq - waveOrigin) / waveSize; vec2 gw = vec2(0.0); float fm = 0.0;
       if (waveActive > 0.0 && wuv.x > 0.0 && wuv.y > 0.0 && wuv.x < 1.0 && wuv.y < 1.0) {
@@ -236,10 +259,8 @@ const COMP_FS = COMMON + `
         g += gw;
       }
       vec3 n = normalize(vec3(-g.x, 1.0, -g.y));
-      float under = dist - tw;
       vec2 ruv = vUv + n.xz * 0.025 * min(under, 1.0);
       vec3 refr = distAt(ruv) > tw ? textureLod(tScene, ruv, 0.0).rgb : col;
-      if (sky) under = 60.0;
       // Suomalainen järvivesi: humus ja levä vaimentavat punaista ja sinistä -> matalassa vihertävä, näkyvyys
       // pari metriä. Syvä vesi on tummaa, ja sen värin antaa taivaan heijastus (kirkkaalla säällä syvän sininen).
       // Suolla humusvesi: ruskea, nopeasti läpinäkymätön.
@@ -248,7 +269,17 @@ const COMP_FS = COMMON + `
       float bw = (buv.x > 0.0 && buv.y > 0.0 && buv.x < 1.0 && buv.y < 1.0) ? smoothstep(0.35, 0.8, textureLod(bogTex, buv, 0.0).r) : bog;
       // suolla humusvesi: ruskeanvihreä, samea, nopeasti läpinäkymätön (sininen vaimenee eniten)
       vec3 trans = exp(-under * mix(vec3(1.25, 0.55, 1.05), vec3(3.2, 2.9, 4.6), bw));
-      vec3 deep = mix(fogColor * vec3(0.05, 0.1, 0.07) + skyTop * vec3(0.01, 0.025, 0.04), (fogColor * 0.5 + lightColor * 0.2) * vec3(0.08, 0.105, 0.04), bw);
+      // järven oma väri: valon sironta vedessä. Matalassa kirkas ja vihertävä, syvällä sinivihreä ja tumma
+      vec3 body = lightColor * max(lightDir.y, 0.15) * 0.3 + skyTop * 0.35 + fogColor * 0.3;
+      vec3 lake = body * mix(vec3(0.06, 0.15, 0.095), vec3(0.008, 0.04, 0.05), smoothstep(0.2, 3.0, depth));
+      vec3 deep = mix(lake, (fogColor * 0.5 + lightColor * 0.2) * vec3(0.08, 0.105, 0.04), bw);
+      // pohjalla väreilevä valoverkko matalassa vedessä
+      float lit = (1.0 - bw) * smoothstep(0.03, 0.25, depth) * (1.0 - smoothstep(0.5, 1.8, depth)) * (1.0 - smoothstep(0.02, 0.09, foot));
+      if (lit > 0.01) {
+        vec2 bp = wp.xz + g * depth;
+        float c1 = abs(noised(bp * 1.9 + time * vec2(0.16, 0.1)).x - noised(bp * 2.3 - time * vec2(0.11, 0.17) + 31.0).x);
+        refr *= 1.0 + pow(1.0 - min(c1 * 2.6, 1.0), 4.0) * 0.55 * lit;
+      }
       vec3 waterCol = refr * trans + deep * (1.0 - trans);
       // SSR: marssitaan heijastussädettä maailmassa ja verrataan syvyyspuskuriin
       // heijastussäde loivemmalla normaalilla: heijastus väreilee pehmeästi eikä hypi (välkyntä)
@@ -256,17 +287,12 @@ const COMP_FS = COMMON + `
       vec3 refl = mix(fogColor, skyTop, clamp(r.y * 2.0, 0.0, 1.0));
       if (planar > 0.5) {
         // Peiliheijastus: maailma piirretty peilikameralla veden alta (vino lähitaso leikkaa vedenalaisen pois).
-        // Näkee myös ruudun ulkopuolelle, joten heijastus on oikea kaikista kulmista. Aallot vääristävät näytettä.
-        vec4 c = reflViewProj * vec4(P, 1.0);
-        vec2 ruv = clamp(c.xy / c.w * 0.5 + 0.5 + vec2(-g.x, -g.y) * 0.32, vec2(0.001), vec2(0.999));
-        float rz = textureLod(tReflDepth, ruv, 0.0).x;
-        vec3 rc = textureLod(tRefl, ruv, 0.0).rgb;
-        if (rz < 0.99999) {
-          vec4 vv = reflProjInv * vec4(ruv * 2.0 - 1.0, rz * 2.0 - 1.0, 1.0);
-          vec3 rw = (reflCamWorld * vec4(vv.xyz / vv.w, 1.0)).xyz;
-          rc = applyFog(rc, rw, length(rw - reflCamPos), r);   // sama ilmakehä kuin suoraan katsottuna (kuljettu matka)
+        // Viisi näytettä katseen suunnassa eri kallistuksilla: aallot venyttävät heijastusta pystysuunnassa kuten oikeasti.
+        vec2 vd = normalize(rd.xz + 1e-5); float sp = 0.006 + rough * 0.4; refl = vec3(0.0);
+        for (int i = -2; i <= 2; i++) {
+          vec2 gi = g * 0.6 + vd * float(i) * sp;
+          refl += planarTap(P, reflect(rd, normalize(vec3(-gi.x, 1.0, -gi.y)))) * (i == 0 ? 0.3 : (i == 1 || i == -1) ? 0.22 : 0.13);
         }
-        refl = rc;
       } else if (ssr > 0.5) {
         vec3 q = P; float stepL = 0.35; vec2 lastSky = vec2(-1.0);
         for (int i = 0; i < 30; i++) {
@@ -304,10 +330,12 @@ const COMP_FS = COMMON + `
         }
         if (lastSky.x >= 0.0) refl = reflTap(lastSky);
       }
-      float F = 0.02 + 0.98 * pow(1.0 - max(dot(n, -rd), 0.0), 5.0);
+      // aallokossa pinta ei koskaan peilaa täysin edes loivassa kulmassa: veden oma väri jää näkyviin
+      float F = 0.02 + (0.92 - min(windAmt, 1.0) * 0.27) * pow(1.0 - max(dot(n, -rd), 0.0), 4.6);
+      float rl = dot(refl, vec3(0.3, 0.6, 0.1)); refl *= 1.0 / (1.0 + max(rl - 0.45, 0.0) * 0.7);   // kirkkaat pilvet eivät pala valkoisiksi laikuiksi
       // pehmeä rantaviiva: heijastus ja kiilto häivytetään ensimmäisten senttien matkalla, jottei maastoverkon
       // kolmioiden ja vesitason leikkaus piirry teräväksi viivaksi
-      float edgeW = smoothstep(0.0, 0.07, under);
+      float edgeW = smoothstep(0.0, 0.1, under);
       refl *= mix(vec3(1.0), vec3(0.62, 0.66, 0.5), bw);            // suolla tumma, sameapintainen vesi heijastaa himmeämmin
       col = mix(waterCol, refl, F * edgeW * mix(1.0, 0.6, bw));
       col += lightColor * min(pow(max(dot(r, lightDir), 0.0), 4000.0) * 6.0, 1.6) * edgeW;     // auringon kimallus: terävä, pieni kiekko
@@ -323,52 +351,24 @@ const COMP_FS = COMMON + `
       // Vaahto (pikselitaidetta): pelaajan kuohuttama (aaltosimulaatio), rantaviivan kapea vaahto ja tuulella
       // avoveden aallonharjoilla harvakseltaan. Vaahto ajelehtii hitaasti; suolla humusvesi vaahtoaa vähemmän.
       vec2 drift = P.xz + vec2(time * 0.05, time * 0.03);
-      float shore = (1.0 - smoothstep(0.0, 0.16, under)) * (0.45 + 0.35 * sin(P.x * 0.9 + time * 0.7) * sin(P.z * 0.8 - time * 0.5));
-      // Vaahtopäät (Valheimin tapaan): tuulella aaltojen mukana kulkevia pehmeitä, laikukkaita vaahtolauttoja,
-      // reunoilta hienosti pikselöityjä; myrskyllä paljon, tyynellä ei lainkaan
+      // Rantaan liplattava vaahto: ohut juova, joka vyöryy matalaan ja vetäytyy
+      float sn = vnoise(P.xz * 1.3 + 9.0), lap = depth - 0.05 - 0.05 * sin(time * 0.8 + sn * 5.0) - sn * 0.05;
+      float shore = (1.0 - smoothstep(0.0, 0.035, abs(lap))) * smoothstep(0.35, 0.65, vnoise(P.xz * 0.7 - 3.0)) * (0.3 + windAmt * 0.6) * (1.0 - bw);
+      // Tuulen vaahto: aallonharjojen suuntaisia ohuita, repaleisia juovia, jotka kulkevat aallokon mukana ja hajoavat.
       vec2 wcp = P.xz - foamOff;   // ajelehtiminen kertyy CPU:lla (time * windDir hyppisi tuulen kääntyessä)
-      float wcN = vnoise(wcp * 0.22) * 0.55 + vnoise(wcp * 0.8 + 13.0) * 0.3 + vnoise(wcp * 2.6 - 5.0) * 0.15;
-      float crest = smoothstep(0.74 - windAmt * 0.35, 0.92, wcN) * smoothstep(0.12, 0.5, windAmt) * smoothstep(0.6, 3.0, under) * (1.0 - bw) * 0.7;
-      float famt = clamp(max(max(fm * 1.15, shore * windAmt * 0.8 * (1.0 - bw)), crest), 0.0, 1.0);   // tyynellä eikä suolla rantavaahtoa
+      vec2 fq = vec2(dot(wcp, waveDir), dot(wcp, wd2));
+      float fa = vnoise(fq * vec2(2.6, 0.55) + (vnoise(fq * 0.7) - 0.5) * 2.4), fb = vnoise(fq * vec2(0.16, 0.12) + 40.0 + time * 0.04);
+      vec2 lw = fq + (vec2(vnoise(fq * 1.7 + 3.0), vnoise(fq * 1.7 + 51.0)) - 0.5) * 1.5;
+      float lace = 1.0 - abs(vnoise(mat2(0.8, 0.6, -0.6, 0.8) * lw * vec2(2.6, 1.3)) * 0.6 + vnoise(mat2(0.6, -0.8, 0.8, 0.6) * lw * 4.3 + 9.0) * 0.4 - 0.5) * 2.0; lace = smoothstep(0.62, 0.97, lace);   // vaahto on verkkomaista, ei umpinaista
+      float streak = smoothstep(0.86 - windAmt * 0.14, 0.99 - windAmt * 0.08, fa) * smoothstep(0.42, 0.75, fb) * smoothstep(0.3, 0.75, windAmt) * smoothstep(0.7, 2.0, depth) * (1.0 - bw);
+      // myrskyllä pitkän aallon harjalle murtuva kapea vaahtopää
+      float cap = smoothstep(0.9, 1.0, sin(phS)) * smoothstep(0.5, 0.75, vnoise(fq * vec2(0.12, 0.45) + vec2(0.0, 7.0))) * storm * (1.0 - bw);
+      float famt = clamp(fm * 1.15, 0.0, 1.0);
       float px = pixFoam(drift, famt, tw);
       vec3 foamCol = (fogColor * 0.55 + lightColor * 0.32 + skyTop * 0.25) * mix(1.0, 0.82, bw);
+      float wfa = clamp(max(max(streak, cap) * mix(0.18, 0.95, lace), shore), 0.0, 0.9);
+      col = mix(col, foamCol, pixMask(wcp, wfa, foot) * 0.72);
       col = mix(col, foamCol * mix(1.0, 1.25, fm), px * mix(0.35, 0.9, famt));   // pelaajan kuohu vahvempana ja kirkkaampana
-      // Vaahtopäät (pikselitaidetta): myrskyaallon harjalle murtuvia valkoisia harjoja. Jokainen vaahtopää kuuluu
-      // tiettyyn aallonharjaan (harjan järjestysnumero säilyy aallon kulkiessa), joten se liikkuu aallon mukana,
-      // syntyy, murtuu ja sammuu. Muoto: harjan suuntainen kirkas etureuna, vaaleampi runko ja perään jäävä,
-      // rasteroitu ja ohentuva vaahtojuova. Ruudukko on maailmassa ja karkenee etäisyyden mukaan kahden potensseina.
-      float capCell = exp2(ceil(log2(max(0.16, foot * 1.2))));
-      vec2 cq = (floor(Pq / capCell) + 0.5) * capCell;
-      float cph = dot(waveDir, cq) * KS - time * sqrt(9.81 * KS) * 0.62 - 1.5708;   // harja kohdassa 0 (mod 2pi)
-      float crestN = floor(cph / 6.2832 + 0.5);
-      float dm = (cph - crestN * 6.2832) / KS;               // metrejä harjasta: + edessä (myötätuuleen), - takana
-      float along = dot(wd2, cq);
-      const float SEG = 3.2;
-      float segN = floor(along / SEG);
-      vec2 cid = vec2(segN, crestN);
-      float hA = hash12(cid + 11.3), hB = hash12(cid + 27.1), hC = hash12(cid + 4.7);
-      float wn = smoothstep(0.4, 1.0, windAmt);
-      float exists = step(hA, 0.18 + 0.42 * wn);
-      float age = fract(time * 0.11 + hB);                    // murtuu (0-0,15), kuohuu, hajoaa juovaksi (~0,6)
-      float env = smoothstep(0.0, 0.08, age) * (1.0 - smoothstep(0.35, 0.6, age));
-      float trailEnv = smoothstep(0.05, 0.2, age) * (1.0 - smoothstep(0.5, 0.85, age));
-      float c0 = (0.25 + 0.5 * hC) * SEG, halfL = SEG * (0.16 + 0.22 * hash12(cid + 9.9)) * (0.6 + 0.4 * env);
-      float ax = (along - segN * SEG - c0) / max(halfL, 1e-3);
-      float prof = max(0.0, 1.0 - ax * ax);                   // harjan paksuus pituussuunnassa
-      float dith = hash12(floor(cq / capCell) + crestN * 3.7);
-      float core = step(-0.12 * prof, dm) * step(dm, 0.16 * prof) * step(0.05, prof) * env;
-      float body = step(-0.45 * prof, dm) * step(dm, 0.24 * prof) * step(0.02, prof) * env * step(dith, 0.85);
-      float tl = clamp(-dm / (2.4 * sqrt(prof + 0.01)), 0.0, 1.0);
-      float trail = step(0.0, -dm) * step(-dm, 2.4) * step(0.01, prof) * step(dith, (1.0 - tl) * 0.55 * trailEnv);
-      float capOn = exists * storm * (1.0 - bw);
-      // murtuvan harjan etupuolella aallon jyrkkä etupinta: tummempi kaistale (vaahto erottuu päältä)
-      float face = step(0.16 * prof, dm) * step(dm, 0.42 * prof) * step(0.05, prof) * env;
-      float tone = hash12(floor(cq / (capCell * 2.0)) + crestN);   // kaksi sävyä isommissa pikseleissä
-      vec3 fW = foamCol * 1.5 + vec3(0.09), fB = foamCol * 1.18 + vec3(0.02, 0.04, 0.05), fT = foamCol * 0.98 + vec3(0.0, 0.03, 0.04);
-      col = mix(col, col * 0.72, face * capOn * 0.8);
-      col = mix(col, fT, trail * capOn * 0.7);
-      col = mix(col, mix(fB, fW, step(0.6, tone) * 0.6), body * capOn * 0.92);
-      col = mix(col, mix(fW, fB, step(0.82, dith) * 0.7), core * capOn);
       // suoveden pinnalla levää ja limaskaa pikselilauttoina (ajelehtii hitaasti tuulen mukana)
       if (bw > 0.01) {
         vec2 ap = P.xz + algaeOff;
@@ -424,12 +424,12 @@ const GRADE_FS = `
     float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
     c = mix(c, c * vec3(0.84, 0.98, 1.1), (1.0 - smoothstep(0.0, 0.35, l)) * 0.22);
     c = mix(c, c * vec3(1.1, 1.0, 0.86), smoothstep(0.35, 1.4, l) * 0.16 * (1.0 - night));
-    c = mix(vec3(l), c, 1.06 - night * 0.18 - forest * 0.1 + lehto * 0.16);
+    c = mix(vec3(l), c, 1.06 - night * 0.1 - forest * 0.1 + lehto * 0.16);
     c = mix(c, c * vec3(0.92, 1.0, 0.97), forest * 0.4);
     // yönäkö: hämärässä silmä ei erota värejä -> pimeät kohdat sinertävän harmaiksi ja hieman tummemmiksi;
     // soihdun ja nuotion valaisemat kirkkaat kohdat säilyttävät lämpimän värinsä
-    float sc = night * (1.0 - smoothstep(0.05, 0.32, l)) * step(textureLod(tDepth, vUv, 0.0).x, 0.99992);   // taivas säilyttää värinsä
-    c = mix(c, vec3(l) * vec3(0.78, 0.9, 1.22) * 0.85, sc * 0.65);
+    float sc = night * (1.0 - smoothstep(0.02, 0.13, l)) * step(textureLod(tDepth, vUv, 0.0).x, 0.99992);   // taivas säilyttää värinsä
+    c = mix(c, vec3(l) * vec3(0.78, 0.9, 1.22) * 0.85, sc * 0.48);
     c *= 1.0 - 0.22 * pow(length(dc * vec2(1.1, 1.3)), 2.4);
     float n = fract(sin(dot(vUv * 1000.0 + time, vec2(12.9898, 78.233))) * 43758.5453) - 0.5;
     c += n * grain * 0.018 * (0.4 + l);

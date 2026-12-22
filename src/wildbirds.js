@@ -313,13 +313,14 @@ export class WildBirds {
     // siivet: räpyttely ja liu'ut
     if ((b.glT -= dt) <= 0) { b.gl = !b.gl && Math.random() < b.sp.glide * 2; b.glT = b.gl ? rnd(0.6, 1.8) : rnd(1, 3.5); }
     if (b.air > (b.scared ? 0.6 : 0.85)) { const gl = (b.gl && b.vel.y < 0.8) || (g && dist < 9 && b.vel.y < 0.3); play1(b, gl ? 'Glide' : 'Fly', 0.18, (b.kind === 'rastas' || b.kind === 'kuukkeli' ? 1.35 : b.kind === 'korppi' ? 0.75 : 1) * (b.vel.y > 1.5 ? 1.2 : 1)); }
-    if (g && dist < Math.max(2.2, ns * LAND_T * 0.55) && Math.abs(b.pos.y - g.y) < 4.5) { b.landing = 0; b.from = b.pos.clone(); b.v0 = b.vel.clone(); play(b, 'Land', 0.12, LAND_CLIP / LAND_T); }
+    if (b.goal && dist < Math.max(2.2, ns * LAND_T * 0.55) && Math.abs(b.pos.y - g.y) < 4.5) { b.landing = 0; b.from = b.pos.clone(); b.v0 = b.vel.clone(); play(b, 'Land', 0.12, LAND_CLIP / LAND_T); }
   }
 
   // Laskeutuminen: pehmeä kaari paikalle, jarrutus siivillä, jalat osuvat perille samalla hetkellä kuin animaatiossa
   land(b, dt) {
     const g = b.goal; b.landing += dt;
-    if (g?.it) { if (!g.it.alive) { this.takeOff(b, true); return; } this.perchPos(g, g); }
+    if (!g) { this.takeOff(b, true); return; }   // paikka peruttiin kesken laskeutumisen
+    if (g.it) { if (!g.it.alive) { this.takeOff(b, true); return; } this.perchPos(g, g); }
     const u = Math.min(1, b.landing / LAND_T), h1 = 2 * u ** 3 - 3 * u * u + 1, h2 = u ** 3 - 2 * u * u + u, h3 = 1 - h1;
     b.pos.set(b.from.x * h1 + b.v0.x * LAND_T * h2 + g.x * h3, b.from.y * h1 + b.v0.y * LAND_T * h2 + g.y * h3 + Math.sin(Math.PI * u) * 0.12, b.from.z * h1 + b.v0.z * LAND_T * h2 + g.z * h3);
     b.pitch *= Math.pow(0.01, dt); b.roll *= Math.pow(0.005, dt);

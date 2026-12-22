@@ -281,3 +281,14 @@ Kuu on kalevalainen tulkinta: kultainen tai hopeinen, "kumottava" elävä kiekko
 - Tunnelma: suuaukon päivänvalo loppuu noin 15 metrissä, sen jälkeen näkee vain soihdun tai nuotion valossa. Kosteat seinät kiiltävät, katosta tippuu vettä, kammioissa on tippukiviä, pylväitä ja lätäköitä.
 - Sisään kävellään suoraan, ilman latausruutua. Luolaan voi tehdä nuotion, pudottaa tavaraa ja tallentaa. Rakentaa ei voi. Maanpinnan eläimet ja viholliset odottavat, kun pelaaja on syvällä.
 - **Myöhemmin:** mobit ja aarteet. Paikat ovat valmiina: `cave.nodes`, `room` = kammio, `tip` = haaran pää, `end` = perimmäinen kammio. Lisäksi äänet ja löydetyn luolan merkki kartalle.
+
+## Järvivesi (ohje 295)
+- **Aallot** ovat lyhyitä ja epäsäännöllisiä, harjat poikittain tuuleen. Ei pitkiä raitoja eikä muovikelmumaista pintaa.
+- **Väri** syvyyden mukaan: rannassa kirkas ja vihertävä, syvällä sinivihreä ja tumma. Matalassa pohjalla väreilee hento valoverkko.
+- **Heijastus** venyy pystysuunnassa aaltojen mukaan ja pehmenee kaukana. Kirkkaat pilvet eivät saa näkyä valkoisina laikkuina.
+- **Vaahto** on ohuita, verkkomaisia pikselijuovia vain tuulella. Pikseliruutu on aina 5 cm: se ei saa kasvaa kaukana laataksi.
+- Vesi ei saa välkkyä: näyttöpikseliä pienemmät aallot pehmentävät heijastusta eivätkä piirry.
+
+## Maahisten määrä ja yön värit (ohjeet 296 ja 297)
+- Maahiset ovat yön väkeä: yöllä enintään 3 mätästä, noin 4 kohtaamista 10 minuutissa. Päivällä harvinainen, yksi mätäs noin 3–7 minuutin välein.
+- Yöllä värit haalistuvat vain aivan pimeimmissä kohdissa ja lievästi.
