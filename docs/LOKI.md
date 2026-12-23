@@ -2,17 +2,17 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
-## 2026-12-23 — Nuotio ja paistotikku (julkaisematon, ohje 357)
+## 2026-12-23 — Nuotio ja paistotikku (v0.101.9, ohje 357)
 - `src/nuotio.js`: `makeHearth()` = tulisija yhtenä kappaleena (1 000 kolmiota, yksi 128 x 128 -kartta neljästä 64 x 64 ruudusta ja samankokoinen hehkukartta). Hehku on nuotiokohtainen (`emissiveIntensity`) ja seuraa polttoainetta. Tulisija kallistuu maan mukaan.
 - `Paistotikku`: tikku tökätään maahan kamerasta katsoen tulen sivulle, jotta liha näkyy. Sama raaka malli ruskistuu varjostimessa (`uK`) paistetun lihan kartalla. Paistoajat ja määrät ennallaan.
 - `makeFireStones` poistettiin `models.js`:stä, koska mikään ei enää käytä sitä.
 
-## 2026-12-23 — Kirstun malli (julkaisematon, ohjeet 355-356)
+## 2026-12-23 — Kirstun malli (v0.101.9, ohjeet 355-356)
 - `src/kirstu.js`: runko ja kansi erikseen, noin 2 600 kolmiota ja kaksi 64 x 64 -tekstuuria. Pikseli on joka pinnalla saman kokoinen (`PX` = 94 / m): ensimmäisessä versiossa pikselit venyivät ja oksat näyttivät kulmikkailta. Varjostus on valmiina kärkiväreissä. Törmäyslaatikko, hinta ja sisältö ennallaan.
 - Kansi (`userData.kansi`) aukeaa 1,2 rad `builds.js`:n `tick`-funktiossa, kun kirstun näkymä on auki. Kulma on pieni, jotta kansi ei mene takana olevan seinän läpi.
 - Rautaa ei käytetty, koska sitä ei vielä ole pelissä.
 
-## 2026-12-23 — Työpöydän malli (julkaisematon, ohje 354)
+## 2026-12-23 — Työpöydän malli (v0.101.9, ohje 354)
 - `src/tyopoyta.js`: kaksi verkkoa (puu ja tarvikkeet), noin 2 400 kolmiota ja kaksi 64 x 64 -tekstuuria. Törmäyslaatikko, hinta ja käyttö ennallaan, joten vanhat tallennukset toimivat.
 - Kootun mallin mittapiirros: `userData.osat` kertoo laatikot (`planOf`, `src/buildui.js`). 2D-kuvake piirretty uudestaan (`tools/ui_draw.py palat2d`).
 - Huomattu: ruoho kasvaa lattian läpi, kun lattia on lähellä maata. Ei korjattu.

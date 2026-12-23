@@ -2,7 +2,7 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
-## [Julkaisematon]
+## [0.101.9] — 2026-12-23
 ### Muutettu
 - **Työpöytä:** uusi malli. Kansi on halkaistua tukkia, ja penkillä on taltat, nuija, tahko ja keskeneräinen kirvesvarsi. Alahyllyllä on koivuhalkoja ja tuohivasu.
 - **Kirstu:** uusi malli, jossa on kulmalankut jalkoina, veistetty etupaneeli, kaareva lautakansi, nahkahihnat ja sarvisalvat. Kansi aukeaa ja sulkeutuu, kun käytät kirstua.

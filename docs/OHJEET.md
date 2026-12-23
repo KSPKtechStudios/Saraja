@@ -734,3 +734,5 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
 356. (Kirstun ensimmäisestä mallista.) "Onko tuo vähän ruma, voisiko olla laadukkaampi?"
 357. "Voisitko tehdä nuotionkin paremmaksi, ja niin että kun lihan laittaa paistumaan, nuotion vierestä maasta tulee pieni tökätty keppi tai
      tikku, jonka päässä liha sitten roikkuu."
+358. "Joo julkaise vaan. Seuraavaksi otat asiaksesi kunnollisen asetusmenun peliin. Sellainen oikeasti hyödyllinen: grafiikkapresetit,
+     kontrollien muuttaminen, äänisettingsit yms. Oikeasti hyvä, ettei ole aivan köppänen." (0.101.9 julkaistu.)
