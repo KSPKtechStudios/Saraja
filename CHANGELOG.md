@@ -2,7 +2,7 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
-## [Julkaisematon]
+## [0.101.8] — 2026-12-23
 ### Korjattu
 - **Sormet:** kädet puristavat esineitä luonnollisesti, eivätkä sormet ole enää solmussa. Tyhjän käden sormet ovat rennosti koukussa.
 - **Kilpi:** käsi ei enää mene kilven läpi. Valittu kilpi on oikeassa kädessä, ja F siirtää sen vasempaan.
