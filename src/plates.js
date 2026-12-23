@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { A } from './asetukset.js';
 import { HP as MAAHINEN_HP } from './maahinen.js';
 
 // Olentojen nimikyltit ja vahinkoluvut (v0.88): pieni nimi, sen alla ohut elinvoimapalkki ja havainnon silmä.
@@ -59,7 +60,7 @@ export class Plates {
 
   number(x, y, z, amount) {
     const n = Math.round(amount);
-    if (n <= 0) return;
+    if (n <= 0 || !A.luvut) return;
     const el = document.createElement('div');
     el.className = osuma.valtti ? 'dmg-num vlt' : 'dmg-num';
     el.textContent = n;
@@ -99,7 +100,7 @@ export class Plates {
     if (!camera || !this.el) return;
     this.hitT -= dt;
     const W = innerWidth, H = innerHeight;
-    const best = this.pick(player, camera);
+    const best = A.kyltit ? this.pick(player, camera) : null;
     if (!best) {
       if (this.target) { this.el.classList.remove('on'); this.target = null; }
     } else {

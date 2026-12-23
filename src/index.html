@@ -162,7 +162,7 @@
   #vitals .hpnum { position:absolute; transform:translateY(-50%); font-family:'Cinzel','Trajan Pro',Georgia,serif; font-weight:700; color:#f6e9cf; line-height:1; pointer-events:none;
     text-shadow:-1px 0 1px rgba(20,8,4,.9), 1px 0 1px rgba(20,8,4,.9), 0 -1px 1px rgba(20,8,4,.9), 0 1px 1px rgba(20,8,4,.9); }
   #vitals canvas, #hotbar canvas { display:block; image-rendering:pixelated; image-rendering:crisp-edges; }
-  #hb-name { position:absolute; left:50%; bottom:76px; transform:translateX(-50%); font-family:'Cinzel','Trajan Pro',Georgia,serif; font-weight:600;
+  #hb-name { position:absolute; left:50%; bottom:calc(22px + 54px * var(--hud, 1)); transform:translateX(-50%); font-family:'Cinzel','Trajan Pro',Georgia,serif; font-weight:600;
     font-size:14px; letter-spacing:.18em; text-transform:uppercase; color:#efe4c8; text-shadow:0 1px 2px #000, 0 0 6px rgba(0,0,0,.8); transition:opacity .5s; }
   #hb-name.fade { opacity:0; }
   #info { position:absolute; top:16px; left:50%; transform:translateX(-50%); font-size:13px; letter-spacing:.12em; color:#d8d0b8; text-shadow:1px 1px 0 #000; }
@@ -413,6 +413,10 @@
   #help kbd.mouse { padding:0 5px; color:#f0c98a; }
   #help .kh.new { animation:khIn .32s ease-out; }
   @keyframes khIn { 0% { opacity:0; transform:translateX(8px); } 100% { opacity:1; transform:none; } }
+  #help, #prompt, #info { zoom:var(--hud, 1); }
+  #fps { position:absolute; left:14px; top:12px; font:600 14px/1 'EB Garamond',Georgia,serif; font-variant-numeric:lining-nums tabular-nums; color:#e8dcc4; text-shadow:0 1px 2px #000, 0 0 3px #000; }
+  body.touch #fps { top:62px; }
+  #minimap.poissa canvas.mm { visibility:hidden; }
   #vignette { position:absolute; inset:0; pointer-events:none; opacity:0; box-shadow: inset 0 0 180px 40px rgba(200,20,10,.8); }
   #vignette.hit { animation: hit .5s ease-out; }
   @keyframes hit { from { opacity:1; } to { opacity:0; } }
@@ -426,10 +430,13 @@
   #rune .bless { font-size:13px; color:var(--gold); max-width:420px; margin:0 auto; }
 
   .overlay { position:fixed; inset:0; display:flex; align-items:center; justify-content:center; flex-direction:column; z-index:18; text-align:center; }
-  #pause { background:rgba(4,6,10,.6); cursor:pointer; }
-  #pause h2, #death h2, #win h2 { font-size:42px; letter-spacing:.3em; margin:0 0 10px; text-shadow:4px 4px 0 var(--red); }
+  #pause { background:rgba(8,6,5,.62); cursor:pointer; --cinzel:'Cinzel','Trajan Pro','Palatino Linotype',Palatino,Georgia,serif; }
+  #pause h2 { margin:0 0 clamp(10px, 3vh, 30px); font:700 clamp(28px, 6.4vh, 64px)/1.1 var(--cinzel); letter-spacing:.09em; text-transform:uppercase; color:#e6dcc4; text-shadow:0 2px 3px #000; }
+  #pause .mlist { align-items:center; }
+  #pause p { margin:clamp(14px, 3.6vh, 36px) 0 0; font:400 clamp(13px, 1.9vh, 18px)/1.4 'EB Garamond',Georgia,serif; color:#b5a994; }
+  #death h2, #win h2 { font-size:42px; letter-spacing:.3em; margin:0 0 10px; text-shadow:4px 4px 0 var(--red); }
   #death { background:rgba(10,2,4,.75); }
-  #death p, #pause p, #win p { color:#c8c0a8; max-width:560px; line-height:1.6; }
+  #death p, #win p { color:#c8c0a8; max-width:560px; line-height:1.6; }
   #win { background:rgba(4,10,14,.7); }
   #devtools { position:fixed; right:12px; top:60px; z-index:40; width:340px; max-height:86vh; overflow-y:auto; padding:12px 14px; font-size:12px; }
   #devtools h3 { margin:0 0 8px; font-size:13px; letter-spacing:.2em; color:var(--gold); }
@@ -442,11 +449,92 @@
   #devtools input[type=range] { width:100%; accent-color:#a3302a; }
   #devtools .row input[type=range] { width:150px; }
   .dv-info { white-space:pre-line; font-size:11px; color:#b8c8a8; background:rgba(0,0,0,.35); padding:6px; line-height:1.5; }
-  #settings { position:fixed; left:50%; top:50%; transform:translate(-50%,-50%); z-index:30; padding:22px 28px; min-width:340px; max-height:92vh; overflow-y:auto; }
-  #settings h3 { margin:0 0 12px; letter-spacing:.3em; color:var(--gold); }
-  #settings label { display:flex; justify-content:space-between; gap:24px; padding:7px 0; font-size:15px; cursor:pointer; border-bottom:1px solid #2a2218; }
-  #settings input { width:20px; height:20px; accent-color:#a3302a; cursor:pointer; }
-  #settings .note { font-size:12px; color:#9a9080; }
+  /* Asetukset (asetusui.js): paneeli vasemmassa reunassa, peli näkyy sen vieressä, joten muutokset näkee heti.
+     Sama pinta kuin repussa: tasainen tumma pohja, yksi korostusväri valitulle. */
+  #aset { pointer-events:none; --f:max(14px, calc(var(--u) * 5.4)); --rk:max(34px, calc(var(--u) * 12.4)); font-size:var(--f); touch-action:auto; z-index:31; }
+  #aset .ap { pointer-events:auto; position:absolute; left:0; top:0; bottom:0; width:min(100vw, max(660px, calc(var(--u) * 296))); display:grid; grid-template-columns:max(168px, calc(var(--u) * 76)) minmax(0, 1fr); grid-template-rows:minmax(0, 1fr);
+    background:#1b1715; box-shadow:var(--ap) 0 0 #0c0706, calc(var(--ap) * 2) 0 0 #3b322b, calc(var(--ap) * 3) 0 0 #0c0706; }
+  #aset:not(.hidden) .ap { animation:asetIn .2s ease-out; }
+  @keyframes asetIn { from { transform:translateX(calc(var(--u) * -10)); opacity:0; } }
+  body.aset-auki #pause, body.aset-auki #menu .mpanel, body.aset-auki #mcap, body.aset-auki #menu .ver { visibility:hidden; }
+  body.aset-auki #menu #mbg .shade { opacity:.35; }
+  /* mittarit siirtyvät paneelin viereen; esillä vain Peli-sivulla (kuvataajuus aina) */
+  body.aset-auki #hud { left:var(--aset); right:0; width:auto; }
+  body.aset-auki #hud > :not(#fps) { visibility:hidden; }
+  body.aset-mittarit #hud > :is(#vitals, #hotbar, #help, #minimap) { visibility:visible; }
+  body.aset-auki #vitals, body.aset-auki #help { bottom:calc(30px + 60px * var(--hud, 1)); }
+  /* vasen sarake: otsikko, välilehdet ja paluu */
+  #aset .nav { display:flex; flex-direction:column; background:#141010; padding:calc(var(--u) * 11) 0 calc(var(--u) * 9); }
+  #aset .nav h2 { position:static; padding:0 calc(var(--u) * 10); margin:0 0 calc(var(--u) * 11); font-size:max(18px, calc(var(--u) * 9)); letter-spacing:.05em; }
+  #aset .nav button { display:flex; align-items:center; gap:.6em; min-height:var(--rk); padding:0 calc(var(--u) * 10); text-align:left; font:600 max(15px, calc(var(--u) * 7))/1.1 var(--otsikko); letter-spacing:.03em; color:var(--himmea); }
+  #aset .nav button:hover { color:var(--teksti); }
+  #aset .nav button[aria-selected=true] { color:#f6ead2; background:#2a221c; box-shadow:inset calc(var(--ap) * 2) 0 0 var(--kulta); }
+  #aset .nav .paluu { margin-top:auto; }
+  #aset .nav .paluu kbd { font-size:.72em; }
+  #aset .ala { display:grid; grid-template-rows:minmax(0, 1fr) auto; min-width:0; }
+  #aset .lista { overflow-y:auto; scroll-padding:calc(var(--u) * 8) 0; overscroll-behavior:contain; touch-action:pan-y; padding:calc(var(--u) * 7) calc(var(--u) * 5) calc(var(--u) * 10); scrollbar-width:thin; scrollbar-color:#4a4038 transparent; outline:none; }
+  #aset h3 { margin:calc(var(--u) * 9) calc(var(--u) * 5) calc(var(--u) * 2.5); font:600 max(14px, calc(var(--u) * 6.4))/1.2 var(--otsikko); letter-spacing:.03em; color:var(--teksti); }
+  #aset .lista > :first-child { margin-top:calc(var(--u) * 2); }
+  /* rivi */
+  #aset .r { display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, max(270px, calc(var(--u) * 112))); align-items:center; gap:calc(var(--u) * 4); min-height:var(--rk); padding:0 calc(var(--u) * 5); }
+  #aset .r .l { color:#cdbfa6; line-height:1.15; }
+  #aset .r .s { display:flex; align-items:center; justify-content:flex-end; min-width:0; }
+  #aset .r.akt { background:#26201c; } #aset .r.akt .l { color:#f6ead2; }
+  #aset .r.ei { opacity:.42; }
+  #aset :focus-visible { outline:var(--ap) solid var(--kulta); outline-offset:var(--ap); }
+  /* valinta: vierekkäiset laatat, valittu ruskealla pohjalla */
+  #aset .val { display:flex; gap:var(--ap); width:100%; background:#0c0706; padding:var(--ap); box-sizing:border-box; }
+  #aset .val button { flex:1 1 auto; min-width:0; min-height:max(26px, calc(var(--u) * 8.8)); padding:0 .5em; background:#26201c; color:var(--himmea); font-size:.92em; line-height:1.05; white-space:nowrap; }
+  #aset .val button:hover { color:#f6ead2; background:#302721; }
+  #aset .val button[aria-checked=true] { background:#56391f; color:#f6ead2; box-shadow:inset 0 var(--ap) 0 #7a5431, inset 0 calc(var(--ap) * -1) 0 #3c2614; }
+  #aset .taso { padding:0 calc(var(--u) * 5); }
+  #aset .taso .val button { min-height:max(38px, calc(var(--u) * 14)); font:600 max(13px, calc(var(--u) * 5.8))/1.1 var(--otsikko); }
+  #aset .taso .oma { margin-top:.5em; color:var(--himmea); min-height:1.25em; }
+  /* kytkin */
+  #aset .kyt { display:flex; align-items:center; gap:.7em; min-height:var(--rk); color:var(--himmea); }
+  #aset .kyt i { position:relative; width:calc(var(--sw) * 2); height:var(--sw); --sw:max(15px, calc(var(--u) * 5.4)); background:#0f0c0b; box-shadow:0 0 0 var(--ap) #3b322b; }
+  #aset .kyt i::after { content:''; position:absolute; left:0; top:0; width:50%; height:100%; background:#6d6052; box-shadow:inset 0 var(--ap) 0 #8b7d6c, inset 0 calc(var(--ap) * -1) 0 #4a4038; transition:left .1s steps(3); }
+  #aset .kyt[aria-checked=true] { color:#f6ead2; } #aset .kyt[aria-checked=true] i { background:#56391f; }
+  #aset .kyt[aria-checked=true] i::after { left:50%; background:#d9b071; box-shadow:inset 0 var(--ap) 0 #f0d29c, inset 0 calc(var(--ap) * -1) 0 #a17a42; }
+  /* liuku */
+  #aset .liu { display:flex; align-items:center; gap:.8em; width:100%; }
+  #aset .liu output { flex:none; width:4.2em; text-align:right; color:var(--teksti); }
+  #aset input[type=range] { -webkit-appearance:none; appearance:none; flex:1; min-width:0; height:var(--rk); margin:0; background:none; cursor:pointer; --tk:calc(var(--ap) * 3); --ko:max(18px, calc(var(--u) * 6.4)); }
+  #aset input[type=range]::-webkit-slider-runnable-track { height:var(--tk); background:linear-gradient(to right, #a88652 var(--p), #0f0c0b var(--p)); box-shadow:0 0 0 var(--ap) #3b322b; }
+  #aset input[type=range]::-moz-range-track { height:var(--tk); background:linear-gradient(to right, #a88652 var(--p), #0f0c0b var(--p)); box-shadow:0 0 0 var(--ap) #3b322b; }
+  #aset input[type=range]::-webkit-slider-thumb { -webkit-appearance:none; width:calc(var(--ko) * .55); height:var(--ko); margin-top:calc((var(--tk) - var(--ko)) / 2); border:0; border-radius:0; background:#d9b071; box-shadow:0 0 0 var(--ap) #0c0706, inset 0 var(--ap) 0 #f0d29c, inset 0 calc(var(--ap) * -1) 0 #a17a42; }
+  #aset input[type=range]::-moz-range-thumb { width:calc(var(--ko) * .55); height:var(--ko); border:0; border-radius:0; background:#d9b071; box-shadow:0 0 0 var(--ap) #0c0706, inset 0 var(--ap) 0 #f0d29c, inset 0 calc(var(--ap) * -1) 0 #a17a42; }
+  #aset input[type=range]:focus-visible { outline:none; } #aset input[type=range]:focus-visible::-webkit-slider-thumb { background:#f6ead2; }
+  /* näppäimet: kaksi ruutua toimintoa kohden */
+  #aset .nap { position:relative; flex:1; } #aset .nap + .nap { margin-left:calc(var(--u) * 2.4); }
+  #aset .nap .k { display:flex; align-items:center; justify-content:center; width:100%; height:max(27px, calc(var(--u) * 9.2)); background:#100d0c; box-shadow:0 0 0 var(--ap) #3b322b; color:#e8dcc4; line-height:1; white-space:nowrap; }
+  #aset .nap .k:hover { background:#26201c; color:#f6ead2; }
+  #aset .nap .k.tyhja { color:#6d6052; }
+  #aset .nap .k.kuuntelee { background:#3a2917; box-shadow:0 0 0 var(--ap) var(--kulta); color:#f6ead2; }
+  #aset .nap svg { height:1.25em; width:auto; color:#e8dcc4; }
+  #aset .nap .x { position:absolute; right:0; top:0; bottom:0; width:1.7em; display:none; color:var(--himmea); font-size:1.05em; } #aset .nap .x:hover { color:#f6ead2; }
+  #aset .nap:hover .k:not(.tyhja):not(.kuuntelee) + .x, #aset .nap .k:not(.tyhja):not(.kuuntelee):focus-visible + .x { display:block; }
+  #aset .r.vailla .l { color:#e2764a; }
+  #aset .tieto { color:var(--teksti); margin-right:.9em; font-variant-numeric:lining-nums tabular-nums; user-select:text; -webkit-user-select:text; }
+  /* selite alhaalla */
+  #aset .sel { display:grid; grid-template-columns:minmax(0, 1fr) auto; column-gap:calc(var(--u) * 8); align-items:start; background:#141010; padding:calc(var(--u) * 6) calc(var(--u) * 10) calc(var(--u) * 7); min-height:calc(var(--f) * 5.6); box-sizing:border-box; }
+  #aset .sel .nm { font-size:max(14px, calc(var(--u) * 6)); }
+  #aset .sel p { margin-top:.35em; line-height:1.28; color:#b5a994; min-height:2.56em; max-width:62ch; }
+  #aset .sel .oik { display:flex; flex-direction:column; align-items:flex-end; gap:.6em; color:var(--himmea); white-space:nowrap; }
+  #aset .sel .kuorma { display:flex; align-items:center; gap:.6em; } #aset .sel .kuorma[hidden] { display:none; }
+  #aset .sel .pikku { min-height:max(28px, calc(var(--u) * 9.4)); padding:0 .9em; font-size:.92em; }
+  @media (max-width:640px) {
+    #aset .ap { grid-template-columns:minmax(0, 1fr); grid-template-rows:auto minmax(0, 1fr); }
+    #aset .nav { flex-direction:row; flex-wrap:wrap; padding:8px 0 0; } #aset .nav h2 { width:100%; margin:0 0 6px; padding:0 14px; }
+    #aset .nav button { flex:1; justify-content:center; padding:0 6px; font-size:13px; } #aset .nav button[aria-selected=true] { box-shadow:inset 0 calc(var(--ap) * -2) 0 var(--kulta); } #aset .nav .paluu { position:absolute; right:4px; top:0; margin:0; }
+    #aset h3 { margin-left:10px; } #aset .taso { padding:0 10px; }
+    #aset .r { grid-template-columns:minmax(0, 1fr); gap:0; padding:8px 10px; } #aset .r .l { padding-bottom:6px; } #aset .r .s { justify-content:flex-start; }
+    #aset .sel { grid-template-columns:minmax(0, 1fr); row-gap:6px; } #aset .sel .oik { flex-direction:row; align-items:center; }
+  }
+  @media (max-height:500px) {
+    #aset .nav { padding:10px 0 6px; } #aset .nav h2 { margin-bottom:8px; } #aset .nav .paluu kbd { display:none; }
+    #aset .sel { min-height:0; padding:7px 14px 9px; } #aset .sel p { min-height:0; }
+  }
   #win h2 { color:var(--gold); }
 
   /* Kosketusohjaus (mobiili) */
@@ -459,7 +547,7 @@
   .t-btn.on { background:rgba(163,48,42,.7); border-color:var(--gold); }
   .t-btn.big { width:84px; height:84px; font-size:15px; }
   .t-btn.mid { width:64px; height:64px; }
-  #t-buttons { position:absolute; right:calc(14px + env(safe-area-inset-right)); bottom:calc(14px + env(safe-area-inset-bottom)); width:220px; height:220px; }
+  #t-buttons { position:absolute; right:calc(14px + env(safe-area-inset-right)); bottom:calc(14px + env(safe-area-inset-bottom)); width:220px; height:220px; transform:scale(var(--s, 1)); transform-origin:100% 100%; }
   #t-attack { right:0; bottom:0; }
   #t-jump { right:96px; bottom:4px; }
   #t-use { right:12px; bottom:98px; }
@@ -474,12 +562,14 @@
   #t-inv { right:2px; bottom:196px; font-size:9px; }
   #t-map { right:66px; bottom:212px; font-size:9px; }
   .t-btn.bld { display:none; font-size:9px; } body.building .t-btn.bld { display:block; }
+  #t-buttons.ahdas #t-inv { right:calc(118px / var(--s)); bottom:calc((100vh - 24px) / var(--s) - 54px); }
+  #t-buttons.ahdas #t-map { right:calc(118px / var(--s) + 62px); bottom:calc((100vh - 24px) / var(--s) - 54px); }
   #t-brot { right:226px; bottom:12px; } #t-bdel { right:226px; bottom:76px; } #t-bmenu { right:226px; bottom:140px; }
   #t-pause { left:calc(12px + env(safe-area-inset-left)); top:calc(12px + env(safe-area-inset-top)); width:42px; height:42px; border-radius:6px; }
   #t-rotate { display:none; position:absolute; top:40%; left:50%; transform:translateX(-50%); padding:8px 12px; background:rgba(12,14,20,.8);
     border:2px solid var(--wood); font-size:13px; pointer-events:none; }
   @media (orientation: portrait) { #t-rotate { display:block; } }
-  body.touch #help { display:none; }
+  body.touch #help, body.ei-vihjeita #help { display:none; }
   body.touch #vitals { left:calc(62px + env(safe-area-inset-left)); top:8px; bottom:auto; }
   body.touch #status { left:64px; top:72px; bottom:auto; }
   body.touch #info { font-size:10px; }
@@ -554,6 +644,7 @@
   <div id="hb-name" class="fade"></div>
   <div id="hotbar"></div>
   <div id="help"></div>
+  <div id="fps" class="hidden"></div>
   <div id="vignette"></div>
 </div>
 
@@ -593,15 +684,9 @@
   <button class="pbtn" id="btn-bye"></button></div>
 </div>
 
-<div id="pause" class="overlay hidden"><h2>TAUKO</h2><p>Klikkaa tai napauta jatkaaksesi. Peli tallentuu automaattisesti selaimeen.</p>
-  <button class="btn" id="btn-settings">Grafiikka-asetukset (O)</button></div>
-<div id="settings" class="panel hidden">
-  <h3>GRAFIIKKA</h3>
-  <div id="gfx-list"></div>
-  <div><button class="btn small" id="btn-quality">Grafiikka: korkea</button></div>
-  <p class="note">G vaihtaa kevyeen tilaan, jos peli nykii.</p>
-  <button class="btn" id="btn-settings-close">Valmis</button>
-</div>
+<div id="pause" class="overlay hidden"><h2>Tauko</h2>
+  <nav class="mlist"><button class="pbtn" id="btn-resume"></button><button class="pbtn" id="btn-settings"></button></nav>
+  <p>Peli tallentuu automaattisesti selaimeen.</p></div>
 <div id="death" class="overlay hidden"><h2>KUOLIT</h2><p>Tuonela ei huolinut sinua vielä. Heräät nuotiollasi tai laverillasi.</p></div>
 <div id="win" class="overlay hidden">
   <h2>SAMPO HERÄÄ</h2>

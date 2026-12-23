@@ -2,6 +2,15 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
+## 2026-12-23 — Asetusvalikko (julkaisematon, ohjeet 358-360)
+- `src/asetukset.js`: kaikki asetukset yhdessä paikassa (`A`, `aseta`, `onAsetus`). Selaimeen tallentuvat vain oletuksesta poikkeavat arvot (`saraja-asetukset`), joten uusi oletus tulee voimaan kaikille, jotka eivät ole muuttaneet arvoa. Vanhat grafiikka-asetukset siirtyvät mukana.
+- `src/nappaimet.js`: pelin koodi kysyy toimintoja edelleen oletusnäppäimen koodilla, ja `input.js` kääntää fyysisen näppäimen siihen. Varattu näppäin vaihtaa paikkaa: edellinen toiminto saa vapautuvan näppäimen, joten mikään ei jää vahingossa ilman. Hyppy ja väistö sekä hiipiminen ja vapaa sijoitus saavat jakaa näppäimen.
+- `src/asetusui.js`: paneeli on vasemmassa reunassa, ja kameran kuva siirtyy sen viereen (`setViewOffset`). Peli on tauolla mutta piirtyy, joten säädön vaikutus näkyy. Valikkoa voi käyttää kokonaan näppäimistöllä.
+- Grafiikan tasot: Korkea vastaa entistä oletusta. Ultra lisää ruohon ja näkyvyyden matkaa. Lyhyellä näkyvyydellä sumu tihenee, jotta maaston reuna ei näy.
+- Äänet: neljä väylää (tehosteet, ympäristö, musiikki, valikot). 70 % vastaa entistä voimakkuutta, joten kutakin voi myös vahvistaa.
+- Koko näyttö lukitsee näppäimistön Chromessa ja Edgessä, jolloin Ctrl + W ei sulje välilehteä kesken hiipimisen.
+- Mobiilia ei enää huomioida (ohje 360). Kosketusohjaus jäi peliin, ja sen painikkeiden koko ja näkyvyys ovat asetuksissa.
+
 ## 2026-12-23 — Nuotio ja paistotikku (v0.101.9, ohje 357)
 - `src/nuotio.js`: `makeHearth()` = tulisija yhtenä kappaleena (1 000 kolmiota, yksi 128 x 128 -kartta neljästä 64 x 64 ruudusta ja samankokoinen hehkukartta). Hehku on nuotiokohtainen (`emissiveIntensity`) ja seuraa polttoainetta. Tulisija kallistuu maan mukaan.
 - `Paistotikku`: tikku tökätään maahan kamerasta katsoen tulen sivulle, jotta liha näkyy. Sama raaka malli ruskistuu varjostimessa (`uK`) paistetun lihan kartalla. Paistoajat ja määrät ennallaan.

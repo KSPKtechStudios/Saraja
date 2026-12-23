@@ -2,6 +2,7 @@
 // mallista: oma tekstuuri (tools/linnut_tekstuurit.py), koko sekä nokan, pyrstön, pään ja vartalon muoto (SPECIES).
 // Linnut kävelevät ja nokkivat maassa tai istuvat puiden oksilla. Ne lähtevät aina lentoon, kun pelaaja tulee lähelle, joten
 // ne saa vain jousella tai hiipimällä selän taakse keihään mitan päähän.
+import { vihjeSana } from './nappaimet.js';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import * as SkeletonUtils from 'three/examples/jsm/utils/SkeletonUtils.js';
@@ -343,7 +344,7 @@ export class WildBirds {
     b.dead = true; b.deadT = 0; b.perch = b.goal = null; b.spin = rnd(-5, 5);
     b.vel.set((inAir ? b.vel.x * 0.6 : 0) + (vel ? vel.x * 0.06 : 0), inAir ? Math.min(1.5, b.vel.y) : 0, (inAir ? b.vel.z * 0.6 : 0) + (vel ? vel.z * 0.06 : 0));
     b.falling = inAir; play(b, 'Death', 0.08, inAir ? 0.8 : 1);
-    game?.ui.toast('Lintu putosi. Kyni se (E).', 'good');
+    game?.ui.toast(`Lintu putosi. Kyni se (${vihjeSana('kayta')}).`, 'good');
   }
 
   fall(b, dt) {

@@ -132,4 +132,4 @@ const MOUSE = { LMB: 'M5 .7v5.6H.7V5A4.3 4.3 0 0 1 5 .7z', RMB: 'M5 .7v5.6h4.3V5
 export const keyCap = (k) => (MOUSE[k]
   ? `<kbd class="mouse"><svg viewBox="0 0 10 14" width="10" height="14"><rect x=".7" y=".7" width="8.6" height="12.6" rx="4.3" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="${MOUSE[k]}" fill="currentColor"/></svg></kbd>`
   : `<kbd>${k}</kbd>`);
-export const keyRow = (list) => list.map(([t, k]) => `<div class="kh"><span>${t}</span>${k.split('+').map(keyCap).join('')}</div>`).join('');
+export const keyRow = (list) => list.map(([t, k]) => `<div class="kh"><span>${t}</span>${k.split(/(?<=.)\+(?=.)/).map(keyCap).join('')}</div>`).join('');

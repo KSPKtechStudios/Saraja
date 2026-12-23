@@ -6,6 +6,9 @@ import { setLabel } from './menu.js';
 import { MENU_VOL } from './audio.js';
 import { PixelHud, HOTBAR_N } from './hud.js';
 import { InvUI } from './invui.js';
+import { AsetusUI } from './asetusui.js';
+import { onAsetus } from './asetukset.js';
+import { tayta } from './nappaimet.js';
 const PI2 = Math.PI * 2;
 const wrap = (a) => { while (a > Math.PI) a -= PI2; while (a < -Math.PI) a += PI2; return a; };
 
@@ -34,21 +37,16 @@ export class UI {
     this.$('pause').onclick = () => game.resume();
     this.$('btn-win').onclick = () => { this.$('win').classList.add('hidden'); game.resume(); };
     this.runeTimer = null;
+    this.asetukset = new AsetusUI(game);
+    for (const [id, t] of [['btn-resume', 'Jatka'], ['btn-settings', 'Asetukset']]) {
+      const el = this.$(id); setLabel(el, t);
+      el.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') game.menu.hoverSound(); });
+      const sel = () => ['btn-resume', 'btn-settings'].forEach((k) => this.$(k).classList.toggle('sel', k === id));
+      el.addEventListener('mouseenter', sel); el.addEventListener('focus', sel);
+      el.addEventListener('click', () => game.sfx.uiSound('klikkaus', MENU_VOL.press));
+    }
     this.$('btn-settings').onclick = (e) => { e.stopPropagation(); this.toggleSettings(true); };
-    this.$('btn-settings-close').onclick = () => this.toggleSettings(false);
-    this.$('btn-quality').onclick = () => game.setQuality(!game.quality);
-    this.qualityLabel(game.quality);
-    const names = { volumetric: 'Volumetrinen valo (god rays)', ssao: 'Ympäristön varjostus (SSAO)', ssr: 'Heijastukset vedessä (SSR)',
-      dof: 'Syväterävyys (DOF)', bloom: 'Hehku (bloom)', smaa: 'Reunanpehmennys (SMAA)', grain: 'Filmirae ja linssivirhe' };
-    this.$('gfx-list').innerHTML = Object.keys(names).map((k) => `<label>${names[k]}<input type="checkbox" data-k="${k}"></label>`).join('');
-    this.$('gfx-list').querySelectorAll('input').forEach((el) => {
-      el.checked = !!game.gfx[el.dataset.k];
-      el.onchange = () => game.setGfx(el.dataset.k, el.checked);
-    });
-    // asetuksen muutoksesta oma ääni (valikossa ja pelin aikana)
-    const setSnd = () => game.sfx.uiSound('asetus', MENU_VOL.setting);
-    this.$('gfx-list').addEventListener('change', setSnd);
-    this.$('btn-quality').addEventListener('click', setSnd);
+    onAsetus((k) => { if (!k || k === 'napit') this.hintKey = null; });   // vihjeet uusilla näppäimillä
   }
 
   set(el, prop, val) {
@@ -70,17 +68,13 @@ export class UI {
     this.$('hud').classList.remove('hidden');
     this.g.menu?.setActive(false);
   }
-  qualityLabel(q) {
-    const b = this.$('btn-quality');
-    if (b) b.textContent = 'Grafiikka: ' + (q ? 'korkea' : 'kevyt');
-  }
   toggleSettings(v) {
-    const el = this.$('settings');
-    const show = v ?? el.classList.contains('hidden');
-    el.classList.toggle('hidden', !show);
-    if (show && document.pointerLockElement) document.exitPointerLock();
+    if (v ?? !this.asetukset.auki) this.asetukset.avaa(); else this.asetukset.sulje();
   }
-  showPause(v) { this.$('pause').classList.toggle('hidden', !v); }
+  showPause(v) {
+    this.$('pause').classList.toggle('hidden', !v);
+    if (v) { this.$('btn-resume').classList.add('sel'); this.$('btn-settings').classList.remove('sel'); }
+  }
   showDeath(v) { this.$('death').classList.toggle('hidden', !v); }
   showWin() { this.$('win').classList.remove('hidden'); }
 
@@ -98,6 +92,8 @@ export class UI {
     this.hud.hotbarUpdate(items, this.sel);
     if (this.invui.open) this.invui.render();
   }
+  // hiiren rulla tai edellinen ja seuraava paikka: valinta siirtyy, mutta ruokaa ei syödä
+  askel(d) { this.selectSlot((((this.sel + d) % HOTBAR_N) + HOTBAR_N) % HOTBAR_N); }
   // user: pelaaja valitsi itse (numeronäppäin tai napautus) -> ruoka syödään saman tien
   selectSlot(i, user = false) {
     if (!(i >= 0 && i < HOTBAR_N)) return;
@@ -183,7 +179,7 @@ export class UI {
     el.querySelector('h2').style.color = hex;
     el.querySelector('.title').textContent = god.title;
     el.querySelector('pre').textContent = god.verse.join('\n');
-    el.querySelector('.bless').textContent = god.blessing;
+    el.querySelector('.bless').textContent = tayta(god.blessing);
     el.classList.remove('hidden', 'fade');
     clearTimeout(this.runeTimer);
     this.runeTimer = setTimeout(() => { el.classList.add('fade'); setTimeout(() => el.classList.add('hidden'), 900); }, 9000);

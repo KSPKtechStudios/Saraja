@@ -21,21 +21,27 @@ palvelinta. Peli tallentuu automaattisesti selaimen `localStorage`en.
 |---|---|
 | WASD | liiku |
 | Shift | juokse (kuluttaa kestävyyttä) |
-| Välilyönti | hyppää |
-| Hiiri | katso ympärille (osoitin lukittuu klikatessa), vasen painike = kirveen isku |
-| Oikea hiiren painike + raahaus | katso ympärille, jos osoittimen lukitus ei ole käytettävissä |
-| Rulla | kameran etäisyys |
-| E | poimi marjat / herätä seita |
-| B | rakenna nuotio (5 puuta + 3 kiveä) |
+| Välilyönti | hyppää; suoja ylhäällä väistä |
+| Ctrl tai C | hiivi |
+| Hiiri | katso ympärille (osoitin lukittuu klikatessa) |
+| Hiiren vasen | lyö, kaada ja louhi |
+| Hiiren oikea | suojaa (raahaten katso ympärille, jos osoittimen lukitus ei ole käytettävissä) |
+| Rulla, Page Up ja Page Down | kameran etäisyys |
+| E | poimi ja käytä |
+| B | tee nuotio; vasara kädessä rakennusvalikko |
 | F | kilpi tai soihtu oikeasta kädestä vasempaan ja takaisin (repussa hiiren oikea); ruoka syödään numeronäppäimellä |
-| Q | Pudota valittu esine maahan (repussa: osoittimen alta, Shift + Q koko pino, tai raahaa paneelien ohi) |
+| Q | pudota valittu esine maahan (repussa: osoittimen alta, Shift + Q koko pino, tai raahaa paneelien ohi) |
 | T | Väinämöisen laulu (siunauksen jälkeen) |
-| G | grafiikka: korkea / kevyt (jos peli nykii) |
-| O | grafiikka-asetukset (volumetrinen valo, SSAO, SSR, DOF, bloom, SMAA, filmirae) |
-| P | koko näkymän pikselöinti (1–4) |
-| M | äänet päälle/pois |
+| Tab | reppu |
+| M | kartta |
+| O | asetukset: grafiikka, näppäimet, äänet ja pelinäkymä |
+| N | äänet pois ja päälle |
+| G | kevyt grafiikka ja takaisin |
+| P | pikselikoko (1–4) |
 | F2 / § | kehittäjätyökalut (aika, kuolemattomuus, lento, sää, teleporttaus…) |
 | Esc | tauko |
+
+Taulukossa ovat oletusnäppäimet. Kaikki paitsi Esc ja F2 voi vaihtaa asetuksista (O, sivu Ohjaus).
 
 ## Sisältö
 

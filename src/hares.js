@@ -3,6 +3,7 @@
 // jänis istuu (animaation kyyristynyt alkuasento), välillä se loikkii muutaman hypyn ja nyhtää pää maassa.
 // Kun pelaaja tulee lähelle (juosten kauempaa, hiipien tuskin lainkaan), se säikähtää, jähmettyy hetkeksi
 // ja pinkaisee pakoon siksakaten. Osumasta se kiljaisee, pomppaa ilmaan ja säntää paniikissa ristiin rastiin.
+import { vihjeSana } from './nappaimet.js';
 import * as THREE from 'three';
 import { floatDamage } from './plates.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
@@ -192,7 +193,7 @@ export class HareManager {
     game?.particles.emit(h.pos.x, h.pos.y + 0.2, h.pos.z, 6, 0x7a1414, { speed: 2, up: 1.5, grav: -9, life: 0.6 });
     if (h.hp <= 0) {
       h.dead = true; h.deadT = 0; h.speed = 0; h.fallSide = Math.random() < 0.5 ? 1 : -1; h.act.paused = true;
-      game?.ui.toast('Jänis kaatui. Nylje se (E).', 'good');
+      game?.ui.toast(`Jänis kaatui. Nylje se (${vihjeSana('kayta')}).`, 'good');
       return;
     }
     h.state = 'flee'; h.t = rnd(6, 9); h.fleeDir = Math.atan2(h.pos.x - fromX, h.pos.z - fromZ); h.zig = 0.3;

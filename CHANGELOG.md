@@ -2,6 +2,22 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
+## [Julkaisematon]
+### Lisätty
+- **Asetukset:** uusi valikko, jossa on neljä sivua: Grafiikka, Ohjaus, Ääni ja Peli. Valikko avautuu päävalikosta, tauolta ja O-näppäimellä. Peli näkyy valikon vieressä, joten muutoksen näkee heti.
+- **Grafiikka:** tasot Kevyt, Matala, Keskitaso, Korkea ja Ultra. Erikseen voi säätää näkökenttää, kirkkautta, piirtotarkkuutta, kuvataajuuden rajaa, näkyvyyttä, ruohoa, varjoja ja jokaista tehostetta. Myös koko näyttö ja kuvataajuuden näyttö löytyvät täältä.
+- **Näppäimet:** kaikki toiminnot voi siirtää toiselle näppäimelle tai hiiren painikkeelle, ja toiminnolla voi olla kaksi näppäintä. Pelin vihjeet näyttävät omat näppäimet.
+- **Ohjaus:** hiiren herkkyys, käänteinen pystysuunta, juoksu ja hiipiminen pitämällä tai kytkimellä, ja hiiren rulla kameralle tai pikavalikolle. Väistölle voi antaa oman näppäimen.
+- **Äänet:** omat säätimet musiikille, tehosteille, ympäristölle ja valikoille. Äänet hiljenevät, kun peli on taustalla.
+- **Pelinäkymä:** mittarien koko sekä minikartan, näppäinvihjeiden, olentojen nimien ja vahinkolukujen piilotus. Liikettä voi vähentää, ja maailman siemenen voi kopioida.
+
+### Muutettu
+- **Tauko:** uusi ulkoasu, joka sopii päävalikkoon.
+
+### Korjattu
+- **Kamera:** hiiri ei enää lakkaa ohjaamasta kameraa, jos peliin palaa nopeasti Esc-näppäimen jälkeen.
+- **Ctrl:** hiipiessä painettu D tai S ei enää avaa selaimen omia toimintoja.
+
 ## [0.101.9] — 2026-12-23
 ### Muutettu
 - **Työpöytä:** uusi malli. Kansi on halkaistua tukkia, ja penkillä on taltat, nuija, tahko ja keskeneräinen kirvesvarsi. Alahyllyllä on koivuhalkoja ja tuohivasu.

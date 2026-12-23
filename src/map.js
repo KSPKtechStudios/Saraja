@@ -8,6 +8,7 @@
 //
 // Omat karttamerkit: oikea napsautus, kaksoisnapsautus tai pitkä painallus luo merkin. Merkille valitaan muoto
 // (10 riimua), väri (valmiit tai oma värivalitsin) ja nimi. Merkit näkyvät kartalla nimineen.
+import { vihje } from './nappaimet.js';
 import { BIOME, WORLD_RADIUS } from './terrain.js';
 import { artSprite, ART_SIZE, compassRose } from './mapart.js';
 import { installSkin, onSkin, fitUnit, skinVars, panelSkin, dprOf, blit, IMG, K, keyRow } from './uiskin.js';
@@ -249,10 +250,10 @@ export class GameMap {
     root.id = 'map'; root.className = 'ui hidden';
     const ic = (d) => `<svg viewBox="0 0 16 16"><path d="${d}" fill="none" stroke="currentColor" stroke-width="2" shape-rendering="crispEdges"/></svg>`;
     root.innerHTML = `<div class="mshade"></div><canvas class="mc"></canvas><canvas class="mrod"></canvas><canvas class="mrod"></canvas>
-      <button class="sulje" title="Sulje (M)"></button>
+      <button class="sulje" title="Sulje"></button>
       <div class="mbtns"><button class="pikku" data-a="in" title="Lähemmäs">${ic('M8 3v10M3 8h10')}</button><button class="pikku" data-a="out" title="Kauemmas">${ic('M3 8h10')}</button><button class="pikku" data-a="me" title="Keskitä itseesi">${ic('M8 1v4M8 11v4M1 8h4M11 8h4M7 8h2')}</button></div>
       <div class="mcoord"></div>
-      <div class="keys">${keyRow([['Siirrä', 'LMB'], ['Zoomaa', 'WHEEL'], ['Uusi merkki', 'RMB'], ['Sulje', 'M']])}</div>
+      <div class="keys">${keyRow([['Siirrä', 'LMB'], ['Zoomaa', 'WHEEL'], ['Uusi merkki', 'RMB']])}</div>
       <div class="villa mpop hidden"><h2>Karttamerkki</h2><input class="mname" maxlength="24" placeholder="Anna merkille nimi">
         <div class="mtypes">${MARK_TYPES.map((t) => `<button class="kolo" data-t="${t}" title="${MARK_NAMES[t]}"><canvas></canvas></button>`).join('')}</div>
         <div class="mcols">${MARK_COLORS.map((c) => `<button data-c="${c}" style="background:${c}"></button>`).join('')}<label class="mcustom" title="Oma väri"><input type="color" value="#c0392b"><span>+</span></label></div>
@@ -351,6 +352,7 @@ export class GameMap {
     this.pop.classList.add('hidden');
     if (v) {
       this.open = true; this.closing = 0;
+      this.keysEl.innerHTML = keyRow([['Siirrä', 'LMB'], ['Zoomaa', 'WHEEL'], ['Uusi merkki', 'RMB'], ['Sulje', vihje('kartta')]]);
       this.root.classList.remove('hidden', 'closing');
       const p = this.g.player.pos; this.view.x = p.x; this.view.z = p.z; this.openT = performance.now(); this.resize(); this.draw();
       return;

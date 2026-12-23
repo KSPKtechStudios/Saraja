@@ -1,4 +1,5 @@
 // Pelaajahahmo: palikkamalli, animaatiot ja liikkumisen fysiikka.
+import { A } from './asetukset.js';
 import { ITEM_MODELS } from './itemmodels.js';
 import * as THREE from 'three';
 import { WATER_LEVEL, WORLD_RADIUS, smooth } from './terrain.js';
@@ -698,7 +699,7 @@ export class Player {
     // nylkeminen (nylky.js): ohjaus, isku, hyppy, torjunta tai hiipiminen keskeyttää; muuten kävellään ruhon viereen ja pysytään siinä
     const nyl = game.nylky, busy = (this.model?.rp?.skW || 0) > 0.3;
     if (nyl?.job) {
-      if (len > 0.05 || input.lmb || input.rmb && (input.locked || input.noLock) || input.down('Attack') || input.down('Block') || input.down('Space') || input.down('ControlLeft') || input.down('KeyC')) nyl.stop();
+      if (len > 0.05 || input.lmb || input.rmb && (input.locked || input.noLock) || input.down('Attack') || input.down('Block') || input.down('Space') || input.down('ControlLeft')) nyl.stop();
       else { const s = nyl.steer(this); if (s) { mx = s[0]; mz = s[1]; analog = s[2]; len = 1; } }
     }
     if (nyl?.job || busy) { input.consume('Space'); input.consume('Attack'); }
@@ -708,7 +709,12 @@ export class Player {
     // pitkästä pudotuksesta maassa makaaminen: ei liikettä ennen kuin ukko on noussut ylös
     if (this.knockT > 0) { this.knockT -= dt; input.consume('Space'); input.consume('Attack'); }
     // Hiipiminen: Ctrl (tai C, kosketuksella HIIVI) kytkee päälle ja pois
-    if (input.consume('ControlLeft') || input.consume('ControlRight') || (!game.dev?.fly && input.consume('KeyC')) || input.consume('Sneak')) this.setSneak(!this.sneak);
+    // Asetuksista myös niin, että hahmo hiipii vain näppäin pohjassa
+    if (A.hiivi === 'pito') {
+      input.consume('ControlLeft'); if (input.consume('Sneak')) this.setSneak(!this.sneak);
+      const h = input.down('ControlLeft') && !this.sprinting;
+      if (h !== !!this.hiipi) { this.hiipi = h; if (h !== this.sneak) this.setSneak(h); }
+    } else if ((!game.dev?.fly && input.consume('ControlLeft')) || input.consume('Sneak')) this.setSneak(!this.sneak);
 
     const cave = this.world.caves.refresh(pos), WL = cave ? -1e4 : WATER_LEVEL;   // luola voi olla vedenpinnan alapuolella, mutta se on kuiva
     const ground = T.height(pos.x, pos.z);
@@ -752,8 +758,9 @@ export class Player {
       && !(this.stumble && this.stumble.t < this.stumble.dur * 0.6) && !this.dodge;
     if (this.blocking && !wasBlock) this.blockT = this.time - (this.blockEnd ?? -9) > PARRY_GAP ? this.time : -9;
     if (this.blocking || this.dodge) this.blockEnd = this.time;
-    // Väistö: suoja pohjassa + hyppy (kosketuksella VÄISTÖ). Suunta liikenapeista, muuten taaksepäin.
-    if ((this.blocking && input.consume('Space')) || input.consume('Dodge')) this.startDodge(mx, mz, len, game);
+    // Väistö: suoja pohjassa + hyppy (kosketuksella VÄISTÖ), tai oma väistönäppäin. Suunta liikenapeista, muuten taaksepäin.
+    if ((this.blocking && input.consume('Vaisto')) || input.consume('Dodge')) { if (this.blocking) input.consume('Space'); this.startDodge(mx, mz, len, game); }
+    if (!len) input.juoksu = false;   // pysähtyminen päättää kytkimellä aloitetun juoksun
     const sprinting = input.down('ShiftLeft') && len > 0 && this.stamina > 0 && !this.swimming && !this.blocking && !this.stumble && !this.dodge && !this.bow;
     this.sprinting = sprinting;
     if (sprinting && !this.punch) this.fightT = 0;   // juostessa kädet laskeutuvat asennosta
@@ -806,7 +813,7 @@ export class Player {
 
     if (dev?.fly) {
       // Lentotila: ei painovoimaa, välilyönti ylös, Ctrl alas
-      const v = (input.down('Space') ? 1 : 0) - (input.down('ControlLeft') || input.down('KeyC') ? 1 : 0);
+      const v = (input.down('Space') ? 1 : 0) - (input.down('ControlLeft') ? 1 : 0);
       vel.y += (v * 9 * dev.speed - vel.y) * Math.min(1, dt * 8);
       this.swimming = false;
       input.consume('Space');

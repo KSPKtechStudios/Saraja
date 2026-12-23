@@ -11,6 +11,7 @@
 // vain kuulo) ja siitä, onko eläimen pää maassa laiduntamassa. Kun tarkkaavaisuus täyttyy, eläin on nähnyt
 // pelaajan: se jähmettyy tuijottamaan, ja jos pelaaja on liian lähellä tai tulee lähemmäs, se pakenee (lauma mukana).
 // Kun pelaaja katsoo eläintä läheltä, sen päälle tulee nimi ja havainnon silmä.
+import { vihjeSana } from './nappaimet.js';
 import * as THREE from 'three';
 import { floatDamage } from './plates.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
@@ -374,7 +375,7 @@ export class AnimalManager {
     a.dead = true; a.deadT = 0; a.state = 'dead'; a.speed = 0; a.tgtSpeed = 0;
     a.fallSide = Math.random() < 0.5 ? 1 : -1;
     a.fleeSrc = null; this.alarm(a, 0.05, 0.3);
-    game?.ui.toast(`${a.S.name} kaatui. Nylje se (E).`, 'good');
+    game?.ui.toast(`${a.S.name} kaatui. Nylje se (${vihjeSana('kayta')}).`, 'good');
   }
 
   // kuollut eläin kaatuu kyljelleen ja jää makaamaan

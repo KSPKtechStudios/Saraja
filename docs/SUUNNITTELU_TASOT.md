@@ -443,3 +443,9 @@ Kuu on kalevalainen tulkinta: kultainen tai hopeinen, "kumottava" elävä kiekko
 - Kun työtä jatketaan pohjassa pidetyllä napilla, kädet eivät käy sivuilla iskujen välissä. Työkalu nousee osumasta suoraan seuraavaan iskuun.
 - Mikään ei kulje pään tai parran läpi: ei käsi, varsi, jänne eikä kilpi.
 - Rytmi (ohje 353): nosto on ripeä, isku painava ja palautus lyhyt, eikä ylhäällä seisota. Kevyt ase osuu noin 0,3 sekunnissa, raskas noin 0,5:ssä. Tätä nopeampi näyttää typerältä.
+
+## Asetukset (ohjeet 358-360)
+- Jokaisella uudella ominaisuudella, joka on raskas, äänekäs tai näppäimen takana, on paikka asetuksissa: raskas tehoste `EFEKTIT`-listaan ja tasoihin (`TASOT`), ääni oikealle väylälle ja näppäin `RYHMAT`-taulukkoon.
+- Pelin tekstissä ei lue näppäimen nimeä suoraan, vaan se haetaan (`vihje`, `vihjeSana`, `tayta`), koska pelaaja voi vaihtaa sen.
+- Selite kertoo, mitä asetus muuttaa kuvassa tai pelissä. Raskaille asetuksille merkitään kuormitus 1–3.
+- Peli tehdään tietokoneelle: hiiri ja näppäimistö.

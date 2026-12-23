@@ -9,6 +9,7 @@
 // Siirtely: napsautus valitsee esineen (ponnahtaa ja välkkyy) ja toinen napsautus vie sen ruutuun (tyhjään siirtyy,
 // samaan pinoutuu, muuten vaihtaa paikkaa). Painike pohjassa raahaaminen siirtää vetämällä. Shift+napsautus on
 // pikasiirto pikavalikon ja repun välillä. Numeronäppäin kursorin ollessa ruudun päällä vie esineen pikavalikkoon.
+import { vihje, tayta } from './nappaimet.js';
 import { itemIcon } from './itemicons.js';
 import { ITEMS, RECIPES, HOTBAR_N, INV_N, CHEST_N, itemStats, cellOf, vkey, itemInfo } from './inventory.js';
 import { TYOKALUT } from './tyokalut.js';
@@ -62,7 +63,7 @@ export class InvUI {
     const sl = Array.from({ length: INV_N + CHEST_N }, (_, i) => `<div class="kolo slot${i < HOTBAR_N ? ' hb' : ''}" data-i="${i}"><canvas class="ic"></canvas><span class="n"></span>${i < HOTBAR_N ? '<span class="hk"></span>' : ''}</div>`).join('');
     root.innerHTML = `<div class="panel">
       <div class="tabs">${TABS.map((t, i) => `<button class="tab" data-t="${i}">${t}</button>`).join('')}</div>
-      <button class="sulje" title="Sulje (Tab)"></button>
+      <button class="sulje" title="Sulje"></button>
       <div class="pg" data-p="0">
         <div class="villa cr"><h2></h2><span class="bagn"></span><div class="recs"></div>
           <div class="det"><div class="nm"></div><div class="kd"></div><div class="need"></div></div>
@@ -315,8 +316,8 @@ export class InvUI {
       this.btn.disabled = !can; this.btn.classList.toggle('teko', !!this.making);
       this.txt(this.btn, this.making ? 'Valmistetaan…' : 'Valmista');
       this.keys.innerHTML = this.touch ? '' : keyRow(chest
-        ? [['Pikasiirto', 'Shift+LMB'], ['Puolet käteen', 'RMB'], ['Valitse määrä', 'Ctrl+LMB'], ['Sulje', 'Tab']]
-        : [['Pikasiirto', 'Shift+LMB'], ['Käytä / puolita', 'RMB'], ['Vasen käsi', 'F'], ['Pikavalikkoon', '1–8'], ['Pudota maahan', 'Q'], ['Sulje', 'Tab']]);
+        ? [['Pikasiirto', 'Shift+LMB'], ['Puolet käteen', 'RMB'], ['Valitse määrä', 'Ctrl+LMB'], ['Sulje', vihje('reppu')]]
+        : [['Pikasiirto', 'Shift+LMB'], ['Käytä / puolita', 'RMB'], ['Vasen käsi', vihje('vasenkasi')], ['Pikavalikkoon', '1–8'], ['Pudota maahan', vihje('pudota')], ['Sulje', vihje('reppu')]]);
       this.updStats();
     }
     const ls = this.g.leftSlot();
@@ -399,7 +400,7 @@ export class InvUI {
       if (cv._k !== key && IMG.seidat) { cv._k = key; const g = cv.getContext('2d'); g.clearRect(0, 0, cv.width, cv.height); blit(g, IMG.seidat, 0, 0, cv.width, cv.height, i * 80, a ? 0 : 80, 80, 80); }
       el.classList.toggle('on', a);
       this.txt(nm, god.name); this.txt(tt, god.title);
-      this.txt(bl, a ? god.blessing : 'Ei löydetty vielä.');
+      this.txt(bl, a ? tayta(god.blessing) : 'Ei löydetty vielä.');
       this.txt(vs, a ? god.verse.join('\n') : '');
     });
   }

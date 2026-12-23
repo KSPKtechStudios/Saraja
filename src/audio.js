@@ -13,13 +13,30 @@ import iskutWav from '../assets/audio/nyrkki_iskut.wav';   // storegraphic / Pix
 import huitaisuWav from '../assets/audio/huitaisu.wav';     // Dragon Studio / Pixabay, "Simple Whoosh" (382724)
 import valmSahaMp3 from '../assets/audio/valmistus_saha.mp3'; // ja lopun vetoketju (leikattu kahtia, v0.36.0)
 
+import { A, aseta, onAsetus } from './asetukset.js';
+
 // Valikon äänitasot (master 0.5 päälle). Musiikki noin -35 dBFS RMS (huiput -25), painalluksen huippu noin -16 dBFS.
 // Hover on vieno (huippu noin -25 dBFS), koska se toistuu hiirtä liikutellessa. Ks. LOKI v0.30.15-16.
 export const MENU_VOL = { music: 0.35, hover: 0.07, press: 0.24, setting: 0.45, bagOpen: 0.67, bagClose: 0.42, craft: 0.2 };   // valmistus: lähteiden huiput -10/-11 dBFS -> noin -24 dBFS   // reppu: huiput n. -26 / -22 dBFS
 // Nyrkin iskut: 16 ääntä samassa tiedostossa 0,3 s:n välein, 0-7 tummia (elävään), 8-15 kirkkaita (myös puuhun ja kiveen)
 const ISKU = { jako: 0.3, kesto: 0.27, n: 16, kirkas: 8 };
 export class Sfx {
-  constructor() { this.ctx = null; this.muted = false; this.ACH_VOL = 0.45; }
+  constructor() {
+    this.ctx = null; this.ACH_VOL = 0.45; this.taustalla = false;
+    onAsetus((k) => { if (!k || ['aanet', 'paa', 'musiikki', 'tehosteet', 'ymparisto', 'valikot', 'tausta'].includes(k)) this.tasot(); });
+    const t = () => { const v = document.hidden || !document.hasFocus(); if (v !== this.taustalla) { this.taustalla = v; this.tasot(0.25); } };
+    addEventListener('blur', t); addEventListener('focus', t); document.addEventListener('visibilitychange', t);
+  }
+
+  // Säätimet (asetukset, 0-100) väylien voimakkuuksiksi. Säätimen arvo 70 = äänten suunniteltu taso (päävoimakkuudella 100),
+  // käyrä on loiva alhaalta niin kuin kuulo.
+  tasot(sek = 0.03) {
+    if (!this.ctx) return;
+    const t = this.ctx.currentTime, k = (v, n) => Math.pow(v / n, 1.7), pois = !A.aanet || (A.tausta && this.taustalla);
+    for (const [g, v] of [[this.master, pois ? 0 : 0.5 * k(A.paa, 100)], [this.musV, k(A.musiikki, 70)], [this.tehV, k(A.tehosteet, 70)], [this.ympV, k(A.ymparisto, 70)], [this.uiV, k(A.valikot, 70)]]) {
+      g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(v, t, sek);
+    }
+  }
 
   // world = false: vain äänikonteksti valikon ääniä varten; maailman äänet (tuuli, humina, sade) käynnistyvät
   // vasta pelin alkaessa.
@@ -29,14 +46,18 @@ export class Sfx {
         this.ctx = new (window.AudioContext || window.webkitAudioContext)();
       } catch { return; }
       this.master = this.ctx.createGain();
-      this.master.gain.value = this.muted ? 0 : 0.5;
+      this.master.gain.value = 0;
       this.master.connect(this.ctx.destination);
       // Maailman äänien väylä: alipäästösuodin + vaimennus. Kun jokin käyttöliittymä on auki (reppu, tulevaisuudessa
       // arkku, työpöytä…), maailma kuuluu kuin seinän takaa. Käyttöliittymän omat äänet menevät suoraan masteriin.
       this.worldF = this.ctx.createBiquadFilter(); this.worldF.type = 'lowpass'; this.worldF.frequency.value = 20000; this.worldF.Q.value = 0.6;
       this.worldG = this.ctx.createGain(); this.worldG.gain.value = 1;
       this.worldF.connect(this.worldG); this.worldG.connect(this.master);
-      this.out = this.worldF; this.muffled = false;
+      // omat väylät säätimille: tehosteet ja ympäristö kulkevat maailman väylän läpi, musiikki ja käyttöliittymä eivät
+      const vayla = (d) => { const g = this.ctx.createGain(); g.connect(d); return g; };
+      this.tehV = vayla(this.worldF); this.ympV = vayla(this.worldF); this.musV = vayla(this.master); this.uiV = vayla(this.master);
+      this.tasot(0.001);
+      this.out = this.tehV; this.muffled = false;
       this.ui = {};
       for (const [k, bin] of [['naps', napsWav], ['klikkaus', klikkausWav], ['asetus', asetusWav], ['saavutus', saavutusMp3], ['reppuAuki', reppuAukiMp3], ['reppuKiinni', reppuKiinniMp3], ['valmRasahdus', valmRasahdusMp3], ['valmSaha', valmSahaMp3], ['iskut', iskutWav], ['huitaisu', huitaisuWav]]) {
         this.ui[k] = this.ctx.decodeAudioData(bin.buffer.slice(bin.byteOffset, bin.byteOffset + bin.byteLength)).catch(() => null);
@@ -56,7 +77,7 @@ export class Sfx {
       if (!buf || this.ctx.state !== 'running') return;
       const src = this.ctx.createBufferSource(), g = this.ctx.createGain();
       src.buffer = buf; g.gain.value = vol;
-      src.connect(g); g.connect(this.master); src.start();
+      src.connect(g); g.connect(this.uiV); src.start();
     });
   }
 
@@ -70,7 +91,7 @@ export class Sfx {
         this.musEl.loop = true;
         this.musGain = this.ctx.createGain(); this.musGain.gain.value = 0;
         try { this.ctx.createMediaElementSource(this.musEl).connect(this.musGain); } catch { return; }
-        this.musGain.connect(this.master);
+        this.musGain.connect(this.musV);
       }
       this.musOn = true;
       clearTimeout(this.musStop);
@@ -100,7 +121,7 @@ export class Sfx {
     const rs = this.ctx.createBufferSource(); rs.buffer = this.noiseBuf; rs.loop = true;
     const rf = this.ctx.createBiquadFilter(); rf.type = 'bandpass'; rf.frequency.value = 2400; rf.Q.value = 0.4;
     this.rainGain = this.ctx.createGain(); this.rainGain.gain.value = 0;
-    rs.connect(rf); rf.connect(this.rainGain); this.rainGain.connect(this.worldF); rs.start();
+    rs.connect(rf); rf.connect(this.rainGain); this.rainGain.connect(this.ympV); rs.start();
   }
 
   setRain(level) {
@@ -112,7 +133,7 @@ export class Sfx {
   startAmbience() {
     this.ambGain = this.ctx.createGain();
     this.ambGain.gain.value = 0;
-    this.ambGain.connect(this.worldF);
+    this.ambGain.connect(this.ympV);
     const buf = huminaMp3.buffer.slice(huminaMp3.byteOffset, huminaMp3.byteOffset + huminaMp3.byteLength);
     this.ctx.decodeAudioData(buf).then((audio) => {
       const src = this.ctx.createBufferSource();
@@ -142,14 +163,13 @@ export class Sfx {
   // fn:n soittamat äänet ohittavat maailman väylän (käyttöliittymän naksut, valmistuksen ääni)
   asUi(fn) {
     if (!this.ctx) return;
-    const o = this.out; this.out = this.master;
+    const o = this.out; this.out = this.uiV;
     try { fn(); } finally { this.out = o; }
   }
 
   toggleMute() {
-    this.muted = !this.muted;
-    if (this.master) this.master.gain.value = this.muted ? 0 : 0.5;
-    return this.muted;
+    aseta('aanet', !A.aanet);
+    return !A.aanet;
   }
 
   noise(dur, freq, q, vol, type = 'bandpass', delay = 0) {
@@ -190,7 +210,7 @@ export class Sfx {
     const lfo = this.ctx.createOscillator(); lfo.frequency.value = 0.08;
     const lg = this.ctx.createGain(); lg.gain.value = 0.035;
     lfo.connect(lg); lg.connect(g.gain);
-    src.connect(f); f.connect(g); g.connect(this.worldF);
+    src.connect(f); f.connect(g); g.connect(this.ympV);
     src.start(); lfo.start();
   }
 

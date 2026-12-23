@@ -4,16 +4,7 @@
 //  - oikea puoli: raahaus kääntää kameraa, kahden sormen nipistys zoomaa
 //  - painikkeet: isku, hyppy, toiminto (E), nuotio (B), syö (F), laulu (T), pudota (Q), juoksu ja hiipiminen (päälle/pois), tauko
 
-export function isTouchDevice() {
-  try {
-    const q = new URLSearchParams(location.search).get('mobiili');
-    if (q === '1') return true;
-    if (q === '0') return false;
-  } catch { /* ei osoitetta (esim. upotettu) */ }
-  const coarse = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
-  const fine = typeof matchMedia === 'function' && matchMedia('(any-pointer: fine)').matches;
-  return coarse || ((navigator.maxTouchPoints || 0) > 0 && !fine);
-}
+import { A, onAsetus } from './asetukset.js';
 
 const BUTTONS = [
   // [tunniste, teksti, näppäinkoodi, luokka]
@@ -47,6 +38,17 @@ export class TouchControls {
       <div id="t-buttons">${BUTTONS.map(([id, txt, , cls]) => `<button id="t-${id}" class="t-btn ${cls}">${txt}</button>`).join('')}</div>
       <div id="t-rotate">Käännä puhelin vaakatasoon</div>`;
     document.body.appendChild(root);
+    // Painikkeiden koko ja näkyvyys asetuksista. Minikartan alle jäävä tila rajaa kokoa; ahtaassa reppu ja kartta siirtyvät sen viereen.
+    const napit = root.querySelector('#t-buttons');
+    const ulko = () => {
+      const mm = A.minikartta ? document.querySelector('#minimap canvas')?.getBoundingClientRect().bottom || 0 : 0, tila = innerHeight - 14 - mm;
+      const s = Math.min(A.napkoko / 100, Math.max(0.7, tila / 214));   // 214 = SUOJAA-napin yläreuna, 250 = REPPU-napin
+      napit.style.setProperty('--s', s); napit.style.opacity = A.napnak / 100;
+      napit.classList.toggle('ahdas', tila / 250 < s - 0.02);
+    };
+    const pian = () => requestAnimationFrame(() => requestAnimationFrame(ulko));   // minikartta ehtii ensin uuteen kokoonsa
+    this.asettele = pian; pian(); addEventListener('resize', pian);
+    onAsetus((k) => { if (!k || ['napkoko', 'napnak', 'hud', 'minikartta'].includes(k)) pian(); });
     const stick = root.querySelector('#t-stick'), knob = root.querySelector('#t-knob');
     const R = 56;   // tatin säde (px)
     let move = null;                     // { id, x0, y0 }

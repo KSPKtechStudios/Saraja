@@ -11,6 +11,7 @@
 //  - tervattu mäntykehys ja päätypalassa lautanauhan vinoneliökuvio
 // Pikavalikko on kevyt: läpikuultavat ruudut, ohut puureuna, narusidokset kulmissa ja naru ruutujen välissä.
 
+import { A, onAsetus } from './asetukset.js';
 import { itemIcon } from './itemicons.js';
 import { ITEMS, HOTBAR_N, FILL_KEYS, itemInfoKey } from './inventory.js';
 export { HOTBAR_N };
@@ -451,13 +452,15 @@ export class PixelHud {
     this.lag = 1; this.lagT = 0; this.prevHp = 1; this.t = 0; this.acc = 1; this.vKey = ''; this.sel = 0; this.hbKey = '';
     this.scale();
     addEventListener('resize', () => this.scale());
+    onAsetus((k) => { if (!k || k === 'hud') this.scale(); });
   }
 
   // K = CSS-pikseliä / yksikkö (koko ruudulla), P = todellisia näytön pikseleitä / yksikkö (tarkkuus).
   // Tarkan näytön (devicePixelRatio > 1) laitteilla piirretään laitteen omalla pikselitiheydellä.
   scale() {
+    document.documentElement.style.setProperty('--hud', A.hud / 100);
     const touch = document.body.classList.contains('touch');
-    const K = touch ? (innerHeight < 430 ? 1.5 : 2) : innerWidth >= 2200 ? 3 : 2;
+    const K = (touch ? (innerHeight < 430 ? 1.5 : 2) : innerWidth >= 2200 ? 3 : 2) * A.hud / 100;
     const P = Math.min(4, K * Math.min(2, Math.max(1, devicePixelRatio || 1)));
     if (K === this.K && P === this.P) return;
     this.K = K; this.P = P;

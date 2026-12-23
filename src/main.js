@@ -31,7 +31,7 @@ import { Sfx, MENU_VOL } from './audio.js';
 import { UI, fxIcon } from './ui.js';
 import { MiniMap } from './minimap.js';
 import { Input } from './input.js';
-import { TouchControls, isTouchDevice } from './touch.js';
+import { TouchControls } from './touch.js';
 import { GODS, INTRO, ITEM_NAMES } from './lore.js';
 import { Inventory, ITEMS, WEAPONS, itemInfo } from './inventory.js';
 import { valtti } from './valtti.js';
@@ -47,25 +47,27 @@ const LOAD_TIPS = [
   'Syö valitsemalla ruoka pikavalikosta tai repussa hiiren oikealla.',
   'Metsästä keihäällä tai jousella. Nylje kivipuukolla ja paista nuotiolla.',
   'Tee ajoissa kivipuukko (1 puu, 2 kiveä). Ilman sitä saalis jää nylkemättä.',
-  'Kartta (M) näkyy vain sieltä, missä olet käynyt.',
+  'Kartta ({kartta}) näkyy vain sieltä, missä olet käynyt.',
   'Kerää maasta risuja ja pikkukiviä. Niistä saat ensimmäisen kirveen ja vasaran.',
   'Kivikirves kaataa vain pieniä ja nuoria puita.',
   'Rannoilta löytyy eniten pikkukiviä.',
-  'Tee nuotio (B) ennen yötä. Tarvitset 5 puuta ja 3 kiveä.',
+  'Tee nuotio ({nuotio}) ennen yötä. Tarvitset 5 puuta ja 3 kiveä.',
   'Nuotio palaa yhden yön. Tee päälle katto, niin sade ei sammuta sitä.',
   'Seitakivien valo näkyy kauas. Niitä on viisi.',
   'Lakkoja kasvaa soilla. Ne antavat eniten kestävyyttä.',
-  'Yksinkertaiset esineet syntyvät repussa (Tab), muut työpöydällä.',
+  'Yksinkertaiset esineet syntyvät repussa ({reppu}), muut työpöydällä.',
   'Hiidet liikkuvat öisin eivätkä pidä tulesta.',
   'Karkuun kannattaa juosta ennen kuin kestävyys loppuu.',
   'Mitä pidempään lyöt putkeen, sitä enemmän kestävyyttä menee. Hutilyönnistä horjahdat.',
   'Nosta suoja juuri ennen iskua, niin vihollinen horjahtaa.',
-  'Väistä välilyönnillä, kun suoja on ylhäällä.',
+  'Väistä suoja ylhäällä ({vaisto}).',
   'Vihollinen lyö, vaikka osuisit siihen. Torju tai väistä.',
   'Jos olo on heikko, sieni auttaa heti.',
   'Aarnimetsän jättiläisille kivikirves on pelkkä kutitus.',
 ];
-import { Post, DEFAULT_GFX } from './post.js';
+import { Post } from './post.js';
+import { A as AS, aseta, onAsetus, vaihdaKevyt, EFEKTIT, VARJOT, RUOHO, NAKYVYYS } from './asetukset.js';
+import { vihje, vihjeSana, tayta } from './nappaimet.js';
 import { Grass } from './grass.js';
 import { wind, windState, grassPhase, updateTrail, trail, updateTrample, trampleMap } from './materials.js';
 import { loadTreeModels } from './models.js';
@@ -86,6 +88,7 @@ const _veinCol = new THREE.Color(), _artV = new THREE.Vector3();
 class Game {
   constructor() {
     this.canvas = document.getElementById('game');
+    this.fpsEl = document.getElementById('fps');
     this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: false, powerPreference: 'high-performance' });
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -94,21 +97,10 @@ class Game {
     sm.render = (...a) => { if (this.world && (sm.autoUpdate || sm.needsUpdate)) this.world.withLod(() => drawShadow.apply(sm, a)); else drawShadow.apply(sm, a); };
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.05;
-    this.pixelScale = 1;
-    this.quality = true;
-    const touchDev = isTouchDevice();
-    // Mobiilissa oletuksena jälkikäsittely päällä, mutta vain kevyet efektit (vesi aaltoineen, heijastus ja vaahto
-    // ovat jälkikäsittelyssä). Raskaat (SSAO, volumetriikka, bloom, SMAA) pois. Täysin kevyt tila valittavissa.
-    this.gfxKey = touchDev ? 'saraja-gfx-m' : 'saraja-gfx3';
-    try {
-      const qs = localStorage.getItem('saraja-quality2');
-      this.quality = qs ? qs !== 'kevyt' : true;
-    } catch { this.quality = true; }
+    this.exposure = 1.05;   // valotus ennen kirkkausasetusta
     this.post = new Post(this.renderer);
-    this.gfx = touchDev ? { ...DEFAULT_GFX, volumetric: false, ssao: false, ssr: false, dof: false, bloom: false, smaa: false, grain: false } : { ...DEFAULT_GFX };
-    try { Object.assign(this.gfx, JSON.parse(localStorage.getItem(this.gfxKey) || '{}')); } catch { /* oletukset */ }
-    this.post.setGfx(this.gfx);
-    this.camera = new THREE.PerspectiveCamera(60, 1, 0.1, 800);
+    this.gfx = {};          // tehosteet asetuksista (sovella)
+    this.camera = new THREE.PerspectiveCamera(AS.nakokentta, 1, 0.1, 800);
     this.camera.layers.enable(1);   // kerros 1 = pienet kasvit (vesiheijastus ei piirrä niitä)
     this.sfx = new Sfx();
     this.openUis = new Set();
@@ -126,7 +118,8 @@ class Game {
     document.getElementById('intro').textContent = INTRO;
     addEventListener('resize', () => this.resize());
     addEventListener('beforeunload', () => { if (this.state !== 'menu') this.save(); });
-    this.resize();
+    this.sovella();
+    onAsetus((k) => this.sovella(k));
 
     const save = this.loadSave();
     this.setupWorld(save ? save.seed : (Math.random() * 1e9) | 0, save);
@@ -140,9 +133,10 @@ class Game {
     const w = innerWidth, h = innerHeight;
     // Näytön todellinen pikselitiheys (enintään 2×): muuten selain venyttää pienemmän kuvan ja se näyttää sumealta
     // (mobiilissa enintään 1,5×: puhelimen 3× tiheys kolminkertaistaisi työn ilman näkyvää hyötyä pienellä näytöllä)
-    // resScale: automaattinen piirtotarkkuus (adaptRes), 0,5-1
-    this.renderer.setPixelRatio(Math.min(devicePixelRatio || 1, this.input?.touch ? 1.5 : 2) / this.pixelScale * (this.resScale || 1));
-    this.canvas.style.imageRendering = this.pixelScale > 1 || (this.resScale || 1) < 1 ? 'pixelated' : 'auto';
+    // resScale: automaattinen piirtotarkkuus (adaptRes), 0,5-1; tarkkuus ja pikselikoko tulevat asetuksista
+    const k = AS.tarkkuus / 100 / AS.pikselit * (this.resScale || 1);
+    this.renderer.setPixelRatio(Math.min(devicePixelRatio || 1, this.input?.touch ? 1.5 : 2) * k);
+    this.canvas.style.imageRendering = k < 1 ? 'pixelated' : 'auto';
     this.renderer.setSize(w, h);
     if (this.post) this.post.setSize(w, h);
     this.camera.aspect = w / h;
@@ -154,26 +148,53 @@ class Game {
   // Jos lasku ei auta (näyttö tai selain rajoittaa 30 kuvaan/s tai prosessori on pullonkaula), tarkkuus palautetaan ja
   // yritetään uudelleen vasta minuutin päästä. Jos nosto palautti hitauden, seuraavaa nostoa odotetaan pidempään.
   adaptRes(raw) {
-    if (this.state !== 'play' || this.paused || raw <= 0 || raw > 2) { this.resT = 0; return; }
+    if (!AS.autotarkkuus || this.state !== 'play' || this.paused || raw <= 0 || raw > 2) { this.resT = 0; return; }
+    const cap = AS.katto ? 1 / AS.katto : 0, hidas = Math.max(0.026, cap * 1.3), nopea = Math.max(0.018, cap * 1.12);   // kuvataajuuden katto ei ole hitautta
     const R = this.resA || (this.resA = { hold: 0, up: 8, was: 0, raised: 0 });
     const r = Math.min(raw, 0.1);   // yksittäinen nykäys ei laske tarkkuutta
     this.ftAvg = this.ftAvg ? this.ftAvg * 0.96 + r * 0.04 : r;
     this.resT = (this.resT || 0) + raw; R.hold -= raw; R.raised -= raw;
     const s = this.resScale || 1, set = (v) => {
       this.resScale = v; this.resT = 0; this.resize();
-      const sh = this.sky.sun.shadow, n = v <= 0.75 ? 2048 : 4096;   // hitaalla koneella myös kevyempi varjokartta
-      if (sh.mapSize.x !== n) { sh.mapSize.set(n, n); sh.map?.dispose(); sh.map = null; }
+      this.varjot();   // hitaalla koneella myös kevyempi varjokartta
     };
     if (R.was && this.resT > 2.5) {   // auttoiko edellinen lasku?
       const was = R.was; R.was = 0;
       if (this.ftAvg > was * 0.93 && was < 0.042) { R.hold = 60; set(Math.min(1, s + 0.125)); return; }
     }
     if (this.resT < 2.5) return;
-    if (R.hold <= 0 && this.ftAvg > 0.026 && s > (this.ftAvg > 0.042 ? 0.5 : 0.625)) {
+    if (R.hold <= 0 && this.ftAvg > hidas && s > (this.ftAvg > 0.042 ? 0.5 : 0.625)) {
       if (R.raised > 0) R.up = Math.min(120, R.up * 2);
       R.was = this.ftAvg; set(Math.max(0.5, s - 0.125));
-    } else if (this.ftAvg > 0.018) this.resT = 2.5;
+    } else if (this.ftAvg > nopea) this.resT = 2.5;
     else if (s < 1 && this.resT > R.up) { R.raised = 20; set(Math.min(1, s + 0.125)); }
+  }
+
+  varjot() {
+    const sun = this.sky.sun, sh = sun.shadow, n = Math.min(VARJOT[AS.varjot], (this.resScale || 1) <= 0.75 ? 2048 : 4096);
+    sun.castShadow = n > 0;
+    if (sh.mapSize.x !== (n || 1024) || (!n && sh.map)) { sh.mapSize.set(n || 1024, n || 1024); sh.map?.dispose(); sh.map = null; }
+  }
+
+  // Asetus k muuttui (asetukset.js): otetaan heti käyttöön. Ilman k:ta kaikki (käynnistys ja uusi maailma).
+  sovella(k) {
+    const on = (...l) => !k || l.includes(k);
+    if (on('tarkkuus', 'pikselit', 'autotarkkuus')) { if (!AS.autotarkkuus) this.resScale = 1; if (this.sky) this.varjot(); this.resize(); }
+    if (on('nakokentta')) { this.camera.fov = AS.nakokentta; this.camera.updateProjectionMatrix(); }
+    if (on(...EFEKTIT)) { for (const e of EFEKTIT) this.gfx[e] = AS[e]; this.post.setGfx(this.gfx); }
+    if (on('jalki', 'nakyvyys')) this.quality = AS.jalki;
+    if (on('fps')) this.fpsEl.classList.toggle('hidden', !AS.fps);
+    if (on('vihjeet')) document.body.classList.toggle('ei-vihjeita', !AS.vihjeet);
+    if (!this.world) return;
+    const R = NAKYVYYS[AS.nakyvyys];
+    if (on('jalki', 'nakyvyys')) {
+      // Sumu tehdään jälkikäsittelyssä; tavallinen sumu vain ilman sitä. Korkealla laadulla myös vesi piirretään siellä (SSR).
+      this.scene.fog = this.quality ? null : new THREE.Fog(this.sky.fogColor.getHex(), R * 12, R * 45);
+      this.world.water.visible = !this.quality;
+      if (this.world.viewRadius !== R) { this.world.viewRadius = R; this.world.lastCenter = null; }
+    }
+    if (on('ruoho')) { this.grass.radius = RUOHO[AS.ruoho]; this.grass.last = null; }
+    if (on('varjot')) this.varjot();
   }
 
   hasSave() { try { return !!localStorage.getItem(SAVE_KEY); } catch { return false; } }
@@ -210,8 +231,6 @@ class Game {
     if (this.world) this.world.dispose();
     if (this.grass) this.grass.dispose();
     this.scene = new THREE.Scene();
-    // Sumu tehdään jälkikäsittelyssä; tavallinen sumu vain matalalla laatutasolla
-    this.scene.fog = this.quality ? null : new THREE.Fog(0x9fb4c4, 60, 225);
     this.sky = new Sky(this.scene);
     this.particles = new Particles(this.scene);
     this.gore = null;
@@ -224,7 +243,7 @@ class Game {
     if (this.waterfx) this.waterfx.T = this.world.terrain;
     this.player = new Player(this.scene, this.world);
     this.grass = new Grass(this.scene, this.world);
-    this.world.water.visible = !this.quality; // korkealla laadulla vesi piirretään jälkikäsittelyssä (SSR)
+    this.sovella();
     this.palo?.clear(); this.palo = new Palo(this);
     this.nylky?.stop(); this.nylky?.end(); this.nylky = new Nylky(this);
     this.hiisi = new HiisiManager(this.scene, this.world, this.particles, this.sfx);
@@ -295,7 +314,7 @@ class Game {
     if (!cont) { this.ui.hideMenu(); this.playIntro(() => this.showLoading(false, wake)); }
     else this.showLoading(true, wake);
     this.ui.toast(cont ? `Tervetuloa takaisin. Päivä ${this.sky.day}.` : `Etsi viisi seitakiveä. Niiden valo näkyy kauas. (Siemen ${this.world.seed})`, 'myth');
-    if (!cont) setTimeout(() => this.ui.toast('Kerää puuta ja kiveä. Tee nuotio (B) ennen yötä.'), 1500);
+    if (!cont) setTimeout(() => this.ui.toast(tayta('Kerää puuta ja kiveä. Tee nuotio ({nuotio}) ennen yötä.')), 1500);
     this.welcomeT = 0;   // Tervetuloa-saavutus, kun peliä on pyörinyt 1,5 s (ei seinäkellolla: maailman luonti voi viedä sen ajan)
     this.save();
   }
@@ -377,7 +396,7 @@ class Game {
     const lg = el.querySelector('.lslogo'); lg.innerHTML = ''; lg.append(makeLogo(0.62, 3.2));
     const tips = LOAD_TIPS.slice().sort(() => Math.random() - 0.5);
     let ti = 0;
-    const showTip = () => { tipEl.innerHTML = '<b>VINKKI</b>'; tipEl.append(tips[ti++ % tips.length]); };
+    const showTip = () => { tipEl.innerHTML = '<b>VINKKI</b>'; tipEl.append(tayta(tips[ti++ % tips.length])); };
     showTip();
     const tipTimer = setInterval(() => { tipEl.classList.add('fade'); setTimeout(() => { showTip(); tipEl.classList.remove('fade'); }, 700); }, 6500);
     el.classList.remove('out', 'dark'); void el.offsetWidth; el.classList.add('on');
@@ -593,24 +612,6 @@ class Game {
     W.phase = 'rise'; W.t = 3; W.peak = 0.9; W.angle += (Math.random() - 0.5) * 0.8;
   }
 
-  setQuality(q) {
-    this.quality = q;
-    this.scene.fog = q ? null : new THREE.Fog(this.sky.fogColor.getHex(), 60, 225);
-    this.grass.radius = q ? 46 : 26;
-    this.grass.last = null;
-    this.world.water.visible = !q;
-    this.renderer.toneMappingExposure = 1.05;
-    try { localStorage.setItem('saraja-quality2', q ? 'korkea' : 'kevyt'); } catch { /* ei tallennustilaa */ }
-    this.ui.qualityLabel(q);
-    if (this.state !== 'menu') this.ui.toast(q ? 'Grafiikka: korkea' : 'Grafiikka: kevyt (ei jälkikäsittelyä)');
-  }
-
-  setGfx(key, val) {
-    this.gfx[key] = val;
-    this.post.setGfx(this.gfx);
-    try { localStorage.setItem(this.gfxKey, JSON.stringify(this.gfx)); } catch { /* ei tallennustilaa */ }
-  }
-
   applyBlessings() {
     const p = this.player;
     p.blessHp = this.blessed.has('mielikki') ? 30 : 0;
@@ -749,8 +750,8 @@ class Game {
       if (!(this.veinT > now)) {
         this.veinT = now + 5000;
         this.ui.toast(st === 'cracked' ? 'Tarvitset sarvihakun. Sellaisen saa tehtyä työpöydällä.'
-          : st === 'hot' ? 'Kallio on kuuma. Kaada siihen vettä (E).'
-          : 'Liian kovaa. Tee nuotio viereen (B) ja kaada kuumaan kallioon vettä.', st === 'cracked' || st === 'hot' ? '' : 'bad');
+          : st === 'hot' ? tayta('Kallio on kuuma. Kaada siihen vettä ({kayta}).')
+          : tayta('Liian kovaa. Tee nuotio viereen ({nuotio}) ja kaada kuumaan kallioon vettä.'), st === 'cracked' || st === 'hot' ? '' : 'bad');
       }
       return;
     }
@@ -915,7 +916,7 @@ class Game {
       if (st === 'hot' && this.inv.countFill('tuohiastia', 'vesi')) this.douseVein(v);
       else if (st === 'hot') this.ui.toast(this.inv.countFill('tuohiastia', null) ? 'Tuohiastia on tyhjä. Täytä se rannassa.' : 'Tarvitset vettä. Tee tuohiastia (2 tuohta, 1 pihka).', 'bad');
       else if (st === 'cracked') this.ui.toast('Lyö sarvihakulla.');
-      else this.ui.toast(st === 'heating' ? 'Odota, että kallio on kuuma. Kaada sitten vettä.' : 'Tee nuotio viereen (B). Kun kallio on kuuma, kaada siihen vettä.');
+      else this.ui.toast(st === 'heating' ? 'Odota, että kallio on kuuma. Kaada sitten vettä.' : tayta('Tee nuotio viereen ({nuotio}). Kun kallio on kuuma, kaada siihen vettä.'));
     } else if (focus.kind === 'fill') {
       this.inv.setFill('tuohiastia', null, 'vesi'); this.ui.inv(this.inv);
       this.sfx.pour();
@@ -1179,6 +1180,7 @@ class Game {
     else if (!this.mapOpen && !this.invOpen && !this.buildOpen && inp.consume('KeyM')) this.toggleMap(true);
     else if (this.buildOpen && (inp.consume('Escape') || inp.consume('Tab'))) this.toggleBuild(false);
     else if (!this.mapOpen && (inp.consume('Tab') || (this.invOpen && inp.consume('Escape')))) this.toggleInventory();
+    else if (inp.locked && inp.consume('Escape')) document.exitPointerLock();   // koko näytössä Esc tulee pelille: tauko
     this.map.update(dt, p.pos);
     if (this.mapOpen || this.map.closing) this.map.draw();
     // Vasara: oikea avaa aina rakennusvalikon; vasen avaa sen vain, kun palaa ei ole valittu.
@@ -1210,7 +1212,7 @@ class Game {
     const nylj = this.nylky.job, focus = open || nylj ? null : this.findFocus();
     if (open) {
       for (let i = 0; i < 8; i++) if (inp.consume('Digit' + (i + 1))) this.ui.invui.hotkey(i);
-      if (inp.consume('KeyQ')) this.ui.invui.dropHover(inp.keys.has('ShiftLeft') || inp.keys.has('ShiftRight'));
+      if (inp.consume('KeyQ')) this.ui.invui.dropHover(inp.shift);
       if (inp.consume('KeyF')) { const h = this.ui.invui.hover, k = typeof h === 'number' ? this.inv.slots[h]?.k : null; this.toggleLeft(LEFT_ITEMS.includes(k) ? k : null); }
       for (const c of ['KeyE', 'KeyB', 'KeyF', 'KeyQ', 'KeyT', 'Attack', 'Space']) inp.consume(c);
     } else {
@@ -1218,36 +1220,39 @@ class Game {
       if (inp.consume('KeyB')) this.build();
       if (inp.consume('KeyF')) this.toggleLeft();
       for (let i = 0; i < 8; i++) if (inp.consume('Digit' + (i + 1))) this.ui.selectSlot(i, true);   // pikavalikon paikka (ruoka syödään valitessa)
+      if (inp.consume('PvEd')) this.ui.askel(-1);
+      if (inp.consume('PvSeur')) this.ui.askel(1);
       if (inp.consume('KeyT')) this.song();
       if (inp.consume('KeyQ')) this.dropSelected();
     }
 
     let prompt = '';
+    const E_ = `<b>[${vihjeSana('kayta')}]</b>`, L_ = vihjeSana('lyo'), H_ = `<b>[${L_ === 'hiiren vasen' ? 'Hiiri' : L_}]</b>`;
     if (nylj) { const n = Math.round(this.nylky.progress * 100); prompt = `${nylj.bird ? 'Kynitään' : 'Nyljetään'}: ${nylj.o.S ? nylj.o.S.name.toLowerCase() : 'jänis'}<i class="pbar" style="--p:${n}%"></i>`; }
-    else if (focus?.kind === 'seita') prompt = focus.target.awake ? `<b>[E]</b> Kuuntele: ${focus.target.god.name}` : `<b>[E]</b> Herätä seita: <span style="color:${hex(focus.target.god.color)}">${focus.target.god.name}</span>`;
-    else if (focus?.kind === 'pick') prompt = `<b>[E]</b> Poimi ${{ lakka: 'lakat', mustikka: 'mustikat', vadelma: 'vadelmat', sieni: 'sienet', risu: 'risu', kelorisu: 'risu', pikkukivi: 'kivi', irtokivi: 'kivi' }[focus.target.type] || 'esine'}`;
-    else if (focus?.kind === 'build') prompt = `<b>[E]</b> ${this.builds.label(focus.target)}`;
+    else if (focus?.kind === 'seita') prompt = focus.target.awake ? `${E_} Kuuntele: ${focus.target.god.name}` : `${E_} Herätä seita: <span style="color:${hex(focus.target.god.color)}">${focus.target.god.name}</span>`;
+    else if (focus?.kind === 'pick') prompt = `${E_} Poimi ${{ lakka: 'lakat', mustikka: 'mustikat', vadelma: 'vadelmat', sieni: 'sienet', risu: 'risu', kelorisu: 'risu', pikkukivi: 'kivi', irtokivi: 'kivi' }[focus.target.type] || 'esine'}`;
+    else if (focus?.kind === 'build') prompt = `${E_} ${this.builds.label(focus.target)}`;
     else if (focus?.kind === 'carcass' && !this.inv.count('kivipuukko')) prompt = `${focus.target.S?.bird ? 'Kynimiseen' : 'Nylkemiseen'} tarvitaan kivipuukko`;
-    else if (focus?.kind === 'carcass') prompt = `<b>[E]</b> ${focus.target.S?.bird ? 'Kyni' : 'Nylje'}: ${focus.target.S ? focus.target.S.name.toLowerCase() : 'jänis'}`;
-    else if (focus?.kind === 'drop') { const o = focus.target; prompt = `<b>[E]</b> Poimi: ${itemInfo(o).name.toLowerCase()}${o.n > 1 ? ` (${o.n})` : ''}`; }
-    else if (focus?.kind === 'relight') prompt = '<b>[E]</b> Sytytä soihtu nuotiosta';
-    else if (focus?.kind === 'cook') prompt = `<b>[E]</b> Paista ${ITEMS[this.cookable()].name.toLowerCase()} (${this.inv.count(this.cookable())})`;
+    else if (focus?.kind === 'carcass') prompt = `${E_} ${focus.target.S?.bird ? 'Kyni' : 'Nylje'}: ${focus.target.S ? focus.target.S.name.toLowerCase() : 'jänis'}`;
+    else if (focus?.kind === 'drop') { const o = focus.target; prompt = `${E_} Poimi: ${itemInfo(o).name.toLowerCase()}${o.n > 1 ? ` (${o.n})` : ''}`; }
+    else if (focus?.kind === 'relight') prompt = `${E_} Sytytä soihtu nuotiosta`;
+    else if (focus?.kind === 'cook') prompt = `${E_} Paista ${ITEMS[this.cookable()].name.toLowerCase()} (${this.inv.count(this.cookable())})`;
     else if (focus?.kind === 'fuel') {
       const f = focus.target, m = Math.max(1, Math.round(f.fuel / 60)), has = this.inv.count('puu');
-      prompt = f.fuel <= 0 ? (has ? '<b>[E]</b> Sytytä nuotio uudelleen (1 puu)' : 'Nuotio sammui. Tarvitset puuta')
-        : `${has ? '<b>[E]</b> Lisää puu nuotioon' : 'Nuotio'} (palaa noin ${m} min${f.wet ? ', sade sammuttaa tulta' : ''})`;
+      prompt = f.fuel <= 0 ? (has ? `${E_} Sytytä nuotio uudelleen (1 puu)` : 'Nuotio sammui. Tarvitset puuta')
+        : `${has ? `${E_} Lisää puu nuotioon` : 'Nuotio'} (palaa noin ${m} min${f.wet ? ', sade sammuttaa tulta' : ''})`;
     }
     else if (this.cook) prompt = `Liha paistuu… ${Math.ceil(this.cook.dur - this.cook.t)} s`;
     else if (focus?.kind === 'vein') {
       const st = this.veinState(focus.target), pct = Math.round(100 * Math.min(1, (this.world.veinHeat.get(focus.target.id) || 0) / VEIN_HEAT));
-      prompt = st === 'cracked' ? (this.ui.selectedItem() === 'sarvikuokka' ? '<b>[Hiiri]</b> Väännä kvartsi irti' : 'Kvartsi irtoaa sarvihakulla')
-        : st === 'hot' ? (this.inv.countFill('tuohiastia', 'vesi') ? '<b>[E]</b> Kaada vettä kuumaan kallioon' : 'Kallio on kuuma. Tarvitset vettä')
+      prompt = st === 'cracked' ? (this.ui.selectedItem() === 'sarvikuokka' ? `${H_} Väännä kvartsi irti` : 'Kvartsi irtoaa sarvihakulla')
+        : st === 'hot' ? (this.inv.countFill('tuohiastia', 'vesi') ? `${E_} Kaada vettä kuumaan kallioon` : 'Kallio on kuuma. Tarvitset vettä')
         : st === 'heating' ? `Kallio lämpenee, ${pct} %`
-        : 'Kvartsia. <b>[B]</b> Tee nuotio viereen';
+        : `Kvartsia. <b>[${vihjeSana('nuotio')}]</b> Tee nuotio viereen`;
     }
-    else if (focus?.kind === 'fill') prompt = '<b>[E]</b> Täytä tuohiastia vedellä';
-    else if (focus?.kind === 'chop') prompt = '<b>[Hiiri]</b> Kaada puu';
-    else if (focus?.kind === 'mine') prompt = '<b>[Hiiri]</b> Louhi kiveä';
+    else if (focus?.kind === 'fill') prompt = `${E_} Täytä tuohiastia vedellä`;
+    else if (focus?.kind === 'chop') prompt = `${H_} Kaada puu`;
+    else if (focus?.kind === 'mine') prompt = `${H_} Louhi kiveä`;
     if (!this.building) this.ui.prompt(prompt);
 
     // Sade kastelee pelaajan ja syö nuotioita; katto ja luola suojaavat
@@ -1312,24 +1317,24 @@ class Game {
     const st = [];
     if (warm) st.push('🔥 Tulen lämpö');
     if (p.swimming) st.push(this.blessed.has('ahti') ? '🌊 Uit, Ahti auttaa' : '🌊 Uit');
-    if (this.blessed.has('vainamoinen')) st.push(this.songCd > 0 ? `Laulu ${Math.ceil(this.songCd)} s` : 'Laulu valmis [T]');
+    if (this.blessed.has('vainamoinen')) st.push(this.songCd > 0 ? `Laulu ${Math.ceil(this.songCd)} s` : `Laulu valmis [${vihjeSana('laulu')}]`);
     this.ui.status(st.join('<br>'));
     // Näppäinvihjeet oikeassa alakulmassa: vain tilanteeseen sopivat toiminnot
     const K = [];
     const buildTool = !this.invOpen && !this.buildOpen && !this.mapOpen && this.ui.selectedItem() === 'vasara';
     if (buildTool) {
       // valitun palan ohjeet näkyvät rakennus-HUDissa (builds.showHud)
-      if (!this.buildSel) { K.push(['Valitse rakennusosa', 'LMB']); K.push(['Rakennusvalikko', 'RMB']); }
+      if (!this.buildSel) { K.push(['Valitse rakennusosa', vihje('lyo')]); K.push(['Rakennusvalikko', vihje('suojaa')]); }
     } else {
-      K.push([this.ui.selectedItem() === 'jousi' ? 'Jännitä ja ammu' : focus?.kind === 'chop' ? 'Kaada' : focus?.kind === 'mine' ? 'Louhi' : 'Lyö', 'LMB']);
-      if (!p.swimming) K.push(['Suojaa', 'RMB']);
-      if (p.blocking || p.dodge) K.push(['Väistä', 'Väli']);
-      if (!p.swimming) K.push([p.sneak ? 'Nouse' : 'Hiivi', 'Ctrl']);
-      if (!p.swimming && !p.sneak) K.push(['Juokse', 'Shift']);
-      if (LEFT_ITEMS.some((k) => this.inv.count(k))) K.push([p.left ? 'Vasen käsi tyhjäksi' : 'Vasempaan käteen', 'F']);
-      if (!warm && this.inv.count('puu') >= 5 && this.inv.count('kivi') >= 3) K.push(['Nuotio', 'B']);
-      if (this.blessed.has('vainamoinen') && this.songCd <= 0) K.push(['Laulu', 'T']);
-      K.push(['Reppu', 'Tab']);
+      K.push([this.ui.selectedItem() === 'jousi' ? 'Jännitä ja ammu' : focus?.kind === 'chop' ? 'Kaada' : focus?.kind === 'mine' ? 'Louhi' : 'Lyö', vihje('lyo')]);
+      if (!p.swimming) K.push(['Suojaa', vihje('suojaa')]);
+      if (p.blocking || p.dodge) K.push(['Väistä', vihje('vaisto')]);
+      if (!p.swimming) K.push([p.sneak ? 'Nouse' : 'Hiivi', vihje('hiivi')]);
+      if (!p.swimming && !p.sneak) K.push(['Juokse', vihje('juoksu')]);
+      if (LEFT_ITEMS.some((k) => this.inv.count(k))) K.push([p.left ? 'Vasen käsi tyhjäksi' : 'Vasempaan käteen', vihje('vasenkasi')]);
+      if (!warm && this.inv.count('puu') >= 5 && this.inv.count('kivi') >= 3) K.push(['Nuotio', vihje('nuotio')]);
+      if (this.blessed.has('vainamoinen') && this.songCd <= 0) K.push(['Laulu', vihje('laulu')]);
+      K.push(['Reppu', vihje('reppu')]);
     }
     this.ui.keyHints(K);
     this.songCd = Math.max(0, this.songCd - dt);
@@ -1399,7 +1404,7 @@ class Game {
       this.sky.heat = (this.sky.heat || 0) + (target - (this.sky.heat || 0)) * Math.min(1, dt * 0.3);
     }
     this.core = (this.core || 0) + ((this.coreTarget || 0) - (this.core || 0)) * Math.min(1, dt * 0.3);   // syvemmällä hämärämpää
-    this.renderer.toneMappingExposure = 1.05 - (this.sky.deep * 0.34 + this.core * 0.12 + this.hiisi.dread * 0.08) * (1 - this.sky.night) * (1 - cave.k) + this.sky.lehto * 0.1 * (1 - this.sky.night) * (1 - cave.k);
+    this.exposure = 1.05 - (this.sky.deep * 0.34 + this.core * 0.12 + this.hiisi.dread * 0.08) * (1 - this.sky.night) * (1 - cave.k) + this.sky.lehto * 0.1 * (1 - this.sky.night) * (1 - cave.k);
     if (this.biome !== this.lastBiome) {
       if (this.biome === BIOME.AARNI && !this.aarniSeen) {
         this.aarniSeen = true;
@@ -1419,9 +1424,10 @@ class Game {
       this.camYaw += dt * 0.04;
       this.camPitch = 0.28; this.camDist = 13;
     } else {
-      this.camYaw -= inp.mouseDX * 0.0028;
-      this.camPitch = clamp(this.camPitch + inp.mouseDY * 0.0028, -1.75, 1.25);
-      this.camDist = clamp(this.camDist + inp.wheel * 0.8, 2.5, 14);
+      const herk = 0.0028 * AS.herkkyys / 100;
+      this.camYaw -= inp.mouseDX * herk;
+      this.camPitch = clamp(this.camPitch + inp.mouseDY * herk * (AS.kaanteinen ? -1 : 1), -1.75, 1.25);
+      this.camDist = clamp(this.camDist + inp.wheel * 0.8 + ((inp.down('KamKaus') ? 1 : 0) - (inp.down('KamLahi') ? 1 : 0)) * dt * 9, 2.5, 14);
       if (inp.down('ArrowLeft')) this.camYaw += dt * 2;
       if (inp.down('ArrowRight')) this.camYaw -= dt * 2;
       if (inp.down('ArrowUp')) this.camPitch = clamp(this.camPitch + dt, -1.75, 1.25);
@@ -1468,7 +1474,8 @@ class Game {
       v.applyAxisAngle(right, Math.min(skyLook, Math.PI / 2 - Math.asin(Math.max(-1, Math.min(1, v.y))) - 0.02));
       this.camera.lookAt(cam.x + v.x, cam.y + v.y, cam.z + v.z);
     }
-    if (this.maahiset?.scareT > 0) {   // maahinen säikäytti: lyhyt hätkähdys
+    if (this.maahiset?.scareT > 0 && AS.rauha) this.maahiset.scareT = Math.max(0, this.maahiset.scareT - dt);
+    else if (this.maahiset?.scareT > 0) {   // maahinen säikäytti: lyhyt hätkähdys
       const k = this.maahiset.scareT = Math.max(0, this.maahiset.scareT - dt), a = k * k * 0.22;
       this.camera.rotateX(Math.sin(k * 70) * a); this.camera.rotateZ(Math.cos(k * 53) * a);
     }
@@ -1479,14 +1486,22 @@ class Game {
     // käynnistysruutu pois, kun valikko ja maailma sen takana ovat piirtyneet muutaman kerran (varjostimet käännetty)
     if (this.bootFrames !== -1 && ++this.bootFrames > 4) { this.bootFrames = -1; window.sarajaSplash?.done(); }
     if (this.touch) this.touch.update();
+    // kuvataajuuden katto: liian aikaisin tullut kuva jätetään väliin (kello jatkaa, joten aika ei katoa)
+    if (AS.katto) {
+      const t = performance.now(), v = 1000 / AS.katto;
+      if (t < (this.seurKuva || 0) - 2) return;
+      this.seurKuva = Math.max((this.seurKuva || 0) + v, t);
+    }
     const rawDt = this.clock.getDelta(), dt = Math.min(rawDt, 0.05);
+    this.kuvia = (this.kuvia || 0) + 1; this.kuvaAika = (this.kuvaAika || 0) + rawDt;
+    if (this.kuvaAika > 0.5) { this.fps = this.kuvia / this.kuvaAika; this.kuvia = this.kuvaAika = 0; if (AS.fps) this.fpsEl.textContent = `${Math.round(this.fps)} kuvaa/s`; }
     this.adaptRes(rawDt);
     const inp = this.input;
-    if (inp.consume('KeyP')) { this.pixelScale = this.pixelScale >= 4 ? 1 : this.pixelScale + 1; this.resize(); this.ui.toast(`Pikselikoko: ${this.pixelScale}`); }
-    if (inp.consume('KeyN')) this.ui.toast(this.sfx.toggleMute() ? 'Äänet pois (N)' : 'Äänet päällä');   // M avaa kartan
+    if (inp.consume('KeyP')) { aseta('pikselit', AS.pikselit % 4 + 1); this.ui.toast(`Pikselikoko: ${AS.pikselit}`); }
+    if (inp.consume('KeyN')) this.ui.toast(this.sfx.toggleMute() ? `Äänet pois (${vihjeSana('aanet')})` : 'Äänet päällä');
     if (inp.consume('KeyO')) this.ui.toggleSettings();
     if (inp.consume('F2') || inp.consume('Backquote')) this.dev.toggle();
-    if (inp.consume('KeyG')) this.setQuality(!this.quality);
+    if (inp.consume('KeyG')) this.ui.toast(vaihdaKevyt() ? 'Kevyt grafiikka' : 'Grafiikka omilla asetuksilla');
     wind.value += dt;
     flameTime.value += dt;   // liekkien lepatus (flame.js)
     grassPhase.value = (grassPhase.value + dt * (1.9 + windState.value.z * 2.5)) % 6283.1853;   // 1000 x 2pi
@@ -1507,7 +1522,8 @@ class Game {
     const far = cave.k === 1 ? 90 : 800;   // syvällä luolassa maanpinnan maisemaa ei piirretä
     if (this.camera.far !== far) { this.camera.far = far; this.camera.updateProjectionMatrix(); }
     this.sky.sun.shadow.autoUpdate = cave.k < 1;
-    this.sky.fogMul = this.dev.fogMul;
+    const nk = NAKYVYYS[AS.nakyvyys] / 5;
+    this.sky.fogMul = this.dev.fogMul * (nk < 1 ? Math.pow(nk, -1.5) : Math.pow(nk, -0.5));   // lyhyemmällä näkyvyydellä sumu peittää maiseman reunan
     this.sky.update(this.paused ? 0 : dt * this.dev.timeScale, this.player.pos, this.camera);
     this.weather.update(this.paused ? 0 : dt, this.sky, this.camera.position, windState.value);
     if (cave.k > 0.6 && this.weather.rain) this.weather.rain.lines.visible = false;
@@ -1535,12 +1551,13 @@ class Game {
     // päävalikon kuvat peittävät 3D-näkymän: piirretään vain harvoin (maailma latautuu taustalla, säästää akkua)
     if (this.state === 'intro' && this.introCover) { inp.endFrame(); return; }   // video peittää: ei piirretä
     if (this.state === 'menu' && (this.menuFrame = (this.menuFrame || 0) + 1) % 30) { inp.endFrame(); return; }
+    this.renderer.toneMappingExposure = this.exposure * AS.kirkkaus / 100;
     if (this.quality) {
       try { this.post.render(this.scene, this.camera, this.sky); this.renderStats = this.post.sceneTris; }
       catch (e) {
         // Jos raskas renderöinti kaatuu tällä näytönohjaimella, vaihdetaan kevyeen tilaan eikä jäädä mustaan ruutuun
         reportError('Korkea grafiikka kaatui, vaihdettiin kevyeen tilaan: ' + (e && e.message));
-        this.setQuality(false);
+        aseta('jalki', false);
       }
     } else { this.renderer.render(this.scene, this.camera); this.renderStats = this.renderer.info.render.triangles; }
     this.sfx.setMuffle(this.isUiOpen());

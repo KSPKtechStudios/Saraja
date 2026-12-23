@@ -9,6 +9,7 @@ import ukkoYlijumala from '../assets/menu/ukko_ylijumala.webp';
 import vainamoisenLahto from '../assets/menu/vainamoisen_lahto.webp';
 import { MENU_VOL } from './audio.js';
 import { ACHIEVEMENTS } from './achievements.js';
+import { A } from './asetukset.js';
 import cinzel600 from '../assets/fonts/cinzel-latin-600-normal.woff2';
 import cinzel700 from '../assets/fonts/cinzel-latin-700-normal.woff2';
 import garamondIt from '../assets/fonts/eb-garamond-latin-400-italic.woff2';
@@ -191,7 +192,7 @@ export class Menu {
     this.sel = id;
   }
   key(e) {
-    if (!this.active || !this.$('settings').classList.contains('hidden') || document.activeElement?.id === 'seed-input') return;
+    if (!this.active || this.g.ui.asetukset.auki || document.activeElement?.id === 'seed-input') return;
     const ids = this.buttons[this.list].filter((id) => this.$(id).style.display !== 'none');
     let i = ids.indexOf(this.sel);
     if (e.code === 'ArrowDown' || e.code === 'KeyS') { this.select(ids[(i + 1) % ids.length]); this.hoverSound(); e.preventDefault(); }
@@ -231,7 +232,8 @@ export class Menu {
     const p1 = `translate(${(-Math.cos(a) * d).toFixed(2)}%, ${(-Math.sin(a) * d * 0.6).toFixed(2)}%)`;
     const T = (SHOW + FADE * 2) * 1000, fl = s.flip ? ' scaleX(-1)' : '';
     el.getAnimations().forEach((x) => x.cancel());
-    el.animate([{ transform: `scale(${z0}) ${p0}${fl}` }, { transform: `scale(${z1}) ${p1}${fl}` }], { duration: T, easing: 'linear', fill: 'forwards' });
+    const liike = A.rauha ? [{ transform: `scale(1.02)${fl}` }, { transform: `scale(1.02)${fl}` }] : [{ transform: `scale(${z0}) ${p0}${fl}` }, { transform: `scale(${z1}) ${p1}${fl}` }];
+    el.animate(liike, { duration: T, easing: 'linear', fill: 'forwards' });
     el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: (first ? 2.2 : FADE) * 1000, easing: 'ease-in-out', fill: 'forwards' });
     if (!first) prev.animate([{ opacity: 1 }, { opacity: 0 }], { duration: FADE * 1000, delay: FADE * 600, easing: 'ease-in', fill: 'forwards' });
     this.caption(s.name, s.fact);

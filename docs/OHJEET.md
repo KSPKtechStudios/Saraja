@@ -736,3 +736,5 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
      tikku, jonka päässä liha sitten roikkuu."
 358. "Joo julkaise vaan. Seuraavaksi otat asiaksesi kunnollisen asetusmenun peliin. Sellainen oikeasti hyödyllinen: grafiikkapresetit,
      kontrollien muuttaminen, äänisettingsit yms. Oikeasti hyvä, ettei ole aivan köppänen." (0.101.9 julkaistu.)
+359. "Korvaa 'huippu'-asetus nimellä 'ultra'." (grafiikan ylin taso)
+360. "Mobiilia ei tarvitse enää ottaa huomioon, ei jaksa sitä." Uudet asiat tehdään ja testataan vain tietokoneelle.

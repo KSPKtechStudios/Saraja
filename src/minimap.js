@@ -5,6 +5,7 @@
 // Tilavaikutukset (märkä, tulen lämpö) ovat pyöreinä kuvakkeina kartan vasemmalla alakaarella kuten ruokabonukset:
 // kehä näyttää jäljellä olevan ajan. Nimi näkyy kuvakkeen vieressä muutaman sekunnin, kun vaikutus alkaa, ja
 // aina, kun osoitin on kuvakkeen päällä.
+import { A, onAsetus } from './asetukset.js';
 import { Canvas, clamp, shade, bronzeCol, woodCol, normalOf, pixelize } from './hud.js';
 import { WORLD_RADIUS } from './terrain.js';
 import { drawMark, FCELL, TILE } from './map.js';
@@ -192,11 +193,13 @@ export class MiniMap {
     this.t = 0;
     this.layout();
     addEventListener('resize', () => this.layout());
+    const nayta = () => root.classList.toggle('poissa', !A.minikartta); nayta();
+    onAsetus((k) => { if (!k || k === 'hud') this.layout(); if (!k || k === 'minikartta') nayta(); });
   }
 
   layout() {
     const touch = document.body.classList.contains('touch');
-    const K = touch ? (innerHeight < 430 ? 1.25 : 1.6) : innerWidth >= 2200 ? 3 : 2;
+    const K = (touch ? (innerHeight < 430 ? 1.25 : 1.6) : innerWidth >= 2200 ? 3 : 2) * A.hud / 100;
     const P = Math.min(4, K * Math.min(2, Math.max(1, devicePixelRatio || 1)));
     if (K === this.K && P === this.P) return;
     this.K = K; this.P = P;
@@ -252,7 +255,7 @@ export class MiniMap {
     this.updFx(effects);
     if (this.t > 0) return;
     this.t = 1 / 15;
-    this.draw();
+    if (A.minikartta) this.draw();
   }
 
   draw() {
