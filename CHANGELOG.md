@@ -2,7 +2,7 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
-## [Julkaisematon]
+## [0.101.6] — 2026-12-23
 ### Lisätty
 - **Puumiekka:** nopea kolmen iskun sarja, oma torjunta ja muita aseita pidempi aika oikea-aikaiseen torjuntaan.
 - **Puukilpi:** torjuu 92 % iskusta ja kuluttaa vähemmän kestävyyttä. Paljain käsin sillä voi työntää.

@@ -2,26 +2,26 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
-## 2026-12-23 — Pelin tekstit arkisiksi (julkaisematon, ohjeet 341-342)
+## 2026-12-23 — Pelin tekstit arkisiksi (v0.101.6, ohjeet 341-343)
 - Kaikki esineiden, rakennusosien, saavutusten, vinkkien, ilmoitusten ja siunausten tekstit kirjoitettiin uudestaan. Esineiden iskulauseet (`tag`) poistettiin kokonaan. Päävalikko, sen intro ja jumalien säkeet jätettiin.
-- **Tyyli jatkossa (käyttäjän esimerkit ohjeessa 342):** kuvaus kertoo, mitä esine on, asiallisesti mutta pienellä luonteella. Vaihtele: joskus kaksi sanaa, joskus toteamus, joskus kuiva huumori. Ei käyttöohjeita eikä töksähteleviä käskyjä (ensimmäinen yritys), ei mietelauseita tai runollisia vertauksia (vanhat tekstit). Näppäimet ja luvut näkyvät muualla.
+- **Tyyli jatkossa (käyttäjän esimerkit ohjeessa 342):** kuvaus kertoo, mitä esine on, asiallisesti mutta pienellä luonteella. Vaihtele: joskus kaksi sanaa, joskus toteamus, joskus kuiva huumori. Ei käyttöohjeita eikä töksähteleviä käskyjä (ensimmäinen yritys), ei mietelauseita tai runollisia vertauksia (vanhat tekstit). Näppäimet ja luvut näkyvät muualla. Saavutukset ovat totisia, ilman vitsejä (ohje 343).
 - Samalla korjattiin väärät tiedot: F ei enää syö, Tapio ja Mielikki antavat +30 (ei +50), Mielikki vahvistaa lihaa 25 % (ei marjoja).
 
-## 2026-12-23 — Hirvensarvikilpi (julkaisematon, ohjeet 336-338)
+## 2026-12-23 — Hirvensarvikilpi (v0.101.6, ohjeet 336-338)
 - Malli `src/sarvikilpi.js`: neljä tervattua runkoa hiilletyin päin, ja kaksi `antlerTris`-sarvea ristissä edessä, piikit ulos ja eteen. Sarvet ovat eri paria (`HORNS`: koko, kallistus, kierto, kaarevuus, haarat), ja sidokset lasketaan niiden keskilinjasta. Ensimmäisessä versiossa oli piirretty hirven naama: käyttäjä halusi tuiman, ei hassun. Resepti puu 4, sarvi 2, ja hirvi antaa sarviparin 38 % todennäköisyydellä (`rare`, `src/animals.js`; ennen aina 1 sarvi, ohjeet 339-340).
 - `KILVET` ja `isKilpi` (`src/kilpi.js`), `player.shieldK` kertoo, kumpi kilpi on käytössä. Uusi kilpi: malli `SHIELD_MODELS`-tauluun (`src/player.js`) ja asennot `src/kilpi.js`:ään.
 - Pitkällä kilvellä on oma kantoasento: riippuvassa kädessä se kääntyi poikittain. Torjunnassa kyykistytään sen taakse, ja isku on rynnäkkö sarvet edellä.
 - Valtti `WEAPONS.piikit`: kilpeen osunut lyöjä menettää 10. Vahinko annetaan seuraavassa kuvassa `damage`-kutsun viidennen parametrin `by` kautta (hiisi, susi, maahinen).
 - Selässä olevan kilven läpi näkyi ihoa myös puukilvessä: kilpi siirrettiin 5 cm ulommas.
 
-## 2026-12-22 — Käsien korjaus ja työkalujen omat speksit (julkaisematon, ohjeet 334-335)
+## 2026-12-22 — Käsien korjaus ja työkalujen omat speksit (v0.101.6, ohjeet 334-335)
 - Vika: nostossa vasen käsi kulki kaulan läpi, olkapää litistyi ja käsi irtosi varresta. Pienet kuvat kahdesta suunnasta eivät paljastaneet sitä: tarkista asennot läheltä neljästä suunnasta.
 - Louhinta `src/louhinta.js`, kvartsikirveen ja hakun taisteluiskut `src/kaksin.js`: vasen käsi pysyy tyvessä ja oikea liukuu nostossa terää kohti. Entiset `CLEAVES`, `SPIKES` ja `MINE` poistettiin.
 - Jousi: koko vartalo kääntyy kylki edelle (`bowH`), jousikäsi on suorana tähtäyslinjalla kaikissa kulmissa ja kädet laskevat samaa reittiä kuin nousivat (ennen vetokäsi hyppäsi 30 cm yhdessä ruudussa).
 - Työkalut `src/tyokalut.js`: teho, kesto, teroitus ja työvaltti. Kuluma on ruudun kentässä `w` ja säilyy tallennuksessa, kirstussa ja maassa. Vain työisku kuluttaa.
 - Taisteluvaltit poistettiin työkaluilta (kirveet, hakku, lapio, kuokka, soihtu, vasara). Lapio osuu taas yhteen kohteeseen.
 
-## 2026-12-22 — Puuttuvat iskut, mittarit ja valtit (julkaisematon, ohjeet 332-333)
+## 2026-12-22 — Puuttuvat iskut, mittarit ja valtit (v0.101.6, ohjeet 332-333)
 - Keihäs `src/spearfight.js`, jousi `src/bowfight.js`, kirveet ja hakku `HACKS`, `CLEAVES`, `SPIKES`, `MINE` (`src/torchfight.js`), torjunnat `GUARDS` (`src/axe.js`).
 - `workTarget` (`src/main.js`) valitsee iskun: puu tai kivi edessä eikä olentoja lähellä = työisku, muuten taisteluisku. Kiven louhinta 1,9 s isku (`louhi`, ennen 1,25 s).
 - Hakun louhinta oli kirveen hakkuuta ja jäi kasvojen eteen: nyt oma avainnus, jossa vauhti vaihtuu vain hakun ollessa paikallaan.
@@ -29,7 +29,7 @@ Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi
 - Valtit `src/valtti.js`. Mitattu pelissä jokaisen ehto päällä ja pois; lapio osuu kolmeen suteen, miekka yhteen.
 - Reppu: aseiden kuvaukset enintään kaksi riviä, jotta mittarit ja valtti mahtuvat.
 
-## 2026-12-22 — Tier 1 -esineet ja vasen käsi (julkaisematon, ohjeet 330-331)
+## 2026-12-22 — Tier 1 -esineet ja vasen käsi (v0.101.6, ohjeet 330-331)
 - Mallit: `src/sword.js`, `src/shield.js`, `src/digtools.js` (apuna `src/loft.js`). Asennot: `src/kilpi.js`, miekan sarja ja kuokka `src/torchfight.js`.
 - Vasen käsi on yksi tieto, `player.left` (tallennuksessa `vasen`). `toggleLeft` ja `leftSlot` (`src/main.js`). `selectedItem()` palauttaa null, kun ainoa valittu esine on vasemmassa kädessä.
 - Kun molemmat kädet ovat varatut (`TWO_HANDED`, uinti, nylkeminen), kilpi on selässä ja soihtu poissa ilman valoa.
