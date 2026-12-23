@@ -19,7 +19,7 @@ Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytä
 ### Muutettu
 - Ase tekee saman vahingon kaikkiin. Eläinten, susien ja maahisten kestoa nostettiin samassa suhteessa.
 - Torjunnan teho riippuu aseesta: nyrkit 50 %, puukko 45 %, nuija ja keihäs 75 %, puumiekka 80 %, kilpi 92 %.
-- Hirvestä saa kaksi sarvea yhden sijaan.
+- Hirven sarvet irtoavat ehjinä vain noin joka neljännestä hirvestä. Silloin niitä saa kaksi.
 - F ei enää syö. Ruoka syödään numeronäppäimellä tai repussa hiiren oikealla.
 
 ## [0.101.5] — 2026-12-22

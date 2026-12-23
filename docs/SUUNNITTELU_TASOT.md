@@ -21,7 +21,7 @@ raaka-aineen saaminen vaatii edellisen tason työkaluilla tehtyä työtä, ei pe
 | 1 | | nuija | nopea taisteluase |
 | 1 | | puumiekka | helpoin oikea-aikainen torjunta (0,36 s), kevyt sarja; heikompi kuin nuija |
 | 1 | | puukilpi | torjuu lähes kaiken vasemmalla kädellä, työntö |
-| 1 | | hirvensarvikilpi | raskas tornikilpi, sarvet satuttavat lyöjää; yhden hirven saaliista |
+| 1 | | hirvensarvikilpi | raskas tornikilpi, sarvet satuttavat lyöjää |
 | 1 | | kivilapio | maan kaivaminen (toiminto tulee myöhemmin) |
 | 1 | | kivikuokka | maan muokkaus ja viljely (toiminto tulee myöhemmin) |
 | 1 | | keihäs | pisin ulottuvuus, kova yksittäinen isku |
@@ -35,6 +35,8 @@ raaka-aineen saaminen vaatii edellisen tason työkaluilla tehtyä työtä, ei pe
 
 - **[PÄÄTETTY]** Vasen käsi (ohje 331): kilpi tai soihtu, F:llä tai repussa hiiren oikealla. Pikavalikko ohjaa vain oikeaa kättä. Kahden käden työkalun ajaksi kilpi menee selkään ja soihtu pois, joten valo tai suoja ja kova työkalu ovat valinta.
 - **[PÄÄTETTY]** Uusilla aseilla on oma isku ja torjunta. Lapiolta ja kuokalta niitä ei vaadita (ohje 331).
+
+- **[PÄÄTETTY]** Sarvet ovat harvinaisia (ohje 339): hirvi antaa parin noin joka neljäs kerta, muulloin ei yhtään. Peurasta ei saa sarvia. Sarviesineiden pitää tuntua ansaituilta.
 
 ## Aseiden mittarit ja valtit (ohje 333)
 - **[PÄÄTETTY]** Jokaisella aseella on samat neljä mittaria (vahinko, nopeus, ulottuvuus, torjunta) ja yksi oma valtti, jota muilla ei ole. Vahinko on sama kaikkiin kohteisiin.
