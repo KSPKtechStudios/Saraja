@@ -8,12 +8,13 @@ Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytä
 - **Kilpi:** käsi ei enää mene kilven läpi. Valittu kilpi on oikeassa kädessä, ja F siirtää sen vasempaan.
 - **Keihäs, jousi, hakku, lapio ja kuokka:** kädet eivät taivu oudosti, eikä mikään kulje pään läpi. Lapiota pidetään poikkikahvasta.
 - **Hakkaaminen:** kirves, hakku, lapio ja kuokka nousevat osumasta suoraan seuraavaan iskuun. Kädet laskeutuvat vasta, kun lopetat.
+- **Kilven työntö:** kyynärvarsi ei enää tule levyn läpi, kun kilpi palaa kyljelle.
 - **Kirveen ja nuijan ylälyönti:** vasen käsivarsi ei enää kulje parran läpi.
 
 ### Muutettu
 - **Vasara:** isku on yhtenäinen ja nopeampi, eikä vasara pysähdy ylös.
 - **Yö:** ruohon, puiden ja ihon värit erottuvat selvästi paremmin.
-- **Lyönnit ovat nopeampia:** nuija, soihtu, miekka, puukko, kirveet, keihäs, hakku, lapio ja kuokka. Kestävyyttä kuluu vähemmän.
+- **Lyönnit ovat nopeampia kaikilla aseilla ja työkaluilla:** nosto on ripeä ja osuma tulee aiemmin. Myös louhinta ja jousen veto nopeutuivat. Kestävyyttä kuluu vähemmän.
 - **Huti:** hahmo ei enää astu eteenpäin, ja uuden iskun saa noin puolet nopeammin.
 - **Jänikset:** pako on hitaampi (4,5 m/s), loikat ovat matalia ja pitkiä, ja jänis ojentuu ja kerääntyy laukatessa.
 - **Äänet:** viuhahdus on hyvin hiljainen, ja kaikki iskuäänet ovat hiljaisempia.

@@ -12,7 +12,7 @@ export const VARSI = { kivipuukko: 1.95, kivikirves: 2.1, hiottukirves: 2.1, sar
   puumiekka: 1.85, kivilapio: 2.0, kivikuokka: 2.1, vasara: 2.05, jousi: 1.7, puukilpi: 1.25, sarvikilpi: 1.3 };
 // rento käsi: koukku kasvaa etusormesta pikkusormeen [tyvi, keski, kärki]
 const RENTO = [[0.2, 0.32, 0.18], [0.27, 0.38, 0.2], [0.33, 0.44, 0.22], [0.38, 0.5, 0.24]];
-const RAJA = [1.6, 1.85, 1.2];
+const RAJA = [1.6, 1.85, 1.3];
 // peukalo [sormien suunta, etusormen puoli, kämmenen puoli]
 const PEUKALO = [[0.8, 0.42, 0.42], [0.93, 0.2, 0.3], [0.97, 0.05, 0.22]];
 
@@ -71,7 +71,7 @@ export function sormet(rp, w, r, auki, dt) {
         const [cx, cy] = kesk(L[0].k); let x = L[0].x, y = L[0].y, a = 0;
         for (let i = 0; i < 3; i++) {   // jokainen nivel kääntyy, kunnes luu sivuaa vartta
           const dx = cx - x, dy = cy - y, d = Math.hypot(dx, dy); let t = Math.atan2(dy, dx); if (t < a - 1) t += Math.PI * 2;
-          t -= Math.asin(Math.min(1, rad / d)); const g = a + cl(t - a, 0, RAJA[i]); a = g;
+          t -= Math.asin(Math.min(1, rad / d)); if (i === 2) t += 0.5 * (1 - nyrkki); const g = a + cl(t - a, 0, RAJA[i]); a = g;
           x += Math.cos(a) * L[i].len; y += Math.sin(a) * L[i].len;
           L[i].a = a;
         }

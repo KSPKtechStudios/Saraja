@@ -2,6 +2,33 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
+## 2026-12-23 — Kaikki aseet ja työkalut läpi: havainnot (julkaisematon, ohje 353)
+Verrattu julkaistuun 0.101.7:ään. Kesto = `WEAPONS.t` (s). Osuma = aika napista osumaan pelissä mitattuna, nyt. Läpimenot mitattu käden, sormien ja esineen kärkipisteistä vartaloa, toista kättä, kilpeä ja vartta vasten levossa, iskussa, torjunnassa ja kävelyssä.
+
+| Esine | Kesto ennen -> nyt | Osuma nyt | Havainto 0.101.7:ssä | Nyt |
+|---|---|---|---|---|
+| Nyrkit | 0,55 -> 0,55 | 0,18 | oikea käsi leuan sisällä 2,4 cm, rytmi hyvä | käsi irti leuasta, hipaisee toista kyynärvartta 1,9 cm |
+| Kivipuukko | 0,56 -> 0,48 | 0,32 | sormet solmussa | puhdas |
+| Nuija | 0,92 -> 0,68 | 0,43 | vasen kyynärvarsi pään läpi 4,2 cm | puhdas |
+| Puumiekka | 0,72 -> 0,54 | 0,32 | hieman hidas, ei läpimenoja | nopeampi |
+| Soihtu | 0,84 -> 0,56 | 0,33 | hidas huitaisu | nopeampi |
+| Kivikirves | 1,25 -> 0,82 | 0,52 | pitkä nosto, kyynärvarsi pään läpi 4,8 cm, kädet laskeutuivat iskujen välissä | hipaisu alle 3 cm yhden kuvan ajan |
+| Kvartsikirves | 1,25 -> 0,82 | 0,52 | kyynärvarsi vartalon läpi 5,6 cm | puhdas |
+| Sarvihakku, taistelu | 1,25 -> 0,84 | 0,50 | kyynärvarret vartalon läpi 6,5 cm | hipaisu 1,3 cm |
+| Sarvihakku, louhinta | 1,9 -> 1,45 | | pysähdys selän takana | lyhyempi, yhä painava |
+| Keihäs | 1,25 -> 0,80 | 0,47 | ranne taittui, varsi vartalon läpi 2,6 cm | puhdas |
+| Jousi | 1,04 -> 0,88 | veto 0,54 | käsi pään läpi 3,4 cm, kaari kyljen läpi 3,6 cm | pää puhdas, kaari hipaisee kylkeä alle 2 cm kävellessä |
+| Kivilapio | 1,2 -> 0,86 | 0,50 | varsi vartalon läpi 7,3 cm | puhdas |
+| Kivikuokka | 1,25 -> 0,88 | 0,52 | kyynärvarsi vartalon läpi 6,7 cm, vasen käsi irtosi | hipaisu 1,7 cm |
+| Puukilpi | 0,75 -> 0,58 | | nyrkki kilven läpi levossa | puhdas; koskettaa vain käsihihnaa |
+| Hirvensarvikilpi | 1,05 -> 0,80 | | nyrkki liian lähellä levyä | puhdas |
+
+- **Rytmi (`swingPace`, `src/axe.js`):** nosto kulkee alussa 1,8-kertaista vauhtia, isku tasaisesti ja palautus 1,2-kertaista. Koko kesto pysyy `WEAPONS.t`:nä. Kirveen pysähdys ylhäällä lyheni (`HOLD` 0,72 -> 0,65).
+- **Yläraja:** nuija 0,62 ja puukko 0,44 kokeiltiin ja hidastettiin takaisin: puukolla tuli 3 iskua sekunnissa, ja nuija oli jo kerran liian nopea (ohje 315).
+- **Sormet:** kiinni vasta, kun käsi on varrella, ja sormenpää kaartuu varren ympäri. **Kilpi:** `S.taka` estää rannetta taipumasta niin, että kyynärvarsi tulisi levyn läpi (`shieldArm`).
+- Vahinko iskua kohti on ennallaan, joten vahinko sekunnissa kasvoi. Vihollisten kestävyys kannattaa katsoa pelattaessa.
+- Jää: sormien iho painuu varteen enintään 2 cm iskun huipulla, ja kyynärvarren kierto on yhä 97-98 astetta keihäässä ja kuokassa ja 92 louhinnassa (tavoite alle 90).
+
 ## 2026-12-23 — Kädet, otteet ja jatkuva hakkaaminen (julkaisematon, ohjeet 349-352)
 - **Sormet (`src/sormet.js`, uusi):** asennot lasketaan luurangon perusasennosta esineen varren paksuuden mukaan (`VARSI`). Ennen koukku lisättiin animaation valmiiksi koukistettujen sormien päälle, ja siitä tuli solmu.
 - **Kilpi:** kahva oli ranteen kohdalla ja levy liian lähellä. Nyt nyrkki on kahvassa, levy kauempana, ja puukilvellä on oma kantoasento. `shieldSd` kertoo käden (1 = oikea), `shield2` on toinen kilpi.

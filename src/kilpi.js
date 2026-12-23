@@ -62,6 +62,7 @@ export function shieldPose(rp, facing, block, ready, bash, hit, clock, k, own = 
   const br = Math.sin(clock * 2) * 0.005 * block;
   S.p = [S.p[0] - 0.1 * hit * block, S.p[1], S.p[2] + br - 0.03 * hit * block]; S.h = [S.h[0] - 0.22 * hit * block, S.h[1], S.h[2]];
   if (sd) for (const n of ['p', 'f', 'h']) S[n] = [S[n][0], -S[n][1], S[n][2]];
+  S.taka = -0.17;
   shieldArm(rp, facing, w, S, clock, sd);
 }
 

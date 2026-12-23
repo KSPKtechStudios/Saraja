@@ -728,3 +728,4 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
 350. "Keihäsanimaatiossa käsi taipuu oudosti. Sama jousipyssyssä, ja lisäksi käsi menee ukon pään läpi. Hakun animaatio on ihan bugissa."
 351. "Kun hakkaa puuta kirveellä, on typerää, että ukko aina animaatioiden välissä pysähtyy tumput suoriksi ja sitten taas jatkaa."
 352. "Mustavalkoisuus on yöllä edelleen liian rajua."
+353. "En ole oikein tyytyväinen aseiden ja työkalujen animaatioihin, niin käy ne kaikki läpi, korjaa tarvittaessa ja tee niistä havainnot. Animaatiot ovat liian hitaita ja kömpelöitä, mutta ne eivät saa olla sellaisia typeriä, liian nopeita. Monessa sormet ja kädet menevät asioista läpi, korjaa ne."

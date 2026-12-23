@@ -1096,10 +1096,18 @@ export function shieldArm(rp, facing, w, S, clock, sd = 0, D = null) {   // D = 
   const F = bodyFrame(rp, facing), H = makeHull(rp, F, facing); D ||= F;
   const dir = (a) => new THREE.Vector3().addScaledVector(D.FB, a[0]).addScaledVector(D.side, a[1]).addScaledVector(D.U, a[2]);
   const f = dir(S.f).normalize(), h = dir(S.h); h.addScaledVector(f, -h.dot(f)).normalize();
-  const q = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(f, h, new THREE.Vector3().crossVectors(f, h))
-    .multiply(new THREE.Matrix4().makeBasis(axes.f, axes.k, new THREE.Vector3().crossVectors(axes.f, axes.k)).transpose()));
-  const g = F.M.clone().add(dir(S.p)), wr = g.clone().sub(axes.grip.clone().multiplyScalar(hand.getWorldScale(new THREE.Vector3()).x).applyQuaternion(q));
-  placeArm(up, lo, hand, rp.laTw[sd], wr, q, axes, save[2], F, sd ? 1 : -1, 0, 0, H, g, S.k ? dir(S.k) : null);
+  const loc = new THREE.Matrix4().makeBasis(axes.f, axes.k, new THREE.Vector3().crossVectors(axes.f, axes.k)).transpose(), g = F.M.clone().add(dir(S.p)), hs = hand.getWorldScale(new THREE.Vector3()).x;
+  const aseta = () => {
+    const q = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(f, h, new THREE.Vector3().crossVectors(f, h)).multiply(loc));
+    placeArm(up, lo, hand, rp.laTw[sd], g.clone().sub(axes.grip.clone().multiplyScalar(hs).applyQuaternion(q)), q, axes, save[2], F, sd ? 1 : -1, 0, 0, H, g, S.k ? dir(S.k) : null);
+    return q;
+  };
+  let q = aseta();
+  if (S.taka != null) for (let i = 0; i < 2; i++) {   // kilpi on rystysten puolella: taaksepäin taipunut ranne painaisi kyynärvarren levyn läpi
+    lo.updateMatrixWorld(true); const d = hand.getWorldPosition(new THREE.Vector3()).sub(lo.getWorldPosition(new THREE.Vector3())).normalize();
+    const pal = axes.palm.clone().applyQuaternion(q), yli = Math.atan2(d.dot(pal), d.dot(f)) - S.taka; if (yli < 0.01) break;
+    const c = Math.cos(yli), s = Math.sin(yli); f.multiplyScalar(c).addScaledVector(pal, s).normalize(); h.addScaledVector(f, -h.dot(f)).normalize(); q = aseta();
+  }
   list.forEach((b, i) => { if (!b) return; const r = b.quaternion.clone(); b.quaternion.copy(save[i]).slerp(r, w); });
   up.updateMatrixWorld(true);
 }

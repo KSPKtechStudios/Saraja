@@ -370,7 +370,7 @@ Kuu on kalevalainen tulkinta: kultainen tai hopeinen, "kumottava" elävä kiekko
 ## Jokaisella esineellä oma torjunta ja isku (ohjeet 303 ja 304)
 - Tavoite: jokaisella kädessä pidettävällä esineellä on oma torjunta- ja lyöntianimaatio. Tehdään yksi kerrallaan.
 - Kirveen torjunta (ohje 312, kivikirves ja kvartsikirves): varsi vinossa rinnan edessä kaksin käsin, oikea käsi varren tyvessä ja vasen terän alla, terä vihollista kohti. Eri näköinen kuin nuijan vaakasuora torjunta. Oikea käsi liukuu tyveen torjunnan ajaksi (`gripR` / `GUARDS`, `src/axe.js`).
-- Valmiina: nuijan torjunta (poikittain edessä kaksin käsin) ja nopeampi isku (0,74 s, ohje 348), vasaran oma rakennusisku, soihdun ja kivipuukon isku ja torjunta.
+- Valmiina: nuijan torjunta (poikittain edessä kaksin käsin) ja nopeampi isku (0,68 s, ohjeet 348 ja 353), vasaran oma rakennusisku, soihdun ja kivipuukon isku ja torjunta.
 - Nuijan isku (ohje 318): kirveen puunhakkuuliike ei toiminut nopeana, joten nuijalla on oma sarja (`MAULS`, `src/torchfight.js`): viisto isku suoraan olalta, takakämmenellä takaisin ja kaksin käsin ylhäältä. Muut esineet käyttävät toistaiseksi kirveen iskua ja nyrkkisuojaa.
 - Jonossa: kirveiden taisteluisku, sarvikuokka, keihäs, jousi.
 - Torjunta-asennot ovat taulukossa `GUARDS` (`src/axe.js`), iskun kesto ja kestävyys taulukossa `WEAPONS` (`src/inventory.js`, `t` ja `st`).
@@ -442,3 +442,4 @@ Kuu on kalevalainen tulkinta: kultainen tai hopeinen, "kumottava" elävä kiekko
 - Isku ei koskaan siirrä hahmoa. Jalan saa ottaa tueksi eteen.
 - Kun työtä jatketaan pohjassa pidetyllä napilla, kädet eivät käy sivuilla iskujen välissä. Työkalu nousee osumasta suoraan seuraavaan iskuun.
 - Mikään ei kulje pään tai parran läpi: ei käsi, varsi, jänne eikä kilpi.
+- Rytmi (ohje 353): nosto on ripeä, isku painava ja palautus lyhyt, eikä ylhäällä seisota. Kevyt ase osuu noin 0,3 sekunnissa, raskas noin 0,5:ssä. Tätä nopeampi näyttää typerältä.
