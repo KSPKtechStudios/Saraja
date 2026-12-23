@@ -1,4 +1,4 @@
-// Hirvensarvikilpi (ohjeet 336-337): raskas tornikilpi, jonka edessä kaksi hirvensarvea on ristissä ottamassa iskun vastaan.
+// Hirvensarvikilpi (ohjeet 336-338): raskas tornikilpi, jonka edessä kaksi hirvensarvea on ristissä ottamassa iskun vastaan.
 // Low poly -malli ja 64 x 64 px pikselitekstuuri kuten puukilvessä (ei satunnaiskohinaa, valo ylävasemmalta).
 //
 // Malli: neljä halkaistua, tervattua runkoa, joiden päät on hiilletty koviksi. Kaksi vitsasidosta kiertää koko kilven. Sarvet
@@ -20,7 +20,6 @@ const PAL = {
   h: [[22, 19, 18], [36, 30, 27]],                                                                 // hiilletty pää
   v: [[70, 50, 28], [112, 82, 46], [150, 114, 66], [186, 148, 92]],                                 // vitsas
 };
-const CY = -0.108;   // sarvien risteyksen korkeus
 const FX = 36 / (2 * HALF), FY = 64 / (TOP - BOT);
 
 function texture() {
@@ -50,22 +49,31 @@ function texture() {
   });
 }
 
-// sarvi kilven eteen: s = 1 tyvi oikealla alhaalla ja latva vasemmalla ylhäällä (edestä), -1 peilikuva. roll = piikkien kierto eteen,
-// over = kuinka paljon sarvi nousee risteyksessä toisen yli
-const LEAN = 0.45, ROLL = 0.75;
-function horn(s, scale, at, over) {
-  const c = Math.cos(LEAN), n = Math.sin(LEAN), cr = Math.cos(ROLL), sr = Math.sin(ROLL);
-  return antlerTris(Infinity, { mid: true }).map((tri) => {
-    const q = tri.map(({ p, uv }) => {
-      let [x, y, z] = p.map((v) => v * scale);
-      [x, z] = [x * cr - z * sr, x * sr + z * cr];          // piikit ulospäin ja eteen
-      z += over * Math.exp(-(((y - 0.4) / 0.18) ** 2));
-      [x, y] = [x * c - y * n, x * n + y * c];
-      return { p: [(s > 0 ? x : -x) + at[0], y + at[1], z + at[2]], uv };
-    });
-    return s > 0 ? [q[0], q[2], q[1]] : q;
-  });
+// Sarvet kilven edessä, tarkoituksella eri paria (ohje 338). s = 1 tyvi oikealla alhaalla ja latva vasemmalla ylhäällä (edestä),
+// -1 toisin päin. k = koko, lean = kallistus, roll = piikkien kierto eteen (tw lisää sitä latvaa kohti), bow = rungon kaarevuus,
+// brow = kulmahaaran pituus, tine = oma keskihaara, over = kuinka paljon sarvi nousee risteyksessä toisen yli
+const HORNS = [
+  { s: 1, k: 1.52, lean: 0.5, roll: 0.62, tw: 0.35, bow: 0.012, brow: 1, over: 0, at: [0.2, -0.46, Z + 0.076] },
+  { s: -1, k: 1.27, lean: 0.36, roll: 1.0, tw: -0.9, bow: -0.05, brow: 0.62, over: 0.052, at: [-0.19, -0.4, Z + 0.07],
+    tine: [[-0.034, 0.3, 0.012, 0.0175], [-0.022, 0.325, 0.013, 0.015], [0.0, 0.345, 0.016, 0.0128], [0.032, 0.36, 0.018, 0.0108], [0.066, 0.378, 0.019, 0.0085], [0.095, 0.404, 0.018, 0.0058], [0.112, 0.436, 0.017, 0.0032], [0.118, 0.456, 0.017, 0.001]] },
+];
+function place(H, [x, y, z]) {
+  if (y < 0.26 && x > 0.034) { x = 0.034 + (x - 0.034) * H.brow; y = 0.075 + (y - 0.075) * (1 - (1 - H.brow) * Math.min(1, (x - 0.034) / 0.06)); }
+  const r = H.roll + H.tw * y, cr = Math.cos(r), sr = Math.sin(r);
+  [x, z] = [(x * cr - z * sr + H.bow * Math.sin(Math.min(1, y / 0.64) * Math.PI)) * H.k, (x * sr + z * cr) * H.k]; y *= H.k;
+  z += H.over * Math.exp(-(((y - 0.4) / 0.18) ** 2));
+  const c = Math.cos(H.lean), n = Math.sin(H.lean);
+  [x, y] = [x * c - y * n, x * n + y * c];
+  return [H.s * x + H.at[0], y + H.at[1], z + H.at[2]];
 }
+const horn = (H) => antlerTris(Infinity, { mid: true, tine: H.tine }).map((tri) => {
+  const q = tri.map(({ p, uv }) => ({ p: place(H, p), uv }));
+  return H.s > 0 ? [q[0], q[2], q[1]] : q;
+});
+// rungon keskilinja (antler.js beam) korkeudella y
+const axis = (H, y) => place(H, [y < 0.1 ? 0.005 : -0.036 * Math.sin(Math.min(1, (y - 0.1) / 0.44) * Math.PI), y, 0.008]);
+// risteyskohta: rungot samassa pisteessä
+const CROSS = (() => { let b = [9]; for (let u = 0.15; u < 0.5; u += 0.01) for (let v = 0.15; v < 0.5; v += 0.01) { const p = axis(HORNS[0], u), q = axis(HORNS[1], v), d = Math.hypot(p[0] - q[0], p[1] - q[1]); if (d < b[0]) b = [d, (p[0] + q[0]) / 2, (p[1] + q[1]) / 2]; } return b; })();
 
 let _s = null;
 export function makeAntlerShield() {
@@ -96,8 +104,11 @@ export function makeAntlerShield() {
     band(0.262, 0.035, 0.0085, 1); band(0.243, -0.02, 0.0085, 2); band(-0.452, -0.04, 0.0085, 3); band(-0.47, 0.02, 0.0085, 4);
     // sidokset: risteyksessä iso ristisidos, sarvien päissä pienet
     const tie = (x, y, a, l, h, r0 = 0.0085) => tris.push(...xf(prism([[-l, r0 * 0.9, 0, -h], [-l * 0.6, r0, 0, -h * 0.25], [0, r0, 0, 0], [l * 0.6, r0, 0, -h * 0.25], [l, r0 * 0.9, 0, -h]], 5, U(50), U(64), 0.3, 0.9, 0.3), { rz: a, t: [x, y, Z + 0.038 + h] }));
-    for (const o of [-0.014, 0, 0.014]) { tie(o, CY, Math.PI / 2 + o * 5, 0.085, 0.128, 0.0095); tie(0, CY + o, o * 5, 0.085, 0.133, 0.0095); }
-    for (const s of [-1, 1]) for (const o of [-0.011, 0.011]) { tie(s * 0.155, -0.335 + o * 1.3, Math.PI / 2 + s * LEAN + o * 9, 0.06, 0.084); tie(s * 0.104, 0.142 + o, Math.PI / 2 - s * LEAN + o * 9, 0.045, 0.066, 0.0075); }
+    const [, cx, cy] = CROSS;
+    for (const o of [-0.014, 0, 0.014]) { tie(cx + o, cy, Math.PI / 2 + 0.12 + o * 5, 0.085, 0.128, 0.0095); tie(cx, cy + o, 0.08 + o * 5, 0.085, 0.133, 0.0095); }
+    for (const H of HORNS) for (const [y, l, h, r0] of [[0.085, 0.06, 0.084, 0.0085], [0.43, 0.045, 0.066, 0.0075]]) for (const o of [-0.008, 0.008]) {
+      const a = axis(H, y + o - 0.01), b = axis(H, y + o + 0.01), p = axis(H, y + o); tie(p[0], p[1], Math.atan2(b[1] - a[1], b[0] - a[0]) + o * 9, l, h, r0);
+    }
     // takana poikkipuut, kahva ja hihna
     for (const [y, l, r] of [[0.19, 0.225, 0.05], [-0.2, 0.215, -0.04]]) tris.push(...xf(prism([[-l, 0.013], [-l + 0.02, 0.0185], [l - 0.02, 0.0175], [l, 0.012]], 5, U(36), U(45), 0.1, 0.9, 0.6), { rz: Math.PI / 2 + r, t: [0, y, Z - 0.016] }));
     tris.push(...prism([[-0.2, 0.012, 0, Z - 0.03], [-0.165, 0.0145, 0, Z - 0.032], [-0.065, 0.013, 0, 0], [0.065, 0.013, 0, 0], [0.16, 0.0145, 0, Z - 0.032], [0.195, 0.012, 0, Z - 0.03]], 6, U(36), U(45), 0.1, 0.9, 0.2));
@@ -105,7 +116,7 @@ export function makeAntlerShield() {
     tris.push(...loft(strap, (p, k, ri) => [51 + (k % 4 === 1 || k % 4 === 2 ? 11 : 0), ri * 6], [false, false]));
     _s = new THREE.Group();
     _s.add(new THREE.Mesh(flatGeo(tris), new THREE.MeshLambertMaterial({ map: texture(), flatShading: true, side: THREE.DoubleSide })));
-    _s.add(new THREE.Mesh(flatGeo([...horn(1, 1.45, [0.205, -0.45, Z + 0.074], 0), ...horn(-1, 1.4, [-0.205, -0.45, Z + 0.074], 0.05)]), antlerMaterial()));
+    _s.add(new THREE.Mesh(flatGeo(HORNS.flatMap(horn)), antlerMaterial()));
   }
   const m = _s.clone(); m.traverse((o) => { if (o.isMesh) o.castShadow = true; });
   m.name = 'sarvikilpi';

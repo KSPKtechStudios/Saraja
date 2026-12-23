@@ -2,8 +2,8 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
-## 2026-12-23 — Hirvensarvikilpi (julkaisematon, ohjeet 336-337)
-- Malli `src/sarvikilpi.js`: neljä tervattua runkoa hiilletyin päin, ja kaksi `antlerTris`-sarvea ristissä edessä, piikit ulos ja eteen. Ensimmäisessä versiossa oli piirretty hirven naama: käyttäjä halusi tuiman, ei hassun. Resepti puu 4, sarvi 2, ja hirvi antaa nyt 2 sarvea (ennen 1): yhdestä hirvestä saa yhden kilven.
+## 2026-12-23 — Hirvensarvikilpi (julkaisematon, ohjeet 336-338)
+- Malli `src/sarvikilpi.js`: neljä tervattua runkoa hiilletyin päin, ja kaksi `antlerTris`-sarvea ristissä edessä, piikit ulos ja eteen. Sarvet ovat eri paria (`HORNS`: koko, kallistus, kierto, kaarevuus, haarat), ja sidokset lasketaan niiden keskilinjasta. Ensimmäisessä versiossa oli piirretty hirven naama: käyttäjä halusi tuiman, ei hassun. Resepti puu 4, sarvi 2, ja hirvi antaa nyt 2 sarvea (ennen 1): yhdestä hirvestä saa yhden kilven.
 - `KILVET` ja `isKilpi` (`src/kilpi.js`), `player.shieldK` kertoo, kumpi kilpi on käytössä. Uusi kilpi: malli `SHIELD_MODELS`-tauluun (`src/player.js`) ja asennot `src/kilpi.js`:ään.
 - Pitkällä kilvellä on oma kantoasento: riippuvassa kädessä se kääntyi poikittain. Torjunnassa kyykistytään sen taakse, ja isku on rynnäkkö sarvet edellä.
 - Valtti `WEAPONS.piikit`: kilpeen osunut lyöjä menettää 10. Vahinko annetaan seuraavassa kuvassa `damage`-kutsun viidennen parametrin `by` kautta (hiisi, susi, maahinen).
