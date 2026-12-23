@@ -2,7 +2,7 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
-## [Julkaisematon]
+## [0.101.7] — 2026-12-23
 ### Lisätty
 - **Nyrkkien äänet:** oma huitaisu ja 16 erilaista osumaääntä, jotka vaihtelevat joka iskulla. Eläin, puu ja kivi kuulostavat erilaisilta.
 

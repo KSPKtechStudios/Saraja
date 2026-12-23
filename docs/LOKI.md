@@ -2,12 +2,12 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
-## 2026-12-23 — Nyrkkien äänet (julkaisematon, ohjeet 345-346)
+## 2026-12-23 — Nyrkkien äänet (v0.101.7, ohjeet 345-347)
 - `tools/leikkaa_iskut.py` leikkaa lähteen 16 iskuksi (`assets/audio/nyrkki_iskut.wav`, 0,3 s:n välein, 8 tummaa ja 8 kirkasta) ja huitaisuksi (`huitaisu.wav`). Voimakkuudet on tasattu.
 - `sfx.lyonti(aine, koko)`: arpoo iskun pussista (ei samaa peräkkäin) ja vaihtelee korkeutta, voimakkuutta ja sävyä. Elävään soivat kaikki 16, puuhun ja kiveen kirkkaat. Iso kohde soi matalammalta.
 - `sfx.nyrkki` on päällä vain nyrkin osuman ajan (`resolveSwing`), joten aseiden äänet ovat ennallaan.
 
-## 2026-12-23 — Työpöytä (julkaisematon, ohjeet 344-345)
+## 2026-12-23 — Työpöytä (v0.101.7, ohjeet 344-345)
 - `RECIPES`: `penkki: true` = vain työpöydällä, `vain: true` = tarkka puulaatu (jalopuuta ei voi tehdä jalopuusta). Rakennusosan tunnus on yhä `tyopenkki`, joten vanhat tallennukset toimivat.
 - Työpöytä avaa saman valmistuspaneelin (`invui.setBench`), omat reseptit ensin. Repussa otsikon vieressä lukee "Lisää työpöydällä", ja Löydöt-sivu merkitsee työpöydän reseptit. Teroitus onnistuu yhä repussa.
 

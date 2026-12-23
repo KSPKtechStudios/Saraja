@@ -722,3 +722,4 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
 344. "Edistyneet reseptit craftataan vasta työpöydällä. Käsin inventoryssä voidaan tehdä vain simppeleitä asioita, näistä esimerkkeinä nuija, vasara, kivikirves, puumiekka, jousipyssy, nuolet ja tuohiastia. Muut tehdään työpöydällä."
 345. "Puukko ja soihtu pitää kyetä tekemään käsin. Sitten parit äänet: lyöntiääniä, jotka kuuluvat aina, kun osuu johonkin nyrkein. Toisessa on vielä yli 20 sekuntia erilaisia variantteja, ja voit itsekin muokkailla ääniä, niin saadaan vielä enemmän variantteja tarpeen vaatiessa." (Tiedostot tulivat seuraavassa viestissä.)
 346. "Tässä äänet": Dragon Studio, Simple Whoosh (382724) ja storegraphic, Punch Sound (310523).
+347. "Hyvän kuuloinen. Laita sitä viuhahdusta hieman hiljaisemmalle ja julkaise." (0.101.7 julkaistu)

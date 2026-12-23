@@ -205,7 +205,7 @@ export class Sfx {
   }
   huitaisuNyrkki() {
     if (!this.ctx || !this.huitaisu) { this.swish(); return; }
-    this.nayte(this.huitaisu, 1.15 + Math.random() * 0.3, 0.2 + Math.random() * 0.07, 0, 1, 900, 'peaking', (Math.random() - 0.5) * 8);
+    this.nayte(this.huitaisu, 1.15 + Math.random() * 0.3, 0.12 + Math.random() * 0.045, 0, 1, 900, 'peaking', (Math.random() - 0.5) * 8);
   }
   lyonti(aine, koko = 1) {
     if (!this.ctx || !this.iskut) return false;
