@@ -6,7 +6,7 @@ Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytä
 ### Lisätty
 - **Puumiekka:** nopea kolmen iskun sarja, oma torjunta ja muita aseita pidempi aika oikea-aikaiseen torjuntaan.
 - **Puukilpi:** torjuu 92 % iskusta ja kuluttaa vähemmän kestävyyttä. Paljain käsin sillä voi työntää.
-- **Hirvensarvikilpi:** korkea tornikilpi, jolla on hirven naama ja oikeat sarvet. Kilpeen lyövä menettää 10, mutta kilpi on raskas. Tarvitsee 4 puuta ja 2 hirvensarvea.
+- **Hirvensarvikilpi:** korkea tornikilpi, jonka edessä kaksi sarvea on ristissä. Kilpeen lyövä menettää 10, mutta kilpi on raskas. Tarvitsee 4 puuta ja 2 hirvensarvea.
 - **Kivilapio ja kivikuokka:** mallit, reseptit ja omat iskut. Kaivaminen ja viljely tulevat myöhemmin.
 - **Vasen käsi:** kilven tai soihdun saa vasempaan käteen F:llä tai repussa hiiren oikealla. Soihtu valaisee, sammuu veteen ja pelottaa susia myös vasemmassa kädessä.
 - **Oma isku ja torjunta** keihäälle, jouselle, kivikirveelle, kvartsikirveelle ja sarvihakulle.

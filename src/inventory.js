@@ -34,7 +34,7 @@ export const ITEMS = {
   nuija: { tag: 'Yksinkertainen kuin kivi, ja yhtä vakuuttava.', kind: 'Ase', name: 'Nuija', stack: 1, desc: 'Raskas puinen nuija, vuoltu hieman kieroon kasvaneesta puusta.' },
   puumiekka: { tag: 'Ei leikkaa, mutta ehtii väliin.', kind: 'Ase', name: 'Puumiekka', stack: 1, desc: 'Tulessa karkaistu koivumiekka. Ajoitettuun torjuntaan on enemmän aikaa kuin muilla aseilla.' },
   puukilpi: { tag: 'Viisi lautaa sinun ja hampaiden välissä.', kind: 'Suoja', name: 'Puukilpi', stack: 1, desc: 'Vasempaan käteen (F tai hiiren oikea repussa). Paljain käsin sillä voi myös työntää.' },
-  sarvikilpi: { tag: 'Rumin hirvi, jonka olet ikinä nähnyt.', kind: 'Suoja', name: 'Hirvensarvikilpi', stack: 1, desc: 'Peittää melkein koko miehen, mutta on raskas. Vasempaan käteen (F).' },
+  sarvikilpi: { tag: 'Lyö vain. Sarvet lyövät takaisin.', kind: 'Suoja', name: 'Hirvensarvikilpi', stack: 1, desc: 'Sarvet ristissä raskaan tornikilven edessä. Vasempaan käteen (F).' },
   kivilapio: { tag: 'Maa antaa periksi, kivi ei.', kind: 'Työkalu', name: 'Kivilapio', stack: 1, desc: 'Ohut liuskelaatta halkaistussa varressa, sidottu nahalla.' },
   kivikuokka: { tag: 'Ensin kuokka, sitten leipä.', kind: 'Työkalu', name: 'Kivikuokka', stack: 1, desc: 'Koivun koukkuhaara, johon on sidottu leveä kiviterä.' },
   vasara: { tag: 'Kivi kepin päässä. Rakentajan paras ystävä.', kind: 'Työkalu', name: 'Vasara', stack: 1, desc: 'Uurrettu rantakivi vitsalla ja nahkahihnalla varressa. Rakentamiseen.' },

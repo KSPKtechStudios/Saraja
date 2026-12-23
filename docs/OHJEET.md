@@ -712,3 +712,4 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
 334. "Sarvihakulla louhiminen ja jousella ampumine ni kädet iha bugissa."
 335. "Ja sun pitää ymmärtää toi, että vain aseilla on noi valtit ja ominaisuudet, työkaluilla ei. Niillä on taas sitten eri; speksit voisi olla vaikka tehokkuus, kestävyys, ja valtit voisi olla vaikka tyyliin 'puree halkopuuhun'."
 336. "Olisiko vielä tier 1:een toinen kilpi, sellainen tornin mallinen, vähän koristeellisempi ihan vaan huumorilla. Se olisi vaikka koristeltu hirvensarvin ja siihen tarvitsisi niitä. Hirvensarvikilpi olisi sellainen hyvä alkupelin kilpi, minkä voi aika heti tehdä."
+337. "Mun mielestä pois tuo hirven piirretty läsi, ja siihen tilalle sillee, että se olisi aika tuffin näköinen: ne sarvet olisi jotenkin vaikka ristissä siinä kilven edessä ottamassa iskun vastaan."
