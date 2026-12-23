@@ -41,7 +41,7 @@ import { TYOKALUT, tylsa, teho } from './tyokalut.js';
 const NULL_INPUT = { down: () => false, consume: () => false, moveX: 0, moveZ: 0, moveMag: 0 };
 const LOAD_TIPS = [
   'Ruokaa ei ole pakko syödä, mutta syöneenä olet vahvempi. Kolme eri ruokaa vaikuttaa kerralla.',
-  'Marjat lisäävät kestävyyttä, liha elinvoimaa.',
+  'Marjoilla jaksaa juosta, lihalla kestää iskuja.',
   'Hirvestä ja peurasta saa paljon lihaa, jäniksestä ja linnusta vähän.',
   'Syö valitsemalla ruoka pikavalikosta tai repussa hiiren oikealla.',
   'Metsästä keihäällä tai jousella. Nylje kivipuukolla ja paista nuotiolla.',
@@ -55,14 +55,14 @@ const LOAD_TIPS = [
   'Seitakivien valo näkyy kauas. Niitä on viisi.',
   'Lakkoja kasvaa soilla. Ne antavat eniten kestävyyttä.',
   'Repussa (Tab) voit myös tehdä esineitä.',
-  'Hiidet liikkuvat öisin. Pysy tulen lähellä.',
-  'Juoksu kuluttaa kestävyyttä.',
+  'Hiidet liikkuvat öisin eivätkä pidä tulesta.',
+  'Karkuun kannattaa juosta ennen kuin kestävyys loppuu.',
   'Mitä pidempään lyöt putkeen, sitä enemmän kestävyyttä menee. Hutilyönnistä horjahdat.',
   'Nosta suoja juuri ennen iskua, niin vihollinen horjahtaa.',
   'Väistä välilyönnillä, kun suoja on ylhäällä.',
   'Vihollinen lyö, vaikka osuisit siihen. Torju tai väistä.',
-  'Elinvoima vähissä? Syö sieni.',
-  'Aarnimetsän puut ovat isoja. Kivikirves ei niihin pysty.',
+  'Jos olo on heikko, sieni auttaa heti.',
+  'Aarnimetsän jättiläisille kivikirves on pelkkä kutitus.',
 ];
 import { Post, DEFAULT_GFX } from './post.js';
 import { Grass } from './grass.js';
@@ -640,7 +640,7 @@ class Game {
       const dx = h.pos.x - p.pos.x, dz = h.pos.z - p.pos.z, d = Math.hypot(dx, dz);
       if (d < reach + (wpn === 'kivipuukko' ? 0.4 : 0.3) && (dx * fx + dz * fz) / Math.max(d, 0.01) > 0.35) {
         lyo('hiisi', h, d, (n) => this.hiisi.damage(h, n, fx * push, fz * push), this.blessed.has('ukko') ? (fist ? 5 : 10) : 0);
-        if (h.dead) this.ui.toast('Hiisi kuoli.', 'good');
+        if (h.dead) this.ui.toast('Hiisi hajosi savuksi.', 'good');
         hitAny = true;
       }
     }
@@ -763,7 +763,7 @@ class Game {
     this.sfx.pour(); this.sfx.hiss(); this.sfx.crack();
     this.particles.emit(x, y, z, 50, 0xf4f4f2, { speed: 1.6, up: 3.5, grav: -1.5, life: 2.2, spread: 0.8 });   // höyry
     this.particles.emit(x, y, z, 14, 0xd8d4cc, { speed: 3.5, up: 2.5, life: 0.6 });                              // sirpaleet
-    this.ui.toast('Kallio halkesi! Irrota kvartsi sarvihakulla.' +
+    this.ui.toast('Kallio halkesi ritisten! Irrota kvartsi sarvihakulla.' +
       (this.inv.count('sarvikuokka') ? '' : ' Siihen tarvitset hirvensarven, 2 puuta ja nahan.'), 'good');
     this.save();
   }
@@ -1114,7 +1114,7 @@ class Game {
       const a = i / 24 * Math.PI * 2;
       this.particles.emit(p.pos.x + Math.cos(a) * 3, p.pos.y + 1, p.pos.z + Math.sin(a) * 3, 3, 0xffe08a, { speed: 6, up: 1, grav: 0, life: 1.2 });
     }
-    this.ui.toast(n ? `Lauloit ${n} hiittä suohon!` : 'Lauloit. Hiisiä ei ollut lähellä.', 'myth');
+    this.ui.toast(n ? `Lauloit ${n} hiittä suohon!` : 'Kaunis laulu, mutta kukaan ei ollut kuulemassa.', 'myth');
   }
 
   lightning(x, z) {
@@ -1154,7 +1154,7 @@ class Game {
       this.hiisi.clearAll();
       this.ui.showDeath(false);
       this.state = 'play';
-      this.ui.toast('Kuolit. Puolet ruoista katosi.', 'bad');
+      this.ui.toast('Tuonela päästi sinut takaisin, mutta piti puolet eväistäsi.', 'bad');
       this.save();
     }, splat ? 5200 : 3500);
   }
@@ -1333,8 +1333,8 @@ class Game {
     // Vuorokausi-ilmoitukset
     if (this.sky.isNight !== this.wasNight) {
       this.wasNight = this.sky.isNight;
-      if (this.sky.isNight) { this.ui.toast('Tuli yö. Hiidet liikkuvat.', 'bad'); this.sfx.growl(); }
-      else this.ui.toast(`Aamu. Päivä ${this.sky.day}.`, 'myth');
+      if (this.sky.isNight) { this.ui.toast('Yö tuli, ja hiidet sen mukana.', 'bad'); this.sfx.growl(); }
+      else this.ui.toast(`Selvisit aamuun. Päivä ${this.sky.day}.`, 'myth');
     }
 
     if (p.hp <= 0 && p.alive) this.die();
@@ -1388,7 +1388,7 @@ class Game {
     if (this.biome !== this.lastBiome) {
       if (this.biome === BIOME.AARNI && !this.aarniSeen) {
         this.aarniSeen = true;
-        this.ui.toast('Aarnimetsä. Täällä on hiisiä päivälläkin.', 'myth');
+        this.ui.toast('Aarnimetsä. Täällä on niin hämärää, että hiidet valvovat päivälläkin.', 'myth');
       }
       this.lastBiome = this.biome;
     }
