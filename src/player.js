@@ -604,7 +604,7 @@ export class Player {
   struck(res, W, dir) {
     if (res === 'osuma') { this.combo = (this.time > (this.comboEnd ?? -9) ? 0 : this.combo || 0) + 1; this.comboEnd = this.time + Math.max(1.2, (W.t || 1) + 0.4); return; }
     if (res === 'huti') {
-      this.stumble = { t: 0, dur: (W.huti || 1.15) + 0.15 * Math.min(2, this.time > (this.comboEnd ?? -9) ? 0 : this.combo || 0), dir, amp: Math.min(1, (W.huti || 1.15) / 1.1) };
+      this.stumble = { t: 0, dur: (W.huti || 0.6) + 0.06 * Math.min(2, this.time > (this.comboEnd ?? -9) ? 0 : this.combo || 0), dir, amp: Math.min(0.75, (W.huti || 0.6) / 0.8) };
       this.torchLast = -9;   // seuraava isku alkaa sarjan alusta
     }
     this.combo = 0;
@@ -773,17 +773,15 @@ export class Player {
 
     const accel = this.swimming ? 5 : this.onGround || dev?.fly ? 10 : 2.5;   // vedessä vauhti hiipuu pehmeästi (vastus)
     const k = Math.min(1, accel * dt);
-    let lx = 0, lz = 0;
-    if (this.stumble) {   // huti: aseen paino vie askeleen pari eteen, ja omaa ohjausta on vain vähän
+    if (this.stumble) {   // huti: ylävartalo jatkaa iskun mukana, mutta hahmo ei astu eteenpäin (ohje 348)
       const S = this.stumble; S.t += dt;
       if (S.t >= S.dur || this.swimming || this.knockT > 0 || !this.alive) this.stumble = null;
       else {
-        const v = this.onGround ? 2.3 * S.amp * Math.sin(Math.PI * Math.min(1, S.t / 0.42)) : 0;
-        lx = Math.sin(this.facing) * v; lz = Math.cos(this.facing) * v; speed *= 0.3 + 0.5 * Math.max(0, S.t / S.dur - 0.4);
+        speed *= 0.5 + 0.5 * Math.max(0, S.t / S.dur - 0.4);
       }
     }
-    vel.x += (mx * speed + lx - vel.x) * k;
-    vel.z += (mz * speed + lz - vel.z) * k;
+    vel.x += (mx * speed - vel.x) * k;
+    vel.z += (mz * speed - vel.z) * k;
     if (this.dodge) {
       const D = this.dodge; D.t += dt;
       if (D.t >= DODGE_T || this.swimming || this.knockT > 0 || !this.alive) this.dodge = null;
@@ -1521,7 +1519,7 @@ export class Player {
       }
     }
     // hudin horjahdus: ylävartalo jatkaa iskun suuntaan ja kumartuu, pää yrittää pysyä pystyssä, sitten oikaistaan hitaasti
-    const S = this.stumble, se = S ? ss01(S.t / 0.3) * (1 - ss01((S.t - S.dur * 0.42) / (S.dur * 0.58))) * S.amp : 0;
+    const S = this.stumble, se = S ? ss01(S.t / Math.min(0.3, S.dur * 0.4)) * (1 - ss01((S.t - S.dur * 0.42) / (S.dur * 0.58))) * S.amp : 0;
     rp.stW = (rp.stW || 0) + (se - (rp.stW || 0)) * Math.min(1, dt * 20); if (S) rp.stDir = S.dir;
     if (rp.stW > 1e-3) {
       const e = rp.stW * (1 - (rp.blockW || 0)) * (1 - (rp.swimW || 0)), d = rp.stDir || 0;

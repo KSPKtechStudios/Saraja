@@ -2,6 +2,13 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
+## [Julkaisematon]
+### Muutettu
+- **Lyönnit ovat nopeampia:** nuija, soihtu, miekka, puukko, kirveet, keihäs, hakku, lapio ja kuokka. Kestävyyttä kuluu vähemmän.
+- **Huti:** hahmo ei enää astu eteenpäin, ja uuden iskun saa noin puolet nopeammin.
+- **Jänikset:** pako on hitaampi (4,5 m/s), loikat ovat matalia ja pitkiä, ja jänis ojentuu ja kerääntyy laukatessa.
+- **Äänet:** viuhahdus on hyvin hiljainen, ja kaikki iskuäänet ovat hiljaisempia.
+
 ## [0.101.7] — 2026-12-23
 ### Lisätty
 - **Nyrkkien äänet:** oma huitaisu ja 16 erilaista osumaääntä, jotka vaihtelevat joka iskulla. Eläin, puu ja kivi kuulostavat erilaisilta.

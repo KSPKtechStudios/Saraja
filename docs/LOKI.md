@@ -2,6 +2,12 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
+## 2026-12-23 — Taistelun tahti, hiljaisemmat iskut ja jäniksen laukka (julkaisematon, ohje 348)
+- `WEAPONS.t` (s): nuija 0,92 -> 0,74, soihtu 0,84 -> 0,66, miekka 0,72 -> 0,62, puukko 0,56 -> 0,5, kirveet, keihäs, lapio ja hakku noin 1. Louhinta ennallaan (1,9).
+- Huti: ei liikettä eteen (oli 2,3 m/s), `huti` 0,35-0,6 s (oli 0,6-1,15).
+- Äänet: viuhahdus -8 dB, nyrkin osumat -6 dB, muut iskut noin -4 dB.
+- Jänis (`hares.js`): pako 4,5 ja paniikki 5,3 m/s. Loikka 9 cm, joka neljäs 17 cm (oli 26 ja 60). `BOOST` suurentaa klipin jalkojen ja selän liikettä. Käännökset loivempia, turhat pomput pois.
+
 ## 2026-12-23 — Nyrkkien äänet (v0.101.7, ohjeet 345-347)
 - `tools/leikkaa_iskut.py` leikkaa lähteen 16 iskuksi (`assets/audio/nyrkki_iskut.wav`, 0,3 s:n välein, 8 tummaa ja 8 kirkasta) ja huitaisuksi (`huitaisu.wav`). Voimakkuudet on tasattu.
 - `sfx.lyonti(aine, koko)`: arpoo iskun pussista (ei samaa peräkkäin) ja vaihtelee korkeutta, voimakkuutta ja sävyä. Elävään soivat kaikki 16, puuhun ja kiveen kirkkaat. Iso kohde soi matalammalta.

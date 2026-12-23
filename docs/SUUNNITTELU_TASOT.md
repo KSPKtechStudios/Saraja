@@ -370,14 +370,14 @@ Kuu on kalevalainen tulkinta: kultainen tai hopeinen, "kumottava" elävä kiekko
 ## Jokaisella esineellä oma torjunta ja isku (ohjeet 303 ja 304)
 - Tavoite: jokaisella kädessä pidettävällä esineellä on oma torjunta- ja lyöntianimaatio. Tehdään yksi kerrallaan.
 - Kirveen torjunta (ohje 312, kivikirves ja kvartsikirves): varsi vinossa rinnan edessä kaksin käsin, oikea käsi varren tyvessä ja vasen terän alla, terä vihollista kohti. Eri näköinen kuin nuijan vaakasuora torjunta. Oikea käsi liukuu tyveen torjunnan ajaksi (`gripR` / `GUARDS`, `src/axe.js`).
-- Valmiina: nuijan torjunta (poikittain edessä kaksin käsin) ja nopeampi isku (0,92 s, hidastettu 0,82:sta ohjeessa 315), vasaran oma rakennusisku, soihdun ja kivipuukon isku ja torjunta.
+- Valmiina: nuijan torjunta (poikittain edessä kaksin käsin) ja nopeampi isku (0,74 s, ohje 348), vasaran oma rakennusisku, soihdun ja kivipuukon isku ja torjunta.
 - Nuijan isku (ohje 318): kirveen puunhakkuuliike ei toiminut nopeana, joten nuijalla on oma sarja (`MAULS`, `src/torchfight.js`): viisto isku suoraan olalta, takakämmenellä takaisin ja kaksin käsin ylhäältä. Muut esineet käyttävät toistaiseksi kirveen iskua ja nyrkkisuojaa.
 - Jonossa: kirveiden taisteluisku, sarvikuokka, keihäs, jousi.
 - Torjunta-asennot ovat taulukossa `GUARDS` (`src/axe.js`), iskun kesto ja kestävyys taulukossa `WEAPONS` (`src/inventory.js`, `t` ja `st`).
 
 ## Taistelu: sarja ja huti (ohje 324)
 - **Sarja väsyttää:** perättäisten osumien hinta kasvaa kertoimilla 1 / 1,4 / 1,9 / 2,5 / 3,2 (`COMBO_ST`). Sarja nollautuu, kun edellisestä osumasta on 1,2 s. Koskee nuijaa, puukkoa, soihtua ja nyrkkiä. Kirveillä ja muilla hitailla esineillä hinta on tasainen.
-- **Huti horjauttaa:** sarja katkeaa, aseen paino vie askeleen eteen, eikä voi lyödä eikä juosta. Kesto `WEAPONS.huti` (nyrkki 0,6, puukko 0,65, soihtu 0,85, nuija 1,1, muut 1,15 s), ja kesken sarjan enintään 0,3 s lisää. Suojan saa nostettua, kun horjahduksesta on mennyt 60 %.
+- **Huti horjauttaa:** sarja katkeaa, ylävartalo jatkaa iskun mukana mutta hahmo pysyy paikallaan (ohje 348), eikä voi lyödä eikä juosta. Kesto `WEAPONS.huti` (0,35-0,6 s), ja kesken sarjan enintään 0,12 s lisää. Suojan saa nostettua, kun horjahduksesta on mennyt 60 %.
 - **Ei horjahdusta:** puuhun tai kiveen osuessa, kaatuneen eläimen kohdalla, eikä kirveellä, sarvihakulla tai nyrkillä, kun ketään ei ole 10 metrin sisällä. Puunhakkuu ei siis kärsi.
 - **Viholliset lyövät läpi (ohje 326):** iskut eivät horjauta hiittä, sutta eivätkä maahista eivätkä keskeytä niiden omaa lyöntiä. Osuma näkyy välähdyksenä, lukuna ja pienenä tönäisynä. Vain oikea-aikainen torjunta horjauttaa.
 - **Oikea-aikainen torjunta:** suoja nostettu enintään 0,25 s ennen osumaa: ei vahinkoa eikä kestävyyden menetystä, hiisi sekaisin 1,7 s, susi 1,3 s, maahinen reilun sekunnin. Suojan on pitänyt olla alhaalla 0,45 s, joten näpyttely ei auta. Pohjassa pidetty suoja toimii kuten ennen.
@@ -386,7 +386,7 @@ Kuu on kalevalainen tulkinta: kultainen tai hopeinen, "kumottava" elävä kiekko
 
 ## Eläinten ja hiisien paino (ohjeet 319 ja 322)
 - Liikkeen pitää näyttää painavalta: vauhti kiihtyy ja hidastuu, suunta kaartuu, ja askelten tahti seuraa vauhtia.
-- Jänis: rauhassa yksi loikka 0,78 s, eteen mennään vain ilmassa. Pako 6,8 m/s eli hieman pelaajan juoksua (6,2) nopeampi.
+- Jänis: rauhassa yksi loikka 0,95 s, eteen mennään vain ilmassa. Pako 4,5 m/s eli pelaajan juoksua (6,2) hitaampi (ohje 348).
 - Hiisi: rynnäkkö 3,7 m/s, eli kävelevän pelaajan (3,2) saa kiinni mutta juoksevaa ei.
 
 ## Kivipuukko ja nylkeminen (ohje 314)

@@ -194,8 +194,8 @@ export class Sfx {
     src.start(); lfo.start();
   }
 
-  swish() { this.noise(0.15, 1800, 0.8, 0.12, 'bandpass'); }
-  torju() { this.noise(0.07, 2400, 2.2, 0.55); this.tone(520, 0.16, 'triangle', 0.22, 300); this.tone(1180, 0.09, 'square', 0.05); }   // oikea-aikainen torjunta
+  swish() { this.noise(0.15, 1800, 0.8, 0.05, 'bandpass'); }
+  torju() { this.noise(0.07, 2400, 2.2, 0.36); this.tone(520, 0.16, 'triangle', 0.15, 300); this.tone(1180, 0.09, 'square', 0.03); }   // oikea-aikainen torjunta
   // Nyrkin huitaisu ja osuma. Joka kerta eri isku (sama ei toistu ennen kuin muut on soitettu), ja korkeus, voimakkuus ja
   // sävy vaihtelevat. aine: 'liha' | 'puu' | 'kivi'; koko < 1 = iso ja tumma kohde. Palauttaa false, jos ääntä ei ole.
   nayte(buf, rate, vol, off, dur, f, type, gain, q = 0.8) {
@@ -205,7 +205,7 @@ export class Sfx {
   }
   huitaisuNyrkki() {
     if (!this.ctx || !this.huitaisu) { this.swish(); return; }
-    this.nayte(this.huitaisu, 1.15 + Math.random() * 0.3, 0.12 + Math.random() * 0.045, 0, 1, 900, 'peaking', (Math.random() - 0.5) * 8);
+    this.nayte(this.huitaisu, 1.15 + Math.random() * 0.3, 0.045 + Math.random() * 0.018, 0, 1, 900, 'peaking', (Math.random() - 0.5) * 8);
   }
   lyonti(aine, koko = 1) {
     if (!this.ctx || !this.iskut) return false;
@@ -219,20 +219,20 @@ export class Sfx {
       if (P[P.length - 1] === this.iskuI) P.reverse();
       pussi[k] = P;
     }
-    const i = this.iskuI = pussi[k].pop(), r = koko * (0.91 + Math.random() * 0.2) * (aine === 'kivi' ? 1.18 : 1), v = 0.5 + Math.random() * 0.14;
+    const i = this.iskuI = pussi[k].pop(), r = koko * (0.91 + Math.random() * 0.2) * (aine === 'kivi' ? 1.18 : 1), v = 0.27 + Math.random() * 0.08;
     this.nayte(this.iskut, r, v, i * ISKU.jako, ISKU.kesto, kova ? (aine === 'puu' ? 420 : 2400) : 170, kova ? 'peaking' : 'lowshelf', kova ? 4 + Math.random() * 5 : Math.random() * 5 - 2, 1.2);
     return true;
   }
-  chop() { if (this.nyrkki && this.lyonti('puu')) return; this.noise(0.12, 900, 1.2, 0.7); this.tone(140, 0.08, 'square', 0.12); }
-  stone() { if (this.nyrkki && this.lyonti('kivi')) return; this.noise(0.09, 2600, 2, 0.6); this.tone(900, 0.05, 'square', 0.06); }
+  chop() { if (this.nyrkki && this.lyonti('puu')) return; this.noise(0.12, 900, 1.2, 0.42); this.tone(140, 0.08, 'square', 0.07); }
+  stone() { if (this.nyrkki && this.lyonti('kivi')) return; this.noise(0.09, 2600, 2, 0.36); this.tone(900, 0.05, 'square', 0.035); }
   // tulenteko: vesi kuumalle kivelle sihisee höyrynä, ja kallio halkeaa ritisten ja paukahtaen
   hiss() { this.noise(1.6, 4200, 0.5, 0.55, 'highpass'); this.noise(0.5, 600, 0.6, 0.4, 'lowpass'); }
   crack() { for (let i = 0; i < 5; i++) this.noise(0.05 + i * 0.01, 1800 - i * 220, 2.5, 0.7 - i * 0.08, 'bandpass', 0.25 + i * 0.09 + Math.random() * 0.05); this.tone(70, 0.5, 'triangle', 0.35, 35, 0.3); }
   pour() { this.noise(0.7, 900, 0.8, 0.35, 'lowpass'); this.noise(0.5, 2400, 1, 0.12, 'bandpass', 0.1); }
   fell() { this.noise(0.9, 300, 0.7, 0.6, 'lowpass'); this.tone(90, 0.6, 'triangle', 0.25, 40); }
-  hit() { if (this.nyrkki && this.lyonti('liha', this.koko)) return; this.tone(220, 0.15, 'sawtooth', 0.22, 70); this.noise(0.1, 700, 1, 0.4); }
+  hit() { if (this.nyrkki && this.lyonti('liha', this.koko)) return; this.tone(220, 0.15, 'sawtooth', 0.13, 70); this.noise(0.1, 700, 1, 0.24); }
   splat() { this.noise(0.5, 320, 0.6, 1.1, 'lowpass'); this.noise(0.28, 1400, 1.2, 0.6, 'bandpass', 0.03); this.tone(62, 0.35, 'sine', 0.5, 28); this.noise(0.35, 700, 2.5, 0.35, 'bandpass', 0.12); }   // läts
-  hurt() { this.tone(320, 0.22, 'square', 0.18, 110); }
+  hurt() { this.tone(320, 0.22, 'square', 0.11, 110); }
   // hiiden karjaisu: matala, rosoinen ja pitkä; v = voimakkuus etäisyydestä 0..1
   roar(v) {
     this.tone(88, 1.5, 'sawtooth', 0.2 * v, 44); this.tone(131, 1.3, 'sawtooth', 0.12 * v, 58, 0.05); this.tone(61, 1.7, 'square', 0.08 * v, 36, 0.05);

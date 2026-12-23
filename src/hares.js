@@ -20,6 +20,7 @@ export async function loadHareModel() {
   if (map) { map.magFilter = THREE.NearestFilter; map.minFilter = THREE.NearestFilter; map.generateMipmaps = false; map.needsUpdate = true; }
   const box = new THREE.Box3().setFromObject(g.scene, true);
   model = { scene: g.scene, clip: g.animations[0], mat: new THREE.MeshLambertMaterial({ map }), h: box.max.y - box.min.y, y0: box.min.y };
+  makeBoost(model.clip);
 }
 
 const _v = new THREE.Vector3();
@@ -28,8 +29,21 @@ const H = 0.62;                 // istuvan jäniksen korkeus korvineen (m)
 const HOMES = { [BIOME.LEHTO]: [8, 1], [BIOME.NIITTY]: [7, 0.8], [BIOME.HAVU]: [2, 0.12], [BIOME.VAARA]: [2, 0.12] };
 const MAX = 12, FAR = 85;
 // Rauhallinen loikka: kesto (s) ja pituus (m). Pako: vauhti ja vauhti paniikissa (m/s); pelaajan juoksu on 6,2.
-const HOP_T = 0.78, HOP_D = 0.6, FLEE = 6.8, PANIC = 7.6;
+const HOP_T = 0.95, HOP_D = 0.5, FLEE = 4.5, PANIC = 5.3, STRIDE = 2.1;   // STRIDE = pakoloikan pituus (m)
 const AIR0 = 0.27, AIR1 = 0.82;   // ilmalento juoksuanimaation vaiheessa: takajalat ponnistavat, etutassut laskeutuvat
+// Klipin jalat ja selkä liikkuvat vähän, joten poikkeamaa keskiasennosta suurennetaan: laukassa jänis ojentuu ja kerääntyy kunnolla
+const BOOST = [[/^(back|front)Hip_/, 1.55], [/^(back|front)Knee_/, 1.3], [/^Spine[12]_/, 1.9], [/^Ear_/, 1.6]];
+let boost = null;
+const _q = new THREE.Quaternion();
+function makeBoost(clip) {
+  boost = [];
+  for (const tr of clip.tracks) {
+    const m = /^(.*)\.quaternion$/.exec(tr.name), B = m && BOOST.find(([re]) => re.test(m[1])); if (!B) continue;
+    const it = tr.createInterpolant(), mean = new THREE.Quaternion(0, 0, 0, 0), q0 = new THREE.Quaternion().fromArray(it.evaluate(0));
+    for (let i = 0; i < 16; i++) { _q.fromArray(it.evaluate(clip.duration * i / 16)); const s = _q.dot(q0) < 0 ? -1 : 1; mean.x += _q.x * s; mean.y += _q.y * s; mean.z += _q.z * s; mean.w += _q.w * s; }
+    boost.push({ name: m[1], it, mean: mean.normalize(), k: B[1] });
+  }
+}
 const rnd = (a, b) => a + Math.random() * (b - a);
 const wrap = (a) => { while (a > Math.PI) a -= Math.PI * 2; while (a < -Math.PI) a += Math.PI * 2; return a; };
 
@@ -56,8 +70,9 @@ export class HareManager {
     this.scene.add(group);
     const mixer = new THREE.AnimationMixer(root);
     const act = mixer.clipAction(model.clip); act.play(); act.paused = true; act.time = 0;
+    const bones = boost.map((b) => root.getObjectByName(b.name));
     const h = {
-      group, root, mixer, act, s, pos: new THREE.Vector3(x, this.T.height(x, z), z), facing: rnd(-Math.PI, Math.PI), home: this.T.biome(x, z),
+      group, bones, run: 0, root, mixer, act, s, pos: new THREE.Vector3(x, this.T.height(x, z), z), facing: rnd(-Math.PI, Math.PI), home: this.T.biome(x, z),
       state: 'sit', t: rnd(1, 4), speed: 0, hops: 0, aw: 0, zig: 0, nib: 0, hp: 12, maxHp: 12,
     };
     this.list.push(h);
@@ -105,11 +120,11 @@ export class HareManager {
         break;
       case 'flee':
         h.zig -= dt;
-        if (h.zig <= 0) { const w = h.panic > 0 ? 1.25 : 0.8; h.zig = h.panic > 0 ? rnd(0.4, 0.8) : rnd(0.7, 1.4); h.fleeDir = Math.atan2(-dx, -dz) + rnd(-w, w); if (h.panic > 0 && !h.jump && Math.random() < 0.22) h.jump = { t: 0, h: rnd(0.25, 0.5), spin: rnd(-1.2, 1.2) }; }   // siksak
+        if (h.zig <= 0) { const w = h.panic > 0 ? 0.9 : 0.55; h.zig = h.panic > 0 ? rnd(0.8, 1.5) : rnd(1.2, 2.4); h.fleeDir = Math.atan2(-dx, -dz) + rnd(-w, w); }   // siksak
         if (h.t <= 0 && d > 25) { h.state = 'sit'; h.t = rnd(2, 5); }
         break;
       case 'hop':
-        if (h.t <= 0) { h.hops--; if (h.hops <= 0) { h.state = Math.random() < 0.5 ? 'nibble' : 'sit'; h.t = rnd(2, 6); } else h.t = HOP_T; }
+        if (h.t <= 0) { h.hops--; if (h.hops <= 0) { h.state = Math.random() < 0.5 ? 'nibble' : 'sit'; h.t = rnd(2, 6); } else h.t = HOP_T + rnd(0.1, 0.7); }   // hyppyjen välissä hengähdetään
         break;
       default:   // sit, nibble
         if (h.t <= 0) {
@@ -122,13 +137,13 @@ export class HareManager {
   move(h, dt) {
     const T = this.T;
     const calm = h.state === 'hop', tgt = h.state === 'flee' ? (h.panic > 0 ? PANIC : FLEE) : 0;
-    if (h.state === 'flee') { const m = dt * (h.panic > 0 ? 5.5 : 3.6); h.facing += Math.max(-m, Math.min(m, wrap(h.fleeDir - h.facing))); }
+    if (h.state === 'flee') { const m = dt * (h.panic > 0 ? 3.4 : 2.4); h.facing += Math.max(-m, Math.min(m, wrap(h.fleeDir - h.facing))); }
     if (calm) {   // loikka: kyyristys, ponnistus, lyhyt lento ja lasku; eteen mennään vain ilmassa
-      h.ph = 1 - Math.max(0, h.t) / HOP_T;
+      h.ph = Math.max(0, 1 - Math.max(0, h.t) / HOP_T);
       const a = Math.max(0, Math.min(1, (h.ph - AIR0) / (AIR1 - AIR0)));
       h.speed = HOP_D / HOP_T / (AIR1 - AIR0) * Math.PI / 2 * Math.sin(Math.PI * a);
       const m = dt * 2.2; h.facing += Math.max(-m, Math.min(m, wrap(h.turnTo - h.facing)));
-    } else h.speed += (tgt - h.speed) * Math.min(1, dt * (h.state === 'flee' ? 5 : 8));
+    } else h.speed += (tgt - h.speed) * Math.min(1, dt * (h.state === 'flee' ? 2.6 : 5));
     if (h.speed > 0.05) {
       const nx = h.pos.x + Math.sin(h.facing) * h.speed * dt, nz = h.pos.z + Math.cos(h.facing) * h.speed * dt;
       const deep = T.biome(nx, nz) === BIOME.AARNI && T.biome(h.pos.x, h.pos.z) !== BIOME.AARNI;   // aarnimetsään jänis ei mene
@@ -138,16 +153,19 @@ export class HareManager {
     h.pos.y = T.height(h.pos.x, h.pos.z);
     h.group.position.copy(h.pos);
     h.group.rotation.x = h.group.rotation.z = 0;
-    // pakenevan pitkät loikat: joka neljäs niin korkea, että jänis näkyy heinän yli
+    // Laukka: matala, pitkä loikka (nousu ja lasku painovoiman tahtiin), joka neljäs vähän korkeampi. Runko keinuu pehmeästi:
+    // ponnistaessa kuono nousee, laskussa perä. Maassa jänis painuu hieman kasaan.
     if (h.speed > 0.4 && !h.jump) {
       const big = !calm && Math.floor(h.ph || 0) % 4 === 3;
-      if (!calm) h.ph = (h.ph || 0) + h.speed * dt / (big ? 3.9 : 2.7);
-      const w = Math.max(0, Math.min(1, (h.ph % 1 - AIR0) / (AIR1 - AIR0))), top = calm ? 0.1 : big ? 0.6 : 0.26, k = calm ? 1 : Math.min(1, h.speed / 4);
-      h.group.position.y += top * k * 4 * w * (1 - w); if (w > 0 && w < 1) h.group.rotation.x = -(1 - 2 * w) * Math.min(1, w * 6, (1 - w) * 6) * Math.min(0.4, 0.08 + top * 0.6) * k;
+      if (!calm) h.ph = (h.ph || 0) + h.speed * dt / ((big ? 1.25 : 1) * STRIDE * (0.55 + 0.45 * Math.min(1, h.speed / FLEE)));
+      const w = Math.max(0, Math.min(1, (h.ph % 1 - AIR0) / (AIR1 - AIR0))), top = calm ? 0.09 : big ? 0.17 : 0.09, k = calm ? 1 : Math.min(1, h.speed / 4);
+      const g = (((h.ph % 1) - AIR1 + 1) % 1) / (1 - AIR1 + AIR0);
+      h.group.position.y += top * k * 4 * w * (1 - w) - (g < 1 && !calm ? 0.022 * k * Math.sin(Math.PI * g) : 0);
+      h.group.rotation.x = calm ? -(1 - 2 * w) * Math.sin(Math.PI * w) * 0.14 : -Math.cos((h.ph % 1 - AIR0) * Math.PI * 2) * 0.17 * k;
     }
     pressGrass(h.pos.x, h.pos.z, h.speed > 3 ? 0.7 : 1.25, dt, Math.sin(h.facing) * Math.min(1, h.speed), Math.cos(h.facing) * Math.min(1, h.speed));   // pesä tai vana heinässä
     if (h.jump) {                                              // pomppu: kaari ilmaan ja kiepsahdus
-      const u = Math.min(1, (h.jump.t += dt) / 0.62), w = Math.sin(Math.PI * u);
+      const u = Math.min(1, (h.jump.t += dt) / 0.5), w = Math.sin(Math.PI * u);
       h.group.position.y += h.jump.h * w; h.group.rotation.x = -0.5 * Math.cos(Math.PI * u) * w; h.group.rotation.z = h.jump.spin * w * 0.5;
       if (u >= 1) h.jump = null;
     }
@@ -162,6 +180,8 @@ export class HareManager {
       h.act.time += (t0 - h.act.time) * Math.min(1, dt * 8);
       h.mixer.update(0);
     }
+    h.run += ((h.speed > 0.4 && !h.jump ? (calm ? 0.45 : 1) : 0) - h.run) * Math.min(1, dt * 9);
+    boost.forEach((b, j) => { if (h.bones[j]) h.bones[j].quaternion.copy(b.mean).slerp(_q.fromArray(b.it.evaluate(h.act.time)), 1 + (b.k - 1) * h.run); });
   }
 
   damage(h, amount, fromX, fromZ, game) {
@@ -176,7 +196,7 @@ export class HareManager {
       return;
     }
     h.state = 'flee'; h.t = rnd(6, 9); h.fleeDir = Math.atan2(h.pos.x - fromX, h.pos.z - fromZ); h.zig = 0.3;
-    h.panic = rnd(5, 8); h.jump = { t: 0, h: rnd(0.45, 0.65), spin: rnd(-1.5, 1.5) }; h.speed = Math.max(h.speed, 4);
+    h.panic = rnd(5, 8); h.jump = { t: 0, h: rnd(0.22, 0.32), spin: rnd(-0.6, 0.6) }; h.speed = Math.max(h.speed, 2.5);
     game?.sfx.janisparka?.(0.8);
     this.scare(h.pos.x, h.pos.z, 14);
   }
