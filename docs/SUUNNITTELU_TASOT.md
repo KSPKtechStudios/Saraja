@@ -21,6 +21,7 @@ raaka-aineen saaminen vaatii edellisen tason työkaluilla tehtyä työtä, ei pe
 | 1 | | nuija | nopea taisteluase |
 | 1 | | puumiekka | helpoin oikea-aikainen torjunta (0,36 s), kevyt sarja; heikompi kuin nuija |
 | 1 | | puukilpi | torjuu lähes kaiken vasemmalla kädellä, työntö |
+| 1 | | hirvensarvikilpi | raskas tornikilpi, sarvet satuttavat lyöjää; yhden hirven saaliista |
 | 1 | | kivilapio | maan kaivaminen (toiminto tulee myöhemmin) |
 | 1 | | kivikuokka | maan muokkaus ja viljely (toiminto tulee myöhemmin) |
 | 1 | | keihäs | pisin ulottuvuus, kova yksittäinen isku |
@@ -47,6 +48,9 @@ raaka-aineen saaminen vaatii edellisen tason työkaluilla tehtyä työtä, ei pe
 | keihäs | 34 | 0,8/s | 3,3 m | 75 % | Kärjen mitta +9: kohde yli 2,2 m päässä |
 | jousi | 30 | 1,0/s | kauas | 50 % | Yllätys +15: kohde ei ole huomannut |
 | puukilpi | 8 | 1,3/s | 2,2 m | 92 % | Tönäisy ×2,4 |
+| hirvensarvikilpi | 14 | 1,0/s | 2,3 m | 90 % | Sarvet vastassa +10: lyöjä saa sarvista, kun torjut |
+
+- Kilpien ero: puukilpi on kevyt (torjuttu isku vie kestävyyttä 7) ja työntää kauas. Hirvensarvikilpi on raskas (11), peittää myös kyljen, ja ajoitettuun torjuntaan on vähemmän aikaa (0,2 s).
 
 ## Työkalujen speksit ja valtit (ohje 335)
 - **[PÄÄTETTY]** Taistelumittarit ja taisteluvaltit ovat vain aseilla. Työkaluilla on tehokkuus, työtahti ja kestävyys sekä oma valtti, joka auttaa työssä (`src/tyokalut.js`).

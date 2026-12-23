@@ -34,12 +34,13 @@ export const ITEMS = {
   nuija: { tag: 'Yksinkertainen kuin kivi, ja yhtä vakuuttava.', kind: 'Ase', name: 'Nuija', stack: 1, desc: 'Raskas puinen nuija, vuoltu hieman kieroon kasvaneesta puusta.' },
   puumiekka: { tag: 'Ei leikkaa, mutta ehtii väliin.', kind: 'Ase', name: 'Puumiekka', stack: 1, desc: 'Tulessa karkaistu koivumiekka. Ajoitettuun torjuntaan on enemmän aikaa kuin muilla aseilla.' },
   puukilpi: { tag: 'Viisi lautaa sinun ja hampaiden välissä.', kind: 'Suoja', name: 'Puukilpi', stack: 1, desc: 'Vasempaan käteen (F tai hiiren oikea repussa). Paljain käsin sillä voi myös työntää.' },
+  sarvikilpi: { tag: 'Rumin hirvi, jonka olet ikinä nähnyt.', kind: 'Suoja', name: 'Hirvensarvikilpi', stack: 1, desc: 'Peittää melkein koko miehen, mutta on raskas. Vasempaan käteen (F).' },
   kivilapio: { tag: 'Maa antaa periksi, kivi ei.', kind: 'Työkalu', name: 'Kivilapio', stack: 1, desc: 'Ohut liuskelaatta halkaistussa varressa, sidottu nahalla.' },
   kivikuokka: { tag: 'Ensin kuokka, sitten leipä.', kind: 'Työkalu', name: 'Kivikuokka', stack: 1, desc: 'Koivun koukkuhaara, johon on sidottu leveä kiviterä.' },
   vasara: { tag: 'Kivi kepin päässä. Rakentajan paras ystävä.', kind: 'Työkalu', name: 'Vasara', stack: 1, desc: 'Uurrettu rantakivi vitsalla ja nahkahihnalla varressa. Rakentamiseen.' },
   puunuoli: { tag: 'Suora varsi, terävä pää.', kind: 'Ammus', name: 'Puunuoli', stack: 40, desc: 'Suora varsi ja kivikärki.' },
   // Kvartsiketju (taso 2): suoni kalliossa -> tulenteko (nuotio + vesi tuohiastiasta) -> sarvihakku (avain sarvikuokka) -> kvartsi -> kvartsikirves (avain hiottukirves)
-  sarvi: { tag: 'Metsän kuninkaan kruunu.', kind: 'Materiaali', name: 'Hirvensarvi', stack: 10, desc: 'Kaadetun hirven sarvi. Sitkeää ja kovaa: siitä tehdään sarvihakku, jolla haljennutta kalliota väännetään irti.' },
+  sarvi: { tag: 'Metsän kuninkaan kruunu.', kind: 'Materiaali', name: 'Hirvensarvi', stack: 10, desc: 'Kaadetun hirven sarvi. Sitkeää ja kovaa: siitä tehdään kilpi ja sarvihakku, jolla haljennutta kalliota väännetään irti.' },
   kvartsi: { tag: 'Valkoista kuin jää, kovempaa kuin kivi.', kind: 'Materiaali', name: 'Kvartsi', stack: 30, desc: 'Maitokvartsia kallion suonesta. Kivityökalu ei siihen pysty: kallio haljaistaan tulella ja vedellä ja kvartsi väännetään irti sarvihakulla. Murskatusta kvartsista tulee hiomahiekkaa.' },
   tuohiastia: { tag: 'Kevyt, tiivis ja aina mukana.', kind: 'Työkalu', name: 'Tuohiastia', stack: 1, desc: 'Pihkalla tiivistetty tuohirove. Täytä se vedellä rannassa (E veden äärellä).' },
   sarvikuokka: { tag: 'Siitä, mihin kivi ei pysty.', kind: 'Työkalu', name: 'Sarvihakku', stack: 1, desc: 'Hirvensarvesta tehty hakku. Vääntää tulella haljenneen kvartsin irti kalliosta.' },
@@ -67,6 +68,8 @@ export const WEAPONS = {
   // puukilpi: työntö paljain käsin (push = kuinka paljon kauemmas kohde lentää);
   // suojaSt = torjutun iskun kestävyys (muilla 14)
   puukilpi: { dmg: 8, reach: 2.2, chop: 1, mine: 1, t: 0.75, st: 12, tree: 0.01, huti: 0.7, push: 2.4, suoja: 0.08, suojaSt: 7 },
+  // hirvensarvikilpi: raskas ja hidas; piikit = vahinko lyöjälle, kun isku osuu kilpeen; sivu = kuinka sivulta kilpi vielä peittää
+  sarvikilpi: { dmg: 14, reach: 2.3, chop: 1, mine: 1, t: 1.05, st: 17, tree: 0.02, huti: 0.95, push: 1.5, suoja: 0.1, suojaSt: 11, parry: 0.2, piikit: 10, sivu: -0.35 },
   // dig = maan työkalu: isku maahan ei ole huti
   kivilapio: { dmg: 14, reach: 2.6, suoja: 0.28, chop: 1, mine: 1, t: 1.2, st: 14, tree: 0.02, dig: true },
   kivikuokka: { dmg: 18, reach: 2.5, suoja: 0.35, chop: 1, mine: 1, t: 1.25, st: 16, tree: 0.03, dig: true },
@@ -119,6 +122,7 @@ export const RECIPES = [
   { out: 'nuija', n: 1, need: { puu: 4 } },
   { out: 'puumiekka', n: 1, need: { puu: 5 } },
   { out: 'puukilpi', n: 1, need: { puu: 6, nahka: 1 } },
+  { out: 'sarvikilpi', n: 1, need: { puu: 4, sarvi: 2 } },
   { out: 'kivilapio', n: 1, need: { puu: 3, kivi: 2 } },
   { out: 'kivikuokka', n: 1, need: { puu: 3, kivi: 3 } },
   { out: 'vasara', n: 1, need: { puu: 2, kivi: 3 } },

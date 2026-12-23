@@ -2,7 +2,8 @@
 // [eteen, oikealle, ylös] hartioiden keskeltä. Aika t on player.js:n swingT (0-1,5, osuma 0,92).
 import { shieldArm } from './axe.js';
 
-export const LEFT_ITEMS = ['puukilpi', 'soihtu', 'sammunutsoihtu'];   // vasempaan käteen (F)
+export const KILVET = ['puukilpi', 'sarvikilpi'], isKilpi = (k) => KILVET.includes(k);
+export const LEFT_ITEMS = [...KILVET, 'soihtu', 'sammunutsoihtu'];   // vasempaan käteen (F)
 
 export const isDig = (k) => k === 'kivilapio' || k === 'kivikuokka';
 // näiden kanssa vasen käsi on varattu, joten kilpi on selässä
@@ -23,23 +24,39 @@ export function curve(K, t) {
 // p = nyrkin paikka (m), f = kämmenen suunta ranteesta rystysiin, h = kilven yläreunan suunta
 const VALMIUS = { p: [0.3, -0.24, -0.2], f: [0.45, 0.88, 0.06], h: [-0.12, 0, 1] };      // vartalon edessä vasemmalla, kun oikea käsi lyö
 const SUOJA = { p: [0.37, -0.05, -0.05], f: [0.06, 1, 0.12], h: [-0.16, -0.1, 1] };       // rinnan ja leuan edessä, silmät näkevät yli
+// Hirvensarvikilpi on lähes miehen mittainen: kyykistytään sen taakse, ja silmät näkevät juuri reunan yli
+// Kannetaan pystyssä kyljellä kyynärpää koukussa: riippuvassa kädessä pitkä kilpi kääntyisi poikittain
+const KANTO_S = { p: [0.2, -0.33, -0.4], f: [0.96, 0.22, -0.1], h: [0.06, -0.06, 1] };
+const VALMIUS_S = { p: [0.31, -0.25, -0.27], f: [0.45, 0.88, 0.06], h: [-0.1, -0.04, 1] };
+const SUOJA_S = { p: [0.37, -0.03, -0.2], f: [0.05, 1, 0.08], h: [-0.1, -0.05, 1] };
 // työntö: [t, eteen, oikealle, ylös, f eteen, f oikealle, h eteen, vartalon kierto, kumarrus]
 const TYONTO = [
   [0, 0.3, -0.24, -0.2, 0.45, 0.88, -0.12, 0, 0], [0.5, 0.2, -0.17, -0.13, 0.25, 0.95, -0.2, 0.34, -0.05], [0.92, 0.47, -0.02, -0.04, 0.3, 0.95, 0.06, -0.3, 0.2],
   [1.08, 0.5, 0, -0.05, 0.32, 0.95, 0.1, -0.34, 0.22], [1.5, 0.3, -0.24, -0.2, 0.45, 0.88, -0.12, 0, 0],
 ];
-export function bashMotion(t) {
-  const [a, b, c, fe, fo, he, tw, ln] = curve(TYONTO, t);
+// Puskuisku kuin hirvellä: kilpi vedetään alas rinnalle, sarvet painuvat eteen ja nostavat lopuksi ylös
+const PUSKU = [
+  [0, 0.31, -0.25, -0.27, 0.45, 0.88, -0.1, 0, 0], [0.5, 0.2, -0.12, -0.3, 0.2, 0.96, -0.22, 0.26, -0.08], [0.76, 0.32, -0.06, -0.3, 0.2, 0.97, 0.42, 0.02, 0.16],
+  [0.92, 0.47, -0.02, -0.2, 0.22, 0.97, 0.72, -0.2, 0.32], [1.12, 0.46, -0.02, 0, 0.24, 0.96, 0.18, -0.22, 0.02], [1.5, 0.31, -0.25, -0.27, 0.45, 0.88, -0.1, 0, 0],
+];
+export function bashMotion(t, k) {
+  const [a, b, c, fe, fo, he, tw, ln] = curve(k === 'sarvikilpi' ? PUSKU : TYONTO, t);
   return { S: { p: [a, b, c], f: [fe, fo, 0.06], h: [he, 0, 1] }, tw, ln, w: ease(t / 0.25) * (1 - ease((t - 1.12) / 0.38)) };
 }
+export const kilpiLegs = (block) => [block, -0.15 * block, 0.05 * block];   // kyykky hirvensarvikilven takana
 export function bashLegs(t) {
   const back = ease(t / 0.5), go = ease((t - 0.46) / 0.5), off = ease((t - 1.08) / 0.42);
   return [ease(t / 0.3) * (1 - off), (-0.4 * back + 1.5 * go) * (1 - off), (0.03 * back + 0.05 * go) * (1 - off)];
 }
 const mix = (A, B, k) => { const o = {}; for (const n of ['p', 'f', 'h']) o[n] = A[n].map((v, i) => v + (B[n][i] - v) * k); return o; };
 // block = suojan paino, ready = lyövän käden aikainen valmius, bash = työntö tai null, hit = osuma suojaan (+) tai torjunnan sysäys (-)
-export function shieldPose(rp, facing, block, ready, bash, hit, clock) {
-  let S = mix(VALMIUS, SUOJA, block), w = Math.max(block, ready);
+export function shieldPose(rp, facing, block, ready, bash, hit, clock, k, own = 1) {   // own = oman kantoasennon paino (hirvensarvikilpi)
+  const big = k === 'sarvikilpi'; if (big) hit *= 0.6;   // raskas kilpi antaa iskussa vähemmän periksi
+  let S = big ? mix(mix(KANTO_S, VALMIUS_S, ready), SUOJA_S, block) : mix(VALMIUS, SUOJA, block), w = big ? own : Math.max(block, ready);
+  if (big) {   // askelten keinunta, vaimenee suojassa
+    const C = rp.carry || { f: 0, u: 0, vf: 0 }, q = (1 - block) * (1 - ready), c = (x, m) => Math.max(-m, Math.min(m, x || 0));
+    S.p = [S.p[0] - 0.1 * c(C.f, 0.5) * q, S.p[1], S.p[2] + 0.06 * c(C.u, 0.5) * q + Math.sin(clock * 2) * 0.003 * q]; S.h = [S.h[0] + 0.05 * c(C.vf, 3) * q, S.h[1], S.h[2]];
+  }
   if (bash) { S = mix(S, bash.S, bash.w); w = Math.max(w, bash.w); }
   const br = Math.sin(clock * 2) * 0.005 * block;
   S.p = [S.p[0] - 0.1 * hit * block, S.p[1], S.p[2] + br - 0.03 * hit * block]; S.h = [S.h[0] - 0.22 * hit * block, S.h[1], S.h[2]];

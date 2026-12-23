@@ -2,6 +2,13 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
+## 2026-12-23 — Hirvensarvikilpi (julkaisematon, ohje 336)
+- Malli `src/sarvikilpi.js`: neljä halkaistua runkoa, hiilellä ja punamullalla piirretty hirven naama ja kaksi `antlerTris`-sarvea. Resepti puu 4, sarvi 2, ja hirvi antaa nyt 2 sarvea (ennen 1): yhdestä hirvestä saa yhden kilven.
+- `KILVET` ja `isKilpi` (`src/kilpi.js`), `player.shieldK` kertoo, kumpi kilpi on käytössä. Uusi kilpi: malli `SHIELD_MODELS`-tauluun (`src/player.js`) ja asennot `src/kilpi.js`:ään.
+- Pitkällä kilvellä on oma kantoasento: riippuvassa kädessä se kääntyi poikittain. Torjunnassa kyykistytään sen taakse, ja isku on puskuisku.
+- Valtti `WEAPONS.piikit`: kilpeen osunut lyöjä menettää 10. Vahinko annetaan seuraavassa kuvassa `damage`-kutsun viidennen parametrin `by` kautta (hiisi, susi, maahinen).
+- Selässä olevan kilven läpi näkyi ihoa myös puukilvessä: kilpi siirrettiin 5 cm ulommas.
+
 ## 2026-12-22 — Käsien korjaus ja työkalujen omat speksit (julkaisematon, ohjeet 334-335)
 - Vika: nostossa vasen käsi kulki kaulan läpi, olkapää litistyi ja käsi irtosi varresta. Pienet kuvat kahdesta suunnasta eivät paljastaneet sitä: tarkista asennot läheltä neljästä suunnasta.
 - Louhinta `src/louhinta.js`, kvartsikirveen ja hakun taisteluiskut `src/kaksin.js`: vasen käsi pysyy tyvessä ja oikea liukuu nostossa terää kohti. Entiset `CLEAVES`, `SPIKES` ja `MINE` poistettiin.

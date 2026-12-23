@@ -711,3 +711,4 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
 333. "Lisää ominaisuuksia: haluaisin, että kaikilla aseilla olisi 3 tai 4 kpl jotain universaalia benchmarkkia, esimerkkinä vaikka vahinko, nopeus tms., ja sitten olisi yksi sellainen jokaisen aseen oma bonus tai valttikortti, esim. taaksepäinisku +7."
 334. "Sarvihakulla louhiminen ja jousella ampumine ni kädet iha bugissa."
 335. "Ja sun pitää ymmärtää toi, että vain aseilla on noi valtit ja ominaisuudet, työkaluilla ei. Niillä on taas sitten eri; speksit voisi olla vaikka tehokkuus, kestävyys, ja valtit voisi olla vaikka tyyliin 'puree halkopuuhun'."
+336. "Olisiko vielä tier 1:een toinen kilpi, sellainen tornin mallinen, vähän koristeellisempi ihan vaan huumorilla. Se olisi vaikka koristeltu hirvensarvin ja siihen tarvitsisi niitä. Hirvensarvikilpi olisi sellainen hyvä alkupelin kilpi, minkä voi aika heti tehdä."

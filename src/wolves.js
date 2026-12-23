@@ -271,7 +271,7 @@ export class WolfManager {
         if (!K.done && K.t >= BITE.from) {
           const front = (dx * Math.sin(w.facing) + dz * Math.cos(w.facing)) / d;
           if (!K.snap) { K.snap = true; this.sfx.puraisu(clamp(1.1 - d / 25, 0.2, 1)); }
-          if (d < BITE.reach * w.s && front > BITE.arc && Math.abs(p.y - w.pos.y) < 1.3 && player.alive && !game.builds?.wallBetween(w.pos, p, 0.7)) { K.done = true; player.damage(BITE.dmg, game, w.pos, () => this.parried(w, player)); }
+          if (d < BITE.reach * w.s && front > BITE.arc && Math.abs(p.y - w.pos.y) < 1.3 && player.alive && !game.builds?.wallBetween(w.pos, p, 0.7)) { K.done = true; player.damage(BITE.dmg, game, w.pos, () => this.parried(w, player), (n, x, z) => this.damage(w, n, x, z, game)); }
           else if (K.t > BITE.to) K.done = true;
         }
         if (w.atk && K.t >= 1.22) { w.atk = null; w.cd = rnd(1.2, 2.4); w.back = rnd(1.2, 2.2); w.dir = Math.random() < 0.5 ? 1 : -1; if (P.turn === w) { P.turn = null; P.wait = rnd(0.8, 2.2); } }

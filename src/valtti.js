@@ -9,6 +9,7 @@ export const VALTIT = {
   puumiekka: { nimi: 'Vastaisku', n: 12, ehto: 'heti ajoitetun torjunnan jälkeen' },
   keihas: { nimi: 'Kärjen mitta', n: 9, ehto: 'kohde on yli 2,2 metrin päässä' },
   jousi: { nimi: 'Yllätys', n: 15, ehto: 'kohde ei ole huomannut sinua' },
+  sarvikilpi: { nimi: 'Sarvet vastassa', n: 10, ehto: 'lyöjä saa sarvista, kun torjut' },
   puukilpi: { nimi: 'Tönäisy', arvo: '×2,4', ehto: 'kohde lentää kauemmas' },
 };
 
