@@ -33,7 +33,7 @@ export const PIECES = [
   { id: 'kiviseina', cat: 1, name: 'Kivimuuri', cost: { kivi: 4 }, desc: 'Raskas latoa, vielä raskaampi kaataa.', spec: { kanto: 2000, saa: 5, luja: 5, ika: 'Vuosisatoja' } },
   { id: 'katto', cat: 2, name: 'Turvekatto', cost: { puu: 2 }, desc: 'Tuohta ja turvetta. Pitää sateen poissa ja kasvaa vähän heinää.', spec: { kanto: 120, saa: 4, luja: 1, ika: 'Kohtalainen' } },
   { id: 'harja', cat: 2, name: 'Harjahirsi', cost: { puu: 2 }, desc: 'Katon viimeinen pala. Tämän jälkeen saa jo juhlia.', spec: { kanto: 150, saa: 4, luja: 1, ika: 'Kohtalainen' } },
-  { id: 'tyopenkki', cat: 3, name: 'Höyläpenkki', cost: { puu: 10 }, desc: 'Puusepän paras kaveri. Täällä koivusta syntyy jalopuuta.', spec: { saa: 1, luja: 3, ika: 'Pitkä' } },
+  { id: 'tyopenkki', cat: 3, name: 'Työpöytä', cost: { puu: 10 }, desc: 'Puusepän paras kaveri. Täällä syntyvät kaikki vähän vaativammat esineet.', spec: { saa: 1, luja: 3, ika: 'Pitkä' } },
   { id: 'arkku', cat: 3, name: 'Kirstu', cost: { jalopuu: 3, puu: 5 }, desc: 'Tukeva kirstu kaikelle, mitä ei jaksa kantaa mukana.', spec: { saa: 2, luja: 3, ika: 'Pitkä' } },
   { id: 'vuode', cat: 3, name: 'Laveri', cost: { puu: 8 }, desc: 'Olkia lautojen päällä. Kovassa väsymyksessä melkein pehmeä.', spec: { saa: 1, luja: 2, ika: 'Kohtalainen' } },
   { id: 'nuotio', cat: 4, name: 'Nuotio', cost: { puu: 5, kivi: 3 }, desc: 'Lämmin, valoisa ja hiisien inhoama. Palaa yhden yön, jos puita riittää.', spec: { saa: 3, luja: 4, ika: 'Pitkä' } },

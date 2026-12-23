@@ -10,7 +10,7 @@ export const CHEST_N = 24;   // kirstu: kokonainen repullinen (6 × 4)
 export const ITEMS = {
   puu: { kind: 'Materiaali', name: 'Puu', stack: 50, desc: 'Puuta rakentamiseen ja työkaluihin.' },
   ydinpuu: { kind: 'Materiaali', name: 'Hirsipuu', stack: 30, desc: 'Vanhan hongan pihkaista sydänpuuta. Kestää pidempään kuin rakentajansa.' },
-  jalopuu: { kind: 'Materiaali', name: 'Jalopuu', stack: 30, desc: 'Höyläpenkillä siloteltua koivua. Liian hienoa polttopuuksi.' },
+  jalopuu: { kind: 'Materiaali', name: 'Jalopuu', stack: 30, desc: 'Työpöydällä siloteltua koivua. Liian hienoa polttopuuksi.' },
   kivi: { kind: 'Materiaali', name: 'Kivi', stack: 50, desc: 'Kova, painava ja aina tiellä.' },
   mustikka: { kind: 'Ruoka', name: 'Mustikka', stack: 30, desc: 'Maukkaita metsämarjoja, jotka tahraavat tehokkaasti vaatteet.' },
   vadelma: { kind: 'Ruoka', name: 'Vadelma', stack: 30, desc: 'Makeita marjoja koivulehdosta. Piikit kuuluvat hintaan.' },
@@ -115,24 +115,26 @@ export function itemStats(k, foods, s = null) {
   return out;
 }
 
-// Inventaarion oma pieni valmistus: vain yksinkertaisimmat esineet (työpöytä tulee erikseen)
+// Valmistus: yksinkertaiset esineet tehdään käsin repussa, `penkki`-reseptit vain työpöydällä (ohje 344).
+// `vain`: aineeksi käy juuri tämä puulaatu (muuten puun tilalle käy mikä tahansa puu)
 export const RECIPES = [
-  { out: 'kivipuukko', n: 1, need: { puu: 1, kivi: 2 } },
+  { out: 'kivipuukko', n: 1, penkki: true, need: { puu: 1, kivi: 2 } },
   { out: 'kivikirves', n: 1, need: { puu: 3, kivi: 2 } },
   { out: 'nuija', n: 1, need: { puu: 4 } },
   { out: 'puumiekka', n: 1, need: { puu: 5 } },
-  { out: 'puukilpi', n: 1, need: { puu: 6, nahka: 1 } },
-  { out: 'sarvikilpi', n: 1, need: { puu: 4, sarvi: 2 } },
-  { out: 'kivilapio', n: 1, need: { puu: 3, kivi: 2 } },
-  { out: 'kivikuokka', n: 1, need: { puu: 3, kivi: 3 } },
+  { out: 'puukilpi', n: 1, penkki: true, need: { puu: 6, nahka: 1 } },
+  { out: 'sarvikilpi', n: 1, penkki: true, need: { puu: 4, sarvi: 2 } },
+  { out: 'kivilapio', n: 1, penkki: true, need: { puu: 3, kivi: 2 } },
+  { out: 'kivikuokka', n: 1, penkki: true, need: { puu: 3, kivi: 3 } },
   { out: 'vasara', n: 1, need: { puu: 2, kivi: 3 } },
   { out: 'puunuoli', n: 10, need: { puu: 2, kivi: 1 } },
-  { out: 'keihas', n: 1, need: { puu: 3, kivi: 2 } },
+  { out: 'keihas', n: 1, penkki: true, need: { puu: 3, kivi: 2 } },
   { out: 'jousi', n: 1, need: { puu: 6, nahka: 1 } },
-  { out: 'soihtu', n: 1, need: { puu: 1, tuohi: 1, pihka: 1 } },
+  { out: 'soihtu', n: 1, penkki: true, need: { puu: 1, tuohi: 1, pihka: 1 } },
   { out: 'tuohiastia', n: 1, need: { tuohi: 2, pihka: 1 } },
-  { out: 'sarvikuokka', n: 1, need: { sarvi: 1, puu: 2, nahka: 1 } },
-  { out: 'hiottukirves', n: 1, need: { puu: 3, kivi: 2, kvartsi: 2, nahka: 1 } },
+  { out: 'sarvikuokka', n: 1, penkki: true, need: { sarvi: 1, puu: 2, nahka: 1 } },
+  { out: 'jalopuu', n: 1, penkki: true, vain: true, need: { puu: 3, tuohi: 1 } },
+  { out: 'hiottukirves', n: 1, penkki: true, need: { puu: 3, kivi: 2, kvartsi: 2, nahka: 1 } },
 ];
 
 export const ANY_WOOD = ['puu', 'jalopuu', 'ydinpuu'];
@@ -248,17 +250,18 @@ export class Inventory {
     return true;
   }
 
-  hasAll(need) { return Object.entries(need).every(([k, n]) => this.need(k) >= n); }
+  have(k, vain) { return vain ? this.count(k) : this.need(k); }
+  hasAll(need, vain) { return Object.entries(need).every(([k, n]) => this.have(k, vain) >= n); }
   // voiko reseptin valmistaa: aineet riittävät ja tulos mahtuu, kun aineet on ensin otettu
   canCraft(r) {
-    if (!this.hasAll(r.need)) return false;
+    if (!this.hasAll(r.need, r.vain)) return false;
     const sim = this.slots.map((s) => (s ? { ...s } : null));
-    for (const [k, n] of Object.entries(r.need)) this.takeNeed(k, n, sim);
+    for (const [k, n] of Object.entries(r.need)) r.vain ? this.remove(k, n, sim) : this.takeNeed(k, n, sim);
     return this.add(r.out, r.n, sim) === 0;
   }
   craft(r) {
     if (!this.canCraft(r)) return -1;
-    for (const [k, n] of Object.entries(r.need)) this.takeNeed(k, n);
+    for (const [k, n] of Object.entries(r.need)) r.vain ? this.remove(k, n) : this.takeNeed(k, n);
     const amount = (s) => (s && s.k === r.out ? s.n : 0);
     const before = this.slots.map(amount);
     this.add(r.out, r.n);

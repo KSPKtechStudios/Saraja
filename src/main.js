@@ -45,7 +45,7 @@ const LOAD_TIPS = [
   'Hirvestä ja peurasta saa paljon lihaa, jäniksestä ja linnusta vähän.',
   'Syö valitsemalla ruoka pikavalikosta tai repussa hiiren oikealla.',
   'Metsästä keihäällä tai jousella. Nylje kivipuukolla ja paista nuotiolla.',
-  'Tee ensimmäisenä kivipuukko (1 puu, 2 kiveä). Ilman sitä et saa lihaa.',
+  'Tee vasara ja rakenna sillä työpöytä. Siellä syntyy kivipuukko, jota ilman saalis jää nylkemättä.',
   'Kartta (M) näkyy vain sieltä, missä olet käynyt.',
   'Kerää maasta risuja ja pikkukiviä. Niistä saat ensimmäisen kirveen ja vasaran.',
   'Kivikirves kaataa vain pieniä ja nuoria puita.',
@@ -54,7 +54,7 @@ const LOAD_TIPS = [
   'Nuotio palaa yhden yön. Tee päälle katto, niin sade ei sammuta sitä.',
   'Seitakivien valo näkyy kauas. Niitä on viisi.',
   'Lakkoja kasvaa soilla. Ne antavat eniten kestävyyttä.',
-  'Repussa (Tab) voit myös tehdä esineitä.',
+  'Yksinkertaiset esineet syntyvät repussa (Tab), muut työpöydällä.',
   'Hiidet liikkuvat öisin eivätkä pidä tulesta.',
   'Karkuun kannattaa juosta ennen kuin kestävyys loppuu.',
   'Mitä pidempään lyöt putkeen, sitä enemmän kestävyyttä menee. Hutilyönnistä horjahdat.',
@@ -442,11 +442,18 @@ class Game {
     this.ui.invui.setChest(b); this.ui.invui.page = 0;
     if (!this.invOpen) this.toggleInventory(true); else this.ui.invui.setPage(0);
   }
+  // Työpöytä: repun valmistuspaneelissa näkyvät myös vaativammat reseptit
+  openBench(b) {
+    if (this.state !== 'play' || this.paused) return;
+    this.ui.invui.setBench(b); this.ui.invui.page = 0;
+    if (!this.invOpen) this.toggleInventory(true); else this.ui.invui.setPage(0);
+  }
   toggleInventory(v) {
     const open = v ?? !this.invOpen;
     if (open && (this.state !== 'play' || this.paused)) return;
     if (!open && this.ui.invui.chest) { this.ui.invui.setChest(null); this.save(); }
     if (open !== this.invOpen) this.sfx.uiSound(open ? 'reppuAuki' : 'reppuKiinni', open ? MENU_VOL.bagOpen : MENU_VOL.bagClose);
+    if (!open) this.ui.invui.setBench(null);
     this.invOpen = open;
     this.ui.invui.show(open);
     document.body.classList.toggle('inv-open', open);
@@ -736,7 +743,7 @@ class Game {
       this.particles.emit(x, y, z, 6, 0xfff6e0, { speed: 2.5, up: 2, life: 0.35, glow: 0.6 });   // kipinät: terä kimpoaa
       if (!(this.veinT > now)) {
         this.veinT = now + 5000;
-        this.ui.toast(st === 'cracked' ? 'Tarvitset sarvihakun (hirvensarvi, 2 puuta, nahka).'
+        this.ui.toast(st === 'cracked' ? 'Tarvitset sarvihakun. Sellaisen saa tehtyä työpöydällä.'
           : st === 'hot' ? 'Kallio on kuuma. Kaada siihen vettä (E).'
           : 'Liian kovaa. Tee nuotio viereen (B) ja kaada kuumaan kallioon vettä.', st === 'cracked' || st === 'hot' ? '' : 'bad');
       }
@@ -872,7 +879,7 @@ class Game {
       this.builds.use(focus.target);
     } else if (focus.kind === 'carcass') {
       // nyljetään vain kivipuukolla; työ animaatioineen on nylky.js:ssä
-      if (!this.inv.count('kivipuukko')) this.ui.toast('Tarvitset kivipuukon (1 puu, 2 kiveä).', 'bad');
+      if (!this.inv.count('kivipuukko')) this.ui.toast('Tarvitset kivipuukon. Sellaisen saa tehtyä työpöydällä.', 'bad');
       else if (this.player.onGround && !this.player.swimming) this.nylky.start(focus.target);
     } else if (focus.kind === 'drop') {
       const o = focus.target, left = this.inv.addCell(o);

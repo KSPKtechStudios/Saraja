@@ -271,8 +271,9 @@
   #inv .slot.worn::after { content:''; position:absolute; right:12%; top:10%; width:13%; height:13%; background:var(--kulta); }   /* kilpi kädessä */
   #inv .slot.active .hk { color:#f6ead2; }
   #inv .ghost { position:fixed; left:-999px; top:0; pointer-events:none; display:none; opacity:.95; z-index:31; } #inv .ghost.on { display:block; } #inv .ghost.ulos::after { content:'Pudota maahan'; position:absolute; left:50%; top:104%; transform:translateX(-50%); white-space:nowrap; font-size:max(12px, calc(var(--u) * 5)); color:#f4e8d0; text-shadow:0 1px 3px #000; }
-  #inv .recs { position:absolute; left:calc(var(--u) * 4); right:calc(var(--u) * 4); top:calc(var(--u) * 19); height:calc(var(--u) * 83); overflow-y:auto; scrollbar-width:thin; scrollbar-color:#4a4038 transparent; }
-  #inv .rec { display:flex; align-items:center; gap:calc(var(--u) * 3.5); box-sizing:border-box; height:calc(var(--u) * 10.37); min-height:22px; padding:0 calc(var(--u) * 4); cursor:pointer; }
+  #inv .recs { position:absolute; left:calc(var(--u) * 4); right:calc(var(--u) * 4); top:calc(var(--u) * 19); height:calc(var(--u) * 83); overflow-y:auto; display:flex; flex-direction:column; scrollbar-width:thin; scrollbar-color:#4a4038 transparent; }
+  #inv .recs .vihje { flex:none; padding:calc(var(--u) * 2.6) calc(var(--u) * 4) 0; line-height:1; color:var(--himmea); font-size:max(calc(var(--m) * 11px), calc(var(--u) * 4.6)); }
+  #inv .rec { flex:none; display:flex; align-items:center; gap:calc(var(--u) * 3.5); box-sizing:border-box; height:calc(var(--u) * 10.37); min-height:22px; padding:0 calc(var(--u) * 4); cursor:pointer; }
   #inv .rec .nm { font:600 max(calc(var(--m) * 12.5px), calc(var(--u) * 5.3))/1 'EB Garamond',Georgia,serif; color:#7d6c52; flex:1; }
   #inv .rec .kpl { color:var(--himmea); font-size:max(calc(var(--m) * 11px), calc(var(--u) * 4.4)); }
   #inv .rec:not(.can) canvas.ic { opacity:.45; } #inv .rec.can .nm { color:var(--teksti); }

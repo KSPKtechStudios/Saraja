@@ -138,7 +138,8 @@ Näin tason 2 vaatimukset ovat paljon puuta, hirven metsästys, astia, nuotio ja
 
 - **[PÄÄTETTY]** Kaikki työkalut tekevät isoihin puihin pienen, työkalun mukaan vaihtelevan vahingon; käytännössä vain kirves kaataa. Puut eivät toivu iskuista. (v0.79)
 - Jousi: varsi katajasta tai ydinpuusta, jänne nahasta, nuolet kvartsikärjillä. [AUKI]
-- Jalopuu: veisto höyläpenkillä vaatisi kvartsiveitsen. [AUKI]
+- Valmistus: käsin vain yksinkertaiset esineet, kaikki muu työpöydällä (ohje 344). Uusi resepti on oletuksena työpöydän resepti.
+- Jalopuu: veisto työpöydällä vaatisi kvartsiveitsen. [AUKI]
 - **[PÄÄTETTY]** Nälkäpalkki poistettu; ruoka on palkinto (palkkibonukset), ei pakko. (v0.79)
 - Lahoaminen ja tervanpoltto (tason 3 jälkeen). [AUKI]
 

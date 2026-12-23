@@ -575,7 +575,7 @@ export class BuildSystem {
   hideGhost() { if (this.ghost) this.ghost.visible = false; }
   name(id) { return PIECES.find((p) => p.id === id)?.name || id; }
 
-  // E: ovi auki/kiinni, makuulava herätyspaikaksi, höyläpenkki (jalopuun veisto) ja kirstu (säilytys)
+  // E: ovi auki/kiinni, makuulava herätyspaikaksi, työpöytä (valmistus) ja kirstu (säilytys)
   focus(x, z) {
     let best = null, bd = 2.2;
     for (const b of this.near(x, z, 2)) {
@@ -590,19 +590,10 @@ export class BuildSystem {
       b.open = !b.open; b.obj.userData.hinge.rotation.y = b.open ? -1.5 : 0; b.boxes = this.boxesOf(b);
       this.g.sfx.chop(); this.g.save();
     } else if (b.id === 'vuode') { this.g.respawn = { x: b.x, z: b.z }; this.g.ui.toast('Heräät nyt tästä.', 'good'); this.g.save(); }
-    else if (b.id === 'tyopenkki') this.carve();
+    else if (b.id === 'tyopenkki') this.g.openBench(b);
     else if (b.id === 'arkku') this.g.openChest(b);
   }
-  // Höyläpenkki: koivun puusta (3 puuta, tuohi kertoo puun koivuksi) veistetään 1 jalopuu
-  carve() {
-    const inv = this.g.inv, P = 3;
-    if (inv.count('puu') < P || inv.count('tuohi') < 1) {
-      this.g.ui.toast(`Tarvitset ${P} puuta ja 1 tuohen (sinulla ${inv.count('puu')} ja ${inv.count('tuohi')}).`, 'bad'); return;
-    }
-    inv.remove('puu', P); inv.remove('tuohi', 1); this.g.gain('jalopuu', 1); this.g.ui.inv(inv);
-    this.g.sfx.chop(); this.g.save();
-  }
-  label(b) { return b.id === 'ovi' ? (b.open ? 'Sulje ovi' : 'Avaa ovi') : b.id === 'vuode' ? 'Aseta herätyspaikka' : b.id === 'arkku' ? 'Avaa kirstu' : 'Tee jalopuuta (3 puuta, 1 tuohi)'; }
+  label(b) { return b.id === 'ovi' ? (b.open ? 'Sulje ovi' : 'Avaa ovi') : b.id === 'vuode' ? 'Aseta herätyspaikka' : b.id === 'arkku' ? 'Avaa kirstu' : 'Käytä työpöytää'; }
 }
 
 // säde vs. akselinsuuntainen laatikko: { t, n } tai null

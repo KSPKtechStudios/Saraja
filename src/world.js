@@ -31,7 +31,7 @@ const LOG = { half: 3.5, axisY: 0.3, rad: 0.36, taper: 0.25 };      // puolipitu
 // soft = pehmeä taimi tai kitukasvuinen suopuu: kaatuu nyrkilläkin. Muihin nyrkki ja muut kuin kirveet
 // tekevät vain naarmun (WEAPONS.tree), eikä puu toivu.
 // Puulaadut: männyn sydänpuu (honka, kelo, mänty paremmalla kirveellä) -> ydinpuu; muu -> tavallinen puu.
-// Jalopuu veistetään Höyläpenkillä (koivun puu ja tuohi).
+// Jalopuu veistetään työpöydällä (koivun puu ja tuohi).
 export const TYPES = {
   kuusi: { geo: 'spruce', lod: 'spruceLod', mats: ['bark', 'spruceCards'], r: 0.42, hp: 12, drop: ['puu', 10, 13], tier: 2, tree: true, top: 12 },
   koivu: { geo: 'birch', lod: 'birchLod', mats: ['birchBark', 'birchLeaves'], r: 0.28, hp: 10, drop: ['puu', 6, 8], tier: 2, tree: true, top: 9, birch: true },

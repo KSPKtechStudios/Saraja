@@ -64,7 +64,7 @@ export class InvUI {
       <div class="tabs">${TABS.map((t, i) => `<button class="tab" data-t="${i}">${t}</button>`).join('')}</div>
       <button class="sulje" title="Sulje (Tab)"></button>
       <div class="pg" data-p="0">
-        <div class="villa cr"><h2>Valmistus</h2><div class="recs"></div>
+        <div class="villa cr"><h2></h2><div class="recs"></div>
           <div class="det"><div class="nm"></div><div class="kd"></div><div class="need"></div></div>
           <button class="nappi mk"></button></div>
         <div class="view"></div><div class="vit"><div><p><span>Elinvoima</span><b></b></p><div class="palkki hp"><i></i></div></div><div><p><span>Kestävyys</span><b></b></p><div class="palkki"><i></i></div></div></div>
@@ -89,7 +89,7 @@ export class InvUI {
     this.vit = { el: $('.vit'), n: [...root.querySelectorAll('.vit b')], i: [...root.querySelectorAll('.vit i')] };
     this.bag = $('.bag'); this.bagTtl = $('.bag h2'); this.bagN = $('.bag .bagn'); this.keys = $('.keys');
     this.info = { el: $('.info'), ic: $('.info canvas'), nm: $('.info .nm'), kd: $('.info .kd'), ds: $('.info .ds'), sp: $('.info .sp') };
-    this.cr = { el: $('.cr'), recs: $('.cr .recs'), nm: $('.det .nm'), kd: $('.det .kd'), need: $('.det .need') };
+    this.cr = { el: $('.cr'), ttl: $('.cr h2'), recs: $('.cr .recs'), nm: $('.det .nm'), kd: $('.det .kd'), need: $('.det .need') };
     this.btn = $('button.mk');
     this.ch = { el: $('.ch'), n: $('.ch .bagn'), btn: $('button.cb') };
     this.ch.btn.addEventListener('click', () => this.chestAll()); this.hoverSnd(this.ch.btn);
@@ -99,7 +99,7 @@ export class InvUI {
     q.ok.addEventListener('click', () => this.qtyTake());
     q.el.addEventListener('pointerdown', (e) => e.stopPropagation());
     this.hand = null;
-    this.chest = null;
+    this.chest = null; this.bench = null;
     this.btn.addEventListener('click', () => this.craft());
     this.hoverSnd(this.btn);
     const cl = $('.sulje'); this.hoverSnd(cl); onSkin(() => { this.sc = 0; if (this.open) this.render(true); });
@@ -225,9 +225,12 @@ export class InvUI {
       el.addEventListener('pointerdown', (e) => { e.preventDefault(); this.recipe = i; this.recInfo = r.out; this.render(true); this.snd('klikkaus'); });
       el.addEventListener('pointerenter', () => { this.hover = null; this.recInfo = r.out; this.renderInfo(); });   // hover nollataan heti: pointermove tulee vasta tämän jälkeen
       this.hoverSnd(el);
+      if (r.penkki) el.style.order = -1;   // työpöydällä sen omat reseptit ovat listassa ensin
       this.cr.recs.appendChild(el);
       return { el, cv, nm: el.querySelector('.nm'), kpl: el.querySelector('.kpl'), r };
     });
+    this.cr.hint = document.createElement('div'); this.cr.hint.className = 'vihje'; this.cr.hint.textContent = 'Lisää työpöydällä';
+    this.cr.recs.appendChild(this.cr.hint);
   }
 
   buildPages() {
@@ -293,10 +296,12 @@ export class InvUI {
       });
       this.txt(this.bagTtl, 'Reppu');
       this.txt(this.bagN, `${inv.slots.filter(Boolean).length} / 32`);
-      const known = RECIPES.map((r, i) => [r, i]).filter(([r]) => inv.knows(r));
-      if (known.length && !known.some(([, i]) => i === this.recipe)) this.recipe = known[0][1];
+      const known = RECIPES.map((r, i) => [r, i]).filter(([r]) => this.canMake(r));
+      this.txt(this.cr.ttl, this.bench ? 'Työpöytä' : 'Valmistus');
+      this.cr.hint.style.display = !this.bench && RECIPES.some((r) => r.penkki && inv.knows(r)) ? '' : 'none';
+      if (known.length && !known.some(([, i]) => i === this.recipe)) this.recipe = (known.find(([r]) => r.penkki) || known[0])[1];
       this.recEls.forEach((R, i) => {
-        const k = inv.knows(R.r);
+        const k = this.canMake(R.r);
         R.el.style.display = k ? '' : 'none';
         if (!k) return;
         R.el.classList.toggle('on', i === this.recipe);
@@ -329,12 +334,12 @@ export class InvUI {
 
   renderNeed(el, r) {
     const inv = this.inv, need = Object.entries(r?.need || {});
-    const key = need.map(([k, n]) => k + n + ':' + inv.need(k)).join() + this.sc;
+    const key = need.map(([k, n]) => k + n + ':' + inv.have(k, r.vain)).join() + this.sc;
     if (el._need === key) return;
     el._need = key;
     el.replaceChildren();
     for (const [k, n] of need) {
-      const have = inv.need(k), row = document.createElement('div');
+      const have = inv.have(k, r.vain), row = document.createElement('div');
       row.className = 'nd ' + (have >= n ? 'ok' : 'no');
       row.innerHTML = '<div class="kolo"><canvas class="ic"></canvas></div><div><span class="a"></span><span class="b"></span></div>';
       const cv = row.querySelector('canvas'); this.iconCv(cv, 15);
@@ -383,6 +388,7 @@ export class InvUI {
       this.txt(R.a, k ? ITEMS[R.r.out].name + (R.r.n > 1 ? `, ${R.r.n} kpl` : '') : 'Tuntematon');
       this.txt(R.b, k ? Object.entries(R.r.need).map(([q, m]) => `${m} ${ITEMS[q].name.toLowerCase()}`).join(', ')
         : 'Tarvitsee: ' + Object.keys(R.r.need).map((q) => (inv.found.has(q) ? ITEMS[q].name.toLowerCase() : '?')).join(', '));
+      if (k && R.r.penkki) this.txt(R.b, R.b.textContent + ' (työpöytä)');
     });
   }
 
@@ -547,6 +553,15 @@ export class InvUI {
   sharpen(i) { if (this.g.sharpen(i)) { this.pop(i); this.render(true); } }
 
   // ---------- kirstu ----------
+  // työpöydän reseptit näkyvät vain sen ääressä
+  canMake(r) { return this.inv.knows(r) && (!!this.bench || !r.penkki); }
+  setBench(b) {
+    if (this.bench === b) return;
+    this.bench = b; this.making = null;
+    if (b) { if (this.chest) this.setChest(null); this.recipe = Math.max(0, RECIPES.findIndex((r) => r.penkki && this.inv.knows(r))); }
+    this.ver = -1; if (this.cr.recs) this.cr.recs.scrollTop = 0;
+  }
+
   setChest(b) {
     this.sel = null; this.endDrag(true);   // käsi palautetaan ennen kuin kirstu vaihtuu
     this.chest = b; this.inv.ext = b ? b.items : null;
@@ -643,8 +658,8 @@ export class InvUI {
   // Valmistus kestää hetken (2 s, napissa edistymispalkki), joten esineitä ei voi tehdä kerralla valtavia määriä
   craft() {
     const r = RECIPES[this.recipe], inv = this.inv;
-    if (!inv.knows(r) || this.making) return;
-    if (!inv.hasAll(r.need)) { this.g.ui.toast('Aineet eivät riitä.', 'bad'); return; }
+    if (!this.canMake(r) || this.making) return;
+    if (!inv.hasAll(r.need, r.vain)) { this.g.ui.toast('Aineet eivät riitä.', 'bad'); return; }
     const T = 2000, t0 = performance.now();
     this.making = { r, t0 };
     this.snd('klikkaus');
@@ -665,7 +680,7 @@ export class InvUI {
 
   finishCraft(r) {
     const inv = this.inv;
-    if (!inv.hasAll(r.need)) { this.g.ui.toast('Aineet eivät riitä.', 'bad'); this.render(true); return; }
+    if (!inv.hasAll(r.need, r.vain)) { this.g.ui.toast('Aineet eivät riitä.', 'bad'); this.render(true); return; }
     const at = inv.craft(r);
     if (at < 0) { this.g.ui.toast('Reppu on täynnä.', 'bad'); return; }
     this.pop(at);
