@@ -715,3 +715,4 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
 337. "Mun mielestä pois tuo hirven piirretty läsi, ja siihen tilalle sillee, että se olisi aika tuffin näköinen: ne sarvet olisi jotenkin vaikka ristissä siinä kilven edessä ottamassa iskun vastaan."
 338. "Ehkä noita sarvia voisi muokata vähän epäsymmetrisiksi, ettei kumpikin ole vain toistensa peilikuva."
 339. "Tehdään pikku twiikki: pudottaako hirvi tai kauris joka kerta sarvensa? Mikäli pudottaa, niin sen pitää tehdä sitä aika epätavallisesti, että niissä luutyökaluissa olisi oikeasti jotakin hankalaa."
+340. "Olisko vaikka 38 % todennäköisyys, että putoaa sarvet (ihan hatusta vedetty)."

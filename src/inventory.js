@@ -40,7 +40,7 @@ export const ITEMS = {
   vasara: { tag: 'Kivi kepin päässä. Rakentajan paras ystävä.', kind: 'Työkalu', name: 'Vasara', stack: 1, desc: 'Uurrettu rantakivi vitsalla ja nahkahihnalla varressa. Rakentamiseen.' },
   puunuoli: { tag: 'Suora varsi, terävä pää.', kind: 'Ammus', name: 'Puunuoli', stack: 40, desc: 'Suora varsi ja kivikärki.' },
   // Kvartsiketju (taso 2): suoni kalliossa -> tulenteko (nuotio + vesi tuohiastiasta) -> sarvihakku (avain sarvikuokka) -> kvartsi -> kvartsikirves (avain hiottukirves)
-  sarvi: { tag: 'Metsän kuninkaan kruunu.', kind: 'Materiaali', name: 'Hirvensarvi', stack: 10, desc: 'Irtoaa kaadetusta hirvestä ehjänä vain harvoin. Sitkeää ja kovaa: siitä tehdään kilpi ja sarvihakku, jolla haljennutta kalliota väännetään irti.' },
+  sarvi: { tag: 'Metsän kuninkaan kruunu.', kind: 'Materiaali', name: 'Hirvensarvi', stack: 10, desc: 'Irtoaa kaadetusta hirvestä ehjänä vain joskus. Sitkeää ja kovaa: siitä tehdään kilpi ja sarvihakku, jolla haljennutta kalliota väännetään irti.' },
   kvartsi: { tag: 'Valkoista kuin jää, kovempaa kuin kivi.', kind: 'Materiaali', name: 'Kvartsi', stack: 30, desc: 'Maitokvartsia kallion suonesta. Kivityökalu ei siihen pysty: kallio haljaistaan tulella ja vedellä ja kvartsi väännetään irti sarvihakulla. Murskatusta kvartsista tulee hiomahiekkaa.' },
   tuohiastia: { tag: 'Kevyt, tiivis ja aina mukana.', kind: 'Työkalu', name: 'Tuohiastia', stack: 1, desc: 'Pihkalla tiivistetty tuohirove. Täytä se vedellä rannassa (E veden äärellä).' },
   sarvikuokka: { tag: 'Siitä, mihin kivi ei pysty.', kind: 'Työkalu', name: 'Sarvihakku', stack: 1, desc: 'Hirvensarvesta tehty hakku. Vääntää tulella haljenneen kvartsin irti kalliosta.' },
