@@ -12,6 +12,7 @@ import { PIECES, WOOD, pieceWood } from './building.js';
 import { ITEMS, CHEST_N, readCell, writeCell } from './inventory.js';
 import { makeFireStones } from './models.js';
 import { makeWorkbench } from './tyopoyta.js';
+import { makeChest } from './kirstu.js';
 import { FIRE_START } from './campfires.js';
 
 const G = 2;                 // ruudukko (m)
@@ -105,7 +106,7 @@ export const BP = {
   harja: { kind: 'floor', make: (M) => { const a = box(2, 0.12, 1.2, M.roof, 0, 0.32, -0.5), b = box(2, 0.12, 1.2, M.roof, 0, 0.32, 0.5); a.rotation.x = 0.55; b.rotation.x = -0.55; return [a, b]; }, cols: [] },
   tyopenkki: { kind: 'item', make: () => makeWorkbench(),
     cols: [[-0.8, 0, -0.35, 0.8, 0.92, 0.35]] },
-  arkku: { kind: 'item', make: (M) => [box(1, 0.5, 0.6, M.plank, 0, 0.25), box(1.02, 0.14, 0.62, M.plank, 0, 0.57), box(1.04, 0.08, 0.08, M.iron, 0, 0.3, 0.29), box(0.12, 0.14, 0.04, M.iron, 0, 0.45, 0.31)], cols: [[-0.5, 0, -0.3, 0.5, 0.64, 0.3]] },
+  arkku: { kind: 'item', make: () => makeChest(), cols: [[-0.5, 0, -0.3, 0.5, 0.64, 0.3]] },
   vuode: { kind: 'item', make: (M) => [box(2, 0.3, 1, M.plank, 0, 0.15), box(1.9, 0.14, 0.9, M.straw, 0, 0.37), box(0.5, 0.12, 0.7, M.wool, -0.6, 0.48)], cols: [[-1, 0, -0.5, 1, 0.45, 0.5]] },
   aita: { kind: 'wall', make: (M) => [box(0.12, 1.1, 0.12, M.log, -0.94, 0.55), box(0.12, 1.1, 0.12, M.log, 0.94, 0.55), box(2, 0.08, 0.08, M.log, 0, 0.45), box(2, 0.08, 0.08, M.log, 0, 0.85)], cols: [[-1, 0, -0.06, 1, 1, 0.06]] },
   // Nuotio käyttää pelin olemassa olevaa kivikehämallia myös haamun kuvana.
@@ -123,7 +124,7 @@ export class BuildSystem {
     this.snapEnabled = st.snap ?? true; this.rotStep = ROT_STEPS.includes(st.step) ? st.step : 90; this.showStab = st.stab ?? true;
     this.ghostMat = new THREE.MeshBasicMaterial({ color: 0x86d860, transparent: true, opacity: 0.5, depthWrite: false });
     this.badMat = new THREE.MeshBasicMaterial({ color: 0xe0503a, transparent: true, opacity: 0.45, depthWrite: false });
-    this.anims = []; this.falling = []; this.stab = new Map(); this.dirty = true; this.tinted = false; this.t = 0;
+    this.anims = []; this.falling = []; this.kannet = new Set(); this.stab = new Map(); this.dirty = true; this.tinted = false; this.t = 0;
     this.hud = document.getElementById('bhud');
   }
   // puulaadun materiaalit: puu ja hirsi sävytetään (ydinpuu punertava, jalopuu vaalea), muut ennallaan
@@ -162,6 +163,7 @@ export class BuildSystem {
       hinge.add(box(0.06, 0.06, 0.04, this.M.iron, 0.68, 0.9, 0.06));
       o.add(hinge); o.userData.hinge = hinge;
     }
+    o.userData.kansi = o.getObjectByName('kansi') || null;
     o.traverse((m) => { if (m.isMesh) m.userData.base = m.material; });
     return o;
   }
@@ -462,6 +464,14 @@ export class BuildSystem {
     this.t += dt;
     for (const a of this.anims) { a.t += dt; const u = Math.min(1, a.t / 0.2), k = 1 + 2.2 * Math.pow(u - 1, 3) + 1.2 * Math.pow(u - 1, 2); a.b.obj.scale.setScalar(0.86 + 0.14 * k); }
     this.anims = this.anims.filter((a) => a.t < 0.2 || (a.b.obj.scale.setScalar(1), false));
+    // kirstun kansi: nousee, kun kirstu avataan, ja putoaa kiinni kiihtyen
+    const auki = this.g.invOpen ? this.g.ui.invui?.chest : null;
+    if (auki) this.kannet.add(auki);
+    for (const b of this.kannet) {
+      const k = b.obj.userData.kansi; b.kansi = Math.max(0, Math.min(1, (b.kansi || 0) + (b === auki ? dt / 0.45 : -dt / 0.35)));
+      if (k) k.rotation.x = -1.2 * (b === auki ? 1 - (1 - b.kansi) ** 3 : b.kansi * (2 - b.kansi));
+      if (!b.kansi && b !== auki) this.kannet.delete(b);
+    }
     for (const f of this.falling) {
       f.t += dt; f.vy -= 14 * dt;
       const o = f.b.obj; o.position.y += f.vy * dt; o.rotation.y += f.spin * dt; o.rotation.z += f.tilt * dt;

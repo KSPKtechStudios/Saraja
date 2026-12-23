@@ -2,6 +2,11 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
+## 2026-12-23 — Kirstun malli (julkaisematon, ohjeet 355-356)
+- `src/kirstu.js`: runko ja kansi erikseen, noin 2 600 kolmiota ja kaksi 64 x 64 -tekstuuria. Pikseli on joka pinnalla saman kokoinen (`PX` = 94 / m): ensimmäisessä versiossa pikselit venyivät ja oksat näyttivät kulmikkailta. Varjostus on valmiina kärkiväreissä. Törmäyslaatikko, hinta ja sisältö ennallaan.
+- Kansi (`userData.kansi`) aukeaa 1,2 rad `builds.js`:n `tick`-funktiossa, kun kirstun näkymä on auki. Kulma on pieni, jotta kansi ei mene takana olevan seinän läpi.
+- Rautaa ei käytetty, koska sitä ei vielä ole pelissä.
+
 ## 2026-12-23 — Työpöydän malli (julkaisematon, ohje 354)
 - `src/tyopoyta.js`: kaksi verkkoa (puu ja tarvikkeet), noin 2 400 kolmiota ja kaksi 64 x 64 -tekstuuria. Törmäyslaatikko, hinta ja käyttö ennallaan, joten vanhat tallennukset toimivat.
 - Kootun mallin mittapiirros: `userData.osat` kertoo laatikot (`planOf`, `src/buildui.js`). 2D-kuvake piirretty uudestaan (`tools/ui_draw.py palat2d`).

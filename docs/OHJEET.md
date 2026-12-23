@@ -730,3 +730,5 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
 352. "Mustavalkoisuus on yöllä edelleen liian rajua."
 353. "En ole oikein tyytyväinen aseiden ja työkalujen animaatioihin, niin käy ne kaikki läpi, korjaa tarvittaessa ja tee niistä havainnot. Animaatiot ovat liian hitaita ja kömpelöitä, mutta ne eivät saa olla sellaisia typeriä, liian nopeita. Monessa sormet ja kädet menevät asioista läpi, korjaa ne."
 354. "Julkaise. En jaksa nyt testata, mutta tee huvikseen sen jälkeen laadukas 3D-malli työpöydälle." (0.101.8 julkaistu)
+355. "Tee uusi malli myös arkulle."
+356. (Kirstun ensimmäisestä mallista.) "Onko tuo vähän ruma, voisiko olla laadukkaampi?"

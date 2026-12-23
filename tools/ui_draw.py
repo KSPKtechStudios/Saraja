@@ -502,20 +502,31 @@ def piece2(name, A):
         A.rect(50, 18, 62, 20, PUU[4])
         A.rect(55, 25, 57, 27, PUU[4])
     elif name == 'arkku':
-        for j in range(3):
-            board(A, 9, 30 + j * 10, 63, 40 + j * 10, PUU, k=3, seed=j)
-        board(A, 7, 17, 65, 30, PUU, k=4, seed=7)
-        for x in (15, 51):
-            A.rect(x, 17, x + 6, 60, RAUTA[2])
-            A.rect(x, 17, x + 1, 60, RAUTA[4])
-            A.rect(x + 5, 17, x + 6, 60, RAUTA[0])
-            for y in (22, 35, 54):
-                A.rect(x + 2, y, x + 4, y + 2, RAUTA[4])
-        A.rect(7, 29, 65, 31, INK)
-        A.rect(31, 26, 41, 38, INK)
-        A.rect(32, 27, 40, 37, BR[3])
-        A.rect(32, 27, 40, 28, BR[5])
-        A.rect(35, 31, 37, 35, BR[0])
+        for j in range(2):
+            board(A, 11, 31 + j * 12, 61, 43 + j * 12, PUU, k=4, seed=j)
+        A.rect(17, 33, 55, 53, INK)                                            # koholla oleva paneeli
+        A.rect(18, 34, 54, 52, PUU[3])
+        A.rect(18, 34, 54, 35, PUU[5])
+        for x in range(20, 52, 4):
+            for y in (36, 49):
+                A.rect(x, y, x + 2, y + 1, PUU[1])
+        for x0, y0, x1, y1 in ((35, 39, 37, 42), (35, 44, 37, 47), (31, 40, 34, 42), (38, 40, 41, 42), (31, 44, 34, 46), (38, 44, 41, 46)):
+            A.rect(x0, y0, x1, y1, PUU[1])                                     # ruusuke
+        for x in (7, 57):                                                      # tolpat jalkoina
+            board(A, x, 30, x + 8, 62, HONKA, True, 3, x)
+            for y in (36, 48):
+                A.rect(x + 3, y, x + 5, y + 2, PUU[4])
+        board(A, 6, 22, 66, 31, PUU, k=4, seed=7)                              # kaareva kansi
+        board(A, 8, 15, 64, 22, PUU, k=4, seed=9)
+        for x in (6, 61):
+            A.rect(x, 17, x + 5, 31, HONKA[2])
+            A.rect(x, 17, x + 1, 31, HONKA[4])
+        for x in (20, 46):                                                     # nahkahihnat ja sarvisalvat
+            A.rect(x, 15, x + 6, 42, INK)
+            A.rect(x + 1, 15, x + 5, 41, HONKA[3])
+            A.rect(x + 1, 15, x + 2, 41, HONKA[5])
+            A.rect(x - 2, 37, x + 8, 40, INK)
+            A.rect(x - 1, 38, x + 7, 39, BR[5])
     elif name == 'vuode':
         for x in (6, 59):
             board(A, x, 24 if x == 6 else 32, x + 7, 60, PUU, True, 3, x)

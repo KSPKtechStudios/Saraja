@@ -76,12 +76,12 @@ const paintBits = (put) => {
 };
 
 // Suljetun kappaleen kolmiot ulospäin riippumatta siitä, kumpaan suuntaan renkaat kiertävät
-const ulos = (T) => {
+export const ulos = (T) => {
   let v = 0; for (const [a, b, c] of T) { const [p, q, r] = [a.p, b.p, c.p]; v += p[0] * (q[1] * r[2] - q[2] * r[1]) - p[1] * (q[0] * r[2] - q[2] * r[0]) + p[2] * (q[0] * r[1] - q[1] * r[0]); }
   return v < 0 ? T.map(([a, b, c]) => [a, c, b]) : T;
 };
 // Pyöreä puu pisteiden kautta: pts [x, y, z, säde]. sivu = [v0, v1, px / m, u0], paa = [u, v, säde px]
-function puu(pts, n, sivu, paa, rot = 0, jit = 0.06, seed = 0) {
+export function puu(pts, n, sivu, paa, rot = 0, jit = 0.06, seed = 0) {
   const len = [0]; for (let i = 1; i < pts.length; i++) len.push(len[i - 1] + Math.hypot(...[0, 1, 2].map((j) => pts[i][j] - pts[i - 1][j])));
   const rings = pts.map((p, i) => {
     const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], T = new THREE.Vector3(b[0] - a[0], b[1] - a[1], b[2] - a[2]).normalize();
@@ -119,7 +119,7 @@ function halko(x0, x1, zc, w, h, y, seed, wane = 0.02) {
   return ulos(out);
 }
 // Suorakulmainen kappale [x, y, z] keskeltä, kulma ry; alue = [u0, v0, u1, v1] tai puun kaista (syyt pisintä sivua pitkin)
-function pala(w, h, d, [x, y, z], ry, alue, viiste = 0) {
+export function pala(w, h, d, [x, y, z], ry, alue, viiste = 0) {
   const c = Math.cos(ry), s = Math.sin(ry), P = [];
   for (const sy of [-1, 1]) for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const q = sy > 0 ? 1 - viiste : 1, X = a * w / 2 * q, Z = b * d / 2 * q; P.push([x + X * c + Z * s, y + sy * h / 2, z - X * s + Z * c]); }
   const F = [[4, 7, 6, 5, w, d], [0, 1, 2, 3, w, d], [3, 2, 6, 7, w, h], [1, 0, 4, 5, w, h], [2, 1, 5, 6, d, h], [0, 3, 7, 4, d, h]], out = [], [u0, v0, u1, v1] = alue;
