@@ -2,6 +2,11 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
+## 2026-12-23 — Pelin tekstit arkisiksi (julkaisematon, ohje 341)
+- Kaikki esineiden, rakennusosien, saavutusten, vinkkien, ilmoitusten ja siunausten tekstit kirjoitettiin uudestaan. Esineiden iskulauseet (`tag`) poistettiin kokonaan. Päävalikko, sen intro ja jumalien säkeet jätettiin.
+- **Tyyli jatkossa:** kerro mitä asia tekee tai mitä pitää tehdä. 1-2 lyhyttä lausetta, tavallista puhetta. Ei runollisia vertauksia, mietelauseita, kaksoispisteselityksiä eikä ajatusviivoja. Ei luvata toimintoja, joita ei vielä ole.
+- Samalla korjattiin väärät tiedot: F ei enää syö, Tapio ja Mielikki antavat +30 (ei +50), Mielikki vahvistaa lihaa 25 % (ei marjoja), puu ei lahoa vielä.
+
 ## 2026-12-23 — Hirvensarvikilpi (julkaisematon, ohjeet 336-338)
 - Malli `src/sarvikilpi.js`: neljä tervattua runkoa hiilletyin päin, ja kaksi `antlerTris`-sarvea ristissä edessä, piikit ulos ja eteen. Sarvet ovat eri paria (`HORNS`: koko, kallistus, kierto, kaarevuus, haarat), ja sidokset lasketaan niiden keskilinjasta. Ensimmäisessä versiossa oli piirretty hirven naama: käyttäjä halusi tuiman, ei hassun. Resepti puu 4, sarvi 2, ja hirvi antaa sarviparin 38 % todennäköisyydellä (`rare`, `src/animals.js`; ennen aina 1 sarvi, ohjeet 339-340).
 - `KILVET` ja `isKilpi` (`src/kilpi.js`), `player.shieldK` kertoo, kumpi kilpi on käytössä. Uusi kilpi: malli `SHIELD_MODELS`-tauluun (`src/player.js`) ja asennot `src/kilpi.js`:ään.

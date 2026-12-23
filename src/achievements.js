@@ -2,9 +2,9 @@
 import { achIcon, cloneCv, place, pxDev } from './logo.js';
 
 export const ACHIEVEMENTS = [
-  { id: 'tervetuloa', name: 'Tervetuloa Sarajaan', desc: 'Synnyit maailmaan. Mitään et vielä osaa, mutta hengität jo erinomaisesti.' },
-  { id: 'muinaismuistoja', name: 'Muinaismuistoja', desc: 'Löysit punamullalla maalatun kalliomaalauksen. Joku seisoi tässä tuhansia vuosia ennen sinua.' },
-  { id: 'kvartsi', name: 'Kiveä kovempi', desc: 'Väänsit sarvihakulla irti ensimmäisen kvartsisi.' },
+  { id: 'tervetuloa', name: 'Tervetuloa Sarajaan', desc: 'Aloitit pelin. Hyvä alku.' },
+  { id: 'muinaismuistoja', name: 'Muinaismuistoja', desc: 'Löysit kalliomaalauksen.' },
+  { id: 'kvartsi', name: 'Kiveä kovempi', desc: 'Irrotit ensimmäisen kvartsin.' },
 ];
 const KEY = 'saraja-saavutukset';
 const SHOW_MS = 5200;

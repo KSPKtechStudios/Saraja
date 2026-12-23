@@ -479,7 +479,7 @@ export class BuildSystem {
     if (!active || !id) { this.hideGhost(); this.showHud(null); return false; }
     this.g.ui.prompt('');
     const A = this.aim();
-    if (!A) { this.hideGhost(); this.showHud({ id, msg: 'Liian kaukana: tähtää lähemmäs', bad: true }); if (inp.consume('KeyX')) this.removeAimed(); return true; }
+    if (!A) { this.hideGhost(); this.showHud({ id, msg: 'Liian kaukana', bad: true }); if (inp.consume('KeyX')) this.removeAimed(); return true; }
     const S = this.snap(id, A);
     if (this.ghostId !== id) {
       this.hideGhost(); this.ghost = this.build(id); this.ghostId = id; this.scene.add(this.ghost);
@@ -497,7 +497,7 @@ export class BuildSystem {
     const ry = S.rot * Math.PI / 180; let dr = ry - this.ghost.rotation.y; dr = Math.atan2(Math.sin(dr), Math.cos(dr));
     this.ghost.rotation.y += dr * Math.min(1, dt * 22); this.ghost.visible = true;
     const pc = PIECES.find((p) => p.id === id);
-    const reason = !affordable ? 'Aineet eivät riitä' : occ ? `Paikalla on jo ${this.name(occ.id).toLowerCase()}` : water ? 'Ei veteen' : st <= 0.001 ? 'Ei tukea: rakenna maasta tai kantavan palan viereen' : null;
+    const reason = !affordable ? 'Aineet eivät riitä' : occ ? `Paikalla on jo ${this.name(occ.id).toLowerCase()}` : water ? 'Ei veteen' : st <= 0.001 ? 'Ei pysy pystyssä. Aloita maasta tai seinän vierestä' : null;
     this.showHud({ id, S, st, reason, aimed: A.b && !A.b.fire ? A.b : null });
     if (inp.consume('Attack')) {
       if (!ok) { this.g.ui.toast(reason, 'bad'); this.g.sfx.uiSound?.('naps', 0.4); }
@@ -545,7 +545,7 @@ export class BuildSystem {
     const A = this.aim();
     if (!A || !A.b) { this.g.ui.toast('Tähtää purettavaan palaan.', 'bad'); return; }
     const b = A.b;
-    if (b.items?.some(Boolean)) { this.g.ui.toast('Tyhjennä kirstu ennen purkamista.', 'bad'); return; }
+    if (b.items?.some(Boolean)) { this.g.ui.toast('Tyhjennä kirstu ensin.', 'bad'); return; }
     this.g.sfx.swish();
     this.g.player.startHammer(A.P.x, A.P.y, A.P.z, () => this.dismantle(b));
   }
@@ -559,7 +559,7 @@ export class BuildSystem {
       if (this.g.respawn && Math.hypot(this.g.respawn.x - b.x, this.g.respawn.z - b.z) < 0.1) this.g.respawn = { x: this.g.spawnPoint.x, z: this.g.spawnPoint.z };
       const pcFire = PIECES.find((p) => p.id === 'nuotio');
       for (const [k, n] of Object.entries(pcFire?.cost || {})) { const m = k === 'puu' ? Math.floor(n * Math.min(1, b.fire.fuel / FIRE_START)) : n; if (m > 0) this.g.gain(k, m); }   // palanut puu ei palaudu
-      this.g.ui.inv(this.g.inv); this.g.ui.toast('Nuotio purettu. Kivet ja palamaton puu palautettiin.', 'good'); this.g.sfx.chop(); this.g.save();
+      this.g.ui.inv(this.g.inv); this.g.ui.toast('Nuotio purettu. Kivet ja loput puut tulivat takaisin.', 'good'); this.g.sfx.chop(); this.g.save();
       return;
     }
     this.list = this.list.filter((q) => q !== b); this.dirty = true;
@@ -569,7 +569,7 @@ export class BuildSystem {
     const collapsed = this.collapseUnstable();
     for (const fallen of collapsed) for (const [k, n] of Object.entries(PIECES.find((p) => p.id === fallen.id)?.cost || {})) this.g.gain(k, n);
     this.g.ui.inv(this.g.inv);
-    this.g.ui.toast(`${pc?.name || 'Rakennuspala'} purettu.${collapsed.length ? ` ${collapsed.length} tuen menettänyttä palaa romahti.` : ''} Aineet palautettiin.`, collapsed.length ? 'bad' : 'good');
+    this.g.ui.toast(`${pc?.name || 'Rakennuspala'} purettu.${collapsed.length ? ` ${collapsed.length} ${collapsed.length > 1 ? 'palaa' : 'pala'} romahti samalla.` : ''} Aineet tulivat takaisin.`, collapsed.length ? 'bad' : 'good');
     this.g.sfx.chop(); this.g.save();
   }
   hideGhost() { if (this.ghost) this.ghost.visible = false; }
@@ -589,7 +589,7 @@ export class BuildSystem {
     if (b.id === 'ovi') {
       b.open = !b.open; b.obj.userData.hinge.rotation.y = b.open ? -1.5 : 0; b.boxes = this.boxesOf(b);
       this.g.sfx.chop(); this.g.save();
-    } else if (b.id === 'vuode') { this.g.respawn = { x: b.x, z: b.z }; this.g.ui.toast('Makuulava on nyt herätyspaikkasi.', 'good'); this.g.save(); }
+    } else if (b.id === 'vuode') { this.g.respawn = { x: b.x, z: b.z }; this.g.ui.toast('Heräät nyt tästä.', 'good'); this.g.save(); }
     else if (b.id === 'tyopenkki') this.carve();
     else if (b.id === 'arkku') this.g.openChest(b);
   }
@@ -597,12 +597,12 @@ export class BuildSystem {
   carve() {
     const inv = this.g.inv, P = 3;
     if (inv.count('puu') < P || inv.count('tuohi') < 1) {
-      this.g.ui.toast(`Jalopuun veistoon tarvitaan ${P} puuta ja 1 tuohi koivusta (sinulla ${inv.count('puu')} ja ${inv.count('tuohi')}).`, 'bad'); return;
+      this.g.ui.toast(`Tarvitset ${P} puuta ja 1 tuohen (sinulla ${inv.count('puu')} ja ${inv.count('tuohi')}).`, 'bad'); return;
     }
     inv.remove('puu', P); inv.remove('tuohi', 1); this.g.gain('jalopuu', 1); this.g.ui.inv(inv);
     this.g.sfx.chop(); this.g.save();
   }
-  label(b) { return b.id === 'ovi' ? (b.open ? 'Sulje ovi' : 'Avaa ovi') : b.id === 'vuode' ? 'Aseta herätyspaikka' : b.id === 'arkku' ? 'Avaa kirstu' : 'Veistä jalopuuta (3 puuta + tuohi)'; }
+  label(b) { return b.id === 'ovi' ? (b.open ? 'Sulje ovi' : 'Avaa ovi') : b.id === 'vuode' ? 'Aseta herätyspaikka' : b.id === 'arkku' ? 'Avaa kirstu' : 'Tee jalopuuta (3 puuta, 1 tuohi)'; }
 }
 
 // säde vs. akselinsuuntainen laatikko: { t, n } tai null

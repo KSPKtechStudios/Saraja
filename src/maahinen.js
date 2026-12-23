@@ -139,12 +139,12 @@ export class Maahiset {
     if (m.hp <= 0) {
       // tarpeeksi saanut: pudottaa sienet päästään ja sukeltaa maan alle
       this.drops.add('sieni', 1 + (Math.random() < 0.5 ? 1 : 0), null, m.pos.x, m.pos.y + 0.8, m.pos.z, { x: rnd(-1, 1), y: 2.6, z: rnd(-1, 1) });
-      this.set(m, 'hurt'); m.beaten = true; game?.ui.toast('Maahinen sai tarpeekseen.', 'good');
+      this.set(m, 'hurt'); m.beaten = true; game?.ui.toast('Maahinen luovutti.', 'good');
     } else if (m.st !== 'whack' && m.st !== 'hurt') this.set(m, 'scurry');   // ei horjahda iskusta (ohje 326): pinkaisee karkuun, ja aloitettu lyönti menee loppuun
   }
   giveBack(m, game) {
     for (const [k, n, f] of m.loot) { const a = rnd(0, 6.28); this.drops.add(k, n, f || null, m.pos.x, m.pos.y + 0.7, m.pos.z, { x: Math.sin(a) * 1.2, y: 3, z: Math.cos(a) * 1.2 }).own = 6; }
-    m.loot = null; this.unhold(m); game?.ui.toast('Maahinen pudotti saaliinsa!', 'good');
+    m.loot = null; this.unhold(m); game?.ui.toast('Maahinen pudotti tavarasi!', 'good');
   }
   unhold(m) { if (m.held) { m.held.parent?.remove(m.held); m.held = null; } }
 
@@ -303,7 +303,7 @@ export class Maahiset {
           if (b && this.drops.list.includes(b)) {
             m.loot = [[b.k, b.n, b.f || 0]]; this.drops.remove(b);
             m.held = groundModel(b.k, 1, b.f); m.held.scale.setScalar(0.8 / SCALE); m.held.position.set(0, -0.07, 0.02); m.hand.add(m.held);
-            this.sfx.pick(); game.ui.toast('Maahinen nappasi tavarasi! Osu siihen, niin saat sen takaisin.', 'bad');
+            this.sfx.pick(); game.ui.toast('Maahinen varasti tavarasi! Lyö sitä, niin saat ne takaisin.', 'bad');
           }
           m.target = null;
         }

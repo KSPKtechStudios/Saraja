@@ -667,7 +667,7 @@ export class Player {
         this.stamina -= W.suojaSt ?? 14; this.stDelay = 1.2;
         if (this.model?.rp) this.model.rp.flinch = 1;
         if (kilpi || GUARDS[this.heldItem]) game.sfx.chop();   // isku kolahtaa puuhun
-        if (this.stamina <= 0) { this.stamina = 0; this.blockBreak = 1.4; game.ui.toast('Suoja murtui!', 'bad'); }
+        if (this.stamina <= 0) { this.stamina = 0; this.blockBreak = 1.4; game.ui.toast('Suoja petti!', 'bad'); }
       }
     }
     game.nylky?.stop();   // osuma keskeyttää nylkemisen
@@ -1008,7 +1008,7 @@ export class Player {
       sinkT = wetness * 0.2 + eye * 0.45;
       this.bogSlow = 1 - wetness * 0.45 - eye * 0.3;
       if (eye > 0.3 && Math.hypot(vel.x, vel.z) > 0.5) { this.stamina -= 7 * eye * dt; this.stDelay = 0.6; }
-      if (eye > 0.5 && !this.eyeWarned) { this.eyeWarned = true; game.ui.toast('Suonsilmä! Pinta upottaa – hyppää kovalle maalle.', 'bad'); }
+      if (eye > 0.5 && !this.eyeWarned) { this.eyeWarned = true; game.ui.toast('Suonsilmä! Uppoat, hyppää pois.', 'bad'); }
       if (eye < 0.1) this.eyeWarned = false;
     }
     this.sink = (this.sink || 0) + (sinkT - (this.sink || 0)) * Math.min(1, dt * 3);

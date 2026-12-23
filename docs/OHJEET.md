@@ -716,3 +716,4 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
 338. "Ehkä noita sarvia voisi muokata vähän epäsymmetrisiksi, ettei kumpikin ole vain toistensa peilikuva."
 339. "Tehdään pikku twiikki: pudottaako hirvi tai kauris joka kerta sarvensa? Mikäli pudottaa, niin sen pitää tehdä sitä aika epätavallisesti, että niissä luutyökaluissa olisi oikeasti jotakin hankalaa."
 340. "Olisko vaikka 38 % todennäköisyys, että putoaa sarvet (ihan hatusta vedetty)."
+341. "Kaikki tekstit (pelissä, itemien kuvaukset, rakennusvalikko, achievementit, mutta ei mitään menua): korjaa ne vähemmän AI-maisiksi, suht arkimaisiksi ja lyhyiksi ja ytimekkäiksi. Ne ovat tällä hetkellä jotenkin niin AI-tyypillisiä."

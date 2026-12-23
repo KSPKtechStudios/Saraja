@@ -298,7 +298,6 @@
   #inv .info .ter { align-self:flex-start; padding:calc(var(--u) * 1.2) calc(var(--u) * 3); border:0; background:#8f6a3a; color:#f6ead2; font:inherit; font-weight:600; cursor:pointer; }
   #inv .info .vlt b { color:#d9a85a; font-weight:600; } #inv .info .vlt span { grid-column:1 / -1; }
   #inv .info .st span { color:var(--himmea); } #inv .info .st b { text-align:right; font-weight:600; }
-  #inv .info .tg { flex:0 1 auto; min-height:0; overflow:hidden; font-style:italic; font-weight:400; color:#cdb88c; font-size:max(calc(var(--m) * 12px), calc(var(--u) * 4.9)); }
   #inv .ch, #inv.kirstu .cr, #inv.kirstu .view, #inv.kirstu .vit, #inv.kirstu .info, #inv.kirstu .tabs { display:none; } #inv.kirstu .ch { display:block; }
   #inv .ch .bagn { right:calc(var(--u) * 46); } #inv .ch .cb { position:absolute; right:calc(var(--u) * 8); top:calc(var(--u) * 5.6); }
   #inv .qty { position:absolute; display:none; align-items:center; gap:calc(var(--u) * 3); padding:calc(var(--u) * 2) calc(var(--u) * 4); box-sizing:border-box; z-index:5; background:#1b1715; box-shadow:0 0 0 var(--ap) #3b322b, 0 0 0 calc(var(--ap) * 2) #0c0706; }
@@ -377,7 +376,7 @@
   #bld .det button.mk { bottom:calc(var(--u) * 9); }
   #bld .lore { position:absolute; left:calc(var(--u) * 17); bottom:calc(var(--u) * 5); width:calc(var(--u) * 290); font-style:italic; font-weight:400; color:#cdb88c; text-shadow:0 1px 2px #000; }
   /* pienet ruudut (puhelin vaakatasossa): pienemmät tekstit ja vain olennaiset tiedot */
-  .ui.pieni { --m:.76; } .ui.pieni .keys, .ui.pieni .lore, #inv.pieni .info .tg { display:none; }
+  .ui.pieni { --m:.76; } .ui.pieni .keys, .ui.pieni .lore { display:none; }
   #inv.pieni .info:has(.st) .ds, #bld.pieni .det .ds { display:none; }
   #bld.pieni .spec { top:calc(var(--u) * 93); } #bld.pieni .spec div { height:calc(var(--u) * 8); }
   #blessings { position:absolute; right:18px; top:200px; display:flex; flex-direction:column; gap:4px; align-items:flex-end; }
@@ -603,11 +602,10 @@
   <p class="note">G vaihtaa kevyeen tilaan, jos peli nykii.</p>
   <button class="btn" id="btn-settings-close">Valmis</button>
 </div>
-<div id="death" class="overlay hidden"><h2>TUONELAN VIRTA</h2><p>Tuonen tytti saattaa sinut takaisin rannalle.<br>Heräät viimeisimmän nuotiosi luota.</p></div>
+<div id="death" class="overlay hidden"><h2>KUOLIT</h2><p>Heräät kohta viimeisimmällä nuotiollasi tai laverillasi.</p></div>
 <div id="win" class="overlay hidden">
   <h2>SAMPO HERÄÄ</h2>
-  <p>Viisi seitaa hehkuu, ja Sammon kirjokansi kiertää jälleen. Revontulet leimuavat Sarajan yllä,
-     ja vanhat jumalat valvovat saarta. Hiidet vaanivat yhä korvessa, mutta sinä et ole enää yksin.</p>
+  <p>Kaikki viisi seitaa on herätetty ja Sampo pyörii taas.<br>Hiidet jäivät. Voit jatkaa pelaamista.</p>
   <button class="btn" id="btn-win" style="pointer-events:auto">Jatka seikkailua</button>
 </div>
 

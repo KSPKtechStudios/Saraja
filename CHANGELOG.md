@@ -15,10 +15,11 @@ Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytä
 - **Aseiden mittarit:** vahinko, nopeus, ulottuvuus ja torjunta näkyvät repussa kaikilla aseilla.
 - **Työkalujen speksit:** kirveillä ja hakulla on tehokkuus, työtahti ja kestävyys sekä oma työvaltti, esimerkiksi kvartsikirveen "Puree hirsipuuhun +1".
 - **Kestävyys ja teroitus:** kirveet ja hakku tylsyvät työssä. Tylsä terä puree puolet huonommin, mutta ei hajoa. Teroita se repussa napista tai hiiren oikealla (1 kivi, kvartsikirves 1 kvartsi).
-- **Valtit:** jokaisella aseella (puukko, nuija, puumiekka, keihäs, jousi ja kilpi) on oma etu, esimerkiksi puukon selkäisku +7 ja keihään kärjen mitta +9. Valtin osuma näkyy isona keltaisena lukuna.
+- **Valtit:** jokaisella aseella (puukko, nuija, puumiekka, keihäs, jousi ja kilpi) on oma etu, esimerkiksi puukon selkäisku +7 ja keihään pitkä varsi +9. Valtin osuma näkyy isona keltaisena lukuna.
 ### Muutettu
 - Ase tekee saman vahingon kaikkiin. Eläinten, susien ja maahisten kestoa nostettiin samassa suhteessa.
 - Torjunnan teho riippuu aseesta: nyrkit 50 %, puukko 45 %, nuija ja keihäs 75 %, puumiekka 80 %, kilpi 92 %.
+- Pelin tekstit on kirjoitettu lyhyemmiksi ja arkisemmiksi.
 - Hirven sarvet irtoavat ehjinä vain 38 prosentissa hirvistä. Silloin niitä saa kaksi.
 - F ei enää syö. Ruoka syödään numeronäppäimellä tai repussa hiiren oikealla.
 

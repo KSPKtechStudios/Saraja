@@ -10,7 +10,7 @@
 // samaan pinoutuu, muuten vaihtaa paikkaa). Painike pohjassa raahaaminen siirtää vetämällä. Shift+napsautus on
 // pikasiirto pikavalikon ja repun välillä. Numeronäppäin kursorin ollessa ruudun päällä vie esineen pikavalikkoon.
 import { itemIcon } from './itemicons.js';
-import { ITEMS, RECIPES, HOTBAR_N, INV_N, CHEST_N, itemStats, cellOf, vkey, itemInfo, itemInfoKey } from './inventory.js';
+import { ITEMS, RECIPES, HOTBAR_N, INV_N, CHEST_N, itemStats, cellOf, vkey, itemInfo } from './inventory.js';
 import { TYOKALUT } from './tyokalut.js';
 import { LEFT_ITEMS } from './kilpi.js';
 import { Canvas, pixelize, iconPainter } from './hud.js';
@@ -32,10 +32,10 @@ const KT = { x0: 158, y0: 26, x1: 322, y1: 106 }, KB = { x0: 158, y0: 121, x1: 3
 const KX = 168, KCY = 44, KBY = 139, KHY = 199;
 const TABS = ['Reppu', 'Taidot', 'Löydöt', 'Seidat'];
 const SKILLS = [
-  ['Puunkaato', 'Puiden kaato ja pilkkominen.'], ['Louhinta', 'Kiven irrotus ja hakkuu.'],
-  ['Keräily', 'Marjojen ja yrttien poiminta.'], ['Juoksu', 'Vauhti ja kestävyys.'],
-  ['Uinti', 'Uinti ja sukellus.'], ['Hiipiminen', 'Hiisien ohi hiipiminen.'],
-  ['Hyppääminen', 'Hypyt ja loikat.'], ['Runonlaulu', 'Loitsujen ja laulujen voima.'],
+  ['Puunkaato', 'Puiden kaato.'], ['Louhinta', 'Kiven hakkaaminen.'],
+  ['Keräily', 'Marjojen poiminta.'], ['Juoksu', 'Nopeus ja kestävyys.'],
+  ['Uinti', 'Vedessä liikkuminen.'], ['Hiipiminen', 'Huomaamatta liikkuminen.'],
+  ['Hyppääminen', 'Hypyt.'], ['Runonlaulu', 'Loitsut.'],
 ];
 export const C = {
   text: '#eadec4', dim: '#b0a288', faint: '#8d816c', head: '#e6bf7c', ok: '#abc97c', no: '#e07a5c',
@@ -69,7 +69,7 @@ export class InvUI {
           <button class="nappi mk"></button></div>
         <div class="view"></div><div class="vit"><div><p><span>Elinvoima</span><b></b></p><div class="palkki hp"><i></i></div></div><div><p><span>Kestävyys</span><b></b></p><div class="palkki"><i></i></div></div></div>
         <div class="villa bag"><h2></h2><span class="bagn"></span>
-          <div class="info"><div class="top"><div class="kolo"><canvas class="ic"></canvas></div><div><div class="nm"></div><div class="kd"></div></div></div><div class="ds"></div><div class="sp"></div><div class="tg"></div></div></div>
+          <div class="info"><div class="top"><div class="kolo"><canvas class="ic"></canvas></div><div><div class="nm"></div><div class="kd"></div></div></div><div class="ds"></div><div class="sp"></div></div></div>
         <div class="villa ch"><h2>Kirstu</h2><span class="bagn"></span><button class="pikku cb">Ota kaikki</button></div>
         <div class="slots">${sl}</div>
         <div class="keys"></div>
@@ -88,7 +88,7 @@ export class InvUI {
     this.slots = [...root.querySelectorAll('.slot')].map((el) => ({ el, cv: el.querySelector('canvas'), n: el.querySelector('.n'), hk: el.querySelector('.hk'), key: '' }));
     this.vit = { el: $('.vit'), n: [...root.querySelectorAll('.vit b')], i: [...root.querySelectorAll('.vit i')] };
     this.bag = $('.bag'); this.bagTtl = $('.bag h2'); this.bagN = $('.bag .bagn'); this.keys = $('.keys');
-    this.info = { el: $('.info'), ic: $('.info canvas'), nm: $('.info .nm'), kd: $('.info .kd'), ds: $('.info .ds'), tg: $('.info .tg'), sp: $('.info .sp') };
+    this.info = { el: $('.info'), ic: $('.info canvas'), nm: $('.info .nm'), kd: $('.info .kd'), ds: $('.info .ds'), sp: $('.info .sp') };
     this.cr = { el: $('.cr'), recs: $('.cr .recs'), nm: $('.det .nm'), kd: $('.det .kd'), need: $('.det .need') };
     this.btn = $('button.mk');
     this.ch = { el: $('.ch'), n: $('.ch .bagn'), btn: $('button.cb') };
@@ -306,7 +306,7 @@ export class InvUI {
       });
       const r = known.length ? RECIPES[this.recipe] : null;
       this.txt(this.cr.nm, r ? ITEMS[r.out].name : 'Ei vielä reseptejä');
-      this.txt(this.cr.kd, r ? ITEMS[r.out].kind + (r.n > 1 ? `, ${r.n} kpl` : '') : 'Kerää aineita, niin opit tekemään niistä jotain.');
+      this.txt(this.cr.kd, r ? ITEMS[r.out].kind + (r.n > 1 ? `, ${r.n} kpl` : '') : 'Kerää tavaraa, niin reseptit tulevat näkyviin.');
       const can = !!r && inv.canCraft(r) && !this.making;
       this.renderNeed(this.cr.need, r);
       this.btn.disabled = !can; this.btn.classList.toggle('teko', !!this.making);
@@ -360,14 +360,12 @@ export class InvUI {
     this.drawIcon(I.ic, icon);
     this.txt(I.nm, it ? it.name : '');
     this.txt(I.kd, it ? (it.stack > 1 && !rk ? `${it.kind}, ${s.n} / ${it.stack}` : it.kind) : '');
-    this.txt(I.ds, it ? it.desc : 'Tyhjä paikka. Osoita esinettä, niin näet sen tiedot.');
-    this.txt(I.tg, icon ? itemInfoKey(icon).tag || '' : '');
+    this.txt(I.ds, it ? it.desc : 'Osoita esinettä, niin näet tiedot.');
     const sk = (icon || '') + '|' + (s?.w || 0) + '|' + this.sc; I.i = rk ? null : di;
     if (I.sp._k !== sk) {
       I.sp._k = sk;
       I.sp.innerHTML = s ? itemStats(s.k, FOODS, s).map(([a, v, f, e]) => f === 'nappi' ? `<button class="ter">${a}</button>` : f === 'valtti' ? `<div class="vlt"><b>${a}</b><b>${v}</b><span>${e}</span></div>` :
         `<div class="st${f == null ? ' t' : ''}"><span>${a}</span>${f != null ? `<div class="palkki" style="--p:${Math.round(Math.min(1, f) * 100)}%"><i></i></div>` : ''}<b>${v}</b></div>`).join('') : '';
-      I.tg.style.visibility = I.tg.scrollHeight - I.tg.clientHeight > 4 ? 'hidden' : '';   // ei puolikasta riviä
     }
   }
 
@@ -378,7 +376,7 @@ export class InvUI {
     this.txt(F.n, `${Object.keys(ITEMS).filter((k) => inv.found.has(k)).length} / ${Object.keys(ITEMS).length}`);
     this.txt(F.nm, h ? (known ? ITEMS[h].name : 'Tuntematon') : '');
     this.txt(F.kd, known ? ITEMS[h].kind : '');
-    this.txt(F.p, h ? (known ? ITEMS[h].desc : 'Et ole vielä löytänyt tätä.') : 'Osoita esinettä, niin näet mitä siitä tiedät.');
+    this.txt(F.p, h ? (known ? ITEMS[h].desc : 'Et ole löytänyt tätä vielä.') : 'Osoita esinettä, niin näet tiedot.');
     this.recipeRows.forEach((R) => {
       const k = inv.knows(R.r);
       this.drawIcon(R.cv, R.r.out, !k); R.row.classList.toggle('un', !k);
@@ -397,7 +395,7 @@ export class InvUI {
       if (cv._k !== key && IMG.seidat) { cv._k = key; const g = cv.getContext('2d'); g.clearRect(0, 0, cv.width, cv.height); blit(g, IMG.seidat, 0, 0, cv.width, cv.height, i * 80, a ? 0 : 80, 80, 80); }
       el.classList.toggle('on', a);
       this.txt(nm, god.name); this.txt(tt, god.title);
-      this.txt(bl, a ? god.blessing : 'Seita nukkuu. Etsi se ja herätä haltija, niin saat siunauksen.');
+      this.txt(bl, a ? god.blessing : 'Ei löydetty vielä.');
       this.txt(vs, a ? god.verse.join('\n') : '');
     });
   }

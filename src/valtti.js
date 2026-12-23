@@ -5,9 +5,9 @@ const COMBO = 3, COUNTER = 2.5;   // nuija: joka kolmas osuma; puumiekka: aika (
 
 export const VALTIT = {
   kivipuukko: { nimi: 'Selkäisku', n: 7, ehto: 'kohde on selin sinuun' },
-  nuija: { nimi: 'Kolmas isku', n: 12, ehto: 'joka kolmas perättäinen osuma' },
+  nuija: { nimi: 'Kolmas isku', n: 12, ehto: 'joka kolmas osuma putkeen' },
   puumiekka: { nimi: 'Vastaisku', n: 12, ehto: 'heti ajoitetun torjunnan jälkeen' },
-  keihas: { nimi: 'Kärjen mitta', n: 9, ehto: 'kohde on yli 2,2 metrin päässä' },
+  keihas: { nimi: 'Pitkä varsi', n: 9, ehto: 'kohde yli 2,2 m päässä' },
   jousi: { nimi: 'Yllätys', n: 15, ehto: 'kohde ei ole huomannut sinua' },
   sarvikilpi: { nimi: 'Sarvet vastassa', n: 10, ehto: 'lyöjä saa sarvista, kun torjut' },
   puukilpi: { nimi: 'Tönäisy', arvo: '×2,4', ehto: 'kohde lentää kauemmas' },

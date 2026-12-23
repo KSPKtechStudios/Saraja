@@ -217,7 +217,7 @@ export class BuildUI {
     const row = (a, b) => `<div><span>${a}</span><b>${b}</b></div>`;
     const pips = (v) => `<i class="niitit">${[0, 1, 2, 3, 4].map((j) => `<u class="${j < v ? 'on' : ''}"></u>`).join('')}</i>`;
     D.spec.innerHTML = (struct && sp.kanto ? row('Kantokyky', kg(sp.kanto)) + row('Kantaa ylös', `${S.up} kerrosta, ${S.up * 2} m`) + row('Kantaa ulos', `${S.out} palaa, ${S.out * 2} m`) : row('Kantavuus', 'Ei kantava osa'))
-      + row('Käyttöikä', sp.ika || '–') + row('Sään kesto', pips(sp.saa || 0)) + row('Lujuus', pips(sp.luja || 0));
+      + row('Käyttöikä', sp.ika || '-') + row('Sään kesto', pips(sp.saa || 0)) + row('Lujuus', pips(sp.luja || 0));
     D.need.innerHTML = Object.entries(p.cost).map(([k, n]) => {
       const have = inv.count(k);
       return `<div class="nd ${have >= n ? 'ok' : 'no'}"><div class="kolo"><canvas class="ic"></canvas></div><div><span class="a">${ITEMS[k]?.name || k}</span><span class="b">[${have}/${n}]</span></div></div>`;

@@ -115,7 +115,7 @@ export class Nylky {
     if (k >= 1) {
       o.looted = true;
       for (const [it, c] of Object.entries(o.S ? o.S.loot : { liha: 1, nahka: 1 })) g.gain(it, c);
-      for (const [it, [c, p]] of Object.entries(o.S?.rare || {})) if (Math.random() < p) { g.gain(it, c); g.ui.toast('Sarvet irtosivat ehjinä!', 'good'); }   // harvinainen saalis [määrä, todennäköisyys] (ohje 339)
+      for (const [it, [c, p]] of Object.entries(o.S?.rare || {})) if (Math.random() < p) { g.gain(it, c); g.ui.toast('Sait sarvet!', 'good'); }   // harvinainen saalis [määrä, todennäköisyys] (ohje 339)
       g.sfx.nyhto(1.6);
       this.sink.push({ o, t: 0, y: o.group.position.y, d: 0.35 + (j.big ? 1.1 * j.s : 0) });
       this.stop();
