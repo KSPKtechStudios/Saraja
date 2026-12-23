@@ -449,3 +449,9 @@ Kuu on kalevalainen tulkinta: kultainen tai hopeinen, "kumottava" elävä kiekko
 - Pelin tekstissä ei lue näppäimen nimeä suoraan, vaan se haetaan (`vihje`, `vihjeSana`, `tayta`), koska pelaaja voi vaihtaa sen.
 - Selite kertoo, mitä asetus muuttaa kuvassa tai pelissä. Raskaille asetuksille merkitään kuormitus 1–3.
 - Peli tehdään tietokoneelle: hiiri ja näppäimistö.
+
+## Menukuvat (ohjeet 362-364)
+- Kuvat otetaan aina pelin sisältä (`tools/menukuvat`), ei kuvageneraattorilla. Poikkeus on latausruudun suokuva, joka jää.
+- Tapahtumat ovat kuvan oikealla puoliskolla. Vasen puoli on rauhallinen ja tumma, ja oikea yläkulma jää tekstille.
+- Yhdessä kuvassa on yksi selvä tapahtuma ja yksi vahva valonlähde (aurinko, soihtu, nuotio, salama, revontulet).
+- Kun peliin tulee uusi olento tai paikka, siitä voi tehdä kohtauksen lisää: tiedosto `kohtaukset`-kansioon ja rivi `src/menu.js`:n `SLIDES`-listaan.

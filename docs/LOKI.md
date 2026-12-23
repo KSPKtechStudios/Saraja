@@ -2,6 +2,15 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
+## 2026-12-23 — Menukuvat pelin sisältä (julkaisematon, ohjeet 362-364)
+- `tools/menukuvat/`: kuvausstudio. `studio.js` avaa koko pelin ja lisää lavastuksen (`S`), `apurit.js` asettelee eläimet, asennot, valot ja sään, ja `kohtaukset/*.js` ovat valmiit kuvat. `node tools/menukuvat/kuvaa.mjs [nimi ...]` tekee kuvat uudestaan (noin 15 s kuvaa kohden).
+- Jokainen kohtaus kuvataan puhtaalta sivulta. Samalla sivulla peräkkäin otetuissa kuvissa edellisen myrsky näkyi seuraavan veden värissä.
+- Piirtoetäisyys on studiossa noin 900 m kameran suuntaan (pelissä enintään 340 m), joten metsä jatkuu horisonttiin asti. Peliin tämä ei vaikuta.
+- Kuvat piirretään 2560 x 1440 ja pienennetään 1920 x 1080:een. Tapahtumat ovat oikealla, koska valikko on vasemmalla.
+- Pirtin päätykolmiot ja nurkkien hirrenpäät on koottu pelin palkeista vain kuvaa varten: rakennusvalikossa ei ole päätypalaa.
+- Kuvan tiedon tausta on nyt nurkan pehmeä tummennus. Entinen soikio näkyi läikkänä vaalealla kuvalla.
+- Vanhat viisi kuvaa ja niiden lähteet ovat yhä `assets/menu`-kansiossa, mutta ne eivät ole enää pelissä mukana.
+
 ## 2026-12-23 — Asetusvalikko (v0.102.0, ohjeet 358-360)
 - `src/asetukset.js`: kaikki asetukset yhdessä paikassa (`A`, `aseta`, `onAsetus`). Selaimeen tallentuvat vain oletuksesta poikkeavat arvot (`saraja-asetukset`), joten uusi oletus tulee voimaan kaikille, jotka eivät ole muuttaneet arvoa. Vanhat grafiikka-asetukset siirtyvät mukana.
 - `src/nappaimet.js`: pelin koodi kysyy toimintoja edelleen oletusnäppäimen koodilla, ja `input.js` kääntää fyysisen näppäimen siihen. Varattu näppäin vaihtaa paikkaa: edellinen toiminto saa vapautuvan näppäimen, joten mikään ei jää vahingossa ilman. Hyppy ja väistö sekä hiipiminen ja vapaa sijoitus saavat jakaa näppäimen.

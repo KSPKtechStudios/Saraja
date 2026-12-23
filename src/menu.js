@@ -2,11 +2,12 @@
 // välein), kuvan nimi ja mytologiavinkki alareunassa ja vasemmassa reunassa valikko. Logo on
 // kiveen hakattua pikselitaidetta; muu teksti on upotettua Cinzel-fonttia (vinkit EB Garamond), ja koristeet
 // (riimut, viivat) ovat vektoreita.
-import korvenNuotio from '../assets/menu/korven_nuotio.webp';
-import sammonRyosto from '../assets/menu/sammon_ryosto.webp';
-import kanteleenSoitto from '../assets/menu/kanteleen_soitto.webp';
-import ukkoYlijumala from '../assets/menu/ukko_ylijumala.webp';
-import vainamoisenLahto from '../assets/menu/vainamoisen_lahto.webp';
+import kuvaHirvi from '../assets/menu/hirvi.webp';
+import kuvaSudet from '../assets/menu/sudet.webp';
+import kuvaHiisi from '../assets/menu/hiisi.webp';
+import kuvaPylvas from '../assets/menu/pylvas.webp';
+import kuvaUkko from '../assets/menu/ukko.webp';
+import kuvaPirtti from '../assets/menu/pirtti.webp';
 import { MENU_VOL } from './audio.js';
 import { ACHIEVEMENTS } from './achievements.js';
 import { A } from './asetukset.js';
@@ -37,18 +38,21 @@ export function setLabel(el, text) {
   el.querySelector('.t').textContent = text;
 }
 
-// Kuvan nimi ja yksi nippelitieto kuvasta (oikea yläkulma, vaihtuu kuvan mukana)
+// Kuvan nimi ja yksi nippelitieto kuvasta (oikea yläkulma, vaihtuu kuvan mukana). Kuvat on otettu pelin sisältä
+// (tools/menukuvat): tapahtumat ovat oikealla, koska valikko on vasemmalla.
 const SLIDES = [
-  { src: korvenNuotio, pos: '75% 50%', name: 'Korven nuotio',   // nuotio ja tietäjä oikealla, valikon alla polku
-    fact: 'Korpinen leiripaikka, jossa tietäjä lämmittelee ja haukka vahtii eväitä. ”Tuli on hyvä renki, mutta huono isäntä.”' },
-  { src: sammonRyosto, pos: '50% 40%', name: 'Sammon ryöstö',
-    fact: 'Mukailee Akseli Gallen-Kallelan maalausta Sammon puolustus (1896): Louhi lentää kotkana veneen perään, ja kamppailussa Sampo särkyy mereen.' },
-  { src: kanteleenSoitto, pos: '60% 50%', name: 'Kanteleen soitto',   // soittaja oikealla, järvi valikon takana
-    fact: 'Kalevalan mukaan Väinämöinen teki ensimmäisen kanteleen suuren hauen leukaluusta. Kun hän soitti, kaikki metsän ja veden eläimet tulivat kuuntelemaan.' },
-  { src: ukkoYlijumala, pos: '68% 40%', name: 'Ukko ylijumala',   // kasvot oikealla, salamat valikon takana
-    fact: 'Ukko oli muinaisten suomalaisten ylijumala, ukkosen ja sateen haltija. Salaman uskottiin syntyvän, kun hän iski tulta kirveellään tai vasarallaan; ukonvaajoiksi kutsuttiin maasta löytyneitä kivikirveitä.' },
-  { src: vainamoisenLahto, pos: '90% 40%', name: 'Väinämöisen lähtö',   // tietäjä oikealla, järvi valikon takana
-    fact: 'Kalevalan lopussa Marjatan poika kruunataan Karjalan kuninkaaksi. Väinämöinen lähtee vaskiveneellä pois, mutta jättää kanteleensa ja laulunsa kansalle ja lupaa palata, kun häntä taas tarvitaan.' },
+  { src: kuvaHirvi, pos: '85% 50%', name: 'Hirvi aamulla',
+    fact: 'Hirvi oli kivikauden tärkeimpiä riistaeläimiä, ja sen kuvia on maalattu järvenrantojen kallioihin. Huittisista löytynyt vuolukivinen hirvenpää on yli 8000 vuotta vanha.' },
+  { src: kuvaSudet, pos: '75% 50%', name: 'Susien saarto',
+    fact: 'Suden nimeä vältettiin metsässä, koska sen uskottiin kutsuvan eläimen paikalle. Siksi puhuttiin hukasta.' },
+  { src: kuvaHiisi, pos: '75% 50%', name: 'Hiisi aarnimetsässä',
+    fact: 'Hiisi tarkoitti ensin pyhää lehtoa tai kalmistoa. Kristinuskon tultua sana alkoi merkitä pahaa olentoa ja sen asuinpaikkaa.' },
+  { src: kuvaPylvas, pos: '80% 50%', name: 'Maailmanpylväs',
+    fact: 'Taivaankannen uskottiin lepäävän pylvään varassa ja kiertävän Pohjannaulaa, jonka tunnemme Pohjantähtenä.' },
+  { src: kuvaUkko, pos: '80% 50%', name: 'Ukon ilma',
+    fact: 'Ukko oli ukkosen ja sateen jumala, joka iski salamat kirveellään tai vasarallaan. Maasta löytyneitä kivikirveitä pidettiin salaman jälkinä ja kutsuttiin ukonvaajoiksi.' },
+  { src: kuvaPirtti, pos: '85% 50%', name: 'Pirtti järven rannalla',
+    fact: 'Savupirtissä ei ollut piippua, vaan savu päästettiin ulos räppänästä. Itä-Suomessa sellaisissa asuttiin vielä 1800-luvulla.' },
 ];
 
 const SHOW = 11;   // s / kuva

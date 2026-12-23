@@ -739,3 +739,9 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
 359. "Korvaa 'huippu'-asetus nimellä 'ultra'." (grafiikan ylin taso)
 360. "Mobiilia ei tarvitse enää ottaa huomioon, ei jaksa sitä." Uudet asiat tehdään ja testataan vain tietokoneelle.
 361. "Julkaise joo." (asetusvalikko, 0.102.0)
+362. "Voisitko ottaa pelin sisältä uudet menukuvat, ettei tarvitse käyttää tuota AI-sloppia? Jotain tuollaisia cinemaattisia, ja rakenna vaikka
+     sellaisia 3D-scenejä, että ne ovat näyttäviä. Valikko on vasemmalla puolella, eli kaikki "actioni" kannattaa painottaa oikealle."
+363. "Tuo menukuva tosin on hyvä, ehkei sitä kannata (vielä) korvata." = latausruudun suokuva,
+     joka jää. Kaikki viisi päävalikon kuvaa korvataan.
+364. "Pystyykö studiossa manipuloimaan peliä niin, että piirtoetäisyys olisi kauemmaksi, ettei horisontti tökkää? Ei kai se haittaa,
+     vaikka peli hidastuisi, kun se on vain studio?" = noin 900 m, vain studiossa.
