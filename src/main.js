@@ -898,7 +898,8 @@ class Game {
     } else if (focus.kind === 'cook') {
       const raw = this.cookable(), [out, dur] = COOKS[raw];
       this.inv.remove(raw, 1);
-      this.cook = { t: 0, dur, out, x: focus.target.x, z: focus.target.z };
+      this.cook = { t: 0, dur, out };
+      this.campfires.tikku.aloita(focus.target, raw, this.player.pos, this.camera.position, (x, z) => this.world.ground.height(x, z));
       this.sfx.fire();
       this.ui.inv(this.inv);
     } else if (focus.kind === 'fuel') {
@@ -1297,8 +1298,10 @@ class Game {
     }
     if (this.cook) {
       this.cook.t += dt;
-      if (Math.random() < dt * 6) this.particles.emit(this.cook.x, T.height(this.cook.x, this.cook.z) + 0.7, this.cook.z, 1, 0xd8d0c0, { speed: 0.2, up: 1.2, grav: 0.5, life: 1.2, glow: 0.3 });
-      if (this.cook.t >= this.cook.dur) { const out = this.cook.out; this.cook = null; this.gain(out, 1); this.sfx.pick(); }
+      const T = this.campfires.tikku, q = T.pos; T.kypsyys(Math.min(1, this.cook.t / this.cook.dur));
+      if (Math.random() < dt * 5) this.particles.emit(q.x, q.y + 0.1, q.z, 1, 0xd8d0c0, { speed: 0.15, up: 0.9, grav: 0.4, life: 1, spread: 0.05, glow: 0.3 });
+      if (this.cook.t > 0.8 && Math.random() < dt * 1.6) this.campfires.sparks.emit(q.x, q.y - 0.35, q.z, 3, 0xffb050, { speed: 0.35, up: 0.9, grav: -1, life: 0.35, spread: 0.03 });   // rasva tirahtaa tuleen
+      if (this.cook.t >= this.cook.dur) { const out = this.cook.out; this.cook = null; T.lopeta(); this.gain(out, 1); this.sfx.pick(); }
     }
     // märästä hahmosta tippuu vettä tukasta, leuasta, sormista ja lahkeista (wet.js)
     (this.wetFx ||= new WetDrips(this.scene)).update(dt, p, this);

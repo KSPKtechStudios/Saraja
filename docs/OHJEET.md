@@ -732,3 +732,5 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
 354. "Julkaise. En jaksa nyt testata, mutta tee huvikseen sen jälkeen laadukas 3D-malli työpöydälle." (0.101.8 julkaistu)
 355. "Tee uusi malli myös arkulle."
 356. (Kirstun ensimmäisestä mallista.) "Onko tuo vähän ruma, voisiko olla laadukkaampi?"
+357. "Voisitko tehdä nuotionkin paremmaksi, ja niin että kun lihan laittaa paistumaan, nuotion vierestä maasta tulee pieni tökätty keppi tai
+     tikku, jonka päässä liha sitten roikkuu."

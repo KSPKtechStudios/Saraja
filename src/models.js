@@ -594,18 +594,6 @@ export function makeSeitaStones() {
   ]);
 }
 
-export function makeFireStones() {
-  const parts = [];
-  for (let i = 0; i < 9; i++) {
-    const a = i / 9 * Math.PI * 2;
-    parts.push(prep(new THREE.IcosahedronGeometry(0.22, 0), 0x9a9890, { tx: Math.cos(a) * 0.7, tz: Math.sin(a) * 0.7, ty: 0.1, jitter: 0.08, seed: 80 + i, planar: 1.5 }));
-  }
-  for (let i = 0; i < 3; i++) {
-    parts.push(prep(new THREE.CylinderGeometry(0.08, 0.09, 1.1, 6), 0x6a4a32, { rz: Math.PI / 2, ry: i / 3 * Math.PI, ty: 0.15 + i * 0.07, seed: 90 + i, planar: 2 }));
-  }
-  return mergeGeometries(parts);
-}
-
 // Harvennettu kopio kasvista (kauas ja varjoon): irralliset palat (terälehdet, lehdet) eritellään, ja isoissa materiaaliryhmissä
 // säilytetään joka kolmas pala suurennettuna, joten kasvin hahmo ja väri pysyvät. Ryhmät (materiaalit) säilyvät.
 export function thinGeometry(geo, keep = 3) {

@@ -545,7 +545,16 @@ def piece2(name, A):
             for m, k in ((1, 0), (0.78, 1), (0.52, 2), (0.3, 3), (0.12, 4)):
                 if m == 1 or j > (0, 3, 6, 9, 12)[k]:
                     A.rect(round(36 + o - r * m), y, round(36 + o + r * m), y + 2, LIEKKI[k])
-        log(A, 17, 41, 55, 47, HONKA, seed=2)
+        for q in range(13):                                                    # vinot halot, sisäpäät hiiltä
+            for x, y in ((16 + q, 47 - q), (54 - q, 47 - q)):
+                A.rect(x - 1, y - 1, x + 5, y + 5, INK)
+        for q in range(13):
+            for x, y in ((16 + q, 47 - q), (54 - q, 47 - q)):
+                A.rect(x, y, x + 4, y + 4, HONKA[1] if q > 8 else HONKA[3])
+                A.rect(x, y, x + 2, y + 1, HONKA[2] if q > 8 else HONKA[5])
+        A.rect(24, 45, 48, 49, LIEKKI[1])                                      # hiillos
+        for x in range(25, 47, 5):
+            A.rect(x, 45, x + 2, 47, LIEKKI[3])
         for x, y, a, b in ((8, 47, 12, 10), (19, 50, 13, 11), (31, 51, 13, 12), (43, 50, 12, 11), (54, 47, 11, 10)):
             A.rect(x - 1, y - 1, x + a + 1, y + b + 1, INK)
             stone2(A, x, y, x + a, y + b, x)

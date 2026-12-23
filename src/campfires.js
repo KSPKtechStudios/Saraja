@@ -3,8 +3,7 @@
 // pikselimäisiä hiukkasia (neliöpisteitä), ja nekin ajautuvat tuulen suuntaan. Välillä tuli paukahtaa ja sinkoaa
 // kekäleitä (Embers): hiilenpaloja, jotka lentävät kaaressa, pomppaavat maasta ja hiipuvat hehkusta mustaksi.
 import * as THREE from 'three';
-import { makeFireStones } from './models.js';
-import { terrainRockTexture } from './textures.js';
+import { makeHearth, Paistotikku } from './nuotio.js';
 import { makeFlame } from './flame.js';
 import { Particles } from './particles.js';
 import { windState } from './materials.js';
@@ -72,22 +71,23 @@ export class Campfires {
       scene.add(l);
       this.lights.push(l);
     }
-    this.stoneGeo = makeFireStones();
-    this.stoneMat = new THREE.MeshLambertMaterial({ vertexColors: true, map: terrainRockTexture() });
+    this.tikku = new Paistotikku(scene);            // paistuva liha tulen vieressä (nuotio.js)
     this.t = 0; this.night = 0;
   }
 
   add(x, z, y = this.world.ground.height(x, z), fuel = FIRE_START) {
     const group = new THREE.Group();
     group.position.set(x, y, z);
-    const stones = new THREE.Mesh(this.stoneGeo, this.stoneMat);
-    stones.castShadow = stones.receiveShadow = true;
-    group.add(stones);
+    // tulisija myötäilee maan kaltevuutta ja on joka nuotiossa eri asennossa (sama paikka = sama asento)
+    const hearth = makeHearth(fuel > 0 ? 1 : 0), H = (dx, dz) => { const h = this.world.ground.height(x + dx, z + dz) - y; return Math.abs(h) < 0.4 ? h : 0; };
+    const nrm = new THREE.Vector3(H(-0.6, 0) - H(0.6, 0), 1.2, H(0, -0.6) - H(0, 0.6)).normalize();
+    hearth.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), nrm).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), (Math.abs(x * 12.9 + z * 78.2) % 1) * Math.PI * 2));
+    group.add(hearth);
     const seed = Math.random() * 50, f = makeFlame(1.15, 1.35, { seed, bright: 1.1 });
     f.position.y = 0.1;
     group.add(f);
     this.scene.add(group);
-    const fire = { x, y, z, group, seed, flame: f, fuel, popT: 1 + Math.random() * 3 };
+    const fire = { x, y, z, group, hearth, seed, flame: f, fuel, popT: 1 + Math.random() * 3 };
     f.visible = fuel > 0;
     this.list.push(fire);
     if (Math.abs(y - this.world.terrain.height(x, z)) < 1.5) this.grass?.clearAt(x, z);
@@ -142,6 +142,10 @@ export class Campfires {
         if (Math.random() < dt * 15) this.puff(f.x + (Math.random() - 0.5) * 0.25, f.y + 1.05, f.z + (Math.random() - 0.5) * 0.25, 'fire');
       }
     }
+    // hiillos hehkuu tulen mukaan; sammuneen nuotion hiillos hiipuu hetken
+    for (const f of this.list) { const m = f.hearth.material, k = f.fuel > 0 ? (0.75 + 0.25 * (f.k ?? 1)) * (0.92 + 0.1 * Math.sin(this.t * 2.3 + f.seed) + 0.06 * Math.sin(this.t * 7.1 + f.seed)) : 0; m.emissiveIntensity += (k - m.emissiveIntensity) * Math.min(1, dt * (f.fuel > 0 ? 6 : 0.35)); }
+    const T = this.tikku; if (T.root.visible && !this.list.includes(T.fire)) T.root.visible = false;   // nuotio purettiin
+    if (T.update(dt, w.z)) this.particles.emit(T.root.position.x + Math.cos(-T.root.rotation.y) * 0.95, T.root.position.y + 0.04, T.root.position.z + Math.sin(-T.root.rotation.y) * 0.95, 6, 0x6b5138, { speed: 0.7, up: 0.8, life: 0.45, spread: 0.04 });
     this.embers.update(dt);
     this.smoke.setStirrer(ppos);
     this.smoke.update(dt);

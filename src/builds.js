@@ -10,7 +10,7 @@
 import * as THREE from 'three';
 import { PIECES, WOOD, pieceWood } from './building.js';
 import { ITEMS, CHEST_N, readCell, writeCell } from './inventory.js';
-import { makeFireStones } from './models.js';
+import { makeHearth } from './nuotio.js';
 import { makeWorkbench } from './tyopoyta.js';
 import { makeChest } from './kirstu.js';
 import { FIRE_START } from './campfires.js';
@@ -109,8 +109,8 @@ export const BP = {
   arkku: { kind: 'item', make: () => makeChest(), cols: [[-0.5, 0, -0.3, 0.5, 0.64, 0.3]] },
   vuode: { kind: 'item', make: (M) => [box(2, 0.3, 1, M.plank, 0, 0.15), box(1.9, 0.14, 0.9, M.straw, 0, 0.37), box(0.5, 0.12, 0.7, M.wool, -0.6, 0.48)], cols: [[-1, 0, -0.5, 1, 0.45, 0.5]] },
   aita: { kind: 'wall', make: (M) => [box(0.12, 1.1, 0.12, M.log, -0.94, 0.55), box(0.12, 1.1, 0.12, M.log, 0.94, 0.55), box(2, 0.08, 0.08, M.log, 0, 0.45), box(2, 0.08, 0.08, M.log, 0, 0.85)], cols: [[-1, 0, -0.06, 1, 1, 0.06]] },
-  // Nuotio käyttää pelin olemassa olevaa kivikehämallia myös haamun kuvana.
-  nuotio: { kind: 'item', make: (M) => [new THREE.Mesh(makeFireStones(), M.stone)], cols: [[-0.7, 0, -0.7, 0.7, 0.5, 0.7]] },
+  // Nuotio käyttää samaa tulisijan mallia myös haamun kuvana.
+  nuotio: { kind: 'item', make: () => [makeHearth(0.8)], cols: [[-0.7, 0, -0.7, 0.7, 0.5, 0.7]] },
 };
 // Puulaatuversiot (esim. Honkapylväs = Tukipylvään malli ydinpuusta) ja jokaisen palan puulaatu
 for (const p of PIECES) { if (p.base && BP[p.base]) BP[p.id] = { ...BP[p.base] }; if (BP[p.id]) BP[p.id].wood = pieceWood(p); }
