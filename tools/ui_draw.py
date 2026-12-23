@@ -480,13 +480,27 @@ def piece2(name, A):
             A.rect(32, 14, 40, 22, PUU[5])
             A.rect(34, 16, 38, 20, PUU[4])
     elif name == 'tyopenkki':
-        for x in (13, 51):
-            board(A, x, 32, x + 8, 62, PUU, True, 2, x)
-        board(A, 13, 46, 59, 51, PUU, k=2, seed=3)
-        board(A, 5, 24, 67, 33, PUU, k=4, seed=2)
-        board(A, 32, 16, 52, 24, HONKA, k=4, seed=6)                           # höylä
-        A.rect(40, 10, 44, 18, RAUTA[4])
-        A.rect(44, 11, 45, 18, RAUTA[2])
+        for x in (12, 53):
+            board(A, x, 34, x + 6, 62, PUU, True, 2, x)
+        board(A, 14, 52, 58, 56, PUU, k=2, seed=3)                             # alahylly
+        A.rect(38, 46, 52, 52, BR[5])                                          # halot
+        A.rect(38, 49, 52, 50, INK)
+        for x, y in ((41, 47), (47, 50)):
+            A.rect(x, y, x + 3, y + 1, INK)
+        A.rect(21, 44, 32, 52, HONKA[4])                                       # tuohivasu
+        A.rect(21, 47, 32, 48, HONKA[2])
+        A.rect(26, 44, 27, 52, HONKA[2])
+        board(A, 5, 27, 67, 35, PUU, k=4, seed=2)
+        board(A, 11, 16, 45, 19, PUU, k=3, seed=5)                             # taltat telineessä
+        for x in (13, 41):
+            A.rect(x, 19, x + 2, 27, PUU[1])
+        for x, y in ((18, 9), (25, 11), (32, 8)):
+            A.rect(x, y, x + 3, 16, PUU[2])
+            A.rect(x, y, x + 1, 16, PUU[4])
+            A.rect(x, 19, x + 3, 24, RAUTA[4])
+        A.rect(50, 18, 62, 25, PUU[2])                                         # nuija
+        A.rect(50, 18, 62, 20, PUU[4])
+        A.rect(55, 25, 57, 27, PUU[4])
     elif name == 'arkku':
         for j in range(3):
             board(A, 9, 30 + j * 10, 63, 40 + j * 10, PUU, k=3, seed=j)

@@ -33,10 +33,12 @@ function planOf(id) {
   const edges = [], lo = new THREE.Vector3(Infinity, Infinity, Infinity), hi = new THREE.Vector3(-Infinity, -Infinity, -Infinity);
   root.traverse((m) => {
     if (!m.isMesh) return;
-    const g = m.geometry; g.computeBoundingBox(); const b = g.boundingBox;
-    const P = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => new THREE.Vector3(i & 1 ? b.max.x : b.min.x, i & 2 ? b.max.y : b.min.y, i & 4 ? b.max.z : b.min.z).applyMatrix4(m.matrixWorld));
-    for (const p of P) { lo.min(p); hi.max(p); }
-    for (const [a, c] of [[0, 1], [2, 3], [4, 5], [6, 7], [0, 2], [1, 3], [4, 6], [5, 7], [0, 4], [1, 5], [2, 6], [3, 7]]) edges.push([P[a], P[c]]);
+    const g = m.geometry; g.computeBoundingBox(); const q = g.boundingBox;
+    for (const [x0, y0, z0, x1, y1, z1] of m.userData.osat || [[...q.min, ...q.max]]) {   // yhdeksi verkoksi kootulla mallilla on omat laatikot
+      const P = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => new THREE.Vector3(i & 1 ? x1 : x0, i & 2 ? y1 : y0, i & 4 ? z1 : z0).applyMatrix4(m.matrixWorld));
+      for (const p of P) { lo.min(p); hi.max(p); }
+      for (const [a, c] of [[0, 1], [2, 3], [4, 5], [6, 7], [0, 2], [1, 3], [4, 6], [5, 7], [0, 4], [1, 5], [2, 6], [3, 7]]) edges.push([P[a], P[c]]);
+    }
   });
   return (planCache[id] = { edges, lo, hi });
 }

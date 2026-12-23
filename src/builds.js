@@ -11,6 +11,7 @@ import * as THREE from 'three';
 import { PIECES, WOOD, pieceWood } from './building.js';
 import { ITEMS, CHEST_N, readCell, writeCell } from './inventory.js';
 import { makeFireStones } from './models.js';
+import { makeWorkbench } from './tyopoyta.js';
 import { FIRE_START } from './campfires.js';
 
 const G = 2;                 // ruudukko (m)
@@ -102,7 +103,7 @@ export const BP = {
   kiviseina: { kind: 'wall', make: (M) => [box(2, 2, 0.3, M.stone, 0, 1)], cols: [[-1, 0, -0.15, 1, 2, 0.15]] },
   katto: { kind: 'floor', make: (M) => { const m = box(2.0, 0.12, 2.3, M.roof, 0, 0.55, 0); m.rotation.x = -Math.atan2(1.1, 2); return [m]; }, cols: [] },
   harja: { kind: 'floor', make: (M) => { const a = box(2, 0.12, 1.2, M.roof, 0, 0.32, -0.5), b = box(2, 0.12, 1.2, M.roof, 0, 0.32, 0.5); a.rotation.x = 0.55; b.rotation.x = -0.55; return [a, b]; }, cols: [] },
-  tyopenkki: { kind: 'item', make: (M) => [box(1.6, 0.12, 0.7, M.plank, 0, 0.86), ...[[-0.7, -0.28], [0.7, -0.28], [-0.7, 0.28], [0.7, 0.28]].map(([x, z]) => box(0.1, 0.8, 0.1, M.log, x, 0.4, z)), box(1.4, 0.06, 0.08, M.plank, 0, 0.3, 0.28), box(0.3, 0.12, 0.12, M.iron, 0.4, 0.98, 0)],
+  tyopenkki: { kind: 'item', make: () => makeWorkbench(),
     cols: [[-0.8, 0, -0.35, 0.8, 0.92, 0.35]] },
   arkku: { kind: 'item', make: (M) => [box(1, 0.5, 0.6, M.plank, 0, 0.25), box(1.02, 0.14, 0.62, M.plank, 0, 0.57), box(1.04, 0.08, 0.08, M.iron, 0, 0.3, 0.29), box(0.12, 0.14, 0.04, M.iron, 0, 0.45, 0.31)], cols: [[-0.5, 0, -0.3, 0.5, 0.64, 0.3]] },
   vuode: { kind: 'item', make: (M) => [box(2, 0.3, 1, M.plank, 0, 0.15), box(1.9, 0.14, 0.9, M.straw, 0, 0.37), box(0.5, 0.12, 0.7, M.wool, -0.6, 0.48)], cols: [[-1, 0, -0.5, 1, 0.45, 0.5]] },

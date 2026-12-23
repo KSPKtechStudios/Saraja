@@ -2,6 +2,11 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
+## 2026-12-23 — Työpöydän malli (julkaisematon, ohje 354)
+- `src/tyopoyta.js`: kaksi verkkoa (puu ja tarvikkeet), noin 2 400 kolmiota ja kaksi 64 x 64 -tekstuuria. Törmäyslaatikko, hinta ja käyttö ennallaan, joten vanhat tallennukset toimivat.
+- Kootun mallin mittapiirros: `userData.osat` kertoo laatikot (`planOf`, `src/buildui.js`). 2D-kuvake piirretty uudestaan (`tools/ui_draw.py palat2d`).
+- Huomattu: ruoho kasvaa lattian läpi, kun lattia on lähellä maata. Ei korjattu.
+
 ## 2026-12-23 — Kaikki aseet ja työkalut läpi: havainnot (v0.101.8, ohje 353)
 Verrattu julkaistuun 0.101.7:ään. Kesto = `WEAPONS.t` (s). Osuma = aika napista osumaan pelissä mitattuna, nyt. Läpimenot mitattu käden, sormien ja esineen kärkipisteistä vartaloa, toista kättä, kilpeä ja vartta vasten levossa, iskussa, torjunnassa ja kävelyssä.
 

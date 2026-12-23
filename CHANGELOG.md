@@ -2,6 +2,10 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
+## [Julkaisematon]
+### Muutettu
+- **Työpöytä:** uusi malli. Kansi on halkaistua tukkia, ja penkillä on taltat, nuija, tahko ja keskeneräinen kirvesvarsi. Alahyllyllä on koivuhalkoja ja tuohivasu.
+
 ## [0.101.8] — 2026-12-23
 ### Korjattu
 - **Sormet:** kädet puristavat esineitä luonnollisesti, eivätkä sormet ole enää solmussa. Tyhjän käden sormet ovat rennosti koukussa.
