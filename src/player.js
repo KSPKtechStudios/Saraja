@@ -596,7 +596,7 @@ export class Player {
     this.stamina -= cost; this.stDelay = 1; this.fightT = PUNCH_T / PUNCH_RATE + GUARD_HOLD;
     this.swingDir = Math.atan2(fx, fz);
     if (this.sneak) this.setSneak(false);
-    game.sfx.swish();
+    game.sfx.huitaisuNyrkki();
   }
 
   // Sarja ja huti (ohje 324). combo = perättäiset osumat, joista seuraavan iskun hinta riippuu; huti katkaisee sarjan ja horjauttaa.

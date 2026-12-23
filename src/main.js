@@ -39,6 +39,7 @@ import { TYOKALUT, tylsa, teho } from './tyokalut.js';
 
 // inventaarion ollessa auki pelaajan ohjaus on vapaa (ukko seisoo paikallaan, maailma jatkaa)
 const NULL_INPUT = { down: () => false, consume: () => false, moveX: 0, moveZ: 0, moveMag: 0 };
+const LYONTI_KOKO = { hiisi: 0.86, animal: 0.92, wolf: 1, maahinen: 1.05, hare: 1.14, bird: 1.2 };   // nyrkin osumaäänen korkeus kohteen koon mukaan
 const LOAD_TIPS = [
   'Ruokaa ei ole pakko syödä, mutta syöneenä olet vahvempi. Kolme eri ruokaa vaikuttaa kerralla.',
   'Marjoilla jaksaa juosta, lihalla kestää iskuja.',
@@ -632,12 +633,16 @@ class Game {
 
   // Palauttaa 'osuma' (elävä kohde), 'huti' (horjahdus, player.js) tai ei mitään (puu, kivi, ruho: sarja ei jatku eikä horjahda)
   // other: ase, joka ei ole pikavalikossa valittuna (kilven työntö)
-  resolveSwing(fist = false, other = null) {
+  resolveSwing(fist = false, other = null) {   // nyrkin osumat soivat omilla äänillään (audio.js lyonti)
+    this.sfx.nyrkki = fist;
+    try { return this.swingHits(fist, other); } finally { this.sfx.nyrkki = false; }
+  }
+  swingHits(fist, other) {
     const p = this.player, wpn = other || this.ui.selectedItem(), push = WEAPONS[wpn]?.push || 1;
     const lit = !fist && wpn === 'soihtu', fire = (kind, o) => { if (lit) this.palo.ignite(kind, o, p.pos); };   // palava soihtu sytyttää (palo.js)
     const W = (fist ? null : WEAPONS[wpn]) || WEAPONS._nyrkki, reach = W.reach;
     // vahinko = aseen vahinko + valtti, jos sen ehto täyttyy (valtti.js); valtin osuma näkyy keltaisena lukuna
-    const lyo = (kind, o, d, fn, extra = 0) => { const v = fist ? 0 : valtti(wpn, kind, o, p, d); osuma.valtti = v > 0; try { fn(W.dmg + v + extra); } finally { osuma.valtti = false; } fire(kind, o); };
+    const lyo = (kind, o, d, fn, extra = 0) => { const v = fist ? 0 : valtti(wpn, kind, o, p, d); osuma.valtti = v > 0; this.sfx.koko = LYONTI_KOKO[kind] || 1; try { fn(W.dmg + v + extra); } finally { osuma.valtti = false; } fire(kind, o); };
     const fx = Math.sin(p.facing), fz = Math.cos(p.facing);
     let hitAny = false;
     const wall = (o, h) => Math.hypot(o.pos.x - p.pos.x, o.pos.z - p.pos.z) < 5 && this.builds?.wallBetween(p.pos, o.pos, 1.25, h);   // seinän läpi ei lyödä

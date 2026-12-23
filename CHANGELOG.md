@@ -3,6 +3,9 @@
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
 ## [Julkaisematon]
+### Lisätty
+- **Nyrkkien äänet:** oma huitaisu ja 16 erilaista osumaääntä, jotka vaihtelevat joka iskulla. Eläin, puu ja kivi kuulostavat erilaisilta.
+
 ### Muutettu
 - **Työpöytä:** Höyläpenkki on nyt Työpöytä (10 puuta, rakennetaan vasaralla). Vaativammat esineet ja jalopuu tehdään vain sen ääressä (E). Repussa syntyvät kivipuukko, soihtu, kivikirves, nuija, puumiekka, vasara, puunuolet, jousi ja tuohiastia.
 

@@ -9,11 +9,15 @@ import musiikkiMp3 from '../assets/audio/valikko_musiikki.mp3';
 import reppuAukiMp3 from '../assets/audio/reppu_auki.mp3';     // käyttäjän antama pussiääni: alun hiljainen rapina
 import reppuKiinniMp3 from '../assets/audio/reppu_kiinni.mp3';
 import valmRasahdusMp3 from '../assets/audio/valmistus_rasahdus.mp3';   // käyttäjän antamat valmistusäänet (2 s), soivat päällekkäin
+import iskutWav from '../assets/audio/nyrkki_iskut.wav';   // storegraphic / Pixabay, "Punch Sound" (310523), leikattu: tools/leikkaa_iskut.py
+import huitaisuWav from '../assets/audio/huitaisu.wav';     // Dragon Studio / Pixabay, "Simple Whoosh" (382724)
 import valmSahaMp3 from '../assets/audio/valmistus_saha.mp3'; // ja lopun vetoketju (leikattu kahtia, v0.36.0)
 
 // Valikon äänitasot (master 0.5 päälle). Musiikki noin -35 dBFS RMS (huiput -25), painalluksen huippu noin -16 dBFS.
 // Hover on vieno (huippu noin -25 dBFS), koska se toistuu hiirtä liikutellessa. Ks. LOKI v0.30.15-16.
 export const MENU_VOL = { music: 0.35, hover: 0.07, press: 0.24, setting: 0.45, bagOpen: 0.67, bagClose: 0.42, craft: 0.2 };   // valmistus: lähteiden huiput -10/-11 dBFS -> noin -24 dBFS   // reppu: huiput n. -26 / -22 dBFS
+// Nyrkin iskut: 16 ääntä samassa tiedostossa 0,3 s:n välein, 0-7 tummia (elävään), 8-15 kirkkaita (myös puuhun ja kiveen)
+const ISKU = { jako: 0.3, kesto: 0.27, n: 16, kirkas: 8 };
 export class Sfx {
   constructor() { this.ctx = null; this.muted = false; this.ACH_VOL = 0.45; }
 
@@ -34,8 +38,9 @@ export class Sfx {
       this.worldF.connect(this.worldG); this.worldG.connect(this.master);
       this.out = this.worldF; this.muffled = false;
       this.ui = {};
-      for (const [k, bin] of [['naps', napsWav], ['klikkaus', klikkausWav], ['asetus', asetusWav], ['saavutus', saavutusMp3], ['reppuAuki', reppuAukiMp3], ['reppuKiinni', reppuKiinniMp3], ['valmRasahdus', valmRasahdusMp3], ['valmSaha', valmSahaMp3]]) {
+      for (const [k, bin] of [['naps', napsWav], ['klikkaus', klikkausWav], ['asetus', asetusWav], ['saavutus', saavutusMp3], ['reppuAuki', reppuAukiMp3], ['reppuKiinni', reppuKiinniMp3], ['valmRasahdus', valmRasahdusMp3], ['valmSaha', valmSahaMp3], ['iskut', iskutWav], ['huitaisu', huitaisuWav]]) {
         this.ui[k] = this.ctx.decodeAudioData(bin.buffer.slice(bin.byteOffset, bin.byteOffset + bin.byteLength)).catch(() => null);
+        if (k === 'iskut' || k === 'huitaisu') this.ui[k].then((b) => { this[k] = b; });   // valmiina heti osumahetkellä
       }
     }
     if (this.ctx.state === 'suspended') this.ctx.resume();
@@ -191,14 +196,41 @@ export class Sfx {
 
   swish() { this.noise(0.15, 1800, 0.8, 0.12, 'bandpass'); }
   torju() { this.noise(0.07, 2400, 2.2, 0.55); this.tone(520, 0.16, 'triangle', 0.22, 300); this.tone(1180, 0.09, 'square', 0.05); }   // oikea-aikainen torjunta
-  chop() { this.noise(0.12, 900, 1.2, 0.7); this.tone(140, 0.08, 'square', 0.12); }
-  stone() { this.noise(0.09, 2600, 2, 0.6); this.tone(900, 0.05, 'square', 0.06); }
+  // Nyrkin huitaisu ja osuma. Joka kerta eri isku (sama ei toistu ennen kuin muut on soitettu), ja korkeus, voimakkuus ja
+  // sävy vaihtelevat. aine: 'liha' | 'puu' | 'kivi'; koko < 1 = iso ja tumma kohde. Palauttaa false, jos ääntä ei ole.
+  nayte(buf, rate, vol, off, dur, f, type, gain, q = 0.8) {
+    const s = this.ctx.createBufferSource(), e = this.ctx.createBiquadFilter(), g = this.ctx.createGain();
+    s.buffer = buf; s.playbackRate.value = rate; e.type = type; e.frequency.value = f; e.Q.value = q; e.gain.value = gain; g.gain.value = vol;
+    s.connect(e); e.connect(g); g.connect(this.out); s.start(this.ctx.currentTime, off, dur);
+  }
+  huitaisuNyrkki() {
+    if (!this.ctx || !this.huitaisu) { this.swish(); return; }
+    this.nayte(this.huitaisu, 1.15 + Math.random() * 0.3, 0.2 + Math.random() * 0.07, 0, 1, 900, 'peaking', (Math.random() - 0.5) * 8);
+  }
+  lyonti(aine, koko = 1) {
+    if (!this.ctx || !this.iskut) return false;
+    const now = this.ctx.currentTime;
+    if (now - (this.iskuT ?? -1) < 0.03) return true;   // sama isku moneen kohteeseen: yksi ääni
+    this.iskuT = now;
+    const kova = aine !== 'liha', pussi = (this.pussit ||= {}), k = kova ? 'kova' : 'liha';
+    if (!pussi[k]?.length) {
+      const P = Array.from({ length: kova ? ISKU.n - ISKU.kirkas : ISKU.n }, (_, i) => (kova ? ISKU.kirkas : 0) + i);
+      for (let i = P.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [P[i], P[j]] = [P[j], P[i]]; }
+      if (P[P.length - 1] === this.iskuI) P.reverse();
+      pussi[k] = P;
+    }
+    const i = this.iskuI = pussi[k].pop(), r = koko * (0.91 + Math.random() * 0.2) * (aine === 'kivi' ? 1.18 : 1), v = 0.5 + Math.random() * 0.14;
+    this.nayte(this.iskut, r, v, i * ISKU.jako, ISKU.kesto, kova ? (aine === 'puu' ? 420 : 2400) : 170, kova ? 'peaking' : 'lowshelf', kova ? 4 + Math.random() * 5 : Math.random() * 5 - 2, 1.2);
+    return true;
+  }
+  chop() { if (this.nyrkki && this.lyonti('puu')) return; this.noise(0.12, 900, 1.2, 0.7); this.tone(140, 0.08, 'square', 0.12); }
+  stone() { if (this.nyrkki && this.lyonti('kivi')) return; this.noise(0.09, 2600, 2, 0.6); this.tone(900, 0.05, 'square', 0.06); }
   // tulenteko: vesi kuumalle kivelle sihisee höyrynä, ja kallio halkeaa ritisten ja paukahtaen
   hiss() { this.noise(1.6, 4200, 0.5, 0.55, 'highpass'); this.noise(0.5, 600, 0.6, 0.4, 'lowpass'); }
   crack() { for (let i = 0; i < 5; i++) this.noise(0.05 + i * 0.01, 1800 - i * 220, 2.5, 0.7 - i * 0.08, 'bandpass', 0.25 + i * 0.09 + Math.random() * 0.05); this.tone(70, 0.5, 'triangle', 0.35, 35, 0.3); }
   pour() { this.noise(0.7, 900, 0.8, 0.35, 'lowpass'); this.noise(0.5, 2400, 1, 0.12, 'bandpass', 0.1); }
   fell() { this.noise(0.9, 300, 0.7, 0.6, 'lowpass'); this.tone(90, 0.6, 'triangle', 0.25, 40); }
-  hit() { this.tone(220, 0.15, 'sawtooth', 0.22, 70); this.noise(0.1, 700, 1, 0.4); }
+  hit() { if (this.nyrkki && this.lyonti('liha', this.koko)) return; this.tone(220, 0.15, 'sawtooth', 0.22, 70); this.noise(0.1, 700, 1, 0.4); }
   splat() { this.noise(0.5, 320, 0.6, 1.1, 'lowpass'); this.noise(0.28, 1400, 1.2, 0.6, 'bandpass', 0.03); this.tone(62, 0.35, 'sine', 0.5, 28); this.noise(0.35, 700, 2.5, 0.35, 'bandpass', 0.12); }   // läts
   hurt() { this.tone(320, 0.22, 'square', 0.18, 110); }
   // hiiden karjaisu: matala, rosoinen ja pitkä; v = voimakkuus etäisyydestä 0..1
