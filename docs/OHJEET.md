@@ -738,3 +738,4 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
      kontrollien muuttaminen, äänisettingsit yms. Oikeasti hyvä, ettei ole aivan köppänen." (0.101.9 julkaistu.)
 359. "Korvaa 'huippu'-asetus nimellä 'ultra'." (grafiikan ylin taso)
 360. "Mobiilia ei tarvitse enää ottaa huomioon, ei jaksa sitä." Uudet asiat tehdään ja testataan vain tietokoneelle.
+361. "Julkaise joo." (asetusvalikko, 0.102.0)

@@ -2,7 +2,7 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
-## [Julkaisematon]
+## [0.102.0] — 2026-12-23
 ### Lisätty
 - **Asetukset:** uusi valikko, jossa on neljä sivua: Grafiikka, Ohjaus, Ääni ja Peli. Valikko avautuu päävalikosta, tauolta ja O-näppäimellä. Peli näkyy valikon vieressä, joten muutoksen näkee heti.
 - **Grafiikka:** tasot Kevyt, Matala, Keskitaso, Korkea ja Ultra. Erikseen voi säätää näkökenttää, kirkkautta, piirtotarkkuutta, kuvataajuuden rajaa, näkyvyyttä, ruohoa, varjoja ja jokaista tehostetta. Myös koko näyttö ja kuvataajuuden näyttö löytyvät täältä.

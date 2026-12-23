@@ -2,7 +2,7 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
-## 2026-12-23 — Asetusvalikko (julkaisematon, ohjeet 358-360)
+## 2026-12-23 — Asetusvalikko (v0.102.0, ohjeet 358-360)
 - `src/asetukset.js`: kaikki asetukset yhdessä paikassa (`A`, `aseta`, `onAsetus`). Selaimeen tallentuvat vain oletuksesta poikkeavat arvot (`saraja-asetukset`), joten uusi oletus tulee voimaan kaikille, jotka eivät ole muuttaneet arvoa. Vanhat grafiikka-asetukset siirtyvät mukana.
 - `src/nappaimet.js`: pelin koodi kysyy toimintoja edelleen oletusnäppäimen koodilla, ja `input.js` kääntää fyysisen näppäimen siihen. Varattu näppäin vaihtaa paikkaa: edellinen toiminto saa vapautuvan näppäimen, joten mikään ei jää vahingossa ilman. Hyppy ja väistö sekä hiipiminen ja vapaa sijoitus saavat jakaa näppäimen.
 - `src/asetusui.js`: paneeli on vasemmassa reunassa, ja kameran kuva siirtyy sen viereen (`setViewOffset`). Peli on tauolla mutta piirtyy, joten säädön vaikutus näkyy. Valikkoa voi käyttää kokonaan näppäimistöllä.
