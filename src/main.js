@@ -45,7 +45,7 @@ const LOAD_TIPS = [
   'Hirvestä ja peurasta saa paljon lihaa, jäniksestä ja linnusta vähän.',
   'Syö valitsemalla ruoka pikavalikosta tai repussa hiiren oikealla.',
   'Metsästä keihäällä tai jousella. Nylje kivipuukolla ja paista nuotiolla.',
-  'Tee vasara ja rakenna sillä työpöytä. Siellä syntyy kivipuukko, jota ilman saalis jää nylkemättä.',
+  'Tee ajoissa kivipuukko (1 puu, 2 kiveä). Ilman sitä saalis jää nylkemättä.',
   'Kartta (M) näkyy vain sieltä, missä olet käynyt.',
   'Kerää maasta risuja ja pikkukiviä. Niistä saat ensimmäisen kirveen ja vasaran.',
   'Kivikirves kaataa vain pieniä ja nuoria puita.',
@@ -879,7 +879,7 @@ class Game {
       this.builds.use(focus.target);
     } else if (focus.kind === 'carcass') {
       // nyljetään vain kivipuukolla; työ animaatioineen on nylky.js:ssä
-      if (!this.inv.count('kivipuukko')) this.ui.toast('Tarvitset kivipuukon. Sellaisen saa tehtyä työpöydällä.', 'bad');
+      if (!this.inv.count('kivipuukko')) this.ui.toast('Tarvitset kivipuukon (1 puu, 2 kiveä).', 'bad');
       else if (this.player.onGround && !this.player.swimming) this.nylky.start(focus.target);
     } else if (focus.kind === 'drop') {
       const o = focus.target, left = this.inv.addCell(o);

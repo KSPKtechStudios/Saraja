@@ -4,7 +4,7 @@ Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytä
 
 ## [Julkaisematon]
 ### Muutettu
-- **Työpöytä:** Höyläpenkki on nyt Työpöytä (10 puuta, rakennetaan vasaralla). Vaativammat esineet ja jalopuu tehdään vain sen ääressä (E). Repussa syntyvät kivikirves, nuija, puumiekka, vasara, puunuolet, jousi ja tuohiastia.
+- **Työpöytä:** Höyläpenkki on nyt Työpöytä (10 puuta, rakennetaan vasaralla). Vaativammat esineet ja jalopuu tehdään vain sen ääressä (E). Repussa syntyvät kivipuukko, soihtu, kivikirves, nuija, puumiekka, vasara, puunuolet, jousi ja tuohiastia.
 
 ## [0.101.6] — 2026-12-23
 ### Lisätty

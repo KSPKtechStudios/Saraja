@@ -2,9 +2,9 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
-## 2026-12-23 — Työpöytä (julkaisematon, ohje 344)
+## 2026-12-23 — Työpöytä (julkaisematon, ohjeet 344-345)
 - `RECIPES`: `penkki: true` = vain työpöydällä, `vain: true` = tarkka puulaatu (jalopuuta ei voi tehdä jalopuusta). Rakennusosan tunnus on yhä `tyopenkki`, joten vanhat tallennukset toimivat.
-- Työpöytä avaa saman valmistuspaneelin (`invui.setBench`), omat reseptit ensin. Repussa näkyy rivi "Lisää työpöydällä", ja Löydöt-sivu merkitsee työpöydän reseptit. Teroitus onnistuu yhä repussa.
+- Työpöytä avaa saman valmistuspaneelin (`invui.setBench`), omat reseptit ensin. Repussa otsikon vieressä lukee "Lisää työpöydällä", ja Löydöt-sivu merkitsee työpöydän reseptit. Teroitus onnistuu yhä repussa.
 
 ## 2026-12-23 — Pelin tekstit arkisiksi (v0.101.6, ohjeet 341-343)
 - Kaikki esineiden, rakennusosien, saavutusten, vinkkien, ilmoitusten ja siunausten tekstit kirjoitettiin uudestaan. Esineiden iskulauseet (`tag`) poistettiin kokonaan. Päävalikko, sen intro ja jumalien säkeet jätettiin.

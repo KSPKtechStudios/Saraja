@@ -118,7 +118,7 @@ export function itemStats(k, foods, s = null) {
 // Valmistus: yksinkertaiset esineet tehdään käsin repussa, `penkki`-reseptit vain työpöydällä (ohje 344).
 // `vain`: aineeksi käy juuri tämä puulaatu (muuten puun tilalle käy mikä tahansa puu)
 export const RECIPES = [
-  { out: 'kivipuukko', n: 1, penkki: true, need: { puu: 1, kivi: 2 } },
+  { out: 'kivipuukko', n: 1, need: { puu: 1, kivi: 2 } },
   { out: 'kivikirves', n: 1, need: { puu: 3, kivi: 2 } },
   { out: 'nuija', n: 1, need: { puu: 4 } },
   { out: 'puumiekka', n: 1, need: { puu: 5 } },
@@ -130,7 +130,7 @@ export const RECIPES = [
   { out: 'puunuoli', n: 10, need: { puu: 2, kivi: 1 } },
   { out: 'keihas', n: 1, penkki: true, need: { puu: 3, kivi: 2 } },
   { out: 'jousi', n: 1, need: { puu: 6, nahka: 1 } },
-  { out: 'soihtu', n: 1, penkki: true, need: { puu: 1, tuohi: 1, pihka: 1 } },
+  { out: 'soihtu', n: 1, need: { puu: 1, tuohi: 1, pihka: 1 } },
   { out: 'tuohiastia', n: 1, need: { tuohi: 2, pihka: 1 } },
   { out: 'sarvikuokka', n: 1, penkki: true, need: { sarvi: 1, puu: 2, nahka: 1 } },
   { out: 'jalopuu', n: 1, penkki: true, vain: true, need: { puu: 3, tuohi: 1 } },

@@ -64,7 +64,7 @@ export class InvUI {
       <div class="tabs">${TABS.map((t, i) => `<button class="tab" data-t="${i}">${t}</button>`).join('')}</div>
       <button class="sulje" title="Sulje (Tab)"></button>
       <div class="pg" data-p="0">
-        <div class="villa cr"><h2></h2><div class="recs"></div>
+        <div class="villa cr"><h2></h2><span class="bagn"></span><div class="recs"></div>
           <div class="det"><div class="nm"></div><div class="kd"></div><div class="need"></div></div>
           <button class="nappi mk"></button></div>
         <div class="view"></div><div class="vit"><div><p><span>Elinvoima</span><b></b></p><div class="palkki hp"><i></i></div></div><div><p><span>Kestävyys</span><b></b></p><div class="palkki"><i></i></div></div></div>
@@ -89,7 +89,7 @@ export class InvUI {
     this.vit = { el: $('.vit'), n: [...root.querySelectorAll('.vit b')], i: [...root.querySelectorAll('.vit i')] };
     this.bag = $('.bag'); this.bagTtl = $('.bag h2'); this.bagN = $('.bag .bagn'); this.keys = $('.keys');
     this.info = { el: $('.info'), ic: $('.info canvas'), nm: $('.info .nm'), kd: $('.info .kd'), ds: $('.info .ds'), sp: $('.info .sp') };
-    this.cr = { el: $('.cr'), ttl: $('.cr h2'), recs: $('.cr .recs'), nm: $('.det .nm'), kd: $('.det .kd'), need: $('.det .need') };
+    this.cr = { el: $('.cr'), ttl: $('.cr h2'), hint: $('.cr .bagn'), recs: $('.cr .recs'), nm: $('.det .nm'), kd: $('.det .kd'), need: $('.det .need') };
     this.btn = $('button.mk');
     this.ch = { el: $('.ch'), n: $('.ch .bagn'), btn: $('button.cb') };
     this.ch.btn.addEventListener('click', () => this.chestAll()); this.hoverSnd(this.ch.btn);
@@ -229,8 +229,6 @@ export class InvUI {
       this.cr.recs.appendChild(el);
       return { el, cv, nm: el.querySelector('.nm'), kpl: el.querySelector('.kpl'), r };
     });
-    this.cr.hint = document.createElement('div'); this.cr.hint.className = 'vihje'; this.cr.hint.textContent = 'Lisää työpöydällä';
-    this.cr.recs.appendChild(this.cr.hint);
   }
 
   buildPages() {
@@ -298,7 +296,7 @@ export class InvUI {
       this.txt(this.bagN, `${inv.slots.filter(Boolean).length} / 32`);
       const known = RECIPES.map((r, i) => [r, i]).filter(([r]) => this.canMake(r));
       this.txt(this.cr.ttl, this.bench ? 'Työpöytä' : 'Valmistus');
-      this.cr.hint.style.display = !this.bench && RECIPES.some((r) => r.penkki && inv.knows(r)) ? '' : 'none';
+      this.txt(this.cr.hint, !this.bench && RECIPES.some((r) => r.penkki && inv.knows(r)) ? 'Lisää työpöydällä' : '');
       if (known.length && !known.some(([, i]) => i === this.recipe)) this.recipe = (known.find(([r]) => r.penkki) || known[0])[1];
       this.recEls.forEach((R, i) => {
         const k = this.canMake(R.r);
