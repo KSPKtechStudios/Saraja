@@ -10,7 +10,7 @@ import { flatGeo, prism, xf, hash } from './axe.js';
 import { loft, pixelTex } from './loft.js';
 import { antlerTris, antlerMaterial } from './antler.js';
 
-const Z = 0.034, TOP = 0.37, BOT = -0.55, HALF = 0.25;
+const Z = 0.07, TOP = 0.37, BOT = -0.55, HALF = 0.25;
 const EDGES = [-0.245, -0.118, 0.004, 0.13, 0.245];
 // [yläreuna vasen, oikea, alareuna vasen, oikea]
 const ENDS = [[0.29, 0.325, -0.5, -0.52], [0.365, 0.345, -0.545, -0.53], [0.33, 0.36, -0.515, -0.55], [0.34, 0.285, -0.54, -0.49]];

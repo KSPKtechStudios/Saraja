@@ -53,7 +53,7 @@ const MAULS = [
   { up: { olka: [0.7, -0.22, -0.45], kyyn: [0.25, -0.85, 0.42], varsi: [-0.55, -0.6, 0.6] },
     hit: { olka: [0.8, 0.25, -0.42], kyyn: [0.92, 0.12, 0.08], varsi: [0.62, 0.1, 0.78] },
     end: { olka: [0.42, 0.74, -0.35], kyyn: [0.45, 0.86, 0.15], varsi: [0.05, 0.55, 0.83] }, tw: [0.5, -0.14, -0.45], ln: [0.12, 0.14, 0.05] },
-  { up: { olka: [0.8, 0.2, 0.46], kyyn: [0.08, -0.26, 0.95], varsi: [-0.72, 0.12, 0.62] },
+  { up: { olka: [0.94, 0, 0.18], kyyn: [0.32, -0.14, 0.94], varsi: [-0.66, 0.12, 0.66] },
     hit: { olka: [0.8, 0.02, -0.5], kyyn: [0.9, -0.2, -0.3], varsi: [0.8, 0.05, 0.5] },
     end: { olka: [0.6, 0.02, -0.8], kyyn: [0.82, -0.28, -0.46], varsi: [0.88, 0, 0.22] }, tw: [-0.16, 0.12, 0.1], ln: [-0.14, 0.28, 0.36] },
 ];
@@ -69,12 +69,6 @@ const CUTS = [
     hit: { olka: [0.9, 0.02, -0.34], kyyn: [0.98, -0.1, -0.02], varsi: [0.88, -0.08, 0.44] },
     end: { olka: [0.62, 0.14, -0.74], kyyn: [0.95, -0.08, -0.04], varsi: [0.8, -0.06, 0.56] }, tw: [-0.42, 0.46, 0.18], ln: [-0.04, 0.28, 0.14] },
 ];
-// Kivikuokka: nosto olan yli, isku maahan selkä kumarassa ja veto itseä kohti. Vasen käsi pitää varren tyvestä.
-const HOE = [
-  { up: { olka: [0.72, 0.42, 0.12], kyyn: [0.3, -0.12, 1], varsi: [-0.4, 0.06, 1.15] },
-    hit: { olka: [0.62, 0.02, -0.78], kyyn: [0.5, -0.16, -0.88], varsi: [1, -0.06, -0.78] },
-    end: { olka: [0.3, 0.08, -0.95], kyyn: [0.36, -0.1, -0.92], varsi: [0.92, -0.06, -0.72] }, tw: [-0.2, 0.06, 0], ln: [-0.08, 0.92, 0.84] },
-];
 // Kivikirves taistelussa: kevyt, yhdellä kädellä. Isku oikealta olalta, vasemman olan takaa ja lopuksi kaksin käsin suoraan ylhäältä.
 const HACKS = [
   { up: { olka: [0.38, 0.74, -0.06], kyyn: [-0.1, 0.1, 1], varsi: [-0.8, 0.2, 0.55] },
@@ -83,7 +77,7 @@ const HACKS = [
   { up: { olka: [0.74, -0.26, 0.08], kyyn: [0, -0.62, 0.8], varsi: [-0.7, -0.3, 0.6] },
     hit: { olka: [0.8, 0.12, -0.5], kyyn: [0.92, 0.16, -0.1], varsi: [0.76, 0.2, 0.6] },
     end: { olka: [0.52, 0.42, -0.74], kyyn: [0.7, 0.54, -0.42], varsi: [0.56, 0.7, 0.1] }, tw: [0.44, -0.08, -0.36], ln: [0, 0.18, 0.2] },
-  { up: { olka: [0.76, 0.24, 0.5], kyyn: [0, -0.24, 1], varsi: [-0.8, 0.1, 0.5] },
+  { up: { olka: [0.93, 0.02, 0.2], kyyn: [0.3, -0.12, 0.95], varsi: [-0.72, 0.1, 0.6] },   // nosto kasvojen edessä: vasen käsivarsi ei kulje parran läpi
     hit: { olka: [0.8, 0.04, -0.5], kyyn: [0.9, -0.18, -0.24], varsi: [0.82, 0.02, 0.5] },
     end: { olka: [0.6, 0.04, -0.8], kyyn: [0.8, -0.26, -0.5], varsi: [0.9, 0, 0.1] }, tw: [-0.2, 0.12, 0.08], ln: [-0.14, 0.26, 0.38] },
 ];
@@ -95,10 +89,10 @@ export const mixArm = (a, b, k) => { const o = {}; for (const n of ['olka', 'kyy
 const m1 = (a, b, k) => a + (b - a) * k;
 // asento yhtenä 11 luvun rivinä: olka, kyyn, varsi, vartalon kierto ja kumarrus
 const flat = (P, tw, ln) => [...P.olka, ...P.kyyn, ...P.varsi, tw, ln], pose = (x) => ({ olka: x.slice(0, 3), kyyn: x.slice(3, 6), varsi: x.slice(6, 9) });
-const KEYS = [...SWINGS, ...STABS, ...MAULS, ...CUTS, ...HOE, ...HACKS].map((S) => ['up', 'hit', 'end'].map((n, i) => flat(S[n], S.tw[i], S.ln[i])));   // 0-2 soihtu, 3-5 puukko, 6-8 nuija, 9-11 puumiekka, 12 kivikuokka, 13-15 kivikirves, 16-18 kvartsikirves, 19-20 sarvihakku
-export const KIND = { nuija: 6, puumiekka: 9, kivikuokka: 12, kivikirves: 13}, isTwo = (n) => n === 15 || n > 15;   // isTwo: kaksin käsin alusta loppuun
+const KEYS = [...SWINGS, ...STABS, ...MAULS, ...CUTS, ...HACKS].map((S) => ['up', 'hit', 'end'].map((n, i) => flat(S[n], S.tw[i], S.ln[i])));   // 0-2 soihtu, 3-5 puukko, 6-8 nuija, 9-11 puumiekka, 12-14 kivikirves
+export const KIND = { nuija: 6, puumiekka: 9, kivikirves: 12 }, isTwo = (n) => n === 14;   // isTwo: kaksin käsin alusta loppuun
 // [noston loppu, läpiviennin loppu, paluun kesto]: nuijan nosto on pitkä, isku kiihtyy nopeasti ja paino vie vielä osuman jälkeen
-const TIME = KEYS.map((_, i) => i > 12 ? [0.55, 1.24, 0.8] : i > 11 ? [0.54, 1.2, 0.34] : i > 8 ? [0.5, 1.18, 0.74] : i > 5 ? [0.54, 1.26, 0.8] : [UP, END, BACK]);
+const TIME = KEYS.map((_, i) => i > 11 ? [0.55, 1.24, 0.8] : i > 8 ? [0.5, 1.18, 0.74] : i > 5 ? [0.54, 1.26, 0.8] : [UP, END, BACK]);
 export const knifeReady = () => KREADY;
 // käyrä paikasta a (vauhti va) paikkaan b (vauhti vb) ajassa T
 const herm = (a, va, b, vb, T, u) => { const u2 = u * u, u3 = u2 * u; return a * (2 * u3 - 3 * u2 + 1) + va * T * (u3 - 2 * u2 + u) + b * (3 * u2 - 2 * u3) + vb * T * (u3 - u2); };
@@ -120,7 +114,7 @@ export function torchMotion(rp, sw, base, baseW, dt) {
       M.id = sw.id; M.f = M.x; M.l0 = M.l;
       M.fv = M.v.map((v) => Math.max(-3, Math.min(3, v / sw.rate)));
     }
-    l = m1(M.l0, 1, ease(t / (sw.kind > 8 ? 0.46 : 0.3)));   // miekka ja kuokka nousevat alhaalta asti: ei nykäystä
+    l = m1(M.l0, 1, ease(t / (sw.kind > 8 ? 0.46 : 0.3)));   // miekka ja kirves nousevat alhaalta asti: ei nykäystä
     if (t < UP) x = M.f ? M.f.map((a, i) => herm(a, M.fv[i], up[i], 0, UP, t / UP)) : up;
     else if (t < HIT) x = up.map((a, i) => herm(a, 0, hit[i], V[i], HIT - UP, (t - UP) / (HIT - UP)));
     else x = hit.map((a, i) => herm(a, V[i], end[i], 0, END - HIT, cl((t - HIT) / (END - HIT))));
@@ -135,7 +129,7 @@ export function torchMotion(rp, sw, base, baseW, dt) {
   const w = Math.max(baseW, l);
   if (dt > 0) M.v = M.x ? x.map((a, i) => (a - M.x[i]) / dt) : new Array(11).fill(0);
   M.x = w > 0.3 ? x : null; M.l = l;
-  const two = !!sw && ((sw.kind === 8 && !sw.kilpi && sw.t < 1.22) || (sw.kind === 12 && sw.t < 1.26) || isTwo(sw.kind));   // vasen käsi mukaan varteen vain murskaavassa iskussa
+  const two = !!sw && ((sw.kind === 8 && !sw.kilpi && sw.t < 1.22) || isTwo(sw.kind));   // vasen käsi mukaan varteen vain murskaavassa iskussa
   M.two = cl((M.two || 0) + dt / (two ? 0.2 : -0.24));
   return { P: pose(x), tw: x[9], ln: x[10], w, l, two: ease(M.two) };
 }

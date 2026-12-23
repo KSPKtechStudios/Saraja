@@ -2,6 +2,16 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
+## 2026-12-23 — Kädet, otteet ja jatkuva hakkaaminen (julkaisematon, ohjeet 349-352)
+- **Sormet (`src/sormet.js`, uusi):** asennot lasketaan luurangon perusasennosta esineen varren paksuuden mukaan (`VARSI`). Ennen koukku lisättiin animaation valmiiksi koukistettujen sormien päälle, ja siitä tuli solmu.
+- **Kilpi:** kahva oli ranteen kohdalla ja levy liian lähellä. Nyt nyrkki on kahvassa, levy kauempana, ja puukilvellä on oma kantoasento. `shieldSd` kertoo käden (1 = oikea), `shield2` on toinen kilpi.
+- **Käden kierto varren ympäri (`rollSearch`, `src/axe.js`):** `guardArms` hakee kulman, jossa ranne ja kyynärvarsi taipuvat vähiten. Päällä, kun otteessa on `roll`. `kahva: true` = nyrkki poikkikahvan päällä (lapio).
+- **Jatkuva hakkaaminen:** `hakC` (jatkuuko, 0-1), `hak0` (paino iskun alkaessa) ja `hakP` (kädet laskeutuvat 0,45 s). Kirveillä, hakulla, lapiolla ja kuokalla. Kuokan isku siirtyi `torchfight.js`:stä `louhinta.js`:ään, koska vasen käsi irtosi siinä varresta.
+- **Jousi:** veto päättyy posken viereen oikealle, ei parran sisään. **Keihäs:** oikea käsi kämmen ylöspäin ja kyynärpää alhaalla.
+- **Yö (`GRADE_FS`, `src/post.js`):** harmaannus 0,48 -> 0,22 ja yleinen kylläisyys 0,96 -> 1,02. Mitattu kylläisyys niityllä noin 0,43 -> 0,7. Täysi kylläisyys näytti neonvihreältä.
+- Mitattu: siirtymä iskuissa ja hudeissa 0 cm kaikilla 13 esineellä ja nyrkeillä. Käsien, varren, jänteen ja kilven kulku pään läpi mitataan ellipsoidilla.
+- Jää yli tavoitteen: kyynärvarren kierto on keihäässä 97 astetta ja kuokassa 97 (tavoite alle 90).
+
 ## 2026-12-23 — Taistelun tahti, hiljaisemmat iskut ja jäniksen laukka (julkaisematon, ohje 348)
 - `WEAPONS.t` (s): nuija 0,92 -> 0,74, soihtu 0,84 -> 0,66, miekka 0,72 -> 0,62, puukko 0,56 -> 0,5, kirveet, keihäs, lapio ja hakku noin 1. Louhinta ennallaan (1,9).
 - Huti: ei liikettä eteen (oli 2,3 m/s), `huti` 0,35-0,6 s (oli 0,6-1,15).

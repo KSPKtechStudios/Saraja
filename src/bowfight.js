@@ -5,7 +5,7 @@ import { shieldArm, faceFrame, leftAxes } from './axe.js';
 import { clavicle, bodyFrame } from './fight.js';
 import { bowParts, makeArrow, BOW_X } from './bow.js';
 
-export const DRAW_T = 0.62, LOOSE_T = 0.42;   // jännitys täyteen ja laukaisun jälkeinen pito (s)
+export const DRAW_T = 0.54, LOOSE_T = 0.34;   // jännitys täyteen ja laukaisun jälkeinen pito (s)
 const cl = (x) => Math.min(1, Math.max(0, x)), ease = (x) => { const t = cl(x); return t * t * (3 - 2 * t); }, m1 = (a, b, k) => a + (b - a) * k;
 const V = () => new THREE.Vector3(), _a = V(), _b = V(), _n = V();
 
@@ -47,14 +47,14 @@ export function bowPose(t, loose, out = 1) {
 }
 export const bowLegs = (w, d) => [w, -0.35 * d * w, 0.03 * w];
 // Jousikäsi on suorana olkapäästä tähtäyslinjalle, joten se ei taivu ylös tai alas tähdätessä eikä kävellessä, ja nuoli osoittaa maaliin.
-const REACH = 0.63, LINE = [0.05, 0.08];   // olkapää - ote (m); tähtäyslinja hartioiden keskeltä: oikealle, ylös (leuan korkeus)
+const REACH = 0.63, LINE = [0.12, 0.07];   // olkapää - ote (m); tähtäyslinja hartioiden keskeltä: oikealle, ylös (leuan korkeus)
 export function bowArms(rp, facing, w, P, pitch, clock) {
   const D = faceFrame(facing, pitch), s = Math.sin(clock * 2.3) * 0.003, { up, dr: d, r } = P;
   clavicle(rp, 0, bodyFrame(rp, facing), 0.35 * w, 0); rp.runBones[6].parent.updateMatrixWorld(true);   // jousikäden olkapää kohoaa käden mukana
   const S = rp.runBones[6].getWorldPosition(V()).sub(bodyFrame(rp, facing).M), x = S.dot(D.FB), y = LINE[0] - S.dot(D.side), z = LINE[1] - S.dot(D.U);
   const f = x + Math.sqrt(Math.max(0.2, REACH * REACH - y * y - z * z));
   const L = P.L.p = [m1(0.36, f, up), m1(-0.04, LINE[0], up), m1(-0.24, LINE[1], up) + s];
-  P.R.p = [m1(L[0] + BOW_X + 0.01, 0.075, d) - 0.09 * r, m1(L[1], 0.1, d) + 0.05 * r, m1(L[2], 0.1 + s, d) - 0.01 * r];
+  P.R.p = [m1(L[0] + BOW_X + 0.01, 0.09, d) - 0.09 * r, m1(L[1], 0.165, d) + 0.05 * r, m1(L[2], 0.075 + s, d) - 0.01 * r];
   shieldArm(rp, facing, w, P.L, clock, 0, D);
   shieldArm(rp, facing, w, P.R, clock, 1, D);
 }

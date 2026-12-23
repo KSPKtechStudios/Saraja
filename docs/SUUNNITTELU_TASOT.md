@@ -33,7 +33,7 @@ raaka-aineen saaminen vaatii edellisen tason työkaluilla tehtyä työtä, ei pe
 | 2 | | kvartsikirves | järeät ja kovat puut |
 | 3 | rauta (suomalmi) | ei vielä | suunnitellaan myöhemmin |
 
-- **[PÄÄTETTY]** Vasen käsi (ohje 331): kilpi tai soihtu, F:llä tai repussa hiiren oikealla. Pikavalikko ohjaa vain oikeaa kättä. Kahden käden työkalun ajaksi kilpi menee selkään ja soihtu pois, joten valo tai suoja ja kova työkalu ovat valinta.
+- **[PÄÄTETTY]** Vasen käsi (ohjeet 331 ja 349): valittu kilpi tai soihtu on oikeassa kädessä, kunnes se siirretään vasempaan F:llä tai repussa hiiren oikealla. Pikavalikko ohjaa vain oikeaa kättä. Kahden käden työkalun ajaksi kilpi menee selkään ja soihtu pois, joten valo tai suoja ja kova työkalu ovat valinta.
 - **[PÄÄTETTY]** Uusilla aseilla on oma isku ja torjunta. Lapiolta ja kuokalta niitä ei vaadita (ohje 331).
 
 - **[PÄÄTETTY]** Sarvet ovat harvinaisia (ohjeet 339-340): hirvi antaa parin 38 % todennäköisyydellä, muulloin ei yhtään. Peurasta ei saa sarvia. Sarviesineiden pitää tuntua ansaituilta.
@@ -353,9 +353,9 @@ Kuu on kalevalainen tulkinta: kultainen tai hopeinen, "kumottava" elävä kiekko
 - **Vaahto** on ohuita, verkkomaisia pikselijuovia vain tuulella. Pikseliruutu on aina 5 cm: se ei saa kasvaa kaukana laataksi.
 - Vesi ei saa välkkyä: näyttöpikseliä pienemmät aallot pehmentävät heijastusta eivätkä piirry.
 
-## Maahisten määrä ja yön värit (ohjeet 296 ja 297)
+## Maahisten määrä ja yön värit (ohjeet 296, 297 ja 352)
 - Maahiset ovat yön väkeä: yöllä enintään 3 mätästä, noin 4 kohtaamista 10 minuutissa. Päivällä harvinainen, yksi mätäs noin 3–7 minuutin välein.
-- Yöllä värit haalistuvat vain aivan pimeimmissä kohdissa ja lievästi.
+- Yö on hämärä, ei mustavalkoinen. Ruohon, puiden ja ihon värit erottuvat ilman soihtuakin.
 
 ## Susi (ohjeet 299-301)
 - **Rooli:** yön pelote, haaste ja kiusa. Ei pudota toistaiseksi mitään, ja ruumis vajoaa maahan.
@@ -436,3 +436,9 @@ Kuu on kalevalainen tulkinta: kultainen tai hopeinen, "kumottava" elävä kiekko
 - Sade kastelee pelaajan, jos pään päällä ei ole kattoa.
 - Seinät pysäyttävät hiidet, maahiset ja sudet sekä iskut, puremat, kävyt ja nuolet molempiin suuntiin. Avoimesta ovesta hiisi tulee sisään. Aidan yli ylettyy lyömään.
 - Keihäs: 34 vahinkoa hiiteen ja 3,6 m ulottuvuus (nuija 25 ja 2,7 m), mutta hitaampi.
+
+## Otteet ja työn rytmi (ohjeet 349-351)
+- Käsi puristaa esineen vartta tai kahvaa, eikä mene minkään läpi. Sormet lasketaan varren paksuudesta, joten uusi esine tarvitsee vain paksuutensa (`VARSI`, `src/sormet.js`).
+- Isku ei koskaan siirrä hahmoa. Jalan saa ottaa tueksi eteen.
+- Kun työtä jatketaan pohjassa pidetyllä napilla, kädet eivät käy sivuilla iskujen välissä. Työkalu nousee osumasta suoraan seuraavaan iskuun.
+- Mikään ei kulje pään tai parran läpi: ei käsi, varsi, jänne eikä kilpi.

@@ -1,4 +1,4 @@
-// Kilpi vasemmassa kädessä sekä lapion ja kuokan kahden käden isku. Asennot kuten axe.js GUARDS: vartalon suunnissa
+// Kilpi kädessä (valittuna oikeassa, F:llä vasemmassa) sekä lapion ja kuokan kahden käden isku. Asennot kuten axe.js GUARDS: vartalon suunnissa
 // [eteen, oikealle, ylös] hartioiden keskeltä. Aika t on player.js:n swingT (0-1,5, osuma 0,92).
 import { shieldArm } from './axe.js';
 
@@ -22,6 +22,7 @@ export function curve(K, t) {
 
 // ---------- Kilpi ----------
 // p = nyrkin paikka (m), f = kämmenen suunta ranteesta rystysiin, h = kilven yläreunan suunta
+const KANTO_P = { p: [0.13, -0.36, -0.42], f: [0.86, 0.16, -0.42], h: [0.42, -0.1, 0.9] };   // kyljellä, kyynärpää hieman koukussa
 const VALMIUS = { p: [0.3, -0.24, -0.2], f: [0.45, 0.88, 0.06], h: [-0.12, 0, 1] };      // vartalon edessä vasemmalla, kun oikea käsi lyö
 const SUOJA = { p: [0.37, -0.05, -0.05], f: [0.06, 1, 0.12], h: [-0.16, -0.1, 1] };       // rinnan ja leuan edessä, silmät näkevät yli
 // Hirvensarvikilpi on lähes miehen mittainen: kyykistytään sen taakse, ja silmät näkevät juuri reunan yli
@@ -50,17 +51,18 @@ export function bashLegs(t) {
 }
 const mix = (A, B, k) => { const o = {}; for (const n of ['p', 'f', 'h']) o[n] = A[n].map((v, i) => v + (B[n][i] - v) * k); return o; };
 // block = suojan paino, ready = lyövän käden aikainen valmius, bash = työntö tai null, hit = osuma suojaan (+) tai torjunnan sysäys (-)
-export function shieldPose(rp, facing, block, ready, bash, hit, clock, k, own = 1) {   // own = oman kantoasennon paino (hirvensarvikilpi)
+export function shieldPose(rp, facing, block, ready, bash, hit, clock, k, own = 1, sd = 0) {   // own = kantoasennon paino, sd 1 = oikea käsi (peilikuva)
   const big = k === 'sarvikilpi'; if (big) hit *= 0.6;   // raskas kilpi antaa iskussa vähemmän periksi
-  let S = big ? mix(mix(KANTO_S, VALMIUS_S, ready), SUOJA_S, block) : mix(VALMIUS, SUOJA, block), w = big ? own : Math.max(block, ready);
-  if (big) {   // askelten keinunta, vaimenee suojassa
+  let S = big ? mix(mix(KANTO_S, VALMIUS_S, ready), SUOJA_S, block) : mix(mix(KANTO_P, VALMIUS, ready), SUOJA, block), w = Math.max(own, block, ready);
+  {   // askelten keinunta, vaimenee suojassa
     const C = rp.carry || { f: 0, u: 0, vf: 0 }, q = (1 - block) * (1 - ready), c = (x, m) => Math.max(-m, Math.min(m, x || 0));
     S.p = [S.p[0] - 0.1 * c(C.f, 0.5) * q, S.p[1], S.p[2] + 0.06 * c(C.u, 0.5) * q + Math.sin(clock * 2) * 0.003 * q]; S.h = [S.h[0] + 0.05 * c(C.vf, 3) * q, S.h[1], S.h[2]];
   }
   if (bash) { S = mix(S, bash.S, bash.w); w = Math.max(w, bash.w); }
   const br = Math.sin(clock * 2) * 0.005 * block;
   S.p = [S.p[0] - 0.1 * hit * block, S.p[1], S.p[2] + br - 0.03 * hit * block]; S.h = [S.h[0] - 0.22 * hit * block, S.h[1], S.h[2]];
-  shieldArm(rp, facing, w, S, clock);
+  if (sd) for (const n of ['p', 'f', 'h']) S[n] = [S[n][0], -S[n][1], S[n][2]];
+  shieldArm(rp, facing, w, S, clock, sd);
 }
 
 // ---------- Soihtu vasemmassa kädessä ----------
@@ -78,18 +80,18 @@ export function torchPoseL(rp, facing, w, block, hit, clock) {
 // ---------- Lapio (kuokan isku on torchfight.js:ssä) ----------
 // [t, c eteen, c oikealle, c ylös, varsi eteen, oikealle, ylös, terä eteen, oikealle, ylös, vartalon kierto, kumarrus]
 const LAPIO = [
-  [0, 0.32, 0.08, -0.45, 0.85, -0.2, -0.4, 0.5, 0, 0.85, 0, 0],
-  [0.5, 0.24, 0.12, -0.33, 0.62, -0.16, -0.66, 0.74, 0, 0.66, -0.22, 0.1],       // vedetään taakse, kärki maata kohti
-  [0.92, 0.46, 0.05, -0.52, 0.52, -0.12, -0.84, 0.84, 0, 0.52, 0.04, 0.46],          // lapa painuu maahan
-  [1.02, 0.46, 0.05, -0.55, 0.56, -0.12, -0.82, 0.82, 0, 0.56, 0.06, 0.5],
-  [1.26, 0.38, 0, -0.4, 0.93, -0.3, -0.18, 0.2, 0, 0.98, 0.2, 0.26],                // väännetään ja nostetaan
-  [1.5, 0.32, 0.08, -0.45, 0.9, -0.24, -0.2, 0.3, 0, 0.95, 0, 0],
+  [0, 0.32, 0.14, -0.46, 0.85, -0.35, -0.38, 0.45, 0, 0.88, 0, 0],
+  [0.5, 0.31, 0.16, -0.4, 0.7, -0.3, -0.65, 0.68, 0, 0.72, -0.22, 0.12],       // vedetään taakse, kärki maata kohti
+  [0.92, 0.4, 0.08, -0.43, 0.52, -0.12, -0.84, 0.85, 0, 0.52, 0.04, 0.46],          // lapa painuu maahan
+  [1.02, 0.41, 0.08, -0.45, 0.55, -0.12, -0.82, 0.83, 0, 0.55, 0.06, 0.5],
+  [1.26, 0.35, 0.11, -0.44, 0.93, -0.25, -0.2, 0.22, 0, 0.98, 0.2, 0.26],                // väännetään ja nostetaan
+  [1.5, 0.32, 0.14, -0.46, 0.9, -0.3, -0.24, 0.28, 0, 0.94, 0, 0],
 ];
-export function digMotion(t) {
-  const x = curve(LAPIO, t);
-  return { G: { c: x.slice(0, 3), dir: x.slice(3, 6), e: x.slice(6, 9), gripR: -0.4, gripL: -0.04 }, tw: x[9], ln: x[10], w: ease(t / 0.28) * (1 - ease((t - 1.2) / 0.3)) };
+export function digMotion(t, jatko = 0, w0 = 0) {   // jatko ja w0 kuten louhinnassa
+  const n = LAPIO.length - 1, x = curve(jatko > 0 ? [...LAPIO.slice(0, n), LAPIO[n].map((v, i) => i ? v + (LAPIO[0][i] - v) * jatko : v)] : LAPIO, t);
+  return { G: { c: x.slice(0, 3), dir: x.slice(3, 6), e: x.slice(6, 9), gripR: -0.505, gripL: -0.265, thumb: 1, roll: 1, kahva: true }, tw: x[9], ln: x[10], w: Math.max(w0, ease(t / 0.28)) * (1 - ease((t - 1.2) / 0.3) * (1 - jatko)) };
 }
-export function digLegs(t, held) {
+export function digLegs(t, held, jatko = 0, w0 = 0) {
   const go = ease((t - 0.5) / 0.45), back = held === 'kivikuokka' ? ease(t / 0.55) * 0.4 : 0.15 * ease(t / 0.5), off = ease((t - 1.1) / 0.4);
-  return [ease(t / 0.3) * (1 - off), (-back + 1.1 * go) * (1 - off), (held === 'kivikuokka' ? 0.24 : 0.13) * go * (1 - off)];
+  return [Math.max(w0, ease(t / 0.3)) * (1 - off * (1 - jatko)), (-back + 1.1 * go) * (1 - off), (held === 'kivikuokka' ? 0.32 : 0.13) * go * (1 - off)];
 }

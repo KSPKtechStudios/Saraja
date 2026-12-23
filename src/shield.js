@@ -9,7 +9,7 @@ import * as THREE from 'three';
 import { flatGeo, prism, xf, hash } from './axe.js';
 import { loft, pixelTex } from './loft.js';
 
-const R0 = 0.3, N = 14, Z = 0.055;
+const R0 = 0.3, N = 14, Z = 0.074;   // Z = levyn etäisyys kahvasta: nyrkki ja kyynärvarsi mahtuvat väliin
 const PAL = {
   w: [[52, 36, 24], [86, 62, 40], [116, 86, 56], [144, 110, 73], [172, 136, 94], [198, 164, 118]],
   o: [[92, 30, 20], [132, 46, 28], [164, 66, 40]],                                                 // punamulta

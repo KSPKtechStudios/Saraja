@@ -127,26 +127,26 @@ export function makeHammer() {
 }
 
 // ---------- Rakennusisku: yhden käden naputus, kun pala asetetaan ----------
-// Selvä nosto korvan viereen, lyhyt pysähdys ylhäällä, napakka isku ja pieni kimmahdus (hidastettu: 0,62 s iskua ei ehtinyt nähdä). Pala ilmestyy osumahetkellä (HAMMER_HIT, builds.js commit).
+// Yksi yhtenäinen liike (ohje 349): käsi nousee riipunnasta pään viereen, kiihtyy iskuun, kimmahtaa ja laskee takaisin.
+// Ennen vasara pysähtyi ylös ja jäi iskun jälkeen leijumaan. Pala ilmestyy osumahetkellä (HAMMER_HIT, builds.js commit).
 // Asennot kuten fight.js clubPose: [eteen, oikealle, ylös] olkavarrelle, kyynärvarrelle ja varrelle.
-export const HAMMER_T = 1.05, HAMMER_HIT = 0.46;
-const UP_T = 0.27, TOP_T = 0.33, REST_T = 0.66;
-const ease = (x) => { const t = Math.min(1, Math.max(0, x)); return t * t * (3 - 2 * t); };
-const UP = { olka: [0.5, 0.46, -0.42], kyyn: [-0.02, 0.06, 1], varsi: [-0.8, 0.3, 0.52] };
-const HIT = { olka: [0.66, 0.16, -0.72], kyyn: [0.88, -0.02, -0.46], varsi: [0.88, -0.05, 0.44] };
-const BACK = { olka: [0.6, 0.2, -0.76], kyyn: [0.92, -0.02, -0.2], varsi: [0.7, -0.04, 0.7] };
+export const HAMMER_T = 0.82, HAMMER_HIT = 0.39;
+const UP_T = 0.26, BACK_T = 0.5;
+const cl = (x) => Math.min(1, Math.max(0, x)), ease = (x) => { const t = cl(x); return t * t * (3 - 2 * t); };
+const LOW = { olka: [0.1, 0.16, -1], kyyn: [0.42, 0.06, -0.9], varsi: [0.95, -0.02, 0.3] };   // lähellä riippuvaa kättä
+const UP = { olka: [0.46, 0.44, -0.62], kyyn: [0.3, 0.02, 1], varsi: [-0.3, 0.16, 0.94] };
+const HIT = { olka: [0.66, 0.16, -0.72], kyyn: [0.88, -0.02, -0.46], varsi: [0.9, -0.05, 0.4] };
+const BACK = { olka: [0.6, 0.2, -0.76], kyyn: [0.86, 0, -0.16], varsi: [0.62, -0.02, 0.78] };
 const mix = (a, b, k) => { const o = {}; for (const n of ['olka', 'kyyn', 'varsi']) o[n] = a[n].map((v, i) => v + (b[n][i] - v) * k); return o; };
 const tilt = (A, a) => { const c = Math.cos(a), s = Math.sin(a), o = {}; for (const n in A) { const [f, r, u] = A[n]; o[n] = [f * c - u * s, r, f * s + u * c]; } return o; };
 // H = { t, pitch: iskun korkeus (rad, + = ylemmäs), from: asento, josta uusi isku jatkaa, w0: sen paino }
 // Palauttaa { P: asento, w: paino, body: -1 nostettu ... 1 osuma }
 export function hammerPhase(H) {
-  const t = H.t, hit = tilt(HIT, H.pitch), back = tilt(BACK, H.pitch);
-  let P, body, w = Math.max(H.w0, ease(t / 0.2));
-  if (t < UP_T) { const u = ease(t / UP_T); P = H.from ? mix(H.from, UP, u) : UP; body = (H.b0 || 0) + (-1 - (H.b0 || 0)) * u; }
-  else if (t < HAMMER_HIT) { const u = Math.max(0, t - TOP_T) / (HAMMER_HIT - TOP_T), k = u * u * (1.6 - 0.6 * u); P = mix(UP, hit, k); body = -1 + 2 * k; }
-  else {
-    P = mix(hit, back, ease((t - HAMMER_HIT) / (REST_T - HAMMER_HIT))); w = 1 - ease((t - REST_T) / (HAMMER_T - REST_T));
-    body = w;
-  }
+  const t = H.t, hit = tilt(HIT, H.pitch), back = tilt(BACK, H.pitch), w = Math.max(H.w0 * (1 - ease(t / 0.3)), ease(t / 0.2)) * (1 - ease((t - 0.6) / (HAMMER_T - 0.6)));
+  let P, body;
+  if (t < UP_T) { const u = ease(t / UP_T); P = mix(H.from || LOW, UP, u); body = (H.b0 || 0) + (-1 - (H.b0 || 0)) * u; }
+  else if (t < HAMMER_HIT) { const u = (t - UP_T) / (HAMMER_HIT - UP_T), k = u * u * (1.7 - 0.7 * u); P = mix(UP, hit, k); body = -1 + 2 * k; }
+  else if (t < BACK_T) { const u = 1 - (1 - (t - HAMMER_HIT) / (BACK_T - HAMMER_HIT)) ** 2; P = mix(hit, back, u); body = 1 - 0.3 * u; }
+  else { const u = ease((t - BACK_T) / (HAMMER_T - BACK_T)); P = mix(back, LOW, u); body = 0.7 * (1 - u); }
   return { P: { ...P, lepo: 0 }, w, body };
 }

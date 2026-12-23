@@ -34,5 +34,5 @@ export function kaksinMotion(rp, k, sw) {
     M.x = curve([[0, ...M.from], ...ISKUT[k][sw.n % ISKUT[k].length], [1.5, ...VALMIS]], sw.t);
   }
   const [a, b, c, d, e, f, g, ...r] = M.x, q = g / 2 / Math.hypot(d, e, f), y = TYVI[k];
-  return { G: { c: [a + d * q, b + e * q, c + f * q], dir: [d, e, f], e: r.slice(0, 3), gripR: y + g, gripL: y, thumb: 1 }, tw: r[3], ln: r[4], w: 1 };
+  return { G: { c: [a + d * q, b + e * q, c + f * q], dir: [d, e, f], e: r.slice(0, 3), gripR: y + g, gripL: y, thumb: 1, roll: 1.4 }, tw: r[3], ln: r[4], w: 1 };
 }

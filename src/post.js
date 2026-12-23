@@ -424,12 +424,11 @@ const GRADE_FS = `
     float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
     c = mix(c, c * vec3(0.84, 0.98, 1.1), (1.0 - smoothstep(0.0, 0.35, l)) * 0.22);
     c = mix(c, c * vec3(1.1, 1.0, 0.86), smoothstep(0.35, 1.4, l) * 0.16 * (1.0 - night));
-    c = mix(vec3(l), c, 1.06 - night * 0.1 - forest * 0.1 + lehto * 0.16);
+    c = mix(vec3(l), c, 1.06 - night * 0.04 - forest * 0.1 + lehto * 0.16);
     c = mix(c, c * vec3(0.92, 1.0, 0.97), forest * 0.4);
-    // yönäkö: hämärässä silmä ei erota värejä -> pimeät kohdat sinertävän harmaiksi ja hieman tummemmiksi;
-    // soihdun ja nuotion valaisemat kirkkaat kohdat säilyttävät lämpimän värinsä
+    // yö: pimeät kohdat viilenevät hieman, mutta värit säilyvät (ohje 352: ei mustavalkoista)
     float sc = night * (1.0 - smoothstep(0.02, 0.13, l)) * step(textureLod(tDepth, vUv, 0.0).x, 0.99992);   // taivas säilyttää värinsä
-    c = mix(c, vec3(l) * vec3(0.78, 0.9, 1.22) * 0.85, sc * 0.48);
+    c = mix(c, vec3(l) * vec3(0.78, 0.9, 1.22) * 0.85, sc * 0.22);
     c *= 1.0 - 0.22 * pow(length(dc * vec2(1.1, 1.3)), 2.4);
     float n = fract(sin(dot(vUv * 1000.0 + time, vec2(12.9898, 78.233))) * 43758.5453) - 0.5;
     c += n * grain * 0.018 * (0.4 + l);

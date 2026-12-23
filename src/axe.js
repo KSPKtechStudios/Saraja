@@ -23,6 +23,11 @@ import { antlerTris, antlerMaterial } from './antler.js';
 export const SWING_T = 1.5;     // koko heilautus (s): raskas kirves
 export const SWING_HIT = 0.92;  // osumahetki
 const ss = (x) => { const t = Math.min(1, Math.max(0, x)); return t * t * (3 - 2 * t); };
+// Iskun rytmi (ohje 353): nosto on ripeä, itse isku kulkee tasaista vauhtia ja palautus on hieman nopeampi. Osuma tulee näin aiemmin,
+// mutta terän huippuvauhti ei kasva. swingPace(t, T) = swingT:n nopeus, T = koko iskun kesto (s).
+const PACE = (t) => 1 + 0.8 * (1 - ss((t - 0.3) / 0.25)) + 0.2 * ss((t - 1) / 0.2);
+let PACE_SUM = 0; for (let i = 0; i < 300; i++) PACE_SUM += SWING_T / 300 / PACE((i + 0.5) * SWING_T / 300);
+export const swingPace = (t, T) => PACE_SUM / T * PACE(t);
 
 // ---------- Tekstuuri ----------
 // Ei satunnaiskohinaa: jokainen pikseli tulee harkitusta muodosta (kuoren halkeama, kulunut laikku, lohkeaman
@@ -429,7 +434,7 @@ const RT = toolAxes(new THREE.Vector3(-1, 0, 0), new THREE.Vector3(0, 0, 1));
 const AXE_BASIS = new THREE.Matrix4().makeBasis(RT.tf, RT.tk, new THREE.Vector3().crossVectors(RT.tf, RT.tk).normalize());
 // Otteen paikka varrella: userData.grip = kohta (m), josta yksi käsi puristaa. Kahden käden iskussa (k = 1) käsi liukuu
 // ylemmäs (kohta 0), jotta vasen mahtuu sen alle.
-export function slideGrip(m, k) { m.position.copy(GRIP).addScaledVector(RT.tk, -(m.userData.grip || 0) * (1 - k) * m.scale.x); }
+export function slideGrip(m, k) { m.quaternion.setFromRotationMatrix(AXE_BASIS); m.position.copy(GRIP).addScaledVector(RT.tk, -(m.userData.grip || 0) * (1 - k) * m.scale.x); }
 // Kädessä pidettävä työkalu (kirves, nuija): sama ote, varsi mallin +Y
 export function attachTool(rp, hand, key, make) {
   rp.tools = rp.tools || {};
@@ -456,12 +461,13 @@ const slerpV = (out, a, b, t) => { const ang = a.angleTo(b); if (ang < 1e-4) ret
 // dip = polvinotkahdus, drive = painonsiirto (-1 taakse ... +1 eteen), w = paino animaatioon nähden.
 // Nopeus on lähes jatkuva: iskun loppuvauhti 0,96 * 0,7 / 0,2 = 3,4 p/s ja puraisun alkuvauhti 2 * 0,35 / 0,25 = 2,8 p/s,
 // joten osumassa ei ole äkkipysähdystä, vaan terä hidastuu tasaisesti nollaan.
-const RAISE = 0.6, HOLD = 0.72, IMPACT = SWING_HIT, BITE = 1.17, STRIKE = IMPACT - HOLD, BITE_P = 0.35;
-export function swingPhase(t) {
+const RAISE = 0.6, HOLD = 0.65, IMPACT = SWING_HIT, BITE = 1.17, STRIKE = IMPACT - HOLD, BITE_P = 0.35;
+// c = jatkuuko hakkaaminen (0-1): silloin kirves nousee puraisusta suoraan valmiuteen eikä käsi päästä irti. w0 = paino iskun alkaessa
+export function swingPhase(t, c = 0, w0 = 0) {
   let p, lean, coil, dip, drive, w = 1;
   if (t < RAISE) {
     const u = ss(t / RAISE);
-    p = u; lean = -0.06 * u; coil = 0.45 * u; dip = 0.02 * u; drive = -0.45 * u; w = ss(t / 0.25);
+    p = u; lean = -0.06 * u; coil = 0.45 * u; dip = 0.02 * u; drive = -0.45 * u; w = Math.max(w0, ss(t / 0.25));
   } else if (t < HOLD) {
     const u = ss((t - RAISE) / (HOLD - RAISE));
     p = 1 + 0.04 * u; lean = -0.06 - 0.03 * u; coil = 0.45 + 0.04 * u; dip = 0.02; drive = -0.45;   // jännitys ylhäällä
@@ -473,10 +479,10 @@ export function swingPhase(t) {
     p = 2 + BITE_P * e; lean = 0.24 + 0.04 * e; coil = -0.15 - 0.05 * e; dip = 0.08 + 0.03 * e; drive = 0.95;
   } else {
     const x = ss((t - BITE) / (SWING_T - BITE));
-    p = 2 + BITE_P + (1 - BITE_P) * ss(x / 0.8); lean = 0.28 * (1 - x); coil = -0.2 * (1 - x); dip = 0.11 * (1 - x); drive = 0.95 * (1 - x); w = 1 - x;
+    p = 2 + BITE_P + (1 - BITE_P) * ss(x / 0.8); lean = 0.28 * (1 - x); coil = -0.2 * (1 - x); dip = 0.11 * (1 - x); drive = 0.95 * (1 - x); w = 1 - x * (1 - c);
     // palautus: oikea käsi kantaa kirveen IK:lla lantion viereen ja sekoittuu animaatioon vasta lopussa; vasen päästää
     // irti heti. Luiden kierron sekoitus suoraan veisi ristissä olevan käden lyhintä tietä vartalon läpi (mitattu 18 cm).
-    return { p, lean, coil, dip, drive, w, wR: 1 - ss((x - 0.65) / 0.35), wL: 1 - ss(x / 0.55), x };
+    return { p, lean, coil, dip, drive, w, wR: 1 - ss((x - 0.65) / 0.35) * (1 - c), wL: 1 - ss(x / 0.9) * (1 - c), x };
   }
   return { p, lean, coil, dip, drive, w, wR: w, wL: w, x: 0 };
 }
@@ -487,8 +493,8 @@ export function swingPhase(t) {
 // kääntynyt (oikea olka edempänä). Ilman korjausta peilatussa osumassa vasen olka oli vain 4 cm edempänä, kun
 // tavallisessa iskussa oikea on 12 cm edempänä, ja alempi oikea käsi jäi koukkuun kyynärpää pystyssä.
 const _sbL = new THREE.Vector3(), _sbR = new THREE.Vector3();
-export function swingBody(rp, rot, t, mir = false, facing = null) {
-  const P = swingPhase(t), ln = P.lean * P.w;
+export function swingBody(rp, rot, t, mir = false, facing = null, c = 0, w0 = 0, W = 1) {
+  const P = swingPhase(t, c, w0); P.w *= W; const ln = P.lean * P.w;
   let tw = -P.coil * P.w * (mir ? -1 : 1);
   if (mir && facing !== null && rp.runBones?.[6] && rp.runBones?.[8]) {
     rp.runBones[6].getWorldPosition(_sbL); rp.runBones[8].getWorldPosition(_sbR);
@@ -497,7 +503,7 @@ export function swingBody(rp, rot, t, mir = false, facing = null) {
     const fx = sz, fz = -sx, ax = Math.sin(facing), az = Math.cos(facing);
     let a0 = Math.atan2(az * fx - ax * fz, ax * fx + az * fz);
     if (Math.cos(a0) < 0) a0 = Math.atan2(-(az * fx - ax * fz), -(ax * fx + az * fz));
-    tw -= 2 * Math.max(-0.25, Math.min(0.25, a0)) * P.w;
+    tw -= 2 * Math.max(-0.25, Math.min(0.25, a0)) * P.w * (t < BITE ? ss(t / 0.35) : 1 - P.x);   // peilaus tulee ja menee vähitellen, kun iskut seuraavat toisiaan
   }
   if (rp.sp2) { rot(rp.sp2, tw * 0.45, 0, 1, 0); rot(rp.sp2, ln * 0.55); rp.sp2.updateMatrixWorld(true); }
   if (rp.sp3) { rot(rp.sp3, tw * 0.55, 0, 1, 0); rot(rp.sp3, ln * 0.45); rp.sp3.updateMatrixWorld(true); }
@@ -510,7 +516,7 @@ export function swingBody(rp, rot, t, mir = false, facing = null) {
 // oikealta alas eteen rungon korkeudelle. Kädet pysyvät koko liikkeen ajan pään edessä tai sivulla ja hartioiden
 // alapuolella, eivätkä käsivarret ojennu aivan suoriksi.
 const KEYS = [
-  { c: [0.32, -0.3, 0.05], h: [0.5, 0.8, 0.2] },        // 0 valmius: kirves vinosti pystyssä edessä
+  { c: [0.33, -0.3, 0.02], h: [0.5, 0.85, 0], fixed: true },        // 0 valmius: kirves vinosti pystyssä edessä
   { c: [0.34, 0.1, 0.17], h: [-0.83, 0.39, 0.39] },     // 1 nosto: kädet oikean olan edessä, kirves olan päällä taakse
   { c: [0.36, -0.06, 0.18], h: [0.12, 0.7, 0.7] },      //   puolivälissä kirves kaartaa oikealta
   { c: [0.42, -0.33, 0.03], h: [0.9, -0.2, -0.38] },   // 2 osuma: kädet edessä vyötärön yläpuolella, varsi kohti runkoa
@@ -522,14 +528,14 @@ const KEYS = [
 // puraisu 35°. Terä on koko ajan tason suuntainen, joten se osuu runkoon
 // vasemmalle alaviistoon, ja ylempi kyynärvarsi on osumassa lähes rystysten suuntainen (ranne suorana).
 // Peilattu isku (vasemman olan yli, vasen käsi ylempänä): sivusuunnat ja vartalon kierto käännetään.
-function pose(p, F, ms = 1) {
+function pose(p, F, ms = 1, c = 0) {
   // p -> kahden avainasennon väli; nosto (0-1) kulkee kaarena kasvojen edestä, isku (1-2) pystykirveen kautta
   let A, B, s;
   if (p <= 1) { A = KEYS[0]; B = KEYS[1]; s = p; }
   else if (p <= 1.5) { A = KEYS[1]; B = KEYS[2]; s = (p - 1) / 0.5; }
   else if (p <= 2) { A = KEYS[2]; B = KEYS[3]; s = (p - 1.5) / 0.5; }
   else if (p <= 2 + BITE_P) { A = KEYS[3]; B = KEYS[4]; s = (p - 2) / BITE_P; }
-  else { A = KEYS[4]; B = KEYS[5]; s = Math.min(1, (p - 2 - BITE_P) / (1 - BITE_P)); }
+  else { A = KEYS[4]; B = c > 0 ? { c: KEYS[5].c.map((v, i) => v + (KEYS[0].c[i] - v) * c), h: KEYS[5].h.map((v, i) => v + (KEYS[0].h[i] - v) * c), fixed: true } : KEYS[5]; s = Math.min(1, (p - 2 - BITE_P) / (1 - BITE_P)); }
   const mA = A.fixed ? 1 : ms, mB = B.fixed ? 1 : ms;
   const V = (a, out, m = ms) => out.copy(F.FB).multiplyScalar(a[0]).addScaledVector(F.U, a[1]).addScaledVector(F.side, a[2] * m);
   // Kädet kiertävät hartioiden ympäri: suunta pyöritetään ja etäisyys muutetaan erikseen. Suora viiva veisi kädet
@@ -634,7 +640,7 @@ function swivel(H, S, W, la, lb, pole, fdir, low = 0) {
   return SW_C;
 }
 
-const RAX = { f: XL, k: HL, palm: new THREE.Vector3(0, -1, 0), grip: GRIP, ...RT };   // oikean käden akselit (mitattu käsin)
+export const RAX = { f: XL, k: HL, palm: new THREE.Vector3(0, -1, 0), grip: GRIP, ...RT };   // oikean käden akselit (mitattu käsin)
 // Vasemman käden paikalliset akselit mitataan kerran sormien luista (oikealle ne on mitattu käsin, ks. yllä)
 export function leftAxes(rp, hand) {
   if (rp.lhAx) return rp.lhAx;
@@ -863,10 +869,41 @@ export function restoreTools(rp) {
   if (h) placeTools(rp, h, null, 1, 0);
 }
 
-export function swingArms(rp, facing, t, hand, handL, mir = false) {
-  const P = swingPhase(t);
+// Käden kierto varren ympäri (nyrkki puristaa pyöreää vartta missä kulmassa tahansa): haetaan kierto, jolla ranne taipuu ja kyynärvarsi
+// kiertyy mahdollisimman vähän. Ea = terän suunta, Ha = varren suunta, G = otteen kohta, max = suurin kierto (rad).
+function rollSearch(A, Ea, Ha, G, key, F, max = 3, hinta = 0.03) {
+    const st = A.up.userData[key], prevOk = st && _swT - st.t > 0 && _swT - st.t < 0.16;
+    const sp0 = A.up.userData.swPole;
+    // peilatun iskun kantava käsi on alempi: sen kierto haetaan luontevalla kyynärpäällä (alas, taakse ja ulos), muuten
+    // haku jäi edellisen kuvan ylös nousseeseen kyynärpäähän
+    const nat = _pa.copy(F.U).multiplyScalar(-0.85).addScaledVector(F.FB, -0.3).addScaledVector(F.side, 0.35 * A.sd).normalize();
+    const poleG = key === 'swPsiP' ? nat : sp0 ? sp0.p : nat.copy(F.U).negate().addScaledVector(F.side, 0.45 * A.sd).normalize();
+    _sq0.copy(A.up.quaternion); _sq1.copy(A.lo.quaternion);
+    const tryPsi = (ps) => {
+      _v.copy(Ea).applyAxisAngle(Ha, ps);
+      handQ(_ql, A.axes, _v, Ha);
+      _v2.copy(G).sub(_v.copy(A.axes.grip).multiplyScalar(A.sc).applyQuaternion(_ql));
+      A.up.quaternion.copy(_sq0); A.lo.quaternion.copy(_sq1); A.up.updateMatrixWorld(true);
+      armIK(A.up, A.lo, A.hand, _v2, poleG);
+      A.lo.getWorldPosition(_pb); _pc.subVectors(_v2, _pb).normalize();
+      const [d, f] = bendOf(_pc, _ql, A.axes);
+      const th = Math.abs(twistOf(A.lo, A.hand, _ql, A.rest));
+      return bendCost(d, f) + residualCost(residualAng(A.lo, A.hand, _ql, A.rest)) + Math.max(0, th - 1.0) ** 2 * 3 + th * 0.12 + (prevOk ? (ps - st.p) ** 2 * 0.6 : 0) + ps * ps * hinta;
+    };
+    let best = Infinity, bp = 0;
+    for (let k = -15; k <= 15; k++) { if (Math.abs(k * 0.2) > max + 1e-6) continue; const c = tryPsi(k * 0.2); if (c < best) { best = c; bp = k * 0.2; } }
+    for (const d of [-0.1, -0.05, 0.05, 0.1]) { const c = tryPsi(bp + d); if (c < best) { best = c; bp += d; } }
+    if (prevOk) bp = st.p + Math.max(-9 * (_swT - st.t), Math.min(9 * (_swT - st.t), bp - st.p));   // enintään 6 rad/s
+    A.up.quaternion.copy(_sq0); A.lo.quaternion.copy(_sq1); A.up.updateMatrixWorld(true);
+    A.up.userData[key] = { p: bp, t: _swT };
+    return bp;
+  }
+
+// clock = juokseva aika; c, w0 ks. swingPhase; W = koko asennon paino (hakkaamisen jälkeen kädet laskeutuvat valmiudesta)
+export function swingArms(rp, facing, t, hand, handL, mir = false, clock = t, c = 0, w0 = 0, W = 1) {
+  const P = swingPhase(t, c, w0); P.w *= W; P.wR *= W; P.wL *= W;
   if (Math.max(P.wR, P.wL) < 0.005) { if (rp.toolsMoved) placeTools(rp, hand, handL, 1, 0); return; }
-  _swT = t;
+  _swT = 1000 + clock;
   const ms = mir ? -1 : 1;
   const B = rp.runBones, up = B[8], lo = B[9], upL = B[6], loL = B[7];
   if (!up || !lo || !hand || !upL || !loL || !handL) return;
@@ -877,14 +914,14 @@ export function swingArms(rp, facing, t, hand, handL, mir = false) {
   for (const i of [6, 7, 8, 9]) if (B[i]) B[i].quaternion.copy(rp.runBase[i]);
   B[8].parent.updateMatrixWorld(true); B[6].parent.updateMatrixWorld(true);
   let F = bodyFrame(rp, facing);
-  pose(P.p, F, ms);
+  pose(P.p, F, ms, c);
   // olkapäät seuraavat käsiä: kohoavat kun kädet ovat pään korkeudella, työntyvät eteen kun kädet ovat edessä
   const hu = _v.subVectors(_C, F.M).dot(F.U), hf = _v.dot(F.FB);
   const lift = P.w * Math.min(1, Math.max(0, (hu + 0.1) / 0.45)), fwd = P.w * Math.min(1, Math.max(0, hf / 0.4));
   clavicle(rp, 1, F, lift * (mir ? 0.5 : 0.6), fwd * 0.45); clavicle(rp, 0, F, lift * (mir ? 0.6 : 0.5), fwd * 0.45);   // maltillisesti: iso nosto venytti hartian ihoa
   B[8].parent.updateMatrixWorld(true); B[6].parent.updateMatrixWorld(true);
   F = bodyFrame(rp, facing);
-  pose(P.p, F, ms);
+  pose(P.p, F, ms, c);
   // kädet vartalon ulkopuolelle: jos ote osuisi vartaloon tai päähän, kahvan keskikohtaa työnnetään ulos
   const Hl = makeHull(rp, F, facing);
   if (Hl) for (let it = 0; it < 4; it++) {
@@ -904,46 +941,19 @@ export function swingArms(rp, facing, t, hand, handL, mir = false) {
   // on ylempänä. Ennen kirves vaihtoi kättä kahdesti, ja kummassakin vaihdossa toisen käden kierto lukittiin
   // kirveeseen: puraisussa oikea olkavarsi nousi vaakaan kasvojen eteen ja käsi meni mutkalle.
   const recov = t >= BITE;
-  // Kätten väli varressa: 12 cm nostossa, iskussa ylempi käsi liukuu alemman viereen (7 cm) kuten oikeassa hakkuussa.
-  const gap = recov ? 0.07 : 0.12 - 0.05 * ss((P.p - 1.5) / 0.45);
+  // Kätten väli varressa: 12 cm nostossa, iskussa ylempi käsi liukuu alemman viereen (8,5 cm) kuten oikeassa hakkuussa.
+  const gap = recov ? 0.085 + 0.035 * c * ss(P.x) : 0.12 - 0.035 * ss((P.p - 1.5) / 0.45);
   // peilatussa iskussa oikean käden ote liukuu alussa alas ja palautuksessa takaisin tavalliseen kohtaan
-  const mw = !mir ? 0 : recov ? 1 - ss(P.x) : Math.min(1, P.w);
+  const mw = !mir ? 0 : recov ? 1 - ss(P.x) : Math.min(1, ss(t / 0.35));
   const gOff = gap * mw;
   const dev = P.p < 1.2 ? 0.2 : P.p < 2 ? 0.2 + 0.3 * ss((P.p - 1.2) / 0.8) : 0.5 + 0.05 * Math.min(1, P.p - 2);   // kyynärpoikkeama enintään noin 30°
   const low = P.p < 1.45 ? 0 : P.p < 1.85 ? ss((P.p - 1.45) / 0.4) : 1;
   // Käden kierto varren ympäri (nyrkki puristaa pyöreää vartta missä kulmassa tahansa): haetaan kierto, jolla ranne
   // taipuu ja kyynärvarsi kiertyy mahdollisimman vähän. Ea = terän suunta, Ha = varren suunta, G = otteen kohta.
-  const rollSearch = (A, Ea, Ha, G, key) => {
-    const st = A.up.userData[key], prevOk = st && t - st.t > 0 && t - st.t < 0.16;
-    const sp0 = A.up.userData.swPole;
-    // peilatun iskun kantava käsi on alempi: sen kierto haetaan luontevalla kyynärpäällä (alas, taakse ja ulos), muuten
-    // haku jäi edellisen kuvan ylös nousseeseen kyynärpäähän
-    const nat = _pa.copy(F.U).multiplyScalar(-0.85).addScaledVector(F.FB, -0.3).addScaledVector(F.side, 0.35 * A.sd).normalize();
-    const poleG = key === 'swPsiP' ? nat : sp0 ? sp0.p : nat.copy(F.U).negate().addScaledVector(F.side, 0.45 * A.sd).normalize();
-    _sq0.copy(A.up.quaternion); _sq1.copy(A.lo.quaternion);
-    const tryPsi = (ps) => {
-      _v.copy(Ea).applyAxisAngle(Ha, ps);
-      handQ(_ql, A.axes, _v, Ha);
-      _v2.copy(G).sub(_v.copy(A.axes.grip).multiplyScalar(A.sc).applyQuaternion(_ql));
-      A.up.quaternion.copy(_sq0); A.lo.quaternion.copy(_sq1); A.up.updateMatrixWorld(true);
-      armIK(A.up, A.lo, A.hand, _v2, poleG);
-      A.lo.getWorldPosition(_pb); _pc.subVectors(_v2, _pb).normalize();
-      const [d, f] = bendOf(_pc, _ql, A.axes);
-      const th = Math.abs(twistOf(A.lo, A.hand, _ql, A.rest));
-      return bendCost(d, f) + residualCost(residualAng(A.lo, A.hand, _ql, A.rest)) + Math.max(0, th - 1.0) ** 2 * 3 + th * 0.12 + (prevOk ? (ps - st.p) ** 2 * 0.6 : 0) + ps * ps * 0.03;
-    };
-    let best = Infinity, bp = 0;
-    for (let k = -15; k <= 15; k++) { const c = tryPsi(k * 0.2); if (c < best) { best = c; bp = k * 0.2; } }
-    for (const d of [-0.1, -0.05, 0.05, 0.1]) { const c = tryPsi(bp + d); if (c < best) { best = c; bp += d; } }
-    if (prevOk) bp = st.p + Math.max(-6 * (t - st.t), Math.min(6 * (t - st.t), bp - st.p));   // enintään 6 rad/s
-    A.up.quaternion.copy(_sq0); A.lo.quaternion.copy(_sq1); A.up.updateMatrixWorld(true);
-    A.up.userData[key] = { p: bp, t };
-    return bp;
-  };
   // kantava (oikea) käsi: ote 6 cm keskikohdan yläpuolella, peilatussa iskussa välin verran alempana
   _G.copy(_C).addScaledVector(_H, 0.06 - gOff);
   let psiR = 0;
-  if (mw > 0.001) psiR = rollSearch(R, _Eg.clone(), _H.clone(), _G.clone(), 'swPsiP') * mw;
+  if (mw > 0.001) psiR = rollSearch(R, _Eg.clone(), _H.clone(), _G.clone(), 'swPsiP', F) * mw;
   if (psiR) _Eg.applyAxisAngle(_H, psiR);
   handQ(_q, R.axes, _Eg, _H);
   const qWant = _q.clone();
@@ -961,7 +971,7 @@ export function swingArms(rp, facing, t, hand, handL, mir = false) {
   const Gp = R.hand.localToWorld(R.axes.grip.clone());
   // vasen käsi välin päässä: tavallisessa iskussa alempana, peilatussa ylempänä (liukuu puolelta toiselle)
   _G.copy(Gp).addScaledVector(Ha, gap * (2 * mw - 1));
-  const psi = rollSearch(L, Ea, Ha, _G.clone(), 'swPsi');
+  const psi = rollSearch(L, Ea, Ha, _G.clone(), 'swPsi', F);
   _v.copy(Ea).applyAxisAngle(Ha, psi);
   handQ(_ql, L.axes, _v.clone(), Ha);
   const ws = _G.clone().sub(_v.copy(L.axes.grip).multiplyScalar(L.sc).applyQuaternion(_ql));
@@ -1012,17 +1022,35 @@ export function guardArms(rp, facing, w, tool, G, hit, clock) {
   const H = dir([G.dir[0] + sw * 0.6, G.dir[1], G.dir[2] + sw - 0.16 * hit]).normalize(), E = dir(G.e); E.addScaledVector(H, -E.dot(H)).normalize();
   const gap = G.gripL - (G.gripR ?? (tool.userData.grip || 0));
   const sr = hand.getWorldScale(new THREE.Vector3()).x, sl = handL.getWorldScale(new THREE.Vector3()).x, q = new THREE.Quaternion();
-  const place = (A, g, h) => {
+  const place = (A, g, h, ti = 0) => {   // ti = käsi vinommin varressa: rystyset kallistuvat kärkeä kohti (rad)
+    if (ti) { const c = Math.cos(ti), s = Math.sin(ti), h0 = h.clone(); h = h0.clone().multiplyScalar(c).addScaledVector(E, -s); E.multiplyScalar(c).addScaledVector(h0, s); }
     handQ(q, A.axes, E, h);
     placeArm(A.up, A.lo, A.hand, A.tw, g.clone().sub(_v.copy(A.axes.grip).multiplyScalar(A.sc).applyQuaternion(q)), q.clone(), A.axes, A.rest, F, A.sd, 0, 0, Hl, g.clone());
   };
-  place({ up, lo, hand, tw: rp.laTw[1], axes: RAX, rest: save[2], sd: 1, sc: sr }, C.clone().addScaledVector(H, -gap / 2), H.clone());
+  tool.quaternion.setFromRotationMatrix(AXE_BASIS);
+  const AR = { up, lo, hand, tw: rp.laTw[1], axes: RAX, rest: save[2], sd: 1, sc: sr }, gR = C.clone().addScaledVector(H, -gap / 2);
+  if (G.kahva) {   // poikkikapula varren päässä (lapio): nyrkki sen päällä, varsi lähtee sormien välistä eteen (ohje 349)
+    const Z = new THREE.Vector3().crossVectors(E, H).normalize(), qt = new THREE.Quaternion().setFromRotationMatrix(_tm1.makeBasis(E, H, Z)), h = Z.clone();
+    if (h.dot(F.side) > 0) h.negate();
+    E.copy(H).applyAxisAngle(h, rollSearch(AR, H.clone(), h.clone(), gR.clone(), 'gPsiR', F, G.roll));
+    place(AR, gR, h);
+    hand.updateWorldMatrix(true, false);
+    tool.quaternion.slerp(hand.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(qt), w);
+    const g0 = tool.userData.grip || 0; tool.position.copy(GRIP).sub(_v.set(0, (g0 + (G.gripR - g0) * w) * tool.scale.x, 0).applyQuaternion(tool.quaternion));
+    E.copy(dir(G.e));
+  } else if (G.roll) {   // nyrkki kiertyy varren ympäri luontevaan asentoon ja esine pysyy suunnassaan (ohje 349)
+    const ps = rollSearch(AR, E.clone(), H.clone(), gR.clone(), 'gPsiR', F, G.roll); E.applyAxisAngle(H, ps);
+    tool.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(RT.tk, -ps * w));
+  }
+  if (!G.kahva) place(AR, gR, H.clone());
   // vasen käsi tarttuu varteen siinä, missä varsi oikean käden jälkeen todella on
   tool.updateWorldMatrix(true, false);
   const g = tool.localToWorld(new THREE.Vector3(0, G.gripL, 0)), Ha = new THREE.Vector3(0, 1, 0).transformDirection(tool.matrixWorld);
   if (G.eL) E.copy(dir(G.eL));   // vasemman käden sormien suunta erikseen
   E.addScaledVector(Ha, -E.dot(Ha)).normalize();
-  place({ up: upL, lo: loL, hand: handL, tw: rp.laTw[0], axes: axL, rest: save[5], sd: -1, sc: sl }, g, G.thumb ? Ha : Ha.negate());   // thumb: peukalo terän puolelle
+  const AL = { up: upL, lo: loL, hand: handL, tw: rp.laTw[0], axes: axL, rest: save[5], sd: -1, sc: sl }; if (!G.thumb) Ha.negate();
+  if (G.roll) E.applyAxisAngle(Ha, rollSearch(AL, E.clone(), Ha.clone(), g.clone(), 'gPsiL', F, 3));
+  place(AL, g, Ha, G.tiltL || 0);   // thumb: peukalo terän puolelle
   list.forEach((b, i) => { if (!b) return; const r = b.quaternion.clone(); b.quaternion.copy(save[i]).slerp(r, w); });
   up.updateMatrixWorld(true); upL.updateMatrixWorld(true);
 }
@@ -1047,11 +1075,12 @@ export function leftGrip(rp, facing, w, tool, y, clock) {
 }
 
 // Kilpi vasempaan käteen: etupuoli kämmenselän puolelle, yläreuna peukalon puolelle, hihna kyynärvarren päälle
-export function attachShield(rp, hand, m, back = 0.05) {   // back = kappaleen keskikohta kyynärvarren suuntaan (m)
-  const ax = leftAxes(rp, hand); if (!ax) return null;
-  const n = ax.palm.clone().negate(), x = new THREE.Vector3().crossVectors(ax.k, n);
+// sd 1 = oikea käsi: malli peilataan, jolloin hihna on senkin kyynärvarren päällä. auki = levyn kääntö kahvan ympäri irti kyynärvarresta (rad)
+export function attachShield(rp, hand, m, back = 0.05, sd = 0, auki = 0) {   // back = kappaleen keskikohta kyynärvarren suuntaan (m)
+  const ax = sd ? RAX : leftAxes(rp, hand); if (!ax) return null;
+  const n = ax.palm.clone().negate(), x = ax.f.clone().negate(); if (auki) { x.applyAxisAngle(ax.k, sd ? -auki : auki); n.applyAxisAngle(ax.k, sd ? -auki : auki); }
   const s = hand.getWorldScale(new THREE.Vector3()).x;
-  m.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, ax.k, n)); m.scale.setScalar(1 / s);
+  m.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(sd ? x.clone().negate() : x, ax.k, n)); m.scale.setScalar(1 / s); if (sd) m.scale.x *= -1;
   m.position.copy(ax.grip).addScaledVector(ax.f, -back / s);
   hand.add(m); return m;
 }
