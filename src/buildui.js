@@ -4,6 +4,7 @@
 // alapuolella). Ulkoasu ja ruudukko ovat samat kuin valikoissa (index.html: .ui): otsikko, osastot ja palat alkavat
 // vasemmalta linjalta, ja alarivillä on vaihtuva vanhan kansan rakentamisuskomus.
 import * as THREE from 'three';
+import { kesto, kestoSuojassa } from './laho.js';
 import { toinenPituus, PIECES, BUILD_CATS, BUILD_LORE, WOOD, pieceWood } from './building.js';
 import { BP } from './builds.js';
 import { ITEMS } from './inventory.js';
@@ -223,7 +224,7 @@ export class BuildUI {
     const row = (a, b) => `<div><span>${a}</span><b>${b}</b></div>`;
     const pips = (v) => `<i class="niitit">${[0, 1, 2, 3, 4].map((j) => `<u class="${j < v ? 'on' : ''}"></u>`).join('')}</i>`;
     D.spec.innerHTML = (struct && sp.kanto ? row('Kantokyky', kg(sp.kanto)) + row('Kantaa ylös', `${S.up} kerrosta, ${S.up * S.m} m`) + row('Kantaa ulos', `${S.out} palaa, ${S.out * S.m} m`) : row('Kantavuus', 'Ei kantava osa'))
-      + row('Käyttöikä', sp.ika || '-') + row('Sään kesto', pips(sp.saa || 0)) + row('Lujuus', pips(sp.luja || 0));
+      + (kesto(p.id) ? row('Kestää ulkona', `enintään ${kesto(p.id)} päivää`) + row('Katon alla', `enintään ${kestoSuojassa(p.id)} päivää`) : row('Käyttöikä', p.id === 'nuotio' ? sp.ika : 'Ei lahoa')) + row('Sään kesto', pips(sp.saa || 0)) + row('Lujuus', pips(sp.luja || 0));
     D.need.innerHTML = Object.entries(p.cost).map(([k, n]) => {
       const have = inv.count(k);
       return `<div class="nd ${have >= n ? 'ok' : 'no'}"><span class="a"><canvas class="ic"></canvas>${ITEMS[k]?.name || k}</span><span class="b">${Math.min(have, 999)} / ${n}</span></div>`;

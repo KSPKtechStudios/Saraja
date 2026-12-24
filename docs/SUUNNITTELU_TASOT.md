@@ -141,7 +141,9 @@ Näin tason 2 vaatimukset ovat paljon puuta, hirven metsästys, astia, nuotio ja
 - Valmistus: käsin vain yksinkertaiset esineet, kaikki muu työpöydällä (ohje 344). Uusi resepti on oletuksena työpöydän resepti.
 - Jalopuu: veisto työpöydällä vaatisi kvartsiveitsen. [AUKI]
 - **[PÄÄTETTY]** Nälkäpalkki poistettu; ruoka on palkinto (palkkibonukset), ei pakko. (v0.79)
-- Lahoaminen ja tervanpoltto (tason 3 jälkeen). [AUKI]
+- **[PÄÄTETTY]** Lahoaminen: neljä vaihetta, ulkona nopeasti, katon alla hitaasti, kova sade kiihdyttää. Alkupelin talon pitää kestää ilman tervaakin, eikä vääntymä saa näyttää epärealistiselta (ohjeet 385-388).
+- **[PÄÄTETTY]** Lattia uppoaa oletuksena orsien kehikkoon, ei makaa sen päällä (ohje 388).
+- Tervanpoltto: terva hidastaa lahoamista (tason 3 jälkeen). [AUKI]
 
 ## Toteutusjärjestys (ehdotus)
 

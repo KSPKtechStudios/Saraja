@@ -12,6 +12,10 @@ Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytä
 ### Lisätty
 - **Lyhyet osat (1 m):** lattioista, portaista, pylväistä, orsista, umpiseinistä ja aidasta on nyt myös metrin versio. Pituuden voi vaihtaa rakennusvalikosta tai rakentaessa näppäimellä V.
 
+- **Lahoaminen:** puiset rakennuspalat lahoavat neljässä vaiheessa (terve, tummunut, halkeillut, laho). Puu ruskistuu, halkeilee ja taipuu hieman, ja kantavuus heikkenee. Tavallinen puu kestää kuivalla säällä taivasalla noin 80 päivää, honka kaksi kertaa pidempään ja katon alla kaikki moninkertaisesti. Kova sade jopa kolminkertaistaa vauhdin. Kivi ei lahoa.
+- **Korjaaminen:** lahon palan voi korjata vasaralla (H). Täysin lahonnut rakennepala pettää, ja lahosta puusta saa purkaessa vähemmän takaisin. Kalusteet eivät hajoa.
+- **Lattia kehikkoon:** lattia uppoaa oletuksena orsien väliin, niin että orret jäävät sen kehykseksi.
+
 ### Muutettu valikossa
 - **Rakennusvalikko:** palojen kuvat ovat nyt tarkkoja kuvia pelin omista malleista: suoraan edestä tai kytkimellä "3D-kuvat" vinosti. Pikselipiirrokset poistuivat.
 - **Kirstu** on nyt nimeltään **Arkku**.

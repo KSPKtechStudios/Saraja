@@ -797,3 +797,11 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
 383. "Ei saa olla nuita "telineitä", koska mites ku tehää vaiikka yläkertaan rappuset ja noita pinotaa ylöspäi ni sehä ei toimi yhtää. ja tee sitten
      se lankkulattia myös." = rakennuspalat pitää voida pinota ja jatkaa: ei jalkoja, jotka estävät sen.
 384. "Ja parruista ja osista pitää kans tehä lyhyempi versio, eli jos nyt oli kai 2m ni myös 1m versio pitää löytyy"
+385. "Ja pitäskö seuraavaksi mennä taas hieman asioiden edelle ja tehä ne puiden mädäntymiset. Eli keksit jonkun hyvän keston mite kauan ne kestää
+     ennenku alkavat lahoamaan. Eli ne kuluu aika hitaasti sisällä / suojassa, mutta taivasalla ne kuluu nopeemmin. Olisko erilaisia märäntymis
+     stageja vaikkapa 3 tai 4. Ne menee vaikka ruskeammiksi kokoajan ja rakenne alkaa vääntyä kieroon ja halkeila tai en tiiä keksi ite"
+386. "Ja justii vaikka kova sadehan kiihdyttää lahoamista"
+387. "Katso kuitenki ettei lahoo liian nopeasti koska ota huomioon että alkupelissä ei vielä tule sit sitä tervausmahdollisuutta, niin ettei
+     kumminkaan ole sellasta että se alkupelin talo lahoaa käsiin 2 päivässä"
+388. "Ei ihan noin mutkalle ku toi on jo epärealistinen ja toisekseen ton lattian pitäs aina oletuksena mennä/snäpätä siten tohon
+     parrurakenteesee, että se ei niinku ole siinä "päällä" vaan se lattiapala uppoaa siihen kehikkoon jos ymmärrät mitä meinaa"

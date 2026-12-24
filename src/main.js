@@ -1265,6 +1265,7 @@ class Game {
     // Sade kastelee pelaajan ja syö nuotioita; katto ja luola suojaavat
     const rain = this.weather.cur.rain, dry = (x, y, z) => !!this.builds?.roofed(x, y, z);
     if (rain > 0.05 && !cave.inside && !p.swimming && (p.wetT || 0) < 90 && !dry(p.pos.x, p.pos.y, p.pos.z)) p.wetT = Math.min(90, (p.wetT || 0) + dt * (1 + 4 * rain));
+    this.builds.lahota(dt, rain);
     for (const f of this.campfires.burn(dt, rain, (f) => dry(f.x, f.y, f.z))) if (Math.hypot(f.x - p.pos.x, f.z - p.pos.z) < 30) { this.sfx.hiss(); this.ui.toast(f.wet ? 'Sade sammutti nuotion.' : 'Nuotio paloi loppuun. Lisää puuta.', 'bad'); }
 
     // Nuotion lämpö

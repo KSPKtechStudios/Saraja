@@ -2,6 +2,12 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
+## 2026-12-24 — Lahoaminen ja lattia orsikehikkoon (julkaisematon, ohjeet 385-388)
+- `src/laho.js`: `b.laho` 0-1, neljä vaihetta 0,25 välein. Kesto taivasalla `KESTO` x sään kesto / 2 (puu 80 vrk, honka 160 vrk, vuorokausi 20 min). Katon alla nopeus 0,15, kova sade lisää 2 x voimakkuus, maakosketus lisää 0,15.
+- `lahota` (`src/builds.js`) käy läpi muutaman palan ruudussa ja antaa sille edellisestä vuorosta kertyneen ajan ja sateen. Aika kuluu vain pelatessa. Tallennuksen 9. kenttä.
+- Ulkonäkö: sama tekstuuri, väri ja halkeamat varjostimessa pikseleittäin. Vääntymä on jatkuva kenttä maailman koordinaateissa, joten liitokset eivät aukea. Ensimmäinen versio (5 cm) oli liian mutkalla, nyt enintään noin 2 cm.
+- `kehikko`: lattian pohja 4 cm orren pohjan yläpuolelle, jolloin lankut jäävät 2 cm orren yläpinnan alle.
+
 ## 2026-12-24 — Lankkulattia, 1 m:n osat ja jatkuvat portaat (julkaisematon, ohjeet 383-384)
 - `src/lattia.js`: yläpinta maalattu kokonaan (100 x 100 px), kaksi lattiaa ja peilaukset, 1 m:n lattiat samassa tekstuurissa.
 - Portaiden jalat poistettu. Sivulankku on suunnikas ruudun reunasta reunaan, ja siksak toistuu 4 m:n (z + y) välein, joten peräkkäiset portaat jatkuvat saumatta.
