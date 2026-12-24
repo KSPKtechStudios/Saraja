@@ -837,3 +837,4 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
 417. "kirveellä puunhakkausanimaatiota (ja pvp animaatiota) sais kyl vähä taas hidastaa"
 418. (kuva puumiekan torjunnasta) "edelleen esim miekassa sormet aikas hämärästi"
 419. "Julkaise vaan mutta tuo uutisikkuna ei kyl voi olla tossa, katso vielä löydätkö sille fiksuu paikkaa vai joutuuko se kätkeä menuihin"
+420. (kuva päävalikosta 1080p-näytöllä) "nyt perus 1080p näytöllä tekstit onki jo melkee liian suuria, kuinkas ratkaisis"

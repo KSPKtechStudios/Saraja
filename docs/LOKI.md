@@ -2,6 +2,9 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
+## 2026-12-24 — Päävalikon koko ruudun muodon mukaan (julkaisematon, ohje 420)
+- `--r` on päävalikon ja tauon rivien yksikkö: 0,78 `--v` 16:9-ruudulla, enintään 0,92 leveällä. Logon leveys 34,5–40 % 16:9-alueesta (ennen 43 %).
+
 ## 2026-12-24 — Uutiset, syöminen F:llä ja kirveen nopeus (v0.107.0, ohjeet 415–419)
 - `--lis` siirtää valikon reunoja sisäänpäin, kun ruutu on leveämpi kuin 16:9 (viidennes ylimääräisestä leveydestä kummaltakin puolelta).
 - Uutiset `src/valikko/tiedote.js`. Sisältö kootaan koontivaiheessa (`tools/lue-uutiset.mjs`): kahdeksan uusinta versiota tiedostosta CHANGELOG.md ja kirjoitukset tiedostosta `src/valikko/uutiset.md`. Julkaisematon versio jää pois.

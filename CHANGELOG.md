@@ -2,6 +2,10 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
+## [Julkaisematon]
+### Muutettu
+- **Päävalikon koko:** logo, rivit ja kuvan teksti ovat pienempiä tavallisella näytöllä. Leveällä näytöllä ne pienenevät vain vähän.
+
 ## [0.107.0] — 2026-12-24
 ### Lisätty
 - **Uutiset päävalikossa:** päivitykset, kirjoitukset ja ilmoitukset näkyvät oikeassa yläkulmassa vuorotellen kuvan tekstin kanssa. Kaikki jutut löytyvät valikon riviltä Uutiset.

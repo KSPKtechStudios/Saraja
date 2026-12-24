@@ -40,7 +40,7 @@ export class Menu {
   }
   // Kivilogo samalla pikselillä kuin liekki ja kuvakkeet, ja kirjainten vasen reuna samalla linjalla kuin rivit
   piirraLogo() {
-    const px = pikseli() / (devicePixelRatio || 1), koe = textMask('SARAJA', 40, 0.04), leveys = Math.min(innerWidth, innerHeight * 16 / 9) * 0.43;
+    const px = pikseli() / (devicePixelRatio || 1), koe = textMask('SARAJA', 40, 0.04), kapea = Math.min(innerWidth, innerHeight * 16 / 9), leveys = kapea * Math.min(0.4, 0.345 + Math.max(0, innerWidth / kapea - 1) * 0.16);   // leveällä näytöllä isompi
     const cv = stoneText('Saraja', Math.max(22, Math.min(200, Math.round(40 * (leveys / px) / koe.W)))), m = cv.meta;
     Object.assign(cv.style, { width: cv.width * px + 'px', height: cv.height * px + 'px', marginLeft: -m.x0 * px + 'px', marginTop: -3 * px + 'px', marginBottom: -(cv.height - 1 - m.inkBot) * px + 'px' });
     this.logo.replaceChildren(cv);

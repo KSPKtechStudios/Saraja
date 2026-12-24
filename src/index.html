@@ -10,10 +10,10 @@
 <style>
   /* Yhteinen ulkoasu: valikot, pelin näkymät ja HUD käyttävät samoja värejä, fontteja ja ruudukkoa.
      Cinzel otsikoihin ja valintoihin, Garamond kaikkeen muuhun. Oranssi (--tuli) kertoo vain, missä valinta on.
-     --v = 1 px, kun näyttö on 1920 x 1080, --px = taidepikseli (menu.js). --L = vasen linja (--lis: leveällä näytöllä lähempänä keskustaa), --s2 - --s4 = palstojen leveydet. */
+     --v = 1 px, kun näyttö on 1920 x 1080, --px = taidepikseli (menu.js). --L = vasen linja (--lis: leveällä näytöllä lähempänä keskustaa), --r = päävalikon ja tauon rivien yksikkö: 16:9-ruudulla pienempi, leveällä isompi, --s2 - --s4 = palstojen leveydet. */
   :root { --luu:#f1eadd; --hilja:#c9c0b2; --tuli:#ffc274; --hiillos:#f0923a; --reuna:rgba(241,234,221,.28); --pohja:rgba(12,11,10,.42); --huono:#ff8a5c;
     --kivi:'Cinzel','Trajan Pro','Palatino Linotype',Palatino,Georgia,serif; --kirja:'EB Garamond','Palatino Linotype',Palatino,Georgia,serif;
-    --v:max(.66px, min(.092593vh, .052083vw)); --lis:max(0px, (100vw - 177.78vh) * .2); --L:calc(var(--v) * 96 + var(--lis)); --T:calc(var(--v) * 64); --B:calc(var(--v) * 60); --s2:calc(var(--v) * 320); --s3:calc(var(--v) * 200); --s4:calc(var(--v) * 240); }
+    --v:max(.66px, min(.092593vh, .052083vw)); --lis:max(0px, (100vw - 177.78vh) * .2); --r:min(var(--v) * .92, var(--v) * .78 + var(--lis) * .00106); --L:calc(var(--v) * 96 + var(--lis)); --T:calc(var(--v) * 64); --B:calc(var(--v) * 60); --s2:calc(var(--v) * 320); --s3:calc(var(--v) * 200); --s4:calc(var(--v) * 240); }
   * { box-sizing: border-box; }
   html, body { margin:0; height:100%; overflow:hidden; background:#06080c; color:var(--luu); font:400 16px/1.38 var(--kirja); font-variant-numeric:lining-nums; user-select:none; -webkit-user-select:none; }
   #game { position:fixed; inset:0; width:100vw; height:100vh; display:block; }
@@ -44,8 +44,8 @@
   /* päävalikko (ohje 404): iso logo ja isot rivit, kuvan teksti oikeassa yläkulmassa ja versio vasemmassa alakulmassa */
   #menu .palsta.alku .sisus { margin-top:calc(var(--v) * 58); }
   #menu .palsta:not(.alku) { --v:max(.84px, min(.1185vh, .06665vw)); --s2:calc(var(--v) * 320); --s3:calc(var(--v) * 200); --s4:calc(var(--v) * 240); font-size:calc(var(--v) * 23); }   /* alasivut samassa suhteessa */
-  :is(#menu .alku, #pause) .lista .rivi { height:calc(var(--v) * 98); padding-top:calc(var(--v) * 22); font-size:calc(var(--v) * 58); }
-  :is(#menu .alku, #pause) .rivi:has(.ala) .t { width:auto; margin-right:calc(var(--v) * 40); } #menu .alku .rivi .ala { font-size:calc(var(--v) * 30); }
+  :is(#menu .alku, #pause) .lista .rivi { height:calc(var(--r) * 98); padding-top:calc(var(--r) * 22); font-size:calc(var(--r) * 58); }
+  :is(#menu .alku, #pause) .rivi:has(.ala) .t { width:auto; margin-right:calc(var(--r) * 40); } #menu .alku .rivi .ala { font-size:calc(var(--r) * 31); }
   #menu .alku .ali { position:absolute; left:calc(var(--v) * 26 - var(--L)); bottom:calc(var(--v) * 20 - var(--B)); height:auto; width:max-content; line-height:1; } #menu .alku .ali::after { content:none; }
   #menu :is(h2, .sisus, .ali) > * { animation:esiin .4s ease-out both; }
   @keyframes esiin { from { opacity:0; } }
@@ -57,11 +57,11 @@
   .saav li { display:grid; grid-template-columns:calc(var(--v) * 80) auto; align-items:center; } .saav .kuvake { width:calc(var(--px) * 24); height:calc(var(--px) * 24); filter:drop-shadow(0 1px 2px rgba(0,0,0,.6)); }
   .saav b { display:block; font:600 calc(var(--v) * 26)/1.15 var(--kivi); } .saav p { margin-top:calc(var(--v) * 3); color:var(--hilja); } .saav .lukossa > div { opacity:.55; }
   #menu dl { display:grid; grid-template-columns:var(--s2) auto; row-gap:calc(var(--v) * 14); } #menu dt { color:var(--hilja); } #menu .tekija { font:600 calc(var(--v) * 44)/1.1 var(--kivi); }
-  .seloste { position:absolute; right:calc(var(--v) * 48 + var(--lis)); top:calc(var(--v) * 44); width:calc(var(--v) * 500); text-align:right; font-size:calc(var(--v) * 26); opacity:0; transition:opacity .9s ease; pointer-events:none; }
-  .seloste.esilla { opacity:1; transition:opacity 1.8s ease .4s; } .seloste b { display:block; margin-top:-.099em; font:600 calc(var(--v) * 30)/1 var(--kivi); text-indent:0 !important; } .seloste p { text-wrap:balance; margin-top:calc(var(--v) * 10); color:var(--hilja); } .seloste span { white-space:nowrap; }
+  .seloste { position:absolute; right:calc(var(--v) * 48 + var(--lis)); top:calc(var(--v) * 44); width:calc(var(--v) * 460); text-align:right; font-size:calc(var(--v) * 23); opacity:0; transition:opacity .9s ease; pointer-events:none; }
+  .seloste.esilla { opacity:1; transition:opacity 1.8s ease .4s; } .seloste b { display:block; margin-top:-.099em; font:600 calc(var(--v) * 27)/1 var(--kivi); text-indent:0 !important; } .seloste p { text-wrap:balance; margin-top:calc(var(--v) * 10); color:var(--hilja); } .seloste span { white-space:nowrap; }
   /* uutinen kuvan tekstin paikalla (tiedote.js) ja Uutiset-sivu */
   .seloste.uutinen.esilla { pointer-events:auto; cursor:pointer; } .seloste.uutinen b { transition:color .16s; } .seloste.uutinen:hover b { color:var(--tuli); }
-  .vp .tieto { color:var(--hilja); font-size:calc(var(--v) * 21); line-height:1.1; } .seloste .tieto { opacity:.8; } .jutut p b { font-weight:600; color:var(--luu); }
+  .vp .tieto { color:var(--hilja); font-size:calc(var(--v) * 21); line-height:1.1; } .seloste .tieto { opacity:.8; font-size:calc(var(--v) * 19); } .jutut p b { font-weight:600; color:var(--luu); }
   #menu .palsta.uutiset .sisus { width:calc(var(--s2) + var(--s3) + var(--s4)); margin-bottom:calc(var(--v) * 20); } .jutut { height:100%; overflow-y:auto; padding:calc(var(--v) * 4) calc(var(--v) * 30) calc(var(--v) * 40) 0; scrollbar-width:thin; scrollbar-color:rgba(241,234,221,.28) transparent; -webkit-mask:linear-gradient(#000 calc(100% - var(--v) * 40), transparent); mask:linear-gradient(#000 calc(100% - var(--v) * 40), transparent); }
   .jutut article + article { margin-top:calc(var(--v) * 46); } .jutut h3 { font:600 calc(var(--v) * 30)/1.1 var(--kivi); margin-bottom:calc(var(--v) * 8); } .jutut article p:not(.tieto) { margin-top:calc(var(--v) * 12); line-height:1.36; color:#e2dacd; }
   #menu .verho { position:absolute; inset:0; background:#000; opacity:0; pointer-events:none; transition:opacity .55s ease-in; }
