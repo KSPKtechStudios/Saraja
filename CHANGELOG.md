@@ -3,8 +3,12 @@
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
 ## [Julkaisematon]
+### Lisätty
+- **Veteen hyppy:** loiskahdus kuuluu, kun osut pintaan. Kovalla vauhdilla syvään hypätessä ääni on voimakkaampi.
+
 ### Korjattu
 - **Askeläänet:** askeleet ovat paljon hiljaisempia. Ruohikolla kuuluu yksi osuma askelta kohti, ja suon napsahdukset ovat poissa.
+- **Roiske:** syvään veteen hypätessä vesi roiskuu heti eikä puoli sekuntia myöhässä.
 
 ## [0.111.0] — 2026-12-24
 ### Lisätty

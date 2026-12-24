@@ -22,6 +22,7 @@ import arahdysWav from '../assets/audio/susi_arahdys.wav';
 import askelRuohoWav from '../assets/audio/askel_ruoho.wav';   // askeleet ja rapina: tools/leikkaa_askeleet.py
 import askelVesiMp3 from '../assets/audio/askel_vesi.mp3';
 import askelSuoWav from '../assets/audio/askel_suo.wav';
+import loiskeMp3 from '../assets/audio/loiske.mp3';           // tools/leikkaa_loiske.py
 import rapinaWav from '../assets/audio/rapina.wav';
 import haukkuWav from '../assets/audio/susi_haukku.wav';     // tools/leikkaa_haukku.py
 import ulvontaMp3 from '../assets/audio/susi_ulvonta.mp3';   // käyttäjän antamat ulvonnat: tools/leikkaa_ulvonta.py
@@ -74,9 +75,9 @@ export class Sfx {
       this.tasot(0.001);
       this.out = this.tehV; this.muffled = false;
       this.ui = {};
-      for (const [k, bin] of [['naps', napsWav], ['vasara', vasaraWav], ['hajoaminen', hajoaminenWav], ['kartta', karttaWav], ['ovi', oviWav], ['arkku', arkkuWav], ['risu', risuWav], ['murikka', murikkaWav], ['syonti', syontiWav], ['murina', hiisiMurinaMp3], ['ulvonta', ulvontaMp3], ['haukku', haukkuWav], ['askelRuoho', askelRuohoWav], ['askelVesi', askelVesiMp3], ['askelSuo', askelSuoWav], ['rapinat', rapinaWav], ['susimur', susiMurinaMp3], ['arahdys', arahdysWav], ['saavutus', saavutusMp3], ['reppuAuki', reppuAukiMp3], ['reppuKiinni', reppuKiinniMp3], ['valmRasahdus', valmRasahdusMp3], ['valmSaha', valmSahaMp3], ['iskut', iskutWav], ['huitaisu', huitaisuWav]]) {
+      for (const [k, bin] of [['naps', napsWav], ['vasara', vasaraWav], ['hajoaminen', hajoaminenWav], ['kartta', karttaWav], ['ovi', oviWav], ['arkku', arkkuWav], ['risu', risuWav], ['murikka', murikkaWav], ['syonti', syontiWav], ['murina', hiisiMurinaMp3], ['ulvonta', ulvontaMp3], ['haukku', haukkuWav], ['askelRuoho', askelRuohoWav], ['askelVesi', askelVesiMp3], ['askelSuo', askelSuoWav], ['rapinat', rapinaWav], ['loiske', loiskeMp3], ['susimur', susiMurinaMp3], ['arahdys', arahdysWav], ['saavutus', saavutusMp3], ['reppuAuki', reppuAukiMp3], ['reppuKiinni', reppuKiinniMp3], ['valmRasahdus', valmRasahdusMp3], ['valmSaha', valmSahaMp3], ['iskut', iskutWav], ['huitaisu', huitaisuWav]]) {
         this.ui[k] = this.ctx.decodeAudioData(bin.buffer.slice(bin.byteOffset, bin.byteOffset + bin.byteLength)).catch(() => null);
-        if (['iskut', 'huitaisu', 'vasara', 'hajoaminen', 'kartta', 'ovi', 'arkku', 'risu', 'murikka', 'syonti', 'murina', 'ulvonta', 'haukku', 'susimur', 'arahdys', 'askelRuoho', 'askelVesi', 'askelSuo', 'rapinat'].includes(k)) this.ui[k].then((b) => { this[['vasara', 'hajoaminen', 'kartta', 'ovi', 'arkku', 'risu', 'murikka', 'syonti', 'murina', 'ulvonta', 'haukku', 'susimur', 'arahdys', 'askelRuoho', 'askelVesi', 'askelSuo', 'rapinat'].includes(k) ? k + 'B' : k] = b; });   // valmiina heti osumahetkellä
+        if (['iskut', 'huitaisu', 'vasara', 'hajoaminen', 'kartta', 'ovi', 'arkku', 'risu', 'murikka', 'syonti', 'murina', 'ulvonta', 'haukku', 'susimur', 'arahdys', 'askelRuoho', 'askelVesi', 'askelSuo', 'rapinat', 'loiske'].includes(k)) this.ui[k].then((b) => { this[['vasara', 'hajoaminen', 'kartta', 'ovi', 'arkku', 'risu', 'murikka', 'syonti', 'murina', 'ulvonta', 'haukku', 'susimur', 'arahdys', 'askelRuoho', 'askelVesi', 'askelSuo', 'rapinat', 'loiske'].includes(k) ? k + 'B' : k] = b; });   // valmiina heti osumahetkellä
       }
     }
     if (this.ctx.state === 'suspended') this.ctx.resume();
@@ -377,6 +378,13 @@ export class Sfx {
   askel(laji, v) {
     const [k, a, jako, n, taso] = { ruoho: ['askelRuohoB', 0, 0.5, 4, 0.13], suo: ['askelSuoB', 0, 0.5, 7, 0.15], matala: ['askelVesiB', 0, 0.6, 8, 0.15], syva: ['askelVesiB', 4.8, 1, 7, 0.2] }[laji];
     this.pala(k, a, jako, n, taso * v, laji);
+  }
+  // Veteen hyppy: v = voima 0-1. Kova vauhti = oma voimakas ääni, muuten kaksi tavallista vuorotellen
+  loiskahdus(v, kova) {
+    if (!this.ctx || !this.loiskeB) return;
+    const i = kova ? 0 : 1 + (this.loiskeI = 1 - (this.loiskeI ?? 0)), c = this.ctx, s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+    s.buffer = this.loiskeB; s.playbackRate.value = 0.94 + Math.random() * 0.12; f.type = 'lowpass'; f.frequency.value = 2200 + 9000 * v; g.gain.value = (kova ? 0.75 : 0.5) * v;
+    s.connect(f); f.connect(g); g.connect(this.out); s.start(c.currentTime, i * 1.8, 1.78);
   }
   rapina(v) { this.pala('rapinatB', 0, 0.75, 3, 0.2 * v, 'rapina'); }
   pala(k, a, jako, n, v, nimi) {

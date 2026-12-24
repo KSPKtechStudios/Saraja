@@ -198,7 +198,7 @@ export class WaterFX {
     const p = player.pos;
     const depth = WATER_LEVEL - p.y;
     const wet = depth > 0.03 || player.swimming;
-    const air = !player.onGround && !player.swimming;
+    const air = !player.onGround && !player.swimming && !(depth > 0.3 && p.y < WATER_LEVEL - 0.08);   // syvään hypätessä roiske heti pinnassa, ei vasta uinnin alkaessa
     // vartalosta valuu vettä, kun noustaan syvästä vedestä
     if (wet) this.maxDepth = Math.max(this.maxDepth * 0.98, depth); 
     if (this.wasWet && !wet && this.maxDepth > 0.35) { this.drip = Math.min(2.2, this.maxDepth * 2.5); this.maxDepth = 0; }

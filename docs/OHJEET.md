@@ -862,3 +862,4 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
 442. (muta ja suo) "siinä suobiomin kävelyääniä"
 443. "Julkase" (0.111.0)
 444. "Nurtsilla kävelyn äänissä joku kuuluu kahteen kertaan ja suolla kuuluu joku ihmeen napsahdus. Ja jalan äänet muutenki liian kovalla nyt nuo häiritsee nu ne huutaa ku syötävä"
+445. (kolme loiskahdusta) "Siinä on pari ääniefektiä kun hyppää veteen tai vedessä. Toi ensimmäinen on vähä voimakkaampi että ku oikee kunnolla vauhdilla hyppää veteen ni toi kuuluu"

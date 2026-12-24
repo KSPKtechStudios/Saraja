@@ -26,6 +26,7 @@ export class Askeleet {
   }
   update(dt, p, world) {
     const rp = p.model?.rp, vx = p.vel.x, vz = p.vel.z, hs = Math.hypot(vx, vz); this.viime += dt;
+    this.pinta(dt, p, world, hs);
     if (!rp || !p.alive || p.swimming || p.knockT > 0) { this.yl[0] = this.yl[1] = false; this.ilma = 0; return; }
     const v = p.sneak ? 0.3 : 0.55 + 0.45 * smooth(3.3, 6, hs), pohja = p.model.root.matrixWorld.elements[13];
     if (!p.onGround) this.ilma += dt;
@@ -41,6 +42,16 @@ export class Askeleet {
       }
     }
     this.rapise(p, world, hs, dt);
+  }
+  // Veteen hyppy (ohje 445): ääni, kun jalat osuvat pintaan. Voima putoamisen ja juoksun vauhdista, matalassa vaimeampi.
+  pinta(dt, p, world, hs) {
+    const y = p.pos.y, ed = this.edY ?? y, vy = this.edV ?? 0, maassa = this.edM; this.edY = y; this.edV = p.vel.y; this.edM = p.onGround;
+    if (world.caves.inside) return;
+    const sy = WATER_LEVEL - world.terrain.height(p.pos.x, p.pos.z), P = WATER_LEVEL - 0.08; if (sy < 0.12) return;
+    if (ed > P && y <= P && vy < -1.8) {
+      const vauhti = Math.hypot(vy, hs * 0.75), kova = sy > 0.6 && vauhti > 6.2;
+      this.sfx.loiskahdus((0.35 + 0.65 * smooth(0.15, 0.9, sy)) * (0.45 + 0.55 * smooth(2.5, 8, vauhti)), kova); this.viime = 0;
+    } else if (maassa && !p.onGround && p.vel.y > 1.5 && sy > 0.2 && y < P) this.sfx.loiskahdus(0.28 + 0.2 * smooth(0.2, 0.9, sy), false);   // ponnistus vedestä
   }
   // Rapina: heti kun kasviin osutaan ja sitten kuljetun matkan mukaan, paikallaan hiljaa
   rapise(p, world, hs, dt) {
