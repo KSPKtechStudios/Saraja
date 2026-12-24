@@ -536,11 +536,12 @@ class Game {
       const tx = p.pos.x, ty = m.root.position.y + 0.98, tz = p.pos.z, d = 5.6;
       pv.rig.position.set(tx, ty, tz); pv.rig.rotation.y = yaw; pv.rig.updateMatrixWorld(true);
       pv.cam.position.set(tx + Math.sin(yaw) * d, ty + 0.3, tz + Math.cos(yaw) * d);
-      pv.cam.aspect = r.width / r.height; pv.cam.updateProjectionMatrix();
+      const yli = r.top - cr.top;   // kuva jatkuu ruudun yläreunaan, jotta soihdun liekki ja pitkä ase eivät katkea
+      pv.cam.aspect = r.width / r.height; pv.cam.setViewOffset(r.width, r.height, 0, -yli, r.width, r.height + yli);
       pv.cam.lookAt(tx, ty - 0.02, tz);
       const x = r.left - cr.left, y = cr.bottom - r.bottom, fog = this.scene.fog;
       this.scene.fog = null;
-      R.setScissorTest(true); R.setScissor(x, y, r.width, r.height); R.setViewport(x, y, r.width, r.height);
+      R.setScissorTest(true); R.setScissor(x, y, r.width, r.height + yli); R.setViewport(x, y, r.width, r.height + yli);
       R.clear(false, true, false);
       R.render(this.scene, pv.cam);
       R.setScissorTest(false); R.setViewport(0, 0, cr.width, cr.height);

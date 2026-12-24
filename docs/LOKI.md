@@ -8,6 +8,7 @@ Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi
 - `nappi(el)` piirtää napin puulautana neljässä tilassa (tavallinen, osoitettu, painettu, pois käytöstä). Tilat menevät CSS-muuttujiin `--n0`-`--n3`, ja luokka `.lauta` vaihtaa niitä.
 - Valmistuksen edistyminen näkyy niin, että napin vaalea versio paljastuu vasemmalta oikealle.
 - Pelaajan oma pieni hahmo näkyi repussa ison hahmon jalkojen välistä. Nyt se piilotetaan kerroksilla siksi aikaa, kun reppu on auki, ja kädessä palavan soihdun valo jää.
+- Ison hahmon kuva jatkuu ruudun yläreunaan (`setViewOffset`, `renderPreview`), koska soihdun liekki katkesi suoraan välilehtien alla.
 - Elinvoima, kestävyys ja pikavalikko ovat omalla paneelillaan, koska teksti ei erottunut kirkkaasta ruohosta.
 - Testattu näppäimillä ja hiirellä: 1920 x 1080, 2580 x 1080 ja 1280 x 960.
 
