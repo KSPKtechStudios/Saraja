@@ -112,9 +112,11 @@
   #vitals canvas, #hotbar canvas { display:block; image-rendering:pixelated; image-rendering:crisp-edges; }
   #hb-name { position:absolute; left:50%; bottom:calc(22px + 54px * var(--hud, 1)); transform:translateX(-50%); font:600 calc(var(--hv) * 20)/1.2 var(--kivi); color:var(--luu); text-shadow:var(--hvarjo); transition:opacity .5s; }
   #hb-name.fade { opacity:0; }
-  /* paikka, aika ja siunaukset keskitettynä minikartan alle (minimap.js antaa kohdan) */
+  /* biomi, päivä ja siunaukset keskitettynä minikartan alle (minimap.js antaa kohdan) */
   #info { position:absolute; right:14px; top:var(--mm-ala, 16px); width:var(--mm-lev, 160px); display:flex; flex-direction:column; align-items:center; color:var(--luu); text-shadow:var(--hvarjo); white-space:nowrap; }
-  #info b { font:600 calc(var(--hv) * 20)/1.25 var(--kivi); } #info span { font:600 calc(var(--hv) * 19)/1.25 var(--kirja); }
+  #info b { font:600 calc(var(--hv) * 20)/1.15 var(--kivi); }
+  #info > span { font:600 calc(var(--hv) * 15)/1.15 var(--kivi); opacity:.78; margin-top:calc(var(--hv) * 4); }
+  #blessings span { font:600 calc(var(--hv) * 19)/1.25 var(--kirja); }
   #blessings { display:grid; gap:calc(var(--hv) * 3); margin-top:calc(var(--hv) * 12); } #blessings span { display:flex; align-items:center; gap:calc(var(--hv) * 9); } #blessings i { width:calc(var(--px) * 3); height:calc(var(--px) * 3); background:var(--c); box-shadow:0 0 0 1px rgba(0,0,0,.5); }
   #status { display:none; }
   /* ruokabonus: kuvake sen palkin perässä, jota bonus pidentää; jäljellä oleva aika ohuena kehänä */
@@ -472,7 +474,7 @@
 <div id="rune" class="vp hidden"><h2></h2><div class="title"></div><pre></pre><div class="bless"></div></div>
 
 <div id="menu" class="vp"><div class="palsta"><h1 aria-label="Saraja"></h1><h2></h2><div class="sisus"></div><div class="ali"></div></div><div class="seloste"></div><div class="verho"></div></div>
-<div id="versio" hidden>versio 0.109.0</div>
+<div id="versio" hidden>versio 0.110.0</div>
 <div id="ach" class="vp hidden"><div class="ach-icon"></div><div><p>Saavutus avattu</p><b class="ach-name"></b><p class="ach-desc"></p></div></div>
 <div id="pause" class="overlay vp hidden"><div class="palsta"><h2>Tauko</h2><div class="sisus"></div><div class="ali"><p class="pieni">Peli tallentuu itsestään.</p></div></div></div>
 <div id="death" class="overlay vp hidden"><div class="palsta"><h2>Kuolit</h2><div class="sisus"><p>Tuonela ei huolinut sinua vielä. Heräät nuotiollasi tai laverillasi.</p></div></div></div>

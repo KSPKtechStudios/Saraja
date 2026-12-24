@@ -2,13 +2,20 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
-## 2026-12-24 — Hakkaaminen ei voita (julkaisematon, ohje 426)
+## 2026-12-24 — Aseiden tasapaino ja minikartan teksti (v0.110.0, ohjeet 427 ja 428)
+- Aukkoon ehtii yhden tai kaksi iskua, joten yhden iskun voima ja horjutus ratkaisevat enemmän kuin vahinko sekunnissa. Ensimmäinen säätö (kirves 30, nuija 22) teki kirveestä parhaan aseen, joten se peruttiin.
+- Arvot (vahinko / paino / kestävyys): puukko 13/13/7, kivikirves 26/32/17, nuija 24/44/14, miekka 21/24/10, keihäs 28/26/17, sarvihakku 23/32/18, kvartsikirves 31/36/17. Kestot ennallaan.
+- Valmiin vihollisen horjutus 0,3-kertainen (ennen 0,5): kevyet nopeat aseet horjauttivat hiiden pelkällä hakkaamisella.
+- Hiisi, torjuva botti (14 ottelua): nuija 10 voittoa ja 0 kuolemaa, miekka 10 ja 1, keihäs 10 ja 0, kivikirves 9 ja 3. Puukolla vaikein (4 ja 5, mitattu vahingolla 15). Nappi pohjassa (20 ottelua): nuija 2, puukko 2 ja miekka 1 voittoa, keihäs 8 voittoa 40:stä.
+- Minikartan alta pois vuorokaudenaika. Päivä pienempänä ja himmeämpänä biomin alla. `sky.timeName` poistettu, koska sitä ei käytetty muualla.
+
+## 2026-12-24 — Hakkaaminen ei voita (v0.110.0, ohje 426)
 - Käyttäjä voitti hiiden ja suden pitämällä hiiren vasenta pohjassa. Mittaus vahvisti: 0.109.0:ssa se voitti hiiden 20/20, noin 4 s, ja suden 20/20, noin 3 s. Aiemmat testit käyttivät vain torjuvaa bottia, joten vika jäi näkemättä. **Jatkossa jokainen taistelumuutos ajetaan myös napin pohjassa pitävällä botilla.**
 - Mittaus 16 ottelua kutakin, sama nuija ellei toisin sanota. Hiisi, nappi pohjassa: 0 voittoa, 16 kuolemaa (puumiekka 1 ja 15). Hiisi, torjuva ja aukkoon lyövä: 10 voittoa, 1 kuolema, 5 kertaa hiisi pakeni.
 - Yksi susi: hakkaaja voittaa yhä 13/16, mutta menettää keskimäärin 22 elinvoimaa. Torjuva menettää 5. Kolmen lauma: hakkaaja kuolee 7/16, torjuva 1/16.
 - `avoimuus()` (horjahdus.js): kerroin 0,3 valmiina, 1,5 avoinna, nuolelle 1. Vihollinen jää avoimeksi vain, kun sen isku meni ohi tai torjuttiin. Kerroin 0,45 ei riittänyt: hakkaaja voitti hiiden yhdessä ajossa 3/8.
 
-## 2026-12-24 — Osuman tuntu (julkaisematon, ohje 425)
+## 2026-12-24 — Osuman tuntu (v0.110.0, ohje 425)
 - `src/tuntuma.js`: pysäys 34-74 ms aseen painon mukaan, horjahduksessa ja kaatumisessa enintään 110 ms. Kameran heilahdus nuijalla 0,6 astetta, asettuu noin 0,25 sekunnissa. Ensimmäinen versio (0,3 astetta) ei erottunut.
 - `vetoPace` (axe.js): ase viipyy ylhäällä ja veto on noin puolitoista kertaa nopeampi. Osumahetki ja kesto eivät muutu. Ensimmäinen versio oli lähes kaksi kertaa nopeampi ja olisi rikkonut ohjetta 353.
 - Askel iskuun: enintään noin 0,9 m, vain kun tähtäysapu on valinnut vihollisen eikä pelaaja ole menossa poispäin. Hudissa ei astuta (ohje 348).

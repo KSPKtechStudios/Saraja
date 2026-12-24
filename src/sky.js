@@ -216,17 +216,6 @@ export class Sky {
     this.update(0, new THREE.Vector3(), null);
   }
 
-  timeName() {
-    const t = this.t;
-    if (t < 0.22) return 'Yö';
-    if (t < 0.32) return 'Aamu';
-    if (t < 0.45) return 'Aamupäivä';
-    if (t < 0.58) return 'Keskipäivä';
-    if (t < 0.7) return 'Iltapäivä';
-    if (t < 0.8) return 'Ilta';
-    return 'Yö';
-  }
-
   update(dt, center, camera) {
     const prev = this.t;
     this.t += dt / this.dayLength;

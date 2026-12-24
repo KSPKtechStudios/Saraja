@@ -2,7 +2,7 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
-## [Julkaisematon]
+## [0.110.0] — 2026-12-24
 ### Lisätty
 - **Osuman tuntu:** osuma pysäyttää liikkeen hetkeksi, ase tarttuu kohteeseen ja kamera heilahtaa hieman. Raskaalla aseella vaikutus on suurempi. Kameran tärähdyksen saa pois asetuksista kohdasta Peli.
 - **Askel iskuun:** hahmo harppaa vihollista kohti, jos se on hieman liian kaukana.
@@ -11,6 +11,8 @@ Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytä
 ### Muutettu
 - **Pelkkä hakkaaminen ei enää voita:** valmiina oleva vihollinen kestää iskut, ja osumasta jää alle kolmannes vahingosta. Puolitoistakertainen vahinko tulee, kun vihollinen on lyönyt ohi, isku on torjuttu, vihollinen horjuu tai isku tulee takaa. Heikko osuma näkyy pienenä harmaana lukuna.
 - **Vihollisen osuma katkaisee iskusi**, jos suoja ei ole ylhäällä.
+- **Aseiden erot:** nuija horjauttaa eniten ja vie vähemmän kestävyyttä. Puumiekan vahinko on 21 (ennen 17) ja kivipuukon 13 (ennen 11), ja puukko torjuu paremmin. Keihään vahinko on 28 (ennen 34), mutta se yltää yhä kauimmas. Kirveet ja sarvihakku lyövät hieman kovempaa, mutta horjauttavat vähemmän.
+- **Minikartta:** kartan alla lukee vain biomi ja päivä.
 - **Sarja:** kolmen osuman jälkeen tulee lyhyt hengähdys, ja iskut vievät enemmän kestävyyttä.
 - **Sudet ja hiidet:** susi väistää joskus iskun ja loikkaa heti takaisin. Suden purema tekee vahinkoa 12 (ennen 7) ja hiiden iskut 15 ja 22 (ennen 12 ja 18). Haavoittuneet pakenevat harvemmin.
 - **Iskujen rytmi:** taistelussa ase viipyy hetken ylhäällä ja iskee sitten nopeammin. Iskun kesto on sama kuin ennen.

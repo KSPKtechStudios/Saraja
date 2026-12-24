@@ -386,7 +386,7 @@ Kuu on kalevalainen tulkinta: kultainen tai hopeinen, "kumottava" elävä kiekko
 - Jonossa: kirveiden taisteluisku, sarvikuokka, keihäs, jousi.
 - Torjunta-asennot ovat taulukossa `GUARDS` (`src/axe.js`), iskun kesto ja kestävyys taulukossa `WEAPONS` (`src/inventory.js`, `t` ja `st`).
 
-## Taistelu-uudistus (ohjeet 422–423, hyväksytty; vaiheet 1-4 tehty, aseiden omat osumaäänet odottavat tiedostoja)
+## Taistelu-uudistus (ohjeet 422–423, hyväksytty; kaikki vaiheet tehty, aseiden omat osumaäänet odottavat tiedostoja)
 **Tavoite:** peli tottelee painallusta heti, ja jokaisesta vihollisesta näkee, milloin suojata ja milloin lyödä. Taistelu saa olla vaarallista, mutta ei kankeaa.
 
 **Mitattu nykytila (v0.107.1, 60 kuvaa/s, testipenkki `tahti.cjs`)**
@@ -420,7 +420,7 @@ Kuu on kalevalainen tulkinta: kultainen tai hopeinen, "kumottava" elävä kiekko
 - Iskun painotus: pidempi ennakko ja nopea veto samassa kokonaisajassa. Vartalo ja askel mukaan.
 - Jokaiselle aseelle oma osumaääni, kun äänitiedostot saadaan.
 
-**Vaihe 5: aseiden erot** säädetään vasta, kun perusta on kokeiltu. Neljä mittaria ja valtit pysyvät.
+**Vaihe 5: aseiden erot (tehty, ohje 427).** Neljä mittaria ja valtit pysyvät. Nuija horjauttaa, miekka torjuu ja vastaa, keihäs yltää kauas, puukko on nopea ja paras selän takaa. Kirveet ovat työkaluja, eivätkä ne saa olla parhaita aseita.
 
 **Järjestys:** vaiheet 1 ja 2 ensin yhtenä testiversiona (ohjaus on suurin vika), sitten 3 ja 4 susi edellä, hiisi, maahinen ja Valvottaja perässä.
 

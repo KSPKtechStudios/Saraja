@@ -1452,7 +1452,7 @@ class Game {
       }
       this.lastBiome = this.biome;
     }
-    this.ui.info(cave.inside ? 'Luola' : BIOME_NAMES[this.biome], `Päivä ${this.sky.day}, ${this.sky.timeName().toLowerCase()}`);
+    this.ui.info(cave.inside ? 'Luola' : BIOME_NAMES[this.biome], `Päivä ${this.sky.day}`);
     this.ui.bars(p);
     this.ui.inv(this.inv);
 
