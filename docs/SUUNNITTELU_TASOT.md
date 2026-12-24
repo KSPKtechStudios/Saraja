@@ -550,7 +550,7 @@ Kuu on kalevalainen tulkinta: kultainen tai hopeinen, "kumottava" elävä kiekko
 
 **Vaihe 2: tarkkuus ja nopeus:** haamun lukitus ja siirto nuolilla 10 cm kerrallaan, rivin veto kerralla, tähdätyn palan poiminta käteen, viimeisen palan peruminen.
 
-**Vaihe 3: koneet:** sarana, köysi, väkipyörä, vastapaino ja vipu. Niistä syntyy nostosiltoja, portteja, hissejä ja ansoja. Paino ja kantavuus vaikuttavat.
+**Vaihe 3: koneet:** oma lukunsa alla. Käyttäjä on innostunein tästä (ohje 447), joten koneet tehdään heti vaiheen 1 jälkeen.
 
 **Vaihe 4: talo herää.** Kun taloon on asettunut haltija, sen saa herätettyä. Nurkkien alta nousee kantojalkoja, ja koko itse rakennettu talo lähtee kävelemään.
 - Rakenne ratkaisee: paino, jalkojen määrä ja paikat sekä painopiste määräävät nopeuden ja tasapainon. Huonosti tehty talo ontuu, kallistuu tai pudottaa paloja.
@@ -558,3 +558,32 @@ Kuu on kalevalainen tulkinta: kultainen tai hopeinen, "kumottava" elävä kiekko
 - Tausta: kannon nokkaan juurijalkojen varaan rakennetut varastoaitat, joista kananjalkamökinkin on arveltu saaneen alkunsa (yksi useista selityksistä).
 - Käveleviä tukikohtia on jo peleissä (Last Oasis, Driftholm), mutta niissä ne ovat kulkuneuvoja. Tässä tavallinen talo herää henkiin.
 - Tekniikka: talo liikkuu siirtämällä vaiheen 1 runkoa, joten vaihe 1 on tämän pohja.
+
+## Koneet (ohje 447)
+**[EHDOTUS]** Redstonen kaltainen rakentelu ilman sähköä ja taikaa. Kaikki toimii vedolla, pyörityksellä ja painolla, ja toiminnan näkee koneesta.
+
+**Kaksi voimaa**
+- **Veto** kulkee köyttä pitkin: köysi on kireällä tai löysällä, ja siinä vaikuttaa kiloja. Väkipyörä kääntää suunnan, ja taljapyörä kaksinkertaistaa voiman puolella matkalla.
+- **Pyöritys** kulkee akselia pitkin: nopeus ja vääntö. Ratasparin koot vaihtavat nopeutta väännöksi. Liian raskas kuorma pysäyttää koneen.
+
+**Osat**
+- Voimanlähteet: kampi, kivikori (paino, jonka kivimäärä säädetään), vesiratas, tuulimylly.
+- Välitys: köysi, väkipyörä, kela, akseli, hammasratas, vipu, salpa.
+- Aistit: astinlauta, ansalanka, koho (veden pinta), sadeastia (täyttyy sateella ja painaa), palava köysi (kertakäyttöinen ajastin).
+- Työtä tekevät: nostoportti, laskusilta, luukku, hissi, putoava tukki, heittovipu, vesivasara, myllynkivi, saha, kello.
+
+**Logiikka syntyy mekaniikasta**
+- JA: kaksi salpaa samassa portissa. TAI: kaksi köyttä samassa vivussa. EI: vastapaino, joka kääntää toiminnan.
+- Muisti: salpa jää asentoonsa. Kello: vesikeinu täyttyy, kaatuu ja vetää köydestä tasaisin välein.
+- Kynnysarvo: kiviä lisäämällä säädetään, kuinka painava askel laukaisee. Jänis ei laukaise, hiisi laukaisee.
+
+**Käytettävyys:** köysi vedetään osasta toiseen kahdella napsautuksella. Vasara kädessä näkyy, mihin suuntaan voima kulkee, ja jumissa oleva kohta näkyy punaisena syineen ("Vastapaino on 20 kg liian kevyt").
+
+**Tekniikka:** ei vapaata fysiikkaa. Koneet ovat verkko, joka lasketaan kiintein askelin ja samalla tuloksella joka kerta; muuttumaton kone ei kuluta tehoa. Kaukaiset koneet nukkuvat.
+
+**Tekojärjestys**
+1. Köysi, väkipyörä, kivikori, vipu, salpa, astinlauta, nostoportti ja putoava tukki. Näillä syntyvät jo kaikki logiikan peruspalat.
+2. Vesiratas, akseli, rattaat, kela, hissi, vesivasara ja vesikeinu.
+3. Tuulimylly, sadeastia, koho, saha, mylly ja heittovipu.
+
+**Heräävä talo ja koneet:** kantojalat ovat koneen osia ja talon haltija on moottori, joka pyörittää akselia. Pelaaja rakentaa voimansiirron itse, joten askellus riippuu rattaista.
