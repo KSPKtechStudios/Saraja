@@ -1,6 +1,6 @@
 # Saraja
 
-### ▶ [PELAA SELAIMESSA](https://rawcdn.githack.com/KSPKtechStudios/Saraja/97c75812a284dbd67990f31a846b5a2568015e5a/dist/saraja.html)
+### ▶ [PELAA SELAIMESSA](https://rawcdn.githack.com/KSPKtechStudios/Saraja/84f8640165ea178aeb2a4ee5e5e84fe1d901f039/dist/saraja.html)
 
 **Saraja** on selaimessa toimiva kolmannen persoonan seikkailu- ja selviytymispeli, joka ammentaa
 muinaissuomalaisesta mytologiasta. Grafiikka on Valheimin hengessä: 3D-maailma täydellä resoluutiolla ja pikselimäiset
@@ -11,7 +11,7 @@ tekstuurit. Tunnelman luovat valonsäteet, usva, pehmeät varjot, tiheä tuuless
 
 ## Pelaaminen
 
-**Pelaa heti:** https://rawcdn.githack.com/KSPKtechStudios/Saraja/97c75812a284dbd67990f31a846b5a2568015e5a/dist/saraja.html
+**Pelaa heti:** https://rawcdn.githack.com/KSPKtechStudios/Saraja/84f8640165ea178aeb2a4ee5e5e84fe1d901f039/dist/saraja.html
 (linkki osoittaa aina tiettyyn committiin, joten se ei jää välimuistiin vanhaksi; versionumero näkyy päävalikossa. Jos selain silti näyttää vanhaa, paina Ctrl+F5).
 
 Voit myös ladata tiedoston `dist/saraja.html` ja avata sen selaimessa. Alkuanimaatio näkyy, kun `dist/saraja-intro.mp4` on samassa kansiossa. Tiedosto on täysin itsenäinen eikä tarvitse verkkoyhteyttä tai
