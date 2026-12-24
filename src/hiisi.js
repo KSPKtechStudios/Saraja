@@ -140,7 +140,7 @@ export class HiisiManager {
     else if (osuma.paino && h.noticed && !(h.lost > 0) && !h.atk) { h.atkCd = Math.min(h.atkCd, 0.2); if (h.tac && h.tac !== 'charge' && Math.random() < 0.7) this.pick(h, 'charge'); }
     this.sfx.hit();
     this.particles.emit(h.pos.x, h.pos.y + 1.2, h.pos.z, 10, 0x2a3320, { speed: 3, up: 2 });
-    if (h.hp > 0 && h.hp < h.maxHp * 0.35 && !h.fled && Math.random() < 0.35) { h.fled = true; h.atk = null; this.leave(h); }   // haavoittuneena pakenee kerran
+    if (h.hp > 0 && h.hp < h.maxHp * 0.35 && !h.fled && (h.fled = true) && Math.random() < 0.3) { h.atk = null; this.leave(h); }   // haavoittuneena pakenee kerran
     if (h.hp <= 0) this.kill(h);
   }
 

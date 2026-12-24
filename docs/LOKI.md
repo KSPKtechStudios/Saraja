@@ -3,9 +3,10 @@
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
 ## 2026-12-24 — Hakkaaminen ei voita (julkaisematon, ohje 426)
-- Käyttäjä voitti hiiden ja suden pitämällä hiiren vasenta pohjassa. Mittaus vahvisti: 0.109.0:ssa se voitti hiiden 18/18, noin 4-5 s. Aiemmat testit käyttivät vain torjuvaa bottia, joten vika jäi näkemättä. **Jatkossa jokainen taistelumuutos ajetaan myös napin pohjassa pitävällä botilla.**
-- Nyt nappi pohjassa hiittä vastaan: 1 voitto ja 23 kuolemaa. Torjuva ja aukkoon lyövä: 3 kuolemaa 24:stä. Yksi susi nuijalla: hakkaaja menettää 24 elinvoimaa 50:stä, torjuva 6. Kolmen lauma tappaa hakkaajan ja torjuvan yhtä usein (3/8); botti ei osaa perääntyä.
-- `avoimuus()` (horjahdus.js): kerroin 0,45 valmiina, 1,2 avoinna, nuolelle 1. Vihollinen jää avoimeksi vain, kun sen isku meni ohi tai torjuttiin.
+- Käyttäjä voitti hiiden ja suden pitämällä hiiren vasenta pohjassa. Mittaus vahvisti: 0.109.0:ssa se voitti hiiden 20/20, noin 4 s, ja suden 20/20, noin 3 s. Aiemmat testit käyttivät vain torjuvaa bottia, joten vika jäi näkemättä. **Jatkossa jokainen taistelumuutos ajetaan myös napin pohjassa pitävällä botilla.**
+- Mittaus 16 ottelua kutakin, sama nuija ellei toisin sanota. Hiisi, nappi pohjassa: 0 voittoa, 16 kuolemaa (puumiekka 1 ja 15). Hiisi, torjuva ja aukkoon lyövä: 10 voittoa, 1 kuolema, 5 kertaa hiisi pakeni.
+- Yksi susi: hakkaaja voittaa yhä 13/16, mutta menettää keskimäärin 22 elinvoimaa. Torjuva menettää 5. Kolmen lauma: hakkaaja kuolee 7/16, torjuva 1/16.
+- `avoimuus()` (horjahdus.js): kerroin 0,3 valmiina, 1,5 avoinna, nuolelle 1. Vihollinen jää avoimeksi vain, kun sen isku meni ohi tai torjuttiin. Kerroin 0,45 ei riittänyt: hakkaaja voitti hiiden yhdessä ajossa 3/8.
 
 ## 2026-12-24 — Osuman tuntu (julkaisematon, ohje 425)
 - `src/tuntuma.js`: pysäys 34-74 ms aseen painon mukaan, horjahduksessa ja kaatumisessa enintään 110 ms. Kameran heilahdus nuijalla 0,6 astetta, asettuu noin 0,25 sekunnissa. Ensimmäinen versio (0,3 astetta) ei erottunut.
