@@ -406,8 +406,26 @@ def piece2(name, A):
             x, y = 7 + i * 14, 48 - i * 12
             board(A, x, y + 5, x + 16 - 2 * (i == 3), 60, PUU, True, 2, i)
             board(A, x - 2 * (i > 0), y, 65 if i == 3 else x + 16, y + 6, PUU, k=4, seed=i + 5)
-    elif name in ('pylvas', 'honkapylvas'):
-        log(A, 27, 6, 45, 66, PUU if name == 'pylvas' else HONKA, True, seed=4)
+    elif name == 'pylvas':                                                     # ohut kuorittu runko
+        for y in range(5, 66):
+            t = (y - 5) / 61
+            m, r = 36 + math.sin(t * 5.6 + 0.5) * 1.1, 5.4 + t * 0.9
+            x0, x1 = round(m - r), round(m + r)
+            for x in range(x0, x1):
+                k = (x - x0) / (x1 - x0)
+                A.px(x, y, PUU[5 if y < 8 else 4 if k < 0.3 else 3 if k < 0.68 else 2 if k < 0.88 else 1])
+            if 14 < y < 26 or 40 < y < 47:                                     # kuoren riekaleet
+                A.rect(x0 + 5, y, x0 + 7 + (y % 5 > 1), y + 1, HONKA[1])
+            if 27 < y < 56:
+                A.px(x0 + 3 + (y % 14 > 8), y, PUU[1])
+        for y, d in ((17, -1), (33, 1), (45, -1)):                             # oksantyngät kiinni rungon reunassa
+            t = (y - 5) / 61
+            m, r = 36 + math.sin(t * 5.6 + 0.5) * 1.1, 5.4 + t * 0.9
+            x = round(m - r) - 3 if d < 0 else round(m + r)
+            A.rect(x, y, x + 3, y + 3, PUU[4 if d < 0 else 2])
+            A.px(x if d < 0 else x + 2, y, PUU[5])
+    elif name == 'honkapylvas':
+        log(A, 27, 6, 45, 66, HONKA, True, seed=4)
     elif name in ('palkki', 'honkaorsi'):
         log(A, 5, 27, 67, 45, PUU if name == 'palkki' else HONKA, seed=5)
     elif name in ('seina', 'honkaseina'):

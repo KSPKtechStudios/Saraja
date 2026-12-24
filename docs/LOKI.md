@@ -2,6 +2,11 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
+## 2026-12-24 — Tukipylvään malli (julkaisematon, ohje 380)
+- `src/tolppa.js`: kolme muotoa, 187 kolmiota ja yksi 64 x 64 -tekstuuri. Muoto ja asento tulevat paikasta (`BP.aseta`, `src/builds.js`), joten tallennukseen ei tarvita mitään uutta.
+- Ensimmäinen versio oli liian kiero, ja tyvellä oli multakumpu ja kiilakivet. Käyttäjä ei halunnut kumpaakaan.
+- Honkapylväs ei enää lainaa tukipylvään mallia, vaan pitää vanhan laatikon, kunnes saa omansa.
+
 ## 2026-12-24 — Alkuanimaatio käynnistysruutuun (v0.104.0, ohjeet 378-379)
 - `src/splash.js` soittaa videon `saraja-intro.mp4` logon päällä. Build kopioi sen kansiosta `assets/video` pelitiedoston viereen.
 - Video on oma tiedostonsa, koska se alkaa silloin soida ennen kuin 23 Mt:n peli on latautunut, ja artefaktin tiedostoraja on 32 Mt.

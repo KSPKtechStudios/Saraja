@@ -782,3 +782,9 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
      joka kerta olis siinä alussa ja saa skipattuu sitten vaikka hiirellä" = 3D-intro (1 min 18 s) käynnistysruudun tilalle joka käynnistyksellä.
      Käyttäjä lähetti videon itse (`assets/video/alkuanimaatio.mp4`).
 379. "joo julkaise 0.104.0" = alkuanimaatio julkaistaan.
+380. "Teeppäs rakennelmille kunnon malleja, ensiksi sellane perus puupylväs/parru, joka voisi näyttää vaan lähinnä hieman kierolta ja puukolla
+     kuoritulta maahan tökätyltä tukipylväältä. Ei sellane mikää heavy duty todellakaan, mut ei ny mikään risukaan. Sellane perus vähä
+     heikohkokuntoinen ohuemmanpuoleisen puun runko" = rakennuspalat saavat uudet mallit yksi kerrallaan, tukipylväs ensin.
+    - "Nyt on jo liian kiero..." = taipuma vain aavistus.
+    - "Ja ei mitää multakekoa maahan, pelkkä rakennuspylväs et niitä voi kasata päällrtyztenkin halutessaa" = ei multaa eikä kiviä tyvelle, ja
+      pylväät sopivat päällekkäin.

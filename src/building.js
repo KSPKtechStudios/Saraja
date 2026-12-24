@@ -22,7 +22,7 @@ export const PIECES = [
   { id: 'lattia', cat: 0, name: 'Lankkulattia', cost: { puu: 2 }, desc: 'Tukevaa lankkua jalkojen alle. Parempi kuin sammal.', spec: { kanto: 300, saa: 2, luja: 2, ika: 'Kohtalainen' } },
   { id: 'kivilattia', cat: 0, name: 'Kiveys', cost: { kivi: 3 }, desc: 'Tasaiseksi ladottua kiveä. Kestää mitä vain, mutta varpaita palelee.', spec: { kanto: 1500, saa: 5, luja: 4, ika: 'Vuosisatoja' } },
   { id: 'portaat', cat: 0, name: 'Portaat', cost: { puu: 3 }, desc: 'Narisevat joka askeleella.', spec: { kanto: 250, saa: 2, luja: 2, ika: 'Kohtalainen' } },
-  { id: 'pylvas', cat: 0, name: 'Tukipylväs', cost: { puu: 2 }, desc: 'Yksinkertainen puupylväs, joka pitää katon ylhäällä.', spec: { kanto: 600, saa: 2, luja: 2, ika: 'Lyhyt' } },
+  { id: 'pylvas', cat: 0, name: 'Tukipylväs', cost: { puu: 2 }, desc: 'Puukolla kuorittu ohut runko. Pitää katon ylhäällä, kun ei pyydä liikoja.', spec: { kanto: 600, saa: 2, luja: 2, ika: 'Lyhyt' } },
   { id: 'palkki', cat: 0, name: 'Orsi', cost: { puu: 1 }, desc: 'Sitoo pylväät yhteen.', spec: { kanto: 400, saa: 2, luja: 2, ika: 'Lyhyt' } },
   { id: 'honkapylvas', base: 'pylvas', cat: 0, name: 'Honkapylväs', cost: { ydinpuu: 2 }, desc: 'Järeä pylväs vanhasta hongasta. Tämä ei heti notkahda.', spec: { kanto: 1500, saa: 4, luja: 4, ika: 'Pitkä' } },
   { id: 'honkaorsi', base: 'palkki', cat: 0, name: 'Honkaorsi', cost: { ydinpuu: 1 }, desc: 'Honkaa päästä päähän. Kantaa isommankin katon.', spec: { kanto: 1000, saa: 4, luja: 4, ika: 'Pitkä' } },

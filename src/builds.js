@@ -15,6 +15,7 @@ import { ITEMS, CHEST_N, readCell, writeCell } from './inventory.js';
 import { makeHearth } from './nuotio.js';
 import { makeWorkbench } from './tyopoyta.js';
 import { makeChest } from './kirstu.js';
+import { makeTolppa, asetaTolppa } from './tolppa.js';
 import { FIRE_START } from './campfires.js';
 
 const G = 2;                 // ruudukko (m)
@@ -96,7 +97,7 @@ export const BP = {
   kivilattia: { kind: 'floor', make: (M) => [box(2, 0.2, 2, M.stone, 0, 0.1)], cols: [[-1, 0, -1, 1, 0.2, 1]] },
   portaat: { kind: 'floor', make: (M) => [0, 1, 2, 3].map((k) => box(2, 0.5 * (k + 1), 0.5, M.plank, 0, 0.25 * (k + 1), -0.75 + 0.5 * k)),
     cols: [0, 1, 2, 3].map((k) => [-1, 0, -1 + 0.5 * k, 1, 0.5 * (k + 1), -0.5 + 0.5 * k]) },
-  pylvas: { kind: 'post', make: (M) => [box(0.26, 2, 0.26, M.log, 0, 1)], cols: [[-0.13, 0, -0.13, 0.13, 2, 0.13]] },
+  pylvas: { kind: 'post', make: () => [makeTolppa()], aseta: asetaTolppa, cols: [[-0.13, 0, -0.13, 0.13, 2, 0.13]] },
   palkki: { kind: 'wall', make: (M) => [box(2, 0.26, 0.26, M.log, 0, 0.13)], cols: [[-1, 0, -0.13, 1, 0.26, 0.13]] },
   seina: { kind: 'wall', make: (M) => [box(2, 2, 0.22, M.log, 0, 1)], cols: [[-1, 0, -0.11, 1, 2, 0.11]] },
   ikkuna: { kind: 'wall', make: (M) => [box(2, 0.9, 0.22, M.log, 0, 0.45), box(2, 0.5, 0.22, M.log, 0, 1.75), box(0.6, 0.6, 0.22, M.log, -0.7, 1.2), box(0.6, 0.6, 0.22, M.log, 0.7, 1.2)],
@@ -116,6 +117,7 @@ export const BP = {
 };
 // Puulaatuversiot (esim. Honkapylväs = Tukipylvään malli ydinpuusta) ja jokaisen palan puulaatu
 for (const p of PIECES) { if (p.base && BP[p.base]) BP[p.id] = { ...BP[p.base] }; if (BP[p.id]) BP[p.id].wood = pieceWood(p); }
+Object.assign(BP.honkapylvas, { make: (M) => [box(0.26, 2, 0.26, M.log, 0, 1)], aseta: null });   // järeä honka on oma mallinsa, ei hento tukipylväs
 
 export class BuildSystem {
   constructor(game) {
@@ -172,6 +174,7 @@ export class BuildSystem {
   add(id, x, y, z, rot, open = false, pop = true) {
     const obj = this.build(id);
     obj.position.set(x, y, z); obj.rotation.y = rot * Math.PI / 180;
+    this.asettele(id, obj, x, y, z);
     this.scene.add(obj);
     const b = { id, x, y, z, rot, obj, open };
     if (id === 'arkku') b.items = new Array(CHEST_N).fill(null);
@@ -181,6 +184,8 @@ export class BuildSystem {
     if (pop) { obj.scale.setScalar(0.86); this.anims.push({ b, t: 0 }); }
     return b;
   }
+  // paikan mukaan vaihtuva muoto (tukipylväs)
+  asettele(id, obj, x, y, z) { BP[id].aseta?.(obj, x, y, z); }
   // rakenneosat ruudukossa käännetään aina 90°, muut valitulla askeleella
   stepFor(id) { return this.snapEnabled && STRUCTURAL.has(id) && BP[id]?.kind !== 'item' ? 90 : this.rotStep; }
   rotate(steps = 1) {
@@ -502,6 +507,7 @@ export class BuildSystem {
     const affordable = this.canAfford(id), occ = this.occupied(id, S), st = this.stabAt(id, S);
     const water = id !== 'nuotio' ? false : this.T.height(S.x, S.z) < 0.3;
     const ok = affordable && !occ && st > 0.001 && !water;
+    this.asettele(id, this.ghost, S.x, S.y, S.z);
     // haamu: kantavuuden väri, hento syke; liukuu napsautuskohtaan
     this.ghostMat.color.setHex(stabColor(st)); this.ghostMat.opacity = 0.42 + 0.1 * Math.sin(this.t * 5);
     this.ghost.traverse((m) => { if (m.isMesh) m.material = ok ? this.ghostMat : this.badMat; });
