@@ -2,7 +2,7 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
-## [Julkaisematon]
+## [0.111.1] — 2026-12-24
 ### Lisätty
 - **Veteen hyppy:** loiskahdus kuuluu, kun osut pintaan. Kovalla vauhdilla syvään hypätessä ääni on voimakkaampi.
 
