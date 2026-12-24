@@ -2,10 +2,10 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
-## 2026-12-24 — Puuseinän, honkahirsiseinän ja kiveyksen mallit, rakentamisen äänet (julkaisematon, ohjeet 389-391)
+## 2026-12-24 — Puuseinän, honkahirsiseinän ja kiveyksen mallit, rakentamisen äänet (julkaisematon, ohjeet 389-392)
 - `src/puuseina.js` (`seina`, nimi nyt Puuseinä): alalaudat ja raot peittävät pintalaudat, 256 kolmiota. Etu- ja takapuoli ovat erilaiset, joten paikka ei käännä seinää.
 - Äänet: `tools/leikkaa_rakennus.py` leikkaa vasaroinnista neljä kahden iskun paria ja kaksi hajoamista. `sfx.vasara` nopeuttaa noin 1,3-kertaiseksi. Kivipalat kolahtavat (`sfx.stone`).
-- `src/hirsiseina.js` (`honkaseina`): 548 kolmiota, tekstuuri 128 x 256. Hirsien korkeudet ja sävyt ovat samat joka seinässä ja poikkileikkaus ruudun reunalla sama, joten seinät jatkuvat saumatta. Päät jatkuvat 12-15 cm yli ruudun kavennettuina: naapurin sisällä piilossa, nurkassa ristissä.
+- `src/hirsiseina.js` (`honkaseina`): kuusi 30 cm paksua sydänpuuhirttä, 532 kolmiota, tekstuuri 128 x 256. Hirsien korkeudet ja sävyt ovat samat joka seinässä ja poikkileikkaus ruudun reunalla sama, joten seinät jatkuvat saumatta. Päät jatkuvat 12-15 cm yli ruudun kavennettuina: naapurin sisällä piilossa, nurkassa ristissä.
 - `src/kiveys.js`: kivet ovat pistejoukon ympärille leikattuja monikulmioita, ja sekä malli että tekstuuri lasketaan samoista pisteistä. Ruudun reunalla ei ole rakoa, joten ruudukko ei näy. Kiven väri maalataan särmän yli, muuten reunasta tulee sahalaitainen.
 - Ikkuna, ovi ja kivimuuri käyttävät vielä vanhoja laatikkomalleja.
 - Lahoamisen kesto lyheni 80 vuorokaudesta 50:een.

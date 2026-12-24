@@ -809,3 +809,4 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
 390. "Ei, tuo on nyt hirsiseinä, eikä perus puuseinä. Säästä toi hirrelle" = hirsimalli kuuluu Honkahirsiseinälle, perusseinä on lautaa.
 391. Kolme ääntä: "yksi vasarointi (leikkaat ja nopeutat tarvittaessa niin et kuuluu aiva pari paukutusta ku rakentaa jotaki) ja sitten kaksi
      vähä eri varianttia puun hajoamisesta mitkä siis kuuluu silloin kun purkaa rakennuksen"
+392. "Olisiko hirsiseiniin vähä twiikkejä että voisko hirret olla hieman tukevampia ja jotenki oikee enemmä sellasta järeän sydänpuun näköistö"

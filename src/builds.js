@@ -126,7 +126,7 @@ export const BP = {
 for (const p of PIECES) { if (p.base && BP[p.base]) BP[p.id] = { ...BP[p.base] }; if (BP[p.id]) BP[p.id].wood = pieceWood(p); }
 Object.assign(BP.honkapylvas, { make: (M) => [box(0.26, 2, 0.26, M.log, 0, 1)], aseta: null });   // järeä honka on oma mallinsa, ei hento tukipylväs
 Object.assign(BP.honkaorsi, { make: (M) => [box(2, 0.26, 0.26, M.log, 0, 0.13)], aseta: null });
-Object.assign(BP.honkaseina, { make: () => [makeSeina()], aseta: asetaSeina });
+Object.assign(BP.honkaseina, { make: () => [makeSeina()], aseta: asetaSeina, cols: [[-1, 0, -0.15, 1, 2, 0.15]] });
 
 // 1 m:n versiot: sama rakenne, puolet mitasta. Ne asettuvat 1 m:n ruudukkoon, ja liitos vie puolet kantavuudesta, joten metreissä kantavuus on sama.
 const vaaka = (d, h) => [[-0.5, 0, -d, 0.5, h, d]], LYHYET = {
@@ -137,7 +137,7 @@ const vaaka = (d, h) => [[-0.5, 0, -d, 0.5, h, d]], LYHYET = {
   seina: { make: () => [makePuuseina(1)], cols: vaaka(0.11, 2) }, kiviseina: { make: (M) => [box(1, 2, 0.3, M.stone, 0, 1)], cols: vaaka(0.15, 2) },
   aita: { make: (M) => [box(0.12, 1.1, 0.12, M.log, -0.44, 0.55), box(0.12, 1.1, 0.12, M.log, 0.44, 0.55), box(1, 0.08, 0.08, M.log, 0, 0.45), box(1, 0.08, 0.08, M.log, 0, 0.85)], cols: vaaka(0.06, 1) },
 };
-LYHYET.honkaseina = { make: () => [makeSeina(1)], cols: vaaka(0.11, 2) };
+LYHYET.honkaseina = { make: () => [makeSeina(1)], cols: vaaka(0.15, 2) };
 for (const p of PIECES) if (p.lyhyt) { BP[p.id] = { ...BP[p.lyhyt], ...LYHYET[p.lyhyt], lyhyt: true }; STRUCTURAL.add(p.id); }
 
 const ORRET = new Set(['palkki', 'palkki1', 'honkaorsi', 'honkaorsi1']), LATTIAT = new Set(['lattia', 'lattia1', 'kivilattia', 'kivilattia1']);
