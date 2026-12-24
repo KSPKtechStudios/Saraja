@@ -19,6 +19,12 @@ const { execSync } = require('child_process');
           v = await p.evaluate(async (koodi) => { const r = await new (Object.getPrototypeOf(async function () {}).constructor)('g', 'S', 'THREE', koodi)(window.__saraja, window.S, window.THREE); return typeof r === 'string' ? r : JSON.stringify(r); }, t);
           const k = q.headers['x-kuva'];
           if (k) { const [f, w, h, l] = k.split(' '); const u = await p.evaluate(([w, h, l, ty]) => window.S.kuva(w, h, l, ty), [+w, +h, +(l || 0.95), f.endsWith('.png') ? 'image/png' : 'image/webp']); fs.writeFileSync(f, Buffer.from(u.split(',')[1], 'base64')); v = (v ? v + '\n' : '') + 'kuva ' + f; }
+          const kk = q.headers['x-kerrokset'];   // alku leveys korkeus: jokainen kerros omaan tiedostoonsa (kerrokset.js)
+          if (kk) {
+            const [f, w, h] = kk.split(' '), o = await p.evaluate(([w, h]) => window.S.kerrokset(w, h), [+w, +h]);
+            for (const [n, u] of Object.entries(o)) if (typeof u === 'string') fs.writeFileSync(`${f}_${n}.png`, Buffer.from(u.split(',')[1], 'base64')); else fs.writeFileSync(`${f}_${n}.json`, JSON.stringify(u));
+            v = (v ? v + '\n' : '') + 'kerrokset ' + Object.keys(o).join(' ');
+          }
         } catch (e) { v = 'FAIL ' + e.message.slice(0, 900); }
         s.end((v || 'ok') + (loki.length ? '\n' + loki.slice(0, 6).join('\n') : '') + `\n(${((Date.now() - t0) / 1000).toFixed(1)} s)\n`);
       });

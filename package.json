@@ -18,15 +18,10 @@
   },
   "homepage": "https://github.com/KSPKtechStudios/game3#readme",
   "dependencies": {
-    "react": "^19.3.1",
-    "react-dom": "^19.3.1",
     "three": "^0.170.0"
   },
   "devDependencies": {
-    "@tailwindcss/node": "^4.3.5",
-    "@tailwindcss/oxide": "^4.3.5",
-    "esbuild": "^0.28.2",
-    "tailwindcss": "^4.3.5"
+    "esbuild": "^0.28.2"
   },
   "type": "module"
 }

@@ -396,7 +396,7 @@ export class World {
     }
     // Rakennustyöt aikarajalla: ladattaessa ja kun lähilohko puuttuu, enemmän kerralla
     const near = this.queue.length && this.queue[0][0] <= 2;
-    const until = performance.now() + (near || this.queue.length > 30 ? 24 : 3.5);
+    const until = performance.now() + (!this.rauhassa && (near || this.queue.length > 30) ? 24 : 3.5);
     do {
       if (!this.job) {
         if (this.queue.length && (near || !this.resQueue.length)) { const [, cx, cz, k] = this.queue.shift(); if (this.chunks.has(k)) continue; this.job = this.genNew(cx, cz, k); }

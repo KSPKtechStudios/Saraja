@@ -1,0 +1,135 @@
+// Päävalikko. Elävä kuva (maisema.js) täyttää koko ruudun kaikissa näkymissä, ja teksti on suoraan sen päällä: ei paneeleita.
+// Näkymät: alku, uusi tarina, saavutukset, tekijät ja hyvästi. Asetukset ovat asetusui.js:ssä samalla ilmeellä.
+import { MENU_VOL } from '../audio.js';
+import { ACHIEVEMENTS } from '../achievements.js';
+import { BIOME_NAMES } from '../terrain.js';
+import { A } from '../asetukset.js';
+import { textMask, stoneText } from '../logo.js';
+import { fontsReady, pikseli } from '../menu.js';
+import { KUVAT } from './kuvat.js';
+import { Maisema } from './maisema.js';
+import { Lista, osa } from './lista.js';
+import { kuvake } from './ikonit.js';
+
+const TEKIJAT = [
+  ['Peli', 'KSPKtech Studios'],
+  ['Peuran malli', 'Nyilonelycompany, CC BY-NC 4.0, muokattu'],
+  ['Jäniksen malli', 'FourthGreen, CC BY 4.0, muokattu'],
+  ['Äänet', 'traian1984, lesiakower, Dragon Studio, storegraphic'],
+  ['Fontit', 'Cinzel ja EB Garamond, SIL OFL 1.1'],
+  ['Tekniikka', 'three.js, MIT'],
+];
+const SAAVUTUKSEN_KUVA = { tervetuloa: 'joutsen', muinaismuistoja: 'hirvi', kvartsi: 'kvartsi' };
+// taustan varjostus näkymittäin: kuva himmenee tekstin alta, mutta ei koskaan peity
+const VARJOT = { alku: { voima: 0.82, leveys: 0.85, himmea: 0 }, sivu: { voima: 1, leveys: 1.2, himmea: 0.12 }, aset: { voima: 1.06, leveys: 1.5, himmea: 0.16 } };
+
+export class Menu {
+  constructor(game) {
+    this.g = game; this.active = false; this.nakyma = null; this.muisti = null; this.tarkkuus = 1; this.saato = true;
+    const $ = (id) => document.getElementById(id);
+    this.juuri = $('menu'); this.palsta = this.juuri.querySelector('.palsta'); this.logo = this.juuri.querySelector('h1'); this.sisus = this.juuri.querySelector('.sisus'); this.teksti = this.juuri.querySelector('.seloste');
+    this.juuri.querySelector('.versio').textContent = $('versio').textContent.replace('versio ', '');
+    this.maisema = new Maisema(game.renderer, KUVAT, (k) => this.seloste(k));
+    // Selaimet sallivat äänen vasta ensimmäisen painalluksen jälkeen, joten äänikonteksti avataan silloin (ilman maailman ääniä)
+    const heraa = () => { if (this.active) { game.sfx.init(false); game.sfx.menuMusic(true); } };
+    addEventListener('pointerdown', heraa, true); addEventListener('keydown', heraa, true);
+    addEventListener('resize', () => this.piirraLogo()); fontsReady.then(() => this.piirraLogo());   // logo Cinzelillä heti, kun fontti on ladattu
+    this.piirraLogo();
+  }
+  // Kivilogo samalla pikselillä kuin liekki ja kuvakkeet, ja kirjainten vasen reuna samalla linjalla kuin rivit
+  piirraLogo() {
+    const px = pikseli() / (devicePixelRatio || 1), koe = textMask('SARAJA', 40, 0.04), leveys = Math.min(innerWidth, innerHeight * 16 / 9) * 0.3;
+    const cv = stoneText('Saraja', Math.max(22, Math.min(200, Math.round(40 * (leveys / px) / koe.W)))), m = cv.meta;
+    Object.assign(cv.style, { width: cv.width * px + 'px', height: cv.height * px + 'px', marginLeft: -m.x0 * px + 'px', marginTop: -3 * px + 'px', marginBottom: -(cv.height - 1 - m.inkBot) * px + 'px' });
+    this.logo.replaceChildren(cv);
+  }
+
+  // Tallennuksesta näytettävä rivi. Maailma on ladattu jo valikon taakse, joten maasto on käytettävissä.
+  tallennus() {
+    const g = this.g, s = g.loadSave(), p = g.player; if (!s) return null;
+    return `Päivä ${s.day ?? 1}, ${BIOME_NAMES[g.world.terrain.biome(p.pos.x, p.pos.z, p.pos.y)].toLowerCase()}`;
+  }
+
+  // Selausääni: vieno, ja nopeasti peräkkäin ylitetyistä riveistä soi enintään yksi 90 ms välein
+  hoverSound() { const t = performance.now(); if (t - (this.lastHover || 0) < 90) return; this.lastHover = t; this.g.sfx.uiSound('naps', MENU_VOL.hover); }
+  painallus() { this.g.sfx.uiSound('klikkaus', MENU_VOL.press); }
+  get aani() { return { selaa: () => this.hoverSound(), paina: () => this.painallus() }; }
+
+  // ---------- tausta ----------
+  get valmis() { return !!this.maisema.nyt || this.vika; }
+  seloste(k) {   // kuvan nimi ja tieto näkyvät hetken aina, kun kuva vaihtuu
+    clearTimeout(this.selosteT); this.teksti.replaceChildren(osa('b', '', k.nimi), osa('p', '', ...k.tieto.split(/(\S+-\S+)/).map((x, i) => (i % 2 ? osa('span', '', x) : x))));   // yhdysmerkki ei katkaise riviä
+    this.kerrotaan = true; this.tausta();
+    this.selosteT = setTimeout(() => { this.kerrotaan = false; this.tausta(); }, 15000);
+  }
+  tausta() {
+    const aset = this.g.ui?.asetukset?.auki, alku = this.nakyma === 'alku', M = this.maisema, esilla = this.kerrotaan && alku && !aset;
+    this.teksti.classList.toggle('esilla', !!esilla); M.varjo = { ...VARJOT[aset ? 'aset' : alku ? 'alku' : 'sivu'], seloste: esilla ? 1 : 0 }; M.lahemmas = aset ? 0.05 : alku ? 0 : 0.03;
+  }
+  // Pelin silmukka kutsuu tätä valikossa pelin oman piirron tilalla. Kuva piirtyy näytön tarkkuudella (enintään 1440 riviä),
+  // ja jos kone ei ehdi, tarkkuus laskee.
+  piirra(dt, raaka) {
+    if (this.saato && raaka < 0.5) {
+      this.keski = this.keski == null ? raaka : this.keski * 0.95 + raaka * 0.05; this.kuvia = (this.kuvia || 0) + 1;
+      const raja = this.g.world?.busy ? 0.04 : 0.024;   // maailman rakentuminen taustalla hidastaa hetken, eikä se ole näytönohjaimen vika
+      if (this.kuvia > 50 && this.keski > Math.max(raja, (A.katto ? 1 / A.katto : 0) * 1.3) && this.tarkkuus > 0.45) { this.tarkkuus *= 0.8; this.kuvia = 0; this.keski = null; this.g.resize(); }
+    }
+    this.maisema.piirra(dt, { rauha: A.rauha, kirkkaus: A.kirkkaus / 100, ...this.testi });
+  }
+  get pikselisuhde() { return Math.min(devicePixelRatio || 1, 1440 / innerHeight) * this.tarkkuus; }
+
+  setActive(v) {
+    if (v === this.active) return;
+    this.active = v; this.juuri.classList.remove('lahtee');
+    this.g.sfx.menuMusic(v);           // takaisin valikkoon: musiikki jatkuu (jos ääni on jo sallittu)
+    if (v) { this.muisti = null; this.maisema.kayntiin().catch((e) => { this.vika = true; console.warn('valikon kuva', e); }); this.avaa('alku'); } else { this.lista?.pois(); this.lista = null; clearTimeout(this.selosteT); this.maisema.seis(); }
+    this.g.resize();
+  }
+  // Uusi tarina alkaa mustasta: kuva himmenee ensin. Jatkettaessa latausnäyttö häivyttyy valikon päälle itse.
+  lahde(cont, siemen) { if (this.lahdossa) return; this.lahdossa = true; this.juuri.classList.add('lahtee'); setTimeout(() => { this.lahdossa = false; this.g.start(cont, siemen); }, cont ? 60 : 620); }
+
+  // ---------- näkymät ----------
+  avaa(n) {
+    this.lista?.pois(); if (this.nakyma && this.nakyma !== 'alku') this.muisti = this.nakyma;
+    this.nakyma = n; const { otsikko, osat = [], lista, alku, nimi } = this[n](), S = this.sisus;
+    S.className = 'sisus ' + n; S.replaceChildren(...(otsikko ? [osa('h2', '', otsikko)] : []), ...osat);
+    this.lista = new Lista({ kohdat: lista, alku, nimi: nimi || otsikko, esc: n === 'alku' ? null : () => this.avaa('alku'), paalla: () => this.active && !this.lahdossa && !this.g.ui.asetukset.auki, aani: this.aani });
+    S.append(this.lista.el); this.lista.kohdista(); this.tausta();
+  }
+  alku() {
+    const t = this.tallennus(), M = (id) => () => this.avaa(id);
+    return { nimi: 'Päävalikko', alku: this.muisti || (t ? 'jatka' : 'uusi'), lista: [
+      ...(t ? [{ id: 'jatka', nimi: 'Jatka matkaa', ala: t, luokka: 'iso', aja: () => this.lahde(true) }] : []),
+      { id: 'uusi', nimi: 'Uusi tarina', luokka: t ? '' : 'iso', aja: M('uusi') },
+      { id: 'saavutukset', nimi: 'Saavutukset', aja: M('saavutukset') },
+      { id: 'asetukset', nimi: 'Asetukset', aja: () => this.g.ui.toggleSettings(true) },
+      { id: 'hyvasti', nimi: 'Poistu', aja: () => this.poistu() },
+      { id: 'tekijat', nimi: 'Tekijät', luokka: 'pikku', aja: M('tekijat') },
+    ] };
+  }
+  // Selain sulkee vain omaan ikkunaansa avatun pelin. Muuten kerrotaan, että välilehden voi sulkea.
+  poistu() { window.close(); setTimeout(() => { if (!window.closed) this.avaa('hyvasti'); }, 150); }
+  hyvasti() { return { otsikko: 'Kiitos pelaamisesta', osat: [osa('p', '', 'Saraja jää odottamaan. Voit nyt sulkea välilehden.')], lista: [{ id: 'takaisin', nimi: 'Takaisin', aja: () => this.avaa('alku') }] }; }
+  uusi() {
+    const t = this.tallennus(), k = osa('input'); Object.assign(k, { type: 'text', maxLength: 24, autocomplete: 'off', spellcheck: false, placeholder: 'satunnainen' });
+    return { otsikko: 'Uusi tarina', alku: t ? 'takaisin' : 'aloita',   // vanhaa tallennusta ei voi hukata pelkkää Enteriä painamalla
+      osat: [osa('p', '', t ? `Nykyinen tarina poistuu pysyvästi: ${t[0].toLowerCase()}${t.slice(1)}.` : 'Samalla siemenellä syntyy aina sama saari.')],
+      lista: [
+        { id: 'siemen', nimi: 'Maailman siemen', kentta: k, aja: () => this.lista.valitse(this.lista.rivit.find((r) => r.id === 'aloita')) },
+        { id: 'aloita', nimi: t ? 'Poista vanha ja aloita' : 'Aloita', aja: () => this.lahde(false, k.value) },
+        { id: 'takaisin', nimi: 'Takaisin', aja: () => this.avaa('alku') },
+      ] };
+  }
+  saavutukset() {
+    const ach = this.g.ach, ul = osa('ul', 'saav'); let varma = false;
+    const tayta = () => ul.replaceChildren(...ACHIEVEMENTS.map((a) => {
+      const p = ach.got[a.id]; return osa('li', p ? '' : 'lukossa', kuvake(SAAVUTUKSEN_KUVA[a.id] || 'joutsen', !!p), osa('div', '', osa('b', '', a.name), osa('p', '', p ? `${a.desc} ${new Date(p).toLocaleDateString('fi-FI')}` : 'Ei vielä avattu.')));
+    }));
+    tayta();
+    const nollaa = (r) => { if (varma) { ach.reset(); tayta(); } varma = !varma; r.t.textContent = varma ? 'Nollataanko varmasti?' : 'Nollaa saavutukset'; };   // toinen painallus nollaa
+    return { otsikko: 'Saavutukset', alku: 'takaisin', osat: [ul], lista: [{ id: 'takaisin', nimi: 'Takaisin', aja: () => this.avaa('alku') }, { id: 'nollaa', nimi: 'Nollaa saavutukset', luokka: 'pikku', aja: nollaa }] };
+  }
+  tekijat() {
+    return { otsikko: 'Tekijät', osat: [osa('dl', '', ...TEKIJAT.flatMap(([a, b]) => [osa('dt', '', a), osa('dd', '', b)]))], lista: [{ id: 'takaisin', nimi: 'Takaisin', aja: () => this.avaa('alku') }] };
+  }
+}

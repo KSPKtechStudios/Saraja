@@ -84,6 +84,7 @@ export class Sfx {
   // Valikkomusiikki: soitetaan audio-elementistä (suoratoisto: koko kappaleen purku veisi ~70 Mt muistia),
   // ohjataan äänikontekstin kautta, jotta äänenvoimakkuus ja mykistys toimivat kaikilla laitteilla.
   menuMusic(on) {
+    if (this.worldOn) { const t = this.ctx.currentTime, g = this.worldG.gain; g.cancelScheduledValues(t); g.setTargetAtTime(on ? 0 : 1, t, 0.4); }   // päävalikossa maailma ei kuulu
     if (on) {
       if (!this.ctx || this.musOn) return;
       if (!this.musEl) {

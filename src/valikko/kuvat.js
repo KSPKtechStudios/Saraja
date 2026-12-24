@@ -1,78 +1,26 @@
-// Päävalikon elävät taustakuvat: hidas työntözoomi ja liuku kuten GTA:n latausruuduissa, ja kuva vaihtuu 11 s välein.
-import kuvaHirvi from '../../assets/menu/hirvi.webp';
-import kuvaSudet from '../../assets/menu/sudet.webp';
-import kuvaHiisi from '../../assets/menu/hiisi.webp';
-import kuvaPylvas from '../../assets/menu/pylvas.webp';
-import kuvaUkko from '../../assets/menu/ukko.webp';
-import kuvaPirtti from '../../assets/menu/pirtti.webp';
-import { A } from '../asetukset.js';
+// Päävalikon kuvat, niiden nimet ja yksi nippelitieto kuvasta. Kuvat on otettu pelin sisältä kerroksina (tools/menukuvat), ja
+// maisema.js herättää ne eloon. Tapahtumat ovat oikealla, koska valikko on vasemmalla.
+import hirvi from '../../assets/menu/hirvi.webp'; import hirviT from '../../assets/menu/hirvi_t.webp'; import hirviS from '../../assets/menu/hirvi_s.webp'; import hirviP from '../../assets/menu/hirvi_p.webp'; import hirviJ from '../../assets/menu/hirvi.json';
+import sudet from '../../assets/menu/sudet.webp'; import sudetT from '../../assets/menu/sudet_t.webp'; import sudetS from '../../assets/menu/sudet_s.webp'; import sudetP from '../../assets/menu/sudet_p.webp'; import sudetJ from '../../assets/menu/sudet.json';
+import hiisi from '../../assets/menu/hiisi.webp'; import hiisiT from '../../assets/menu/hiisi_t.webp'; import hiisiS from '../../assets/menu/hiisi_s.webp'; import hiisiP from '../../assets/menu/hiisi_p.webp'; import hiisiJ from '../../assets/menu/hiisi.json';
+import pylvas from '../../assets/menu/pylvas.webp'; import pylvasT from '../../assets/menu/pylvas_t.webp'; import pylvasS from '../../assets/menu/pylvas_s.webp'; import pylvasP from '../../assets/menu/pylvas_p.webp'; import pylvasJ from '../../assets/menu/pylvas.json';
+import ukko from '../../assets/menu/ukko.webp'; import ukkoI from '../../assets/menu/ukko_i.webp'; import ukkoS from '../../assets/menu/ukko_s.webp'; import ukkoP from '../../assets/menu/ukko_p.webp'; import ukkoJ from '../../assets/menu/ukko.json';
+import pirtti from '../../assets/menu/pirtti.webp'; import pirttiT from '../../assets/menu/pirtti_t.webp'; import pirttiS from '../../assets/menu/pirtti_s.webp'; import pirttiP from '../../assets/menu/pirtti_p.webp'; import pirttiJ from '../../assets/menu/pirtti.json';
 
-// Taustakuvat, niiden nimet ja yksi nippelitieto kuvasta (alapalkissa). Kuvat on otettu pelin sisältä
-// (tools/menukuvat): tapahtumat ovat oikealla, koska valikko on vasemmalla.
+const K = (kuva, syvyys, taivas, tuli, isku) => ({ kuva, syvyys, taivas, tuli, isku });
+// Säädöt: aallot, huojunta (kasvit), pilvet (nopeus), revontulet, sade, varjo (tekstin tausta), liike (kameran alku ja loppu),
+// etaisyys (m, jolla kuva pysyy paikallaan) ja tahtays (kohteen paikka kapeassa ikkunassa, 0-1)
 export const KUVAT = [
-  { src: kuvaHirvi, pos: '85% 50%', name: 'Hirvi aamulla',
-    fact: 'Hirvi oli kivikauden tärkeimpiä riistaeläimiä, ja sen kuvia on maalattu järvenrantojen kallioihin. Huittisista löytynyt vuolukivinen hirvenpää on yli 8000 vuotta vanha.' },
-  { src: kuvaSudet, pos: '75% 50%', name: 'Susien saarto',
-    fact: 'Suden nimeä vältettiin metsässä, koska sen uskottiin kutsuvan eläimen paikalle. Siksi puhuttiin hukasta.' },
-  { src: kuvaHiisi, pos: '75% 50%', name: 'Hiisi aarnimetsässä',
-    fact: 'Hiisi tarkoitti ensin pyhää lehtoa tai kalmistoa. Kristinuskon tultua sana alkoi merkitä pahaa olentoa ja sen asuinpaikkaa.' },
-  { src: kuvaPylvas, pos: '80% 50%', name: 'Maailmanpylväs',
-    fact: 'Taivaankannen uskottiin lepäävän pylvään varassa ja kiertävän Pohjannaulaa, jonka tunnemme Pohjantähtenä.' },
-  { src: kuvaUkko, pos: '80% 50%', name: 'Ukon ilma',
-    fact: 'Ukko oli ukkosen ja sateen jumala, joka iski salamat kirveellään tai vasarallaan. Maasta löytyneitä kivikirveitä pidettiin salaman jälkinä ja kutsuttiin ukonvaajoiksi.' },
-  { src: kuvaPirtti, pos: '85% 50%', name: 'Pirtti järven rannalla',
-    fact: 'Savupirtissä ei ollut piippua, vaan savu päästettiin ulos räppänästä. Itä-Suomessa sellaisissa asuttiin vielä 1800-luvulla.' },
+  { kerrokset: K(hirvi, hirviS, hirviP, hirviT), tiedot: hirviJ, nimi: 'Hirvi aamulla', aallot: 0.5, etaisyys: 8.6, tahtays: 0.84,
+    tieto: 'Huittisista löytynyt vuolukivinen hirvenpää on yli 8000 vuotta vanha. Hirvi oli kivikauden tärkeimpiä riistaeläimiä.' },
+  { kerrokset: K(sudet, sudetS, sudetP, sudetT), tiedot: sudetJ, nimi: 'Susien saarto', tahtays: 0.72,
+    tieto: 'Suden nimeä vältettiin metsässä, koska sen uskottiin kutsuvan eläimen paikalle. Siksi puhuttiin hukasta.' },
+  { kerrokset: K(hiisi, hiisiS, hiisiP, hiisiT), tiedot: hiisiJ, nimi: 'Hiisi aarnimetsässä', tahtays: 0.76, huojunta: 0.0017, varjo: 0.45,
+    tieto: 'Hiisi tarkoitti ensin pyhää lehtoa tai kalmistoa. Vasta kristinuskon tultua sana alkoi merkitä pahaa olentoa.' },
+  { kerrokset: K(pylvas, pylvasS, pylvasP, pylvasT), tiedot: pylvasJ, nimi: 'Maailmanpylväs', revontulet: true, aallot: 0.34, etaisyys: 9, tahtays: 0.8, liike: { b: [0.012, -0.004, 0.045] },
+    tieto: 'Taivaankannen uskottiin lepäävän pylvään varassa ja kiertävän Pohjannaulaa, jonka tunnemme Pohjantähtenä.' },
+  { kerrokset: K(ukko, ukkoS, ukkoP, null, ukkoI), tiedot: ukkoJ, nimi: 'Ukon ilma', sade: 1, huojunta: 0.0042, pilvet: 1.5, tuuli: 0.5, etaisyys: 9, tahtays: 0.8,
+    tieto: 'Maasta löytyneitä kivikirveitä pidettiin salaman jälkinä. Niitä kutsuttiin ukonvaajoiksi ja säilytettiin suojana ukkoselta.' },
+  { kerrokset: K(pirtti, pirttiS, pirttiP, pirttiT), tiedot: pirttiJ, nimi: 'Pirtti järven rannalla', aallot: 0.36, tahtays: 0.86,
+    tieto: 'Savupirtissä ei ollut piippua, vaan savu päästettiin ulos räppänästä. Itä-Suomessa sellaisissa asuttiin vielä 1800-luvulla.' },
 ];
-
-const NAKYY = 11;    // s / kuva
-const VAIHTO = 1.8;  // ristihäivytys
-
-export class Kuvaesitys {
-  constructor(kerrokset, vaihtui) {
-    this.kerrokset = kerrokset; this.vaihtui = vaihtui;
-    this.pakka = []; this.nyt = -1; this.paalla = 0; this.kello = null; this.kaynnissa = false;
-    for (const k of KUVAT) { const im = new Image(); im.src = k.src; }   // esilataus
-  }
-
-  // Kuvat sekoitetaan pakaksi: jokainen näytetään kerran ennen toistoa, ja uusi kierros ei ala samalla kuvalla
-  // kuin edellinen päättyi. Ensimmäistäkään kuvaa ei tiedä etukäteen.
-  nosta() {
-    if (!this.pakka.length) {
-      const b = KUVAT.map((_, i) => i);
-      for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; }
-      if (b.length > 1 && b[b.length - 1] === this.nyt) [b[0], b[b.length - 1]] = [b[b.length - 1], b[0]];
-      this.pakka = b;
-    }
-    return this.pakka.pop();
-  }
-
-  kayntiin() {
-    if (this.kaynnissa) return;
-    this.kaynnissa = true;
-    for (const e of this.kerrokset) { e.getAnimations().forEach((a) => a.cancel()); e.style.opacity = 0; }
-    this.seuraava(true);
-  }
-  seis() {
-    this.kaynnissa = false; clearTimeout(this.kello);
-    this.kerrokset.forEach((e) => e.getAnimations().forEach((a) => a.cancel()));
-  }
-
-  // Päällimmäinen kerros häivytetään esiin, ja kuva liikkuu koko näyttöajan: aina sisään ja selvästi yhteen suuntaan
-  seuraava(eka = false) {
-    if (!this.kaynnissa) return;
-    this.nyt = this.nosta();
-    const k = KUVAT[this.nyt], e = this.kerrokset[this.paalla], ed = this.kerrokset[1 - this.paalla];
-    e.style.backgroundImage = `url(${k.src})`; e.style.backgroundPosition = k.pos;
-    e.style.zIndex = 2; ed.style.zIndex = 1;
-    const a = Math.random() * Math.PI * 2, x = Math.cos(a) * 2.6, y = Math.sin(a) * 1.56;
-    e.getAnimations().forEach((q) => q.cancel());
-    e.animate(A.rauha ? [{ transform: 'scale(1.02)' }, { transform: 'scale(1.02)' }]
-      : [{ transform: `scale(1.04) translate(${x.toFixed(2)}%, ${y.toFixed(2)}%)` }, { transform: `scale(1.17) translate(${(-x).toFixed(2)}%, ${(-y).toFixed(2)}%)` }],
-    { duration: (NAKYY + VAIHTO * 2) * 1000, easing: 'linear', fill: 'forwards' });
-    e.animate([{ opacity: 0 }, { opacity: 1 }], { duration: (eka ? 0.4 : VAIHTO) * 1000, easing: 'ease-in-out', fill: 'forwards' });
-    if (!eka) ed.animate([{ opacity: 1 }, { opacity: 0 }], { duration: VAIHTO * 1000, delay: VAIHTO * 600, easing: 'ease-in', fill: 'forwards' });
-    this.paalla = 1 - this.paalla;
-    this.vaihtui(KUVAT[this.nyt]);
-    this.kello = setTimeout(() => this.seuraava(), NAKYY * 1000);
-  }
-}

@@ -73,7 +73,7 @@ import { wind, windState, grassPhase, updateTrail, trail, updateTrample, trample
 import { loadTreeModels } from './models.js';
 import { Weather } from './weather.js';
 import { DevTools } from './devtools.js';
-import { Menu } from './valikko/index.jsx';
+import { Menu } from './valikko/valikko.js';
 import { makeLogo } from './logo.js';
 import latausKuva from '../assets/menu/lataus_suo.webp';
 import introMp4 from '../assets/video/intro.mp4';
@@ -129,16 +129,19 @@ class Game {
     this.renderer.setAnimationLoop(() => this.loop());
   }
 
+  // Näytön todellinen pikselitiheys (enintään 2×): muuten selain venyttää pienemmän kuvan ja se näyttää sumealta
+  // (mobiilissa enintään 1,5×: puhelimen 3× tiheys kolminkertaistaisi työn ilman näkyvää hyötyä pienellä näytöllä)
+  // resScale: automaattinen piirtotarkkuus (adaptRes), 0,5-1; tarkkuus ja pikselikoko tulevat asetuksista
+  get pikselisuhde() { return Math.min(devicePixelRatio || 1, this.input?.touch ? 1.5 : 2) * AS.tarkkuus / 100 / AS.pikselit * (this.resScale || 1); }
+  // Päävalikko piirtää oman kuvansa pelin tilalle heti, kun käynnistysruutu väistyy
+  get valikossa() { return this.state === 'menu' && this.bootFrames === -1; }
+
   resize() {
-    const w = innerWidth, h = innerHeight;
-    // Näytön todellinen pikselitiheys (enintään 2×): muuten selain venyttää pienemmän kuvan ja se näyttää sumealta
-    // (mobiilissa enintään 1,5×: puhelimen 3× tiheys kolminkertaistaisi työn ilman näkyvää hyötyä pienellä näytöllä)
-    // resScale: automaattinen piirtotarkkuus (adaptRes), 0,5-1; tarkkuus ja pikselikoko tulevat asetuksista
-    const k = AS.tarkkuus / 100 / AS.pikselit * (this.resScale || 1);
-    this.renderer.setPixelRatio(Math.min(devicePixelRatio || 1, this.input?.touch ? 1.5 : 2) * k);
-    this.canvas.style.imageRendering = k < 1 ? 'pixelated' : 'auto';
+    const w = innerWidth, h = innerHeight, v = this.valikossa;
+    this.renderer.setPixelRatio(v ? this.menu.pikselisuhde : this.pikselisuhde);
+    this.canvas.style.imageRendering = !v && AS.tarkkuus / 100 / AS.pikselit * (this.resScale || 1) < 1 ? 'pixelated' : 'auto';
     this.renderer.setSize(w, h);
-    if (this.post) this.post.setSize(w, h);
+    if (this.post && !v) this.post.setSize(w, h);
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
   }
@@ -423,6 +426,11 @@ class Game {
     this.paused = false;
     this.ui.showPause(false);
     if (!this.input.noLock) this.input.requestLock();
+  }
+  // Tauolta päävalikkoon: peli tallentuu, ja maailma jää muistiin odottamaan. Valikossa aika ei kulu.
+  valikkoon() {
+    this.save(); this.state = 'menu'; this.paused = false; this.bootFrames = -1;
+    this.ui.showPause(false); this.ui.showMenu();
   }
 
   // Onko jokin pelin käyttöliittymä auki (reppu; tulevat arkku, työpöytä yms. lisäävät itsensä openUis-joukkoon).
@@ -1483,8 +1491,8 @@ class Game {
   }
 
   loop() {
-    // käynnistysruutu pois, kun valikko ja maailma sen takana ovat piirtyneet muutaman kerran (varjostimet käännetty)
-    if (this.bootFrames !== -1 && ++this.bootFrames > 4) { this.bootFrames = -1; window.sarajaSplash?.done(); }
+    // käynnistysruutu pois, kun maailma on piirtynyt muutaman kerran (varjostimet käännetty) ja valikon ensimmäinen kuva on valmis
+    if (this.bootFrames !== -1 && ++this.bootFrames > 4 && this.menu.valmis) { this.bootFrames = -1; this.resize(); window.sarajaSplash?.done(); }
     if (this.touch) this.touch.update();
     // kuvataajuuden katto: liian aikaisin tullut kuva jätetään väliin (kello jatkaa, joten aika ei katoa)
     if (AS.katto) {
@@ -1510,26 +1518,27 @@ class Game {
     if (this.player) updateTrail(this.player.pos.x, this.player.pos.y, this.player.pos.z, this.paused ? 0 : dt, this.player.onGround || this.player.swimming);
     if (this.welcomeT >= 0 && !this.paused && this.player) { this.welcomeT += Math.min(dt, 0.1); if (this.welcomeT > 1.5) { this.welcomeT = -1; this.ach.unlock('tervetuloa'); } }
     if (this.player) updateTrample(this.player.pos.x, this.player.pos.z, this.paused ? 0 : dt, this.player.onGround || this.player.swimming);
-    const playing = this.state === 'play' && !this.paused;
+    const playing = this.state === 'play' && !this.paused, seis = this.paused || this.state === 'menu';
     if (this.invOpen && !playing) this.toggleInventory(false);   // kuolema tai tauko sulkee repun
     if (this.buildOpen && !playing) this.toggleBuild(false);
     if (this.mapOpen && !playing) this.toggleMap(false);
     if (playing) this.updateGame(dt);
     else if (this.state === 'dead') { this.player.ragdollTick(dt, this); this.hiisi.update(dt, this.player, this.sky.isNight, this.campfires.lit, this); this.wolves.update(dt, this.player, this); this.animals.update(dt, this.player, this.camera, this); this.palo.update(dt); }
     const cave = this.world.caves;
-    cave.update(this.paused ? 0 : dt, this.player.pos, this.particles);
+    cave.update(seis ? 0 : dt, this.player.pos, this.particles);
     this.sky.cave = this.post.cave = cave.k;
     const far = cave.k === 1 ? 90 : 800;   // syvällä luolassa maanpinnan maisemaa ei piirretä
     if (this.camera.far !== far) { this.camera.far = far; this.camera.updateProjectionMatrix(); }
     this.sky.sun.shadow.autoUpdate = cave.k < 1;
     const nk = NAKYVYYS[AS.nakyvyys] / 5;
     this.sky.fogMul = this.dev.fogMul * (nk < 1 ? Math.pow(nk, -1.5) : Math.pow(nk, -0.5));   // lyhyemmällä näkyvyydellä sumu peittää maiseman reunan
-    this.sky.update(this.paused ? 0 : dt * this.dev.timeScale, this.player.pos, this.camera);
-    this.weather.update(this.paused ? 0 : dt, this.sky, this.camera.position, windState.value);
+    this.sky.update(seis ? 0 : dt * this.dev.timeScale, this.player.pos, this.camera);
+    this.weather.update(seis ? 0 : dt, this.sky, this.camera.position, windState.value);
     if (cave.k > 0.6 && this.weather.rain) this.weather.rain.lines.visible = false;
     this.sfx.setRain(this.weather.cur.rain * (1 - cave.k));
     this.dev.update(dt);
-    this.world.update(this.player.pos.x, this.player.pos.z, this.paused ? 0 : dt);
+    this.world.rauhassa = this.valikossa;   // valikon kuva liikkuu tasaisesti: maailma rakentuu pienin askelin
+    this.world.update(this.player.pos.x, this.player.pos.z, seis ? 0 : dt);
     this.grass.update(this.player.pos.x, this.player.pos.z);
     this.updateCamera(dt);
     this.particles.update(dt);
@@ -1541,16 +1550,16 @@ class Game {
     this.post.bogMap = this.bogMap;
     this.post.terrain = this.world?.terrain; this.post.world = this.world;
     this.debris.update(dt);
-    this.campfires.update(dt, this.player.pos.x, this.player.pos.z, this.sky.night, this.player.pos);
+    this.campfires.update(this.state === 'menu' ? 0 : dt, this.player.pos.x, this.player.pos.z, this.sky.night, this.player.pos);
     for (let i = this.effects.length - 1; i >= 0; i--) {
       const e = this.effects[i];
       e.t -= dt;
       if (e.t <= 0) { this.scene.remove(e.obj); e.obj.geometry.dispose(); this.effects.splice(i, 1); }
     }
     this.post.focus = this.curDist;
-    // päävalikon kuvat peittävät 3D-näkymän: piirretään vain harvoin (maailma latautuu taustalla, säästää akkua)
     if (this.state === 'intro' && this.introCover) { inp.endFrame(); return; }   // video peittää: ei piirretä
-    if (this.state === 'menu' && (this.menuFrame = (this.menuFrame || 0) + 1) % 30) { inp.endFrame(); return; }
+    // päävalikko: maailma latautuu taustalla, ja ruudulle piirtyy valikon elävä kuva
+    if (this.valikossa || (this.state === 'menu' && this.bootFrames > 4)) { if (this.valikossa) this.menu.piirra(dt, rawDt); inp.endFrame(); return; }
     this.renderer.toneMappingExposure = this.exposure * AS.kirkkaus / 100;
     if (this.quality) {
       try { this.post.render(this.scene, this.camera, this.sky); this.renderStats = this.post.sceneTris; }

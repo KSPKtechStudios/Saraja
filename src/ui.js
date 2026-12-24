@@ -2,8 +2,7 @@ import { FOODS, foodTime } from './food.js';
 import { ITEMS, vkey } from './inventory.js';
 const ITEMS_NAME = (k) => ITEMS[k]?.name || k;
 // HUD ja valikot (DOM-pohjainen käyttöliittymä).
-import { setLabel } from './menu.js';
-import { MENU_VOL } from './audio.js';
+import { Lista } from './valikko/lista.js';
 import { PixelHud, HOTBAR_N } from './hud.js';
 import { InvUI } from './invui.js';
 import { AsetusUI } from './asetusui.js';
@@ -22,18 +21,10 @@ export class UI {
     this.invui = new InvUI(game);
     this.sel = 0;
     this.lastT = performance.now();
-    this.$('pause').onclick = () => game.resume();
+    this.$('pause').onclick = (e) => { if (!e.target.closest('.palsta')) game.resume(); };   // napsautus pelin päälle jatkaa
     this.$('btn-win').onclick = () => { this.$('win').classList.add('hidden'); game.resume(); };
     this.runeTimer = null;
     this.asetukset = new AsetusUI(game);
-    for (const [id, t] of [['btn-resume', 'Jatka'], ['btn-settings', 'Asetukset']]) {
-      const el = this.$(id); setLabel(el, t);
-      el.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') game.menu.hoverSound(); });
-      const sel = () => ['btn-resume', 'btn-settings'].forEach((k) => this.$(k).classList.toggle('sel', k === id));
-      el.addEventListener('mouseenter', sel); el.addEventListener('focus', sel);
-      el.addEventListener('click', () => game.sfx.uiSound('klikkaus', MENU_VOL.press));
-    }
-    this.$('btn-settings').onclick = (e) => { e.stopPropagation(); this.toggleSettings(true); };
     onAsetus((k) => { if (!k || k === 'napit') this.hintKey = null; });   // vihjeet uusilla näppäimillä
   }
 
@@ -59,8 +50,12 @@ export class UI {
     if (v ?? !this.asetukset.auki) this.asetukset.avaa(); else this.asetukset.sulje();
   }
   showPause(v) {
-    this.$('pause').classList.toggle('hidden', !v);
-    if (v) { this.$('btn-resume').classList.add('sel'); this.$('btn-settings').classList.remove('sel'); }
+    const p = this.$('pause'), g = this.g; if (v === !p.classList.contains('hidden')) return;
+    p.classList.toggle('hidden', !v); this.tauko?.pois(); this.tauko = null; if (!v) return;
+    this.tauko = new Lista({ nimi: 'Tauko', alku: 'jatka', esc: null, aani: g.menu.aani, paalla: () => g.state === 'play' && !this.asetukset.auki, kohdat: [
+      { id: 'jatka', nimi: 'Jatka', aja: () => g.resume() }, { id: 'asetukset', nimi: 'Asetukset', aja: () => this.toggleSettings(true) },
+      { id: 'valikko', nimi: 'Päävalikkoon', aja: () => g.valikkoon() } ] });
+    p.querySelector('h2').after(this.tauko.el); this.tauko.kohdista();
   }
   showDeath(v) { this.$('death').classList.toggle('hidden', !v); }
   showWin() { this.$('win').classList.remove('hidden'); }

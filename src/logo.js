@@ -226,22 +226,3 @@ function greyOut(cv) {
 
 // Kopio kankaasta (välimuistin kuvaa ei saa liittää DOMiin useaan paikkaan)
 export function cloneCv(src) { const cv = document.createElement('canvas'); cv.width = src.width; cv.height = src.height; cv.getContext('2d').drawImage(src, 0, 0); return cv; }
-
-// Painikkeen sivuviiva: kultaa, joka häipyy porrastetusti (järjestetty rasterointi) poispäin tekstistä.
-const dashCache = {};
-export function pixelDash(len, right) {
-  const k = len + (right ? 'r' : 'l');
-  if (dashCache[k]) return dashCache[k];
-  const BY = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
-  const cv = document.createElement('canvas'); cv.width = len; cv.height = 3;
-  const c = cv.getContext('2d');
-  for (let i = 0; i < len; i++) {
-    const t = i / (len - 1), x = right ? i : len - 1 - i;     // t = 0 tekstin vieressä
-    for (let y = 0; y < 2; y++) {
-      if ((1 - t) * 16 <= BY[(x & 3) + ((y & 3) << 2)] && t > 0.25) continue;
-      c.fillStyle = y === 0 ? (t < 0.3 ? GOLD[1] : GOLD[2]) : GOLD[4]; c.fillRect(x, y, 1, 1);
-      if (y === 1) { c.fillStyle = 'rgba(0,0,0,.6)'; c.fillRect(x, 2, 1, 1); }
-    }
-  }
-  return (dashCache[k] = cv.toDataURL());
-}
