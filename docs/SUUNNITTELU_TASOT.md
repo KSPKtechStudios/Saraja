@@ -531,3 +531,30 @@ Kuu on kalevalainen tulkinta: kultainen tai hopeinen, "kumottava" elävä kiekko
 
 ## Päävalikon uutiset (ohje 415)
 - **[PÄÄTETTY]** Ei erillistä ikkunaa kuvan päälle. Uutinen vuorottelee kuvan tekstin kanssa oikeassa yläkulmassa, ja valikossa on rivi Uutiset. Päivitykset tulevat itsestään muutoslokista. Kirjoitukset ja ilmoitukset kirjoitetaan käsin tiedostoon `src/valikko/uutiset.md`.
+
+## Rakentamisen uudistus (ohje 446)
+**[EHDOTUS]** Odottaa käyttäjän hyväksyntää.
+
+**Mitattu nykytilanne (v0.111.1):** pelaaja seisoo lattian vieressä ja tähtää yli viereiseen ruutuun. Uusi lattia osuu samaan tasoon 0–5 % tähtäyksistä. Muuten se menee vanhan päälle, väärälle korkeudelle tai toiseen ruutuun.
+- Korkeus otetaan maastosta joka palalle erikseen (`snap()`, src/builds.js), ellei tähtäin osu vanhan lattian 20 cm korkeaan kylkeen.
+- Lattian yläpintaan tähtääminen pinoaa uuden lattian vanhan päälle.
+- Seinä valitsee suuntansa lähimmästä ruudun reunasta: kierto 0, 45 ja 90 astetta antavat saman tuloksen. Koko ruudukko on sidottu ilmansuuntiin.
+
+**Vaihe 1: kiinnittyminen ja kierto**
+- Jokaisella rakennuksella on oma runko (paikka, suunta, korkeus). Ensimmäinen pala asetetaan vapaasti mihin suuntaan tahansa, ja muut palat jatkavat sen tasoa ja suuntaa.
+- Haamu valitsee tähtäintä lähimmän vapaan liitoskohdan. Lattia jatkuu samassa tasossa, vaikka tähtäisi vanhan lattian päälle tai maahan sen vieressä. Näppäin vaihtaa seuraavaan mahdolliseen kohtaan.
+- Rinteessä tason alle tulevat nurkkakivet itsestään, kohtuulliseen korkeuteen asti.
+- Rulla kääntää aina sitä, mitä näkee, myös seinää.
+- Törmäykset, tähtäys ja kantavuus lasketaan rakennuksen omassa suunnassa (nyt laatikot ovat ilmansuuntien mukaisia). Vanhat tallennukset saavat rungon, jonka suunta on 0 astetta.
+- Asetukset pois rakennusvalikosta. Pikanäppäimet rakentaessa ja pieni oma ikkuna, joka aukeaa näppäimestä.
+
+**Vaihe 2: tarkkuus ja nopeus:** haamun lukitus ja siirto nuolilla 10 cm kerrallaan, rivin veto kerralla, tähdätyn palan poiminta käteen, viimeisen palan peruminen.
+
+**Vaihe 3: koneet:** sarana, köysi, väkipyörä, vastapaino ja vipu. Niistä syntyy nostosiltoja, portteja, hissejä ja ansoja. Paino ja kantavuus vaikuttavat.
+
+**Vaihe 4: talo herää.** Kun taloon on asettunut haltija, sen saa herätettyä. Nurkkien alta nousee kantojalkoja, ja koko itse rakennettu talo lähtee kävelemään.
+- Rakenne ratkaisee: paino, jalkojen määrä ja paikat sekä painopiste määräävät nopeuden ja tasapainon. Huonosti tehty talo ontuu, kallistuu tai pudottaa paloja.
+- Talo on olento eikä ajoneuvo: sitä pyydetään, ei ohjata. Laho ja laiminlyöty talo ei tottele, hyvin hoidettu potkii hiidet pihalta.
+- Tausta: kannon nokkaan juurijalkojen varaan rakennetut varastoaitat, joista kananjalkamökinkin on arveltu saaneen alkunsa (yksi useista selityksistä).
+- Käveleviä tukikohtia on jo peleissä (Last Oasis, Driftholm), mutta niissä ne ovat kulkuneuvoja. Tässä tavallinen talo herää henkiin.
+- Tekniikka: talo liikkuu siirtämällä vaiheen 1 runkoa, joten vaihe 1 on tämän pohja.
