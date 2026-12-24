@@ -781,3 +781,4 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
 378. "Laittoiko claude sinne github repoon sen sen tekemän alkuanimaation … voitko korvata ton alun saraja-näytön sillä että se alkuanimaatio
      joka kerta olis siinä alussa ja saa skipattuu sitten vaikka hiirellä" = 3D-intro (1 min 18 s) käynnistysruudun tilalle joka käynnistyksellä.
      Käyttäjä lähetti videon itse (`assets/video/alkuanimaatio.mp4`).
+379. "joo julkaise 0.104.0" = alkuanimaatio julkaistaan.

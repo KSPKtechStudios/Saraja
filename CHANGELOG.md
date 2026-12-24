@@ -2,7 +2,7 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
-## [Julkaisematon]
+## [0.104.0] — 2026-12-24
 ### Lisätty
 - **Alkuanimaatio:** peli alkaa joka kerta 3D-animaatiolla, ja peli latautuu sen takana. Hiiren vasen tai Esc ohittaa sen. Jos selain estää äänen, ruudun kulmassa on nappi, josta äänen saa päälle.
 

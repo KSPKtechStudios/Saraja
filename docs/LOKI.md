@@ -2,7 +2,7 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
-## 2026-12-24 — Alkuanimaatio käynnistysruutuun (julkaisematon, ohje 378)
+## 2026-12-24 — Alkuanimaatio käynnistysruutuun (v0.104.0, ohjeet 378-379)
 - `src/splash.js` soittaa videon `saraja-intro.mp4` logon päällä. Build kopioi sen kansiosta `assets/video` pelitiedoston viereen.
 - Video on oma tiedostonsa, koska se alkaa silloin soida ennen kuin 23 Mt:n peli on latautunut, ja artefaktin tiedostoraja on 32 Mt.
 - Jos video puuttuu tai jumittuu, näkyy vanha kivilogo. Valikon kuvaa ei piirretä videon takana.
