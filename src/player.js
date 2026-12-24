@@ -1750,7 +1750,7 @@ export class Player {
     const sw = this.leftBusy || bowOn ? 1 : kM ? kM.w : this.swingT >= 0 && !tSwing && !this.swimming ? sPh.wL : hak ? hW : 0;   // heilautuksessa myös vasen puristaa vartta (päästää irti palautuksessa)
     const kR = VARSI[held] || 0, kL = held === 'keihas' ? kR + 0.45 : held === 'nuija' && igW > 0.3 ? 3.7 : kR, kiinni = (w) => sm((w - 0.6) / 0.4), both = Math.max(sw && !this.leftBusy ? 1 : 0, torch ? torch.two : 0, igW) > 0.3;
     sormet(rp, [Math.max(fw * (1 - 0.75 * tBlk), this.leftBusy || bowOn ? 1 : kiinni(sw), rp.skW * 0.8 * dry, torch ? kiinni(torch.two) * dry : 0), Math.max(fw, sm(rp.holdP), bowOn ? rp.bowW : 0, this.shieldR || this.shield2 ? 1 : 0)],
-      [this.leftBusy ? VARSI[this.torchL || this.shieldK] : bowOn ? kR : both && !torchHeld ? kL : 0, tool || this.shieldR || this.shield2 ? kR : 0], Math.min(1, rp.swimW || 0), dt, held === 'puumiekka' && !this.leftBusy ? sm(igW) : 0);
+      [this.leftBusy ? VARSI[this.torchL || this.shieldK] : bowOn ? kR : both && !torchHeld ? kL : 0, tool || this.shieldR || this.shield2 ? kR : 0], Math.min(1, rp.swimW || 0), dt, held === 'puumiekka' && !this.leftBusy ? sm(igW) : 0, [this.leftBusy, this.shieldR || this.shield2]);
     // olkapään iho ei kierry ohueksi, kun käsiä ohjataan IK:lla (nyrkkeily, suoja, heilautus)
     twistSplit(rp, Math.max(kM ? kM.w : this.leftBusy ? 0 : sw, (rp.guardW || 0) * dry, (rp.blockW || 0) * dry, this.punch ? 1 : 0, ham ? ham.w * dry : 0, rp.skW * dry, torch ? torch.l * dry : 0));
   }

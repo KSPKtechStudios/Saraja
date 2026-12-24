@@ -9,7 +9,7 @@ const cl = (x, a, b) => Math.max(a, Math.min(b, x));
 const CM = 1 / 1.07, IHO = 0.8 * CM;   // käden luun yksikkö on 1,07 cm; IHO = sormen paksuuden puolikas
 // varren säde (cm) otteen kohdalla
 export const VARSI = { kivipuukko: 1.95, kivikirves: 2.1, hiottukirves: 2.1, sarvikuokka: 2.1, nuija: 2.4, keihas: 1.5, soihtu: 1.85, sammunutsoihtu: 1.85,
-  puumiekka: 1.85, kivilapio: 2.0, kivikuokka: 2.1, vasara: 2.05, jousi: 1.7, puukilpi: 1.25, sarvikilpi: 1.3 };
+  puumiekka: 1.85, kivilapio: 2.0, kivikuokka: 2.1, vasara: 2.05, jousi: 1.7, puukilpi: 1.85, sarvikilpi: 1.85 };
 // rento käsi: koukku kasvaa etusormesta pikkusormeen [tyvi, keski, kärki]
 const RENTO = [[0.2, 0.32, 0.18], [0.27, 0.38, 0.2], [0.33, 0.44, 0.22], [0.38, 0.5, 0.24]];
 const RAJA = [1.6, 1.85, 1.3];
@@ -58,8 +58,8 @@ function iho(mesh, A, hand) {
   P.needsUpdate = I.needsUpdate = G.needsUpdate = true;
 }
 const T = [0, 1, 2].map(() => new THREE.Quaternion());
-// w = [vasen, oikea] puristus 0-1, r = [vasen, oikea] varren säde cm (0 = tyhjä nyrkki), auki = suorat sormet (uinti), lape = vasen kämmen avoinna terän lappeella 0-1
-export function sormet(rp, w, r, auki, dt, lape = 0) {
+// w = [vasen, oikea] puristus 0-1, r = [vasen, oikea] varren säde cm (0 = tyhjä nyrkki), auki = suorat sormet (uinti), lape = vasen kämmen avoinna terän lappeella 0-1, suora = [vasen, oikea] varsi on kohtisuorassa kättä vastaan (kilpi, vasemman käden soihtu) eikä vinossa kuten työkaluissa
+export function sormet(rp, w, r, auki, dt, lape = 0, suora = [0, 0]) {
   if (!bones(rp)) return;
   const S = rp.sormet === undefined ? (rp.sormet = mittaa(rp)) : rp.sormet; if (!S) return;
   const R = rp.sormiR ||= [...r], kk = 1 - Math.exp(-14 * (dt || 0));
@@ -67,14 +67,15 @@ export function sormet(rp, w, r, auki, dt, lape = 0) {
     const A = S[h]; if (!A) continue;
     const W = cl(w[h], 0, 1), la = h ? 0 : lape; R[h] = W < 0.02 ? r[h] : R[h] + (r[h] - R[h]) * kk;
     const nyrkki = cl(1 - R[h] / 1.2, 0, 1), rad = Math.max(0.35, R[h]) * CM + IHO, { ax, F, hinge } = A, tk = ax.tk;
-    const kesk = (k) => { const s = (k - ax.grip.dot(ax.k)) / tk.dot(ax.k); return [ax.grip.dot(ax.f) + tk.dot(ax.f) * s * (1 - nyrkki), ax.grip.dot(ax.palm) - 1.1 * nyrkki]; };
+    const kesk = (k) => { const s = (k - ax.grip.dot(ax.k)) / tk.dot(ax.k); return [ax.grip.dot(ax.f) + tk.dot(ax.f) * s * (1 - nyrkki) * (suora[h] ? 0 : 1), ax.grip.dot(ax.palm) - 1.1 * nyrkki]; };
     for (let n = 0; n < 5; n++) {
       const L = F[n];
       if (n < 4) {
+        const ohut = !h && n === 1 && suora[0] ? 0.55 : 0;   // vasemman keskisormi on mallissa muita ohuempi: varsi näkyisi sen läpi
         const [cx, cy] = kesk(L[0].k); let x = L[0].x, y = L[0].y, a = 0;
         for (let i = 0; i < 3; i++) {   // jokainen nivel kääntyy, kunnes luu sivuaa vartta
           const dx = cx - x, dy = cy - y, d = Math.hypot(dx, dy); let t = Math.atan2(dy, dx); if (t < a - 1) t += Math.PI * 2;
-          t -= Math.asin(Math.min(1, rad / d)); if (i === 2) t += 0.5 * (1 - nyrkki); const g = a + cl(t - a, 0, RAJA[i]); a = g;
+          t -= Math.asin(Math.min(1, (rad + ohut) / d)); if (i === 2) t += 0.5 * (1 - nyrkki); const g = a + cl(t - a, 0, RAJA[i]); a = g;
           x += Math.cos(a) * L[i].len; y += Math.sin(a) * L[i].len;
           L[i].a = a + (LAPE[n][i] - a) * la;
         }

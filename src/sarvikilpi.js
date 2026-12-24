@@ -111,8 +111,8 @@ export function makeAntlerShield() {
     }
     // takana poikkipuut, kahva ja hihna
     for (const [y, l, r] of [[0.19, 0.225, 0.05], [-0.2, 0.215, -0.04]]) tris.push(...xf(prism([[-l, 0.013], [-l + 0.02, 0.0185], [l - 0.02, 0.0175], [l, 0.012]], 5, U(36), U(45), 0.1, 0.9, 0.6), { rz: Math.PI / 2 + r, t: [0, y, Z - 0.016] }));
-    tris.push(...prism([[-0.2, 0.012, 0, Z - 0.03], [-0.165, 0.0145, 0, Z - 0.032], [-0.065, 0.013, 0, 0], [0.065, 0.013, 0, 0], [0.16, 0.0145, 0, Z - 0.032], [0.195, 0.012, 0, Z - 0.03]], 6, U(36), U(45), 0.1, 0.9, 0.2));
-    const strap = []; for (let i = 0; i <= 6; i++) { const t = i / 6 * Math.PI, y = Math.cos(t) * 0.075, z = Z - 0.006 - Math.sin(t) * 0.1; strap.push([[0.128, y, z], [0.166, y, z], [0.166, y * 0.94, z + 0.007], [0.128, y * 0.94, z + 0.007]]); }
+    tris.push(...prism([[-0.2, 0.012, 0, Z - 0.03], [-0.165, 0.0145, 0, Z - 0.032], [-0.065, 0.0185, 0, 0], [0.065, 0.0185, 0, 0], [0.16, 0.0145, 0, Z - 0.032], [0.195, 0.012, 0, Z - 0.03]], 6, U(36), U(45), 0.1, 0.9, 0.2));
+    const strap = []; for (let i = 0; i <= 6; i++) { const t = i / 6 * Math.PI, y = Math.cos(t) * 0.058, z = Z - 0.006 - Math.sin(t) * 0.1; strap.push([[0.128, y, z], [0.166, y, z], [0.166, y * 0.94, z + 0.007], [0.128, y * 0.94, z + 0.007]]); }
     tris.push(...loft(strap, (p, k, ri) => [51 + (k % 4 === 1 || k % 4 === 2 ? 11 : 0), ri * 6], [false, false]));
     _s = new THREE.Group();
     _s.add(new THREE.Mesh(flatGeo(tris), new THREE.MeshLambertMaterial({ map: texture(), flatShading: true, side: THREE.DoubleSide })));

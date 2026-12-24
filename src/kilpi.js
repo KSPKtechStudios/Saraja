@@ -22,12 +22,12 @@ export function curve(K, t) {
 
 // ---------- Kilpi ----------
 // p = nyrkin paikka (m), f = kämmenen suunta ranteesta rystysiin, h = kilven yläreunan suunta
-const KANTO_P = { p: [0.13, -0.36, -0.42], f: [0.86, 0.16, -0.42], h: [0.42, -0.1, 0.9] };   // kyljellä, kyynärpää hieman koukussa
+const KANTO_P = { p: [0.17, -0.37, -0.54], f: [0.62, 0.2, -0.76], h: [0.78, -0.06, 0.62] };   // käsi rentona sivulla, kyynärvarsi kilven suuntaisesti
 const VALMIUS = { p: [0.3, -0.24, -0.2], f: [0.45, 0.88, 0.06], h: [-0.12, 0, 1] };      // vartalon edessä vasemmalla, kun oikea käsi lyö
 const SUOJA = { p: [0.37, -0.05, -0.05], f: [0.06, 1, 0.12], h: [-0.16, -0.1, 1] };       // rinnan ja leuan edessä, silmät näkevät yli
 // Hirvensarvikilpi on lähes miehen mittainen: kyykistytään sen taakse, ja silmät näkevät juuri reunan yli
 // Kannetaan pystyssä kyljellä kyynärpää koukussa: riippuvassa kädessä pitkä kilpi kääntyisi poikittain
-const KANTO_S = { p: [0.2, -0.33, -0.4], f: [0.96, 0.22, -0.1], h: [0.06, -0.06, 1] };
+const KANTO_S = { p: [0.27, -0.37, -0.37], f: [0.93, 0.19, -0.3], h: [0.3, -0.05, 0.95] };
 const VALMIUS_S = { p: [0.31, -0.25, -0.27], f: [0.45, 0.88, 0.06], h: [-0.1, -0.04, 1] };
 const SUOJA_S = { p: [0.37, -0.03, -0.2], f: [0.05, 1, 0.08], h: [-0.1, -0.05, 1] };
 // työntö: [t, eteen, oikealle, ylös, f eteen, f oikealle, h eteen, vartalon kierto, kumarrus]

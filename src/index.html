@@ -57,7 +57,7 @@
   .saav li { display:grid; grid-template-columns:calc(var(--v) * 80) auto; align-items:center; } .saav .kuvake { width:calc(var(--px) * 24); height:calc(var(--px) * 24); filter:drop-shadow(0 1px 2px rgba(0,0,0,.6)); }
   .saav b { display:block; font:600 calc(var(--v) * 26)/1.15 var(--kivi); } .saav p { margin-top:calc(var(--v) * 3); color:var(--hilja); } .saav .lukossa > div { opacity:.55; }
   #menu dl { display:grid; grid-template-columns:var(--s2) auto; row-gap:calc(var(--v) * 14); } #menu dt { color:var(--hilja); } #menu .tekija { font:600 calc(var(--v) * 44)/1.1 var(--kivi); }
-  .seloste { position:absolute; right:calc(var(--v) * 48 + var(--lis)); top:calc(var(--v) * 44); width:calc(var(--v) * 460); text-align:right; font-size:calc(var(--v) * 23); opacity:0; transition:opacity .9s ease; pointer-events:none; }
+  .seloste { position:absolute; right:calc(var(--v) * 48 + var(--lis) + max(0px, 100vw - 225vh) * .5); top:calc(var(--v) * 44); width:calc(var(--v) * 460); text-align:right; font-size:calc(var(--v) * 23); opacity:0; transition:opacity .9s ease; pointer-events:none; }
   .seloste.esilla { opacity:1; transition:opacity 1.8s ease .4s; } .seloste b { display:block; margin-top:-.099em; font:600 calc(var(--v) * 27)/1 var(--kivi); text-indent:0 !important; } .seloste p { text-wrap:balance; margin-top:calc(var(--v) * 10); color:var(--hilja); } .seloste span { white-space:nowrap; }
   /* uutinen kuvan tekstin paikalla (tiedote.js) ja Uutiset-sivu */
   .seloste.uutinen.esilla { pointer-events:auto; cursor:pointer; } .seloste.uutinen b { transition:color .16s; } .seloste.uutinen:hover b { color:var(--tuli); }
