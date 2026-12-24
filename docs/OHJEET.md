@@ -772,3 +772,4 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
      lähtökohta on version 0.102.0 reppu: tummat paneelit reunoilla ja hahmo keskellä pelimaailmassa.
 374. "Mut voisko esim justiin noihin punaisiin valmista ja rakenna yms nappeihin tehä nuo napit vähäsen pikselimäisiksi" = napit ovat
      pikselipiirrettyjä puulautoja.
+375. "otetaan tervattu lauta" = paneelien pinta on tervattua lautaa kaikissa pelin näkymissä.

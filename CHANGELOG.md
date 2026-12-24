@@ -9,7 +9,7 @@ Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytä
 - **Asetukset ja tauko:** sama ulkoasu kuin päävalikossa. Taustakuva tai peli näkyy koko ajan tekstin takana.
 - **Uusi tarina:** oma sivu, jolla annetaan maailman siemen. Jos tallennus on olemassa, sivu kertoo, mikä tarina poistuu, ja valmiiksi valittuna on Takaisin.
 - **Saavutukset:** uudet kuvakkeet punamullan väreissä.
-- **Reppu, kirstu, taidot, löydöt ja seidat:** hiottu versio entisestä. Tummat paneelit ovat reunoilla, ja hahmo seisoo keskellä pelimaailmassa. Välilehdet ovat ylhäällä keskellä, ja paneelien reunat osuvat samoille linjoille. Kirstun sisältö on nyt vasemmalla ja oma reppu oikealla.
+- **Reppu, kirstu, taidot, löydöt ja seidat:** hiottu versio entisestä. Paneelit ovat tummaa tervattua lautaa, ja hahmo seisoo keskellä pelimaailmassa. Välilehdet ovat ylhäällä keskellä, ja paneelien reunat osuvat samoille linjoille. Kirstun sisältö on nyt vasemmalla ja oma reppu oikealla.
 - **Napit:** Valmista, Rakenna, Ota kaikki ja muut napit ovat pikselipiirrettyjä puulautoja, jotka painuvat alas.
 - **Rakennusvalikko:** palat neljässä sarakkeessa tummalla paneelilla ja valitun palan tiedot omallaan oikealla. Asetukset ovat omalla rivillään palojen alla.
 - **Kartta:** ennallaan, mutta sulkeminen, näppäimet ja karttamerkin ikkuna ovat samaa tyyliä kuin muualla.

@@ -57,13 +57,12 @@ export function panelSkin(el, name, sc, x = 12, y = 14) {
 }
 
 // ---------- tummat paneelit ----------
-// Paneeli piirretään taidepikseleinä osion (el) taakse, REUNUS yksikköä sen sisältöä leveämpänä: tumma, aavistuksen läpikuultava
-// pinta, viistetyt kulmat ja yhden pikselin reunaviiva. jaot = väliviivojen korkeudet sisällön yläreunasta (yksikköä), ja
+// Paneeli piirretään taidepikseleinä osion (el) taakse, REUNUS yksikköä sen sisältöä leveämpänä: tervattu lauta, joka kuultaa
+// läpi aavistuksen, viistetyt kulmat ja yhden pikselin reunaviiva. jaot = väliviivojen korkeudet sisällön yläreunasta (yksikköä), ja
 // jokaisen keskellä on pieni hannunvaakuna.
 export const REUNUS = 9;
 const PINTA = [27, 23, 21], REUNAV = [58, 49, 42], VIIVAV = [57, 48, 41], MERKKIV = [117, 97, 74];
 const VAAKUNA = ['..##.....##..', '.#..#...#..#.', '#...#...#...#', '.#..#...#..#.', '..#########..', '....#...#....', '....#...#....', '....#...#....', '..#########..', '.#..#...#..#.', '#...#...#...#', '.#..#...#..#.', '..##.....##..'];
-const TYYLI = +(new URLSearchParams(location.search).get('pinta') ?? 0);
 export function paneeli(el, w, h, sc, jaot = [], reunus = REUNUS) {
   let c = el._pa; if (!c || c.parentNode !== el) { c = el._pa = cvs(1, 1); c.className = 'tausta'; el.prepend(c); }
   const d = dprOf(), key = [w, h, sc, d, reunus, jaot].join(); if (c._k === key) return; c._k = key;
@@ -74,7 +73,7 @@ export function paneeli(el, w, h, sc, jaot = [], reunus = REUNUS) {
     if (k < 2) continue;
     if (k === 2 || rx < 0 || ry < 0) px(x, y, [11, 8, 7], 235);                    // tumma ääriviiva
     else if (k === 3 || !rx || !ry) px(x, y, REUNAV);
-    else px(x, y, pinta(x, y, W, H), 243);
+    else px(x, y, pinta(x, y, W), 243);
   }
   for (const j of jaot) {
     const y = Math.round((j + reunus) * K), x0 = (reunus || REUNUS) * K, x1 = W - x0, cx = W >> 1;
@@ -89,25 +88,17 @@ export function paneeli(el, w, h, sc, jaot = [], reunus = REUNUS) {
 }
 // sama paneeli pienelle ikkunalle, jonka koko tulee sen sisällöstä (riimu, saavutus, karttamerkki)
 export function ikkuna(el, jaot) { const sc = fitUnit(); paneeli(el, el.offsetWidth / sc, el.offsetHeight / sc, sc, jaot, 0); }
-// pinnan sävy taidepikselissä
+// pinnan sävy taidepikselissä: tervattu lauta, leveät vaakalaudat, joissa himmeät syyt ja oksankohdat
 const lisaa = (n) => PINTA.map((v, i) => v + n * [1, .9, .78][i]);
-const NAUHA = ['#.......#.......', '.#.....#.#.....#', '..#...#...#...#.', '...#.#..#..#.#..', '....#..###..#...', '...#.#..#..#.#..', '..#...#...#...#.', '.#.....#.#.....#', '#.......#.......'];
-function pinta(x, y, W, H) {
-  if (TYYLI === 1) {   // pirtanauha: himmeä kudottu raita paneelin yläreunassa ja alareunassa
-    const v = y - 5, a = H - 1 - y - 5, n = v >= 0 && v < 13 ? v : a >= 0 && a < 13 ? a : -1;
-    if (n < 0 || Math.min(x, W - 1 - x) < 4) return PINTA;
-    if (n === 0 || n === 12) return lisaa(9);
-    return NAUHA[n - 2]?.[((Math.abs(x - (W >> 1)) + 8) % 16)] === '#' ? lisaa(20) : lisaa(3);
-  }
-  if (TYYLI === 2) {   // tervattu lauta: leveät vaakalaudat, joissa himmeät syyt ja oksankohdat
-    const L = 46, l = Math.floor(y / L), v = y % L, s = Math.sin(l * 91.7) * 400;
-    if (v === 0) return lisaa(-11); if (v === 1) return lisaa(7);
-    const ox = (Math.sin(l * 37.3) * .5 + .5) * W, oy = 14 + (l * 17) % 20, dx = (x - ox) / 26, dy = (v - oy) / 7, r2 = dx * dx + dy * dy, kupu = Math.exp(-r2) * 9 * Math.sign(v - oy || 1);
-    const f = (v + kupu + Math.sin((x + s) / 71) * 2.4 + Math.sin((x + s) / 23) * .7) / 4.6, m = f - Math.floor(f);
-    if (r2 < .05) return lisaa(-8);
-    return m < .2 ? lisaa(-5) : m < .34 ? lisaa(6) : lisaa(Math.floor(f) % 3 === 0 ? 2 : 0);
-  }
-  return PINTA;
+const SAVYT = { rako: lisaa(-11), reuna: lisaa(7), oksa: lisaa(-8), syy: lisaa(-5), valo: lisaa(6), juova: lisaa(2) };
+function pinta(x, y, W) {
+  const L = 46, l = Math.floor(y / L), v = y % L, s = Math.sin(l * 91.7) * 400;
+  if (v === 0) return SAVYT.rako; if (v === 1) return SAVYT.reuna;
+  const ox = (Math.sin(l * 37.3) * .5 + .5) * W, oy = 14 + (l * 17) % 20, dx = (x - ox) / 26, dy = (v - oy) / 7, r2 = dx * dx + dy * dy;
+  if (r2 < .05) return SAVYT.oksa;
+  const kupu = Math.exp(-r2) * 9 * Math.sign(v - oy || 1);
+  const f = (v + kupu + Math.sin((x + s) / 71) * 2.4 + Math.sin((x + s) / 23) * .7) / 4.6, n = Math.floor(f), m = f - n;
+  return m < .2 ? SAVYT.syy : m < .34 ? SAVYT.valo : n % 3 === 0 ? SAVYT.juova : PINTA;
 }
 
 // ---------- pikselinapit ----------
