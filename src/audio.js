@@ -277,6 +277,9 @@ export class Sfx {
   breath(v) { this.noise(0.9, 420, 1.6, 0.22 * v); this.noise(1.2, 300, 1.4, 0.2 * v, 'bandpass', 1.0); this.tone(54, 1.0, 'sawtooth', 0.035 * v, 46, 1.0); }
   shriek(v) { this.tone(620, 0.8, 'sawtooth', 0.12 * v, 240); this.tone(930, 0.55, 'sawtooth', 0.07 * v, 400, 0.04); this.tone(410, 0.9, 'square', 0.05 * v, 150, 0.25); this.noise(0.9, 1600, 1.2, 0.3 * v, 'bandpass'); this.noise(1.4, 3800, 0.8, 0.12 * v, 'highpass', 0.1); }   // valoon joutunut hiisi
   slam(v) { this.tone(58, 0.35, 'sine', 0.6 * v, 28); this.noise(0.25, 260, 0.7, 0.8 * v, 'lowpass'); }
+  // valvottaja: kylmä, ohut ulahdus ja pitkä haukotus (väliaikaiset äänet)
+  haamuhuuto(v) { this.tone(510, 1.6, 'sine', 0.13 * v, 350); this.tone(522, 1.7, 'sine', 0.11 * v, 338, 0.04); this.tone(260, 1.4, 'triangle', 0.06 * v, 170, 0.2); this.noise(1.9, 1500, 2.4, 0.2 * v, 'bandpass'); }
+  haukotus(v) { this.noise(1.7, 620, 2.2, 0.42 * v, 'bandpass'); this.noise(1.1, 330, 1.4, 0.4 * v, 'bandpass', 0.9); this.tone(150, 0.8, 'triangle', 0.1 * v, 210); this.tone(210, 1.4, 'triangle', 0.1 * v, 88, 0.75); }
   growl() { this.tone(75, 0.8, 'sawtooth', 0.14, 48); this.tone(110, 0.6, 'sawtooth', 0.06, 60, 0.1); }
   // susi: kaukainen ulvonta (nousee, jää soimaan ja laskee), murina, leukojen naksahdus ja vinkaisu
   ulvonta(v, n = 0) { const f = 330 * (1 + n * 0.13), g = 0.1 * v; this.tone(f, 0.7, 'triangle', g, f * 1.75); this.tone(f * 1.75, 1.7, 'triangle', g * 1.1, f * 1.62, 0.6); this.tone(f * 1.62, 1.3, 'triangle', g * 0.8, f * 0.95, 2.1); this.tone(f * 3.5, 1.5, 'sine', g * 0.2, f * 3.2, 0.7); }

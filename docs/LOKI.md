@@ -2,6 +2,13 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
+## 2026-12-24 — Valvottaja ja nukkuminen (julkaisematon, ohje 402)
+- `src/valvottaja.js`: käyttäjän malli (`assets/models/valvottaja.glb`), jonka kaikki kymmenen animaatiota ovat käytössä. Tilat: väijy, latvat, haukotus, maa, huomaa, syöksy, painaa, osuma, pois, nousu (jos lähellä ei ole puita).
+- Valvotut yöt lasketaan aamuista (`valve` tallennuksessa). Kolmannen jälkeen haamu tulee seuraavana yönä. Häädettynä se palaa vasta seuraavana yönä.
+- Ehto pomolle tai peliajalle tulee myöhemmin kohtaan `saaTulla`, nyt se on aina tosi.
+- `src/uni.js`: laverin E illalla ja yöllä siirtää ajan aamuun. Nuotiot palavat, puu lahoaa ja ruokien vaikutukset kuluvat yön verran. Haukotus käyttää samoja silmäluomia.
+- Se ei pudota mitään. Äänet ovat väliaikaisia.
+
 ## 2026-12-24 — Metrin ovi ja viereisen seinän mukainen akkuna (v0.105.0, ohjeet 398-400)
 - 2 m:n ovi oli liian iso. Ovi on nyt 1 m, ja aukon toinen puoli täytetään kapealla seinällä. Pala ei sisällä seinää, joten hirsitaloon ei tule lautaa.
 - `sovita` (`src/builds.js`) ajetaan, kun paloja tulee tai lähtee: karmin syvyys naapuriseinän mukaan, joka toinen vierekkäinen ovi peilikuvana (pariovi) sekä hirsien ja muurin yli ruudun jatkuvat päät katkaistuina oven tai toisenlaisen seinän vieressä.

@@ -848,11 +848,11 @@ export class BuildSystem {
     if (b.id === 'ovi') {
       b.open = !b.open; this.ovet.add(b); b.boxes = this.boxesOf(b);
       this.g.sfx.chop(); this.g.save();
-    } else if (b.id === 'vuode') { this.g.respawn = { x: b.x, z: b.z }; this.g.ui.toast('Heräät nyt tästä.', 'good'); this.g.save(); }
+    } else if (b.id === 'vuode') { this.g.respawn = { x: b.x, z: b.z }; if (!this.g.uni.nukahda()) this.g.save(); }
     else if (b.id === 'tyopenkki') this.g.openBench(b);
     else if (b.id === 'arkku') this.g.openChest(b);
   }
-  label(b) { return b.id === 'ovi' ? (b.open ? 'Sulje ovi' : 'Avaa ovi') : b.id === 'vuode' ? 'Aseta herätyspaikka' : b.id === 'arkku' ? 'Avaa arkku' : 'Käytä työpöytää'; }
+  label(b) { return b.id === 'ovi' ? (b.open ? 'Sulje ovi' : 'Avaa ovi') : b.id === 'vuode' ? (this.g.uni.vasynyt ? 'Nuku aamuun' : 'Aseta herätyspaikka') : b.id === 'arkku' ? 'Avaa arkku' : 'Käytä työpöytää'; }
 }
 
 // säde vs. akselinsuuntainen laatikko: { t, n } tai null
