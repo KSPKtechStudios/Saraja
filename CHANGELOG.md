@@ -2,8 +2,9 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
-## [Julkaisematon]
+## [0.108.0] — 2026-12-24
 ### Lisätty
+- **Hiiden murina:** hiisi murisee hiljaa itsekseen, kun se ei ole huomannut sinua. Murinoita on kuusi, ja etäältä ne kuuluvat vaimeampina.
 - **Tähtäysapu:** lyönti kääntyy lähellä olevaan viholliseen, vaikka katsoisit hieman sen ohi. Sen saa pois asetuksista kohdasta Ohjaus.
 
 ### Muutettu

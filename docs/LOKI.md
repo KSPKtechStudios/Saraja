@@ -2,7 +2,8 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
-## 2026-12-24 — Taistelun ohjaus ja kestävyys (julkaisematon, ohjeet 422–423)
+## 2026-12-24 — Taistelun ohjaus ja kestävyys (v0.108.0, ohjeet 422–424)
+- Hiiden murinat `tools/leikkaa_hiisi.py`: kolme käyttäjän ääntä ja kolme niistä tehtyä muunnelmaa. Soivat 7-17 s välein rauhalliselta hiideltä alle 26 metrin päästä. Vaaniessa murina korvaa joskus hengityksen hyvin hiljaa.
 - `JONO` 0,35 s: aikainen lyönti ja väistö jäävät muistiin. `irrota()` keskeyttää iskun: ennen swingT 0,5 taaksepäin (kestävyys takaisin), osuman jälkeen palautus nopeasti loppuun. Välissä (noin 0,1 s) iskua ei voi perua. Suojan viive 0,02-0,03 s, ennen 0,5-1,0 s.
 - Ensimmäinen peruminen liikutti kättä jopa 39 cm yhdessä ruudussa. Hitaampi paluu korjasi sen: nyt käsi ei liiku perumisessa nopeammin kuin tavallisessa iskussa. Väistössä nyrkkilyönti viedään loppuun ilman osumaa.
 - `src/tahtays.js` valitsee kohteen 39 asteen sisältä. Piilossa olevaa maahista ja latvoissa olevaa Valvottajaa ei valita, jottei apu paljasta niitä. `swingHits` lyö ensin valittua kohdetta.

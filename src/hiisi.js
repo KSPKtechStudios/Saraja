@@ -140,7 +140,7 @@ export class HiisiManager {
 
   kill(h) {
     if (h.dead) return;
-    h.dead = true;
+    h.dead = true; h.mur?.(); h.mur = null;
     h.dieT = DEATH_T + SMOKE_T; h.atk = null;
     play(h, 'Death', 0.1);
     this.particles.emit(h.pos.x, h.pos.y + 1, h.pos.z, 12, 0x1a1f16, { speed: 2.5, up: 2, grav: 1, life: 1.2 });
@@ -239,7 +239,7 @@ export class HiisiManager {
     // rasahdus tai hengitys, kun hiisi liikkuu näkymättömissä
     if ((h.twigT -= dt) <= 0) {
       h.twigT = 4 + Math.random() * 7;
-      if (d < 30 && !h.look) { const v = Math.max(0.15, 1 - d / 34); if (h.speed > 0.4) this.sfx.twig(v); else if (d < 17) this.sfx.breath(v); }
+      if (d < 30 && !h.look) { const v = Math.max(0.15, 1 - d / 34); if (h.speed > 0.4) this.sfx.twig(v); else if (d < 17) { if (Math.random() < 0.4) h.mur = this.sfx.hiisimurina(v * 0.45, h.s); else this.sfx.breath(v); } }
     }
     if (h.look && h.flee <= 0) {
       if ((h.watchT += dt) < 2.2 + h.s * 1.2) return stop;     // tuijottaa takaisin
@@ -404,6 +404,10 @@ export class HiisiManager {
         const x = mx, c = 0.2, s = 0.98 * h.wallS; mx = x * c + mz * s; mz = mz * c - x * s;
       }
       h.busy -= dt; h.atkCd -= dt;
+      // rauhallinen hiisi murisee itsekseen; murina katkeaa, kun se huomaa pelaajan
+      const rauha = !h.stalk && !h.panic && !h.fire && !h.atk && h.busy <= 0 && (!h.noticed || h.lost > 0);
+      if (rauha && d < 26 && (h.murT = (h.murT ?? 1 + Math.random() * 6) - dt) <= 0) { h.murT = 7 + Math.random() * 10; h.mur = this.sfx.hiisimurina(Math.max(0.12, 1 - d / 28), h.s); }
+      if (h.mur && (h.noticed && !(h.lost > 0) || h.panic || h.fire)) { h.mur(); h.mur = null; }
       if (h.roarT > 0 && (h.roarT -= dt) <= 0) this.sfx.roar(Math.max(0.25, 1 - d / 45));
       const still = h.atk || h.busy > 0 || (d < 1.5 && !free && !via);
       h.speed += ((still ? 0 : ml * top) - h.speed) * Math.min(1, dt * (still ? 5 : 2.2));   // iso ruho lähtee ja pysähtyy hitaasti

@@ -13,6 +13,7 @@ import vasaraWav from '../assets/audio/vasara.wav';           // käyttäjän an
 import hajoaminenWav from '../assets/audio/hajoaminen.wav';
 import oviWav from '../assets/audio/ovi.wav';                 // käyttäjän antama ovi, leikattu: tools/leikkaa_ovi.py
 import syontiWav from '../assets/audio/syonti.wav';           // käyttäjän antamat syömisäänet, leikattu: tools/leikkaa_syonti.py
+import hiisiMurinaMp3 from '../assets/audio/hiisi_murina.mp3'; // käyttäjän antamat murinat ja niiden muunnelmat: tools/leikkaa_hiisi.py
 import karttaWav from '../assets/audio/kartta.wav';             // käyttäjän antamat paperiäänet, leikattu: tools/leikkaa_kartta.py
 import valmSahaMp3 from '../assets/audio/valmistus_saha.mp3'; // ja lopun vetoketju (leikattu kahtia, v0.36.0)
 
@@ -62,9 +63,9 @@ export class Sfx {
       this.tasot(0.001);
       this.out = this.tehV; this.muffled = false;
       this.ui = {};
-      for (const [k, bin] of [['naps', napsWav], ['vasara', vasaraWav], ['hajoaminen', hajoaminenWav], ['kartta', karttaWav], ['ovi', oviWav], ['syonti', syontiWav], ['saavutus', saavutusMp3], ['reppuAuki', reppuAukiMp3], ['reppuKiinni', reppuKiinniMp3], ['valmRasahdus', valmRasahdusMp3], ['valmSaha', valmSahaMp3], ['iskut', iskutWav], ['huitaisu', huitaisuWav]]) {
+      for (const [k, bin] of [['naps', napsWav], ['vasara', vasaraWav], ['hajoaminen', hajoaminenWav], ['kartta', karttaWav], ['ovi', oviWav], ['syonti', syontiWav], ['murina', hiisiMurinaMp3], ['saavutus', saavutusMp3], ['reppuAuki', reppuAukiMp3], ['reppuKiinni', reppuKiinniMp3], ['valmRasahdus', valmRasahdusMp3], ['valmSaha', valmSahaMp3], ['iskut', iskutWav], ['huitaisu', huitaisuWav]]) {
         this.ui[k] = this.ctx.decodeAudioData(bin.buffer.slice(bin.byteOffset, bin.byteOffset + bin.byteLength)).catch(() => null);
-        if (['iskut', 'huitaisu', 'vasara', 'hajoaminen', 'kartta', 'ovi', 'syonti'].includes(k)) this.ui[k].then((b) => { this[['vasara', 'hajoaminen', 'kartta', 'ovi', 'syonti'].includes(k) ? k + 'B' : k] = b; });   // valmiina heti osumahetkellä
+        if (['iskut', 'huitaisu', 'vasara', 'hajoaminen', 'kartta', 'ovi', 'syonti', 'murina'].includes(k)) this.ui[k].then((b) => { this[['vasara', 'hajoaminen', 'kartta', 'ovi', 'syonti', 'murina'].includes(k) ? k + 'B' : k] = b; });   // valmiina heti osumahetkellä
       }
     }
     if (this.ctx.state === 'suspended') this.ctx.resume();
@@ -298,6 +299,16 @@ export class Sfx {
   // aarnimetsän vaanija: oksan rasahdus ja matala hengitys
   twig(v) { this.noise(0.05, 2300, 1.6, 0.5 * v); this.noise(0.09, 900, 1.2, 0.4 * v, 'bandpass', 0.03); if (Math.random() < 0.5) this.noise(0.05, 1700, 1.5, 0.3 * v, 'bandpass', 0.16); this.noise(0.4, 500, 0.6, 0.1 * v, 'lowpass', 0.05); }
   breath(v) { this.noise(0.9, 420, 1.6, 0.22 * v); this.noise(1.2, 300, 1.4, 0.2 * v, 'bandpass', 1.0); this.tone(54, 1.0, 'sawtooth', 0.035 * v, 46, 1.0); }
+  // hiiden rauhallinen murina: kuusi versiota, sama ei soi kahdesti peräkkäin. v = läheisyys 0..1 (kaukaa tummempi), koko = hiiden koko.
+  // Palauttaa funktion, joka vaimentaa murinan (hiisi huomasi pelaajan tai kuoli).
+  hiisimurina(v, koko = 1) {
+    if (!this.ctx || !this.murinaB) return null;
+    const i = this.murinaI = ((this.murinaI ?? (Math.random() * 6) | 0) + 1 + ((Math.random() * 5) | 0)) % 6, c = this.ctx, t = c.currentTime;
+    const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+    s.buffer = this.murinaB; s.playbackRate.value = (0.94 + Math.random() * 0.12) / Math.sqrt(koko); f.type = 'lowpass'; f.frequency.value = 500 + 5500 * v * v; g.gain.value = 0.75 * v * (0.85 + Math.random() * 0.3);
+    s.connect(f); f.connect(g); g.connect(this.out); s.start(t, i * 3, 2.95);
+    return () => g.gain.setTargetAtTime(0, c.currentTime, 0.12);
+  }
   shriek(v) { this.tone(620, 0.8, 'sawtooth', 0.12 * v, 240); this.tone(930, 0.55, 'sawtooth', 0.07 * v, 400, 0.04); this.tone(410, 0.9, 'square', 0.05 * v, 150, 0.25); this.noise(0.9, 1600, 1.2, 0.3 * v, 'bandpass'); this.noise(1.4, 3800, 0.8, 0.12 * v, 'highpass', 0.1); }   // valoon joutunut hiisi
   slam(v) { this.tone(58, 0.35, 'sine', 0.6 * v, 28); this.noise(0.25, 260, 0.7, 0.8 * v, 'lowpass'); }
   // valvottaja: kylmä, ohut ulahdus ja pitkä haukotus (väliaikaiset äänet)
