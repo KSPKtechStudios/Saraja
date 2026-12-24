@@ -159,10 +159,11 @@ const taysi = (id) => !!AINE[id] && id !== 'matala' || id === 'ovi';   // kerrok
 const puolikas = (id) => BP[id].lyhyt ? 0.5 : 1, suunta = (rot) => { const a = rot * Math.PI / 180; return [Math.cos(a), -Math.sin(a)]; };
 // Hirsien ja muurin päät jatkuvat yli ruudun nurkkia varten. Katkaistu muoto päättyy ruudun reunaan (oven tai toisenlaisen seinän vieressä).
 const katkaistut = new Map();
-function katkaise(g, E, vas, oik) {
-  if (!vas && !oik) return g;
-  const k = g.uuid + E + vas + oik; if (katkaistut.has(k)) return katkaistut.get(k);
-  const u = g.clone(), p = u.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i); if (oik && x > E + 1e-4) p.setX(i, E - 0.003); else if (vas && x < -E - 1e-4) p.setX(i, -E + 0.003); }
+// matala: yläpää on orren sisällä, joten muoto päättyy orren keskelle eikä pilkota sen päältä.
+function katkaise(g, E, vas, oik, matala = false) {
+  if (!vas && !oik && !matala) return g;
+  const k = g.uuid + E + vas + oik + matala; if (katkaistut.has(k)) return katkaistut.get(k);
+  const u = g.clone(), p = u.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i); if (oik && x > E + 1e-4) p.setX(i, E - 0.003); else if (vas && x < -E - 1e-4) p.setX(i, -E + 0.003); if (matala && p.getY(i) > 1.87) p.setY(i, 1.87); }
   u.computeVertexNormals(); katkaistut.set(k, u); return u;
 }
 // vaihtaa muodon myös lahonneelta palalta; palauttaa true, jos muoto muuttui
@@ -269,11 +270,24 @@ export class BuildSystem {
     const n = [hit, v, o].find((b) => b && AINE[b.id] && (b.rot - S.rot) % 180 === 0) || alla() || [v, o].flatMap((b) => b ? this.viereiset(b, b) : []).find((b) => b && AINE[b.id]);   // oven toiselta puolelta
     return AKKUNA[n ? AINE[n.id] : 'lauta'];
   }
+  // Kehikko seinän S ympärillä: pylväät päissä [vasen, oikea], orsi ala- tai yläreunassa, upoksissa = yläpää on orren sisällä
+  kehys(S) {
+    const [ux, uz] = suunta(S.rot), h = puolikas(S.id), out = { paat: [false, false], upoksissa: false, on: false };
+    for (const b of this.near(S.x, S.z, 2)) {
+      const post = BP[b.id].kind === 'post'; if (!post && !(ORRET.has(b.id) && (b.rot - S.rot) % 180 === 0)) continue;
+      const dx = b.x - S.x, dz = b.z - S.z, u = dx * ux + dz * uz; if (Math.abs(dx * uz - dz * ux) > 0.06) continue;
+      if (post) { if (Math.abs(Math.abs(u) - h) < 0.06 && b.y < S.y + 1.9 && b.y + this.heightOf(b.id) > S.y + 0.1) out.paat[u > 0 ? 1 : 0] = out.on = true; }
+      else if (Math.abs(u) < h + puolikas(b.id) - 0.06) { const y = b.y - S.y; if (Math.abs(y + 0.26) < 0.1 || y > 1.65 && y < 2.1) out.on = true; if (y > 1.65 && y < 1.95) out.upoksissa = true; }
+    }
+    return out;
+  }
+  // Kivimuuri kehikossa on puolta ohuempi, jotta pylväät ja orret näkyvät sen päällä
+  kavenna(obj, id, K) { const z = AINE[id] === 'kivi' && K.on ? 0.5 : 1; for (const m of obj.children) m.scale.z = z; }
   // Oven muoto naapureiden mukaan: karmin syvyys, ja joka toinen vierekkäisistä ovista peilikuvana (pariovi)
   sovitaOvi(obj, S, oma = null) {
     const samat = (k) => k && k.id === 'ovi' && Math.abs(k.rot - S.rot) < 1 && Math.abs(k.y - S.y) < 0.05, [v, o] = this.viereiset(S, oma);
     let peili = false; for (let k = v, n = 0; samat(k) && n < 20; n++) { peili = !peili; k = this.viereiset(k, k)[0]; }
-    const pari = peili || !!samat(o), paksu = [v, o].some((k) => k && ['hirsi', 'kivi'].includes(AINE[k.id])) || [v, o].some((k) => k?.id === 'ovi' && this.viereiset(k, k).some((q) => q && ['hirsi', 'kivi'].includes(AINE[q.id]))), syv = paksu ? 'syva' : 'ohut';
+    const pari = peili || !!samat(o), paksu = !(this.kehys(S).on && ![v, o].some((k) => k && AINE[k.id] === 'hirsi')) && [v, o].some((k) => k && ['hirsi', 'kivi'].includes(AINE[k.id])) || [v, o].some((k) => k?.id === 'ovi' && this.viereiset(k, k).some((q) => q && ['hirsi', 'kivi'].includes(AINE[q.id]))), syv = paksu ? 'syva' : 'ohut';
     const a = vaihdaMuoto(obj.getObjectByName('ovikarmi'), karmiGeo(syv, pari)), b = vaihdaMuoto(obj.getObjectByName('ovilehti'), lehtiGeo(pari)), { runko, hinge } = obj.userData, x = peili ? -1 : 1;
     const c = runko.scale.x !== x; runko.scale.x = x; hinge.position.z = KARMI[syv] - 0.03;
     if (oma) { oma.peili = peili; oma.syv = syv; oma.pari = pari; this.asetaOvi(oma); }
@@ -285,8 +299,8 @@ export class BuildSystem {
       let uusi = false;
       if (b.id === 'ovi') uusi = this.sovitaOvi(b.obj, b, b);
       else if (AINE[b.id] === 'hirsi' || AINE[b.id] === 'kivi') {
-        const m = b.obj.getObjectByName('hirsiseina') || b.obj.getObjectByName('kivimuuri'), eri = this.viereiset(b, b).map((k) => !!k && AINE[k.id] !== AINE[b.id]); if (m.rotation.y > 1) eri.reverse();
-        const pohja = m.userData.pohja ||= m.userData.terveGeo || m.geometry; uusi = vaihdaMuoto(m, katkaise(pohja, puolikas(b.id), eri[0], eri[1]));
+        const m = b.obj.getObjectByName('hirsiseina') || b.obj.getObjectByName('kivimuuri'), kivi = AINE[b.id] === 'kivi', K = kivi ? this.kehys(b) : null, eri = this.viereiset(b, b).map((k, i) => !!k && AINE[k.id] !== AINE[b.id] || !!K?.paat[i]); if (m.rotation.y > 1) eri.reverse();
+        const pohja = m.userData.pohja ||= m.userData.terveGeo || m.geometry; uusi = vaihdaMuoto(m, katkaise(pohja, puolikas(b.id), eri[0], eri[1], !!K?.upoksissa)); if (kivi) this.kavenna(b.obj, b.id, K);
       }
       if (uusi && b.vaihe) naytaLaho(b);
     }
@@ -834,7 +848,7 @@ export class BuildSystem {
     const affordable = this.canAfford(id), occ = this.occupied(id, S), st = this.stabAt(id, S);
     const water = id !== 'nuotio' ? false : this.T.height(S.x, S.z) < 0.3;
     const ok = affordable && !occ && st > 0.001 && !water;
-    this.asettele(id, this.ghost, S.x, S.y, S.z); if (id === 'ovi') this.sovitaOvi(this.ghost, S);
+    this.asettele(id, this.ghost, S.x, S.y, S.z); if (id === 'ovi') this.sovitaOvi(this.ghost, S); else if (AINE[id] === 'kivi') this.kavenna(this.ghost, id, this.kehys(S));
     // haamu: kantavuuden väri, hento syke; liukuu napsautuskohtaan
     this.ghostMat.color.setHex(stabColor(st)); this.ghostMat.opacity = 0.42 + 0.1 * Math.sin(this.t * 5);
     this.ghost.traverse((m) => { if (m.isMesh) m.material = ok ? this.ghostMat : this.badMat; });

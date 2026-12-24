@@ -2,6 +2,10 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
+## [Julkaisematon]
+### Muutettu
+- **Kiviseinä:** pylväiden ja orsien välissä kiviseinä on ohuempi, joten parrut näkyvät sen päällä kehyksenä. Sama koskee kivistä akkunaa.
+
 ## [0.106.3] — 2026-12-24
 ### Muutettu
 - **Ovi:** aukeaa avaajasta poispäin, siis ulkoa sisälle ja sisältä ulos. Myös auki oleva ja kääntyvä ovi on kiinteä: se työntää tieltään, eikä isku tai nuoli mene sen läpi.

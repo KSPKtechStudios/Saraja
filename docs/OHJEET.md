@@ -831,3 +831,4 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
 411. "ok julkaise ja samalla tee muutos että arkussa ei ole enää yhtä suurta nappulaa että ota kaikki vaan jossaki nurkassa on että ota kaikki pienempi nappula"
 412. "Oven pitää avautua kumpaankin suuntaan riippuen siitä mistä suunnasta se avataan ulkoa vai sisältä ja de tarvii collisionit"
 413. "seinät ei snäppää parrujen välitilaan kuten lattia, sitten julkaise"
+414. "hirsiseinää ei tarvi mutta kiviseinä olis kiva jos parrut peittäs sen" = kiviseinä parrujen välissä ohuemmaksi
