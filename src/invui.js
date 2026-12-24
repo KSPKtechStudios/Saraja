@@ -81,7 +81,7 @@ export class InvUI {
     this.cr = { el: $('.cr'), ttl: $('.cr .ots span'), recs: $('.cr .recs'), huom: $('.cr .huom'), det: $('.cr .det'), nm: $('.cr .det .nm'), need: $('.cr .need') };
     const vaihtui = (v) => { if (v) this.snd('naps'); };
     this.btn = rivi('Valmista', { luokka: 'mk', aja: () => this.craft(), vaihtui }); this.cr.det.append(this.btn);
-    this.ch = { el: $('.ch'), n: $('.ch .ots i'), btn: rivi('Ota kaikki', { luokka: 'mk cb', aja: () => this.chestAll(), vaihtui }) }; this.ch.el.append(this.ch.btn);
+    this.ch = { el: $('.ch'), n: $('.ch .ots i'), btn: rivi('Ota kaikki', { luokka: 'toim cb', aja: () => this.chestAll(), vaihtui }) }; this.ch.el.append(this.ch.btn);
     this.napit = document.createElement('span'); this.napit.className = 'nappain';
     this.sulje = rivi('Sulje', { aja: () => this.g.toggleInventory(false), vaihtui }); $('.ali').append(this.sulje);   // sulkemisessa soi vetoketju
     // määrävalitsin (Ctrl + vasen): liukusäädin, määrä ja Ota
@@ -133,6 +133,7 @@ export class InvUI {
     this.place(this.cr.el, LINJA, OY, PW, kork); this.place(this.ch.el, LINJA, OY, PW, kork); this.place(this.bag, ox, OY, PW, kork);
     this.place(this.view, reuna, 28, w - reuna * 2, h - 92); this.place(this.vit.el, (w - HW) / 2, h - 14 - PIKA - 32, HW, 32); paneeli(this.vit.el, HW, 32, sc, [], PIKA);
     this.info.el.style.top = this.px(JAKO + 8);
+    this.ch.el.style.setProperty('--cb', this.px(JAKO - 2));   // Ota kaikki: ruudukon oikean alakulman alla
     paneeli(this.cr.el, PW, kork, sc, [kork - RJAKO]); paneeli(this.ch.el, PW, kork, sc); paneeli(this.bag, PW, kork, sc, [JAKO]);
     this.root.querySelectorAll('.big').forEach((el) => { this.place(el, LINJA, OY, w - LINJA * 2, kork); });
     this.slots.forEach((s, i) => {

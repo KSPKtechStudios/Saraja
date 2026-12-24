@@ -2,9 +2,10 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
-## [Julkaisematon]
+## [0.106.2] — 2026-12-24
 ### Muutettu
 - **Valikoiden äänet:** painallus ja asetuksen muutos ovat sama napsu kuin osoitusääni, mutta matalampana.
+- **Arkku:** Ota kaikki on nyt pieni nappi ruudukon oikean alakulman alla.
 
 ## [0.106.1] — 2026-12-24
 ### Muutettu

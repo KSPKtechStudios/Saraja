@@ -196,7 +196,7 @@
   #inv .nd { height:calc(var(--v) * 36); } #inv .nd.no .b { color:var(--huono); }
   #inv .huom { color:var(--hilja); }
   #inv .mk .t { position:relative; z-index:1; } #inv .mk.teko::after { content:''; position:absolute; inset:0; background:var(--n1) 0 0 / 100% 100%; clip-path:inset(0 calc(100% - var(--p, 0) * 100%) 0 0); } #inv .mk.teko.lauta { color:#fff6e4; background-image:var(--n0); }
-  #inv .ch, #inv.kirstu .cr { display:none; } #inv.kirstu .ch { display:flex; } #inv .ch .cb { margin-top:auto; }
+  #inv .ch, #inv.kirstu .cr { display:none; } #inv.kirstu .ch { display:flex; } #inv .ch .cb { position:absolute; right:0; top:var(--cb); width:auto; min-width:0; font-size:calc(var(--v) * 23); }
   /* tiedot osoitetusta esineestä */
   #inv .info { position:absolute; left:0; right:0; bottom:0; overflow:hidden; } #inv .info .ds { margin-top:calc(var(--v) * 8); line-height:1.26; } #inv .info.empty .ds { margin:0; color:var(--hilja); }
   #inv .info .sp { margin-top:calc(var(--v) * 12); font-size:calc(var(--v) * 21); line-height:1.24; }
@@ -466,7 +466,7 @@
 <div id="rune" class="vp hidden"><h2></h2><div class="title"></div><pre></pre><div class="bless"></div></div>
 
 <div id="menu" class="vp"><div class="palsta"><h1 aria-label="Saraja"></h1><h2></h2><div class="sisus"></div><div class="ali"></div></div><div class="seloste"></div><div class="verho"></div></div>
-<div id="versio" hidden>versio 0.106.1</div>
+<div id="versio" hidden>versio 0.106.2</div>
 <div id="ach" class="vp hidden"><div class="ach-icon"></div><div><p>Saavutus avattu</p><b class="ach-name"></b><p class="ach-desc"></p></div></div>
 <div id="pause" class="overlay vp hidden"><div class="palsta"><h2>Tauko</h2><div class="sisus"></div><div class="ali"><p class="pieni">Peli tallentuu itsestään.</p></div></div></div>
 <div id="death" class="overlay vp hidden"><div class="palsta"><h2>Kuolit</h2><div class="sisus"><p>Tuonela ei huolinut sinua vielä. Heräät nuotiollasi tai laverillasi.</p></div></div></div>

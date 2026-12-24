@@ -828,3 +828,4 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
 408. "mun mielestä craftaamisen äänet ei oikeen kuulu" = valmistuksen äänet kovemmalle
 409. "julkase, ja sen jälkee katsot saisitko menun ja UI klikkausääniksi jotaki muokkausta tosta hover- äänestä, koska täl hetkel ei ole mukavaa se että klikkaaminen ja hoveraaminen pitää aivan erilaista ääntä"
 410. "ei musta pitäs olla vaa siitä hover äänestä esim matalampi versio, yksi ääni vaan"
+411. "ok julkaise ja samalla tee muutos että arkussa ei ole enää yhtä suurta nappulaa että ota kaikki vaan jossaki nurkassa on että ota kaikki pienempi nappula"
