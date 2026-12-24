@@ -26,6 +26,7 @@ export const RYHMAT = [
   ]],
   ['Rakentaminen', [
     ['kierra', 'Käännä palaa', 'KeyR', ['KeyR'], 'Myös hiiren rulla kääntää palaa.'],
+    ['mitta', 'Vaihda palan pituus', 'Mitta', ['KeyV'], 'Vaihtaa 2 metrin ja 1 metrin version väliltä.'],
     ['pura', 'Pura pala', 'KeyX', ['KeyX']],
     ['vapaa', 'Sijoita ilman ruudukkoa', 'Vapaa', ['ControlLeft'], 'Pala seuraa tähtäystä vapaasti niin kauan kuin näppäin on pohjassa.'],
   ]],

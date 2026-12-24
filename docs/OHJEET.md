@@ -794,3 +794,6 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
 382. "tee sitten se orsi ja tee vaikka portaat kans."
     - "Älä tee noista portaista noin saman näkösiä ku ne jot3nki näyttää noilta parruilta liikaa eikä erotu. Vähä persoonallinen vaikka
       materiaali dama" = jokaisella rakennuspalalla on oma muotonsa ja ilmeensä, vaikka materiaali on sama.
+383. "Ei saa olla nuita "telineitä", koska mites ku tehää vaiikka yläkertaan rappuset ja noita pinotaa ylöspäi ni sehä ei toimi yhtää. ja tee sitten
+     se lankkulattia myös." = rakennuspalat pitää voida pinota ja jatkaa: ei jalkoja, jotka estävät sen.
+384. "Ja parruista ja osista pitää kans tehä lyhyempi versio, eli jos nyt oli kai 2m ni myös 1m versio pitää löytyy"

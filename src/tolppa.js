@@ -71,14 +71,14 @@ function runko(M, seed) {
     const a = k / N * TAU + y * 0.22, q = r * kehaR(k, seed) * (1 + (hash(k + 11 * i, seed + 40) - 0.5) * 0.07);   // syy kiertää vähän
     return [x + Math.cos(a) * q, i === P.length - 1 ? y + 0.004 + Math.cos(a - 1) * 0.004 : y, z + Math.sin(a) * q];   // latva on katkaistu aavistuksen vinoon
   }));
-  const jako = P.findIndex((p) => p[0] === 1.28);
-  for (const [a, b, o] of [[0, jako, 0], [jako, P.length - 1, W]]) T.push(...loft(R.slice(a, b + 1), (p, k, ri) => [(P[a + ri][0] - (o ? 1.28 : 0)) * PX, o + 0.3 + (W - 0.6) * k / N], [false, false]));
+  const jako = P.findIndex((p) => p[0] === 1.28), H = P[P.length - 1][0];
+  for (const [a, b, o] of jako < 0 ? [[0, P.length - 1, 0]] : [[0, jako, 0], [jako, P.length - 1, W]]) T.push(...loft(R.slice(a, b + 1), (p, k, ri) => [(P[a + ri][0] - (o ? 1.28 : 0)) * PX, o + 0.3 + (W - 0.6) * k / N], [false, false]));
   for (const ri of [0, P.length - 1]) {   // päät
-    const K = R[ri], c = { p: [P[ri][1], ri ? 2.004 : P[0][0], P[ri][2]], uv: [6 / 64, 1 - 58 / 64] }, Q = (k) => ({ p: K[k % N], uv: [(6 + Math.cos(k / N * TAU) * 5.6) / 64, 1 - (58 + Math.sin(k / N * TAU) * 5.6) / 64] });
+    const K = R[ri], c = { p: [P[ri][1], ri ? H + 0.004 : P[0][0], P[ri][2]], uv: [6 / 64, 1 - 58 / 64] }, Q = (k) => ({ p: K[k % N], uv: [(6 + Math.cos(k / N * TAU) * 5.6) / 64, 1 - (58 + Math.sin(k / N * TAU) * 5.6) / 64] });
     for (let k = 0; k < N; k++) T.push(ri ? [c, Q(k), Q(k + 1)] : [c, Q(k + 1), Q(k)]);
   }
   const out = ulos(T);
-  for (const [h, a, r, L] of OKSAT) {   // viisikulmainen tynkä, osoittaa vähän ylös
+  for (const [h, a, r, L] of OKSAT.filter((q) => q[0] < H - 0.1)) {   // viisikulmainen tynkä, osoittaa vähän ylös
     const i = P.findIndex((p) => p[0] > h) - 1, f = (h - P[i][0]) / (P[i + 1][0] - P[i][0]), at = (j) => P[i][j] + (P[i + 1][j] - P[i][j]) * f, an = a * TAU + h * 0.22, s = at(3) * 0.86;
     const D = new THREE.Vector3(Math.cos(an), 0.45, Math.sin(an)).normalize(), S = new THREE.Vector3(-Math.sin(an), 0, Math.cos(an)), U = new THREE.Vector3().crossVectors(S, D), C = new THREE.Vector3(at(1) + Math.cos(an) * s, h, at(2) + Math.sin(an) * s);
     out.push(...tynka(C, D, S, U, r, L));
@@ -98,12 +98,17 @@ export function tynka(C, D, S, U, r, L) {
   return ulkona(t, C.clone().addScaledVector(D, L / 2));
 }
 let _g = null, _m = null;
-export function makeTolppa() {
-  if (!_g) { _g = MUODOT.map((M, i) => runko(M, i + 1)); const map = pixelTex(maalaa); map.generateMipmaps = true; map.minFilter = THREE.NearestMipmapLinearFilter; _m = new THREE.MeshLambertMaterial({ map }); }
-  const m = new THREE.Mesh(_g[0], _m); m.castShadow = m.receiveShadow = true; m.name = 'tolppa'; m.userData.osat = [[-0.1, 0, -0.1, 0.1, 2, 0.1]];
+// h = 2 tai 1 m; lyhyt on saman rungon alaosa
+export function makeTolppa(h = 2) {
+  if (!_g) {
+    const lyhyt = MUODOT.map((M) => [...M.filter((p) => p[0] < 0.9), [1, 0, 0, 0.096]]);
+    _g = { 2: MUODOT.map((M, i) => runko(M, i + 1)), 1: lyhyt.map((M, i) => runko(M, i + 4)) };
+    const map = pixelTex(maalaa); map.generateMipmaps = true; map.minFilter = THREE.NearestMipmapLinearFilter; _m = new THREE.MeshLambertMaterial({ map });
+  }
+  const m = new THREE.Mesh(_g[h][0], _m); m.castShadow = m.receiveShadow = true; m.name = 'tolppa'; m.userData.osat = [[-0.1, 0, -0.1, 0.1, h, 0.1]]; m.userData.muodot = _g[h];
   return m;
 }
 // Muoto ja asento paikan mukaan: sama paikka antaa aina saman pylvään, myös tallennuksesta ladattuna
 export function asetaTolppa(o, x, y, z) {
-  const m = o.getObjectByName('tolppa'), h = (i) => hash(Math.round(x * 4) + i * 131, Math.round(z * 4) + Math.round(y) * 57); m.geometry = _g[Math.floor(h(1) * 3) % 3]; m.rotation.y = h(2) * TAU;
+  const m = o.getObjectByName('tolppa'), h = (i) => hash(Math.round(x * 4) + i * 131, Math.round(z * 4) + Math.round(y) * 57); m.geometry = m.userData.muodot[Math.floor(h(1) * 3) % 3]; m.rotation.y = h(2) * TAU;
 }

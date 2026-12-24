@@ -48,28 +48,29 @@ function paaty(K, kaanna) {
 }
 
 function orsi(M, seed) {
-  const P = [[-1.07, 0, 0.84], ...M, [1.07, 0, 0.84]], n = LEIKKAUS.length;
+  const E = M[M.length - 1][0], P = [[-E - 0.07, 0, 0.84], ...M, [E + 0.07, 0, 0.84]], n = LEIKKAUS.length;
   const R = P.map(([x, z, s], i) => LEIKKAUS.map(([a, b], k) => {
     const sivu = k > 1 && k < 5 || k > 6 ? 1 + (hash(k + 3, seed) - 0.5) * 0.1 + (hash(k + 13 * i, seed + 9) - 0.5) * 0.05 : 1;
-    return [x, 0.13 + b * (Math.abs(x) > 1 ? s : 1), z + a * s * sivu];
+    return [x, 0.13 + b * (Math.abs(x) > E ? s : 1), z + a * s * sivu];
   }));
   // rivit: yläpinta 28-34, sivu +z 0-13, alapinta 33-39, sivu -z 13-26
   const V = [[28, 34], [0, 3.3], [3.3, 7], [7, 10.7], [10.7, 14], [33, 39], [14, 17.3], [17.3, 20], [20, 23], [23, 26]], T = [];
   for (let k = 0; k < n; k++) T.push(...loft(R.map((r) => [r[k], r[(k + 1) % n]]), (p, q) => [(p[0] + 1.07) * PX + seed * 21, V[k][q]], [false, false]).filter((_, i) => i % 4 < 2));
   T.push(...paaty(R[0], true), ...paaty(R[R.length - 1], false));
   const out = ulos(T);
-  for (const [x, s, r, L] of OKSAT) {
+  for (const [x, s, r, L] of OKSAT.filter((q) => Math.abs(q[0]) < E - 0.1)) {
     const D = new THREE.Vector3(0.3, 0.25, s).normalize(), S = new THREE.Vector3(1, 0, 0).cross(D).normalize(), U = new THREE.Vector3().crossVectors(S, D);
     out.push(...tynka(new THREE.Vector3(x, 0.135, s * 0.105), D, S, U, r, L));
   }
   return flatGeo(out);
 }
 let _g = null;
-export function makeOrsi() {
-  _g ||= MUODOT.map((M, i) => orsi(M, i + 1));
-  const m = new THREE.Mesh(_g[0], aine()); m.castShadow = m.receiveShadow = true; m.name = 'orsi'; m.userData.osat = [[-1, 0, -0.115, 1, 0.26, 0.115]];
+// L = 2 tai 1 m
+export function makeOrsi(L = 2) {
+  _g ||= { 2: MUODOT.map((M, i) => orsi(M, i + 1)), 1: MUODOT.map((M, i) => orsi([[-0.5, 0, 1], [M[2][0], M[2][1] * 0.6, M[2][2]], [0.5, 0, 0.98]], i + 4)) };
+  const m = new THREE.Mesh(_g[L][0], aine()); m.castShadow = m.receiveShadow = true; m.name = 'orsi'; m.userData.osat = [[-L / 2, 0, -0.115, L / 2, 0.26, 0.115]]; m.userData.muodot = _g[L];
   return m;
 }
 export function asetaOrsi(o, x, y, z) {
-  const m = o.getObjectByName('orsi'), h = (i) => hash(Math.round(x * 4) + i * 131, Math.round(z * 4) + Math.round(y) * 57); m.geometry = _g[Math.floor(h(3) * 3) % 3]; m.rotation.y = h(4) > 0.5 ? Math.PI : 0;
+  const m = o.getObjectByName('orsi'), h = (i) => hash(Math.round(x * 4) + i * 131, Math.round(z * 4) + Math.round(y) * 57); m.geometry = m.userData.muodot[Math.floor(h(3) * 3) % 3]; m.rotation.y = h(4) > 0.5 ? Math.PI : 0;
 }

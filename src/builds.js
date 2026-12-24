@@ -10,13 +10,14 @@
 import { vihje, vihjeSana } from './nappaimet.js';
 import { keyRow } from './uiskin.js';
 import * as THREE from 'three';
-import { PIECES, WOOD, pieceWood } from './building.js';
+import { toinenPituus, PIECES, WOOD, pieceWood } from './building.js';
 import { ITEMS, CHEST_N, readCell, writeCell } from './inventory.js';
 import { makeHearth } from './nuotio.js';
 import { makeWorkbench } from './tyopoyta.js';
 import { makeChest } from './kirstu.js';
 import { makeTolppa, asetaTolppa } from './tolppa.js';
 import { makeOrsi, asetaOrsi } from './orsi.js';
+import { makeLattia, asetaLattia } from './lattia.js';
 import { makePortaat, asetaPortaat } from './portaat.js';
 import { FIRE_START } from './campfires.js';
 
@@ -95,7 +96,7 @@ function box(w, h, d, mat, x = 0, y = 0, z = 0) {
 // kind: 'floor' ruudun keskelle, 'wall' ruudun reunalle, 'post' kulmaan, 'item' 0,5 m:n ruudukkoon.
 // cols: törmäyslaatikot [x0, y0, z0, x1, y1, z1]
 export const BP = {
-  lattia: { kind: 'floor', make: (M) => [box(2, 0.2, 2, M.plank, 0, 0.1)], cols: [[-1, 0, -1, 1, 0.2, 1]] },
+  lattia: { kind: 'floor', make: () => [makeLattia()], aseta: asetaLattia, cols: [[-1, 0, -1, 1, 0.2, 1]] },
   kivilattia: { kind: 'floor', make: (M) => [box(2, 0.2, 2, M.stone, 0, 0.1)], cols: [[-1, 0, -1, 1, 0.2, 1]] },
   portaat: { kind: 'floor', make: () => [makePortaat()], aseta: asetaPortaat,
     cols: [0, 1, 2, 3, 4, 5, 6, 7].map((k) => [-1, 0, -1 + 0.25 * k - (k === 7 ? 0.17 : 0), 1, 0.25 * (k + 1), -0.75 + 0.25 * k]) },   // ylin alkaa aiemmin: siltä yltää orsien päällä olevalle lattialle, ennen kuin lattian reuna pysäyttää
@@ -121,6 +122,18 @@ export const BP = {
 for (const p of PIECES) { if (p.base && BP[p.base]) BP[p.id] = { ...BP[p.base] }; if (BP[p.id]) BP[p.id].wood = pieceWood(p); }
 Object.assign(BP.honkapylvas, { make: (M) => [box(0.26, 2, 0.26, M.log, 0, 1)], aseta: null });   // järeä honka on oma mallinsa, ei hento tukipylväs
 Object.assign(BP.honkaorsi, { make: (M) => [box(2, 0.26, 0.26, M.log, 0, 0.13)], aseta: null });
+
+// 1 m:n versiot: sama rakenne, puolet mitasta. Ne asettuvat 1 m:n ruudukkoon, ja liitos vie puolet kantavuudesta, joten metreissä kantavuus on sama.
+const vaaka = (d, h) => [[-0.5, 0, -d, 0.5, h, d]], LYHYET = {
+  lattia: { make: () => [makeLattia(1)], cols: vaaka(0.5, 0.2) }, kivilattia: { make: (M) => [box(1, 0.2, 1, M.stone, 0, 0.1)], cols: vaaka(0.5, 0.2) },
+  portaat: { make: () => [makePortaat(4)], cols: [0, 1, 2, 3].map((k) => [-1, 0, -0.5 + 0.25 * k - (k === 3 ? 0.17 : 0), 1, 0.25 * (k + 1), -0.25 + 0.25 * k]) },
+  pylvas: { make: () => [makeTolppa(1)], cols: [[-0.13, 0, -0.13, 0.13, 1, 0.13]] }, honkapylvas: { make: (M) => [box(0.26, 1, 0.26, M.log, 0, 0.5)], cols: [[-0.13, 0, -0.13, 0.13, 1, 0.13]] },
+  palkki: { make: () => [makeOrsi(1)], cols: vaaka(0.13, 0.26) }, honkaorsi: { make: (M) => [box(1, 0.26, 0.26, M.log, 0, 0.13)], cols: vaaka(0.13, 0.26) },
+  seina: { make: (M) => [box(1, 2, 0.22, M.log, 0, 1)], cols: vaaka(0.11, 2) }, kiviseina: { make: (M) => [box(1, 2, 0.3, M.stone, 0, 1)], cols: vaaka(0.15, 2) },
+  aita: { make: (M) => [box(0.12, 1.1, 0.12, M.log, -0.44, 0.55), box(0.12, 1.1, 0.12, M.log, 0.44, 0.55), box(1, 0.08, 0.08, M.log, 0, 0.45), box(1, 0.08, 0.08, M.log, 0, 0.85)], cols: vaaka(0.06, 1) },
+};
+LYHYET.honkaseina = LYHYET.seina;
+for (const p of PIECES) if (p.lyhyt) { BP[p.id] = { ...BP[p.lyhyt], ...LYHYET[p.lyhyt], lyhyt: true }; STRUCTURAL.add(p.id); }
 
 export class BuildSystem {
   constructor(game) {
@@ -200,8 +213,9 @@ export class BuildSystem {
   // Shift + rulla: seuraava / edellinen pala samasta osastosta
   cycle(steps) {
     const cur = PIECES.find((p) => p.id === this.g.buildSel); if (!cur) return;
-    const same = PIECES.filter((p) => p.cat === cur.cat), i = same.indexOf(cur);
-    this.g.buildSel = same[((i + Math.sign(steps)) % same.length + same.length) % same.length].id;
+    const same = PIECES.filter((p) => p.cat === cur.cat && !p.lyhyt), i = same.findIndex((p) => p.id === (cur.lyhyt || cur.id));
+    const uusi = same[((i + Math.sign(steps)) % same.length + same.length) % same.length].id;
+    this.g.buildSel = (cur.lyhyt && toinenPituus(uusi)) || uusi;   // valittu pituus säilyy, jos palalla on lyhyt versio
     this.g.sfx.uiSound?.('naps', 0.3);
   }
   // paikalliset laatikot maailmaan: kierretyn laatikon ympäröivä akselinsuuntainen laatikko
@@ -276,7 +290,7 @@ export class BuildSystem {
   }
   inside(x, y, z) { return this.near(x, z, 0).some((b) => b.boxes.some((B) => x > B.x0 && x < B.x1 && y > B.y0 && y < B.y1 && z > B.z0 && z < B.z1)); }
   // Onko pään päällä katto tai ylemmän kerroksen lattia (sade ei pääse läpi)
-  roofed(x, y, z) { return this.near(x, z, 0).some((b) => ['katto', 'harja', 'lattia', 'kivilattia'].includes(b.id) && b.y > y + 0.8 && Math.abs(b.x - x) < 1.15 && Math.abs(b.z - z) < 1.15); }
+  roofed(x, y, z) { return this.near(x, z, 0).some((b) => ['katto', 'harja', 'lattia', 'kivilattia', 'lattia1', 'kivilattia1'].includes(b.id) && b.y > y + 0.8 && Math.max(Math.abs(b.x - x), Math.abs(b.z - z)) < (BP[b.id].lyhyt ? 0.65 : 1.15)); }
 
   // ---------- tähtäys ----------
   aim() {
@@ -321,17 +335,28 @@ export class BuildSystem {
     let rot = this.rot;
     const structural = STRUCTURAL.has(id) && bp.kind !== 'item';
     if (!free && structural) rot = Math.round(rot / 90) * 90 % 360;
+    const R = bp.lyhyt ? G / 2 : G;   // ruudukko
     let x, z;
     if (free) { x = Q.x; z = Q.z; }
-    else if (bp.kind === 'floor') { x = Math.floor(Q.x / G) * G + G / 2; z = Math.floor(Q.z / G) * G + G / 2; }
+    else if (bp.kind === 'floor') {
+      const leve = id === 'portaat1', rx = leve && rot % 180 === 0 ? G : R, rz = leve && rot % 180 !== 0 ? G : R;   // lyhyetkin portaat ovat 2 m leveät
+      x = Math.floor(Q.x / rx) * rx + rx / 2; z = Math.floor(Q.z / rz) * rz + rz / 2;
+    }
     else if (bp.kind === 'wall') {
       // lähin ruudun reuna kumpaan tahansa suuntaan; oma kierto valitsee vain puolen (esim. oven aukeamissuunta)
-      const dz = Math.abs(Q.z / G - Math.round(Q.z / G)), dx = Math.abs(Q.x / G - Math.round(Q.x / G));
+      const dz = Math.abs(Q.z / R - Math.round(Q.z / R)), dx = Math.abs(Q.x / R - Math.round(Q.x / R));
       const flip = rot >= 180 ? 180 : 0;
-      if (dz <= dx) { x = Math.floor(Q.x / G) * G + G / 2; z = Math.round(Q.z / G) * G; rot = flip; }
-      else { x = Math.round(Q.x / G) * G; z = Math.floor(Q.z / G) * G + G / 2; rot = 90 + flip; }
-    } else if (bp.kind === 'post') { x = Math.round(Q.x / G) * G; z = Math.round(Q.z / G) * G; }
+      if (dz <= dx) { x = Math.floor(Q.x / R) * R + G / 2; z = Math.round(Q.z / R) * R; rot = flip; }
+      else { x = Math.round(Q.x / R) * R; z = Math.floor(Q.z / R) * R + G / 2; rot = 90 + flip; }
+    } else if (bp.kind === 'post') {
+      x = Math.round(Q.x / R) * R; z = Math.round(Q.z / R) * R;
+      // pitkä pylväs osuu myös 1 m:n ruudukkoon, kun kohdassa on jonkin lyhyen palan pää tai kulma
+      const px = Math.round(Q.x), pz = Math.round(Q.z);
+      if (!bp.lyhyt && (px !== x || pz !== z) && this.near(px, pz, 1).some((b) => BP[b.id].lyhyt && b.boxes.some((B) => px > B.x0 - 0.2 && px < B.x1 + 0.2 && pz > B.z0 - 0.2 && pz < B.z1 + 0.2 && Math.abs(B.y0 - P.y) < 2.5))) { x = px; z = pz; }
+    }
     else { x = Math.round(Q.x * 2) / 2; z = Math.round(Q.z * 2) / 2; }
+    const jatko = !free && hit && this.portaanJatko(id, hit, P, Q);
+    if (jatko) return jatko;
     const S = { id, x, y: 0, z, rot };
     const E = this.extent(id, x, 0, z, rot), h = this.heightOf(id);
     let y;
@@ -360,6 +385,16 @@ export class BuildSystem {
     return S;
   }
 
+  // Tähtäys portaiden yläosaan: seuraavat portaat jatkavat samaan suuntaan, ja lattia tulee tasanteeksi ylimmän askelman tasalle.
+  // Toiseen suuntaan käännetyt portaat asetetaan tavalliseen tapaan.
+  portaanJatko(id, hit, P, Q) {
+    const on = (k) => k === 'portaat' || k === 'portaat1', lattia = ['lattia', 'lattia1', 'kivilattia', 'kivilattia1'].includes(id);
+    if (!on(hit.id) || !(lattia || on(id) && (this.rot - hit.rot) % 360 === 0)) return null;
+    const h = this.heightOf(hit.id); if (P.y < hit.y + h * 0.6) return null;
+    const a = hit.rot * Math.PI / 180, s = Math.sin(a), c = Math.cos(a), d = h / 2 + (BP[id].lyhyt ? 0.5 : 1);
+    const l = lattia && BP[id].lyhyt ? ((Q.x - hit.x) * c - (Q.z - hit.z) * s > 0 ? 0.5 : -0.5) : 0;   // pieni lattia sille puolelle, jota tähdätään
+    return { id, x: +(hit.x + s * d + c * l).toFixed(3), y: hit.y + h - (lattia ? 0.2 : 0), z: +(hit.z + c * d - s * l).toFixed(3), rot: lattia ? 0 : hit.rot };
+  }
   canAfford(id) {
     const pc = PIECES.find((p) => p.id === id);
     return !pc || Object.entries(pc.cost).every(([k, n]) => this.g.inv.count(k) >= n);
@@ -394,7 +429,7 @@ export class BuildSystem {
   }
 
   // ---------- kantavuus ----------
-  mat(id) { return WOOD[BP[id]?.wood] || WOOD.puu; }
+  mat(id) { const w = WOOD[BP[id]?.wood] || WOOD.puu; return BP[id]?.lyhyt ? { v: w.v / 2, h: w.h / 2 } : w; }
   grounded(id, x, y, z, rot) {
     const E = this.extent(id, x, y, z, rot);
     for (const [qx, qz] of [[E.x0 + 0.1, E.z0 + 0.1], [E.x1 - 0.1, E.z0 + 0.1], [E.x0 + 0.1, E.z1 - 0.1], [E.x1 - 0.1, E.z1 - 0.1], [x, z]]) if (this.T.height(qx, qz) >= y - 0.35) return true;
@@ -499,6 +534,7 @@ export class BuildSystem {
     const id = this.g.buildSel;
     if (!active || !id) { this.hideGhost(); this.showHud(null); return false; }
     this.g.ui.prompt('');
+    if (inp.consume('Mitta') && toinenPituus(id)) { this.g.buildSel = toinenPituus(id); this.g.sfx.uiSound?.('naps', 0.3); return true; }
     const A = this.aim();
     if (!A) { this.hideGhost(); this.showHud({ id, msg: 'Liian kaukana', bad: true }); if (inp.consume('KeyX')) this.removeAimed(); return true; }
     const S = this.snap(id, A);
@@ -552,12 +588,12 @@ export class BuildSystem {
     const pct = o.st != null ? Math.round(o.st * 100) : null;
     const cost = Object.entries(pc.cost).map(([k, n]) => { const h = inv.count(k); return `<span class="${h >= n ? 'ok' : 'no'}">${ITEMS[k]?.name || k} ${Math.min(h, 999)} / ${n}</span>`; }).join('');
     const status = o.reason || o.msg;
-    const key = [o.id, o.S?.rot ?? this.rot, free, pct, status, cost, o.aimed?.id, ...['lyo', 'vapaa', 'pura', 'suojaa'].map(vihjeSana)].join('|');
+    const key = [o.id, o.S?.rot ?? this.rot, free, pct, status, cost, o.aimed?.id, ...['lyo', 'vapaa', 'pura', 'suojaa', 'mitta'].map(vihjeSana)].join('|');
     if (key === this.hudKey) return;
     this.hudKey = key; el.classList.remove('hidden');
     const kanto = pct != null && STRUCTURAL.has(o.id) ? `<div class="kh${pct <= 0 ? ' no' : ''}"><span>Kantavuus ${Math.max(0, pct)} %</span><div class="palkki" style="--p:${Math.max(0, pct)}%"><i style="background:#${stabColor(o.st).toString(16).padStart(6, '0')}"></i></div></div>` : '';
     el.innerHTML = `<b>${pc.name}</b><div class="kh"><span>${Math.round(o.S?.rot ?? this.rot)}°, ${free ? 'vapaa sijoitus' : 'ruudukossa'}</span></div>${kanto}<div class="kh">${cost}</div>${status ? `<div class="kh no">${status}</div>` : ''}`
-      + keyRow([['Aseta', vihje('lyo')], ['Kierrä', 'WHEEL'], ['Vaihda pala', 'Shift+WHEEL'], ['Vapaa sijoitus', vihje('vapaa')], [`Pura${o.aimed ? ' ' + this.name(o.aimed.id).toLowerCase() : ''}`, vihje('pura')], ['Valikko', vihje('suojaa')]]);
+      + keyRow([['Aseta', vihje('lyo')], ['Kierrä', 'WHEEL'], ['Vaihda pala', 'Shift+WHEEL'], ...(toinenPituus(o.id) ? [[`Pituus ${pc.lyhyt ? '2 m' : '1 m'}`, vihje('mitta')]] : []), ['Vapaa sijoitus', vihje('vapaa')], [`Pura${o.aimed ? ' ' + this.name(o.aimed.id).toLowerCase() : ''}`, vihje('pura')], ['Valikko', vihje('suojaa')]]);
   }
 
   removeAimed() {

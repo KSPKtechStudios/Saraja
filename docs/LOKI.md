@@ -2,6 +2,12 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
+## 2026-12-24 — Lankkulattia, 1 m:n osat ja jatkuvat portaat (julkaisematon, ohjeet 383-384)
+- `src/lattia.js`: yläpinta maalattu kokonaan (100 x 100 px), kaksi lattiaa ja peilaukset, 1 m:n lattiat samassa tekstuurissa.
+- Portaiden jalat poistettu. Sivulankku on suunnikas ruudun reunasta reunaan, ja siksak toistuu 4 m:n (z + y) välein, joten peräkkäiset portaat jatkuvat saumatta.
+- `portaanJatko` (`src/builds.js`): tähtäys portaiden yläosaan asettaa seuraavat portaat (samaan suuntaan käännettynä) tai lattian jatkoksi.
+- Lyhyet palat: tunnus on pitkän palan tunnus + `1` (`PIECES`-kenttä `lyhyt`, `LYHYET` tiedostossa `src/builds.js`). 1 m:n ruudukko ja puolikas kantavuuden menetys, joten metreissä kantavuus on sama kuin pitkällä. Pitkä pylväs osuu 1 m:n ruudukkoon, kun kohdassa on lyhyen palan pää.
+
 ## 2026-12-24 — Orren ja portaiden mallit (julkaisematon, ohje 382)
 - `src/orsi.js`: kolme muotoa, 185 kolmiota, sama pinta kuin tukipylväässä (`maalaaRunko`). Päät jatkuvat 7 cm yli ruudun naapurin sisään.
 - `src/portaat.js`: 860 kolmiota ja oma tekstuuri. Ensimmäinen versio oli tehty samoista pyöreistä rungoista kuin pylväs, eikä se erottunut siitä.

@@ -39,6 +39,13 @@ export const PIECES = [
   { id: 'nuotio', cat: 4, name: 'Nuotio', cost: { puu: 5, kivi: 3 }, desc: 'Lämmin, valoisa ja hiisien inhoama. Palaa yhden yön, jos puita riittää.', spec: { saa: 3, luja: 4, ika: 'Pitkä' } },
   { id: 'aita', cat: 4, name: 'Riukuaita', cost: { puu: 1 }, desc: 'Vinoon ladottuja riukuja. Pitää lehmät pihassa, hiisiä ei.', spec: { kanto: 50, saa: 2, luja: 1, ika: 'Lyhyt' } },
 ];
+// Lyhyet versiot (1 m) samoista paloista: tunnus on pitkän palan tunnus + 1. Valikossa ne ovat samassa kortissa pituusvalinnan takana.
+for (const [id, name] of [['lattia', 'Pieni lankkulattia'], ['kivilattia', 'Pieni kiveys'], ['portaat', 'Lyhyet portaat'], ['pylvas', 'Lyhyt tukipylväs'], ['palkki', 'Lyhyt orsi'], ['honkapylvas', 'Lyhyt honkapylväs'],
+  ['honkaorsi', 'Lyhyt honkaorsi'], ['seina', 'Kapea hirsiseinä'], ['honkaseina', 'Kapea honkahirsiseinä'], ['kiviseina', 'Kapea kivimuuri'], ['aita', 'Lyhyt riukuaita']]) {
+  const p = PIECES.find((q) => q.id === id); PIECES.push({ ...p, id: id + '1', base: undefined, lyhyt: id, name, cost: Object.fromEntries(Object.entries(p.cost).map(([k, n]) => [k, Math.ceil(n / 2)])) });
+}
+// sama pala toisessa pituudessa, tai null
+export const toinenPituus = (id) => { const p = PIECES.find((q) => q.id === id); return p?.lyhyt || PIECES.find((q) => q.lyhyt === id)?.id || null; };
 // Vanhan kansan rakentamisuskomuksia (vaihtuvat rakennusvalikon alareunassa)
 export const BUILD_LORE = [
   'Nurkkakiven alle pantiin hopearaha. Toi onnea taloon.',

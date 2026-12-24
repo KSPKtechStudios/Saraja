@@ -4,7 +4,7 @@
 // alapuolella). Ulkoasu ja ruudukko ovat samat kuin valikoissa (index.html: .ui): otsikko, osastot ja palat alkavat
 // vasemmalta linjalta, ja alarivillä on vaihtuva vanhan kansan rakentamisuskomus.
 import * as THREE from 'three';
-import { PIECES, BUILD_CATS, BUILD_LORE, WOOD, pieceWood } from './building.js';
+import { toinenPituus, PIECES, BUILD_CATS, BUILD_LORE, WOOD, pieceWood } from './building.js';
 import { BP } from './builds.js';
 import { ITEMS } from './inventory.js';
 import { itemIcon, renderIcon } from './itemicons.js';
@@ -20,7 +20,7 @@ const KUVAKULMA = { lattia: [Math.PI / 2, 0], kivilattia: [Math.PI / 2, 0], port
 
 const NON_STRUCT = ['tyopenkki', 'arkku', 'vuode', 'nuotio'];
 // kantavuus kerroksina / ulokepaloina puulaadun menetyksistä (builds.js computeStab)
-const stabOf = (p) => { const w = WOOD[pieceWood(p)]; return { up: Math.floor(1 / w.v + 1e-6), out: Math.floor(1 / w.h + 1e-6), mat: w.name }; };
+const stabOf = (p) => { const w = WOOD[pieceWood(p)], k = p.lyhyt ? 2 : 1; return { up: Math.floor(k / w.v + 1e-6), out: Math.floor(k / w.h + 1e-6), m: 2 / k, mat: w.name }; };
 const fmt = (v) => v.toFixed(1).replace('.', ',');
 
 // Palan mittapiirros: mallin laatikoiden särmät ortografisesti (edestä x–y, ylhäältä x–z)
@@ -56,6 +56,7 @@ export class BuildUI {
       <div class="sets">${kytkin('Ruudukko')}<button class="kyt"><span></span><span class="askel"><u></u><u></u><u></u></span></button>${kytkin('Kantavuusvärit')}${kytkin('3D-kuvat')}</div></div>
       <div class="osa det"><div class="ots"><span></span><div class="vtog"><button data-m="0">Mitat</button><button data-m="1">3D</button></div></div>
         <div class="pv"><canvas class="plan"></canvas><canvas class="v3d"></canvas></div>
+        <div class="mitta"><span>Pituus</span><div class="vtog"><button data-p="0">2 m</button><button data-p="1">1 m</button></div></div>
         <p class="ds"></p><div class="kd"></div><div class="spec"></div><div class="need"></div></div>
       <div class="ali"></div>
       <div class="keys">${keyRow([['Valitse pala', 'LMB'], ['Rakenna heti', '2×+LMB']])}</div>`;
@@ -70,7 +71,9 @@ export class BuildUI {
     linjaan($('.pal .ots span')); this.tabEls.forEach((el) => linjaan(el.firstChild));
     // mittakuva / pyörivä 3D-malli (valinta muistetaan)
     this.view = +(localStorage.getItem('saraja-build-view') || 0);
-    this.togs = [...root.querySelectorAll('.vtog button')];
+    this.togs = [...root.querySelectorAll('.ots .vtog button')];
+    this.mitta = $('.mitta'); this.mitat2 = [...this.mitta.querySelectorAll('button')];
+    this.mitat2.forEach((b) => b.addEventListener('click', () => { const p = PIECES[this.sel]; if (!!p.lyhyt === (b.dataset.p === '1')) return; this.valitse(toinenPituus(p.id)); }));
     this.togs.forEach((b) => b.addEventListener('click', () => {
       this.view = +b.dataset.m; try { localStorage.setItem('saraja-build-view', this.view); } catch { /* */ }
       this.snd('klikkaus'); this.render();
@@ -88,8 +91,8 @@ export class BuildUI {
     this.cards = PIECES.map((p, i) => {
       const el = document.createElement('button'); el.className = 'card';
       el.innerHTML = `<canvas class="ic"></canvas><span class="nm">${p.name}</span><span class="cost">${Object.entries(p.cost).map(([k, n]) => `<span data-k="${k}" title="${ITEMS[k]?.name || k}"><canvas class="ic"></canvas>${n}</span>`).join('')}</span>`;
-      el.addEventListener('click', () => { if (this.sel !== i) { this.sel = i; this.snd('klikkaus'); this.render(); } });
-      el.addEventListener('dblclick', () => { this.sel = i; this.choose(); });
+      el.addEventListener('click', () => { const q = PIECES[this.sel]; if (this.sel !== i && q.lyhyt !== p.id) this.valitse((q.lyhyt && toinenPituus(p.id)) || p.id); });
+      el.addEventListener('dblclick', () => { if (PIECES[this.sel].lyhyt !== p.id) this.sel = i; this.choose(); });
       this.pieces.appendChild(el); return el;
     });
     root.querySelectorAll('button:not(.rivi)').forEach((el) => el.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') this.snd('naps'); }));
@@ -98,6 +101,7 @@ export class BuildUI {
     onSkin(() => { this.sc = 0; if (this.open) { this.layout(); this.render(); } });
   }
 
+  valitse(id) { this.sel = PIECES.findIndex((p) => p.id === id); this.snd('klikkaus'); this.render(); }
   snd(name) {
     const t = performance.now();
     if (name === 'naps') { if (t - (this.lastNaps || 0) < 90) return; this.lastNaps = t; }
@@ -199,7 +203,7 @@ export class BuildUI {
     const inv = this.g.inv, p = PIECES[this.sel], B = this.g.builds, cls = (el, c, v) => el.classList.toggle(c, !!v);
     this.tabEls.forEach((el, i) => el.setAttribute('aria-selected', i === this.cat));
     this.cards.forEach((el, i) => {
-      const q = PIECES[i], vis = q.cat === this.cat; el.style.display = vis ? '' : 'none'; cls(el, 'on', i === this.sel);
+      const q = PIECES[i], vis = q.cat === this.cat && !q.lyhyt; el.style.display = vis ? '' : 'none'; cls(el, 'on', i === this.sel || p.lyhyt === q.id);
       if (!vis) return;
       cls(el, 'poor', !Object.entries(q.cost).every(([k, n]) => inv.count(k) >= n));
       this.drawPiece(el.firstChild, q.id);
@@ -210,6 +214,7 @@ export class BuildUI {
     D.nm.textContent = p.name; linjaan(D.nm);
     D.sub.textContent = `${struct ? S.mat : 'Kaluste, ' + S.mat.toLowerCase()}. Koko ${fmt(P.hi.x - P.lo.x)} × ${fmt(P.hi.z - P.lo.z)} × ${fmt(P.hi.y - P.lo.y)} m.`;
     this.drawPlan(p.id);
+    this.mitta.style.display = toinenPituus(p.id) ? '' : 'none'; this.mitat2.forEach((b) => cls(b, 'on', !!p.lyhyt === (b.dataset.p === '1')));
     cls(D.pv, 'm3d', this.view);
     this.togs.forEach((b) => cls(b, 'on', +b.dataset.m === this.view));
     if (this.view) this.start3d(p.id);
@@ -217,7 +222,7 @@ export class BuildUI {
     const sp = p.spec || {}, kg = (v) => v >= 1000 ? `${fmt(v / 1000)} t` : `${v} kg`;
     const row = (a, b) => `<div><span>${a}</span><b>${b}</b></div>`;
     const pips = (v) => `<i class="niitit">${[0, 1, 2, 3, 4].map((j) => `<u class="${j < v ? 'on' : ''}"></u>`).join('')}</i>`;
-    D.spec.innerHTML = (struct && sp.kanto ? row('Kantokyky', kg(sp.kanto)) + row('Kantaa ylös', `${S.up} kerrosta, ${S.up * 2} m`) + row('Kantaa ulos', `${S.out} palaa, ${S.out * 2} m`) : row('Kantavuus', 'Ei kantava osa'))
+    D.spec.innerHTML = (struct && sp.kanto ? row('Kantokyky', kg(sp.kanto)) + row('Kantaa ylös', `${S.up} kerrosta, ${S.up * S.m} m`) + row('Kantaa ulos', `${S.out} palaa, ${S.out * S.m} m`) : row('Kantavuus', 'Ei kantava osa'))
       + row('Käyttöikä', sp.ika || '-') + row('Sään kesto', pips(sp.saa || 0)) + row('Lujuus', pips(sp.luja || 0));
     D.need.innerHTML = Object.entries(p.cost).map(([k, n]) => {
       const have = inv.count(k);

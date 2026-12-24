@@ -36,18 +36,19 @@ function maalaa(put) {
 }
 const P = (p, u, v) => ({ p, uv: [u / 64, 1 - v / 64] });
 // särmiö: a ja b vastakkaiset kulmat; joka tahko käyttää tekstuurin aluetta [u, v, leveys, korkeus]
-function pala([x0, y0, z0], [x1, y1, z1], sivu, paa = sivu, pysty = false) {   // pysty: syyt kulkevat korkeussuuntaan
+function pala([x0, y0, z0], [x1, y1, z1], sivu, paa = sivu) {
   const c = (i) => [i & 1 ? x1 : x0, i & 2 ? y1 : y0, i & 4 ? z1 : z0], T = [];
   for (const [f, t] of [[[0, 1, 3, 2], sivu], [[5, 4, 6, 7], sivu], [[2, 3, 7, 6], paa], [[1, 0, 4, 5], paa], [[4, 0, 2, 6], sivu], [[1, 5, 7, 3], sivu]]) {
-    const [u, v, w, h] = t, Q = pysty && t === sivu ? [P(c(f[0]), u, v), P(c(f[1]), u, v + h), P(c(f[2]), u + w, v + h), P(c(f[3]), u + w, v)] : [P(c(f[0]), u, v + h), P(c(f[1]), u + w, v + h), P(c(f[2]), u + w, v), P(c(f[3]), u, v)];
+    const [u, v, w, h] = t, Q = [P(c(f[0]), u, v + h), P(c(f[1]), u + w, v + h), P(c(f[2]), u + w, v), P(c(f[3]), u, v)];
     T.push([Q[0], Q[1], Q[2]], [Q[0], Q[2], Q[3]]);
   }
   return ulos(T);
 }
-// sivulankku: reunat ovat maan ja ylätason suuntaiset, joten lankku seisoo tukevasti ja päättyy siististi
-function sivulankku(s) {
-  const K = [[-1, 0], [YLA - KORK > 1 ? -1 : KORK - YLA, 0], [1, 1 + YLA - KORK], [1, 1.985], [1.985 - YLA, 1.985], [-1, YLA - 1]], T = [];
-  const uv = ([z, y]) => [(z + y + 1) * Math.SQRT1_2 * PX, 0.3 + 15.4 * Math.min(1, Math.max(0, (z + YLA - y) / KORK))];
+// Sivulankku on suunnikas ruudun reunasta reunaan: seuraavat portaat (2 m eteen ja 2 m ylös) jatkuvat siitä saumatta, myös
+// siksak, koska 4 m (z + y) on tasan 128 px. Alapää jatkuu 12 cm lattian tai maan sisään.
+function sivulankku(s, z1) {
+  const K = [[-1, YLA - KORK - 1], [z1, z1 + YLA - KORK], [z1, z1 + YLA], [-1, YLA - 1]], T = [];
+  const uv = ([z, y]) => [(z + y + 1) * 32, 0.3 + 15.4 * Math.min(1, Math.max(0, (z + YLA - y) / KORK))];
   for (const x of [X0, X1]) for (let i = 1; i < K.length - 1; i++) { const t = [K[0], K[i], K[i + 1]].map((q) => P([x, q[1], q[0]], ...uv(q))); T.push(x === X1 ? t : [t[0], t[2], t[1]]); }
   for (let i = 0; i < K.length; i++) {
     const a = K[i], b = K[(i + 1) % K.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]) * PX, Q = [P([X0, a[1], a[0]], 0, 45), P([X0, b[1], b[0]], L, 45), P([X1, b[1], b[0]], L, 48.5), P([X1, a[1], a[0]], 0, 48.5)];
@@ -74,18 +75,17 @@ function askelma(k) {
   }
   return out;
 }
-function geo() {
-  const T = [...sivulankku(1), ...sivulankku(-1)];
-  for (let k = 0; k < 8; k++) T.push(...askelma(k));
-  for (const s of [-1, 1]) T.push(...pala([s * 0.8 - 0.055, 0, 0.8], [s * 0.8 + 0.055, 1.86, 0.91], [0, 44.2, 93, 5.6], [1, 53, 10, 10], true));   // veistetyt jalat yläpään alla
-  T.push(...pala([-0.8, 0.62, 0.91], [0.8, 0.8, 0.955], [0, 16.3, 64, 13.4], [0, 45, 64, 3]));   // poikkilauta
-  return flatGeo(T);
+// n = askelmia: 8 (2 m ylös) tai 4 (1 m ylös)
+function geo(n) {
+  const T = [...sivulankku(1, n / 4 - 1), ...sivulankku(-1, n / 4 - 1)];
+  for (let k = 0; k < n; k++) T.push(...askelma(k));
+  return flatGeo(T).translate(0, 0, 1 - n / 8);
 }
 let _g = null, _m = null;
-export function makePortaat() {
-  if (!_g) { _g = geo(); const map = pixelTex(maalaa); map.generateMipmaps = true; map.minFilter = THREE.NearestMipmapLinearFilter; _m = new THREE.MeshLambertMaterial({ map }); }
-  const m = new THREE.Mesh(_g, _m); m.castShadow = m.receiveShadow = true; m.name = 'portaat';
-  m.userData.osat = [...Array.from({ length: 8 }, (_, k) => [-1, 0.25 * k + 0.165, -1 + 0.25 * k, 1, 0.25 * (k + 1), -0.75 + 0.25 * k]), ...[-0.8, 0.8].map((x) => [x - 0.055, 0, 0.8, x + 0.055, 1.86, 0.91])];
+export function makePortaat(n = 8) {
+  if (!_g) { _g = { 8: geo(8), 4: geo(4) }; const map = pixelTex(maalaa); map.generateMipmaps = true; map.minFilter = THREE.NearestMipmapLinearFilter; _m = new THREE.MeshLambertMaterial({ map }); }
+  const m = new THREE.Mesh(_g[n], _m); m.castShadow = m.receiveShadow = true; m.name = 'portaat';
+  m.userData.osat = Array.from({ length: n }, (_, k) => [-1, 0.25 * k + 0.165, 0.25 * k - n / 8, 1, 0.25 * (k + 1), 0.25 * (k + 1) - n / 8]);
   return m;
 }
 // joka toinen portaikko on peilikuva
