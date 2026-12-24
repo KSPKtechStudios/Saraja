@@ -2,11 +2,10 @@
 
 Ajo:  python tools/ui_draw.py [nimi ...]        (OUT = kohdekansio, oletus assets/ui)
 
-Periaate: tasainen tumma pinta, yksi korostusväri ja paljon tyhjää. Ei kehyksiä, kultaa eikä roikkuvia koristeita; ainoa
-koriste on hillitty hannunvaakuna muutamassa kohdassa. Kivet, tuohi ja rakennuspalat ovat karkeita särmikkäitä muotoja,
-joiden jokainen tahko on yksi tasainen väri (valo ylävasemmalta). K = 2 taidepikseliä käyttöliittymän yksikköä kohden.
+Periaate: valikoissa ei ole paneeleita eikä kehyksiä, joten kuvina ovat vain itse esineet. Kivet, tuohi ja rakennuspalat
+ovat karkeita särmikkäitä muotoja, joiden jokainen tahko on yksi tasainen väri (valo ylävasemmalta). K = 2 taidepikseliä käyttöliittymän yksikköä kohden.
 Kartan paperi ja puukepit (kartta.webp, rulla.webp) ovat Blender-malleista: arkisto/ui-093/tools.
-Aiemmat ulkoasut: arkisto/ui-vanha ja arkisto/ui-093.
+Aiemmat ulkoasut: arkisto/ui-vanha, arkisto/ui-093 ja arkisto/ui-102 (paneelien ja koristeiden piirto).
 """
 import math
 import os
@@ -138,48 +137,6 @@ class Art:
         Image.fromarray(out).save(f, lossless=True, quality=100, method=6)
         n = len(np.unique(self.c[self.on].reshape(-1, 3), axis=0)) if self.on.any() else 0
         print(name, (self.w, self.h), n, 'väriä', os.path.getsize(f), 'tavua')
-
-
-# ---------- paneeli ----------
-TAUSTA, REUNA, VIIVA, MERKKI = (hexes(h)[0] for h in ('1b1715', '2f2823', '3b322b', '75614a'))   # pinta, reunaviiva, jakoviiva, koriste
-VAAKUNA = ['..##.....##..', '.#..#...#..#.', '#...#...#...#', '.#..#...#..#.', '..#########..', '....#...#....', '....#...#....', '....#...#....', '..#########..',
-           '.#..#...#..#.', '#...#...#...#', '.#..#...#..#.', '..##.....##..']   # hannunvaakuna
-
-PANELS = {   # nimi: (leveys, korkeus, jakoviivan korkeus, koriste: 'viiva' = viivan keskellä, 'ala' = alareunassa)
-    'valmistus': (120, 196, 108, 'viiva'), 'reppu': (120, 196, 100, 'viiva'), 'iso': (400, 190, 0, 'ala'), 'palat': (288, 196, 167, ''),
-    'tiedot': (142, 196, 0, ''), 'arkku': (164, 80, 0, ''), 'arkkureppu': (164, 104, 0, ''), 'merkki': (124, 116, 0, ''),
-}
-
-
-def panel(name):
-    W, H, line, orn = PANELS[name]
-    A = Art((W + 24) * 2, (H + 30) * 2)
-    x0, y0, w, h = 24, 28, W * 2, H * 2
-    for y in range(h):
-        for x in range(w):
-            c = min(x, w - 1 - x) + min(y, h - 1 - y)
-            if c >= 3:                                                         # viistetyt kulmat
-                A.px(x0 + x, y0 + y, REUNA if c == 3 or min(x, w - 1 - x, y, h - 1 - y) == 0 else TAUSTA)
-    cx = x0 + w // 2
-    if line:
-        A.rect(x0 + 16, y0 + line * 2, x0 + w - 16, y0 + line * 2 + 1, VIIVA)
-    if orn:
-        y = y0 + line * 2 if orn == 'viiva' else y0 + h - 22
-        if orn == 'viiva':
-            A.rect(cx - 13, y, cx + 13, y + 1, TAUSTA)
-        A.sprite(cx - 7, y - 6, VAAKUNA, {'#': MERKKI})
-    A.outline()
-    A.save(name)
-
-
-def cross():   # sulkemisnappi
-    A = Art(34, 34)
-    for i in range(16):
-        for t in range(3):
-            A.px(8 + i + t, 7 + i, LU[2])
-            A.px(25 - i - t, 7 + i, LU[2])
-    A.outline()
-    A.save('risti', (1, 2), 110)
 
 
 # ---------- tuohi ----------
@@ -588,8 +545,7 @@ def pieces2d():
     S.save('palat2d', (2, 3), 110)
 
 
-JOBS = {k: (lambda k=k: panel(k)) for k in PANELS}
-JOBS.update(risti=cross, tuohi=bark, seidat=stones, palat2d=pieces2d)
+JOBS = dict(tuohi=bark, seidat=stones, palat2d=pieces2d)
 
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)

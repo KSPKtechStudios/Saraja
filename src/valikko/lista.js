@@ -1,16 +1,17 @@
 // Valintalista päävalikkoon ja tauolle. Valittu rivi on kohdistettu painike, ja sen vieressä palaa pikseliliekki.
 // Hiiri, nuolet, W ja S sekä Tab siirtävät samaa valintaa. Enter ja välilyönti avaavat, Esc palaa.
 import { Liekki } from './liekki.js';
+import { linjaan } from '../menu.js';
 
 export const osa = (tag, luokka, ...sisalto) => { const e = document.createElement(tag); if (luokka) e.className = luokka; e.append(...sisalto.filter((x) => x != null)); return e; };
 
 export class Lista {
-  // kohdat: [{ id, nimi, ala (toinen rivi), aja, luokka, kentta (syöttökenttä painikkeen tilalla), paikka (elementti, johon rivi lisätään) }]
+  // kohdat: [{ id, nimi, ala (lisätieto toisella palstalla), aja, luokka, kentta (syöttökenttä painikkeen tilalla), paikka (alarivi, johon rivi lisätään) }]
   // esc: Esc-näppäimen toiminto; paalla(): kuunteleeko lista näppäimiä juuri nyt; aani: { selaa, paina }
   constructor({ kohdat, alku, esc, paalla, aani, nimi }) {
     Object.assign(this, { esc, paalla, aani }); this.el = osa('nav', 'lista'); this.el.setAttribute('aria-label', nimi); this.avattu = performance.now(); this.valittu = null;
     this.rivit = kohdat.map((k) => {
-      const l = new Liekki(), t = osa('span', 't', k.nimi), b = k.kentta || osa('button', '', t), e = k.kentta ? osa('label', 'rivi kentta', t, b) : b;
+      const l = new Liekki(), t = k.kentta ? osa('span', 't', k.nimi) : linjaan(osa('span', 't', k.nimi)), b = k.kentta || osa('button', '', t), e = k.kentta ? osa('label', 'rivi kentta', t, b) : b;
       if (!k.kentta) { b.type = 'button'; b.classList.add('rivi'); if (k.ala) b.append(osa('span', 'ala', k.ala)); b.addEventListener('click', () => this.aja(r)); }
       if (k.luokka) e.classList.add(k.luokka);
       e.prepend(l.cv); (k.paikka || this.el).append(e);
@@ -34,11 +35,12 @@ export class Lista {
     if (!this.paalla() || e.ctrlKey || e.metaKey || e.altKey) return;
     const l = this.rivit, i = l.indexOf(this.valittu), c = e.code, kirjoittaa = this.valittu.kentta;
     const askel = c === 'ArrowDown' || (c === 'KeyS' && !kirjoittaa) || (c === 'Tab' && !e.shiftKey) ? 1 : c === 'ArrowUp' || (c === 'KeyW' && !kirjoittaa) || (c === 'Tab' && e.shiftKey) ? -1 : 0;
-    if (askel) this.valitse(l[(i + askel + l.length) % l.length]);
+    const sivulle = this.valittu.paikka && !kirjoittaa ? (c === 'ArrowRight' ? 1 : c === 'ArrowLeft' ? -1 : 0) : 0;   // alarivin painikkeet ovat vierekkäin
+    if (sivulle) { if (l[i + sivulle]?.paikka) this.valitse(l[i + sivulle]); } else if (askel) this.valitse(l[(i + askel + l.length) % l.length]);
     else if (c === 'Enter' || c === 'NumpadEnter' || (c === 'Space' && !kirjoittaa)) { if (!e.repeat) this.aja(this.valittu); }
     else if (c === 'Escape' && this.esc) { if (!e.repeat) { this.aani.paina(); this.esc(); } }
     else return;
     e.preventDefault();
   }
-  pois() { removeEventListener('keydown', this.nappain); for (const r of this.rivit) r.l.pois(); this.el.remove(); }
+  pois() { removeEventListener('keydown', this.nappain); for (const r of this.rivit) { r.l.pois(); r.e.remove(); } this.el.remove(); }
 }

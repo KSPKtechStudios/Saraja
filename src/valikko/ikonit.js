@@ -92,3 +92,6 @@ export function kuvake(nimi, avattu) {
   }));
   c.putImageData(k, 0, 0); return cv;
 }
+// saavutuksen kuva: valikon luettelo ja pelissä avautuva ilmoitus käyttävät samaa
+const SAAVUTUKSEN_KUVA = { tervetuloa: 'joutsen', muinaismuistoja: 'hirvi', kvartsi: 'kvartsi' };
+export const saavutusKuva = (id, avattu) => kuvake(SAAVUTUKSEN_KUVA[id] || 'joutsen', avattu);

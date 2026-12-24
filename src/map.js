@@ -11,7 +11,8 @@
 import { vihje } from './nappaimet.js';
 import { BIOME, WORLD_RADIUS } from './terrain.js';
 import { artSprite, ART_SIZE, compassRose } from './mapart.js';
-import { installSkin, onSkin, fitUnit, skinVars, panelSkin, dprOf, blit, IMG, K, keyRow } from './uiskin.js';
+import { installSkin, onSkin, fitUnit, skinVars, dprOf, blit, IMG, K, keyRow, keyCap } from './uiskin.js';
+import { rivi } from './valikko/rivi.js';
 import { PAL, InkLayer, stretch } from './mapui.js';
 
 const CELL = 6;                                    // m / kartan solu
@@ -247,23 +248,23 @@ export class GameMap {
   // ---------- käyttöliittymä ----------
   build() {
     const root = this.root = document.createElement('div');
-    root.id = 'map'; root.className = 'ui hidden';
+    root.id = 'map'; root.className = 'ui vp hidden';
     const ic = (d) => `<svg viewBox="0 0 16 16"><path d="${d}" fill="none" stroke="currentColor" stroke-width="2" shape-rendering="crispEdges"/></svg>`;
     root.innerHTML = `<div class="mshade"></div><canvas class="mc"></canvas><canvas class="mrod"></canvas><canvas class="mrod"></canvas>
-      <button class="sulje" title="Sulje"></button>
-      <div class="mbtns"><button class="pikku" data-a="in" title="Lähemmäs">${ic('M8 3v10M3 8h10')}</button><button class="pikku" data-a="out" title="Kauemmas">${ic('M3 8h10')}</button><button class="pikku" data-a="me" title="Keskitä itseesi">${ic('M8 1v4M8 11v4M1 8h4M11 8h4M7 8h2')}</button></div>
+      <div class="mbtns"><button data-a="in" title="Lähemmäs">${ic('M8 3v10M3 8h10')}</button><button data-a="out" title="Kauemmas">${ic('M3 8h10')}</button><button data-a="me" title="Keskitä itseesi">${ic('M8 1v4M8 11v4M1 8h4M11 8h4M7 8h2')}</button></div>
       <div class="mcoord"></div>
-      <div class="keys">${keyRow([['Siirrä', 'LMB'], ['Zoomaa', 'WHEEL'], ['Uusi merkki', 'RMB']])}</div>
-      <div class="villa mpop hidden"><h2>Karttamerkki</h2><input class="mname" maxlength="24" placeholder="Anna merkille nimi">
+      <div class="ali"></div><div class="keys">${keyRow([['Siirrä', 'LMB'], ['Zoomaa', 'WHEEL'], ['Uusi merkki', 'RMB']])}</div>
+      <div class="osa mpop hidden"><div class="ots"><span>Karttamerkki</span></div><input class="mname" maxlength="24" placeholder="Anna merkille nimi">
         <div class="mtypes">${MARK_TYPES.map((t) => `<button class="kolo" data-t="${t}" title="${MARK_NAMES[t]}"><canvas></canvas></button>`).join('')}</div>
         <div class="mcols">${MARK_COLORS.map((c) => `<button data-c="${c}" style="background:${c}"></button>`).join('')}<label class="mcustom" title="Oma väri"><input type="color" value="#c0392b"><span>+</span></label></div>
-        <div class="macts"><button class="nappi" data-x="save">Tallenna</button><button class="pikku" data-x="del">Poista</button><button class="pikku" data-x="cancel">Peru</button></div></div>`;
+        <div class="macts"><button class="toim" data-x="save">Tallenna</button><button class="toim" data-x="del">Poista</button><button class="toim" data-x="cancel">Peru</button></div></div>`;
     installSkin();
     document.body.appendChild(root);
     this.cv = root.querySelector('.mc'); this.c2 = this.cv.getContext('2d');
     this.pop = root.querySelector('.mpop'); this.rods = [...root.querySelectorAll('.mrod')]; this.shade = root.querySelector('.mshade');
-    this.coord = root.querySelector('.mcoord'); this.keysEl = root.querySelector('.keys'); this.xbtn = root.querySelector('.sulje'); this.btns = root.querySelector('.mbtns');
-    this.xbtn.addEventListener('click', () => this.g.toggleMap(false));
+    this.coord = root.querySelector('.mcoord'); this.keysEl = root.querySelector('.keys'); 
+    const napit = this.napit = document.createElement('span'); napit.className = 'nappain';
+    this.xbtn = rivi('Sulje', { aja: () => this.g.toggleMap(false), perassa: napit }); root.querySelector('.ali').append(this.xbtn); this.btns = root.querySelector('.mbtns');
     addEventListener('resize', () => { if (this.open) this.resize(); });
     this.paper = this.makePaper(); this.ink = new InkLayer(this); this.art_ = document.createElement('canvas'); this.up = document.createElement('canvas');
     onSkin(() => { if (this.open) this.resize(); });
@@ -352,7 +353,7 @@ export class GameMap {
     this.pop.classList.add('hidden');
     if (v) {
       this.open = true; this.closing = 0;
-      this.keysEl.innerHTML = keyRow([['Siirrä', 'LMB'], ['Zoomaa', 'WHEEL'], ['Uusi merkki', 'RMB'], ['Sulje', vihje('kartta')]]);
+      this.napit.innerHTML = keyCap(vihje('kartta'));
       this.root.classList.remove('hidden', 'closing');
       const p = this.g.player.pos; this.view.x = p.x; this.view.z = p.z; this.openT = performance.now(); this.resize(); this.draw();
       return;
@@ -369,8 +370,8 @@ export class GameMap {
     this.P = Math.max(1.4, sc / 2);
     skinVars(root, sc);
     if (!IMG.kartta) { this.R = { x: 0, y: 0, w: 1, h: 1 }; this.aw = 0; return; }
-    const aw = this.aw = Math.floor((innerWidth / sc - 40) * K), ah = this.ah = Math.floor(Math.min(innerHeight / sc - 44, 300) * K);
-    const w = aw * ap, h = ah * ap, x = Math.round((innerWidth - w) / 2), y = Math.round((innerHeight - h) / 2 - sc);
+    const aw = this.aw = Math.floor((innerWidth / sc - 40) * K), ah = this.ah = Math.floor(Math.min(innerHeight / sc - 50, 300) * K);
+    const w = aw * ap, h = ah * ap, x = Math.round((innerWidth - w) / 2), y = Math.round((innerHeight - h) / 2 - sc * 9);   // alareunaan jää rivi: Sulje ja näppäimet
     this.R = { x, y, w, h };
     this.cv.width = Math.round(w * dpr); this.cv.height = Math.round(h * dpr);
     this.art_.width = aw; this.art_.height = ah;
@@ -388,7 +389,6 @@ export class GameMap {
     const px = (u) => u * sc;
     at(this.btns, { left: x + w - px(33), top: y + h - px(56) });
     at(this.coord, { left: x + w / 2, top: y + h - px(15) });
-    panelSkin(this.pop, 'merkki', sc);
   }
   zoomAt(sx, sy, f) {
     const w = this.toWorld(sx, sy);

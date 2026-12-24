@@ -1,5 +1,5 @@
 // Saavutukset: avataan kerran (tallessa selaimessa), avautuessa ruudun yläreunaan liukuu ilmoitus ja soi ääni.
-import { achIcon, cloneCv, place, pxDev } from './logo.js';
+import { saavutusKuva } from './valikko/ikonit.js';
 
 export const ACHIEVEMENTS = [
   { id: 'tervetuloa', name: 'Tervetuloa Sarajaan', desc: 'Saavuit saarelle tyhjin käsin.' },
@@ -15,11 +15,6 @@ export class Achievements {
     try { this.got = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { this.got = {}; }
     this.queue = [];
     this.el = document.getElementById('ach');
-    // saavutuksen oma kuvake (joutsen, hirvi, tuli ja vesi, kvartsi...) samassa pikselikoossa kuin valikon koristeet
-    this.iconId = 'tervetuloa';
-    const icon = () => { const ic = this.el.querySelector('.ach-icon'); ic.innerHTML = ''; ic.append(place(cloneCv(achIcon(this.iconId, Math.round(44 / (pxDev() / (devicePixelRatio || 1)))).cv))); };
-    this.icon = icon;
-    icon(); addEventListener('resize', icon);
   }
   has(id) { return !!this.got[id]; }
   save() { try { localStorage.setItem(KEY, JSON.stringify(this.got)); } catch { /* ei tallennustilaa */ } }
@@ -40,17 +35,15 @@ export class Achievements {
     const a = this.queue.shift();
     if (!a) { this.busy = false; return; }
     this.busy = true;
-    this.iconId = a.id; this.icon();
+    this.el.querySelector('.ach-icon').replaceChildren(saavutusKuva(a.id, true));
     this.el.querySelector('.ach-name').textContent = a.name;
     this.el.querySelector('.ach-desc').textContent = a.desc;
     this.el.classList.remove('hidden', 'out');
     void this.el.offsetWidth;
     this.el.classList.add('in');
-    document.body.classList.add('ach-on');
     this.g.sfx.uiSound('saavutus', this.g.sfx.ACH_VOL);
     setTimeout(() => {
       this.el.classList.replace('in', 'out');
-      document.body.classList.remove('ach-on');
       setTimeout(() => { this.el.classList.add('hidden'); this.next(); }, 700);
     }, SHOW_MS);
   }

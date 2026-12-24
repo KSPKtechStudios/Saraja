@@ -68,6 +68,7 @@ const LOAD_TIPS = [
 import { Post } from './post.js';
 import { A as AS, aseta, onAsetus, vaihdaKevyt, EFEKTIT, VARJOT, RUOHO, NAKYVYYS } from './asetukset.js';
 import { vihje, vihjeSana, tayta } from './nappaimet.js';
+import { keyCap } from './uiskin.js';
 import { Grass } from './grass.js';
 import { wind, windState, grassPhase, updateTrail, trail, updateTrample, trampleMap } from './materials.js';
 import { loadTreeModels } from './models.js';
@@ -399,7 +400,7 @@ class Game {
     const lg = el.querySelector('.lslogo'); lg.innerHTML = ''; lg.append(makeLogo(0.62, 3.2));
     const tips = LOAD_TIPS.slice().sort(() => Math.random() - 0.5);
     let ti = 0;
-    const showTip = () => { tipEl.innerHTML = '<b>VINKKI</b>'; tipEl.append(tayta(tips[ti++ % tips.length])); };
+    const showTip = () => { tipEl.innerHTML = '<b>Vinkki</b>'; tipEl.append(tayta(tips[ti++ % tips.length])); };
     showTip();
     const tipTimer = setInterval(() => { tipEl.classList.add('fade'); setTimeout(() => { showTip(); tipEl.classList.remove('fade'); }, 700); }, 6500);
     el.classList.remove('out', 'dark'); void el.offsetWidth; el.classList.add('on');
@@ -508,13 +509,13 @@ class Game {
         vertexShader: 'void main(){ gl_Position = vec4(position.xy, 0.0, 1.0); }',
         fragmentShader: `uniform vec4 rect; uniform vec2 res; uniform float show;
           void main(){
-            vec2 p = gl_FragCoord.xy / res, q = (p - 0.5) * vec2(res.x / res.y, 1.0);
-            float a = 0.66 + 0.26 * smoothstep(0.3, 1.0, length(q));
-            vec3 col = vec3(0.012, 0.009, 0.007);
+            vec2 p = gl_FragCoord.xy / res;
+            float a = mix(0.80, 0.50 + 0.30 * smoothstep(0.10, 0.27, abs(p.x - 0.5)), show);   // tekstien alla tummempi kuin hahmon ympärillä
+            vec3 col = vec3(0.031, 0.031, 0.035);
             vec2 c = vec2((rect.x + rect.z) * 0.5, mix(rect.y, rect.w, 0.58));
             vec2 d = (p - c) * vec2(res.x / res.y, 1.0);
             float g = exp(-dot(d, d) * 9.0) * show;                       // lämmin hehku hahmon takana
-            col += vec3(0.20, 0.085, 0.03) * g; a -= 0.12 * g;
+            col += vec3(0.10, 0.05, 0.02) * g;
             vec2 f = (p - vec2(c.x, rect.y + (rect.w - rect.y) * 0.03)) * vec2(res.x / res.y * 5.0, 22.0);
             a += 0.3 * exp(-dot(f, f)) * show;                            // varjo jalkoihin
             gl_FragColor = vec4(col, clamp(a, 0.0, 0.94));
@@ -554,7 +555,7 @@ class Game {
   onLockChange(locked) {
     if (!locked && (this.invOpen || this.mapOpen || this.buildOpen)) return;   // reppu, kartta tai rakennusvalikko avattiin: ei taukoa
     if (!locked && this.dev && this.dev.open) return; // työkalut auki: ei taukoa
-    if (!locked && this.state === 'play' && !this.input.noLock) { this.paused = true; this.ui.showPause(true); this.save(); }
+    if (!locked && this.state === 'play' && !this.input.noLock) { this.paused = true; if (!this.ui.voitto) this.ui.showPause(true); this.save(); }
     if (locked) { this.paused = false; this.ui.showPause(false); }
   }
 
@@ -1235,7 +1236,7 @@ class Game {
     }
 
     let prompt = '';
-    const E_ = `<b>[${vihjeSana('kayta')}]</b>`, L_ = vihjeSana('lyo'), H_ = `<b>[${L_ === 'hiiren vasen' ? 'Hiiri' : L_}]</b>`;
+    const E_ = keyCap(vihje('kayta')), H_ = keyCap(vihje('lyo'));
     if (nylj) { const n = Math.round(this.nylky.progress * 100); prompt = `${nylj.bird ? 'Kynitään' : 'Nyljetään'}: ${nylj.o.S ? nylj.o.S.name.toLowerCase() : 'jänis'}<i class="pbar" style="--p:${n}%"></i>`; }
     else if (focus?.kind === 'seita') prompt = focus.target.awake ? `${E_} Kuuntele: ${focus.target.god.name}` : `${E_} Herätä seita: <span style="color:${hex(focus.target.god.color)}">${focus.target.god.name}</span>`;
     else if (focus?.kind === 'pick') prompt = `${E_} Poimi ${{ lakka: 'lakat', mustikka: 'mustikat', vadelma: 'vadelmat', sieni: 'sienet', risu: 'risu', kelorisu: 'risu', pikkukivi: 'kivi', irtokivi: 'kivi' }[focus.target.type] || 'esine'}`;
@@ -1256,7 +1257,7 @@ class Game {
       prompt = st === 'cracked' ? (this.ui.selectedItem() === 'sarvikuokka' ? `${H_} Väännä kvartsi irti` : 'Kvartsi irtoaa sarvihakulla')
         : st === 'hot' ? (this.inv.countFill('tuohiastia', 'vesi') ? `${E_} Kaada vettä kuumaan kallioon` : 'Kallio on kuuma. Tarvitset vettä')
         : st === 'heating' ? `Kallio lämpenee, ${pct} %`
-        : `Kvartsia. <b>[${vihjeSana('nuotio')}]</b> Tee nuotio viereen`;
+        : `${keyCap(vihje('nuotio'))} Tee nuotio kvartsin viereen`;
     }
     else if (focus?.kind === 'fill') prompt = `${E_} Täytä tuohiastia vedellä`;
     else if (focus?.kind === 'chop') prompt = `${H_} Kaada puu`;
@@ -1420,7 +1421,7 @@ class Game {
       }
       this.lastBiome = this.biome;
     }
-    this.ui.info(`Päivä ${this.sky.day} · ${this.sky.timeName()} · ${cave.inside ? 'Luola' : BIOME_NAMES[this.biome]}`);
+    this.ui.info(cave.inside ? 'Luola' : BIOME_NAMES[this.biome], `Päivä ${this.sky.day}, ${this.sky.timeName().toLowerCase()}`);
     this.ui.bars(p);
     this.ui.inv(this.inv);
 

@@ -193,7 +193,7 @@ export class MiniMap {
     this.t = 0;
     this.layout();
     addEventListener('resize', () => this.layout());
-    const nayta = () => root.classList.toggle('poissa', !A.minikartta); nayta();
+    const nayta = () => { root.classList.toggle('poissa', !A.minikartta); this.paikka(); }; nayta();
     onAsetus((k) => { if (!k || k === 'hud') this.layout(); if (!k || k === 'minikartta') nayta(); });
   }
 
@@ -210,10 +210,15 @@ export class MiniMap {
     this.root.style.height = this.cv.style.height = H * K + 'px';
     this.root.style.setProperty('--k', K);
     this.frame = this.paintFrame(P);
-    const bl = document.getElementById('blessings');   // siunaukset kartan alle
-    if (bl) bl.style.top = touch ? '' : Math.round(4 + H * K + 10) + 'px';
+    this.paikka();
     this.placeFx();
     this.draw();
+  }
+
+  // paikan nimi, aika ja siunaukset (#info) keskitetään kartan alle, tai yläkulmaan, kun kartta on pois
+  paikka() {
+    if (!this.H) return;
+    const s = document.getElementById('hud').style; s.setProperty('--mm-ala', A.minikartta ? Math.round(4 + this.H * this.K + 8) + 'px' : '16px'); s.setProperty('--mm-lev', this.D * this.K + 'px');
   }
 
   // puukehys pronssisella sisälistalla, pronssilaatat ja ylhäällä maailmanmerkki

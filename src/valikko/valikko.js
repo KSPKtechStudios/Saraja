@@ -5,11 +5,11 @@ import { ACHIEVEMENTS } from '../achievements.js';
 import { BIOME_NAMES } from '../terrain.js';
 import { A } from '../asetukset.js';
 import { textMask, stoneText } from '../logo.js';
-import { fontsReady, pikseli } from '../menu.js';
+import { fontsReady, pikseli, linjaan } from '../menu.js';
 import { KUVAT } from './kuvat.js';
 import { Maisema } from './maisema.js';
 import { Lista, osa } from './lista.js';
-import { kuvake } from './ikonit.js';
+import { saavutusKuva } from './ikonit.js';
 
 const TEKIJAT = [
   ['Peli', 'KSPKtech Studios'],
@@ -19,16 +19,15 @@ const TEKIJAT = [
   ['Fontit', 'Cinzel ja EB Garamond, SIL OFL 1.1'],
   ['Tekniikka', 'three.js, MIT'],
 ];
-const SAAVUTUKSEN_KUVA = { tervetuloa: 'joutsen', muinaismuistoja: 'hirvi', kvartsi: 'kvartsi' };
 // taustan varjostus näkymittäin: kuva himmenee tekstin alta, mutta ei koskaan peity
-const VARJOT = { alku: { voima: 0.82, leveys: 0.85, himmea: 0 }, sivu: { voima: 1, leveys: 1.2, himmea: 0.12 }, aset: { voima: 1.06, leveys: 1.5, himmea: 0.16 } };
+const VARJOT = { alku: { voima: 0.95, leveys: 0.95, himmea: 0 }, sivu: { voima: 1, leveys: 1.25, himmea: 0.08 }, aset: { voima: 1.04, leveys: 1.6, himmea: 0.1 } };
 
 export class Menu {
   constructor(game) {
     this.g = game; this.active = false; this.nakyma = null; this.muisti = null; this.tarkkuus = 1; this.saato = true;
     const $ = (id) => document.getElementById(id);
-    this.juuri = $('menu'); this.palsta = this.juuri.querySelector('.palsta'); this.logo = this.juuri.querySelector('h1'); this.sisus = this.juuri.querySelector('.sisus'); this.teksti = this.juuri.querySelector('.seloste');
-    this.juuri.querySelector('.versio').textContent = $('versio').textContent.replace('versio ', '');
+    this.juuri = $('menu'); this.palsta = this.juuri.querySelector('.palsta'); this.logo = this.juuri.querySelector('h1'); this.otsikko = this.juuri.querySelector('h2'); this.sisus = this.juuri.querySelector('.sisus'); this.ali = this.juuri.querySelector('.ali'); this.teksti = this.juuri.querySelector('.seloste');
+    this.versio = osa('p', 'pieni', $('versio').textContent.replace('versio', 'Versio'));
     this.maisema = new Maisema(game.renderer, KUVAT, (k) => this.seloste(k));
     // Selaimet sallivat äänen vasta ensimmäisen painalluksen jälkeen, joten äänikonteksti avataan silloin (ilman maailman ääniä)
     const heraa = () => { if (this.active) { game.sfx.init(false); game.sfx.menuMusic(true); } };
@@ -58,7 +57,7 @@ export class Menu {
   // ---------- tausta ----------
   get valmis() { return !!this.maisema.nyt || this.vika; }
   seloste(k) {   // kuvan nimi ja tieto näkyvät hetken aina, kun kuva vaihtuu
-    clearTimeout(this.selosteT); this.teksti.replaceChildren(osa('b', '', k.nimi), osa('p', '', ...k.tieto.split(/(\S+-\S+)/).map((x, i) => (i % 2 ? osa('span', '', x) : x))));   // yhdysmerkki ei katkaise riviä
+    clearTimeout(this.selosteT); this.teksti.replaceChildren(linjaan(osa('b', '', k.nimi)), osa('p', '', ...k.tieto.split(/(\S+-\S+)/).map((x, i) => (i % 2 ? osa('span', '', x) : x))));   // yhdysmerkki ei katkaise riviä
     this.kerrotaan = true; this.tausta();
     this.selosteT = setTimeout(() => { this.kerrotaan = false; this.tausta(); }, 15000);
   }
@@ -89,27 +88,29 @@ export class Menu {
   lahde(cont, siemen) { if (this.lahdossa) return; this.lahdossa = true; this.juuri.classList.add('lahtee'); setTimeout(() => { this.lahdossa = false; this.g.start(cont, siemen); }, cont ? 60 : 620); }
 
   // ---------- näkymät ----------
+  // Jokainen näkymä palauttaa otsikon, sisällön (osat), valintalistan ja alarivin. Alkunäkymässä otsikon paikalla on kivilogo.
   avaa(n) {
     this.lista?.pois(); if (this.nakyma && this.nakyma !== 'alku') this.muisti = this.nakyma;
-    this.nakyma = n; const { otsikko, osat = [], lista, alku, nimi } = this[n](), S = this.sisus;
-    S.className = 'sisus ' + n; S.replaceChildren(...(otsikko ? [osa('h2', '', otsikko)] : []), ...osat);
-    this.lista = new Lista({ kohdat: lista, alku, nimi: nimi || otsikko, esc: n === 'alku' ? null : () => this.avaa('alku'), paalla: () => this.active && !this.lahdossa && !this.g.ui.asetukset.auki, aani: this.aani });
-    S.append(this.lista.el); this.lista.kohdista(); this.tausta();
+    this.nakyma = n; const { otsikko = '', osat = [], lista, alarivi = [], pieni, alku, nimi } = this[n]();
+    this.palsta.className = 'palsta ' + n; linjaan(this.otsikko, otsikko).textContent = otsikko; this.sisus.replaceChildren(...osat); this.ali.replaceChildren(...(pieni ? [pieni] : []));
+    this.lista = new Lista({ kohdat: [...(lista || []), ...alarivi.map((k) => ({ ...k, paikka: this.ali }))], alku, nimi: nimi || otsikko, esc: n === 'alku' ? null : () => this.avaa('alku'), paalla: () => this.active && !this.lahdossa && !this.g.ui.asetukset.auki, aani: this.aani });
+    if (lista) this.sisus.append(this.lista.el); this.lista.kohdista(); this.tausta();
   }
+  get takaisin() { return { id: 'takaisin', nimi: 'Takaisin', aja: () => this.avaa('alku') }; }
   alku() {
     const t = this.tallennus(), M = (id) => () => this.avaa(id);
-    return { nimi: 'Päävalikko', alku: this.muisti || (t ? 'jatka' : 'uusi'), lista: [
-      ...(t ? [{ id: 'jatka', nimi: 'Jatka matkaa', ala: t, luokka: 'iso', aja: () => this.lahde(true) }] : []),
-      { id: 'uusi', nimi: 'Uusi tarina', luokka: t ? '' : 'iso', aja: M('uusi') },
+    return { nimi: 'Päävalikko', alku: this.muisti || (t ? 'jatka' : 'uusi'), pieni: this.versio, lista: [
+      ...(t ? [{ id: 'jatka', nimi: 'Jatka matkaa', ala: t, aja: () => this.lahde(true) }] : []),
+      { id: 'uusi', nimi: 'Uusi tarina', aja: M('uusi') },
       { id: 'saavutukset', nimi: 'Saavutukset', aja: M('saavutukset') },
       { id: 'asetukset', nimi: 'Asetukset', aja: () => this.g.ui.toggleSettings(true) },
+      { id: 'tekijat', nimi: 'Tekijät', aja: M('tekijat') },
       { id: 'hyvasti', nimi: 'Poistu', aja: () => this.poistu() },
-      { id: 'tekijat', nimi: 'Tekijät', luokka: 'pikku', aja: M('tekijat') },
     ] };
   }
   // Selain sulkee vain omaan ikkunaansa avatun pelin. Muuten kerrotaan, että välilehden voi sulkea.
   poistu() { window.close(); setTimeout(() => { if (!window.closed) this.avaa('hyvasti'); }, 150); }
-  hyvasti() { return { otsikko: 'Kiitos pelaamisesta', osat: [osa('p', '', 'Saraja jää odottamaan. Voit nyt sulkea välilehden.')], lista: [{ id: 'takaisin', nimi: 'Takaisin', aja: () => this.avaa('alku') }] }; }
+  hyvasti() { return { otsikko: 'Kiitos pelaamisesta', osat: [osa('p', '', 'Saraja jää odottamaan. Voit nyt sulkea välilehden.')], alarivi: [this.takaisin] }; }
   uusi() {
     const t = this.tallennus(), k = osa('input'); Object.assign(k, { type: 'text', maxLength: 24, autocomplete: 'off', spellcheck: false, placeholder: 'satunnainen' });
     return { otsikko: 'Uusi tarina', alku: t ? 'takaisin' : 'aloita',   // vanhaa tallennusta ei voi hukata pelkkää Enteriä painamalla
@@ -117,19 +118,17 @@ export class Menu {
       lista: [
         { id: 'siemen', nimi: 'Maailman siemen', kentta: k, aja: () => this.lista.valitse(this.lista.rivit.find((r) => r.id === 'aloita')) },
         { id: 'aloita', nimi: t ? 'Poista vanha ja aloita' : 'Aloita', aja: () => this.lahde(false, k.value) },
-        { id: 'takaisin', nimi: 'Takaisin', aja: () => this.avaa('alku') },
-      ] };
+      ], alarivi: [this.takaisin] };
   }
   saavutukset() {
-    const ach = this.g.ach, ul = osa('ul', 'saav'); let varma = false;
-    const tayta = () => ul.replaceChildren(...ACHIEVEMENTS.map((a) => {
-      const p = ach.got[a.id]; return osa('li', p ? '' : 'lukossa', kuvake(SAAVUTUKSEN_KUVA[a.id] || 'joutsen', !!p), osa('div', '', osa('b', '', a.name), osa('p', '', p ? `${a.desc} ${new Date(p).toLocaleDateString('fi-FI')}` : 'Ei vielä avattu.')));
+    const ach = this.g.ach; let varma = false;
+    const ul = osa('ul', 'saav', ...ACHIEVEMENTS.map((a) => {
+      const p = ach.got[a.id]; return osa('li', p ? '' : 'lukossa', saavutusKuva(a.id, !!p), osa('div', '', osa('b', '', a.name), osa('p', '', p ? `${a.desc} ${new Date(p).toLocaleDateString('fi-FI')}` : 'Ei vielä avattu.')));
     }));
-    tayta();
-    const nollaa = (r) => { if (varma) { ach.reset(); tayta(); } varma = !varma; r.t.textContent = varma ? 'Nollataanko varmasti?' : 'Nollaa saavutukset'; };   // toinen painallus nollaa
-    return { otsikko: 'Saavutukset', alku: 'takaisin', osat: [ul], lista: [{ id: 'takaisin', nimi: 'Takaisin', aja: () => this.avaa('alku') }, { id: 'nollaa', nimi: 'Nollaa saavutukset', luokka: 'pikku', aja: nollaa }] };
+    const nollaa = (r) => { if (varma) { ach.reset(); this.avaa('saavutukset'); return; } varma = true; r.t.textContent = 'Nollataanko varmasti?'; };   // toinen painallus nollaa
+    return { otsikko: 'Saavutukset', alku: 'takaisin', osat: [ul], alarivi: [this.takaisin, ...(Object.keys(ach.got).length ? [{ id: 'nollaa', nimi: 'Nollaa saavutukset', aja: nollaa }] : [])] };
   }
   tekijat() {
-    return { otsikko: 'Tekijät', osat: [osa('dl', '', ...TEKIJAT.flatMap(([a, b]) => [osa('dt', '', a), osa('dd', '', b)]))], lista: [{ id: 'takaisin', nimi: 'Takaisin', aja: () => this.avaa('alku') }] };
+    return { otsikko: 'Tekijät', osat: [osa('dl', '', ...TEKIJAT.flatMap(([a, b]) => [osa('dt', '', a), osa('dd', '', b)]))], alarivi: [this.takaisin] };
   }
 }

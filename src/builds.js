@@ -7,7 +7,8 @@
 //   tuettomat palat (putoamisanimaatio, aineet palautuvat).
 // Törmäykset: palat ovat akselinsuuntaisia laatikoita (vino kierto -> ympäröivä laatikko), joiden päällä voi kävellä
 // ja joiden läpi ei pääse (askel enintään 0,55 m, joten portaat nousevat).
-import { vihjeSana } from './nappaimet.js';
+import { vihje, vihjeSana } from './nappaimet.js';
+import { keyRow } from './uiskin.js';
 import * as THREE from 'three';
 import { PIECES, WOOD, pieceWood } from './building.js';
 import { ITEMS, CHEST_N, readCell, writeCell } from './inventory.js';
@@ -540,18 +541,14 @@ export class BuildSystem {
     const pc = PIECES.find((p) => p.id === o.id), inv = this.g.inv;
     const free = !this.snapEnabled || this.g.input?.down('Vapaa');
     const pct = o.st != null ? Math.round(o.st * 100) : null;
-    const cost = Object.entries(pc.cost).map(([k, n]) => { const h = inv.count(k); return `<span class="${h >= n ? 'ok' : 'no'}">${n} ${ITEMS[k]?.name || k} <i>(${h})</i></span>`; }).join(' ');
+    const cost = Object.entries(pc.cost).map(([k, n]) => { const h = inv.count(k); return `<span class="${h >= n ? 'ok' : 'no'}">${ITEMS[k]?.name || k} ${Math.min(h, 999)} / ${n}</span>`; }).join('');
     const status = o.reason || o.msg;
     const key = [o.id, o.S?.rot ?? this.rot, free, pct, status, cost, o.aimed?.id, ...['lyo', 'vapaa', 'pura', 'suojaa'].map(vihjeSana)].join('|');
     if (key === this.hudKey) return;
     this.hudKey = key; el.classList.remove('hidden');
-    const iso = (id) => { const s = vihjeSana(id).replace('hiiren ', ''); return s[0].toUpperCase() + s.slice(1); };
-    const col = pct == null ? '#aaa' : '#' + stabColor(o.st).toString(16).padStart(6, '0');
-    el.innerHTML = `<div class="bh-top"><b>${pc.name}</b><span>${Math.round(o.S?.rot ?? this.rot)}°</span><span>${free ? 'Vapaa' : 'Ruudukko'}</span></div>
-      ${pct != null && STRUCTURAL.has(o.id) ? `<div class="bh-stab"><span>Kantavuus</span><div class="bar"><i style="width:${Math.max(0, pct)}%;background:${col}"></i></div><b style="color:${col}">${Math.max(0, pct)} %</b></div>` : ''}
-      <div class="bh-cost">${cost}</div>
-      ${status ? `<div class="bh-bad">${status}</div>` : ''}
-      <div class="bh-keys"><span><b>${iso('lyo')}</b> aseta</span><span><b>Rulla</b> kierrä</span><span><b>Shift+rulla</b> vaihda</span><span><b>${iso('vapaa')}</b> vapaa</span><span><b>${iso('pura')}</b> pura${o.aimed ? ' ' + this.name(o.aimed.id).toLowerCase() : ''}</span><span><b>${iso('suojaa')}</b> valikko</span></div>`;
+    const kanto = pct != null && STRUCTURAL.has(o.id) ? `<div class="kh${pct <= 0 ? ' no' : ''}"><span>Kantavuus ${Math.max(0, pct)} %</span><div class="palkki" style="--p:${Math.max(0, pct)}%"><i style="background:#${stabColor(o.st).toString(16).padStart(6, '0')}"></i></div></div>` : '';
+    el.innerHTML = `<b>${pc.name}</b><div class="kh"><span>${Math.round(o.S?.rot ?? this.rot)}°, ${free ? 'vapaa sijoitus' : 'ruudukossa'}</span></div>${kanto}<div class="kh">${cost}</div>${status ? `<div class="kh no">${status}</div>` : ''}`
+      + keyRow([['Aseta', vihje('lyo')], ['Kierrä', 'WHEEL'], ['Vaihda pala', 'Shift+WHEEL'], ['Vapaa sijoitus', vihje('vapaa')], [`Pura${o.aimed ? ' ' + this.name(o.aimed.id).toLowerCase() : ''}`, vihje('pura')], ['Valikko', vihje('suojaa')]]);
   }
 
   removeAimed() {

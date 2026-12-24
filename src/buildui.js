@@ -1,17 +1,18 @@
 // Rakentaminen (rakennusvalikko): osastot ylhäällä välilehtinä, vasemmalla palat ja asetukset, oikealla valitun
 // palan tekninen kortti: mittapiirros tuohella (edestä ja ylhäältä, mitat metreinä) tai pyörivä 3D-malli,
 // kantavuus ja aineet. Palojen kuvat ovat joko niiden omia 3D-malleja tai pikselipiirroksia (kytkin 3D-näkymä palojen
-// yläpuolella). Ulkoasu on yhteinen repun kanssa
-// (uiskin.js + index.html). Vasemmassa alakulmassa vaihtuva vanhan kansan rakentamisuskomus.
+// alapuolella). Ulkoasu ja ruudukko ovat samat kuin valikoissa (index.html: .ui): otsikko, osastot ja palat alkavat
+// vasemmalta linjalta, ja alarivillä on vaihtuva vanhan kansan rakentamisuskomus.
 import * as THREE from 'three';
 import { PIECES, BUILD_CATS, BUILD_LORE, WOOD, pieceWood } from './building.js';
 import { BP } from './builds.js';
 import { ITEMS } from './inventory.js';
 import { itemIcon, renderIcon } from './itemicons.js';
 import { installSkin, onSkin, fitUnit, skinVars, panelSkin, pixIcon, blit, dprOf, IMG, K, keyRow } from './uiskin.js';
+import { linjaan } from './menu.js';
+import { rivi } from './valikko/rivi.js';
 import { MENU_VOL } from './audio.js';
 
-const W = 480, H = 270;                                   // sama yksikköruutu kuin repussa
 const PLAN = { w: 130, h: 62 };
 // palojen piirroskuvat kuvassa palat2d (tools/ui_draw.py, sama järjestys), ruutu 72 taidepikseliä
 const KUVAT = ['lattia', 'kivilattia', 'portaat', 'pylvas', 'palkki', 'honkapylvas', 'honkaorsi', 'seina', 'honkaseina', 'ikkuna', 'ovi', 'kiviseina', 'katto', 'harja', 'tyopenkki', 'arkku', 'vuode', 'nuotio', 'aita'];
@@ -48,22 +49,24 @@ export class BuildUI {
     installSkin();
     this.g = game; this.open = false; this.sc = 0; this.sel = 0; this.cat = 0; this.icons = {}; this.lore = 0;
     const root = this.root = document.createElement('div');
-    root.id = 'bld'; root.className = 'ui hidden';
-    root.innerHTML = `<div class="panel">
-      <div class="tabs">${BUILD_CATS.map((n, i) => `<button class="tab" data-i="${i}">${n}</button>`).join('')}</div>
-      <button class="sulje" title="Sulje (Esc)"></button>
-      <div class="villa pal"><h2>Rakentaminen</h2><button class="set k3d"></button><div class="pieces"></div>
-        <div class="sets"><button class="set"></button><button class="set"></button><button class="set"></button></div></div>
-      <div class="villa det"><h2></h2><div class="vtog"><button class="pikku" data-m="0">Mitat</button><button class="pikku" data-m="1">3D</button></div>
-        <div class="kd"></div><div class="pv"><canvas class="plan"></canvas><canvas class="v3d"></canvas></div>
-        <p class="ds"></p><div class="spec"></div><div class="need"></div><button class="nappi mk">Rakenna</button></div>
-      <p class="lore"></p>
-      <div class="keys">${keyRow([['Valitse pala', 'LMB'], ['Rakenna heti', '2×+LMB'], ['Sulje', 'Esc']])}</div></div>`;
+    root.id = 'bld'; root.className = 'ui vp hidden';
+    const kytkin = (nimi) => `<button class="kyt"><span>${nimi}</span><i></i></button>`;
+    root.innerHTML = `<h2>Rakentaminen</h2><div class="nav">${BUILD_CATS.map((n, i) => `<button class="tab" data-i="${i}"><span>${n}</span></button>`).join('')}</div>
+      <div class="pieces"></div>
+      <div class="sets">${kytkin('Ruudukko')}<button class="kyt"><span></span><span class="askel"><u></u><u></u><u></u></span></button>${kytkin('Kantavuusvärit')}${kytkin('3D-kuvat')}</div>
+      <div class="osa det"><div class="ots"><span></span><div class="vtog"><button data-m="0">Mitat</button><button data-m="1">3D</button></div></div>
+        <div class="pv"><canvas class="plan"></canvas><canvas class="v3d"></canvas></div>
+        <p class="ds"></p><div class="kd"></div><div class="spec"></div><div class="need"></div></div>
+      <div class="ali"></div>
+      <div class="keys">${keyRow([['Valitse pala', 'LMB'], ['Rakenna heti', '2×+LMB']])}</div>`;
     document.body.appendChild(root);
     const $ = (q) => root.querySelector(q);
-    this.panel = $('.panel'); this.pieces = $('.pieces'); this.tabEls = [...root.querySelectorAll('.tab')];
-    this.det = { nm: $('.det h2'), sub: $('.det .kd'), plan: $('.det .plan'), v3d: $('.det .v3d'), pv: $('.det .pv'), ds: $('.det .ds'), spec: $('.det .spec'), need: $('.det .need') };
-    this.btn = $('button.mk'); this.hint = $('.lore');
+    this.pieces = $('.pieces'); this.tabEls = [...root.querySelectorAll('.tab')];
+    this.det = { nm: $('.det .ots span'), sub: $('.det .kd'), plan: $('.det .plan'), v3d: $('.det .v3d'), pv: $('.det .pv'), ds: $('.det .ds'), spec: $('.det .spec'), need: $('.det .need') };
+    this.btn = rivi('Rakenna', { luokka: 'mk', aja: () => this.choose(), vaihtui: (v) => v && this.snd('naps') }); $('.det').append(this.btn);
+    this.hint = document.createElement('p'); this.hint.className = 'lore';
+    this.sulje = rivi('Sulje', { aja: () => this.g.toggleBuild(false), vaihtui: (v) => v && this.snd('naps') }); $('.ali').append(this.sulje, this.hint);
+    linjaan($('h2')); this.tabEls.forEach((el) => linjaan(el.firstChild));
     // mittakuva / pyörivä 3D-malli (valinta muistetaan)
     this.view = +(localStorage.getItem('saraja-build-view') || 0);
     this.togs = [...root.querySelectorAll('.vtog button')];
@@ -73,14 +76,12 @@ export class BuildUI {
     }));
     // palojen kuvat 3D-malleina tai piirroksina (valinta muistetaan)
     this.k3d = localStorage.getItem('saraja-build-3d') !== '0';
-    this.k3dBtn = $('.k3d');
-    this.k3dBtn.addEventListener('click', () => {
+    const kuvat3d = () => {
       this.k3d = !this.k3d; try { localStorage.setItem('saraja-build-3d', this.k3d ? '1' : '0'); } catch { /* */ }
-      this.snd('klikkaus'); this.render();
-    });
-    this.setBtns = [...root.querySelectorAll('.sets button.set')];
+    };
+    this.setBtns = [...root.querySelectorAll('.sets button')];
     const B = () => this.g.builds;
-    const acts = [() => B().setSnap(!B().snapEnabled), () => B().setStep({ 90: 45, 45: 15, 15: 90 }[B().rotStep]), () => B().setShowStab(!B().showStab)];
+    const acts = [() => B().setSnap(!B().snapEnabled), () => B().setStep({ 90: 45, 45: 15, 15: 90 }[B().rotStep]), () => B().setShowStab(!B().showStab), kuvat3d];
     this.setBtns.forEach((el, i) => el.addEventListener('click', () => { acts[i](); this.snd('klikkaus'); this.render(); }));
     this.tabEls.forEach((el, i) => el.addEventListener('click', () => {
       if (this.cat !== i) { this.cat = i; this.sel = PIECES.findIndex((p) => p.cat === i); this.snd('klikkaus'); this.render(); }
@@ -92,10 +93,9 @@ export class BuildUI {
       el.addEventListener('dblclick', () => { this.sel = i; this.choose(); });
       this.pieces.appendChild(el); return el;
     });
-    $('.sulje').addEventListener('pointerdown', (e) => { e.preventDefault(); this.g.toggleBuild(false); });
-    this.btn.addEventListener('click', () => this.choose());
-    root.querySelectorAll('button').forEach((el) => el.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') this.snd('naps'); }));
+    root.querySelectorAll('button:not(.rivi)').forEach((el) => el.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') this.snd('naps'); }));
     root.addEventListener('contextmenu', (e) => e.preventDefault());
+    addEventListener('resize', () => { if (this.open) { this.layout(); this.render(); } });
     onSkin(() => { this.sc = 0; if (this.open) { this.layout(); this.render(); } });
   }
 
@@ -106,6 +106,7 @@ export class BuildUI {
   }
   show(v) {
     this.open = v; this.root.classList.toggle('hidden', !v);
+    if (!v) { this.btn.sammu(); this.sulje.sammu(); }
     if (v) {
       const cur = PIECES.findIndex((p) => p.id === this.g.buildSel);
       if (cur >= 0) { this.sel = cur; this.cat = PIECES[cur].cat; }
@@ -119,11 +120,10 @@ export class BuildUI {
     if (sc === this.sc) return;
     this.sc = sc; this.icons = {};
     skinVars(this.root, sc);
-    Object.assign(this.panel.style, { width: Math.round(W * sc) + 'px', height: Math.round(H * sc) + 'px' });
-    panelSkin(this.root.querySelector('.pal'), 'palat', sc); panelSkin(this.root.querySelector('.det'), 'tiedot', sc); panelSkin(this.det.pv, 'tuohi', sc, 3, 3);
+    panelSkin(this.det.pv, 'tuohi', sc, 3, 3);
     this.cards.forEach((el) => {
       this.iconCv(el.querySelector(':scope > canvas'), 46);
-      el.querySelectorAll('.cost canvas').forEach((cv) => this.iconCv(cv, 9));
+      el.querySelectorAll('.cost canvas').forEach((cv) => this.iconCv(cv, 7));
     });
     const pc = this.det.plan, d = dprOf(); pc.width = Math.round(PLAN.w * sc * d); pc.height = Math.round(PLAN.h * sc * d); pc._k = null;
   }
@@ -198,7 +198,7 @@ export class BuildUI {
   render() {
     if (!this.open) return;
     const inv = this.g.inv, p = PIECES[this.sel], B = this.g.builds, cls = (el, c, v) => el.classList.toggle(c, !!v);
-    this.tabEls.forEach((el, i) => cls(el, 'on', i === this.cat));
+    this.tabEls.forEach((el, i) => el.setAttribute('aria-selected', i === this.cat));
     this.cards.forEach((el, i) => {
       const q = PIECES[i], vis = q.cat === this.cat; el.style.display = vis ? '' : 'none'; cls(el, 'on', i === this.sel);
       if (!vis) return;
@@ -208,8 +208,8 @@ export class BuildUI {
     });
     // tekninen kortti
     const D = this.det, struct = !NON_STRUCT.includes(p.id), S = stabOf(p), P = planOf(p.id);
-    D.nm.textContent = p.name;
-    D.sub.textContent = `${struct ? S.mat : 'Kaluste, ' + S.mat.toLowerCase()}, ${fmt(P.hi.x - P.lo.x)} × ${fmt(P.hi.z - P.lo.z)} × ${fmt(P.hi.y - P.lo.y)} m`;
+    D.nm.textContent = p.name; linjaan(D.nm);
+    D.sub.textContent = `${struct ? S.mat : 'Kaluste, ' + S.mat.toLowerCase()}. Koko ${fmt(P.hi.x - P.lo.x)} × ${fmt(P.hi.z - P.lo.z)} × ${fmt(P.hi.y - P.lo.y)} m.`;
     this.drawPlan(p.id);
     cls(D.pv, 'm3d', this.view);
     this.togs.forEach((b) => cls(b, 'on', +b.dataset.m === this.view));
@@ -222,15 +222,12 @@ export class BuildUI {
       + row('Käyttöikä', sp.ika || '-') + row('Sään kesto', pips(sp.saa || 0)) + row('Lujuus', pips(sp.luja || 0));
     D.need.innerHTML = Object.entries(p.cost).map(([k, n]) => {
       const have = inv.count(k);
-      return `<div class="nd ${have >= n ? 'ok' : 'no'}"><div class="kolo"><canvas class="ic"></canvas></div><div><span class="a">${ITEMS[k]?.name || k}</span><span class="b">[${have}/${n}]</span></div></div>`;
+      return `<div class="nd ${have >= n ? 'ok' : 'no'}"><span class="a"><canvas class="ic"></canvas>${ITEMS[k]?.name || k}</span><span class="b">${Math.min(have, 999)} / ${n}</span></div>`;
     }).join('');
-    Object.keys(p.cost).forEach((k, i) => { const cv = D.need.children[i].querySelector('canvas'); this.iconCv(cv, 15); this.drawItem(cv, k); });
+    Object.keys(p.cost).forEach((k, i) => { const cv = D.need.children[i].querySelector('canvas'); this.iconCv(cv, 8); this.drawItem(cv, k); });
     // asetukset
-    const opt = (el, label, val, on) => { el.innerHTML = `<span>${label}</span><b class="pikku${on ? ' on' : ''}">${val}</b>`; };
-    opt(this.k3dBtn, '3D-näkymä', this.k3d ? 'Päällä' : 'Pois', this.k3d);
-    opt(this.setBtns[0], 'Ruudukko', B.snapEnabled ? 'Päällä' : 'Pois', B.snapEnabled);
-    opt(this.setBtns[1], 'Kiertoaskel', `${B.rotStep}°`, true);
-    opt(this.setBtns[2], 'Kantavuusvärit', B.showStab ? 'Päällä' : 'Pois', B.showStab);
+    [B.snapEnabled, null, B.showStab, this.k3d].forEach((on, i) => { if (on != null) this.setBtns[i].setAttribute('aria-checked', on); });
+    const [as, vali] = this.setBtns[1].children; as.textContent = `Kiertoaskel ${B.rotStep}°`; [...vali.children].forEach((u, i) => cls(u, 'on', [15, 45, 90][i] === B.rotStep));
     this.hint.textContent = BUILD_LORE[this.lore % BUILD_LORE.length];
   }
   // pyörivä 3D-malli: oma pieni renderöijä (luodaan ensimmäisellä käyttökerralla), pyörii valikon ollessa auki

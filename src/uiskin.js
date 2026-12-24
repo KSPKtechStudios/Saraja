@@ -1,28 +1,18 @@
-// Repun, rakennusvalikon ja kartan yhteinen pinta: yksinkertaista pikselitaidetta.
+// Repun, rakennusvalikon ja kartan yhteiset osat: mittakaava, pikselikuvien terävä skaalaus, kuvakkeet ja näppäinvihjeet.
 //
-// Tasaiset tummat paneelit ilman kehyksiä, yksi korostusväri valitulle ja koristeena vain hillitty hannunvaakuna. Kuvat
-// (assets/ui) piirtää tools/ui_draw.py. Aiemmat ulkoasut: arkisto/ui-vanha ja arkisto/ui-093.
+// Ulkoasu on sama kuin valikoissa (src/index.html: yhteiset värit, fontit ja ruudukko), eikä osioilla ole taustakuvia. Kuvina
+// (assets/ui, tools/ui_draw.py) ovat vain kartan paperi ja puukepit, tuohi, seitakivet ja rakennuspalojen piirrokset.
+// Aiemmat ulkoasut: arkisto/ui-vanha, arkisto/ui-093 ja arkisto/ui-102.
 //
-// Mitat: K = 2 taidepikseliä käyttöliittymän yksikköä kohden. Ruudulle kuvat skaalataan niin, että jokainen taidepikseli
-// on samankokoinen ja teräväreunainen myös silloin, kun suurennus ei ole kokonaisluku (blit).
-import valmistus from '../assets/ui/valmistus.webp';
-import reppu from '../assets/ui/reppu.webp';
-import iso from '../assets/ui/iso.webp';
-import palat from '../assets/ui/palat.webp';
-import tiedot from '../assets/ui/tiedot.webp';
-import arkku from '../assets/ui/arkku.webp';
-import arkkureppu from '../assets/ui/arkkureppu.webp';
-import merkki from '../assets/ui/merkki.webp';
+// Mitat: yksikkö --u on 4 x --v eli 4 px, kun näyttö on 1920 x 1080. K = 2 taidepikseliä yksikköä kohden. Ruudulle kuvat
+// skaalataan niin, että jokainen taidepikseli on samankokoinen ja teräväreunainen myös silloin, kun suurennus ei ole kokonaisluku (blit).
 import tuohi from '../assets/ui/tuohi.webp';
 import seidat from '../assets/ui/seidat.webp';
 import kartta from '../assets/ui/kartta.webp';
 import rulla from '../assets/ui/rulla.webp';
-import risti from '../assets/ui/risti.webp';
 import palat2d from '../assets/ui/palat2d.webp';
 
-const SRC = { valmistus, reppu, iso, palat, tiedot, arkku, arkkureppu, merkki, tuohi, seidat, kartta, rulla, risti, palat2d };
-// pienet kuvat annetaan CSS:lle muuttujina (--s-nimi) ruudun tarkkuudella
-const CSS = ['risti'];
+const SRC = { tuohi, seidat, kartta, rulla, palat2d };
 export const K = 2;
 export const IMG = {};
 let ready = false; const waiting = [];
@@ -38,12 +28,9 @@ export const onSkin = (f) => (ready ? f() : waiting.push(f));
 const cvs = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 export const dprOf = () => Math.min(3, devicePixelRatio || 1);
 
-// Yksikön koko CSS-pikseleinä. Jos taidepikseli mahtuu tasan kokonaisina näytön pikseleinä lähes täyteen kokoon, käytetään
-// sitä (esim. 1920 × 1080: tasan 2 × 2), muuten näkymä täyttää 98 % ruudusta.
-export function fitUnit() {
-  const full = Math.min(innerWidth / 480, innerHeight / 270), d = devicePixelRatio || 1, a = full / K * d, r = Math.floor(a + 0.01);
-  return r >= 1 && r / a > 0.9 ? r * K / d : full * 0.98;
-}
+// Yksikön koko CSS-pikseleinä: 4 x --v (index.html), joten paikat osuvat samoille linjoille kuin valikoissa. LINJA = --L yksikköinä.
+export const LINJA = 31;
+export const fitUnit = () => 4 * Math.max(0.66, Math.min(innerHeight / 1080, innerWidth / 1920));
 
 // Terävä skaalaus: ensin kokonaisluvulla lähimpään naapuriin, sitten pehmeästi lopulliseen kokoon.
 export function blit(g, img, dx, dy, dw, dh, sx = 0, sy = 0, sw = img.width, sh = img.height) {
@@ -54,22 +41,10 @@ export function blit(g, img, dx, dy, dw, dh, sx = 0, sy = 0, sw = img.width, sh 
   g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(t, 0, 0, sw * f, sh * f, dx, dy, dw, dh);
 }
 
-let varKey = '';
-// CSS-muuttujat nykyiselle mittakaavalle: --u, --ap ja kuvat
-export function skinVars(root, sc) {
-  root.classList.toggle('pieni', sc < 1.9); root.style.setProperty('--u', sc + 'px'); root.style.setProperty('--ap', sc / K + 'px');
-  const d = dprOf(), key = sc + '|' + d;
-  if (!ready || varKey === key) return;
-  varKey = key;
-  const st = document.documentElement.style;
-  for (const n of CSS) {
-    const im = IMG[n], w = Math.round(im.width / K * sc * d), h = Math.round(im.height / K * sc * d), c = cvs(w, h);
-    blit(c.getContext('2d'), im, 0, 0, w, h);
-    st.setProperty('--s-' + n, `url(${c.toDataURL()})`);
-  }
-}
+// CSS-muuttujat nykyiselle mittakaavalle: yksikkö --u ja taidepikseli --ap
+export function skinVars(root, sc) { root.style.setProperty('--u', sc + 'px'); root.style.setProperty('--ap', sc / K + 'px'); }
 
-// Paneelin kuva elementin taakse. (x, y) = elementin vasen yläkulma kuvassa yksikköinä (paneeleissa marginaali 12 ja 14).
+// Paneelin kuva elementin taakse. (x, y) = elementin vasen yläkulma kuvassa yksikköinä (marginaali).
 export function panelSkin(el, name, sc, x = 12, y = 14) {
   let c = el._sk; if (!c) { c = el._sk = cvs(1, 1); c.className = 'tausta'; el.prepend(c); }
   const im = IMG[name], d = dprOf(), key = name + sc + d; if (!im || c._k === key) return;
@@ -127,9 +102,10 @@ export function pixIcon(make, u, px, colors) {
   return c;
 }
 
-// näppäinvihjeet oikeaan alakulmaan: [[teksti, 'näppäin+näppäin']]; LMB, RMB ja WHEEL piirretään hiirenä
+// näppäinvihjeet: [[teksti, 'näppäin+näppäin']]; LMB, RMB ja WHEEL piirretään hiirenä
 const MOUSE = { LMB: 'M5 .7v5.6H.7V5A4.3 4.3 0 0 1 5 .7z', RMB: 'M5 .7v5.6h4.3V5A4.3 4.3 0 0 0 5 .7z', WHEEL: 'M4 2.6h2v3.6H4z' };
 export const keyCap = (k) => (MOUSE[k]
   ? `<kbd class="mouse"><svg viewBox="0 0 10 14" width="10" height="14"><rect x=".7" y=".7" width="8.6" height="12.6" rx="4.3" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="${MOUSE[k]}" fill="currentColor"/></svg></kbd>`
   : `<kbd>${k}</kbd>`);
-export const keyRow = (list) => list.map(([t, k]) => `<div class="kh"><span>${t}</span>${k.split(/(?<=.)\+(?=.)/).map(keyCap).join('')}</div>`).join('');
+export const keyCaps = (k) => k.split(/(?<=.)\+(?=.)/).map(keyCap).join('');
+export const keyRow = (list, uusi) => list.map((r) => `<div class="kh${uusi?.(r) ? ' new' : ''}"><span>${r[0]}</span>${keyCaps(r[1])}</div>`).join('');

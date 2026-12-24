@@ -8,6 +8,8 @@ import { InvUI } from './invui.js';
 import { AsetusUI } from './asetusui.js';
 import { onAsetus } from './asetukset.js';
 import { tayta } from './nappaimet.js';
+import { linjaan } from './menu.js';
+import { keyRow } from './uiskin.js';
 const PI2 = Math.PI * 2;
 const wrap = (a) => { while (a > Math.PI) a -= PI2; while (a < -Math.PI) a += PI2; return a; };
 
@@ -22,7 +24,6 @@ export class UI {
     this.sel = 0;
     this.lastT = performance.now();
     this.$('pause').onclick = (e) => { if (!e.target.closest('.palsta')) game.resume(); };   // napsautus pelin päälle jatkaa
-    this.$('btn-win').onclick = () => { this.$('win').classList.add('hidden'); game.resume(); };
     this.runeTimer = null;
     this.asetukset = new AsetusUI(game);
     onAsetus((k) => { if (!k || k === 'napit') this.hintKey = null; });   // vihjeet uusilla näppäimillä
@@ -55,10 +56,15 @@ export class UI {
     this.tauko = new Lista({ nimi: 'Tauko', alku: 'jatka', esc: null, aani: g.menu.aani, paalla: () => g.state === 'play' && !this.asetukset.auki, kohdat: [
       { id: 'jatka', nimi: 'Jatka', aja: () => g.resume() }, { id: 'asetukset', nimi: 'Asetukset', aja: () => this.toggleSettings(true) },
       { id: 'valikko', nimi: 'Päävalikkoon', aja: () => g.valikkoon() } ] });
-    p.querySelector('h2').after(this.tauko.el); this.tauko.kohdista();
+    linjaan(p.querySelector('h2')); p.querySelector('.sisus').append(this.tauko.el); this.tauko.kohdista();
   }
-  showDeath(v) { this.$('death').classList.toggle('hidden', !v); }
-  showWin() { this.$('win').classList.remove('hidden'); }
+  showDeath(v) { linjaan(this.$('death').querySelector('h2')); this.$('death').classList.toggle('hidden', !v); }
+  showWin() {
+    const w = this.$('win'), g = this.g, jatka = () => { if (!this.voitto) return; this.voitto.pois(); this.voitto = null; w.classList.add('hidden'); g.resume(); };
+    if (this.voitto) return;
+    this.voitto = new Lista({ nimi: 'Sampo herää', esc: jatka, aani: g.menu.aani, paalla: () => !this.asetukset.auki, kohdat: [{ id: 'jatka', nimi: 'Jatka matkaa', aja: jatka }] });
+    linjaan(w.querySelector('h2')); w.querySelector('.sisus').append(this.voitto.el); w.classList.remove('hidden'); this.voitto.kohdista();
+  }
 
   bars(p) {
     const now = performance.now(), dt = Math.min(0.1, (now - this.lastT) / 1000);
@@ -117,33 +123,17 @@ export class UI {
     this.set(el, 'innerHTML', text || '');
     el.style.display = text ? '' : 'none';
   }
-  info(text) { this.set(this.$('info'), 'textContent', text); }
+  info(paikka, aika) { const [b, s] = this.$('info').children; if (b.textContent !== paikka) b.textContent = paikka; if (s.textContent !== aika) s.textContent = aika; }
   // Näppäinvihjeet: [[toiminto, näppäin]]. Uudet rivit ponnahtavat esiin; DOM päivitetään vain muuttuessa.
   keyHints(list) {
     const key = list.map((r) => r.join(':')).join('|');
     if (key === this.hintKey) return;
     const before = new Set((this.hintKey || '').split('|')), first = this.hintKey == null;
     this.hintKey = key;
-    const kbd = (k) => k === 'LMB' || k === 'RMB'
-      ? `<kbd class="mouse" title="Hiiren ${k === 'LMB' ? 'vasen' : 'oikea'}"><svg viewBox="0 0 10 14" width="10" height="14"><rect x=".7" y=".7" width="8.6" height="12.6" rx="4.3" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="${k === 'LMB' ? 'M5 .7v5.6H.7V5A4.3 4.3 0 0 1 5 .7z' : 'M5 .7v5.6h4.3V5A4.3 4.3 0 0 0 5 .7z'}" fill="currentColor"/></svg></kbd>`
-      : `<kbd>${k}</kbd>`;
-    this.$('help').innerHTML = list.map((r) => `<div class="kh${first || before.has(r.join(':')) ? '' : ' new'}"><span>${r[0]}</span>${kbd(r[1])}</div>`).join('');
+    this.$('help').innerHTML = keyRow(list, (r) => !first && !before.has(r.join(':')));
   }
 
   status(text) { this.set(this.$('status'), 'innerHTML', text); }
-  // Tilavaikutukset vasemmassa ylänurkassa: pikselikuvake, nimi ja jäljellä oleva aika
-  effects(list) {
-    const el = this.$('effects');
-    if (!el) return;
-    const key = list.map((e) => e.icon + (e.t ? Math.ceil(e.t) : '')).join('|');
-    if (el._k === key) return;
-    el._k = key;
-    el.innerHTML = list.map((e) => `<div class="fx" title="${e.tip || ''}"><img src="${fxIcon(e.icon)}"><span>${e.name}${e.t ? ` <i>${Math.floor(e.t / 60)}:${String(Math.ceil(e.t) % 60).padStart(2, '0')}</i>` : ''}</span></div>`).join('');
-    // siunausten luettelo (samassa oikeassa yläkulmassa) siirtyy vaikutusten alle
-    const bl = this.$('blessings');
-    if (bl) bl.style.top = list.length ? (16 + el.offsetHeight + 8) + 'px' : '';
-  }
-
   toast(text, cls = '') {
     const el = document.createElement('div');
     el.className = 'toast ' + cls;
@@ -168,7 +158,7 @@ export class UI {
   }
 
   blessings(gods) {
-    const html = gods.map((g) => `<span class="chip" style="border-color:#${g.color.toString(16).padStart(6, '0')}">${g.name}</span>`).join('');
+    const html = gods.map((g) => `<span><i style="--c:#${g.color.toString(16).padStart(6, '0')}"></i>${g.name}</span>`).join('');
     this.set(this.$('blessings'), 'innerHTML', html);
   }
 

@@ -1,6 +1,5 @@
-// Sarajan kivilogo ja pikselikoristeet (joutsenlintu, kaksoisviiva, vinoneliö). Käytössä sekä käynnistysruudussa
-// (src/splash.js, joka ladataan ennen varsinaista pelikoodia) että päävalikossa. Kaikki on kokonaislukupikseleitä,
-// joiden koko on pxDev() laitepikseliä, joten logo, linnut ja viivat ovat samaa pikselitaidetta.
+// Sarajan kivilogo. Käytössä käynnistysruudussa (src/splash.js, joka ladataan ennen varsinaista pelikoodia) ja
+// päävalikossa. Kaikki on kokonaislukupikseleitä, joiden koko on pxDev() laitepikseliä, joten logo on terävä joka näytöllä.
 export const FONT = '"Cinzel", "Trajan Pro", "Palatino Linotype", Palatino, Georgia, serif';
 const PAL = {
   stone: ['#e2dfd4', '#cfccc0', '#bbb8ab', '#a8a597', '#959284', '#838071', '#706d60', '#5e5b50', '#4c4a41', '#3c3a33'],
@@ -98,15 +97,6 @@ export function stoneText(text, size) {
   return cv;
 }
 
-// Koristeena maailmanluojalintu: muinaisen suomalaisen kalliomaalauksen tyylinen vesilintu (pitkä kaula, kaareva
-// selkä, jalat ja muna alla; Kalevalassa sotka munii maailmanmunan). Oma vektoripiirros käyttäjän esimerkkikuvan
-// mukaan, kullattuna. mirror = peilikuva (pää ulospäin oikealla puolella).
-const BIRD = [
-  'M36 82C38 64 56 58 67 68C77 80 79 112 79 150C79 186 81 214 94 225C101 231 110 232 120 232L206 232C214 232 218 229 215 225',
-  'M99 222C104 198 124 181 156 181C186 181 206 199 213 224',
-  'M110 226C114 207 130 196 152 196C172 196 187 207 190 226L189 262C189 267 186 269 182 269',
-  'M122 228C126 218 136 211 150 211C163 211 173 218 177 230L176 266C176 271 172 273 167 273',
-];
 // Latausnäytön kivilogo (sama kuin päävalikossa), noin frac näytön leveydestä
 export function makeLogo(frac = 0.34, aspect = 1.8) {
   const px = pxDev() / (window.devicePixelRatio || 1);
@@ -114,115 +104,3 @@ export function makeLogo(frac = 0.34, aspect = 1.8) {
   const tSize = Math.max(20, Math.min(260, Math.round(40 * (Math.min(innerWidth, innerHeight * aspect) * frac / px) / probe.W)));
   return place(stoneText('Saraja', tSize));
 }
-
-// --- Pikselikoristeet -------------------------------------------------------------------------------------------
-// Kulta kolmena sävynä ylhäältä alas (kuten vektorilinnun liukuväri), korostus ja tumma ääriviiva.
-const GOLD = ['#fff0b8', '#ffd98a', '#e9b25a', '#c98a3c', '#9a6228', '#6e4219'];
-const OUTLINE = 'rgba(16,10,4,.92)';
-
-// Peitto (0-1) ylinäytteistämällä: piirtofunktio piirtää valkoisella koordinaatistoon, jossa 1 yksikkö = 1 pikseli.
-function coverage(w, h, draw, ss = 4) {
-  const cv = document.createElement('canvas'); cv.width = w * ss; cv.height = h * ss;
-  const c = cv.getContext('2d'); c.scale(ss, ss); c.fillStyle = c.strokeStyle = '#fff'; draw(c);
-  const d = c.getImageData(0, 0, w * ss, h * ss).data, out = new Float32Array(w * h);
-  for (let y = 0; y < h * ss; y++) for (let x = 0; x < w * ss; x++) out[Math.floor(y / ss) * w + Math.floor(x / ss)] += d[(y * w * ss + x) * 4 + 3] / 255 / (ss * ss);
-  return out;
-}
-
-// Maski -> kullattu pikselikuva: sävy rivin mukaan, yläreunat valossa, alareunat varjossa, ääriviiva ja 1 px varjo.
-function gild(m, w, h, cv, ox = 0, oy = 0, tone = null) {
-  const c = cv.getContext('2d');
-  const A = (x, y) => x >= 0 && y >= 0 && x < w && y < h && m[y * w + x];
-  const px = (x, y, col) => { c.fillStyle = col; c.fillRect(x + ox, y + oy, 1, 1); };
-  for (let y = 0; y < h + 2; y++) for (let x = -1; x < w + 2; x++) {   // varjo alaoikealle
-    if (A(x, y) || !A(x - 1, y - 1)) continue; px(x, y, 'rgba(0,0,0,.55)');
-  }
-  for (let y = -1; y < h + 1; y++) for (let x = -1; x < w + 1; x++) {
-    if (A(x, y)) continue;
-    if (A(x - 1, y) || A(x + 1, y) || A(x, y - 1) || A(x, y + 1)) px(x, y, OUTLINE);
-  }
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-    if (!A(x, y)) continue;
-    let i = tone ? tone(x, y) : 1 + Math.floor(y / h * 3.2);
-    if (!A(x, y - 1)) i -= 1;
-    if (!A(x, y + 1)) i += 1;
-    if (!A(x - 1, y) && A(x + 1, y) && !A(x, y - 1)) i -= 1;
-    px(x, y, GOLD[Math.max(0, Math.min(GOLD.length - 1, i))]);
-  }
-}
-
-// Joutsenlintu h pikselin korkuisena. Palauttaa { cv, body } (body = selän/rungon rivi, johon viiva liittyy).
-const birdCache = new Map();
-export function pixelBird(h, mirror = false, grey = false) {
-  const key = h + (mirror ? 'm' : '') + (grey ? 'g' : '');
-  if (birdCache.has(key)) return birdCache.get(key);
-  const s = h / 230, w = Math.ceil(202 * s);
-  const sw = Math.max(13, 1.15 / s);     // viiva vähintään ~1,5 pikseliä, ettei lintu katkeile pienenä
-  const cov = coverage(w, h, (c) => {
-    if (mirror) { c.translate(w, 0); c.scale(-1, 1); }
-    c.scale(s, s); c.translate(-24, -50);
-    c.lineWidth = sw; c.lineCap = 'round'; c.lineJoin = 'round';
-    for (const d of BIRD) c.stroke(new Path2D(d));
-    c.beginPath(); c.ellipse(150, 246, 10 + (sw - 13) / 2, 6.5 + (sw - 13) / 2, 0, 0, Math.PI * 2); c.fill();
-  });
-  const m = new Uint8Array(w * h); for (let i = 0; i < w * h; i++) m[i] = cov[i] > 0.42 ? 1 : 0;
-  const cv = document.createElement('canvas'); cv.width = w + 3; cv.height = h + 3;
-  gild(m, w, h, cv, 1, 1);
-  if (grey) {   // avaamaton saavutus: harmaa ja tumma
-    const c = cv.getContext('2d'), d = c.getImageData(0, 0, cv.width, cv.height);
-    for (let i = 0; i < d.data.length; i += 4) { const g = (d.data[i] * 0.3 + d.data[i + 1] * 0.59 + d.data[i + 2] * 0.11) * 0.5; d.data[i] = d.data[i + 1] = d.data[i + 2] = g; }
-    c.putImageData(d, 0, 0);
-  }
-  const r = { cv, body: 1 + Math.round((232 - 50) / 230 * h) };
-  birdCache.set(key, r);
-  return r;
-}
-
-// Saavutusten omat kuvakkeet samalla kullatulla pikselityylillä kuin joutsen: piirretään 256 x 256 -ruutuun
-// viivoina ja täyttöinä, ja aukot (halkeama, kiteen särmät) leikataan pois. Tuntematon tunniste = joutsen.
-const cut = (c, fn) => { c.save(); c.globalCompositeOperation = 'destination-out'; fn(); c.restore(); };
-const ACH_ICONS = {
-  // kalliomaalauksen hirvi: pitkä runko, hoikat jalat, kaula eteen ja ylös, iso roikkuva turpa ja korva
-  muinaismuistoja: (c) => {
-    c.beginPath(); c.ellipse(114, 130, 66, 24, -0.04, 0, Math.PI * 2); c.fill();
-    c.stroke(new Path2D('M70 144L62 214M94 150L92 216M140 150L144 216M162 140L174 210M52 124L36 140'));
-    c.stroke(new Path2D('M166 118L194 78'));
-    c.fill(new Path2D('M184 66L226 80L238 106L224 110L208 96L188 92Z'));
-    c.stroke(new Path2D('M186 72L170 52'));
-  },
-  // kvartsi: kolme kuusikulmaista, teräväkärkistä kidettä kivimukulasta; särmät leikattu ohuina viivoina
-  kvartsi: (c, sw) => {
-    const crystal = (x, y, a, hgt, wd) => {
-      c.save(); c.translate(x, y); c.rotate(a);
-      c.fill(new Path2D(`M0 ${-hgt}L${wd} ${-hgt + wd * 1.4}L${wd} 0L${-wd} 0L${-wd} ${-hgt + wd * 1.4}Z`));
-      cut(c, () => { c.lineWidth = sw * 0.45; c.stroke(new Path2D(`M${wd * 0.15} ${-hgt + 10}L${wd * 0.15} -8M${-wd + 4} ${-hgt + wd * 1.4 + 2}L${wd * 0.15} ${-hgt + wd * 1.4 + 14}L${wd - 4} ${-hgt + wd * 1.4 + 2}`)); });
-      c.restore();
-    };
-    crystal(84, 206, -0.5, 120, 22); crystal(176, 206, 0.5, 110, 20); crystal(128, 210, 0, 186, 26);
-    c.beginPath(); c.ellipse(128, 218, 96, 22, 0, 0, Math.PI * 2); c.fill();
-  },
-};
-const iconCache = new Map();
-export function achIcon(id, h, grey = false) {
-  const draw = ACH_ICONS[id];
-  if (!draw) return pixelBird(h, false, grey);
-  const key = id + h + (grey ? 'g' : '');
-  if (iconCache.has(key)) return iconCache.get(key);
-  const s = h / 256, w = h, sw = Math.max(15, 1.3 / s);
-  const cov = coverage(w, h, (c) => { c.scale(s, s); c.lineWidth = sw; c.lineCap = 'round'; c.lineJoin = 'round'; draw(c, sw); });
-  const m = new Uint8Array(w * h); for (let i = 0; i < w * h; i++) m[i] = cov[i] > 0.42 ? 1 : 0;
-  const cv = document.createElement('canvas'); cv.width = w + 3; cv.height = h + 3;
-  gild(m, w, h, cv, 1, 1);
-  if (grey) greyOut(cv);
-  const r = { cv };
-  iconCache.set(key, r);
-  return r;
-}
-function greyOut(cv) {
-  const c = cv.getContext('2d'), d = c.getImageData(0, 0, cv.width, cv.height);
-  for (let i = 0; i < d.data.length; i += 4) { const g = (d.data[i] * 0.3 + d.data[i + 1] * 0.59 + d.data[i + 2] * 0.11) * 0.5; d.data[i] = d.data[i + 1] = d.data[i + 2] = g; }
-  c.putImageData(d, 0, 0);
-}
-
-// Kopio kankaasta (välimuistin kuvaa ei saa liittää DOMiin useaan paikkaan)
-export function cloneCv(src) { const cv = document.createElement('canvas'); cv.width = src.width; cv.height = src.height; cv.getContext('2d').drawImage(src, 0, 0); return cv; }

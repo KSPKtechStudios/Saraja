@@ -1,10 +1,12 @@
 // Asetusvalikko: Grafiikka, Ohjaus, Ääni ja Peli. Arvot ovat asetukset.js:ssä ja näppäimet nappaimet.js:ssä.
 // Sivu on vasemmassa reunassa suoraan kuvan päällä, ja pelissä hahmo siirtyy sen viereen: muutoksen näkee heti.
+// Joka rivillä on kolme palstaa: nimi, arvo ja säädin. Oranssi on vain rivillä, jolla ollaan.
 // Näppäimistö: ylös ja alas = rivi, vasen ja oikea = arvo, Q ja E = välilehti, Esc = takaisin.
 import { A, aseta, asetaMonta, onAsetus, palauta, oletuksissa, nykyinenTaso, TASOT, EFEKTIT, kosketus } from './asetukset.js';
 import { RYHMAT, TOIMINNOT, VARATUT, napit, asetaNappi, tunnus, nimi, koodit } from './nappaimet.js';
 import { keyCap } from './uiskin.js';
 import { Liekki } from './valikko/liekki.js';
+import { linjaan } from './menu.js';
 import { MENU_VOL } from './audio.js';
 
 const valinta = (k, nm, v, sel, o) => ({ t: 'valinta', k, nm, v, sel, ...o });
@@ -21,9 +23,10 @@ const TASO_SEL = {
   ultra: 'Ruoho ja maisema ulottuvat kauemmas. Vaatii tehokkaan näytönohjaimen.',
   oma: 'Omat valinnat alla olevista asetuksista.',
 };
+const KUORMA = ['', ' Vie vähän tehoa.', ' Vie jonkin verran tehoa.', ' Vie paljon tehoa.'];
 const SIVUT = [
   { id: 'kuva', nm: 'Grafiikka', osat: [
-    [null, [{ t: 'taso', k: 'taso', nm: 'Grafiikan taso' }]],
+    [null, [{ t: 'taso', k: 'taso', nm: 'Grafiikan taso', v: [['kevyt', 'Kevyt'], ['matala', 'Matala'], ['keski', 'Keskitaso'], ['korkea', 'Korkea'], ['ultra', 'Ultra']], sel: () => TASO_SEL[nykyinenTaso()] }]],
     ['Näyttö', [
       { t: 'koko', k: 'koko', nm: 'Koko näyttö', sel: 'Chrome ja Edge jättävät koko näytössä myös Ctrl-yhdistelmät pelille, joten Ctrl ja W yhtä aikaa eivät sulje välilehteä.' },
       liuku('nakokentta', 'Näkökenttä', [50, 85, 1], '°', 'Kuinka laajasti maisemaa mahtuu kuvaan. Leveä kuva saa kaukaiset kohteet näyttämään pienemmiltä.'),
@@ -32,7 +35,7 @@ const SIVUT = [
       kytkin('fps', 'Näytä kuvataajuus', 'Kuvien määrä sekunnissa vasempaan yläkulmaan.'),
     ]],
     ['Tarkkuus', [
-      liuku('tarkkuus', 'Piirtotarkkuus', [50, 150, 5], ' %', '100 % on näytön oma tarkkuus. Pienempi arvo auttaa eniten, kun peli nykii.', { ku: 3 }),
+      liuku('tarkkuus', 'Piirtotarkkuus', [50, 150, 5], ' %', (ui) => `Kuva piirtyy nyt ${ui.koko()} pikselin kokoisena. Pienempi arvo auttaa eniten, kun peli nykii.`),
       kytkin('autotarkkuus', 'Automaattinen tarkkuus', 'Piirtotarkkuus laskee, kun peli hidastuu, ja palaa ennalleen, kun kone taas ehtii.'),
       valinta('pikselit', 'Pikselikoko', [[1, '1'], [2, '2'], [3, '3'], [4, '4']], 'Suurempi pikseli tekee kuvasta karkeampaa pikselitaidetta ja keventää piirtämistä.'),
     ]],
@@ -101,27 +104,27 @@ export class AsetusUI {
     const root = this.root = el('div', 'vp hidden');
     root.id = 'aset'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-label', 'Asetukset');
     root.innerHTML = `<div class="ap"><h2>Asetukset</h2><div class="nav" role="tablist">${SIVUT.map((s, i) => `<button role="tab" data-i="${i}">${s.nm}</button>`).join('')}</div>
-      <div class="lista" role="tabpanel" tabindex="-1"></div>
-      <div class="sel" aria-live="polite"><div class="nm"><span></span><span class="kuorma" hidden>Kuormitus<i><u></u><u></u><u></u></i></span></div><p></p></div>
-      <div class="ali"><button class="rivi paluu"><span class="t">Takaisin</span></button><span class="nyt"></span><button class="pikku-n nollaa">Palauta oletukset</button></div></div>`;
+      <div class="lista" role="tabpanel" tabindex="-1"></div><p class="sel" aria-live="polite"></p>
+      <div class="ali"><button class="rivi paluu"><span class="t">Takaisin</span></button><button class="rivi nollaa"><span class="t">Palauta oletukset</span></button></div></div>`;
     document.body.appendChild(root);
     const $ = (q) => root.querySelector(q);
     this.ap = $('.ap'); this.lista = $('.lista'); this.tabs = [...root.querySelectorAll('[role=tab]')];
-    this.sel = { nm: $('.sel .nm span'), p: $('.sel p'), ku: $('.kuorma'), nyt: $('.nyt') }; this.nollaa = $('.nollaa'); this.paluu = $('.paluu');
-    this.paluu._l = new Liekki(); this.paluu.prepend(this.paluu._l.cv);
+    this.sel = $('.sel'); this.nollaa = $('.nollaa'); this.paluu = $('.paluu'); linjaan($('h2'));
+    for (const e of [this.paluu, this.nollaa]) { e._l = new Liekki(); e.prepend(e._l.cv); linjaan(e.lastChild); }
+    this.tabs.forEach((b) => { b.firstChild.replaceWith(linjaan(el('span', '', b.textContent))); });
     this.tabs.forEach((b, i) => b.addEventListener('click', () => { if (i !== this.sivu) this.snd('klikkaus'); this.avaaSivu(i); }));
     this.paluu.addEventListener('click', () => { this.snd('klikkaus'); this.sulje(); });
     this.nollaa.addEventListener('click', () => {
-      if (!this.varma) { this.varma = setTimeout(() => this.peruVarma(), 3500); this.nollaa.textContent = 'Palautetaanko varmasti?'; this.snd('klikkaus'); return; }
-      this.peruVarma(); this.muisti = null; palauta(SIVUT[this.sivu].id); this.snd('asetus');
-      this.kerro(SIVUT[this.sivu].nm, 'Oletukset ovat taas käytössä.');
+      if (!this.varma) { this.varma = setTimeout(() => this.peruVarma(), 3500); this.nollaa.lastChild.textContent = 'Palautetaanko varmasti?'; this.snd('klikkaus'); return; }
+      this.peruVarma(); this.snd('asetus'); this.paluu.focus({ focusVisible: false }); palauta(SIVUT[this.sivu].id);   // nappi häviää, joten valinta siirtyy viereiseen
+      this.kerro('Oletukset ovat taas käytössä.');
     });
     root.addEventListener('pointerover', (e) => {
       const b = e.target.closest('button, input'); if (b && b !== this.viime && e.pointerType === 'mouse') game.menu?.hoverSound(); this.viime = b;
-      const r = e.target.closest('.r, .taso, .paluu'); if (r && e.pointerType === 'mouse') this.osoita(r);
+      const r = e.target.closest('.r, .ali .rivi'); if (r && e.pointerType === 'mouse') this.osoita(r);
     });
-    root.addEventListener('pointerdown', (e) => { const r = e.target.closest('.r, .taso'); if (r) this.osoita(r); });
-    root.addEventListener('focusin', (e) => { const r = e.target.closest('.r, .taso, .paluu'); if (r) this.osoita(r); });
+    root.addEventListener('pointerdown', (e) => { const r = e.target.closest('.r'); if (r) this.osoita(r); });
+    root.addEventListener('focusin', (e) => { const r = e.target.closest('.r, .ali .rivi'); if (r) this.osoita(r); });
     root.addEventListener('contextmenu', (e) => e.preventDefault());
     addEventListener('keydown', (e) => this.nappain(e), true);
     for (const t of ['mousedown', 'mouseup', 'click', 'auxclick']) addEventListener(t, (e) => this.hiiri(e), true);
@@ -131,7 +134,7 @@ export class AsetusUI {
   }
 
   snd(n) { this.g.sfx.uiSound(n, n === 'asetus' ? MENU_VOL.setting : MENU_VOL.press); }
-  peruVarma() { clearTimeout(this.varma); this.varma = 0; this.nollaa.textContent = 'Palauta oletukset'; }
+  peruVarma() { clearTimeout(this.varma); this.varma = 0; this.nollaa.lastChild.textContent = 'Palauta oletukset'; }
 
   // ---------- avaus ja sulkeminen ----------
   avaa() {
@@ -145,11 +148,10 @@ export class AsetusUI {
     this.root.classList.remove('hidden'); g.menu.tausta();
     this.asettele(); this.avaaSivu(this.sivu);
     if (!kosketus) this.tabs[this.sivu].focus({ preventScroll: true, focusVisible: false });
-    this.kello = setInterval(() => this.nyt(), 500);
   }
   sulje() {
     if (!this.auki) return;
-    this.lopetaKuuntelu(); this.peruVarma(); clearInterval(this.kello);
+    this.lopetaKuuntelu(); this.peruVarma();
     this.auki = false; this.root.classList.add('hidden'); document.body.classList.remove('aset-auki', 'aset-mittarit');
     this.g.camera.clearViewOffset(); this.g.resize();
     document.activeElement?.blur?.();
@@ -157,7 +159,7 @@ export class AsetusUI {
   }
   asettele() {
     // pelin kuva siirtyy näkyviin jäävän alueen keskelle
-    const w = innerWidth, h = innerHeight, p = this.ap.getBoundingClientRect().width * 0.94;
+    const w = innerWidth, h = innerHeight, p = this.ap.getBoundingClientRect().width;
     document.documentElement.style.setProperty('--aset', p + 'px');
     if (this.g.state === 'play' && p < w * 0.85) this.g.camera.setViewOffset(w, h, -p / 2, 0, w, h); else this.g.camera.clearViewOffset();
   }
@@ -174,31 +176,30 @@ export class AsetusUI {
       for (const d of l) { const r = this.rivi(d); if (r) { this.lista.append(r.e); this.rivit.push(r); } }
     }
     this.lista.scrollTop = this.vieri[i];
-    this.paivita(); this.osoita(this.rivit[0].e); this.nyt();
+    this.paivita(); this.osoita(this.rivit[0].e);
   }
 
   rivi(d) {
     if (d.t === 'koko' && !document.fullscreenEnabled) return null;
-    if (d.t === 'taso') {
-      const e = el('div', 'taso'), v = this.ryhma(d, [['kevyt', 'Kevyt'], ['matala', 'Matala'], ['keski', 'Keskitaso'], ['korkea', 'Korkea'], ['ultra', 'Ultra']], (x) => asetaMonta(TASOT[x]));
-      const o = el('div', 'oma'); e.append(v.e, o);
-      return this.liita(d, e, () => { const t = nykyinenTaso(); v.nayta(t); o.textContent = TASO_SEL[t]; });
-    }
-    const e = el('div', 'r'), l = el('span', 'l', d.nm), s = el('div', 's'); e.append(l, s);
+    const e = el('div', 'r'), L = el('span', 'l', d.nm); e.append(L);
     let nayta;
-    if (d.t === 'valinta') { const v = this.ryhma(d, d.v, (x) => aseta(d.k, x)); s.append(v.e); nayta = () => v.nayta(A[d.k]); }
+    if (d.t === 'valinta' || d.t === 'taso') {   // arvo on sana, ja sen vieressä on pätkä jokaista vaihtoehtoa kohden
+      const taso = d.t === 'taso', a = el('button', 'a'), v = this.ryhma(d, d.v, (x) => (taso ? asetaMonta(TASOT[x]) : aseta(d.k, x)));
+      a.tabIndex = -1; a.setAttribute('aria-hidden', 'true'); a.addEventListener('click', () => v.seuraava()); e.append(a, v.e);
+      nayta = () => { const x = taso ? nykyinenTaso() : A[d.k]; v.nayta(x); a.textContent = d.v.find(([y]) => y === x)?.[1] || 'Oma'; };
+    }
     if (d.t === 'kytkin' || d.t === 'koko') {
-      const b = el('button', 'kyt', '<span></span><i></i>'), t = b.firstChild, on = () => (d.t === 'koko' ? !!document.fullscreenElement : A[d.k]);
+      const b = el('button', 'kyt', '<span class="a"></span><i></i>'), t = b.firstChild, on = () => (d.t === 'koko' ? !!document.fullscreenElement : A[d.k]);
       b.setAttribute('role', 'switch'); b.setAttribute('aria-label', d.nm);
       b.addEventListener('click', () => { if (d.t === 'koko') this.kokoNaytto(); else { this.g.sfx.init(false); aseta(d.k, !A[d.k]); } this.snd('asetus'); });
-      s.append(b); nayta = () => { b.setAttribute('aria-checked', on()); t.textContent = on() ? 'Päällä' : 'Pois'; };
+      e.append(b); nayta = () => { b.setAttribute('aria-checked', on()); t.textContent = on() ? 'Päällä' : 'Pois'; };
     }
     if (d.t === 'liuku') {
-      const w = el('div', 'liu'), i = el('input'), o = el('output'), [a, b, st] = d.r;
+      const i = el('input'), o = el('output', 'a'), [a, b, st] = d.r;
       Object.assign(i, { type: 'range', min: a, max: b, step: st }); i.setAttribute('aria-label', d.nm);
       i.addEventListener('input', () => aseta(d.k, +i.value));
       i.addEventListener('change', () => this.nayte(d.k));
-      w.append(i, o); s.append(w);
+      e.append(o, i);
       nayta = () => { i.value = A[d.k]; i.style.setProperty('--p', (A[d.k] - a) / (b - a) * 100 + '%'); o.textContent = A[d.k] + d.yks; i.setAttribute('aria-valuetext', o.textContent); };
     }
     if (d.t === 'nappi') {
@@ -207,7 +208,7 @@ export class AsetusUI {
         x.tabIndex = -1; x.setAttribute('aria-label', 'Poista näppäin');
         b.addEventListener('click', () => { this.snd('klikkaus'); this.kuuntele(d, p, b); });
         x.addEventListener('click', () => { this.vaihda(d, p, null); });
-        w.append(b, x); s.append(w); return b;
+        w.append(b, x); e.append(w); return b;
       });
       nayta = () => {
         const n = napit(d.k); e.classList.toggle('vailla', !n[0] && !n[1] && TOIMINNOT[d.k].oletus.length > 0);
@@ -220,10 +221,10 @@ export class AsetusUI {
       };
     }
     if (d.t === 'siemen') {
-      const o = el('span', 'tieto'), b = el('button', 'pikku-n', 'Kopioi'); s.append(o, b);
+      const o = el('span', 'tieto a'), b = el('button', 'kopioi', 'Kopioi'); e.append(o, b);
       const arvo = () => (this.g.state === 'play' || this.g.hasSave() ? String(this.g.world.seed) : '');
       b.addEventListener('click', () => { navigator.clipboard?.writeText(arvo()).then(() => { b.textContent = 'Kopioitu'; setTimeout(() => { b.textContent = 'Kopioi'; }, 1600); }).catch(() => getSelection().selectAllChildren(o)); this.snd('klikkaus'); });
-      nayta = () => { o.textContent = arvo() || 'Ei tallennettua peliä'; b.hidden = !arvo(); };
+      nayta = () => { o.textContent = arvo() || 'Ei tallennusta'; b.hidden = !arvo(); };
     }
     return this.liita(d, e, nayta);
   }
@@ -231,11 +232,13 @@ export class AsetusUI {
   // vierekkäiset vaihtoehdot, joista yksi on valittu
   ryhma(d, v, valitse) {
     const e = el('div', 'val'); e.setAttribute('role', 'radiogroup'); e.setAttribute('aria-label', d.nm);
-    const b = v.map(([x, t]) => {
-      const q = el('button', '', t); q.setAttribute('role', 'radio'); q._x = x;
+    const b = v.map(([x]) => {
+      const q = el('button'); q.setAttribute('role', 'radio'); q._x = x;
       q.addEventListener('click', () => { valitse(x); this.snd('asetus'); }); e.append(q); return q;
     });
-    return { e, nayta: (x) => { const i = b.findIndex((q) => q._x === x); b.forEach((q, j) => { q.setAttribute('aria-checked', j === i); q.tabIndex = j === Math.max(0, i) ? 0 : -1; }); } };
+    b.forEach((q, i) => { q.setAttribute('aria-label', v[i][1]); q.title = v[i][1]; });
+    return { e, seuraava: () => { const i = b.findIndex((q) => q.getAttribute('aria-checked') === 'true'); b[(i + 1) % b.length].click(); },
+      nayta: (x) => { const i = b.findIndex((q) => q._x === x); b.forEach((q, j) => { q.setAttribute('aria-checked', j === i); q.tabIndex = j === Math.max(0, i) ? 0 : -1; }); } };
   }
 
   paivita() {
@@ -243,24 +246,18 @@ export class AsetusUI {
       nayta();
       if (d.kun) { const on = d.kun(); e.classList.toggle('ei', !on); e.querySelectorAll('button, input').forEach((b) => { b.disabled = !on; }); }
     }
-    this.nollaa.disabled = oletuksissa(SIVUT[this.sivu].id);
-    this.nyt();
+    this.nollaa.classList.toggle('hidden', oletuksissa(SIVUT[this.sivu].id));
+    if (this.akt?._d) this.selita(this.akt._d);
   }
-  // rivi, jonka selite näkyy alhaalla
+  // rivi, jolla ollaan: liekki, oranssi ja selite alhaalla
   osoita(e) {
     if (this.akt === e || this.kuulee) return;
-    this.akt?.classList.remove('akt', 'on'); this.akt?._l.palaa(false); this.akt = e; e._l.palaa(true); e.classList.add(e === this.paluu ? 'on' : 'akt');
-    const d = e._d; if (!d) return; this.kerro(d.nm, d.t === 'taso' ? 'Taso muuttaa kerralla tarkkuuden, maiseman ja tehosteet. Yksittäisiä asetuksia voi säätää alempana.' : d.sel || '', d.ku);
+    this.akt?.classList.remove('akt', 'on'); this.akt?._l.palaa(false); this.akt = e; e._l.palaa(true); e.classList.add(e._d ? 'akt' : 'on');
+    if (e._d) this.selita(e._d);
   }
-  kerro(nm, p, ku) {
-    this.sel.nm.textContent = nm; this.sel.p.textContent = p; this.sel.ku.hidden = !ku;
-    if (ku) this.sel.ku.querySelectorAll('u').forEach((u, i) => u.classList.toggle('on', i < ku));
-  }
-  // piirtotarkkuus ja kuvataajuus juuri nyt (vain Grafiikka)
-  nyt() {
-    const g = this.g, k = g.pikselisuhde;
-    this.sel.nyt.textContent = SIVUT[this.sivu].id !== 'kuva' ? '' : `${Math.floor(innerWidth * k)} × ${Math.floor(innerHeight * k)}${g.state === 'play' && g.fps ? `, ${Math.round(g.fps)} kuvaa/s` : ''}`;
-  }
+  selita(d) { this.kerro((typeof d.sel === 'function' ? d.sel(this) : d.sel || '') + KUORMA[d.ku || 0]); }
+  kerro(p) { this.sel.textContent = p; }
+  koko() { const k = this.g.pikselisuhde; return `${Math.floor(innerWidth * k)} × ${Math.floor(innerHeight * k)}`; }   // piirtotarkkuus juuri nyt
 
   // säätimen päästäessä kuulee uuden voimakkuuden
   nayte(k) {
@@ -272,19 +269,19 @@ export class AsetusUI {
       if (document.fullscreenElement) { await document.exitFullscreen(); return; }
       await document.documentElement.requestFullscreen({ navigationUI: 'hide' });
       await navigator.keyboard?.lock?.();   // Esc avaa tauon eikä sulje koko näyttöä (pitkä painallus sulkee), ja Ctrl + W jää pelille
-    } catch { this.kerro('Koko näyttö', 'Selain ei antanut lupaa. Kokeile näppäintä F11.'); }
+    } catch { this.kerro('Selain ei antanut lupaa. Kokeile näppäintä F11.'); }
   }
 
   // ---------- näppäimen vaihto ----------
   kuuntele(d, p, b) {
     this.lopetaKuuntelu();
     this.kuulee = { d, p, b }; b.classList.add('kuuntelee'); b.classList.remove('tyhja'); b.textContent = 'Paina näppäintä';
-    this.kerro(d.nm, 'Paina uutta näppäintä tai hiiren painiketta. Esc peruu, Delete tyhjentää.');
+    this.kerro('Paina uutta näppäintä tai hiiren painiketta. Esc peruu, Delete tyhjentää.');
   }
   lopetaKuuntelu() { const k = this.kuulee; if (!k) return; this.kuulee = null; k.b.classList.remove('kuuntelee'); this.paivita(); }
   vaihda(d, p, f) {
     const v = asetaNappi(d.k, p, f); this.lopetaKuuntelu(); this.paivita(); this.snd('asetus');
-    this.kerro(d.nm, v || (f ? `Näppäin on nyt ${nimi(f)}.` : 'Näppäin poistettiin.') + (d.sel ? ' ' + d.sel : ''));
+    this.kerro(v || (f ? `Näppäin on nyt ${nimi(f)}.` : 'Näppäin poistettiin.') + (d.sel ? ' ' + d.sel : ''));
   }
   hiiri(e) {
     if (!this.auki) return;
@@ -305,19 +302,19 @@ export class AsetusUI {
       e.preventDefault(); if (e.repeat) return;
       const { d, p } = this.kuulee;
       if (c === 'Escape') { this.lopetaKuuntelu(); this.akt = null; this.osoita(this.rivit.find((r) => r.d === d).e); } else if (c === 'Delete') this.vaihda(d, p, null);
-      else if (VARATUT.has(c)) this.kerro(d.nm, `${tunnus(c)} on selaimen oma näppäin. Valitse toinen.`);
+      else if (VARATUT.has(c)) this.kerro(`${tunnus(c)} on selaimen oma näppäin. Valitse toinen.`);
       else if (c) this.vaihda(d, p, c);
       return;
     }
     if (c === 'Escape' || (!e.repeat && koodit(c).includes('KeyO'))) { e.preventDefault(); this.sulje(); return; }
     if (c === 'KeyQ' || c === 'KeyE') { const n = SIVUT.length, i = (this.sivu + (c === 'KeyE' ? 1 : n - 1)) % n; this.avaaSivu(i); this.tabs[i].focus(); this.snd('klikkaus'); e.preventDefault(); return; }
-    const f = document.activeElement, navissa = !!f?.closest?.('#aset .nav'), alhaalla = !!f?.closest?.('#aset .ali'), r = f?.closest?.('.r, .taso');
+    const f = document.activeElement, navissa = !!f?.closest?.('#aset .nav'), alhaalla = !!f?.closest?.('#aset .ali'), r = f?.closest?.('.r');
     if (c === 'Delete' && f?.classList.contains('k')) { const i = [...r.querySelectorAll('.k')].indexOf(f); this.vaihda(r._d, i, null); e.preventDefault(); return; }
     const dy = c === 'ArrowDown' ? 1 : c === 'ArrowUp' ? -1 : 0, dx = c === 'ArrowRight' ? 1 : c === 'ArrowLeft' ? -1 : 0;
     if (!dy && !dx) return;
-    const rivit = this.rivit.map((x) => x.e).filter((x) => x.querySelector('button:not(:disabled):not([hidden]), input:not(:disabled)')), mene = (b) => { b.focus({ focusVisible: true }); this.g.menu.hoverSound(); };
+    const rivit = this.rivit.map((x) => x.e).filter((x) => x.querySelector('button:not(:disabled):not([hidden]):not(.a), input:not(:disabled)')), mene = (b) => { b.focus({ focusVisible: true }); this.g.menu.hoverSound(); };
     if (navissa || alhaalla) {   // välilehtirivi, lista ja alarivi kiertävät pystysuunnassa
-      if (navissa && dx) { const n = SIVUT.length, i = (this.sivu + dx + n) % n; this.avaaSivu(i); mene(this.tabs[i]); } else if (dx) mene(f === this.paluu && !this.nollaa.disabled ? this.nollaa : this.paluu);
+      if (navissa && dx) { const n = SIVUT.length, i = (this.sivu + dx + n) % n; this.avaaSivu(i); mene(this.tabs[i]); } else if (dx) mene(f === this.paluu && !this.nollaa.classList.contains('hidden') ? this.nollaa : this.paluu);
       else if (navissa === dy > 0) { this.siirry(navissa ? rivit[0] : rivit.at(-1), 0); this.g.menu.hoverSound(); } else mene(navissa ? this.paluu : this.tabs[this.sivu]);
       e.preventDefault(); return;
     }
@@ -334,7 +331,7 @@ export class AsetusUI {
     if (q) { q.focus(); if (q._x !== undefined) q.click(); }
   }
   siirry(e, sar) {
-    const b = e.querySelectorAll('.k')[sar] || e.querySelector('[role=radio][tabindex="0"], input, .kyt, button');
+    const b = e.querySelectorAll('.k')[sar] || e.querySelector('[role=radio][tabindex="0"], input, .kyt, .kopioi');
     b?.focus({ preventScroll: true, focusVisible: true }); e.scrollIntoView({ block: 'nearest' });
   }
 }

@@ -18,3 +18,8 @@ export const fontsReady = Promise.all(FONTS.map(([n, u, d]) => {
 export const pikseli = () => Math.max(pxDev(), Math.round((devicePixelRatio || 1) * Math.min(innerHeight / 540, innerWidth / 960)));
 const mitta = () => document.documentElement.style.setProperty('--px', pikseli() / (devicePixelRatio || 1) + 'px');
 mitta(); addEventListener('resize', mitta);
+
+// Kirjaimissa on ennen ensimmäistä pystyviivaa eri määrä tyhjää (Cinzel 600, em). Otsikot siirretään sen verran vasemmalle, jotta
+// S, U, A ja J alkavat täsmälleen samalta pystylinjalta.
+const TYHJA = { A: -0.022, Ä: -0.022, V: -0.022, Y: -0.022, M: 0, J: 0.02, T: 0.016, U: 0.042, N: 0.035 };
+export const linjaan = (e, teksti = e.textContent) => { e.style.textIndent = -(TYHJA[teksti[0]] ?? 0.047) + 'em'; return e; };

@@ -146,7 +146,7 @@ const KOOSTE_FS = /* glsl */`
     float a = q.x * uKoko.x / uKoko.y;   // ruudun korkeuksina
     float s = (1.0 - smoothstep(0.0, uLeveys, a)) * uVarjo, y = (1.0 - smoothstep(0.0, 0.5, length((vec2(uKoko.x / uKoko.y - a, 1.0 - q.y)) * vec2(0.72, 1.5)))) * uSeloste;
     s = max(s, y * 0.75);
-    c *= 1.0 - s * 0.62; c /= 1.0 + s * 2.4 * max(L(c) - 0.2, 0.0);   // kirkas kohta painuu enemmän kuin tumma
+    c /= 1.0 + s * s * 7.0 * max(L(c) - 0.03, 0.0); c *= 1.0 - s * 0.42;   // kirkas kohta painuu enemmän kuin tumma: kuva näkyy tekstin alta, mutta sen vastakohdat tasoittuvat
     c *= 1.0 - uHimmea * 0.42;
     vec2 r = (q - 0.5) * vec2(1.05, 1.15); c *= 1.0 - 0.5 * pow(dot(r, r) * 1.9, 1.6);
     c *= uKirkkaus;
