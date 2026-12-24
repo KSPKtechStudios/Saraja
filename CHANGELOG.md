@@ -2,9 +2,10 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
-## [Julkaisematon]
+## [0.106.3] — 2026-12-24
 ### Muutettu
 - **Ovi:** aukeaa avaajasta poispäin, siis ulkoa sisälle ja sisältä ulos. Myös auki oleva ja kääntyvä ovi on kiinteä: se työntää tieltään, eikä isku tai nuoli mene sen läpi.
+- **Seinät:** seinä, akkuna ja ovi napsahtavat pylväiden ja orsien väliin. Riittää, että katsoo aukon läpi, ja paikan voi valita myös tähtäämällä orteen tai pylvääseen. Ennen pylväs seinän päässä esti rakentamisen.
 
 ## [0.106.2] — 2026-12-24
 ### Muutettu

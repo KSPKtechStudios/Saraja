@@ -155,6 +155,7 @@ const LAPPEET = new Set(['katto', 'harja']), PAADYT = new Set(['paaty', 'harjapa
 // seinien aine: akkuna tehdään viereisen seinän aineesta, ja oven karmi on seinän syvyinen
 const AINE = { seina: 'lauta', seina1: 'lauta', matala: 'lauta', ikkuna: 'lauta', honkaseina: 'hirsi', honkaseina1: 'hirsi', honkaikkuna: 'hirsi', kiviseina: 'kivi', kiviseina1: 'kivi', kiviikkuna: 'kivi' };
 const AKKUNA = { lauta: 'ikkuna', hirsi: 'honkaikkuna', kivi: 'kiviikkuna' }, KAPEA = { lauta: 'seina1', hirsi: 'honkaseina1', kivi: 'kiviseina1' };
+const taysi = (id) => !!AINE[id] && id !== 'matala' || id === 'ovi';   // kerroksen korkuinen seinä, akkuna tai ovi
 const puolikas = (id) => BP[id].lyhyt ? 0.5 : 1, suunta = (rot) => { const a = rot * Math.PI / 180; return [Math.cos(a), -Math.sin(a)]; };
 // Hirsien ja muurin päät jatkuvat yli ruudun nurkkia varten. Katkaistu muoto päättyy ruudun reunaan (oven tai toisenlaisen seinän vieressä).
 const katkaistut = new Map();
@@ -408,7 +409,8 @@ export class BuildSystem {
   roofed(x, y, z) { return this.near(x, z, 0).some((b) => ['katto', 'harja', 'lattia', 'kivilattia', 'lattia1', 'kivilattia1'].includes(b.id) && b.y > y + 0.8 && Math.max(Math.abs(b.x - x), Math.abs(b.z - z)) < (BP[b.id].lyhyt ? 0.65 : 1.15)); }
 
   // ---------- tähtäys ----------
-  aim() {
+  // kauas: katse osuu liian kauas tai taivaalle, mutta seinä voi silti mennä kehikon aukkoon matkan varrella (vain: true)
+  aim(kauas = false) {
     const cam = this.g.camera, o = cam.position.clone(), d = new THREE.Vector3(); cam.getWorldDirection(d);
     const p = this.g.player.pos;
     let best = Infinity, hitB = null, nrm = null;
@@ -432,9 +434,8 @@ export class BuildSystem {
       }
     }
     const t = Math.min(best, tT);
-    if (!isFinite(t)) return null;
-    const P = o.clone().addScaledVector(d, t);
-    if (Math.hypot(P.x - p.x, P.z - p.z) > REACH) return null;
+    const P = o.clone().addScaledVector(d, Math.min(t, 40));
+    if (!isFinite(t) || Math.hypot(P.x - p.x, P.z - p.z) > REACH) return kauas ? { P, d, b: null, n: null, vain: true } : null;
     const onB = t === best;
     return { P, d, b: onB ? hitB : null, n: onB ? nrm : null, fire: onB && hitFire };
   }
@@ -477,6 +478,9 @@ export class BuildSystem {
     else { x = Math.round(Q.x * 2) / 2; z = Math.round(Q.z * 2) / 2; }
     const jatko = !free && hit && this.portaanJatko(id, hit, P, Q);
     if (jatko) return jatko;
+    const aukko = !free && taysi(id) && this.seinanAukko(id, A, hit, rot >= 180 ? 180 : 0);
+    if (aukko) return aukko;
+    if (A.vain) return null;
     const kehys = !free && LATTIAT.has(id) && this.kehikko(id, A, hit);
     if (kehys) return { id, ...kehys, rot };
     const lape = !free && LAPPEET.has(id) && hit && LAPPEET.has(hit.id) && this.lapeJatko(id, hit, P, Q, rot);
@@ -506,6 +510,8 @@ export class BuildSystem {
       if (B.lehti || B.x1 < x - 1.05 || B.x0 > x + 1.05 || B.z1 < z - 1.05 || B.z0 > z + 1.05) continue;
       if (B.y1 <= y + 1.2 && B.y1 >= y - 0.3) y = Math.max(y, B.y1);
     }
+    // orren tai pylväiden kohdalla seinä alkaa orren päältä, vaikka katse osuisi viereiseen lattiaan tai maahan
+    if (!free && taysi(id) && !(hit && BP[hit.id]?.kind === 'wall')) { const k = this.aukko(this.kehikonOsat(), id, rot % 180 !== 0, rot % 180 ? x : z, rot % 180 ? z : x, y + 0.5); if (k.ala || k.n > 1) y = k.y; }
     S.y = y;
     // päätykolmio kääntyy itse viereisen lappeen suuntaan
     if (id === 'paaty' && !free) {
@@ -553,6 +559,61 @@ export class BuildSystem {
     }
     return paras && { x: paras.x, y: paras.y, z: paras.z };
   }
+  // ---------- seinä kehikon aukkoon ----------
+  // Aukko on pylväiden ja orsien väli ruudun reunalla. Seinä alkaa alaorren päältä, ja sen yläpää saa upota yläorteen.
+  kehikonOsat() { const p = this.g.player.pos; return this.near(p.x, p.z, REACH + 2).filter((b) => BP[b.id].kind === 'post' || ORRET.has(b.id) || LATTIAT.has(b.id)); }
+  // poikki: seinä z-suuntaan; c: linjan paikka, m: seinän keskikohta linjalla, k: korkeus, jolla tähdätään. n = montako reunaa aukolla on (0-4)
+  aukko(osat, id, poikki, c, m, k) {
+    const h = puolikas(id), pohja = [null, null]; let ala = null, yla = null, lattia = null;
+    const pylvaat = osat.filter((b) => BP[b.id].kind === 'post' && Math.abs((poikki ? b.x : b.z) - c) < 0.06);
+    for (const b of osat) {
+      const u = (poikki ? b.z : b.x) - m, v = (poikki ? b.x : b.z) - c;
+      if (ORRET.has(b.id)) {
+        if ((b.rot % 180 !== 0) !== poikki || Math.abs(v) > 0.06 || Math.abs(u) > puolikas(b.id) + 0.01) continue;
+        if (b.y + 0.26 <= k + 0.12) { if (k - b.y < 2.6 && (!ala || b.y > ala.y)) ala = b; } else if (b.y >= k - 0.13 && b.y - k < 2.3 && (!yla || b.y < yla.y)) yla = b;
+      } else if (LATTIAT.has(b.id)) {
+        const L = puolikas(b.id); if (Math.abs(u) < L && Math.abs(v) < L + 0.06) lattia = Math.max(lattia ?? -Infinity, b.y + 0.2 <= k + 0.12 ? b.y + 0.2 : -Infinity);
+      } else if (Math.abs(v) < 0.06 && k > b.y - 0.05 && k < b.y + this.heightOf(b.id) + 0.05) {
+        const i = u < 0 ? 0 : 1, e = Math.abs(u) - h; if (e < -0.06 || e > 2.06 - h * 2) continue;   // metrin seinä mahtuu myös kahden metrin välin puolikkaaseen
+        let y = b.y; for (let q = b; q;) { y = q.y; q = pylvaat.find((w) => Math.hypot(w.x - b.x, w.z - b.z) < 0.06 && Math.abs(w.y + this.heightOf(w.id) - y) < 0.06); }
+        pohja[i] = y;
+      }
+    }
+    const n = (ala ? 1 : 0) + (yla ? 1 : 0) + (pohja[0] != null) + (pohja[1] != null);
+    let y = ala ? ala.y + 0.26 : yla ? yla.y - 2 : Math.max(pohja[0] ?? -Infinity, pohja[1] ?? -Infinity);
+    while (n && k > y + 2.05) y += 2; while (n && k < y - 0.3) y -= 2;
+    if (lattia > y && lattia < y + 0.35) y = lattia;
+    return { n, y, ala, yla };
+  }
+  seinanAukko(id, A, hit, flip) {
+    const o = this.g.camera.position, p = this.g.player.pos, d = A.d, R = puolikas(id) * 2, osat = this.kehikonOsat(); if (!osat.length) return null;
+    const S = (poikki, c, m, y) => ({ id, x: poikki ? c : m, y, z: poikki ? m : c, rot: (poikki ? 90 : 0) + flip }), keski = (a) => Math.floor(a / R) * R + R / 2;
+    // katse kulkee tyhjän aukon läpi: lähin aukko
+    const T = A.vain ? Infinity : A.P.distanceTo(o); let paras = null, pt = T + 0.05;
+    for (const poikki of [false, true]) {
+      const od = poikki ? d.x : d.z, oo = poikki ? o.x : o.z; if (Math.abs(od) < 1e-3) continue;
+      for (const c of new Set(osat.filter((b) => BP[b.id].kind === 'post' || ORRET.has(b.id) && (b.rot % 180 !== 0) === poikki).map((b) => +(poikki ? b.x : b.z).toFixed(2)))) {
+        const t = (c - oo) / od; if (!(t > 0.3) || t >= pt) continue;
+        const x = o.x + d.x * t, y = o.y + d.y * t, z = o.z + d.z * t; if (Math.hypot(x - p.x, z - p.z) > REACH) continue;
+        const m = keski(poikki ? z : x), k = this.aukko(osat, id, poikki, c, m, y); if (k.n < 2 || y > k.y + 2.05) continue;
+        const s = S(poikki, c, m, k.y); if (this.occupied(id, s)) continue;
+        paras = s; pt = t;
+      }
+    }
+    if (paras || !hit) return paras;
+    if (ORRET.has(hit.id)) {   // orteen tähdätessä: alhaalta katsoen aukko sen alla, muuten seinä orren päälle
+      const poikki = hit.rot % 180 !== 0, c = poikki ? hit.x : hit.z, a = poikki ? hit.z : hit.x, L = puolikas(hit.id) - 0.01, m = keski(Math.max(a - L, Math.min(a + L, poikki ? A.P.z : A.P.x)));
+      const alla = [hit.y - 0.1, 2], paalla = [hit.y + 0.4, 1];
+      for (const [k, vahin] of o.y < hit.y ? [alla, paalla] : [paalla, alla]) { const q = this.aukko(osat, id, poikki, c, m, k), s = S(poikki, c, m, q.y); if (q.n >= vahin && !this.occupied(id, s)) return s; }
+    } else if (BP[hit.id]?.kind === 'post') {   // pylvääseen tähdätessä: se viereinen aukko, jonka puolella tähtäin on
+      const H = Math.hypot(d.x, d.z) || 1, ex = d.x / H, ez = d.z / H, lx = A.P.x - hit.x, lz = A.P.z - hit.z, e = lx * ex + lz * ez, sx = (lx - ex * e) * 3 + ex * 0.1, sz = (lz - ez * e) * 3 + ez * 0.1; let ps = -Infinity;
+      for (const poikki of [false, true]) for (const i of [-1, 1]) {
+        const c = poikki ? hit.x : hit.z, m = (poikki ? hit.z : hit.x) + i * R / 2, q = this.aukko(osat, id, poikki, c, m, A.P.y), v = i * (poikki ? sz : sx), s = S(poikki, c, m, q.y);
+        if (q.n >= 2 && v > ps && !this.occupied(id, s)) { ps = v; paras = s; }
+      }
+    }
+    return paras;
+  }
   // Tähtäys portaiden yläosaan: seuraavat portaat jatkavat samaan suuntaan, ja lattia tulee tasanteeksi ylimmän askelman tasalle.
   // Toiseen suuntaan käännetyt portaat asetetaan tavalliseen tapaan.
   portaanJatko(id, hit, P, Q) {
@@ -571,8 +632,13 @@ export class BuildSystem {
   occupied(id, S) {
     if (id === 'nuotio') return this.g.campfires.list.some((f) => Math.hypot(f.x - S.x, f.z - S.z) < 1.1);
     const A = this.solid(id, S.x, S.y, S.z, S.rot), vA = vol(A);
+    // samalla linjalla oleva seinä ja orsi: seinän ala- tai yläpää saa upota orteen
+    const upoksissa = (w, o) => { const [ux, uz] = suunta(w.rot); return (w.rot - o.rot) % 180 === 0 && Math.abs((o.x - w.x) * uz - (o.z - w.z) * ux) < 0.06 && (o.y + 0.26 < w.y + 0.3 || o.y > w.y + this.heightOf(w.id) - 0.3); };
+    const paassa = (w, p) => { const [ux, uz] = suunta(w.rot), dx = p.x - w.x, dz = p.z - w.z; return Math.abs(dx * uz - dz * ux) < 0.06 && Math.abs(Math.abs(dx * ux + dz * uz) - puolikas(w.id)) < 0.06; };   // pylväs seinän päässä
     for (const b of this.near(S.x, S.z, 3)) {
       if (LATTIAT.has(id) && ORRET.has(b.id) || ORRET.has(id) && LATTIAT.has(b.id)) continue;   // lattia uppoaa orsien väliin
+      if (taysi(id) && BP[b.id].kind === 'post' && paassa({ ...S, id }, b) || BP[id].kind === 'post' && taysi(b.id) && paassa(b, S)) continue;
+      if (taysi(id) && ORRET.has(b.id) && upoksissa({ ...S, id }, b) || ORRET.has(id) && taysi(b.id) && upoksissa(b, S)) continue;
       if (PAADYT.has(id) && LAPPEET.has(b.id) || LAPPEET.has(id) && PAADYT.has(b.id)) continue;   // päätykolmio on lappeen alla
       const B = this.solid(b.id, b.x, b.y, b.z, b.rot), vB = vol(B);
       let ov = 0;
@@ -757,9 +823,9 @@ export class BuildSystem {
     if (!active || !id) { this.hideGhost(); this.showHud(null); return false; }
     this.g.ui.prompt('');
     if (inp.consume('Mitta') && toinenPituus(id)) { this.g.buildSel = toinenPituus(id); this.g.sfx.uiSound?.('naps', 0.3); return true; }
-    const A = this.aim();
-    if (!A) { this.hideGhost(); this.showHud({ id, msg: 'Liian kaukana', bad: true }); if (inp.consume('KeyX')) this.removeAimed(); if (inp.consume('Korjaa')) this.repairAimed(); return true; }
-    const S = this.snap(id, A); id = S.id = this.oikeaMuoto(id, S, A);
+    const A = this.aim(taysi(id)), S = A && this.snap(id, A);
+    if (!S) { this.hideGhost(); this.showHud({ id, msg: 'Liian kaukana', bad: true }); if (inp.consume('KeyX')) this.removeAimed(); if (inp.consume('Korjaa')) this.repairAimed(); return true; }
+    id = S.id = this.oikeaMuoto(id, S, A);
     if (this.ghostId !== id) {
       this.hideGhost(); this.ghost = this.build(id); this.ghostId = id; this.scene.add(this.ghost);
       this.ghost.traverse((m) => { if (m.isMesh) { m.castShadow = false; m.receiveShadow = false; m.renderOrder = 5; } });

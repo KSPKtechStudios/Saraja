@@ -143,6 +143,8 @@ Näin tason 2 vaatimukset ovat paljon puuta, hirven metsästys, astia, nuotio ja
 - **[PÄÄTETTY]** Nälkäpalkki poistettu; ruoka on palkinto (palkkibonukset), ei pakko. (v0.79)
 - **[PÄÄTETTY]** Lahoaminen: neljä vaihetta, ulkona nopeasti, katon alla hitaasti, kova sade kiihdyttää. Alkupelin talon pitää kestää ilman tervaakin, eikä vääntymä saa näyttää epärealistiselta (ohjeet 385-388).
 - **[PÄÄTETTY]** Lattia uppoaa oletuksena orsien kehikkoon, ei makaa sen päällä (ohje 388).
+- **[PÄÄTETTY]** Seinä, akkuna ja ovi menevät samoin pylväiden ja orsien väliseen aukkoon: alareuna alaorren päälle, yläpää saa upota yläorteen (ohje 413).
+- **[PÄÄTETTY]** Ovi aukeaa avaajasta poispäin ja on kiinteä joka asennossa (ohje 412).
 - **[PÄÄTETTY]** Alkupelissä ei ole lasia: akkuna on tyhjä aukko ilman ristipuita. Eri rakennuspaloilla on eri puun sävy (ohjeet 394-395).
 - **[PÄÄTETTY]** Ovi ja akkuna ovat metrin levyisiä. Ovessa ei ole seinää mukana, ja akkuna on samaa ainetta kuin viereinen seinä (ohjeet 398-400).
 - Honkapylväs, honkaorsi ja kauniimpi honkahirsiseinä tehdään myöhemmin (ohje 393). [AUKI]
