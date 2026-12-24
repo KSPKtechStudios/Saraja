@@ -1,4 +1,4 @@
-// Päävalikon uutisikkunan sisältö koonnin aikana: viimeisimmät versiot tiedostosta CHANGELOG.md ja kirjoitukset tiedostosta
+// Päävalikon uutisten sisältö koonnin aikana: viimeisimmät versiot tiedostosta CHANGELOG.md ja kirjoitukset tiedostosta
 // src/valikko/uutiset.md. Palauttaa listan [{ laji, pvm, nimi, osat: [[lihavoitu alku | '', teksti], ...] }] esitysjärjestyksessä.
 import fs from 'fs';
 

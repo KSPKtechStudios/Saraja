@@ -2,10 +2,10 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
-## 2026-12-24 — Uutisikkuna, syöminen F:llä ja kirveen nopeus (julkaisematon, ohjeet 415–418)
+## 2026-12-24 — Uutiset, syöminen F:llä ja kirveen nopeus (v0.107.0, ohjeet 415–419)
 - `--lis` siirtää valikon reunoja sisäänpäin, kun ruutu on leveämpi kuin 16:9 (viidennes ylimääräisestä leveydestä kummaltakin puolelta).
-- Uutisikkuna `src/valikko/tiedote.js`. Sisältö kootaan koontivaiheessa (`tools/lue-uutiset.mjs`): kahdeksan uusinta versiota tiedostosta CHANGELOG.md ja kirjoitukset tiedostosta `src/valikko/uutiset.md`. Julkaisematon versio jää pois.
-- Paikka kokeiltiin kaikilla kuudella taustakuvalla. Oikealla ikkuna peitti kuvien hahmot, joten se on rivien vieressä alhaalla.
+- Uutiset `src/valikko/tiedote.js`. Sisältö kootaan koontivaiheessa (`tools/lue-uutiset.mjs`): kahdeksan uusinta versiota tiedostosta CHANGELOG.md ja kirjoitukset tiedostosta `src/valikko/uutiset.md`. Julkaisematon versio jää pois.
+- Erillinen ikkuna kokeiltiin kolmeen paikkaan, ja jokaisessa se peitti kuvien hahmoja tai näytti irralliselta (ohje 419). Nyt uutinen näkyy kuvan tekstin paikalla, kun teksti on häipynyt (12 s), ja kaikki jutut ovat omalla sivullaan.
 - Syömisäänet `tools/leikkaa_syonti.py`. Sipsiäänen ensimmäinen puraisu on tallessa (`syonti_rapea.wav`), mutta ei pelissä: se odottaa rapeaa ruokaa. Sienellä ei ole omaa ääntä, joten se käyttää marjaääntä matalampana.
 - Kirveiden t 0,82 -> 0,98 s. Osumahetki siirtyy samassa suhteessa.
 - Sormet (`src/sormet.js`): peukalo lasketaan kolmessa ulottuvuudessa sormien päälle. Uusi `lape` avaa vasemman kämmenen miekan terälle. Nuijan torjunnassa vasemman käden säde on 3,7 cm.

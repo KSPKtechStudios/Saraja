@@ -2,9 +2,9 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
-## [Julkaisematon]
+## [0.107.0] — 2026-12-24
 ### Lisätty
-- **Uutiset päävalikossa:** rivien vieressä on ikkuna, jossa vaihtuvat päivitykset, kirjoitukset ja ilmoitukset. Kaikki uutiset avaa ne luettaviksi kokonaan.
+- **Uutiset päävalikossa:** päivitykset, kirjoitukset ja ilmoitukset näkyvät oikeassa yläkulmassa vuorotellen kuvan tekstin kanssa. Kaikki jutut löytyvät valikon riviltä Uutiset.
 - **Syömisen äänet:** marjoilla ja lihalla on omat äänensä, kummallakin neljä erilaista.
 
 ### Muutettu

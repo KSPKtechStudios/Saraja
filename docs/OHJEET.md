@@ -836,3 +836,4 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
 416. (kolme syömisääntä) "lyhennä noita ääniä vähä ku moni on liika piktiä. voi syödä kun on hotbarista valittuna ruoka ja painaa f, tai sitte inventoryssä hoveraamalla ruoan päälle ja F. tässä sellainen epätavallisuus, että joka tyyppisellä ruoalla eri mässytysääni" = marjoille eating berries, lihalle eating meat, sipsiäänestä vain ensimmäinen puraisu talteen
 417. "kirveellä puunhakkausanimaatiota (ja pvp animaatiota) sais kyl vähä taas hidastaa"
 418. (kuva puumiekan torjunnasta) "edelleen esim miekassa sormet aikas hämärästi"
+419. "Julkaise vaan mutta tuo uutisikkuna ei kyl voi olla tossa, katso vielä löydätkö sille fiksuu paikkaa vai joutuuko se kätkeä menuihin"

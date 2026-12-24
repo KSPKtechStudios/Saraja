@@ -59,19 +59,13 @@
   #menu dl { display:grid; grid-template-columns:var(--s2) auto; row-gap:calc(var(--v) * 14); } #menu dt { color:var(--hilja); } #menu .tekija { font:600 calc(var(--v) * 44)/1.1 var(--kivi); }
   .seloste { position:absolute; right:calc(var(--v) * 48 + var(--lis)); top:calc(var(--v) * 44); width:calc(var(--v) * 500); text-align:right; font-size:calc(var(--v) * 26); opacity:0; transition:opacity .9s ease; pointer-events:none; }
   .seloste.esilla { opacity:1; transition:opacity 1.8s ease .4s; } .seloste b { display:block; margin-top:-.099em; font:600 calc(var(--v) * 30)/1 var(--kivi); text-indent:0 !important; } .seloste p { text-wrap:balance; margin-top:calc(var(--v) * 10); color:var(--hilja); } .seloste span { white-space:nowrap; }
-  /* uutisikkuna (tiedote.js) rivien vieressä alhaalla, jossa se ei peitä kuvien hahmoja (ne ovat oikealla), ja Uutiset-sivu */
-  .tiedote { position:absolute; left:calc(var(--L) + var(--v) * 455); bottom:calc(var(--v) * 48); width:min(var(--v) * 540, var(--v) * 440 + var(--lis) * .8); height:calc(var(--v) * 350); display:flex; flex-direction:column; padding:calc(var(--v) * 28) calc(var(--v) * 32) calc(var(--v) * 16); text-shadow:none; opacity:0; visibility:hidden; transition:opacity .22s, visibility 0s .22s; }
-  #menu.uutisin .tiedote { opacity:1; visibility:visible; transition:opacity .4s; } @media (max-aspect-ratio:13/10) { #menu .tiedote { display:none; } }
-  .tsis { flex:1; min-height:0; display:flex; flex-direction:column; transition:opacity .16s; } .tsis.pois { opacity:0; }
-  .vp .tieto { color:var(--hilja); font-size:calc(var(--v) * 21); line-height:1; } .tiedote h3 { margin:calc(var(--v) * 12) 0 calc(var(--v) * 14); font:600 calc(var(--v) * 30)/1.1 var(--kivi); white-space:nowrap; }
-  .tiedote .teksti { flex:1; min-height:0; overflow:hidden; font-size:calc(var(--v) * 23); line-height:1.32; color:#e2dacd; } .teksti.jatkuu { -webkit-mask:linear-gradient(#000 calc(100% - var(--v) * 44), transparent); mask:linear-gradient(#000 calc(100% - var(--v) * 44), transparent); }
-  .tiedote .teksti p + p { margin-top:calc(var(--v) * 9); } :is(.tiedote, .jutut) p b { font-weight:600; color:var(--luu); }
-  .tala { display:flex; justify-content:space-between; align-items:baseline; margin-top:calc(var(--v) * 10); } .vp .tiedote .rivi { height:calc(var(--v) * 44); padding:calc(var(--v) * 10) 0 0; font-size:calc(var(--v) * 27); }
-  .selaus { display:flex; align-items:baseline; gap:calc(var(--v) * 6); color:var(--hilja); font-size:calc(var(--v) * 21); } .selaus .luku { min-width:calc(var(--v) * 44); text-align:center; } .vp .nuoli { padding:0 calc(var(--v) * 14); font-size:calc(var(--v) * 42); line-height:.8; color:var(--luu); } .vp .nuoli:hover { color:var(--tuli); }
+  /* uutinen kuvan tekstin paikalla (tiedote.js) ja Uutiset-sivu */
+  .seloste.uutinen.esilla { pointer-events:auto; cursor:pointer; } .seloste.uutinen b { transition:color .16s; } .seloste.uutinen:hover b { color:var(--tuli); }
+  .vp .tieto { color:var(--hilja); font-size:calc(var(--v) * 21); line-height:1.1; } .seloste .tieto { opacity:.8; } .jutut p b { font-weight:600; color:var(--luu); }
   #menu .palsta.uutiset .sisus { width:calc(var(--s2) + var(--s3) + var(--s4)); margin-bottom:calc(var(--v) * 20); } .jutut { height:100%; overflow-y:auto; padding:calc(var(--v) * 4) calc(var(--v) * 30) calc(var(--v) * 40) 0; scrollbar-width:thin; scrollbar-color:rgba(241,234,221,.28) transparent; -webkit-mask:linear-gradient(#000 calc(100% - var(--v) * 40), transparent); mask:linear-gradient(#000 calc(100% - var(--v) * 40), transparent); }
   .jutut article + article { margin-top:calc(var(--v) * 46); } .jutut h3 { font:600 calc(var(--v) * 30)/1.1 var(--kivi); margin-bottom:calc(var(--v) * 8); } .jutut article p:not(.tieto) { margin-top:calc(var(--v) * 12); line-height:1.36; color:#e2dacd; }
   #menu .verho { position:absolute; inset:0; background:#000; opacity:0; pointer-events:none; transition:opacity .55s ease-in; }
-  #menu.lahtee .verho { opacity:1; } #menu.lahtee :is(.palsta, .seloste, .tiedote) { opacity:0; transition:opacity .4s; } #menu.lahtee { pointer-events:none; }
+  #menu.lahtee .verho { opacity:1; } #menu.lahtee :is(.palsta, .seloste) { opacity:0; transition:opacity .4s; } #menu.lahtee { pointer-events:none; }
   body.aset-auki :is(#menu, #pause) .palsta { opacity:0; visibility:hidden; transition:opacity .16s, visibility 0s .16s; }
   /* saavutus avautuu pelissä: sama kuvake ja asettelu kuin saavutusten luettelossa */
   #ach { position:fixed; left:50%; top:calc(var(--v) * 28); z-index:26; display:grid; grid-template-columns:auto auto; column-gap:calc(var(--v) * 24); align-items:center; padding:calc(var(--v) * 22) calc(var(--v) * 44) calc(var(--v) * 24) calc(var(--v) * 34); pointer-events:none; opacity:0; transform:translate(-50%, calc(var(--v) * -24)); }
@@ -158,7 +152,7 @@
      .osa = osio, .ots = osion otsikko ja luku, .kolo = esineen ruutu, .mk ja .toim = iso ja pieni nappi, .palkki = mitta */
   .ui { --L:calc(var(--v) * 124); position:fixed; inset:0; z-index:30; touch-action:none; user-select:none; -webkit-user-select:none; }
   .ui.hidden { display:none; }
-  :is(.ui, #rune, #ach, .tiedote) canvas.tausta { position:absolute; z-index:-1; pointer-events:none; display:block; } .ui canvas.ic { display:block; flex:none; }
+  :is(.ui, #rune, #ach) canvas.tausta { position:absolute; z-index:-1; pointer-events:none; display:block; } .ui canvas.ic { display:block; flex:none; }
   .ui .osa { position:absolute; display:flex; flex-direction:column; }
   .ui .ots { flex:none; display:flex; justify-content:space-between; align-items:baseline; height:calc(var(--v) * 44); font:600 calc(var(--v) * 26)/1 var(--kivi); white-space:nowrap; } .ui .ots i { font:400 calc(var(--v) * 21)/1 var(--kirja); color:var(--hilja); }
   .ui .nm { font:600 calc(var(--v) * 26)/1.15 var(--kivi); } .ui .kd { color:var(--hilja); }
@@ -477,7 +471,7 @@
 <div id="rune" class="vp hidden"><h2></h2><div class="title"></div><pre></pre><div class="bless"></div></div>
 
 <div id="menu" class="vp"><div class="palsta"><h1 aria-label="Saraja"></h1><h2></h2><div class="sisus"></div><div class="ali"></div></div><div class="seloste"></div><div class="verho"></div></div>
-<div id="versio" hidden>versio 0.106.3</div>
+<div id="versio" hidden>versio 0.107.0</div>
 <div id="ach" class="vp hidden"><div class="ach-icon"></div><div><p>Saavutus avattu</p><b class="ach-name"></b><p class="ach-desc"></p></div></div>
 <div id="pause" class="overlay vp hidden"><div class="palsta"><h2>Tauko</h2><div class="sisus"></div><div class="ali"><p class="pieni">Peli tallentuu itsestään.</p></div></div></div>
 <div id="death" class="overlay vp hidden"><div class="palsta"><h2>Kuolit</h2><div class="sisus"><p>Tuonela ei huolinut sinua vielä. Heräät nuotiollasi tai laverillasi.</p></div></div></div>

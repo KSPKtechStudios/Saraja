@@ -1,4 +1,4 @@
-<!-- Päävalikon kirjoitukset ja ilmoitukset, uusin ensin. Päivitykset tulevat ikkunaan itsestään tiedostosta CHANGELOG.md.
+<!-- Päävalikon kirjoitukset ja ilmoitukset, uusin ensin. Päivitykset tulevat uutisiin itsestään tiedostosta CHANGELOG.md.
      Muoto: "## Otsikko", seuraavalla rivillä "päivä, laji" (Kirjoitus tai Ilmoitus) ja sen jälkeen teksti. Tyhjä rivi vaihtaa kappaletta. -->
 
 ## Saraja on vielä kesken
