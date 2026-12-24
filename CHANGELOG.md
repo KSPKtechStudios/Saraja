@@ -9,6 +9,10 @@ Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytä
 - **Vihollisen isku:** hahmo nytkähtää iskun suuntaan, kun vihollinen osuu.
 
 ### Muutettu
+- **Pelkkä hakkaaminen ei enää voita:** valmiina oleva vihollinen kestää iskut, ja osumasta jää alle puolet vahingosta. Täysi vahinko tulee, kun vihollinen on lyönyt ohi, isku on torjuttu, vihollinen horjuu tai isku tulee takaa. Heikko osuma näkyy pienenä harmaana lukuna.
+- **Vihollisen osuma katkaisee iskusi**, jos suoja ei ole ylhäällä.
+- **Sarja:** kolmen osuman jälkeen tulee lyhyt hengähdys, ja iskut vievät enemmän kestävyyttä.
+- **Sudet ja hiidet:** susi väistää joskus iskun ja loikkaa heti takaisin. Suden purema tekee vahinkoa 12 (ennen 7) ja hiiden iskut 15 ja 22 (ennen 12 ja 18). Haavoittuneet pakenevat harvemmin.
 - **Iskujen rytmi:** taistelussa ase viipyy hetken ylhäällä ja iskee sitten nopeammin. Iskun kesto on sama kuin ennen.
 - **Osuman ääni:** raskaan aseen osuma jysähtää matalammin.
 

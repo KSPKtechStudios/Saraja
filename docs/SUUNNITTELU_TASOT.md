@@ -396,6 +396,8 @@ Kuu on kalevalainen tulkinta: kultainen tai hopeinen, "kumottava" elävä kiekko
 - Kestävyys loppuu, kun lyönti on pohjassa: puumiekka 5 osumaa (85 vahinkoa), nuija 4 (100). Susi kestää 84 ja hiisi 120, eli hiisi ei kaadu yhdellä kestävyydellä kummallakaan. Täysi palautuminen kestää noin 7 s.
 - Osuma ei pysäytä eikä horjauta vihollista (ohje 326), joten lyönti ei tunnu miltään.
 
+**Perussääntö (ohje 426):** pelkkä hakkaaminen ei saa voittaa. Vihollinen on joko valmiina (kestää iskut) tai avoinna (oman iskun jälkeen, horjuessa tai selin). Taito on torjua tai väistää ja iskeä aukkoon.
+
 **Vaihe 1: ohjaus**
 - Painallusjono 0,35 s (suunniteltu 0,25 s ei olisi kattanut kirveen palautusta): lyönti, suoja ja väistö toteutuvat heti, kun se on mahdollista.
 - Iskun alkunoston (ennen kuin ase lähtee eteen) voi perua suojaan tai väistöön. Osuman jälkeen suoja ja väistö katkaisevat palautuksen. Itse iskua ei voi perua, joten ajoituksella on yhä väliä.

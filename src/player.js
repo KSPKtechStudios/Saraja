@@ -21,7 +21,7 @@ import { nytkayta, horjuAika } from './horjahdus.js';
 const JONO = 0.35, PERU_T = 0.5, PALUU = 2.2, TORJUNTA_ST = 20;
 const PARRY_T = 0.25, PARRY_GAP = 0.45, DODGE_T = 0.44, DODGE_SAFE = 0.3, DODGE_ST = 15, DODGE_V = 7.4;
 const ss01 = (x) => { const t = Math.min(1, Math.max(0, x)); return t * t * (3 - 2 * t); };
-const SWING_ST = 18, PUNCH_ST = 7;   // kestävyyden hinta: kirveen huitaisu raskas, nyrkkilyönti kohtalainen
+const SWING_ST = 18, PUNCH_ST = 9;   // kestävyyden hinta: kirveen huitaisu raskas, nyrkkilyönti kohtalainen
 
 // Pikavalikon esineet, joilla lyödään heilauttamalla (muuten nyrkit); vasara ja jousi ovat omia toimintojaan
 import { makeClub } from './club.js';
@@ -618,6 +618,7 @@ export class Player {
 
   // Sarja ja huti (ohjeet 324 ja 422). combo = perättäiset osumat (nuijan valtti); huti katkaisee sarjan, horjauttaa ja vie lisää kestävyyttä.
   struck(res, W, dir) {
+    if (res === 'osuma') { this.sarja = (this.sarja || 0) + 1; this.sarjaT = this.time + (W.t || 0.6) + 0.45; if (this.sarja >= 3) { this.sarja = 0; this.tauko = this.time + (W.t || 0.6) * 0.42 + 0.5; } }
     if (res === 'osuma') { this.kiinni = 0.07 * Math.min(1.2, (W.paino || 0) / 36); this.combo = (this.time > (this.comboEnd ?? -9) ? 0 : this.combo || 0) + 1; this.comboEnd = this.time + Math.max(1.2, (W.t || 1) + 0.4); return; }
     if (res === 'huti') {
       this.stumble = { t: 0, dur: (W.huti || 0.6) * 0.75, dir, amp: Math.min(0.75, (W.huti || 0.6) / 0.8) };
@@ -692,6 +693,10 @@ export class Player {
     game.nylky?.stop();   // osuma keskeyttää nylkemisen
     this.hp -= amount;
     this.lastHurt = 0;
+    if (from && !this.blocking && this.time > (this.sieto2 ?? -9)) {   // suojaamaton osuma katkaisee oman iskun ja horjauttaa hetkeksi
+      this.sieto2 = this.time + 1.4; if (this.swingT >= 0 && !this.hitDone) this.irti = 'taakse'; if (this.punch) this.punch.hit = true;
+      this.combo = 0; this.torchLast = this.atkQ = -9; this.sarja = 0; this.stumble = { t: 0, dur: 0.5, dir: 0, amp: 0.35 }; this.bow = null;
+    }
     if (from) {   // vartalo nytkähtää iskun suuntaan ja kamera heilahtaa (tuntuma.js)
       const dx = this.pos.x - from.x, dz = this.pos.z - from.z, d = Math.hypot(dx, dz) || 1;
       nytkayta(this, dx, dz, this.blocking ? 8 : 40); game.tuntuma?.sattui(amount, ...this.sivu(dx / d, dz / d, game));
@@ -902,7 +907,9 @@ export class Player {
     const atkHeld = !!(input.lmb || (input.down && input.down('Attack')));
     if (!atkHeld) this.atkTired = false;
     if (input.consume('Attack')) this.atkQ = this.time + JONO;
-    const atkWant = (this.time < (this.atkQ ?? -9) || atkHeld) && !this.atkTired && !busy && !this.stumble && !this.dodge;
+    // Sarja on enintään kolme iskua, sitten hengähdys (ohje 426): työiskut ja kiveen tai puuhun hakkaaminen eivät laske sarjaa
+    if (this.time > (this.sarjaT ?? -9)) this.sarja = 0;
+    const atkWant = !(this.time < (this.tauko ?? -9)) && (this.time < (this.atkQ ?? -9) || atkHeld) && !this.atkTired && !busy && !this.stumble && !this.dodge;
     if (this.unarmed && !this.shieldUp && !this.swimming && this.swingT < 0 && !this.blocking && !this.punch && atkWant) {
       if (this.stamina >= PUNCH_ST * this.weak()) this.startPunch(fx, fz, game); else this.atkTired = true;
     }

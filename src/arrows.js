@@ -52,7 +52,7 @@ export class Arrows {
   collide(a, game) {
     const p = a.pos;
     // vahinko = jousen vahinko + yllätys, jos kohde ei ole huomannut ampujaa (valtti.js)
-    const osui = (kind, o, fn) => { const v = valtti('jousi', kind, o, game.player, 9); osuma.valtti = v > 0; osuma.paino = WEAPONS.jousi.paino; try { fn(WEAPONS.jousi.dmg + v); } finally { osuma.valtti = false; osuma.paino = 0; } };
+    const osui = (kind, o, fn) => { const v = valtti('jousi', kind, o, game.player, 9); osuma.valtti = v > 0; osuma.paino = WEAPONS.jousi.paino; osuma.nuoli = true; try { fn(WEAPONS.jousi.dmg + v); } finally { osuma.valtti = osuma.heikko = osuma.nuoli = false; osuma.paino = 0; } };
     // eläimet: pallo rungon kohdalla
     for (const an of game.animals.list) {
       if (an.dead) continue;

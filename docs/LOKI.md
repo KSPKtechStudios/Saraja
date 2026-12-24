@@ -2,6 +2,11 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
+## 2026-12-24 — Hakkaaminen ei voita (julkaisematon, ohje 426)
+- Käyttäjä voitti hiiden ja suden pitämällä hiiren vasenta pohjassa. Mittaus vahvisti: 0.109.0:ssa se voitti hiiden 18/18, noin 4-5 s. Aiemmat testit käyttivät vain torjuvaa bottia, joten vika jäi näkemättä. **Jatkossa jokainen taistelumuutos ajetaan myös napin pohjassa pitävällä botilla.**
+- Nyt nappi pohjassa hiittä vastaan: 1 voitto ja 23 kuolemaa. Torjuva ja aukkoon lyövä: 3 kuolemaa 24:stä. Yksi susi nuijalla: hakkaaja menettää 24 elinvoimaa 50:stä, torjuva 6. Kolmen lauma tappaa hakkaajan ja torjuvan yhtä usein (3/8); botti ei osaa perääntyä.
+- `avoimuus()` (horjahdus.js): kerroin 0,45 valmiina, 1,2 avoinna, nuolelle 1. Vihollinen jää avoimeksi vain, kun sen isku meni ohi tai torjuttiin.
+
 ## 2026-12-24 — Osuman tuntu (julkaisematon, ohje 425)
 - `src/tuntuma.js`: pysäys 34-74 ms aseen painon mukaan, horjahduksessa ja kaatumisessa enintään 110 ms. Kameran heilahdus nuijalla 0,6 astetta, asettuu noin 0,25 sekunnissa. Ensimmäinen versio (0,3 astetta) ei erottunut.
 - `vetoPace` (axe.js): ase viipyy ylhäällä ja veto on noin puolitoista kertaa nopeampi. Osumahetki ja kesto eivät muutu. Ensimmäinen versio oli lähes kaksi kertaa nopeampi ja olisi rikkonut ohjetta 353.

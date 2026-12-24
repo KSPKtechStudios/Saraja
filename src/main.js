@@ -65,7 +65,8 @@ const LOAD_TIPS = [
   'Väistä suoja ylhäällä ({vaisto}).',
   'Iskun ehtii perua suojaan, kunnes ase lähtee eteen.',
   'Yksi osuma ei pysäytä vihollisen iskua. Raskas ase tai monta osumaa peräkkäin horjauttaa sen.',
-  'Lyönnin jälkeen vihollinen on hetken avoin. Silloin kannattaa iskeä.',
+  'Valmiina oleva vihollinen kestää iskut. Odota, että se lyö ohi, ja iske silloin.',
+  'Kun vihollinen osuu sinuun, oma iskusi katkeaa.',
   'Jos olo on heikko, sieni auttaa heti.',
   'Aarnimetsän jättiläisille kivikirves on pelkkä kutitus.',
 ];
@@ -659,8 +660,8 @@ class Game {
     const lit = !fist && wpn === 'soihtu', fire = (kind, o) => { if (lit) this.palo.ignite(kind, o, p.pos); };   // palava soihtu sytyttää (palo.js)
     const W = (fist ? null : WEAPONS[wpn]) || WEAPONS._nyrkki, reach = W.reach;
     // vahinko = aseen vahinko + valtti, jos sen ehto täyttyy (valtti.js); valtin osuma näkyy keltaisena lukuna
-    const lyo = (kind, o, d, fn, extra = 0) => { const v = fist ? 0 : valtti(wpn, kind, o, p, d); osuma.valtti = v > 0; osuma.paino = this.sfx.paino = W.paino || 10; osuma.horjui = false; this.sfx.koko = LYONTI_KOKO[kind] || 1; try { fn(W.dmg + v + extra); } finally { osuma.valtti = false; osuma.paino = 0; this.sfx.paino = 0; }
-      this.tuntuma.osui(W.paino || 10, kind, fist ? (p.punch?.side ? 1 : -1) : p.swingTorch ? [1, -1, 0][p.torchN] : 0, osuma.horjui || o.dead || o.hp <= 0); fire(kind, o); };
+    const lyo = (kind, o, d, fn, extra = 0) => { const v = fist ? 0 : valtti(wpn, kind, o, p, d); osuma.valtti = v > 0; osuma.paino = this.sfx.paino = W.paino || 10; osuma.horjui = osuma.heikko = false; this.sfx.koko = LYONTI_KOKO[kind] || 1; let heikko = false; try { fn(W.dmg + v + extra); } finally { heikko = osuma.heikko; osuma.valtti = osuma.heikko = false; osuma.paino = 0; this.sfx.paino = 0; }
+      this.tuntuma.osui((W.paino || 10) * (heikko ? 0.6 : 1), kind, fist ? (p.punch?.side ? 1 : -1) : p.swingTorch ? [1, -1, 0][p.torchN] : 0, osuma.horjui || o.dead || o.hp <= 0); fire(kind, o); };
     const fx = Math.sin(p.facing), fz = Math.cos(p.facing);
     let hitAny = false;
     const wall = (o, h) => Math.hypot(o.pos.x - p.pos.x, o.pos.z - p.pos.z) < 5 && this.builds?.wallBetween(p.pos, o.pos, 1.25, h);   // seinän läpi ei lyödä

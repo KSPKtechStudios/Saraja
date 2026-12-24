@@ -4,8 +4,8 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import * as SkeletonUtils from 'three/examples/jsm/utils/SkeletonUtils.js';
-import { floatDamage } from './plates.js';
-import { horju, nytkayta, horjuAika } from './horjahdus.js';
+import { floatDamage, osuma } from './plates.js';
+import { avoimuus, horju, nytkayta, horjuAika } from './horjahdus.js';
 import { WATER_LEVEL } from './terrain.js';
 import { TYPES } from './world.js';
 import glb from '../assets/models/valvottaja.glb';
@@ -94,12 +94,14 @@ export class Valvottaja {
 
   damage(o, n, fx, fz, game) {
     if (o.dead || o.st === 'pois' || o.st === 'nousu') return;
+    n *= avoimuus(o, !['maa', 'huomaa', 'syoksy'].includes(o.st) || (o.st === 'syoksy' && o.t > ISKU_T), fx, fz);
     o.hp -= n; o.kipu += n; o.flash = 0.15; o.kx = fx * 2.2; o.kz = fz * 2.2;
     floatDamage('valvottaja', o, o.pos.x, o.pos.y + 2.4, o.pos.z, n);
     this.sfx.hit(); this.particles.emit(o.pos.x, o.pos.y + 1.6, o.pos.z, 12, 0x1c2028, { speed: 1.8, up: 1.4, grav: -0.1, life: 0.9 });
     if (o.hp <= 0) { this.ohi = game.sky.day; this.haihdu(o); game.ui.toast('Valvottaja katosi täksi yöksi.', 'good'); return; }
     nytkayta(o, fx, fz);
-    if (horju(o, 60) || o.st !== 'syoksy' || o.t > ISKU_T) this.set(o, 'osuma');   // aloitetun syöksyn katkaisee vain täysi horjahdusmittari
+    // valmiina olevaa ei pysäytä yksi isku: se syöksyy päälle. Täysi mittari katkaisee syöksynkin.
+    if (horju(o, 60) || !osuma.heikko) this.set(o, 'osuma'); else if (o.st === 'maa' && o.pos.y < game.player.pos.y + 1.5) this.set(o, 'syoksy');
   }
   haihdu(o) { if (o.st === 'pois') return; o.dead = true; this.set(o, 'pois'); this.sfx.haamuhuuto(this.kuuluu(o)); }
   kuuluu(o) { return Math.max(0.15, 1 - (o.d ?? 20) / 45); }

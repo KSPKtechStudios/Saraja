@@ -10,6 +10,16 @@ export function horju(o, raja) {
   if (o.horj < raja) return false;
   o.horj = 0; o.sieto = KESTO; osuma.horjui = true; return true;
 }
+// Valmiina oleva vihollinen kestää iskut: vahinko ja paino puolittuvat. Avoinna (oman iskun jälkeen, horjuessa, selin tai tietämättä)
+// osuma on täysi ja vähän yli. Hakkaaminen ei siis voita, vaan oikea hetki (ohje 426). Palauttaa vahingon kertoimen.
+export const VALMIS_K = 0.45, AUKI_K = 1.2;
+export function avoimuus(o, auki, kx, kz) {
+  osuma.heikko = false; if (!osuma.paino) return 1;
+  const l = Math.hypot(kx, kz) || 1; if ((kx * Math.sin(o.facing) + kz * Math.cos(o.facing)) / l > 0.35) auki = true;   // isku tulee takaa
+  if (auki) return AUKI_K;
+  if (osuma.nuoli) return 1;   // nuoli lävistää valmiinkin
+  osuma.heikko = true; osuma.paino *= 0.5; return VALMIS_K;
+}
 // Pieni nytkähdys jokaisesta osumasta iskun suuntaan (kx, kz = maailman suunta)
 export function nytkayta(o, kx, kz, paino = osuma.paino) {
   if (!paino) return;

@@ -10,7 +10,7 @@ import { floatDamage, osuma } from './plates.js';
 import { charK } from './palo.js';
 import { BIOME } from './terrain.js';
 import { bakeHiisiGaits, turn, GAITS } from './hiisigait.js';
-import { horju, nytkayta, horjuAika } from './horjahdus.js';
+import { avoimuus, horju, nytkayta, horjuAika } from './horjahdus.js';
 import hiisiGlb from '../assets/models/hiisi_kauhu.glb';
 
 const wrapAngle = (a) => { while (a > Math.PI) a -= Math.PI * 2; while (a < -Math.PI) a += Math.PI * 2; return a; };
@@ -23,8 +23,8 @@ const TURN = 2.6, TURN_ATK = 2.4, TURN_PANIC = 4.5;
 // hit = osumahetki (s mallin omaa aikaa, mitattu kynsien radasta), reach = ulottuvuus, arc = osumakeilan kosini
 const HP = 120;   // noin viisi nuijan tai kirveen osumaa (ohje 325)
 const ATTACKS = {
-  Attack_Swipe: { hit: 0.58, reach: 2.5, arc: 0.3, dmg: 12, aukko: 0.95, pause: 0.35, rate: 0.8 },
-  Attack_Slam: { hit: 0.86, reach: 2.4, arc: 0.45, dmg: 18, aukko: 1.4, pause: 0.5, rate: 0.82 },
+  Attack_Swipe: { hit: 0.58, reach: 2.5, arc: 0.3, dmg: 15, aukko: 0.95, pause: 0.35, rate: 0.8 },
+  Attack_Slam: { hit: 0.86, reach: 2.4, arc: 0.45, dmg: 22, aukko: 1.4, pause: 0.5, rate: 0.82 },
 };
 const RAJA = 105, RYNNISTYS = 3.1;   // horjahdusmittari (horjahdus.js); RYNNISTYS = mistä asti hiisi lähtee iskuun (m); aukko = kuinka kauan hiisi on avoin osumahetken jälkeen (s)
 const DEATH_T = 1.87, SMOKE_T = 0.9;
@@ -128,6 +128,7 @@ export class HiisiManager {
   // Yksi isku ei keskeytä hiiden omaa lyöntiä, täysi horjahdusmittari keskeyttää (ohje 422). Lyöty hiisi lyö takaisin eikä jää kiertelemään.
   damage(h, amount, kx, kz) {
     if (h.dead) return;
+    amount *= avoimuus(h, !h.noticed || h.lost > 0 || h.busy > 0 || !!h.reel || !!h.panic || !!h.fire || (!!h.atk?.done && !h.atk.osui), kx, kz);
     h.hp -= amount;
     h.lost = 0; h.lostT = 0;
     if (h.stalk) { h.stalk = false; h.noticed = true; }   // paljastui: vaaniminen loppuu
@@ -139,7 +140,7 @@ export class HiisiManager {
     else if (osuma.paino && h.noticed && !(h.lost > 0) && !h.atk) { h.atkCd = Math.min(h.atkCd, 0.2); if (h.tac && h.tac !== 'charge' && Math.random() < 0.7) this.pick(h, 'charge'); }
     this.sfx.hit();
     this.particles.emit(h.pos.x, h.pos.y + 1.2, h.pos.z, 10, 0x2a3320, { speed: 3, up: 2 });
-    if (h.hp > 0 && h.hp < h.maxHp * 0.35 && !h.fled && Math.random() < 0.7) { h.fled = true; h.atk = null; this.leave(h); }   // haavoittuneena pakenee kerran
+    if (h.hp > 0 && h.hp < h.maxHp * 0.35 && !h.fled && Math.random() < 0.35) { h.fled = true; h.atk = null; this.leave(h); }   // haavoittuneena pakenee kerran
     if (h.hp <= 0) this.kill(h);
   }
 
@@ -457,16 +458,16 @@ export class HiisiManager {
         if (!K.done && K.t >= K.A.hit) {
           K.done = true;
           const front = (dx * Math.sin(h.facing) + dz * Math.cos(h.facing)) / d;
-          if (d < K.A.reach * h.s && front > K.A.arc && Math.abs(player.pos.y - h.pos.y) < 2 && player.alive && !game.builds?.wallBetween(h.pos, player.pos)) player.damage(K.A.dmg, game, h.pos, () => this.parried(h, player), (n, x, z) => this.damage(h, n, x, z));
+          if (d < K.A.reach * h.s && front > K.A.arc && Math.abs(player.pos.y - h.pos.y) < 2 && player.alive && !game.builds?.wallBetween(h.pos, player.pos)) { const hp = player.hp; player.damage(K.A.dmg, game, h.pos, () => this.parried(h, player), (n, x, z) => this.damage(h, n, x, z)); K.osui = player.hp < hp && !player.blocking; }
           if (K.name === 'Attack_Slam') {
             this.sfx.slam(Math.max(0.2, 1 - d / 30));
             this.particles.emit(h.pos.x + Math.sin(h.facing) * 1.1, h.pos.y + 0.15, h.pos.z + Math.cos(h.facing) * 1.1, 16, 0x4a3a26, { speed: 2.6, up: 1.8 });
           }
         }
         if (h.atk && K.t >= h.act[K.name].getClip().duration - 0.12) {
-          h.busy = Math.max(0, K.A.aukko - (K.t - K.A.hit) / K.A.rate); h.atkCd = h.busy + K.A.pause; h.atk = null; if (h.busy > 0) play(h, 'Idle', 0.3);
+          h.busy = Math.max(0, (K.osui ? 0.3 : K.A.aukko) - (K.t - K.A.hit) / K.A.rate); h.atkCd = h.busy + (K.osui ? 0.15 : K.A.pause); h.atk = null; if (h.busy > 0) play(h, 'Idle', 0.3);   // osuma ei jätä aukkoa: ohi mennyt tai torjuttu jättää
           const q = Math.random();   // iskun jälkeen: perääntyy, kiertää tai jatkaa heti päälle
-          this.pick(h, q < 0.45 ? 'back' : q < 0.7 ? 'circle' : 'charge');
+          this.pick(h, K.osui && q < 0.75 ? 'charge' : q < 0.45 ? 'back' : q < 0.7 ? 'circle' : 'charge');
         }
       } else if (d < RYNNISTYS * h.s && h.atkCd <= 0 && h.busy <= 0 && !h.stalk && !h.panic && !h.fire && !(h.rest > 0) && h.tac !== 'back' && player.alive && game.state === 'play') {
         const name = Math.random() < 0.3 ? 'Attack_Slam' : 'Attack_Swipe';

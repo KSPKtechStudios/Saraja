@@ -843,3 +843,4 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
 423. "joo sopii, aloita ohjauksesta ja kestävyydestä"
 424. (kolme murinaääntä) "hiidelle vähäse rauhallisia idle ääniä voit itsekin tehä lisää variantteja. noh sivuraiteille lähti tämäki mut siis julkase ja laita vaik nää äänet ja jatka vaiheeseen 2 seruaavaks"
 425. "joo julkaise 0.109.0 ja jatka osuman tuntuun"
+426. "se on edellee nii typerää että nytkin pystyn oikeestaan kombottamaa hiiden ja suden hengiltä vaan pitämällä hiiren vasenta pohjassa... pelaanks mä varmasti oikeaa versiota koska nyt tuntuu siltä että ei combatis ole MITÄÄ haastetta..."
