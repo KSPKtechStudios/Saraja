@@ -2,7 +2,7 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
-## [Julkaisematon]
+## [0.109.0] — 2026-12-24
 ### Lisätty
 - **Horjahdus:** raskaat aseet ja monta osumaa peräkkäin horjauttavat vihollisen ja katkaisevat sen iskun. Jokainen osuma myös nytkäyttää sitä.
 - **Varoitusäänet:** susi, hiisi, maahinen ja Valvottaja ääntelevät juuri ennen hyökkäystä. Hyökkäys kuuluu, vaikka se tulisi selän takaa.

@@ -2,7 +2,7 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
-## 2026-12-24 — Vihollisten rytmi (julkaisematon, ohje 424)
+## 2026-12-24 — Vihollisten rytmi (v0.109.0, ohje 424)
 - `src/horjahdus.js`: aseen `paino` täyttää mittaria. Rajat: susi 80, hiisi 105, maahinen 44, Valvottaja 60. Horjahduksen jälkeen mittari täyttyy 5 s puolella teholla. Liekit ja kilven piikit eivät täytä sitä.
 - Susi: puraisu lähtee 3,5 metristä (ennen 2,4) ja osuu noin 0,78 s kohdalla (ennen 0,58). Aukko 0,85 s, jos purema osui, ja 1,25 s, jos meni ohi (ennen 0,5). Hiisi: aukko 0,95 s tai maahan lyönnistä 1,4 s.
 - Botin ottelut: hiisi kivikirveellä 12,6 s ja nuijalla 5,8 s. Nuija on selvästi parempi kuin kirves samalla vahingolla; säädetään vaiheessa 5.

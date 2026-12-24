@@ -842,3 +842,4 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
 422. "Mää haluaisin että sää nyt oikee kertoisit ja tekisit suunnitelman tollasesta suuresta pvp päivityksestä ja miten noi taistelumrkaniikat toimii, animaatiot on sillee suht ok mutta taisteleminen on tällä hetkellä pelissä tosi kankeaa eikä mitenkää helpooo tai mukavaa. Mikähän mättää, laiskat animaatiot ja usein tosi vikkelät mobit?"
 423. "joo sopii, aloita ohjauksesta ja kestävyydestä"
 424. (kolme murinaääntä) "hiidelle vähäse rauhallisia idle ääniä voit itsekin tehä lisää variantteja. noh sivuraiteille lähti tämäki mut siis julkase ja laita vaik nää äänet ja jatka vaiheeseen 2 seruaavaks"
+425. "joo julkaise 0.109.0 ja jatka osuman tuntuun"
