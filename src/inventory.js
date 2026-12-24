@@ -8,7 +8,7 @@ export const INV_N = 32;
 export const CHEST_N = 24;   // kirstu: kokonainen repullinen (6 × 4)
 
 export const ITEMS = {
-  puu: { kind: 'Materiaali', name: 'Puu', stack: 50, desc: 'Puuta rakentamiseen ja työkaluihin.' },
+  puu: { kind: 'Materiaali', name: 'Puu', stack: 50, desc: 'Tavallista metsäpuuta. Tikkuja saa kaupan päälle.' },
   ydinpuu: { kind: 'Materiaali', name: 'Hirsipuu', stack: 30, desc: 'Vanhan hongan pihkaista sydänpuuta. Kestää pidempään kuin rakentajansa.' },
   jalopuu: { kind: 'Materiaali', name: 'Jalopuu', stack: 30, desc: 'Työpöydällä siloteltua koivua. Liian hienoa polttopuuksi.' },
   kivi: { kind: 'Materiaali', name: 'Kivi', stack: 50, desc: 'Kova, painava ja aina tiellä.' },
@@ -19,7 +19,7 @@ export const ITEMS = {
   paistettuliha: { kind: 'Ruoka', name: 'Paistettu liha', stack: 20, desc: 'Pieni mutta mureva suupala.' },
   raakaliha: { kind: 'Materiaali', name: 'Riistaliha', stack: 20, desc: 'Komea kimpale hirveä tai peuraa. Kaipaa vielä nuotiota.' },
   liha: { kind: 'Materiaali', name: 'Liha', stack: 20, desc: 'Jäniksestä tai linnusta. Tällä ei suurta väkeä ruokita.' },
-  nahka: { kind: 'Materiaali', name: 'Nahka', stack: 20, desc: 'Sitkeää nahkaa jousiin, kilpiin ja sidoksiin.' },
+  nahka: { kind: 'Materiaali', name: 'Nahka', stack: 20, desc: 'Sitkeää nahkaa. Haisee vielä vähän entiselle omistajalleen.' },
   hoyhen: { kind: 'Materiaali', name: 'Höyhen', stack: 50, desc: 'Kevyt sulka, joka lähtee ensimmäisen tuulen mukaan.' },
   luu: { kind: 'Materiaali', name: 'Luu', stack: 30, desc: 'Tukeva luu. Koirakin olisi kateellinen.' },
   sieni: { kind: 'Ruoka', name: 'Sieni', stack: 30, desc: 'Metsän antimia. Tämä on niitä syötäviä, luultavasti.' },
@@ -40,8 +40,8 @@ export const ITEMS = {
   vasara: { kind: 'Työkalu', name: 'Vasara', stack: 1, desc: 'Kivi, keppi ja nahkahihna. Näillä on rakennettu kokonaisia kyliä.' },
   puunuoli: { kind: 'Ammus', name: 'Puunuoli', stack: 40, desc: 'Suora tikku, jossa on kivikärki. Kannattaa kerätä talteen.' },
   // Kvartsiketju (taso 2): suoni kalliossa -> tulenteko (nuotio + vesi tuohiastiasta) -> sarvihakku (avain sarvikuokka) -> kvartsi -> kvartsikirves (avain hiottukirves)
-  sarvi: { kind: 'Materiaali', name: 'Hirvensarvi', stack: 10, desc: 'Hirven lujat ja komeat sarvet. Voidaan veistää työkaluiksi.' },
-  kvartsi: { kind: 'Materiaali', name: 'Kvartsi', stack: 30, desc: 'Maidonvalkoista ja kiveäkin kovempaa. Siitä saa terän, joka todella puree.' },
+  sarvi: { kind: 'Materiaali', name: 'Hirvensarvi', stack: 10, desc: 'Hirven lujat ja komeat sarvet. Painavat enemmän kuin luulisi.' },
+  kvartsi: { kind: 'Materiaali', name: 'Kvartsi', stack: 30, desc: 'Maidonvalkoista ja kiveäkin kovempaa. Särmät viiltävät varomattoman sormet.' },
   tuohiastia: { kind: 'Työkalu', name: 'Tuohiastia', stack: 1, desc: 'Pihkalla tiivistetty tuohirove. Ei vuoda, ainakaan paljon.' },
   sarvikuokka: { kind: 'Työkalu', name: 'Sarvihakku', stack: 1, desc: 'Hirven komeat sarvet kepin päässä. Tämä hakku halkaisee kovemmatkin kivet.' },
   hiottukirves: { kind: 'Työkalu', name: 'Kvartsikirves', stack: 1, desc: 'Hiottu kvartsiterä ja tukeva varsi. Vanhatkin hongat kaatuvat.' },
@@ -110,8 +110,6 @@ export function itemStats(k, foods, s = null) {
   }
   const it = ITEMS[k];
   if (it.stack > 1) out.push(['Pinoutuu', String(it.stack), null]);
-  const uses = RECIPES.filter((r) => r.need[k]).map((r) => ITEMS[r.out].name);
-  if (uses.length) out.push(['Käytetään', uses.join(', '), null]);
   return out;
 }
 

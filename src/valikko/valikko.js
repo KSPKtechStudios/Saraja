@@ -20,7 +20,7 @@ const LISENSSIT = [
   ['Tekniikka', 'three.js, MIT'],
 ];
 // taustan varjostus näkymittäin: kuva himmenee tekstin alta, mutta ei koskaan peity
-const VARJOT = { alku: { voima: 0.95, leveys: 0.95, himmea: 0 }, sivu: { voima: 1, leveys: 1.25, himmea: 0.08 }, aset: { voima: 1.04, leveys: 1.6, himmea: 0.1 } };
+const VARJOT = { alku: { voima: 0.95, leveys: 1.15, himmea: 0 }, sivu: { voima: 1, leveys: 1.25, himmea: 0.08 }, aset: { voima: 1.04, leveys: 1.6, himmea: 0.1 } };
 
 export class Menu {
   constructor(game) {
@@ -37,7 +37,7 @@ export class Menu {
   }
   // Kivilogo samalla pikselillä kuin liekki ja kuvakkeet, ja kirjainten vasen reuna samalla linjalla kuin rivit
   piirraLogo() {
-    const px = pikseli() / (devicePixelRatio || 1), koe = textMask('SARAJA', 40, 0.04), leveys = Math.min(innerWidth, innerHeight * 16 / 9) * 0.3;
+    const px = pikseli() / (devicePixelRatio || 1), koe = textMask('SARAJA', 40, 0.04), leveys = Math.min(innerWidth, innerHeight * 16 / 9) * 0.43;
     const cv = stoneText('Saraja', Math.max(22, Math.min(200, Math.round(40 * (leveys / px) / koe.W)))), m = cv.meta;
     Object.assign(cv.style, { width: cv.width * px + 'px', height: cv.height * px + 'px', marginLeft: -m.x0 * px + 'px', marginTop: -3 * px + 'px', marginBottom: -(cv.height - 1 - m.inkBot) * px + 'px' });
     this.logo.replaceChildren(cv);

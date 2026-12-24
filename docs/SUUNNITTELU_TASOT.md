@@ -146,6 +146,7 @@ Näin tason 2 vaatimukset ovat paljon puuta, hirven metsästys, astia, nuotio ja
 - **[PÄÄTETTY]** Alkupelissä ei ole lasia: akkuna on tyhjä aukko ilman ristipuita. Eri rakennuspaloilla on eri puun sävy (ohjeet 394-395).
 - **[PÄÄTETTY]** Ovi ja akkuna ovat metrin levyisiä. Ovessa ei ole seinää mukana, ja akkuna on samaa ainetta kuin viereinen seinä (ohjeet 398-400).
 - Honkapylväs, honkaorsi ja kauniimpi honkahirsiseinä tehdään myöhemmin (ohje 393). [AUKI]
+- **[PÄÄTETTY]** Reseptejä ei spoilata: esineen tiedot ja kuvaus eivät kerro, mitä siitä voi tehdä (ohje 405).
 - **[PÄÄTETTY]** Valvottaja (ohje 402): haamu tulee yöllä, kun pelaaja ei ole nukkunut kolmeen yöhön. Se liikkuu puiden latvoissa ja välillä maassa. Laverilla nukuttu yö nollaa valvomisen.
 - Valvottajan portti: myöhemmin se tulee vasta, kun ensimmäinen pomo on kaadettu tai peliä on pelattu tietty tuntimäärä. Koodissa paikka on valmiina (`saaTulla`, `src/valvottaja.js`). [AUKI: kumpi ehto ja montako tuntia]
 - Tervanpoltto: terva hidastaa lahoamista (tason 3 jälkeen). [AUKI]

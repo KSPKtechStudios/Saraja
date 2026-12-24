@@ -13,7 +13,7 @@
      --v = 1 px, kun näyttö on 1920 x 1080, --px = taidepikseli (menu.js). --L = vasen linja, --s2 - --s4 = palstojen leveydet. */
   :root { --luu:#f1eadd; --hilja:#c9c0b2; --tuli:#ffc274; --hiillos:#f0923a; --reuna:rgba(241,234,221,.28); --pohja:rgba(12,11,10,.42); --huono:#ff8a5c;
     --kivi:'Cinzel','Trajan Pro','Palatino Linotype',Palatino,Georgia,serif; --kirja:'EB Garamond','Palatino Linotype',Palatino,Georgia,serif;
-    --v:max(.66px, min(.092593vh, .052083vw)); --L:calc(var(--v) * 124); --T:calc(var(--v) * 104); --B:calc(var(--v) * 60); --s2:calc(var(--v) * 320); --s3:calc(var(--v) * 200); --s4:calc(var(--v) * 240); }
+    --v:max(.66px, min(.092593vh, .052083vw)); --L:calc(var(--v) * 72); --T:calc(var(--v) * 64); --B:calc(var(--v) * 60); --s2:calc(var(--v) * 320); --s3:calc(var(--v) * 200); --s4:calc(var(--v) * 240); }
   * { box-sizing: border-box; }
   html, body { margin:0; height:100%; overflow:hidden; background:#06080c; color:var(--luu); font:400 16px/1.38 var(--kirja); font-variant-numeric:lining-nums; user-select:none; -webkit-user-select:none; }
   #game { position:fixed; inset:0; width:100vw; height:100vh; display:block; }
@@ -41,7 +41,12 @@
 
   #menu { position:fixed; inset:0; z-index:20; overflow:hidden; }
   #menu h1 canvas { display:block; } #menu .palsta:not(.alku) h1, #menu .palsta.alku h2 { display:none; }
-  #menu .palsta.alku .sisus { margin-top:calc(var(--v) * 96); }
+  /* päävalikko (ohje 404): iso logo ja isot rivit, kuvan teksti oikeassa yläkulmassa ja versio vasemmassa alakulmassa */
+  #menu .palsta.alku .sisus { margin-top:calc(var(--v) * 58); }
+  #menu .palsta:not(.alku) { --v:max(.84px, min(.1185vh, .06665vw)); --s2:calc(var(--v) * 320); --s3:calc(var(--v) * 200); --s4:calc(var(--v) * 240); font-size:calc(var(--v) * 23); }   /* alasivut samassa suhteessa */
+  :is(#menu .alku, #pause) .lista .rivi { height:calc(var(--v) * 98); padding-top:calc(var(--v) * 22); font-size:calc(var(--v) * 58); }
+  :is(#menu .alku, #pause) .rivi:has(.ala) .t { width:auto; margin-right:calc(var(--v) * 40); } #menu .alku .rivi .ala { font-size:calc(var(--v) * 30); }
+  #menu .alku .ali { position:absolute; left:calc(var(--v) * 26 - var(--L)); bottom:calc(var(--v) * 20 - var(--B)); height:auto; width:max-content; line-height:1; } #menu .alku .ali::after { content:none; }
   #menu :is(h2, .sisus, .ali) > * { animation:esiin .4s ease-out both; }
   @keyframes esiin { from { opacity:0; } }
   #menu .sisus > p { max-width:calc(var(--s2) + var(--s3) + var(--s4)); color:var(--hilja); margin-bottom:calc(var(--v) * 26); }
@@ -52,8 +57,8 @@
   .saav li { display:grid; grid-template-columns:calc(var(--v) * 80) auto; align-items:center; } .saav .kuvake { width:calc(var(--px) * 24); height:calc(var(--px) * 24); filter:drop-shadow(0 1px 2px rgba(0,0,0,.6)); }
   .saav b { display:block; font:600 calc(var(--v) * 26)/1.15 var(--kivi); } .saav p { margin-top:calc(var(--v) * 3); color:var(--hilja); } .saav .lukossa > div { opacity:.55; }
   #menu dl { display:grid; grid-template-columns:var(--s2) auto; row-gap:calc(var(--v) * 14); } #menu dt { color:var(--hilja); } #menu .tekija { font:600 calc(var(--v) * 44)/1.1 var(--kivi); }
-  .seloste { position:absolute; right:var(--L); top:var(--T); width:calc(var(--v) * 430); opacity:0; transition:opacity .9s ease; pointer-events:none; }
-  .seloste.esilla { opacity:1; transition:opacity 1.8s ease .4s; } .seloste b { display:block; margin-top:-.099em; font:600 calc(var(--v) * 24)/1 var(--kivi); } .seloste p { margin-top:calc(var(--v) * 10); color:var(--hilja); } .seloste span { white-space:nowrap; }
+  .seloste { position:absolute; right:calc(var(--v) * 34); top:calc(var(--v) * 34); width:calc(var(--v) * 500); text-align:right; font-size:calc(var(--v) * 26); opacity:0; transition:opacity .9s ease; pointer-events:none; }
+  .seloste.esilla { opacity:1; transition:opacity 1.8s ease .4s; } .seloste b { display:block; margin-top:-.099em; font:600 calc(var(--v) * 30)/1 var(--kivi); text-indent:0 !important; } .seloste p { text-wrap:balance; margin-top:calc(var(--v) * 10); color:var(--hilja); } .seloste span { white-space:nowrap; }
   #menu .verho { position:absolute; inset:0; background:#000; opacity:0; pointer-events:none; transition:opacity .55s ease-in; }
   #menu.lahtee .verho { opacity:1; } #menu.lahtee :is(.palsta, .seloste) { opacity:0; transition:opacity .4s; } #menu.lahtee { pointer-events:none; }
   body.aset-auki :is(#menu, #pause) .palsta { opacity:0; visibility:hidden; transition:opacity .16s, visibility 0s .16s; }
@@ -140,7 +145,7 @@
      kuin valikoissa. Välilehdet ovat ylhäällä keskellä, Sulje oikeassa yläkulmassa ja näppäinvihjeet alhaalla keskellä.
      Koodi antaa paikat yksikköinä --u = 4 x --v.
      .osa = osio, .ots = osion otsikko ja luku, .kolo = esineen ruutu, .mk ja .toim = iso ja pieni nappi, .palkki = mitta */
-  .ui { position:fixed; inset:0; z-index:30; touch-action:none; user-select:none; -webkit-user-select:none; }
+  .ui { --L:calc(var(--v) * 124); position:fixed; inset:0; z-index:30; touch-action:none; user-select:none; -webkit-user-select:none; }
   .ui.hidden { display:none; }
   :is(.ui, #rune, #ach) canvas.tausta { position:absolute; z-index:-1; pointer-events:none; display:block; } .ui canvas.ic { display:block; flex:none; }
   .ui .osa { position:absolute; display:flex; flex-direction:column; }
@@ -286,7 +291,7 @@
 
   .overlay { position:fixed; inset:0; z-index:18; background:linear-gradient(90deg, rgba(8,8,9,.8) 0%, rgba(8,8,9,.62) 22%, rgba(8,8,9,.26) 50%, rgba(8,8,9,.12) 100%); }
   #hud:has(~ .overlay:not(.hidden)) { visibility:hidden; }   /* tauolla, kuollessa ja voittaessa mittarit väistyvät */
-  #pause { cursor:pointer; } #pause .palsta { cursor:default; }
+  #pause { cursor:pointer; } #pause h2 { font-size:calc(var(--v) * 76); } #pause .palsta { cursor:default; }
   #death { background:linear-gradient(90deg, rgba(14,3,3,.9) 0%, rgba(14,3,3,.76) 34%, rgba(14,3,3,.5) 100%); } #win { background:linear-gradient(90deg, rgba(8,8,9,.86) 0%, rgba(8,8,9,.7) 34%, rgba(8,8,9,.24) 80%); }
   .overlay .sisus > p { max-width:calc(var(--v) * 620); margin-bottom:calc(var(--v) * 30); }
   #devtools { position:fixed; right:12px; top:60px; z-index:40; width:340px; max-height:86vh; overflow-y:auto; padding:12px 14px; background:rgba(12,11,10,.9); font:400 15px/1.3 var(--kirja); }

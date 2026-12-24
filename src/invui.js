@@ -78,7 +78,7 @@ export class InvUI {
     this.vit = { el: $('.vit'), n: [...root.querySelectorAll('.vit .luku')], i: [...root.querySelectorAll('.vit i')] };
     this.bag = $('.bag'); this.bagN = $('.bag .ots i'); this.keys = $('.keys');
     this.info = { el: $('.info'), nm: $('.info .nm'), kd: $('.info .kd'), ds: $('.info .ds'), sp: $('.info .sp') };
-    this.cr = { el: $('.cr'), ttl: $('.cr .ots span'), hint: $('.cr .ots i'), recs: $('.cr .recs'), huom: $('.cr .huom'), det: $('.cr .det'), nm: $('.cr .det .nm'), need: $('.cr .need') };
+    this.cr = { el: $('.cr'), ttl: $('.cr .ots span'), recs: $('.cr .recs'), huom: $('.cr .huom'), det: $('.cr .det'), nm: $('.cr .det .nm'), need: $('.cr .need') };
     const vaihtui = (v) => { if (v) this.snd('naps'); };
     this.btn = rivi('Valmista', { luokka: 'mk', aja: () => this.craft(), vaihtui }); this.cr.det.append(this.btn);
     this.ch = { el: $('.ch'), n: $('.ch .ots i'), btn: rivi('Ota kaikki', { luokka: 'mk cb', aja: () => this.chestAll(), vaihtui }) }; this.ch.el.append(this.ch.btn);
@@ -269,7 +269,6 @@ export class InvUI {
       this.txt(this.bagN, `${inv.slots.filter(Boolean).length} / 32`);
       const known = RECIPES.map((r, i) => [r, i]).filter(([r]) => this.canMake(r));
       this.txt(this.cr.ttl, this.bench ? 'Työpöytä' : 'Valmistus'); linjaan(this.cr.ttl);
-      this.txt(this.cr.hint, !this.bench && RECIPES.some((r) => r.penkki && inv.knows(r)) ? 'Lisää työpöydällä' : '');
       if (known.length && !known.some(([, i]) => i === this.recipe)) this.recipe = (known.find(([r]) => r.penkki) || known[0])[1];
       this.recEls.forEach((R, i) => {
         const k = this.canMake(R.r);
