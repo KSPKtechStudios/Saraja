@@ -250,11 +250,11 @@
 
   /* Rakennusvalikko */
   #bld { background:linear-gradient(0deg, rgba(8,8,9,.6) 3%, rgba(8,8,9,0) 8%, rgba(8,8,9,0) 82%, rgba(8,8,9,.4)), rgba(8,8,9,.26); }
-  #bld .pieces { display:grid; grid-template-columns:repeat(4, calc(var(--u) * 66)); }
-  #bld .card { position:relative; height:calc(var(--u) * 78); display:flex; flex-direction:column; justify-content:flex-end; padding-bottom:calc(var(--u) * 5); gap:calc(var(--v) * 6); }
-  #bld .card > canvas { position:absolute; left:calc(var(--u) * 2); top:0; } #bld .card::before { content:''; position:absolute; left:calc(var(--u) * -2); top:calc(var(--u) * -1); width:calc(var(--u) * 54); height:calc(var(--u) * 48); background:radial-gradient(closest-side, var(--hehku, transparent), transparent); }
+  #bld .pieces { display:grid; grid-template-columns:repeat(6, calc(var(--u) * 44)); }
+  #bld .card { position:relative; height:calc(var(--u) * 58); display:flex; flex-direction:column; justify-content:flex-end; padding-bottom:calc(var(--u) * 5); gap:calc(var(--v) * 6); }
+  #bld .card > canvas { position:absolute; left:calc(var(--u) * 2); top:0; } #bld .card::before { content:''; position:absolute; left:calc(var(--u) * -2); top:calc(var(--u) * -1); width:calc(var(--u) * 42); height:calc(var(--u) * 38); background:radial-gradient(closest-side, var(--hehku, transparent), transparent); }
   #bld .card:hover { --hehku:rgba(241,234,221,.12); } #bld .card.on { --hehku:rgba(240,146,58,.3); } #bld .card.on .nm { color:var(--tuli); }
-  #bld .card .nm { position:relative; font-size:calc(var(--v) * 24); white-space:nowrap; }
+  #bld .card .nm { position:relative; font-size:calc(var(--v) * 21); white-space:nowrap; }
   #bld .card .cost { position:relative; display:flex; gap:calc(var(--v) * 16); line-height:1; color:var(--hilja); } #bld .cost span { display:flex; align-items:center; gap:.3em; } #bld .cost .no { color:var(--huono); }
   #bld .card.poor > canvas { filter:brightness(.62) saturate(.7); }
   #bld .sets { position:absolute; left:0; right:0; bottom:0; height:calc(var(--u) * 11); display:grid; grid-template-columns:repeat(4, calc(var(--u) * 66)); align-items:center; }
@@ -276,8 +276,12 @@
   #prompt .pbar { display:block; height:calc(var(--px) * 2); margin-top:calc(var(--hv) * 8); background:linear-gradient(90deg, var(--hiillos) var(--p), var(--reuna) var(--p)); }
   /* rakentaessa: valittu pala, kantavuus, hinta ja näppäimet samassa kulmassa kuin muutkin vihjeet */
   #bhud { position:absolute; right:18px; bottom:18px; }
-  #bhud.hidden, body.inv-open #bhud, body.touch #bhud .kh:nth-last-child(-n+6) { display:none; }
-  #bhud > b { font:600 calc(var(--hv) * 26)/1 var(--kivi); } #bhud .kh { gap:calc(var(--hv) * 10); } #bhud .palkki { width:calc(var(--hv) * 120); } #bhud .no { color:var(--huono); } #bhud .kh:nth-last-child(6) { margin-top:calc(var(--hv) * 16); }
+  #bhud.hidden, body.inv-open #bhud, body.touch #bhud .vali ~ .kh { display:none; }
+  #bhud > b { font:600 calc(var(--hv) * 26)/1 var(--kivi); } #bhud .kh { gap:calc(var(--hv) * 10); } #bhud .palkki { width:calc(var(--hv) * 120); } #bhud .no { color:var(--huono); } #bhud .vali { height:calc(var(--hv) * 10); }
+  /* rakennusasetukset: pieni ikkuna, rivit vaihtuvat numeronäppäimillä */
+  #rakas { position:absolute; right:18px; top:50%; transform:translateY(-50%); padding:calc(var(--hv) * 18) calc(var(--hv) * 22); background:rgba(24,20,18,.94); font:400 calc(var(--hv) * 21)/1 var(--kirja); color:var(--luu); }
+  #rakas.hidden, body.inv-open #rakas { display:none; } #rakas h3 { margin:0 0 calc(var(--hv) * 14); font:600 calc(var(--hv) * 24)/1 var(--kivi); }
+  #rakas .r { display:flex; align-items:center; gap:calc(var(--hv) * 12); height:calc(var(--hv) * 36); } #rakas .a { margin-left:auto; padding-left:calc(var(--hv) * 34); display:flex; gap:calc(var(--hv) * 14); } #rakas b { font-weight:400; color:var(--hilja); } #rakas b.on { color:var(--tuli); } #rakas .sulje { color:var(--hilja); }
   body.touch #bhud { right:auto; left:50%; transform:translateX(-50%); bottom:auto; top:8px; }
   #toasts { display:none; }   /* tiedotteet poistettu (ohje 136) */
   /* näppäinvihjeet: toiminto ja sen näppäin oikeassa alakulmassa */
@@ -460,6 +464,7 @@
   <div id="info"><b></b><span></span><div id="blessings"></div></div>
   <div id="prompt" style="display:none"></div>
   <div id="bhud" class="vihjeet hidden"></div>
+  <div id="rakas" class="hidden"></div>
   <div id="toasts"></div>
   <div id="status"></div>
   <div id="xhair"></div>

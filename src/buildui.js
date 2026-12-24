@@ -54,7 +54,7 @@ export class BuildUI {
     const kytkin = (nimi) => `<button class="kyt"><span>${nimi}</span><i></i></button>`;
     root.innerHTML = `<div class="nav iso">${BUILD_CATS.map((n, i) => `<button class="tab" data-i="${i}"><span>${n}</span></button>`).join('')}</div>
       <div class="osa pal"><div class="ots"><span>Rakentaminen</span></div><div class="pieces"></div>
-      <div class="sets">${kytkin('Ruudukko')}<button class="kyt"><span></span><span class="askel"><u></u><u></u><u></u></span></button>${kytkin('Kantavuusvärit')}${kytkin('3D-kuvat')}</div></div>
+      <div class="sets">${kytkin('3D-kuvat')}</div></div>
       <div class="osa det"><div class="ots"><span></span><div class="vtog"><button data-m="0">Mitat</button><button data-m="1">3D</button></div></div>
         <div class="pv"><canvas class="plan"></canvas><canvas class="v3d"></canvas></div>
         <div class="mitta"><span>Pituus</span><div class="vtog"><button data-p="0">2 m</button><button data-p="1">1 m</button></div></div>
@@ -83,8 +83,7 @@ export class BuildUI {
     this.k3d = localStorage.getItem('saraja-build-3d') === '1';
     const kuvat3d = () => { this.k3d = !this.k3d; try { localStorage.setItem('saraja-build-3d', this.k3d ? '1' : '0'); } catch { /* */ } };
     this.setBtns = [...root.querySelectorAll('.sets button')];
-    const B = () => this.g.builds;
-    const acts = [() => B().setSnap(!B().snapEnabled), () => B().setStep({ 90: 45, 45: 15, 15: 90 }[B().rotStep]), () => B().setShowStab(!B().showStab), kuvat3d];
+    const acts = [kuvat3d];
     this.setBtns.forEach((el, i) => el.addEventListener('click', () => { acts[i](); this.snd('klikkaus'); this.render(); }));
     this.tabEls.forEach((el, i) => el.addEventListener('click', () => {
       if (this.cat !== i) { this.cat = i; this.sel = PIECES.findIndex((p) => p.cat === i); this.snd('klikkaus'); this.render(); }
@@ -130,7 +129,7 @@ export class BuildUI {
     this.hint.style.left = px(vas);
     panelSkin(this.det.pv, 'tuohi', sc, 3, 3);
     this.cards.forEach((el) => {
-      this.iconCv(el.querySelector(':scope > canvas'), 46);
+      this.iconCv(el.querySelector(':scope > canvas'), 36);
       el.querySelectorAll('.cost canvas').forEach((cv) => this.iconCv(cv, 7));
     });
     const pc = this.det.plan, d = dprOf(); pc.width = Math.round(PLAN.w * sc * d); pc.height = Math.round(PLAN.h * sc * d); pc._k = null;
@@ -201,7 +200,7 @@ export class BuildUI {
 
   render() {
     if (!this.open) return;
-    const inv = this.g.inv, p = PIECES[this.sel], B = this.g.builds, cls = (el, c, v) => el.classList.toggle(c, !!v);
+    const inv = this.g.inv, p = PIECES[this.sel], cls = (el, c, v) => el.classList.toggle(c, !!v);
     this.tabEls.forEach((el, i) => el.setAttribute('aria-selected', i === this.cat));
     this.cards.forEach((el, i) => {
       const q = PIECES[i], vis = q.cat === this.cat && !q.lyhyt && !q.muoto; el.style.display = vis ? '' : 'none'; cls(el, 'on', i === this.sel || p.lyhyt === q.id);
@@ -231,8 +230,7 @@ export class BuildUI {
     }).join('');
     Object.keys(p.cost).forEach((k, i) => { const cv = D.need.children[i].querySelector('canvas'); this.iconCv(cv, 8); this.drawItem(cv, k); });
     // asetukset
-    [B.snapEnabled, null, B.showStab, this.k3d].forEach((on, i) => { if (on != null) this.setBtns[i].setAttribute('aria-checked', on); });
-    const [as, vali] = this.setBtns[1].children; as.textContent = `Kiertoaskel ${B.rotStep}°`; [...vali.children].forEach((u, i) => cls(u, 'on', [15, 45, 90][i] === B.rotStep));
+    this.setBtns[0].setAttribute('aria-checked', this.k3d);
     nappi(this.btn);
     this.hint.textContent = BUILD_LORE[this.lore % BUILD_LORE.length];
   }

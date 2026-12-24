@@ -29,7 +29,9 @@ export const RYHMAT = [
     ['mitta', 'Vaihda palan pituus', 'Mitta', ['KeyV'], 'Vaihtaa 2 metrin ja 1 metrin version väliltä.'],
     ['pura', 'Pura pala', 'KeyX', ['KeyX']],
     ['korjaa', 'Korjaa laho pala', 'Korjaa', ['KeyH']],
-    ['vapaa', 'Sijoita ilman ruudukkoa', 'Vapaa', ['ControlLeft'], 'Pala seuraa tähtäystä vapaasti niin kauan kuin näppäin on pohjassa.'],
+    ['kohta', 'Seuraava liitoskohta', 'Kohta', ['KeyZ'], 'Kun pala sopii useaan kohtaan, tämä vaihtaa seuraavaan.'],
+    ['vapaa', 'Sijoita vapaasti', 'Vapaa', ['ControlLeft'], 'Pala seuraa tähtäystä tarttumatta muihin paloihin niin kauan kuin näppäin on pohjassa.'],
+    ['rakas', 'Rakennusasetukset', 'Rakas', ['KeyJ'], 'Kiinnittyminen, kiertoaskel ja kantavuusvärit pienessä ikkunassa rakentaessa.'],
   ]],
   ['Näkymät', [
     ['reppu', 'Reppu', 'Tab', ['Tab']],

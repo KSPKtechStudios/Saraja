@@ -1,6 +1,6 @@
 // Rakennuspalat (vasaran rakennusvalikko). Valikko kuvaa palat niiden omista 3D-malleista (buildui.js).
 
-export const BUILD_CATS = ['Perustus', 'Seinät', 'Katto', 'Sisusta', 'Piha'];
+export const BUILD_CATS = ['Rakennuspalat', 'Kalusteet', 'Mekaniikka'];
 // Puulaadut (v0.73): palan puulaatu = sen kalleimman puuaineen laatu (kivi, jos ei puuta).
 //   v/h = kantavuuden menetys liitosta kohden pysty- ja sivusuunnassa (ks. builds.js), tint = materiaalin sävy.
 //   Pohjana todelliset puulajit (EN 350 -lahonkestävyys): männyn sydänpuu on kotimaisista ainoa luontaisesti
@@ -26,24 +26,24 @@ export const PIECES = [
   { id: 'palkki', cat: 0, name: 'Orsi', cost: { puu: 1 }, desc: 'Sitoo pylväät yhteen.', spec: { kanto: 400, saa: 2, luja: 2, ika: 'Lyhyt' } },
   { id: 'honkapylvas', base: 'pylvas', cat: 0, name: 'Honkapylväs', cost: { ydinpuu: 2 }, desc: 'Järeä pylväs vanhasta hongasta. Tämä ei heti notkahda.', spec: { kanto: 1500, saa: 4, luja: 4, ika: 'Pitkä' } },
   { id: 'honkaorsi', base: 'palkki', cat: 0, name: 'Honkaorsi', cost: { ydinpuu: 1 }, desc: 'Honkaa päästä päähän. Kantaa isommankin katon.', spec: { kanto: 1000, saa: 4, luja: 4, ika: 'Pitkä' } },
-  { id: 'seina', cat: 1, name: 'Puuseinä', cost: { puu: 2 }, desc: 'Veistettyjä lautoja kahdessa kerroksessa. Sade jää ulos, veto ei aina.', spec: { kanto: 500, saa: 2, luja: 3, ika: 'Kohtalainen' } },
-  { id: 'honkaseina', base: 'seina', cat: 1, name: 'Honkahirsiseinä', cost: { ydinpuu: 3 }, desc: 'Paksua honkahirttä. Näiden takana nukkuu hyvin.', spec: { kanto: 1200, saa: 4, luja: 4, ika: 'Satoja vuosia' } },
+  { id: 'seina', cat: 0, name: 'Puuseinä', cost: { puu: 2 }, desc: 'Veistettyjä lautoja kahdessa kerroksessa. Sade jää ulos, veto ei aina.', spec: { kanto: 500, saa: 2, luja: 3, ika: 'Kohtalainen' } },
+  { id: 'honkaseina', base: 'seina', cat: 0, name: 'Honkahirsiseinä', cost: { ydinpuu: 3 }, desc: 'Paksua honkahirttä. Näiden takana nukkuu hyvin.', spec: { kanto: 1200, saa: 4, luja: 4, ika: 'Satoja vuosia' } },
   // metri: pala on 1 m leveä; muoto: valikosta piilossa, valitaan viereisen seinän mukaan (builds.js oikeaMuoto)
-  { id: 'ikkuna', cat: 1, metri: true, name: 'Akkunaseinä', cost: { puu: 1 }, desc: 'Metrin levyinen seinä, josta näkee ulos. Ja josta näkee sisään. Laudasta, hirrestä tai kivestä sen mukaan, mitä viereinen seinä on.', spec: { kanto: 350, saa: 2, luja: 2, ika: 'Kohtalainen' } },
-  { id: 'honkaikkuna', cat: 1, metri: true, muoto: 'ikkuna', name: 'Honka-akkuna', cost: { ydinpuu: 1 }, desc: 'Honkahirsiseinä, jossa on akkuna.', spec: { kanto: 900, saa: 4, luja: 3, ika: 'Pitkä' } },
-  { id: 'kiviikkuna', cat: 1, metri: true, muoto: 'ikkuna', name: 'Muurin akkuna', cost: { kivi: 2 }, desc: 'Kivimuuri, jossa on akkuna.', spec: { kanto: 1500, saa: 5, luja: 4, ika: 'Vuosisatoja' } },
-  { id: 'matala', cat: 1, name: 'Matala puuseinä', cost: { puu: 1 }, desc: 'Puolikas seinä kaiteeksi tai leveän talon päätyyn.', spec: { kanto: 400, saa: 2, luja: 2, ika: 'Kohtalainen' } },
-  { id: 'ovi', cat: 1, metri: true, name: 'Lankkuovi', cost: { puu: 2 }, desc: 'Metrin levyinen ovi karmeineen. Kaksi vierekkäin on pariovi. Kannattaa muistaa sulkea.', spec: { kanto: 200, saa: 3, luja: 2, ika: 'Kohtalainen' } },
-  { id: 'kiviseina', cat: 1, name: 'Kivimuuri', cost: { kivi: 4 }, desc: 'Raskas latoa, vielä raskaampi kaataa.', spec: { kanto: 2000, saa: 5, luja: 5, ika: 'Vuosisatoja' } },
-  { id: 'katto', cat: 2, name: 'Turvekatto', cost: { puu: 2 }, desc: 'Tuohta ja turvetta. Pitää sateen poissa ja kasvaa vähän heinää.', spec: { kanto: 120, saa: 4, luja: 1, ika: 'Kohtalainen' } },
-  { id: 'harja', cat: 2, name: 'Harjahirsi', cost: { puu: 2 }, desc: 'Katon viimeinen pala. Tämän jälkeen saa jo juhlia.', spec: { kanto: 150, saa: 4, luja: 1, ika: 'Kohtalainen' } },
-  { id: 'paaty', cat: 2, name: 'Päätykolmio', cost: { puu: 1 }, desc: 'Tukkii katon päädyn. Lintujen mielestä turha keksintö.', spec: { kanto: 100, saa: 2, luja: 2, ika: 'Kohtalainen' } },
-  { id: 'harjapaaty', cat: 2, name: 'Harjakolmio', cost: { puu: 1 }, desc: 'Pieni kolmio harjan alle. Viimeinenkin veto jää ulos.', spec: { kanto: 100, saa: 2, luja: 2, ika: 'Kohtalainen' } },
-  { id: 'tyopenkki', cat: 3, name: 'Työpöytä', cost: { puu: 10 }, desc: 'Puusepän paras kaveri. Täällä syntyvät kaikki vähän vaativammat esineet.', spec: { saa: 1, luja: 3, ika: 'Pitkä' } },
-  { id: 'arkku', cat: 3, name: 'Arkku', cost: { jalopuu: 3, puu: 5 }, desc: 'Tukeva arkku kaikelle, mitä ei jaksa kantaa mukana.', spec: { saa: 2, luja: 3, ika: 'Pitkä' } },
-  { id: 'vuode', cat: 3, name: 'Laveri', cost: { puu: 8 }, desc: 'Olkia lautojen päällä. Kovassa väsymyksessä melkein pehmeä.', spec: { saa: 1, luja: 2, ika: 'Kohtalainen' } },
-  { id: 'nuotio', cat: 4, name: 'Nuotio', cost: { puu: 5, kivi: 3 }, desc: 'Lämmin, valoisa ja hiisien inhoama. Palaa yhden yön, jos puita riittää.', spec: { saa: 3, luja: 4, ika: 'Pitkä' } },
-  { id: 'aita', cat: 4, name: 'Riukuaita', cost: { puu: 1 }, desc: 'Vinoon ladottuja riukuja. Pitää lehmät pihassa, hiisiä ei.', spec: { kanto: 50, saa: 2, luja: 1, ika: 'Lyhyt' } },
+  { id: 'ikkuna', cat: 0, metri: true, name: 'Akkunaseinä', cost: { puu: 1 }, desc: 'Metrin levyinen seinä, josta näkee ulos. Ja josta näkee sisään. Laudasta, hirrestä tai kivestä sen mukaan, mitä viereinen seinä on.', spec: { kanto: 350, saa: 2, luja: 2, ika: 'Kohtalainen' } },
+  { id: 'honkaikkuna', cat: 0, metri: true, muoto: 'ikkuna', name: 'Honka-akkuna', cost: { ydinpuu: 1 }, desc: 'Honkahirsiseinä, jossa on akkuna.', spec: { kanto: 900, saa: 4, luja: 3, ika: 'Pitkä' } },
+  { id: 'kiviikkuna', cat: 0, metri: true, muoto: 'ikkuna', name: 'Muurin akkuna', cost: { kivi: 2 }, desc: 'Kivimuuri, jossa on akkuna.', spec: { kanto: 1500, saa: 5, luja: 4, ika: 'Vuosisatoja' } },
+  { id: 'matala', cat: 0, name: 'Matala puuseinä', cost: { puu: 1 }, desc: 'Puolikas seinä kaiteeksi tai leveän talon päätyyn.', spec: { kanto: 400, saa: 2, luja: 2, ika: 'Kohtalainen' } },
+  { id: 'ovi', cat: 0, metri: true, name: 'Lankkuovi', cost: { puu: 2 }, desc: 'Metrin levyinen ovi karmeineen. Kaksi vierekkäin on pariovi. Kannattaa muistaa sulkea.', spec: { kanto: 200, saa: 3, luja: 2, ika: 'Kohtalainen' } },
+  { id: 'kiviseina', cat: 0, name: 'Kivimuuri', cost: { kivi: 4 }, desc: 'Raskas latoa, vielä raskaampi kaataa.', spec: { kanto: 2000, saa: 5, luja: 5, ika: 'Vuosisatoja' } },
+  { id: 'katto', cat: 0, name: 'Turvekatto', cost: { puu: 2 }, desc: 'Tuohta ja turvetta. Pitää sateen poissa ja kasvaa vähän heinää.', spec: { kanto: 120, saa: 4, luja: 1, ika: 'Kohtalainen' } },
+  { id: 'harja', cat: 0, name: 'Harjahirsi', cost: { puu: 2 }, desc: 'Katon viimeinen pala. Tämän jälkeen saa jo juhlia.', spec: { kanto: 150, saa: 4, luja: 1, ika: 'Kohtalainen' } },
+  { id: 'paaty', cat: 0, name: 'Päätykolmio', cost: { puu: 1 }, desc: 'Tukkii katon päädyn. Lintujen mielestä turha keksintö.', spec: { kanto: 100, saa: 2, luja: 2, ika: 'Kohtalainen' } },
+  { id: 'harjapaaty', cat: 0, name: 'Harjakolmio', cost: { puu: 1 }, desc: 'Pieni kolmio harjan alle. Viimeinenkin veto jää ulos.', spec: { kanto: 100, saa: 2, luja: 2, ika: 'Kohtalainen' } },
+  { id: 'aita', cat: 0, name: 'Riukuaita', cost: { puu: 1 }, desc: 'Vinoon ladottuja riukuja. Pitää lehmät pihassa, hiisiä ei.', spec: { kanto: 50, saa: 2, luja: 1, ika: 'Lyhyt' } },
+  { id: 'tyopenkki', cat: 1, name: 'Työpöytä', cost: { puu: 10 }, desc: 'Puusepän paras kaveri. Täällä syntyvät kaikki vähän vaativammat esineet.', spec: { saa: 1, luja: 3, ika: 'Pitkä' } },
+  { id: 'arkku', cat: 1, name: 'Arkku', cost: { jalopuu: 3, puu: 5 }, desc: 'Tukeva arkku kaikelle, mitä ei jaksa kantaa mukana.', spec: { saa: 2, luja: 3, ika: 'Pitkä' } },
+  { id: 'vuode', cat: 1, name: 'Laveri', cost: { puu: 8 }, desc: 'Olkia lautojen päällä. Kovassa väsymyksessä melkein pehmeä.', spec: { saa: 1, luja: 2, ika: 'Kohtalainen' } },
+  { id: 'nuotio', cat: 1, name: 'Nuotio', cost: { puu: 5, kivi: 3 }, desc: 'Lämmin, valoisa ja hiisien inhoama. Palaa yhden yön, jos puita riittää.', spec: { saa: 3, luja: 4, ika: 'Pitkä' } },
 ];
 // Lyhyet versiot (1 m) samoista paloista: tunnus on pitkän palan tunnus + 1. Valikossa ne ovat samassa kortissa pituusvalinnan takana.
 for (const [id, name] of [['lattia', 'Pieni lankkulattia'], ['kivilattia', 'Pieni kiveys'], ['portaat', 'Lyhyet portaat'], ['pylvas', 'Lyhyt tukipylväs'], ['palkki', 'Lyhyt orsi'], ['honkapylvas', 'Lyhyt honkapylväs'],
