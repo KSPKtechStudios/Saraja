@@ -815,3 +815,6 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
 395. "Ikkunassa ei saa olla lasia kun sitä ei vielä tossa vaiheessa peliä ole, joten ehkä olisi parasta ja loogisinta että tota ristiäkään ei olis akkunassa"
 396. "Ja riukuaidassa vähä liikaa seipäitä, olisko 3 tai 4 viistossa per tommonen väli" = neljä vinoa riukua väliä kohti
 397. "Haluan että toi ovi on niinku vaan pelkästään ovi joka on koko yhden seinäpalan kokoinen"
+398. "Mite toi ovi ratkastas nyt ku se on nyt taas liian isokokone" = metrin levyinen ovi
+399. "Mut entä sitten kun on vaikka hirsiseinä ja sit laittaa oven ja siinä onki normipuu seinää?" = ovessa ei ole seinää mukana, viereen tulee talon omaa seinää
+400. "joo tee ovi noin ja korjaa samalla akkuna" = akkuna tehdään viereisen seinän aineesta

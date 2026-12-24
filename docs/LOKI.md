@@ -2,6 +2,14 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
+## 2026-12-24 — Metrin ovi ja viereisen seinän mukainen akkuna (julkaisematon, ohjeet 398-400)
+- 2 m:n ovi oli liian iso. Ovi on nyt 1 m, ja aukon toinen puoli täytetään kapealla seinällä. Pala ei sisällä seinää, joten hirsitaloon ei tule lautaa.
+- `sovita` (`src/builds.js`) ajetaan, kun paloja tulee tai lähtee: karmin syvyys naapuriseinän mukaan, joka toinen vierekkäinen ovi peilikuvana (pariovi) sekä hirsien ja muurin yli ruudun jatkuvat päät katkaistuina oven tai toisenlaisen seinän vieressä.
+- Akkunoita on kolme palaa (`ikkuna`, `honkaikkuna`, `kiviikkuna`), valikossa yksi. `oikeaMuoto` valitsee aineen, joten hinta ja lahoaminen tulevat oikeasta aineesta.
+- `muunna`: vanhan tallennuksen 2 m:n ovi ja akkuna muuttuvat metrin palaksi ja kapeaksi seinäksi (tallennuksen 7. kenttä on nyt 2).
+- Korjattu: metrin seinät asettuivat puoli metriä sivuun ruudukosta.
+- `collide`: avoimen oven kohdalla törmäyssäde on 0,18 m, muuten aukosta mahtui vain tarkalleen keskeltä.
+
 ## 2026-12-24 — Loput rakennusmallit: akkuna, ovi, muuri, katto, päädyt, laveri, aita (julkaisematon, ohjeet 393-397)
 - `src/puutavara.js`: yhteinen puutekstuuri ja apurit `palkki`, `riuku`, `verkko`. `puuaine(laji)` antaa saman tekstuurin eri puulajina (mänty, leppä, koivu, tumma, harmaa), koska käyttäjän mielestä kaikki palat näyttivät samalta.
 - `src/seinaosat.js`: akkuna, ovi, ovilehti, päätykolmiot ja matala seinä samoista laudoista kuin puuseinä. Akkunan ristipuut poistettiin: lasia ei ole tässä vaiheessa peliä.

@@ -15,7 +15,8 @@ Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytä
 - **Puuseinä:** entinen perushirsiseinä on nyt lautaseinä. Veistettyjä lautoja pystyssä kahdessa kerroksessa, takana kaksi poikkipuuta.
 - **Rakentamisen äänet:** palan paikalleen lyöminen ja korjaaminen kuuluvat parina vasaraniskuna, ja purettu puu hajoaa rasahtaen.
 - **Honkahirsiseinä:** uusi malli. Kuusi järeää sydänpuuhirttä päällekkäin, saumoissa sammalta. Nurkissa hirsien päät menevät ristiin.
-- **Akkunaseinä ja Lankkuovi:** uudet mallit. Akkuna on avoin aukko, jonka vieressä on puuluukku. Ovi on koko seinäpalan kokoinen, 2 × 2 metriä punertavaa leppää, ja se kääntyy auki eikä enää hyppää.
+- **Lankkuovi:** uusi malli. Ovi on metrin levyinen ja siinä on karmi, mutta ei seinää ympärillä, joten viereen voi laittaa mitä seinää tahansa. Kaksi ovea vierekkäin on pariovi. Ovi kääntyy auki eikä enää hyppää, ja aukosta on helpompi kulkea. Vanhojen talojen ovet ja akkunat vaihtuvat itsestään metrin levyisiksi, ja viereen tulee kapea seinä.
+- **Akkunaseinä:** uusi malli, myös metrin levyinen. Akkuna tehdään laudasta, hirrestä tai kivestä sen mukaan, mitä viereinen seinä on. Aukko on avoin, ja sen päällä on kepillä auki tuettu luukku.
 - **Kivimuuri:** uusi malli. Matalia luonnonkiviä limittäin, raoissa sammalta. Muuri jatkuu saumatta sivulle ja ylös.
 - **Turvekatto ja Harjahirsi:** uudet mallit. Ruohottunut turve, räystäällä tuohta ja turvetta pidättävä riuku, alla lankut ja kannattajat. Lappeet ja harja ovat nyt yhtä jyrkkiä, joten ne sopivat toisiinsa. Uusi lape asettuu edellisen jatkoksi, kun tähtää kattoon.
 - **Päätykolmio, Harjakolmio ja Matala puuseinä:** uusia paloja, joilla talon pääty saadaan umpeen. Päätykolmio kääntyy itse katon suuntaan.

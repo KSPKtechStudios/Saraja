@@ -21,7 +21,7 @@ const KUVAKULMA = { lattia: [Math.PI / 2, 0], kivilattia: [Math.PI / 2, 0], port
 
 const NON_STRUCT = ['tyopenkki', 'arkku', 'vuode', 'nuotio'];
 // kantavuus kerroksina / ulokepaloina puulaadun menetyksistä (builds.js computeStab)
-const stabOf = (p) => { const w = WOOD[pieceWood(p)], k = p.lyhyt ? 2 : 1; return { up: Math.floor(k / w.v + 1e-6), out: Math.floor(k / w.h + 1e-6), m: 2 / k, mat: w.name }; };
+const stabOf = (p) => { const w = WOOD[pieceWood(p)], k = p.lyhyt || p.metri ? 2 : 1; return { up: Math.floor(k / w.v + 1e-6), out: Math.floor(k / w.h + 1e-6), m: 2 / k, mat: w.name }; };
 const fmt = (v) => v.toFixed(1).replace('.', ',');
 
 // Palan mittapiirros: mallin laatikoiden särmät ortografisesti (edestä x–y, ylhäältä x–z)
@@ -30,7 +30,7 @@ const planCache = {};
 function planOf(id) {
   if (planCache[id]) return planCache[id];
   const root = new THREE.Group();
-  for (const m of BP[id].make(DUMMY)) root.add(m);
+  for (const m of (BP[id].kaavio || BP[id].make)(DUMMY)) root.add(m);
   root.updateMatrixWorld(true);
   const edges = [], lo = new THREE.Vector3(Infinity, Infinity, Infinity), hi = new THREE.Vector3(-Infinity, -Infinity, -Infinity);
   root.traverse((m) => {
@@ -204,7 +204,7 @@ export class BuildUI {
     const inv = this.g.inv, p = PIECES[this.sel], B = this.g.builds, cls = (el, c, v) => el.classList.toggle(c, !!v);
     this.tabEls.forEach((el, i) => el.setAttribute('aria-selected', i === this.cat));
     this.cards.forEach((el, i) => {
-      const q = PIECES[i], vis = q.cat === this.cat && !q.lyhyt; el.style.display = vis ? '' : 'none'; cls(el, 'on', i === this.sel || p.lyhyt === q.id);
+      const q = PIECES[i], vis = q.cat === this.cat && !q.lyhyt && !q.muoto; el.style.display = vis ? '' : 'none'; cls(el, 'on', i === this.sel || p.lyhyt === q.id);
       if (!vis) return;
       cls(el, 'poor', !Object.entries(q.cost).every(([k, n]) => inv.count(k) >= n));
       this.drawPiece(el.firstChild, q.id);

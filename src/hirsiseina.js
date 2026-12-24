@@ -48,14 +48,16 @@ function maalaa(put) {
   }
 }
 const P = (p, u, w) => ({ p, uv: [u / TW, 1 - w / TH] });
-// L = pituus (m), v = muoto
-function geo(L, v) {
+// L = pituus (m), v = muoto, aukko = [x0, x1, alin, ylin katkaistu hirsi] (akkuna)
+function geo(L, v, aukko = null) {
   const E = L / 2, T = []; let y0 = 0;
   KORK.forEach((H, i) => {
-    const h = (k) => hash(i * 7 + k, 81 + v + L * 3), yli = YLI[(i + v * 2) % N], pienene = 0.88, O = [];
+    const h = (k) => hash(i * 7 + k, 81 + v + L * 3), yli = YLI[(i + v * 2) % N], pienene = 0.88;
+    for (const [a0, a1, y0li, y1li] of aukko && i >= aukko[2] && i <= aukko[3] ? [[-E, aukko[0], yli, 0], [aukko[1], E, 0, yli]] : [[-E, E, yli, yli]]) {
+    const O = [], kesk = (a0 + a1) / 2;
     // renkaat: [x, sivusiirto, koko]; reunalla siirto 0 ja koko 1
-    const M = [[-E - yli, 0, pienene], [-E, 0, 1], [(h(1) - 0.5) * E * 0.7, (h(2) - 0.5) * 0.018, 0.97 + h(3) * 0.05], [E, 0, 1], [E + yli, 0, pienene]];
-    const piste = ([x, dz, s], [z, q], sivu) => [x, y0 + H * (0.5 + (q - 0.5) * (Math.abs(x) > E ? s : 1)), dz + sivu * z * (q > 0 && q < 1 || s < 0.9 ? s : 1)];
+    const M = [[a0 - y0li, 0, pienene, 1], [a0, 0, 1], [kesk + (h(1) - 0.5) * (a1 - a0) * 0.35, (h(2) - 0.5) * 0.018, 0.97 + h(3) * 0.05], [a1, 0, 1], [a1 + y1li, 0, pienene, 1]];
+    const piste = ([x, dz, s, paa], [z, q], sivu) => [x, y0 + H * (0.5 + (q - 0.5) * (paa ? s : 1)), dz + sivu * z * (q > 0 && q < 1 || s < 0.9 ? s : 1)];
     const alku = L < 2 ? (i * 23 + v * 11) % 50 : 0;   // lyhyt seinä ottaa eri kohdan joka hirrestä
     for (const sivu of [1, -1]) {
       const rivi = ((sivu > 0) === (v === 0) ? 0 : N * R) + (N - 1 - i) * R, u = (x) => X0 + alku + (sivu > 0 ? x + E : E - x) * PX, w = (q) => rivi + 0.3 + (1 - q) * (R - 0.6);
@@ -74,22 +76,24 @@ function geo(L, v) {
         const kaanna = (paa === 4) === (j === KY); O.push(...(kaanna ? [[f[0], f[1], f[2]], [f[0], f[2], f[3]]] : [[f[0], f[2], f[1]], [f[0], f[3], f[2]]]));
       }
     }
-    T.push(...O); y0 += H;
+    T.push(...O);
+    }
+    y0 += H;
   });
   // ylimmän hirren päällinen ja alimman pohja
   for (const y of [0, 2]) { const q = LEIKKAUS[y ? KY : 0][0], f = [[-E, y, q], [E, y, q], [E, y, -q], [-E, y, -q]].map((p) => P(p, X0 + (p[0] + E) * PX, (p[2] > 0 ? 11.5 : 4))); T.push(...(y ? [[f[0], f[1], f[2]], [f[0], f[2], f[3]]] : [[f[0], f[2], f[1]], [f[0], f[3], f[2]]])); }
   return flatGeo(T);
 }
 let _g = null, _m = null;
-// L = 2 tai 1 m
-export function makeSeina(L = 2) {
+// L = 2 tai 1 m; aukko: metrin akkunaseinä, jossa kaksi hirttä on katkaistu (aukko 1,00-1,67 m)
+export function makeSeina(L = 2, aukko = false) {
   if (!_g) {
-    _g = { 2: [geo(2, 0), geo(2, 1)], 1: [geo(1, 0), geo(1, 1)] };
+    _g = { 2: [geo(2, 0), geo(2, 1)], 1: [geo(1, 0), geo(1, 1)], a: [geo(1, 0, [-0.28, 0.28, 3, 4])] };
     const map = canvasTex(TW, TH, (g) => { const im = g.createImageData(TW, TH); maalaa((x, y, c) => { const i = (y * TW + x) * 4; im.data[i] = c[0]; im.data[i + 1] = c[1]; im.data[i + 2] = c[2]; im.data[i + 3] = 255; }); g.putImageData(im, 0, 0); });
     _m = new THREE.MeshLambertMaterial({ map });
   }
-  const m = new THREE.Mesh(_g[L][0], _m); m.castShadow = m.receiveShadow = true; m.name = 'hirsiseina'; m.userData.muodot = _g[L];
-  let y = 0; m.userData.osat = KORK.map((H) => { const a = y; y += H; return [-L / 2, a, -0.15, L / 2, y, 0.15]; });
+  const m = new THREE.Mesh(_g[aukko ? 'a' : L][0], _m); m.castShadow = m.receiveShadow = true; m.name = 'hirsiseina'; m.userData.muodot = _g[aukko ? 'a' : L];
+  let y = 0; m.userData.osat = KORK.flatMap((H, i) => { const a = y; y += H; return aukko && (i === 3 || i === 4) ? [[-0.5, a, -0.15, -0.28, y, 0.15], [0.28, a, -0.15, 0.5, y, 0.15]] : [[-L / 2, a, -0.15, L / 2, y, 0.15]]; });
   return m;
 }
 export function asetaSeina(o, x, y, z) {

@@ -24,7 +24,7 @@ import { makeSeina, asetaSeina } from './hirsiseina.js';
 import { makePuuseina, asetaPuuseina } from './puuseina.js';
 import { makeKatto, asetaKatto } from './katto.js';
 import { makeMuuri, asetaMuuri } from './kivimuuri.js';
-import { makeAkkuna, makeOvilehti, makePaaty } from './seinaosat.js';
+import { makeAkkuna, makeHirsiakkuna, makeKiviakkuna, makeKarmi, makeOvilehti, karmiGeo, lehtiGeo, KARMI, makePaaty } from './seinaosat.js';
 import { makeLaveri } from './laveri.js';
 import { makeAita } from './riukuaita.js';
 import { makePortaat, asetaPortaat } from './portaat.js';
@@ -33,7 +33,7 @@ import { FIRE_START } from './campfires.js';
 const G = 2;                 // ruudukko (m)
 const STEP_UP = 0.55;
 const REACH = 9;             // asetusmatka pelaajasta (m)
-const STRUCTURAL = new Set(['lattia', 'kivilattia', 'portaat', 'pylvas', 'palkki', 'seina', 'ikkuna', 'ovi', 'kiviseina', 'katto', 'harja', 'paaty', 'harjapaaty', 'matala', 'aita', 'honkapylvas', 'honkaorsi', 'honkaseina']);
+const STRUCTURAL = new Set(['lattia', 'kivilattia', 'portaat', 'pylvas', 'palkki', 'seina', 'ikkuna', 'honkaikkuna', 'kiviikkuna', 'ovi', 'kiviseina', 'katto', 'harja', 'paaty', 'harjapaaty', 'matala', 'aita', 'honkapylvas', 'honkaorsi', 'honkaseina']);
 // Kantavuus (Valheimin tapaan): maahan tukeutuva pala = 100 %. Tuki heikkenee jokaisessa liitoksessa: pystysuunnassa
 // (pala toisen päällä) vähän, sivusuunnassa (uloke) paljon. Kivi kantaa pystyyn pitkälle mutta huonosti ulokkeena.
 // Menetys riippuu palan puulaadusta (building.js WOOD): puu heikoin, ydinpuu (honka) vahvin puista, kivi kantaa
@@ -112,9 +112,11 @@ export const BP = {
   pylvas: { kind: 'post', make: () => [makeTolppa()], aseta: asetaTolppa, cols: [[-0.13, 0, -0.13, 0.13, 2, 0.13]] },
   palkki: { kind: 'wall', make: () => [makeOrsi()], aseta: asetaOrsi, cols: [[-1, 0, -0.13, 1, 0.26, 0.13]] },
   seina: { kind: 'wall', make: () => [makePuuseina()], aseta: asetaPuuseina, cols: [[-1, 0, -0.11, 1, 2, 0.11]] },
-  ikkuna: { kind: 'wall', make: makeAkkuna, cols: [[-1, 0, -0.11, 1, 2, 0.11]] },
-  // koko pala on ovilehteä; auki = avoimen lehden paikka tähtäystä varten
-  ovi: { kind: 'wall', door: true, make: () => [], cols: [], leaf: [[-1, 0, -0.06, 1, 2, 0.06]], auki: [[-1.02, 0, 0, -0.8, 2, 2]] },
+  ikkuna: { kind: 'wall', lyhyt: true, make: makeAkkuna, cols: [[-0.5, 0, -0.11, 0.5, 2, 0.11]] },
+  honkaikkuna: { kind: 'wall', lyhyt: true, make: makeHirsiakkuna, cols: [[-0.5, 0, -0.15, 0.5, 2, 0.15]] },
+  kiviikkuna: { kind: 'wall', lyhyt: true, make: makeKiviakkuna, cols: [[-0.5, 0, -0.15, 0.5, 2, 0.15]] },
+  // karmi ei törmää, jotta metrin aukosta mahtuu; auki = avoimen lehden paikka tähtäystä varten
+  ovi: { kind: 'wall', lyhyt: true, door: true, make: () => [], kaavio: () => [makeKarmi(), makeOvilehti()], cols: [], leaf: [[-0.5, 0, -0.08, 0.5, 2, 0.08]], auki: [[-0.5, 0, 0, -0.32, 2, 1]] },
   kiviseina: { kind: 'wall', make: () => [makeMuuri()], aseta: asetaMuuri, cols: [[-1, 0, -0.15, 1, 2, 0.15]] },
   katto: { kind: 'floor', make: () => makeKatto('katto'), aseta: asetaKatto, cols: [] },
   harja: { kind: 'floor', make: () => makeKatto('harja'), aseta: asetaKatto, cols: [] },
@@ -150,6 +152,24 @@ for (const p of PIECES) if (p.lyhyt) { BP[p.id] = { ...BP[p.lyhyt], ...LYHYET[p.
 
 const ORRET = new Set(['palkki', 'palkki1', 'honkaorsi', 'honkaorsi1']), LATTIAT = new Set(['lattia', 'lattia1', 'kivilattia', 'kivilattia1']);
 const LAPPEET = new Set(['katto', 'harja']), PAADYT = new Set(['paaty', 'harjapaaty']);
+// seinien aine: akkuna tehdään viereisen seinän aineesta, ja oven karmi on seinän syvyinen
+const AINE = { seina: 'lauta', seina1: 'lauta', matala: 'lauta', ikkuna: 'lauta', honkaseina: 'hirsi', honkaseina1: 'hirsi', honkaikkuna: 'hirsi', kiviseina: 'kivi', kiviseina1: 'kivi', kiviikkuna: 'kivi' };
+const AKKUNA = { lauta: 'ikkuna', hirsi: 'honkaikkuna', kivi: 'kiviikkuna' }, KAPEA = { lauta: 'seina1', hirsi: 'honkaseina1', kivi: 'kiviseina1' };
+const puolikas = (id) => BP[id].lyhyt ? 0.5 : 1, suunta = (rot) => { const a = rot * Math.PI / 180; return [Math.cos(a), -Math.sin(a)]; };
+// Hirsien ja muurin päät jatkuvat yli ruudun nurkkia varten. Katkaistu muoto päättyy ruudun reunaan (oven tai toisenlaisen seinän vieressä).
+const katkaistut = new Map();
+function katkaise(g, E, vas, oik) {
+  if (!vas && !oik) return g;
+  const k = g.uuid + E + vas + oik; if (katkaistut.has(k)) return katkaistut.get(k);
+  const u = g.clone(), p = u.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i); if (oik && x > E + 1e-4) p.setX(i, E - 0.003); else if (vas && x < -E - 1e-4) p.setX(i, -E + 0.003); }
+  u.computeVertexNormals(); katkaistut.set(k, u); return u;
+}
+// vaihtaa muodon myös lahonneelta palalta; palauttaa true, jos muoto muuttui
+function vaihdaMuoto(m, g) {
+  const t = m.userData.terveGeo; if ((t || m.geometry) === g) return false;
+  if (t) { if (m.geometry !== t) m.geometry.dispose(); m.userData.terveGeo = g; }
+  m.geometry = g; return true;
+}
 const UPOTUS = 0.04;   // lattian pohja orren pohjasta: lankut jäävät kaksi senttiä orren yläpinnan alle, joten orret näkyvät kehyksenä
 
 const kivea = (id) => !!PIECES.find((p) => p.id === id)?.cost.kivi;   // kivestä tehdyt palat kolahtavat, puisia vasaroidaan
@@ -180,16 +200,26 @@ export class BuildSystem {
   setStep(v) { this.rotStep = v; this.saveSettings(); }
   setShowStab(v) { this.showStab = v; this.saveSettings(); this.applyTint(this.tinted); }
 
-  // ---------- tallennus: kierto asteina (7. kenttä = 1); vanhat tallennukset 90°:n askelina ----------
+  // ---------- tallennus: 7. kenttä 1 = kierto asteina (vanhemmissa 90°:n askelina), 2 = lisäksi ovi ja akkuna ovat 1 m leveitä ----------
   // 8. kenttä: kirstun sisältö [[esine, määrä] | 0, ...] tai 0, 9. kenttä: lahoaminen 0-1
-  toJSON() { return this.list.map((b) => { const a = [b.id, +b.x.toFixed(2), +b.y.toFixed(3), +b.z.toFixed(2), b.rot, b.open ? 1 : 0, 1]; if (b.items || b.laho > 0) a.push(b.items ? b.items.map(writeCell) : 0); if (b.laho > 0) a.push(+b.laho.toFixed(4)); return a; }); }
+  toJSON() { return this.list.map((b) => { const a = [b.id, +b.x.toFixed(2), +b.y.toFixed(3), +b.z.toFixed(2), b.rot, b.open ? 1 : 0, 2]; if (b.items || b.laho > 0) a.push(b.items ? b.items.map(writeCell) : 0); if (b.laho > 0) a.push(+b.laho.toFixed(4)); return a; }); }
   load(arr) {
     this.clear();
-    for (const a of arr || []) if (BP[a[0]]) {
+    for (const a of this.muunna(arr || [])) if (BP[a[0]]) {
       const b = this.add(a[0], a[1], a[2], a[3], a[6] ? a[4] : a[4] * 90, !!a[5], false);
       if (b.items && Array.isArray(a[7])) a[7].slice(0, CHEST_N).forEach((s, i) => { const c = readCell(s); if (c) b.items[i] = c; });
-      if (a[8] > 0) { b.laho = Math.min(1, a[8]); if (vaihe(b)) naytaLaho(b); }
+      if (a[8] > 0 && kesto(a[0])) { b.laho = Math.min(1, a[8]); if (vaihe(b)) naytaLaho(b); }
     }
+  }
+  // Ennen ovi ja akkuna olivat 2 m leveitä. Toinen puolikas täytetään samalla seinällä kuin viereinen pala.
+  muunna(arr) {
+    return arr.flatMap((a) => {
+      if ((a[0] !== 'ovi' && a[0] !== 'ikkuna') || a[6] >= 2) return [a];
+      const rot = a[6] ? a[4] : a[4] * 90, [ux, uz] = suunta(rot);
+      const v = arr.find((b) => AINE[b[0]] && b[0] !== 'ikkuna' && Math.abs(b[2] - a[2]) < 0.3 && ((b[6] ? b[4] : b[4] * 90) - rot) % 180 === 0 && Math.abs(Math.abs((b[1] - a[1]) * ux + (b[3] - a[3]) * uz) - 2) < 0.6 && Math.abs((b[1] - a[1]) * uz - (b[3] - a[3]) * ux) < 0.1);
+      const aine = v ? AINE[v[0]] : 'lauta', pala = (id, k, open) => [id, +(a[1] + ux * k).toFixed(2), a[2], +(a[3] + uz * k).toFixed(2), rot, open, 2, 0, a[8] || 0];
+      return [pala(a[0] === 'ovi' ? 'ovi' : AKKUNA[aine], -0.5, a[5]), pala(KAPEA[aine], 0.5, 0)];
+    });
   }
   clear() { for (const b of this.list) this.scene.remove(b.obj); this.list = []; this.dirty = true; this.suojat = null; }
 
@@ -199,9 +229,9 @@ export class BuildSystem {
     const M = this.matsFor(bp.wood);
     for (const m of bp.make(M)) o.add(m);
     if (bp.door) {   // ovilehti saranasta (vasen reuna)
-      const hinge = new THREE.Group(); hinge.position.set(-1, 0, 0);
-      hinge.add(makeOvilehti());
-      o.add(hinge); o.userData.hinge = hinge;
+      const hinge = new THREE.Group(), runko = new THREE.Group(); hinge.position.set(-0.415, 0, KARMI.ohut - 0.03);
+      hinge.add(makeOvilehti()); runko.add(makeKarmi(), hinge);
+      o.add(runko); o.userData.hinge = hinge; o.userData.runko = runko;
     }
     o.userData.kansi = o.getObjectByName('kansi') || null;
     o.traverse((m) => { if (m.isMesh) m.userData.base = m.material; });
@@ -220,6 +250,46 @@ export class BuildSystem {
     if (pop) { obj.scale.setScalar(0.86); this.anims.push({ b, t: 0 }); }
     return b;
   }
+  // ---------- viereiset seinät ----------
+  // seinät samalla linjalla: [vasemmalla, oikealla] paikallisen x-akselin suunnassa
+  viereiset(S, oma = null) {
+    const [ux, uz] = suunta(S.rot), h = puolikas(S.id), out = [null, null];
+    for (const b of this.near(S.x, S.z, 2.2)) {
+      if (b === oma || !(AINE[b.id] || b.id === 'ovi') || Math.abs(b.y - S.y) > 1.2 || Math.abs(Math.sin((b.rot - S.rot) * Math.PI / 180)) > 0.02) continue;
+      const dx = b.x - S.x, dz = b.z - S.z, u = dx * ux + dz * uz; if (Math.abs(dx * uz - dz * ux) > 0.06 || Math.abs(Math.abs(u) - h - puolikas(b.id)) > 0.06) continue;
+      out[u > 0 ? 1 : 0] = b;
+    }
+    return out;
+  }
+  // Akkuna: tähdätyn, muuten viereisen tai alla olevan seinän aine
+  oikeaMuoto(id, S, A) {
+    if (id !== 'ikkuna') return id;
+    const hit = A.b && !A.b.fire ? A.b : null, [v, o] = this.viereiset(S), alla = () => this.near(S.x, S.z, 1).find((b) => AINE[b.id] && (b.rot - S.rot) % 180 === 0 && Math.abs(b.y + 2 - S.y) < 0.1 && Math.hypot(b.x - S.x, b.z - S.z) < 0.6);
+    const n = [hit, v, o].find((b) => b && AINE[b.id] && (b.rot - S.rot) % 180 === 0) || alla() || [v, o].flatMap((b) => b ? this.viereiset(b, b) : []).find((b) => b && AINE[b.id]);   // oven toiselta puolelta
+    return AKKUNA[n ? AINE[n.id] : 'lauta'];
+  }
+  // Oven muoto naapureiden mukaan: karmin syvyys, ja joka toinen vierekkäisistä ovista peilikuvana (pariovi)
+  sovitaOvi(obj, S, oma = null) {
+    const samat = (k) => k && k.id === 'ovi' && Math.abs(k.rot - S.rot) < 1 && Math.abs(k.y - S.y) < 0.05, [v, o] = this.viereiset(S, oma);
+    let peili = false; for (let k = v, n = 0; samat(k) && n < 20; n++) { peili = !peili; k = this.viereiset(k, k)[0]; }
+    const pari = peili || !!samat(o), paksu = [v, o].some((k) => k && ['hirsi', 'kivi'].includes(AINE[k.id])) || [v, o].some((k) => k?.id === 'ovi' && this.viereiset(k, k).some((q) => q && ['hirsi', 'kivi'].includes(AINE[q.id]))), syv = paksu ? 'syva' : 'ohut';
+    const a = vaihdaMuoto(obj.getObjectByName('ovikarmi'), karmiGeo(syv, pari)), b = vaihdaMuoto(obj.getObjectByName('ovilehti'), lehtiGeo(pari)), { runko, hinge } = obj.userData, x = peili ? -1 : 1;
+    const c = runko.scale.x !== x; runko.scale.x = x; hinge.position.z = KARMI[syv] - 0.03;
+    if (oma) oma.peili = peili;
+    return a || b || c;
+  }
+  // Kun paloja on tullut tai lähtenyt: ovet ja seinien päät naapureiden mukaan
+  sovita() {
+    for (const b of this.list) {
+      let uusi = false;
+      if (b.id === 'ovi') uusi = this.sovitaOvi(b.obj, b, b);
+      else if (AINE[b.id] === 'hirsi' || AINE[b.id] === 'kivi') {
+        const m = b.obj.getObjectByName('hirsiseina') || b.obj.getObjectByName('kivimuuri'), eri = this.viereiset(b, b).map((k) => !!k && AINE[k.id] !== AINE[b.id]); if (m.rotation.y > 1) eri.reverse();
+        const pohja = m.userData.pohja ||= m.userData.terveGeo || m.geometry; uusi = vaihdaMuoto(m, katkaise(pohja, puolikas(b.id), eri[0], eri[1]));
+      }
+      if (uusi && b.vaihe) naytaLaho(b);
+    }
+  }
   // paikan mukaan vaihtuva muoto (tukipylväs)
   asettele(id, obj, x, y, z) { BP[id].aseta?.(obj, x, y, z); }
   // rakenneosat ruudukossa käännetään aina 90°, muut valitulla askeleella
@@ -233,7 +303,7 @@ export class BuildSystem {
   // Shift + rulla: seuraava / edellinen pala samasta osastosta
   cycle(steps) {
     const cur = PIECES.find((p) => p.id === this.g.buildSel); if (!cur) return;
-    const same = PIECES.filter((p) => p.cat === cur.cat && !p.lyhyt), i = same.findIndex((p) => p.id === (cur.lyhyt || cur.id));
+    const same = PIECES.filter((p) => p.cat === cur.cat && !p.lyhyt && !p.muoto), i = same.findIndex((p) => p.id === (cur.lyhyt || cur.id));
     const uusi = same[((i + Math.sign(steps)) % same.length + same.length) % same.length].id;
     this.g.buildSel = (cur.lyhyt && toinenPituus(uusi)) || uusi;   // valittu pituus säilyy, jos palalla on lyhyt versio
     this.g.sfx.uiSound?.('naps', 0.3);
@@ -241,7 +311,7 @@ export class BuildSystem {
   // paikalliset laatikot maailmaan: kierretyn laatikon ympäröivä akselinsuuntainen laatikko
   boxesOf(b) {
     const bp = BP[b.id], out = [], a = b.rot * Math.PI / 180, c = Math.cos(a), s = Math.sin(a);
-    const cols = b.tahtays ? bp.auki : [...bp.cols, ...(bp.leaf && !b.open ? bp.leaf : [])];
+    const cols = b.tahtays ? b.peili ? bp.auki.map(([x0, y0, z0, x1, y1, z1]) => [-x1, y0, z0, -x0, y1, z1]) : bp.auki : [...bp.cols, ...(bp.leaf && !b.open ? bp.leaf : [])];
     for (const [x0, y0, z0, x1, y1, z1] of cols) {
       let ax = Infinity, bx = -Infinity, az = Infinity, bz = -Infinity;
       for (const [x, z] of [[x0, z0], [x1, z0], [x0, z1], [x1, z1]]) {
@@ -257,6 +327,11 @@ export class BuildSystem {
   // ---------- törmäys pelaajalle: palauttaa korkeimman pinnan jalkojen alla, työntää seinistä ulos ----------
   collide(pos, feetY, rad = 0.4) {
     let top = -Infinity;
+    // avoin ovi: hartiat kapenevat aukon kohdalla, ettei karmiin jää kiinni
+    for (const b of this.near(pos.x, pos.z, 1)) if (b.open && Math.abs(b.y - feetY) < 1.2) {
+      const [ux, uz] = suunta(b.rot), dx = pos.x - b.x, dz = pos.z - b.z, w = Math.abs(dx * ux + dz * uz);
+      if (w < 0.5 && Math.abs(dx * uz - dz * ux) < 0.8) rad = Math.min(rad, 0.18 + 1.2 * Math.max(0, w - 0.32));
+    }
     for (const b of this.near(pos.x, pos.z, 1.5)) for (const B of b.boxes) {
       const inX = pos.x > B.x0 - rad && pos.x < B.x1 + rad, inZ = pos.z > B.z0 - rad && pos.z < B.z1 + rad;
       if (!inX || !inZ) continue;
@@ -317,7 +392,7 @@ export class BuildSystem {
     const cam = this.g.camera, o = cam.position.clone(), d = new THREE.Vector3(); cam.getWorldDirection(d);
     const p = this.g.player.pos;
     let best = Infinity, hitB = null, nrm = null;
-    for (const b of this.near(p.x, p.z, REACH + 6)) for (const B of b.boxes.length ? b.boxes : b.open ? this.boxesOf({ id: b.id, x: b.x, y: b.y, z: b.z, rot: b.rot, tahtays: true }) : [this.extentBox(b)]) {
+    for (const b of this.near(p.x, p.z, REACH + 6)) for (const B of b.boxes.length ? b.boxes : b.open ? this.boxesOf({ id: b.id, x: b.x, y: b.y, z: b.z, rot: b.rot, peili: b.peili, tahtays: true }) : [this.extentBox(b)]) {
       const t = rayBox(o, d, B);
       if (t && t.t < best) { best = t.t; hitB = b; nrm = t.n; }
     }
@@ -366,8 +441,13 @@ export class BuildSystem {
       // lähin ruudun reuna kumpaan tahansa suuntaan; oma kierto valitsee vain puolen (esim. oven aukeamissuunta)
       const dz = Math.abs(Q.z / R - Math.round(Q.z / R)), dx = Math.abs(Q.x / R - Math.round(Q.x / R));
       const flip = rot >= 180 ? 180 : 0;
-      if (dz <= dx) { x = Math.floor(Q.x / R) * R + G / 2; z = Math.round(Q.z / R) * R; rot = flip; }
-      else { x = Math.round(Q.x / R) * R; z = Math.floor(Q.z / R) * R + G / 2; rot = 90 + flip; }
+      if (dz <= dx) { x = Math.floor(Q.x / R) * R + R / 2; z = Math.round(Q.z / R) * R; rot = flip; }
+      else { x = Math.round(Q.x / R) * R; z = Math.floor(Q.z / R) * R + R / 2; rot = 90 + flip; }
+      // metrin seinä, ovi tai akkuna: tähtäys seinän kylkeen jatkaa samaa seinää lähimmästä päästä, jos siinä on tilaa
+      if (bp.lyhyt && hit && (AINE[id] || bp.door) && (AINE[hit.id] || hit.id === 'ovi') && Math.abs(n[1]) < 0.5) {
+        const [ux, uz] = suunta(hit.rot), u = (P.x - hit.x) * ux + (P.z - hit.z) * uz, h = puolikas(hit.id) + 0.5;
+        for (const s of u > 0 ? [1, -1] : [-1, 1]) { const T = { x: +(hit.x + ux * h * s).toFixed(3), y: hit.y, z: +(hit.z + uz * h * s).toFixed(3), rot: hit.rot % 180 + flip }; if (!this.occupied(id, T)) return { id, ...T }; }
+      }
     } else if (bp.kind === 'post') {
       x = Math.round(Q.x / R) * R; z = Math.round(Q.z / R) * R;
       // pitkä pylväs osuu myös 1 m:n ruudukkoon, kun kohdassa on jonkin lyhyen palan pää tai kulma
@@ -626,6 +706,7 @@ export class BuildSystem {
     this.t += dt;
     for (const a of this.anims) { a.t += dt; const u = Math.min(1, a.t / 0.2), k = 1 + 2.2 * Math.pow(u - 1, 3) + 1.2 * Math.pow(u - 1, 2); a.b.obj.scale.setScalar(0.86 + 0.14 * k); }
     this.anims = this.anims.filter((a) => a.t < 0.2 || (a.b.obj.scale.setScalar(1), false));
+    if (this.sovittu !== this.list || this.sovittuja !== this.list.length) { this.sovittu = this.list; this.sovittuja = this.list.length; this.sovita(); }
     // ovi kääntyy saranoillaan; b.kaanto 0 = kiinni, 1 = auki
     for (const b of this.ovet) {
       b.kaanto = Math.max(0, Math.min(1, (b.kaanto ?? (b.open ? 0 : 1)) + (b.open ? dt : -dt) / 0.55));
@@ -653,13 +734,13 @@ export class BuildSystem {
     this.tick(dt);
     const hammer = active || this.g.ui.selectedItem?.() === 'vasara';
     this.applyTint(hammer && !this.g.invOpen);
-    const id = this.g.buildSel;
+    let id = this.g.buildSel;
     if (!active || !id) { this.hideGhost(); this.showHud(null); return false; }
     this.g.ui.prompt('');
     if (inp.consume('Mitta') && toinenPituus(id)) { this.g.buildSel = toinenPituus(id); this.g.sfx.uiSound?.('naps', 0.3); return true; }
     const A = this.aim();
     if (!A) { this.hideGhost(); this.showHud({ id, msg: 'Liian kaukana', bad: true }); if (inp.consume('KeyX')) this.removeAimed(); if (inp.consume('Korjaa')) this.repairAimed(); return true; }
-    const S = this.snap(id, A);
+    const S = this.snap(id, A); id = S.id = this.oikeaMuoto(id, S, A);
     if (this.ghostId !== id) {
       this.hideGhost(); this.ghost = this.build(id); this.ghostId = id; this.scene.add(this.ghost);
       this.ghost.traverse((m) => { if (m.isMesh) { m.castShadow = false; m.receiveShadow = false; m.renderOrder = 5; } });
@@ -668,7 +749,7 @@ export class BuildSystem {
     const affordable = this.canAfford(id), occ = this.occupied(id, S), st = this.stabAt(id, S);
     const water = id !== 'nuotio' ? false : this.T.height(S.x, S.z) < 0.3;
     const ok = affordable && !occ && st > 0.001 && !water;
-    this.asettele(id, this.ghost, S.x, S.y, S.z);
+    this.asettele(id, this.ghost, S.x, S.y, S.z); if (id === 'ovi') this.sovitaOvi(this.ghost, S);
     // haamu: kantavuuden väri, hento syke; liukuu napsautuskohtaan
     this.ghostMat.color.setHex(stabColor(st)); this.ghostMat.opacity = 0.42 + 0.1 * Math.sin(this.t * 5);
     this.ghost.traverse((m) => { if (m.isMesh) m.material = ok ? this.ghostMat : this.badMat; });
