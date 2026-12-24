@@ -851,3 +851,4 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
 431. (ovinauhoite) "chest avaus ja sulku äänet tähä väliin"
 432. (kaksi risuääntä) "siinä on äänet kun ottaa risun maasta"
 433. (kaksi kiviääntä) "siinä maasta kivenmurikan noukkimisäänet"
+434. (kaksi ulvontaa) "susien ulvontaa"

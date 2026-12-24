@@ -106,6 +106,7 @@ export class WolfManager {
 
   damage(w, amount, kx, kz, game) {
     if (w.dead) return;
+    w.ulvo?.(); w.ulvo = null;
     const P0 = w.pack;
     amount *= avoimuus(w, P0.mood !== 'hunt' || w.run > 0 || w.busy > 0 || !!w.fire || (!!w.atk?.done && !w.atk.osui), kx, kz);
     w.hp -= amount; w.flash = 0.14; const kn = w.atk || w.busy > 0 ? 1.2 : 2.5; w.kx = kx * kn; w.kz = kz * kn;
@@ -244,8 +245,8 @@ export class WolfManager {
       }
       const I = info.get(w.pack), P = w.pack;
       if (d > 105 || (d > 62 && (P.mood === 'flee' || P.age > 260))) { this.remove(i); continue; }
-      if (w.howl > 0 && (w.howl -= dt) <= 0) { w.howl = 0; if (P.mood === 'roam') { w.busy = 4; this.play(w, 'Howl', 0.3); this.sfx.ulvonta(clamp(1.1 - d / 95, 0.15, 1), w.slot); } }
-      if (P.mood !== 'roam' && w.cur === 'Howl') w.busy = 0;
+      if (w.howl > 0 && (w.howl -= dt) <= 0) { w.howl = 0; if (P.mood === 'roam') { w.busy = 4; this.play(w, 'Howl', 0.3); w.ulvo = this.sfx.ulvonta(clamp(1.1 - d / 95, 0.15, 1), w.slot); } }
+      if (P.mood !== 'roam' && w.cur === 'Howl') { w.busy = 0; w.ulvo?.(); w.ulvo = null; }   // ulvonta katkeaa, kun susi huomaa jotain
       w.busy -= dt; w.cd -= dt;
       const o = this.think(w, dt, player, I, fires);
       // tuli karkottaa

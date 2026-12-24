@@ -6,6 +6,7 @@ Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytä
 ### Lisätty
 - **Kilpi iskussa:** isku kumahtaa kilpeen, lastut lentävät, kilpi antaa periksi ja jää tärisemään. Vihollinen lentää taaksepäin noin metrin, ja ajoitettu torjunta kaataa sen lähes selälleen.
 - **Arkku:** kannella on omat avaus- ja sulkuäänet.
+- **Susien ulvonta:** uudet äänet. Lauman susilla on eri äänenkorkeus, ja kaukaa ulvonta kuuluu vaimeampana.
 - **Risut ja pikkukivet:** niiden poimimisella maasta on omat äänet.
 
 ### Muutettu

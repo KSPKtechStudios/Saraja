@@ -17,6 +17,7 @@ import murikkaWav from '../assets/audio/murikka.wav';
 import oviWav from '../assets/audio/ovi.wav';                 // käyttäjän antama ovi, leikattu: tools/leikkaa_ovi.py
 import syontiWav from '../assets/audio/syonti.wav';           // käyttäjän antamat syömisäänet, leikattu: tools/leikkaa_syonti.py
 import hiisiMurinaMp3 from '../assets/audio/hiisi_murina.mp3'; // käyttäjän antamat murinat ja niiden muunnelmat: tools/leikkaa_hiisi.py
+import ulvontaMp3 from '../assets/audio/susi_ulvonta.mp3';   // käyttäjän antamat ulvonnat: tools/leikkaa_ulvonta.py
 import karttaWav from '../assets/audio/kartta.wav';             // käyttäjän antamat paperiäänet, leikattu: tools/leikkaa_kartta.py
 import valmSahaMp3 from '../assets/audio/valmistus_saha.mp3'; // ja lopun vetoketju (leikattu kahtia, v0.36.0)
 
@@ -66,9 +67,9 @@ export class Sfx {
       this.tasot(0.001);
       this.out = this.tehV; this.muffled = false;
       this.ui = {};
-      for (const [k, bin] of [['naps', napsWav], ['vasara', vasaraWav], ['hajoaminen', hajoaminenWav], ['kartta', karttaWav], ['ovi', oviWav], ['arkku', arkkuWav], ['risu', risuWav], ['murikka', murikkaWav], ['syonti', syontiWav], ['murina', hiisiMurinaMp3], ['saavutus', saavutusMp3], ['reppuAuki', reppuAukiMp3], ['reppuKiinni', reppuKiinniMp3], ['valmRasahdus', valmRasahdusMp3], ['valmSaha', valmSahaMp3], ['iskut', iskutWav], ['huitaisu', huitaisuWav]]) {
+      for (const [k, bin] of [['naps', napsWav], ['vasara', vasaraWav], ['hajoaminen', hajoaminenWav], ['kartta', karttaWav], ['ovi', oviWav], ['arkku', arkkuWav], ['risu', risuWav], ['murikka', murikkaWav], ['syonti', syontiWav], ['murina', hiisiMurinaMp3], ['ulvonta', ulvontaMp3], ['saavutus', saavutusMp3], ['reppuAuki', reppuAukiMp3], ['reppuKiinni', reppuKiinniMp3], ['valmRasahdus', valmRasahdusMp3], ['valmSaha', valmSahaMp3], ['iskut', iskutWav], ['huitaisu', huitaisuWav]]) {
         this.ui[k] = this.ctx.decodeAudioData(bin.buffer.slice(bin.byteOffset, bin.byteOffset + bin.byteLength)).catch(() => null);
-        if (['iskut', 'huitaisu', 'vasara', 'hajoaminen', 'kartta', 'ovi', 'arkku', 'risu', 'murikka', 'syonti', 'murina'].includes(k)) this.ui[k].then((b) => { this[['vasara', 'hajoaminen', 'kartta', 'ovi', 'arkku', 'risu', 'murikka', 'syonti', 'murina'].includes(k) ? k + 'B' : k] = b; });   // valmiina heti osumahetkellä
+        if (['iskut', 'huitaisu', 'vasara', 'hajoaminen', 'kartta', 'ovi', 'arkku', 'risu', 'murikka', 'syonti', 'murina', 'ulvonta'].includes(k)) this.ui[k].then((b) => { this[['vasara', 'hajoaminen', 'kartta', 'ovi', 'arkku', 'risu', 'murikka', 'syonti', 'murina', 'ulvonta'].includes(k) ? k + 'B' : k] = b; });   // valmiina heti osumahetkellä
       }
     }
     if (this.ctx.state === 'suspended') this.ctx.resume();
@@ -329,8 +330,15 @@ export class Sfx {
   haamuhuuto(v) { this.tone(510, 1.6, 'sine', 0.13 * v, 350); this.tone(522, 1.7, 'sine', 0.11 * v, 338, 0.04); this.tone(260, 1.4, 'triangle', 0.06 * v, 170, 0.2); this.noise(1.9, 1500, 2.4, 0.2 * v, 'bandpass'); }
   haukotus(v) { this.noise(1.7, 620, 2.2, 0.42 * v, 'bandpass'); this.noise(1.1, 330, 1.4, 0.4 * v, 'bandpass', 0.9); this.tone(150, 0.8, 'triangle', 0.1 * v, 210); this.tone(210, 1.4, 'triangle', 0.1 * v, 88, 0.75); }
   growl() { this.tone(75, 0.8, 'sawtooth', 0.14, 48); this.tone(110, 0.6, 'sawtooth', 0.06, 60, 0.1); }
-  // susi: kaukainen ulvonta (nousee, jää soimaan ja laskee), murina, leukojen naksahdus ja vinkaisu
-  ulvonta(v, n = 0) { const f = 330 * (1 + n * 0.13), g = 0.1 * v; this.tone(f, 0.7, 'triangle', g, f * 1.75); this.tone(f * 1.75, 1.7, 'triangle', g * 1.1, f * 1.62, 0.6); this.tone(f * 1.62, 1.3, 'triangle', g * 0.8, f * 0.95, 2.1); this.tone(f * 3.5, 1.5, 'sine', g * 0.2, f * 3.2, 0.7); }
+  // susi: ulvonta, murina, leukojen naksahdus ja vinkaisu
+  // Ulvonta: kaksi nauhaa vuorotellen, joka sudella (n) oma korkeus. Kaukaa kuuluu vain matalin osa. Palauttaa katkaisun.
+  ulvonta(v, n = 0) {
+    if (!this.ctx || !this.ulvontaB) return null;
+    const i = this.ulvontaI = 1 - (this.ulvontaI ?? (Math.random() * 2 | 0)), c = this.ctx, s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+    s.buffer = this.ulvontaB; s.playbackRate.value = [0.95, 1.06, 0.89, 1.12][n % 4] * (0.98 + Math.random() * 0.04); f.type = 'lowpass'; f.frequency.value = 900 + 4600 * v * v; g.gain.value = 0.6 * v * (0.85 + Math.random() * 0.3);
+    s.connect(f); f.connect(g); g.connect(this.out); s.start(c.currentTime, i * 5.5, 5.45);
+    return () => g.gain.setTargetAtTime(0, c.currentTime, 0.18);
+  }
   susimurina(v) { for (let i = 0; i < 9; i++) this.tone(82 + (i % 3) * 7, 0.17, 'sawtooth', 0.075 * v, 62, i * 0.14); this.noise(1.3, 380, 1.1, 0.28 * v); }
   // varoitukset juuri ennen hyökkäystä: suden ärähdys, hiiden ärinä, maahisen sihahdus ja Valvottajan henkäys (väliaikaiset äänet)
   uhka(laji, v) {
