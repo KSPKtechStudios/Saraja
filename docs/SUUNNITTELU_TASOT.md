@@ -214,7 +214,7 @@ Kuu on kalevalainen tulkinta: kultainen tai hopeinen, "kumottava" elävä kiekko
 **Periaate:** esineet, kartta ja teksti ovat pääosassa, käyttöliittymä itse on lähes huomaamaton. Koristeellinen v0.93.0 (villavaate, pronssitangot, kehykset, riipukset) näytti halvalta juuri siksi, että jokainen reuna oli koristeltu.
 - **Tummat paneelit reunoilla, pelimaailma keskellä (ohjeet 369-375).** Pinta on tervattua lautaa: leveät vaakalaudat, joiden syyt ja oksat erottuvat juuri ja juuri. Paneeli on lähes peittävä (alfa 243/255), ja sen läpi kuultaa vain aavistus maailmaa. Hahmon kohdalla ei ole mitään pelin päällä. Kokeiltu ja hylätty: teksti suoraan pelikuvan päällä, koko ruudun tumma pohja maisemakuvalla ja sama pohja symbolikuviolla ("tuo on ruma").
 - **Napit ovat pikselipiirrettyjä lautoja (ohje 374).** Tumma ääriviiva, puun syyt, valo yläreunassa ja laudan paksuus alareunassa. Osoitettuna lauta vaalenee, painettuna se laskeutuu, ja pois käytöstä se on harmaa. Kuvan piirtää `nappi()` (`src/uiskin.js`) napin koon mukaan.
-- **Yksi korostusväri** (tuli #FFC274) kertoo vain valinnan: osoitettu painike, resepti, pala ja lokero. Osoitetun tekstikohdan vieressä palaa liekki, ja valitulla reseptillä on oranssi reuna. Muu on luunvaaleaa.
+- **Yksi korostusväri** (tuli #FFC274) kertoo vain valinnan: osoitettu painike, resepti, pala ja lokero. Osoitettu tekstikohta on oranssi, ja valitulla reseptillä on oranssi reuna. Muu on luunvaaleaa.
 - **Elinvoima- ja kestävyyspalkit:** pelinäkymässä pidetään koristeelliset palkit ennallaan (pyöreä pronssisolki, kierukkanauha ja vinoneliöpääty), eikä niitä muuteta ilman käyttäjän pyyntöä. Repussa samat arvot näkyvät yksinkertaisina palkkeina.
 - **Fontti** on sama kuin päävalikossa: Cinzel otsikoissa, välilehdissä, painikkeissa ja nimissä, EB Garamond leipätekstissä. Ei pikselikirjaimia.
 - **Kartta** on tarkka ja yksityiskohtainen, ja se pidetään sellaisena kuin versiossa 0.93.0: rypistynyt paperikäärö puukepeissä, vesiväriä ja mustetta, piirretyt puut, suot ja tunturit, monisakarainen kompassi. Paperin pitää olla rauhallinen, koska se kuultaa piirroksen läpi. Särmikäs low poly -paperi kokeiltiin, ja se sotki piirroksen. Vain fontti ja painikkeet ovat karsitun linjan mukaiset.
@@ -460,11 +460,11 @@ Kuu on kalevalainen tulkinta: kultainen tai hopeinen, "kumottava" elävä kiekko
 ## Valikoiden tyyli (ohjeet 365-374)
 - Päävalikossa, asetuksissa ja tauolla kuva näkyy läpi koko ajan. Ei paneeleita, kehyksiä eikä laatikoita: teksti on suoraan kuvan päällä, ja kuva vain tummenee tekstin alta. Pelin omissa näkymissä (reppu, rakentaminen) on tummat paneelit, katso Kartta, reppu ja rakennusvalikko.
 - Vähän asioita kerrallaan. Päävalikossa on vain kohdat ja tallennuksen päivä ja paikka. Muu tieto on omalla sivullaan.
-- Moderni osuus on asettelussa: yksi vasen linja, selvä kokojärjestys, tasainen rytmi ja paljon tilaa. Kotoisuus tulee kuvista, liekistä ja kivilogosta.
-- Pikselitaidetta on kolme asiaa: kivilogo, valinnan liekki ja saavutusten kuvakkeet. Avaamaton saavutus on pimeänä munalukon takana (ohje 376). Niiden pikseli on samankokoinen.
+- Moderni osuus on asettelussa: yksi vasen linja, selvä kokojärjestys, tasainen rytmi ja paljon tilaa. Kotoisuus tulee kuvista ja kivilogosta.
+- Pikselitaidetta on kaksi asiaa: kivilogo ja saavutusten kuvakkeet. Avaamaton saavutus on pimeänä munalukon takana (ohje 376). Niiden pikseli on samankokoinen.
 - Värit: luu #F1EADD (teksti), himmeä luu #C9C0B2 (toissijainen teksti) ja tuli #FFC274 (valinta). Muita korostusvärejä ei ole.
 - Fontit: Cinzel otsikoihin ja kohtiin, EB Garamond kaikkeen muuhun.
-- Valittu kohta: liekki viereen ja teksti lämpenee tulen puolelta. Asetuksissa valinnat ovat tekstiä, jonka alla on viiva, ja säätimet ohuita.
+- Valittu kohta: teksti muuttuu oranssiksi. Ei liekkiä vieressä, käyttäjä ei pidä siitä (ohje 377). Asetuksissa valinnat ovat tekstiä, jonka alla on viiva, ja säätimet ohuita.
 - **Linjat ovat yhteiset kaikille näkymille, myös pelin sisällä.** Mitat ovat `:root`-muuttujina (`src/index.html`): vasen linja `--L` (124), ylälinja `--T` (104), alarivi `--B` (60) ja sarakkeet `--s2`, `--s3`, `--s4`, kaikki 1920 x 1080 -ruudun pikseleinä kerrottuna `--v`:llä. Kaikki teksti on tasattu vasempaan. Oikean reunan tieto (näppäinvihjeet, lukumäärät) päättyy saman levyiseen marginaaliin.
 - Alarivillä on vasemmalla aina paluu (Takaisin tai Sulje) ja oikealla näppäimet. Päätoiminto (Valmista, Rakenna, Ota kaikki) on oman sarakkeensa lopussa.
 - Pelin päällä olevan pienen tekstin varjo on `--hvarjo`, jotta se erottuu kirkkaasta ruohosta ja taivaasta.

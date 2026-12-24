@@ -1,6 +1,5 @@
-// Valintalista päävalikkoon ja tauolle. Valittu rivi on kohdistettu painike, ja sen vieressä palaa pikseliliekki.
+// Valintalista päävalikkoon ja tauolle. Valittu rivi on kohdistettu painike ja oranssi.
 // Hiiri, nuolet, W ja S sekä Tab siirtävät samaa valintaa. Enter ja välilyönti avaavat, Esc palaa.
-import { Liekki } from './liekki.js';
 import { linjaan } from '../menu.js';
 
 export const osa = (tag, luokka, ...sisalto) => { const e = document.createElement(tag); if (luokka) e.className = luokka; e.append(...sisalto.filter((x) => x != null)); return e; };
@@ -11,11 +10,11 @@ export class Lista {
   constructor({ kohdat, alku, esc, paalla, aani, nimi }) {
     Object.assign(this, { esc, paalla, aani }); this.el = osa('nav', 'lista'); this.el.setAttribute('aria-label', nimi); this.avattu = performance.now(); this.valittu = null;
     this.rivit = kohdat.map((k) => {
-      const l = new Liekki(), t = k.kentta ? osa('span', 't', k.nimi) : linjaan(osa('span', 't', k.nimi)), b = k.kentta || osa('button', '', t), e = k.kentta ? osa('label', 'rivi kentta', t, b) : b;
+      const t = k.kentta ? osa('span', 't', k.nimi) : linjaan(osa('span', 't', k.nimi)), b = k.kentta || osa('button', '', t), e = k.kentta ? osa('label', 'rivi kentta', t, b) : b;
       if (!k.kentta) { b.type = 'button'; b.classList.add('rivi'); if (k.ala) b.append(osa('span', 'ala', k.ala)); b.addEventListener('click', () => this.aja(r)); }
       if (k.luokka) e.classList.add(k.luokka);
-      e.prepend(l.cv); (k.paikka || this.el).append(e);
-      const r = { ...k, b, e, l, t };
+      (k.paikka || this.el).append(e);
+      const r = { ...k, b, e, t };
       e.addEventListener('pointermove', (q) => { if (q.pointerType === 'mouse' && !k.kentta) this.valitse(r); }); b.addEventListener('focus', () => this.valitse(r, false));
       return r;
     });
@@ -24,12 +23,12 @@ export class Lista {
   }
   valitse(r, aani = true) {
     if (r === this.valittu) return; const v = this.valittu; this.valittu = r;
-    for (const q of this.rivit) { q.e.classList.toggle('on', q === r); q.l.palaa(q === r); if (!q.kentta) q.b.tabIndex = q === r ? 0 : -1; }
+    for (const q of this.rivit) { q.e.classList.toggle('on', q === r); if (!q.kentta) q.b.tabIndex = q === r ? 0 : -1; }
     if (v) r.b.focus({ preventScroll: true }); if (v && aani) this.aani.selaa(); this.muuttui?.(r);
   }
   kohdista() { this.valittu.b.focus({ preventScroll: true }); }
   aja(r) {   // listan avannut painallus (esim. kaksoisnapsautus) ei saa osua heti uuteen riviin
-    if (!r?.aja || performance.now() - this.avattu < 250) return; this.valitse(r, false); r.l.leimahda(); this.aani.paina(); r.aja(r);
+    if (!r?.aja || performance.now() - this.avattu < 250) return; this.valitse(r, false); this.aani.paina(); r.aja(r);
   }
   nappain(e) {
     if (!this.paalla() || e.ctrlKey || e.metaKey || e.altKey) return;
@@ -42,5 +41,5 @@ export class Lista {
     else return;
     e.preventDefault();
   }
-  pois() { removeEventListener('keydown', this.nappain); for (const r of this.rivit) { r.l.pois(); r.e.remove(); } this.el.remove(); }
+  pois() { removeEventListener('keydown', this.nappain); for (const r of this.rivit) r.e.remove(); this.el.remove(); }
 }

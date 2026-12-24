@@ -2,8 +2,9 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
-## [Julkaisematon]
+## [0.103.1] — 2026-12-24
 ### Muutettu
+- **Valikot:** valitun kohdan vierestä poistui liekki. Valittu kohta näkyy oranssina.
 - **Saavutukset:** avaamaton saavutus on pimeänä, ja sen päällä on rautainen munalukko. Kun saavutus avautuu, lukko aukeaa ja putoaa ilmoituksessa, ja maalaus tulee esiin.
 - **Tekijät:** sivulla on vain pelin tekijä, KSPKtechGames. Mallien, äänten ja fonttien lisenssit ovat omalla sivullaan.
 

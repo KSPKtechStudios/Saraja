@@ -22,21 +22,19 @@
   /* ---------- valikot: päävalikko (src/valikko), tauko, kuolema ja asetukset ----------
      Ei paneeleita: teksti on suoraan kuvan tai pelin päällä, ja kuva vain himmenee sen alta. Joka näkymässä on sama ruudukko:
      otsikko tai logo ylhäällä (--T), sisältö sen alla ja alarivi samassa kohdassa (--B). Kaikki alkaa vasemmalta linjalta --L.
-     Valittu rivi on oranssi, ja sen vieressä palaa pikseliliekki (liekki.js). */
+     Valittu rivi on oranssi. */
   .vp { color:var(--luu); font:400 calc(var(--v) * 23)/1.36 var(--kirja); font-variant-numeric:lining-nums; text-align:left; text-shadow:0 1px 2px rgba(0,0,0,.8), 0 0 calc(var(--v) * 14) rgba(0,0,0,.5); }
   .vp :is(h1, h2, h3, p, ul, dl, dd) { margin:0; padding:0; list-style:none; }
   .vp :is(button, input) { appearance:none; -webkit-appearance:none; margin:0; padding:0; border:0; border-radius:0; background:none; color:inherit; font:inherit; letter-spacing:inherit; text-align:left; text-shadow:inherit; outline:none; }
   .vp button:not(:disabled) { cursor:pointer; }
   .vp h2 { font:600 calc(var(--v) * 46)/1 var(--kivi); margin-top:-.099em; white-space:nowrap; }   /* versaalin yläreuna on tasan linjalla --T */
   .vp canvas { image-rendering:pixelated; image-rendering:crisp-edges; }
-  .liekki { position:absolute; right:100%; width:calc(var(--px) * 18); height:calc(var(--px) * 30); pointer-events:none; }
   .palsta { position:absolute; left:var(--L); top:var(--T); bottom:var(--B); display:flex; flex-direction:column; align-items:flex-start; transition:opacity .22s; }
   .palsta .sisus { flex:1; min-height:0; margin-top:calc(var(--v) * 64); }
   .lista { display:flex; flex-direction:column; align-items:flex-start; }
   .vp .rivi { position:relative; display:flex; align-items:baseline; height:calc(var(--v) * 62); padding:calc(var(--v) * 13) calc(var(--v) * 28) 0 0; font:600 calc(var(--v) * 36)/1 var(--kivi); white-space:nowrap; color:#ddd5c8; }
   .rivi .t, .nav span { display:block; } .rivi .t { transition:color .16s; }
   .vp .rivi.on { color:var(--tuli); }
-  .rivi .liekki { bottom:calc(var(--v) * 13 + .198em); margin-right:calc(var(--v) * 5); }   /* liekki seisoo tekstin peruslinjalla */
   .vp .rivi:has(.ala) { padding-right:0; } .rivi:has(.ala) .t { width:var(--s2); } .rivi .ala { font:400 calc(var(--v) * 23)/1 var(--kirja); color:var(--hilja); }
   .ali { display:flex; align-items:baseline; height:calc(var(--v) * 62); } .ali > .rivi:first-child { min-width:var(--s2); } .ali .pieni { opacity:.6; font-size:calc(var(--v) * 20); }
   .ali::after { content:'\200b'; padding-top:calc(var(--v) * 13); font:600 calc(var(--v) * 36)/1 var(--kivi); }   /* alarivin peruslinja on sama, olipa siinä painike tai pientä tekstiä */
@@ -154,7 +152,7 @@
   .vp .rivi:disabled { color:var(--hilja); opacity:.5; }
   .ui > .ali { position:absolute; right:var(--L); top:calc(var(--v) * 34); align-items:baseline; text-shadow:0 1px 6px rgba(0,0,0,.7); } .ui > .ali > .rivi { min-width:0; padding-right:0; font-size:calc(var(--v) * 28); }
   /* pikselinapit: puulauta, jonka tilat piirtää uiskin.js (nappi). .mk = osion levyinen, .toim = pieni */
-  .vp .lauta { display:flex; align-items:center; justify-content:center; box-sizing:border-box; color:#f4e6cd; text-shadow:0 var(--px) 0 #1c0d07; background:var(--n0) 0 0 / 100% 100%; white-space:nowrap; } .vp .lauta .liekki { display:none; }
+  .vp .lauta { display:flex; align-items:center; justify-content:center; box-sizing:border-box; color:#f4e6cd; text-shadow:0 var(--px) 0 #1c0d07; background:var(--n0) 0 0 / 100% 100%; white-space:nowrap; }
   .vp .lauta:is(:hover, :focus-visible) { color:#fff6e4; background-image:var(--n1); } .vp .lauta:active { background-image:var(--n2); color:#d9c4a4; padding-top:calc(var(--px) * 2); } .vp .lauta:disabled { opacity:1; color:#7d7366; background-image:var(--n3); padding-top:0; }
   .vp .mk { width:100%; height:calc(var(--u) * 17); padding:0 0 calc(var(--px) * 2); font-size:calc(var(--v) * 30); }
   .vp .toim { height:calc(var(--v) * 44); padding:0 calc(var(--v) * 20) calc(var(--px) * 1); line-height:1; }
@@ -321,7 +319,6 @@
   #aset .r { position:relative; display:grid; grid-template-columns:var(--s2) var(--s3) var(--s4); align-items:center; height:var(--rk); line-height:1; color:#e2dacd; }
   #aset .r > * { min-width:0; } #aset .r.akt :is(.l, .a) { color:var(--tuli); } #aset .r .a { white-space:nowrap; } #aset .r button.a { height:100%; }
   #aset .r.ei { opacity:.4; }
-  #aset .r > .liekki { bottom:calc(var(--v) * 17); margin-right:calc(var(--v) * 5); }
   /* vaihtoehdot: yksi pätkä kutakin kohden, valittu on paksu */
   #aset .val { display:flex; gap:calc(var(--px) * 3); height:100%; }
   #aset .val button { flex:1; display:flex; align-items:center; } #aset .val button::after { content:''; width:100%; height:var(--px); background:var(--reuna); }
@@ -456,7 +453,7 @@
 <div id="rune" class="vp hidden"><h2></h2><div class="title"></div><pre></pre><div class="bless"></div></div>
 
 <div id="menu" class="vp"><div class="palsta"><h1 aria-label="Saraja"></h1><h2></h2><div class="sisus"></div><div class="ali"></div></div><div class="seloste"></div><div class="verho"></div></div>
-<div id="versio" hidden>versio 0.103.0</div>
+<div id="versio" hidden>versio 0.103.1</div>
 <div id="ach" class="vp hidden"><div class="ach-icon"></div><div><p>Saavutus avattu</p><b class="ach-name"></b><p class="ach-desc"></p></div></div>
 <div id="pause" class="overlay vp hidden"><div class="palsta"><h2>Tauko</h2><div class="sisus"></div><div class="ali"><p class="pieni">Peli tallentuu itsestään.</p></div></div></div>
 <div id="death" class="overlay vp hidden"><div class="palsta"><h2>Kuolit</h2><div class="sisus"><p>Tuonela ei huolinut sinua vielä. Heräät nuotiollasi tai laverillasi.</p></div></div></div>

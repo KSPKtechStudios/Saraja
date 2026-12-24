@@ -5,7 +5,6 @@
 import { A, aseta, asetaMonta, onAsetus, palauta, oletuksissa, nykyinenTaso, TASOT, EFEKTIT, kosketus } from './asetukset.js';
 import { RYHMAT, TOIMINNOT, VARATUT, napit, asetaNappi, tunnus, nimi, koodit } from './nappaimet.js';
 import { keyCap } from './uiskin.js';
-import { Liekki } from './valikko/liekki.js';
 import { linjaan } from './menu.js';
 import { MENU_VOL } from './audio.js';
 
@@ -110,7 +109,7 @@ export class AsetusUI {
     const $ = (q) => root.querySelector(q);
     this.ap = $('.ap'); this.lista = $('.lista'); this.tabs = [...root.querySelectorAll('[role=tab]')];
     this.sel = $('.sel'); this.nollaa = $('.nollaa'); this.paluu = $('.paluu'); linjaan($('h2'));
-    for (const e of [this.paluu, this.nollaa]) { e._l = new Liekki(); e.prepend(e._l.cv); linjaan(e.lastChild); }
+    for (const e of [this.paluu, this.nollaa]) linjaan(e.lastChild);
     this.tabs.forEach((b) => { b.firstChild.replaceWith(linjaan(el('span', '', b.textContent))); });
     this.tabs.forEach((b, i) => b.addEventListener('click', () => { if (i !== this.sivu) this.snd('klikkaus'); this.avaaSivu(i); }));
     this.paluu.addEventListener('click', () => { this.snd('klikkaus'); this.sulje(); });
@@ -170,7 +169,7 @@ export class AsetusUI {
     this.vieri[this.sivu] = this.lista.scrollTop; this.sivu = i;
     document.body.classList.toggle('aset-mittarit', SIVUT[i].id === 'peli');   // mittarit näkyvät vain, kun niitä säädetään
     this.tabs.forEach((b, j) => { b.setAttribute('aria-selected', j === i); });
-    this.rivit?.forEach((r) => r.e._l.pois()); this.lista.replaceChildren(); this.rivit = [];
+    this.lista.replaceChildren(); this.rivit = [];
     for (const [ots, l] of SIVUT[i].osat) {
       if (ots) this.lista.append(el('h3', '', ots));
       for (const d of l) { const r = this.rivi(d); if (r) { this.lista.append(r.e); this.rivit.push(r); } }
@@ -228,7 +227,7 @@ export class AsetusUI {
     }
     return this.liita(d, e, nayta);
   }
-  liita(d, e, nayta) { e._d = d; e._l = new Liekki(); e.prepend(e._l.cv); return { d, e, nayta }; }
+  liita(d, e, nayta) { e._d = d; return { d, e, nayta }; }
   // vierekkäiset vaihtoehdot, joista yksi on valittu
   ryhma(d, v, valitse) {
     const e = el('div', 'val'); e.setAttribute('role', 'radiogroup'); e.setAttribute('aria-label', d.nm);
@@ -249,10 +248,10 @@ export class AsetusUI {
     this.nollaa.classList.toggle('hidden', oletuksissa(SIVUT[this.sivu].id));
     if (this.akt?._d) this.selita(this.akt._d);
   }
-  // rivi, jolla ollaan: liekki, oranssi ja selite alhaalla
+  // rivi, jolla ollaan: oranssi ja selite alhaalla
   osoita(e) {
     if (this.akt === e || this.kuulee) return;
-    this.akt?.classList.remove('akt', 'on'); this.akt?._l.palaa(false); this.akt = e; e._l.palaa(true); e.classList.add(e._d ? 'akt' : 'on');
+    this.akt?.classList.remove('akt', 'on'); this.akt = e; e.classList.add(e._d ? 'akt' : 'on');
     if (e._d) this.selita(e._d);
   }
   selita(d) { this.kerro((typeof d.sel === 'function' ? d.sel(this) : d.sel || '') + KUORMA[d.ku || 0]); }

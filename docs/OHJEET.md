@@ -776,3 +776,5 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
 376. "joo julkaise, ja korjaa sitten ne seitakivien riimut ja tekijöihin tulee vain kspktechgames ja tee niin että achievementit on pimennossa ja
      sellainen pixelart lukkoikoni päällä ennen kuin ne avaa ja unlockaa" = 0.103.0 julkaistaan. Sen jälkeen seitojen riimut näkyviin, Tekijät-
      sivulle pelin tekijäksi vain KSPKtechGames, ja avaamattomat saavutukset pimeinä lukon takana.
+377. "joo julkaise 0.103.1 ja päivitä samalla githack linkki. Mutta samaan updateen vielä poista tuo liekki noista menun napeista. En tykkää
+     siitä" = valikoissa ei ole liekkiä valitun kohdan vieressä. 0.103.1 julkaistaan.
