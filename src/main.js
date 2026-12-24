@@ -956,7 +956,7 @@ class Game {
       const it = focus.target;
       const [k, n] = TYPES[it.type].pick;
       this.world.removeItem(it);
-      if (it.type === 'risu' || it.type === 'kelorisu') this.sfx.risu(); else this.sfx.pick();
+      const aani = { risu: 'risu', kelorisu: 'risu', pikkukivi: 'murikka' }[it.type]; if (aani) this.sfx.poimi(aani); else this.sfx.pick();
       this.gain(k, n);
     }
   }

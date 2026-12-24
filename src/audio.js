@@ -12,7 +12,8 @@ import huitaisuWav from '../assets/audio/huitaisu.wav';     // Dragon Studio / P
 import vasaraWav from '../assets/audio/vasara.wav';           // käyttäjän antamat vasarointi ja puun hajoaminen, leikattu: tools/leikkaa_rakennus.py
 import hajoaminenWav from '../assets/audio/hajoaminen.wav';
 import arkkuWav from '../assets/audio/arkku.wav';             // sama nauha, tools/leikkaa_arkku.py
-import risuWav from '../assets/audio/risu.wav';               // käyttäjän antamat risut: tools/leikkaa_risu.py
+import risuWav from '../assets/audio/risu.wav';               // käyttäjän antamat poimimisäänet: tools/leikkaa_poiminta.py
+import murikkaWav from '../assets/audio/murikka.wav';
 import oviWav from '../assets/audio/ovi.wav';                 // käyttäjän antama ovi, leikattu: tools/leikkaa_ovi.py
 import syontiWav from '../assets/audio/syonti.wav';           // käyttäjän antamat syömisäänet, leikattu: tools/leikkaa_syonti.py
 import hiisiMurinaMp3 from '../assets/audio/hiisi_murina.mp3'; // käyttäjän antamat murinat ja niiden muunnelmat: tools/leikkaa_hiisi.py
@@ -65,9 +66,9 @@ export class Sfx {
       this.tasot(0.001);
       this.out = this.tehV; this.muffled = false;
       this.ui = {};
-      for (const [k, bin] of [['naps', napsWav], ['vasara', vasaraWav], ['hajoaminen', hajoaminenWav], ['kartta', karttaWav], ['ovi', oviWav], ['arkku', arkkuWav], ['risu', risuWav], ['syonti', syontiWav], ['murina', hiisiMurinaMp3], ['saavutus', saavutusMp3], ['reppuAuki', reppuAukiMp3], ['reppuKiinni', reppuKiinniMp3], ['valmRasahdus', valmRasahdusMp3], ['valmSaha', valmSahaMp3], ['iskut', iskutWav], ['huitaisu', huitaisuWav]]) {
+      for (const [k, bin] of [['naps', napsWav], ['vasara', vasaraWav], ['hajoaminen', hajoaminenWav], ['kartta', karttaWav], ['ovi', oviWav], ['arkku', arkkuWav], ['risu', risuWav], ['murikka', murikkaWav], ['syonti', syontiWav], ['murina', hiisiMurinaMp3], ['saavutus', saavutusMp3], ['reppuAuki', reppuAukiMp3], ['reppuKiinni', reppuKiinniMp3], ['valmRasahdus', valmRasahdusMp3], ['valmSaha', valmSahaMp3], ['iskut', iskutWav], ['huitaisu', huitaisuWav]]) {
         this.ui[k] = this.ctx.decodeAudioData(bin.buffer.slice(bin.byteOffset, bin.byteOffset + bin.byteLength)).catch(() => null);
-        if (['iskut', 'huitaisu', 'vasara', 'hajoaminen', 'kartta', 'ovi', 'arkku', 'risu', 'syonti', 'murina'].includes(k)) this.ui[k].then((b) => { this[['vasara', 'hajoaminen', 'kartta', 'ovi', 'arkku', 'risu', 'syonti', 'murina'].includes(k) ? k + 'B' : k] = b; });   // valmiina heti osumahetkellä
+        if (['iskut', 'huitaisu', 'vasara', 'hajoaminen', 'kartta', 'ovi', 'arkku', 'risu', 'murikka', 'syonti', 'murina'].includes(k)) this.ui[k].then((b) => { this[['vasara', 'hajoaminen', 'kartta', 'ovi', 'arkku', 'risu', 'murikka', 'syonti', 'murina'].includes(k) ? k + 'B' : k] = b; });   // valmiina heti osumahetkellä
       }
     }
     if (this.ctx.state === 'suspended') this.ctx.resume();
@@ -340,11 +341,11 @@ export class Sfx {
   }
   puraisu(v) { this.noise(0.05, 2100, 1.4, 0.55 * v); this.noise(0.22, 480, 0.9, 0.35 * v); this.tone(140, 0.18, 'sawtooth', 0.12 * v, 70); }
   susivinku(v) { this.tone(780, 0.16, 'triangle', 0.16 * v, 1250); this.tone(1200, 0.28, 'triangle', 0.13 * v, 560, 0.13); }
-  // Risu maasta: kaksi ääntä vuorotellen, korkeus ja voimakkuus vaihtelevat, joten peräkkäiset risut eivät kuulosta samalta
-  risu() {
-    if (!this.ctx || !this.risuB) { this.twig(0.6); return; }
-    const i = this.risuI = 1 - (this.risuI ?? (Math.random() * 2 | 0)), s = this.ctx.createBufferSource(), g = this.ctx.createGain(), r = 0.88 + Math.random() * 0.26;
-    s.buffer = this.risuB; s.playbackRate.value = r; g.gain.value = 0.62 * (0.85 + Math.random() * 0.3);
+  // Risu tai kivi maasta: kaksi ääntä vuorotellen, korkeus ja voimakkuus vaihtelevat, joten peräkkäiset eivät kuulosta samalta
+  poimi(k) {   // k = 'risu' tai 'murikka'
+    if (!this.ctx || !this[k + 'B']) { this.pick(); return; }
+    const n = k + 'I', i = this[n] = 1 - (this[n] ?? (Math.random() * 2 | 0)), s = this.ctx.createBufferSource(), g = this.ctx.createGain();
+    s.buffer = this[k + 'B']; s.playbackRate.value = 0.88 + Math.random() * 0.26; g.gain.value = 0.62 * (0.85 + Math.random() * 0.3);
     s.connect(g); g.connect(this.out); s.start(this.ctx.currentTime, i * 0.52, 0.51);
   }
   pick() { this.tone(660, 0.08, 'triangle', 0.25); this.tone(990, 0.1, 'triangle', 0.2, null, 0.07); }

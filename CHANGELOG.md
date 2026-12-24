@@ -6,7 +6,7 @@ Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytä
 ### Lisätty
 - **Kilpi iskussa:** isku kumahtaa kilpeen, lastut lentävät, kilpi antaa periksi ja jää tärisemään. Vihollinen lentää taaksepäin noin metrin, ja ajoitettu torjunta kaataa sen lähes selälleen.
 - **Arkku:** kannella on omat avaus- ja sulkuäänet.
-- **Risut:** risun poimimisella on oma ääni.
+- **Risut ja pikkukivet:** niiden poimimisella maasta on omat äänet.
 
 ### Muutettu
 - **Suoja seuraa kameraa:** suoja ylhäällä hahmo katsoo aina kameran suuntaan. Taaksepäin ja sivulle astutaan kääntymättä.
