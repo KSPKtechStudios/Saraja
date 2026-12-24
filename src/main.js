@@ -449,7 +449,7 @@ class Game {
   toggleMap(v) {
     const open = v ?? !this.mapOpen;
     if (open && (this.state !== 'play' || this.paused || this.invOpen || this.buildOpen)) return;
-    if (open !== this.mapOpen) this.sfx.uiSound(open ? 'reppuAuki' : 'reppuKiinni', (open ? MENU_VOL.bagOpen : MENU_VOL.bagClose) * 0.5);
+    if (open !== this.mapOpen) this.sfx.kartta(open);
     this.mapOpen = open;
     this.map.show(open);
     document.body.classList.toggle('inv-open', open);

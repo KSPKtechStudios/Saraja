@@ -13,13 +13,14 @@ import iskutWav from '../assets/audio/nyrkki_iskut.wav';   // storegraphic / Pix
 import huitaisuWav from '../assets/audio/huitaisu.wav';     // Dragon Studio / Pixabay, "Simple Whoosh" (382724)
 import vasaraWav from '../assets/audio/vasara.wav';           // käyttäjän antamat vasarointi ja puun hajoaminen, leikattu: tools/leikkaa_rakennus.py
 import hajoaminenWav from '../assets/audio/hajoaminen.wav';
+import karttaWav from '../assets/audio/kartta.wav';             // käyttäjän antamat paperiäänet, leikattu: tools/leikkaa_kartta.py
 import valmSahaMp3 from '../assets/audio/valmistus_saha.mp3'; // ja lopun vetoketju (leikattu kahtia, v0.36.0)
 
 import { A, aseta, onAsetus } from './asetukset.js';
 
 // Valikon äänitasot (master 0.5 päälle). Musiikki noin -35 dBFS RMS (huiput -25), painalluksen huippu noin -16 dBFS.
 // Hover on vieno (huippu noin -25 dBFS), koska se toistuu hiirtä liikutellessa. Ks. LOKI v0.30.15-16.
-export const MENU_VOL = { music: 0.35, hover: 0.07, press: 0.24, setting: 0.45, bagOpen: 0.67, bagClose: 0.42, craft: 0.2 };   // valmistus: lähteiden huiput -10/-11 dBFS -> noin -24 dBFS   // reppu: huiput n. -26 / -22 dBFS
+export const MENU_VOL = { music: 0.35, hover: 0.07, press: 0.24, setting: 0.45, bagOpen: 0.67, bagClose: 0.42, craft: 0.2, map: 0.17 };   // valmistus: lähteiden huiput -10/-11 dBFS -> noin -24 dBFS   // reppu: huiput n. -26 / -22 dBFS
 // Nyrkin iskut: 16 ääntä samassa tiedostossa 0,3 s:n välein, 0-7 tummia (elävään), 8-15 kirkkaita (myös puuhun ja kiveen)
 const ISKU = { jako: 0.3, kesto: 0.27, n: 16, kirkas: 8 };
 export class Sfx {
@@ -61,9 +62,9 @@ export class Sfx {
       this.tasot(0.001);
       this.out = this.tehV; this.muffled = false;
       this.ui = {};
-      for (const [k, bin] of [['naps', napsWav], ['vasara', vasaraWav], ['hajoaminen', hajoaminenWav], ['klikkaus', klikkausWav], ['asetus', asetusWav], ['saavutus', saavutusMp3], ['reppuAuki', reppuAukiMp3], ['reppuKiinni', reppuKiinniMp3], ['valmRasahdus', valmRasahdusMp3], ['valmSaha', valmSahaMp3], ['iskut', iskutWav], ['huitaisu', huitaisuWav]]) {
+      for (const [k, bin] of [['naps', napsWav], ['vasara', vasaraWav], ['hajoaminen', hajoaminenWav], ['kartta', karttaWav], ['klikkaus', klikkausWav], ['asetus', asetusWav], ['saavutus', saavutusMp3], ['reppuAuki', reppuAukiMp3], ['reppuKiinni', reppuKiinniMp3], ['valmRasahdus', valmRasahdusMp3], ['valmSaha', valmSahaMp3], ['iskut', iskutWav], ['huitaisu', huitaisuWav]]) {
         this.ui[k] = this.ctx.decodeAudioData(bin.buffer.slice(bin.byteOffset, bin.byteOffset + bin.byteLength)).catch(() => null);
-        if (['iskut', 'huitaisu', 'vasara', 'hajoaminen'].includes(k)) this.ui[k].then((b) => { this[k === 'vasara' || k === 'hajoaminen' ? k + 'B' : k] = b; });   // valmiina heti osumahetkellä
+        if (['iskut', 'huitaisu', 'vasara', 'hajoaminen', 'kartta'].includes(k)) this.ui[k].then((b) => { this[['vasara', 'hajoaminen', 'kartta'].includes(k) ? k + 'B' : k] = b; });   // valmiina heti osumahetkellä
       }
     }
     if (this.ctx.state === 'suspended') this.ctx.resume();
@@ -81,6 +82,16 @@ export class Sfx {
       src.buffer = buf; g.gain.value = vol;
       src.connect(g); g.connect(this.uiV); src.start();
     });
+  }
+
+  // Kartan paperi: viisi avausta (0,95 s) ja niiden perässä kolme sulkemista (0,45 s). Sama ei soi kahdesti peräkkäin.
+  kartta(auki) {
+    if (!this.ctx || !this.karttaB || this.ctx.state !== 'running') return;
+    const n = auki ? 5 : 3, k = auki ? 'karttaA' : 'karttaS', i = this[k] = ((this[k] ?? (Math.random() * n) | 0) + 1 + ((Math.random() * (n - 1)) | 0)) % n;
+    const s = this.ctx.createBufferSource(), g = this.ctx.createGain(), t = this.ctx.currentTime, r = 0.95 + Math.random() * 0.1;
+    this.karttaG?.gain.setTargetAtTime(0, t, 0.02);   // edellinen paperi vaikenee, jos karttaa avataan ja suljetaan nopeasti
+    this.karttaG = g; s.buffer = this.karttaB; s.playbackRate.value = r; g.gain.value = MENU_VOL.map * (0.9 + Math.random() * 0.2);
+    s.connect(g); g.connect(this.uiV); s.start(t, auki ? i * 0.95 : 4.75 + i * 0.45, auki ? 0.95 : 0.45);
   }
 
   // Valikkomusiikki: soitetaan audio-elementistä (suoratoisto: koko kappaleen purku veisi ~70 Mt muistia),

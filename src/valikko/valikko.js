@@ -15,7 +15,7 @@ import { saavutusKuva } from './ikonit.js';
 const LISENSSIT = [
   ['Peuran malli', 'Nyilonelycompany, CC BY-NC 4.0, muokattu'],
   ['Jäniksen malli', 'FourthGreen, CC BY 4.0, muokattu'],
-  ['Äänet', 'traian1984, lesiakower, Dragon Studio, storegraphic'],
+  ['Äänet', 'traian1984, lesiakower, Dragon Studio, storegraphic, liecio, freesound_community'],
   ['Fontit', 'Cinzel ja EB Garamond, SIL OFL 1.1'],
   ['Tekniikka', 'three.js, MIT'],
 ];

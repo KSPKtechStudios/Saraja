@@ -6,6 +6,7 @@ Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytä
 ### Muutettu
 - **Päävalikko:** logo ja valikon rivit ovat selvästi isompia ja lähempänä reunaa. Kuvan teksti on oikeassa yläkulmassa ja versionumero vasemmassa alakulmassa. Myös taukovalikko ja päävalikon alasivut ovat isompia.
 - **Reseptit pysyvät salassa:** esineen tiedoissa ei enää lue, mitä siitä saa tehtyä, ja repusta on poistettu teksti Lisää työpöydällä.
+- **Kartan ääni:** kartta rapisee avatessa ja sulkiessa kuin oikea paperi. Avausääniä on viisi ja sulkemisääniä kolme, eikä sama soi kahdesti peräkkäin.
 
 ## [0.106.0] — 2026-12-24
 ### Lisätty
