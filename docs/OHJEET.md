@@ -861,3 +861,4 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
 441. (matalan veden askeleet) "siinä matalassa vedessä "roiskuvat" askeleet ne blendaa smoothisti ku menee syvemmälle!!"
 442. (muta ja suo) "siinä suobiomin kävelyääniä"
 443. "Julkase" (0.111.0)
+444. "Nurtsilla kävelyn äänissä joku kuuluu kahteen kertaan ja suolla kuuluu joku ihmeen napsahdus. Ja jalan äänet muutenki liian kovalla nyt nuo häiritsee nu ne huutaa ku syötävä"

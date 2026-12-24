@@ -2,6 +2,10 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
+## [Julkaisematon]
+### Korjattu
+- **Askeläänet:** askeleet ovat paljon hiljaisempia. Ruohikolla kuuluu yksi osuma askelta kohti, ja suon napsahdukset ovat poissa.
+
 ## [0.111.0] — 2026-12-24
 ### Lisätty
 - **Kilpi iskussa:** isku kumahtaa kilpeen, lastut lentävät, kilpi antaa periksi ja jää tärisemään. Vihollinen lentää taaksepäin noin metrin, ja ajoitettu torjunta kaataa sen lähes selälleen.

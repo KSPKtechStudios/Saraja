@@ -21,7 +21,7 @@ import susiMurinaMp3 from '../assets/audio/susi_murina.mp3'; // tools/leikkaa_su
 import arahdysWav from '../assets/audio/susi_arahdys.wav';
 import askelRuohoWav from '../assets/audio/askel_ruoho.wav';   // askeleet ja rapina: tools/leikkaa_askeleet.py
 import askelVesiMp3 from '../assets/audio/askel_vesi.mp3';
-import askelSuoMp3 from '../assets/audio/askel_suo.mp3';
+import askelSuoWav from '../assets/audio/askel_suo.wav';
 import rapinaWav from '../assets/audio/rapina.wav';
 import haukkuWav from '../assets/audio/susi_haukku.wav';     // tools/leikkaa_haukku.py
 import ulvontaMp3 from '../assets/audio/susi_ulvonta.mp3';   // käyttäjän antamat ulvonnat: tools/leikkaa_ulvonta.py
@@ -74,7 +74,7 @@ export class Sfx {
       this.tasot(0.001);
       this.out = this.tehV; this.muffled = false;
       this.ui = {};
-      for (const [k, bin] of [['naps', napsWav], ['vasara', vasaraWav], ['hajoaminen', hajoaminenWav], ['kartta', karttaWav], ['ovi', oviWav], ['arkku', arkkuWav], ['risu', risuWav], ['murikka', murikkaWav], ['syonti', syontiWav], ['murina', hiisiMurinaMp3], ['ulvonta', ulvontaMp3], ['haukku', haukkuWav], ['askelRuoho', askelRuohoWav], ['askelVesi', askelVesiMp3], ['askelSuo', askelSuoMp3], ['rapinat', rapinaWav], ['susimur', susiMurinaMp3], ['arahdys', arahdysWav], ['saavutus', saavutusMp3], ['reppuAuki', reppuAukiMp3], ['reppuKiinni', reppuKiinniMp3], ['valmRasahdus', valmRasahdusMp3], ['valmSaha', valmSahaMp3], ['iskut', iskutWav], ['huitaisu', huitaisuWav]]) {
+      for (const [k, bin] of [['naps', napsWav], ['vasara', vasaraWav], ['hajoaminen', hajoaminenWav], ['kartta', karttaWav], ['ovi', oviWav], ['arkku', arkkuWav], ['risu', risuWav], ['murikka', murikkaWav], ['syonti', syontiWav], ['murina', hiisiMurinaMp3], ['ulvonta', ulvontaMp3], ['haukku', haukkuWav], ['askelRuoho', askelRuohoWav], ['askelVesi', askelVesiMp3], ['askelSuo', askelSuoWav], ['rapinat', rapinaWav], ['susimur', susiMurinaMp3], ['arahdys', arahdysWav], ['saavutus', saavutusMp3], ['reppuAuki', reppuAukiMp3], ['reppuKiinni', reppuKiinniMp3], ['valmRasahdus', valmRasahdusMp3], ['valmSaha', valmSahaMp3], ['iskut', iskutWav], ['huitaisu', huitaisuWav]]) {
         this.ui[k] = this.ctx.decodeAudioData(bin.buffer.slice(bin.byteOffset, bin.byteOffset + bin.byteLength)).catch(() => null);
         if (['iskut', 'huitaisu', 'vasara', 'hajoaminen', 'kartta', 'ovi', 'arkku', 'risu', 'murikka', 'syonti', 'murina', 'ulvonta', 'haukku', 'susimur', 'arahdys', 'askelRuoho', 'askelVesi', 'askelSuo', 'rapinat'].includes(k)) this.ui[k].then((b) => { this[['vasara', 'hajoaminen', 'kartta', 'ovi', 'arkku', 'risu', 'murikka', 'syonti', 'murina', 'ulvonta', 'haukku', 'susimur', 'arahdys', 'askelRuoho', 'askelVesi', 'askelSuo', 'rapinat'].includes(k) ? k + 'B' : k] = b; });   // valmiina heti osumahetkellä
       }
@@ -375,10 +375,10 @@ export class Sfx {
   susivinku(v) { this.tone(780, 0.16, 'triangle', 0.16 * v, 1250); this.tone(1200, 0.28, 'triangle', 0.13 * v, 560, 0.13); }
   // Askel: laji = 'ruoho', 'suo', 'matala' tai 'syva' (askeleet.js sekoittaa). Sama nauhan kohta ei toistu peräkkäin.
   askel(laji, v) {
-    const [k, a, jako, n, taso] = { ruoho: ['askelRuohoB', 0, 0.5, 3, 0.42], suo: ['askelSuoB', 0, 0.6, 9, 0.42], matala: ['askelVesiB', 0, 0.6, 8, 0.4], syva: ['askelVesiB', 4.8, 1, 7, 0.5] }[laji];
+    const [k, a, jako, n, taso] = { ruoho: ['askelRuohoB', 0, 0.5, 4, 0.13], suo: ['askelSuoB', 0, 0.5, 7, 0.15], matala: ['askelVesiB', 0, 0.6, 8, 0.15], syva: ['askelVesiB', 4.8, 1, 7, 0.2] }[laji];
     this.pala(k, a, jako, n, taso * v, laji);
   }
-  rapina(v) { this.pala('rapinatB', 0, 0.75, 3, 0.4 * v, 'rapina'); }
+  rapina(v) { this.pala('rapinatB', 0, 0.75, 3, 0.2 * v, 'rapina'); }
   pala(k, a, jako, n, v, nimi) {
     if (!this.ctx || !this[k]) return;
     const M = this.palaI || (this.palaI = {}), i = M[nimi] = ((M[nimi] ?? (Math.random() * n) | 0) + 1 + ((Math.random() * (n - 1)) | 0)) % n, s = this.ctx.createBufferSource(), g = this.ctx.createGain();

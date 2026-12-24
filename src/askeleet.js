@@ -19,6 +19,7 @@ export class Askeleet {
     return { ruoho: suo ? 0 : c(v * H) * (1 - hiekka), suo: suo ? c(k * H) * (1 - 0.6 * v) : 0, matala: s(v * H) * c(k * H), syva: s(v * H) * s(k * H) };
   }
   askel(p, world, v) {
+    if (this.pieni) this.sfx.rapina(this.pieni * v * 0.5);   // matalat varvut kahisevat askeleen mukana, eivät askelten välissä
     const W = this.painot(p, world); if (!W) return;
     if (W.ruoho > 0.03) this.sfx.askel('ruoho', v * W.ruoho); if (W.suo > 0.03) this.sfx.askel('suo', v * W.suo);
     if (W.matala > 0.03) this.sfx.askel('matala', v * W.matala); if (W.syva > 0.03) this.sfx.askel('syva', v * W.syva);
@@ -29,7 +30,7 @@ export class Askeleet {
     const v = p.sneak ? 0.3 : 0.55 + 0.45 * smooth(3.3, 6, hs), pohja = p.model.root.matrixWorld.elements[13];
     if (!p.onGround) this.ilma += dt;
     else {
-      if (this.ilma > 0.22) { this.askel(p, world, Math.min(1.25, 0.7 + this.ilma * 0.6)); this.viime = 0; this.yl[0] = this.yl[1] = false; }   // alastulo
+      if (this.ilma > 0.22 && this.viime > 0.2) { this.askel(p, world, Math.min(1.25, 0.7 + this.ilma * 0.6)); this.viime = 0; this.yl[0] = this.yl[1] = false; }   // alastulo
       this.ilma = 0;
       for (let i = 0; i < 2; i++) {
         const b = rp.runBones[i * 3 + 2]; if (!b) continue;
@@ -43,7 +44,7 @@ export class Askeleet {
   }
   // Rapina: heti kun kasviin osutaan ja sitten kuljetun matkan mukaan, paikallaan hiljaa
   rapise(p, world, hs, dt) {
-    if (hs < 0.4 || world.caves.inside) return;
+    if (hs < 0.4 || world.caves.inside) { this.pieni = 0; return; }
     this.matka += hs * dt; if (this.matka < (this.kasvi ? 0.6 : 0.2)) return;
     let paras = 0, uusi = null;
     for (const it of world.nearbyItems(p.pos.x, p.pos.z, 1.8)) {
@@ -51,6 +52,7 @@ export class Askeleet {
       const d = Math.hypot(it.x - p.pos.x, it.z - p.pos.z); if (d < R[0] && R[1] > paras) { paras = R[1]; uusi = it; }
     }
     this.matka = uusi ? -Math.random() * 0.25 : 0; this.kasvi = uusi;
-    if (uusi) this.sfx.rapina(paras * (p.sneak ? 0.35 : 0.6 + 0.4 * smooth(3, 6, hs)));
+    this.pieni = uusi && paras < 0.7 ? paras : 0;
+    if (uusi && !this.pieni) this.sfx.rapina(paras * (p.sneak ? 0.35 : 0.6 + 0.4 * smooth(3, 6, hs)));
   }
 }
