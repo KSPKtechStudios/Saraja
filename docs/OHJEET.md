@@ -826,3 +826,4 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
 406. (kaksi paperiääntä) "harmi kun nuo on nii pitkii ja äänekkäitä, mut saisitko mitenkää parsittua noita niin et kuuluis sellane mukava paperin avaus ääni kun avaa kartan? nistä voisi olla muutama eri variantti ettei joka kerta olis sama"
 407. (ovenääni) "oven avaus & sulku. Jos pystyt ni tästäkin voi tehdä muutaman eri variantin"
 408. "mun mielestä craftaamisen äänet ei oikeen kuulu" = valmistuksen äänet kovemmalle
+409. "julkase, ja sen jälkee katsot saisitko menun ja UI klikkausääniksi jotaki muokkausta tosta hover- äänestä, koska täl hetkel ei ole mukavaa se että klikkaaminen ja hoveraaminen pitää aivan erilaista ääntä"

@@ -2,7 +2,7 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
-## 2026-12-24 — Päävalikko isommaksi (julkaisematon, ohje 404)
+## 2026-12-24 — Päävalikko isommaksi (v0.106.1, ohjeet 404–408)
 - Logon leveys 30 % -> 43 %, rivit 36 -> 58 yksikköä, vasen reuna 124 -> 72 ja yläreuna 104 -> 64. Alasivuilla oma suurempi `--v`. Pelin sisäiset näkymät (`.ui`) pitävät vanhan reunuksen.
 
 ## 2026-12-24 — Valvottaja ja nukkuminen (v0.106.0, ohje 402)

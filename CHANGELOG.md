@@ -2,7 +2,7 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
-## [Julkaisematon]
+## [0.106.1] — 2026-12-24
 ### Muutettu
 - **Päävalikko:** logo ja valikon rivit ovat selvästi isompia ja lähempänä reunaa. Kuvan teksti on oikeassa yläkulmassa ja versionumero vasemmassa alakulmassa. Myös taukovalikko ja päävalikon alasivut ovat isompia.
 - **Reseptit pysyvät salassa:** esineen tiedoissa ei enää lue, mitä siitä saa tehtyä, ja repusta on poistettu teksti Lisää työpöydällä.
