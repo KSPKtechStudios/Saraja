@@ -2,7 +2,7 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
-## [Julkaisematon]
+## [0.107.1] — 2026-12-24
 ### Muutettu
 - **Päävalikon koko:** logo, rivit ja kuvan teksti ovat pienempiä tavallisella näytöllä. Leveällä näytöllä ne pienenevät vain vähän.
 - **Kilpien kantaminen:** käsi roikkuu rennosti sivulla eikä kyynärpää työnny taakse. Hihna on käsivarren ympärillä, ja sormet puristavat kahvaa. Sama sormien korjaus koskee vasemman käden soihtua.

@@ -2,7 +2,7 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
-## 2026-12-24 — Päävalikon koko ja kilpien ote (julkaisematon, ohjeet 420–421)
+## 2026-12-24 — Päävalikon koko ja kilpien ote (v0.107.1, ohjeet 420–421)
 - `--r` on päävalikon ja tauon rivien yksikkö: 0,78 `--v` 16:9-ruudulla, enintään 0,92 leveällä. Logon leveys 34,5–40 % 16:9-alueesta (ennen 43 %). Yli 2,25:1 ruudulla kuvan teksti siirtyy vasemmalle, ettei se osu Maailmanpylväs-kuvan mieheen.
 - Kilvet: uudet kantoasennot (`KANTO_P`, `KANTO_S`), tiukemmat hihnat ja 1,85 cm:n kahvat. `sormet` sai tiedon `suora`: kilpi ja vasemman käden soihtu ovat kädessä suorassa, työkalut vinossa.
 
