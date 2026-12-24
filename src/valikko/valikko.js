@@ -1,5 +1,5 @@
 // Päävalikko. Elävä kuva (maisema.js) täyttää koko ruudun kaikissa näkymissä, ja teksti on suoraan sen päällä: ei paneeleita.
-// Näkymät: alku, uusi tarina, saavutukset, tekijät ja hyvästi. Asetukset ovat asetusui.js:ssä samalla ilmeellä.
+// Näkymät: alku, uusi tarina, saavutukset, tekijät, lisenssit ja hyvästi. Asetukset ovat asetusui.js:ssä samalla ilmeellä.
 import { MENU_VOL } from '../audio.js';
 import { ACHIEVEMENTS } from '../achievements.js';
 import { BIOME_NAMES } from '../terrain.js';
@@ -11,8 +11,8 @@ import { Maisema } from './maisema.js';
 import { Lista, osa } from './lista.js';
 import { saavutusKuva } from './ikonit.js';
 
-const TEKIJAT = [
-  ['Peli', 'KSPKtech Studios'],
+// Tekijät-sivulla on vain pelin tekijä (ohje 376). Lisenssit vaativat maininnan muiden töistä, ja ne ovat omalla sivullaan.
+const LISENSSIT = [
   ['Peuran malli', 'Nyilonelycompany, CC BY-NC 4.0, muokattu'],
   ['Jäniksen malli', 'FourthGreen, CC BY 4.0, muokattu'],
   ['Äänet', 'traian1984, lesiakower, Dragon Studio, storegraphic'],
@@ -93,7 +93,7 @@ export class Menu {
     this.lista?.pois(); if (this.nakyma && this.nakyma !== 'alku') this.muisti = this.nakyma;
     this.nakyma = n; const { otsikko = '', osat = [], lista, alarivi = [], pieni, alku, nimi } = this[n]();
     this.palsta.className = 'palsta ' + n; linjaan(this.otsikko, otsikko).textContent = otsikko; this.sisus.replaceChildren(...osat); this.ali.replaceChildren(...(pieni ? [pieni] : []));
-    this.lista = new Lista({ kohdat: [...(lista || []), ...alarivi.map((k) => ({ ...k, paikka: this.ali }))], alku, nimi: nimi || otsikko, esc: n === 'alku' ? null : () => this.avaa('alku'), paalla: () => this.active && !this.lahdossa && !this.g.ui.asetukset.auki, aani: this.aani });
+    this.lista = new Lista({ kohdat: [...(lista || []), ...alarivi.map((k) => ({ ...k, paikka: this.ali }))], alku, nimi: nimi || otsikko, esc: n === 'alku' ? null : () => this.avaa(n === 'lisenssit' ? 'tekijat' : 'alku'), paalla: () => this.active && !this.lahdossa && !this.g.ui.asetukset.auki, aani: this.aani });
     if (lista) this.sisus.append(this.lista.el); this.lista.kohdista(); this.tausta();
   }
   get takaisin() { return { id: 'takaisin', nimi: 'Takaisin', aja: () => this.avaa('alku') }; }
@@ -128,7 +128,8 @@ export class Menu {
     const nollaa = (r) => { if (varma) { ach.reset(); this.avaa('saavutukset'); return; } varma = true; r.t.textContent = 'Nollataanko varmasti?'; };   // toinen painallus nollaa
     return { otsikko: 'Saavutukset', alku: 'takaisin', osat: [ul], alarivi: [this.takaisin, ...(Object.keys(ach.got).length ? [{ id: 'nollaa', nimi: 'Nollaa saavutukset', aja: nollaa }] : [])] };
   }
-  tekijat() {
-    return { otsikko: 'Tekijät', osat: [osa('dl', '', ...TEKIJAT.flatMap(([a, b]) => [osa('dt', '', a), osa('dd', '', b)]))], alarivi: [this.takaisin] };
+  tekijat() { return { otsikko: 'Tekijät', alku: 'takaisin', osat: [osa('b', 'tekija', 'KSPKtechGames')], alarivi: [this.takaisin, { id: 'lisenssit', nimi: 'Lisenssit', aja: () => this.avaa('lisenssit') }] }; }
+  lisenssit() {
+    return { otsikko: 'Lisenssit', osat: [osa('dl', '', ...LISENSSIT.flatMap(([a, b]) => [osa('dt', '', a), osa('dd', '', b)]))], alarivi: [{ id: 'takaisin', nimi: 'Takaisin', aja: () => this.avaa('tekijat') }] };
   }
 }

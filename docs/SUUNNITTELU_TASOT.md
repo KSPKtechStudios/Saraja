@@ -461,7 +461,7 @@ Kuu on kalevalainen tulkinta: kultainen tai hopeinen, "kumottava" elävä kiekko
 - Päävalikossa, asetuksissa ja tauolla kuva näkyy läpi koko ajan. Ei paneeleita, kehyksiä eikä laatikoita: teksti on suoraan kuvan päällä, ja kuva vain tummenee tekstin alta. Pelin omissa näkymissä (reppu, rakentaminen) on tummat paneelit, katso Kartta, reppu ja rakennusvalikko.
 - Vähän asioita kerrallaan. Päävalikossa on vain kohdat ja tallennuksen päivä ja paikka. Muu tieto on omalla sivullaan.
 - Moderni osuus on asettelussa: yksi vasen linja, selvä kokojärjestys, tasainen rytmi ja paljon tilaa. Kotoisuus tulee kuvista, liekistä ja kivilogosta.
-- Pikselitaidetta on kolme asiaa: kivilogo, valinnan liekki ja saavutusten kuvakkeet. Niiden pikseli on samankokoinen.
+- Pikselitaidetta on kolme asiaa: kivilogo, valinnan liekki ja saavutusten kuvakkeet. Avaamaton saavutus on pimeänä munalukon takana (ohje 376). Niiden pikseli on samankokoinen.
 - Värit: luu #F1EADD (teksti), himmeä luu #C9C0B2 (toissijainen teksti) ja tuli #FFC274 (valinta). Muita korostusvärejä ei ole.
 - Fontit: Cinzel otsikoihin ja kohtiin, EB Garamond kaikkeen muuhun.
 - Valittu kohta: liekki viereen ja teksti lämpenee tulen puolelta. Asetuksissa valinnat ovat tekstiä, jonka alla on viiva, ja säätimet ohuita.

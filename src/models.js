@@ -6,6 +6,7 @@ import { mergeVertices, mergeGeometries } from 'three/examples/jsm/utils/BufferG
 import { hash2, makeRng } from './noise.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { ConvexGeometry } from 'three/examples/jsm/geometries/ConvexGeometry.js';
+import { DecalGeometry } from 'three/examples/jsm/geometries/DecalGeometry.js';
 import kuusiGlb from '../assets/models/kuusi.glb';
 import aarnikuusiGlb from '../assets/models/aarnikuusi.glb';
 import mantyGlb from '../assets/models/manty.glb';
@@ -592,6 +593,30 @@ export function makeSeitaStones() {
     prep(new THREE.IcosahedronGeometry(1.0, 1), 0xa8a69e, { ty: 2.5, sy: 0.9, tx: 0.15, jitter: 0.35, seed: 71, planar: 0.4 }),
     prep(new THREE.IcosahedronGeometry(0.6, 1), 0xb4b0a6, { ty: 3.5, tx: -0.1, jitter: 0.25, seed: 72, planar: 0.4 }),
   ]);
+}
+
+// Seitakiven riimujen pinta: neljä neliötä, yksi joka sivulla, leikattuna kiven omista tahkoista. Riimu seuraa kiven särmiä eikä jää
+// kiven sisään. Neliön keskikohta haetaan säteellä ulkoa päin, ja se käännetään kohdan keskimääräisen kaltevuuden mukaan.
+export function makeSeitaRunes(stones, y = 1.05, koko = 1.0) {
+  const kivi = new THREE.Mesh(stones, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide })), sade = new THREE.Raycaster(), o = new THREE.Object3D(); kivi.updateMatrixWorld(true);
+  const osat = [0, 1, 2, 3].map((i) => {
+    const a = i * Math.PI / 2, ulos = new THREE.Vector3(Math.sin(a), 0, Math.cos(a)), sivu = new THREE.Vector3(ulos.z, 0, -ulos.x), n = new THREE.Vector3(); let p = null;
+    for (const [u, v] of [[0, 0], [-.3, -.3], [.3, -.3], [-.3, .3], [.3, .3], [0, .3], [0, -.3], [.3, 0], [-.3, 0]]) {
+      sade.set(ulos.clone().multiplyScalar(5).addScaledVector(sivu, u * koko).setY(y + v * koko), ulos.clone().negate());
+      const h = sade.intersectObject(kivi)[0]; if (!h) continue;
+      p ||= h.point; n.addScaledVector(h.face.normal, Math.sign(h.face.normal.dot(ulos)) || 1);
+    }
+    o.position.copy(p); o.lookAt(p.clone().add(n.normalize()));
+    const g = new DecalGeometry(kivi, p, o.rotation, new THREE.Vector3(koko, koko, 1.1)), P = g.attributes.position, U = g.attributes.uv, pos = [], uv = [];
+    const A = new THREE.Vector3(), B = new THREE.Vector3(), C = new THREE.Vector3(), T = new THREE.Vector3();
+    for (let t = 0; t < P.count; t += 3) {   // vain ulospäin katsovat tahkot, kaikki saman verran irti pinnasta, jotta väliin ei jää rakoja
+      A.fromBufferAttribute(P, t); B.fromBufferAttribute(P, t + 1); C.fromBufferAttribute(P, t + 2); T.copy(B).sub(A).cross(C.sub(A)).normalize();
+      if (T.dot(n) < 0.15) continue;
+      for (let k = t; k < t + 3; k++) { pos.push(P.getX(k) + n.x * 0.015, P.getY(k) + n.y * 0.015, P.getZ(k) + n.z * 0.015); uv.push(U.getX(k), U.getY(k)); }
+    }
+    const r = new THREE.BufferGeometry(); r.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); r.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); return r;
+  });
+  return mergeGeometries(osat);
 }
 
 // Harvennettu kopio kasvista (kauas ja varjoon): irralliset palat (terälehdet, lehdet) eritellään, ja isoissa materiaaliryhmissä

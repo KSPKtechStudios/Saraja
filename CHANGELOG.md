@@ -2,6 +2,14 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
+## [Julkaisematon]
+### Muutettu
+- **Saavutukset:** avaamaton saavutus on pimeänä, ja sen päällä on rautainen munalukko. Kun saavutus avautuu, lukko aukeaa ja putoaa ilmoituksessa, ja maalaus tulee esiin.
+- **Tekijät:** sivulla on vain pelin tekijä, KSPKtechGames. Mallien, äänten ja fonttien lisenssit ovat omalla sivullaan.
+
+### Korjattu
+- **Seitakivet:** riimut olivat osittain kiven sisällä. Nyt ne ovat kokonaan näkyvissä kiven jokaisella sivulla ja seuraavat sen särmiä.
+
 ## [0.103.0] — 2026-12-24
 ### Muutettu
 - **Päävalikko:** kokonaan uusi ulkoasu. Elävä kuva täyttää koko ruudun, ja teksti on suoraan kuvan päällä ilman paneeleita. Valitun kohdan vieressä palaa pieni pikseliliekki. Kullatut koristeet poistuivat, ja kivilogo jäi.

@@ -2,6 +2,11 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
+## 2026-12-24 — Seitojen riimut, saavutusten lukot ja Tekijät (julkaisematon, ohje 376)
+- `makeSeitaRunes` (`src/models.js`): riimut leikataan kiven omista tahkoista (`DecalGeometry`), joten ne seuraavat pintaa. Ennen ne olivat neljä litteää levyä 1,25 m kiven keskeltä, ja kivi oli paikoin paksumpi. Kaikki viisi seitaa käyttävät samaa riimupintaa, ja kuvio tulee tekstuurista.
+- `src/valikko/ikonit.js`: avaamattoman saavutuksen kuva on tumma, ja päällä on munalukko (sanka ja runko erikseen). `lukkoAukeaa` toistaa aukeamisen 11 ruutuna noin 1,4 sekunnissa. Jos Vähennä liikettä on päällä, valmis kuva näkyy heti.
+- Tekijät-sivulla on vain KSPKtechGames. Peuran ja jäniksen mallien, fonttien ja three.js:n lisenssit vaativat maininnan, joten ne ovat Lisenssit-sivulla, jonne pääsee Tekijät-sivun alarivistä.
+
 ## 2026-12-24 — Tummat paneelit takaisin ja pikselinapit (v0.103.0, ohjeet 369-375)
 - Paneeliton versio ei kelvannut. Kaksi muuta kokeilua hylättiin: koko ruudun tumma pohja himmeällä maisemalla ja sama pohja symbolikuviolla, jossa oli ikkuna hahmolle. Käyttäjä halusi takaisin version 0.102.0 paneelit, joita nyt jalostetaan.
 - `paneeli(el, w, h, sc, jaot)` (`src/uiskin.js`) piirtää osion taakse paneelin taidepikseleinä: viistetyt kulmat, ääriviiva, ohut reuna ja jakoviiva hannunvaakunalla. Pinnaksi valittiin kolmesta vaihtoehdosta tervattu lauta (muut: sileä ja pirtanauha). `ikkuna(el)` tekee saman ikkunalle, jonka koko tulee sisällöstä (riimu, saavutus, karttamerkki).

@@ -1,6 +1,7 @@
 // Saavutukset: avataan kerran (tallessa selaimessa), avautuessa ruudun yläreunaan liukuu ilmoitus ja soi ääni.
 import { ikkuna } from './uiskin.js';
-import { saavutusKuva } from './valikko/ikonit.js';
+import { saavutusKuva, lukkoAukeaa } from './valikko/ikonit.js';
+import { A } from './asetukset.js';
 
 export const ACHIEVEMENTS = [
   { id: 'tervetuloa', name: 'Tervetuloa Sarajaan', desc: 'Saavuit saarelle tyhjin käsin.' },
@@ -36,7 +37,7 @@ export class Achievements {
     const a = this.queue.shift();
     if (!a) { this.busy = false; return; }
     this.busy = true;
-    this.el.querySelector('.ach-icon').replaceChildren(saavutusKuva(a.id, true));
+    this.el.querySelector('.ach-icon').replaceChildren(A.rauha ? saavutusKuva(a.id, true) : lukkoAukeaa(a.id));
     this.el.querySelector('.ach-name').textContent = a.name;
     this.el.querySelector('.ach-desc').textContent = a.desc;
     this.el.classList.remove('hidden', 'out');

@@ -231,7 +231,7 @@ export class World {
   makeSeitas() {
     const T = this.terrain;
     const rng = makeRng(this.seed * 7 + 13);
-    const stones = M.makeSeitaStones(), g2 = this.gen !== 1;   // g2: biomit laajempina kokonaisuuksina, joten haku on laajempi
+    const stones = M.makeSeitaStones(), riimut = M.makeSeitaRunes(stones), g2 = this.gen !== 1;   // g2: biomit laajempina kokonaisuuksina, joten haku on laajempi
     this.seitas = [];
     GODS.forEach((god, k) => {
       let best = null;
@@ -256,14 +256,8 @@ export class World {
       const rock = new THREE.Mesh(stones, this.mats.rock);
       rock.castShadow = rock.receiveShadow = true;
       group.add(rock);
-      const runeMat = new THREE.MeshBasicMaterial({ map: runeTexture(god.id), transparent: true, color: new THREE.Color(god.color).multiplyScalar(2.5), side: THREE.DoubleSide, fog: false });
-      for (let i = 0; i < 4; i++) {
-        const rune = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.9), runeMat);
-        const a = i * Math.PI / 2;
-        rune.position.set(Math.sin(a) * 1.25, 1.05, Math.cos(a) * 1.25);
-        rune.rotation.y = a;
-        group.add(rune);
-      }
+      const runeMat = new THREE.MeshBasicMaterial({ map: runeTexture(god.id), transparent: true, color: new THREE.Color(god.color).multiplyScalar(2.5), fog: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
+      group.add(new THREE.Mesh(riimut, runeMat));
       const beamMat = new THREE.MeshBasicMaterial({ color: god.color, transparent: true, opacity: 0.22, blending: THREE.AdditiveBlending, depthWrite: false, fog: false });
       const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 160, 6, 1, true), beamMat);
       beam.position.y = 82;

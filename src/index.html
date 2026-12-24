@@ -52,8 +52,8 @@
   .vp .kentta input::placeholder { color:var(--hilja); opacity:.65; } .kentta.on input { box-shadow:0 var(--px) 0 var(--hiillos); }
   .saav { display:grid; gap:calc(var(--v) * 30); }
   .saav li { display:grid; grid-template-columns:calc(var(--v) * 80) auto; align-items:center; } .saav .kuvake { width:calc(var(--px) * 24); height:calc(var(--px) * 24); filter:drop-shadow(0 1px 2px rgba(0,0,0,.6)); }
-  .saav b { display:block; font:600 calc(var(--v) * 26)/1.15 var(--kivi); } .saav p { margin-top:calc(var(--v) * 3); color:var(--hilja); } .saav .lukossa { opacity:.6; }
-  #menu dl { display:grid; grid-template-columns:var(--s2) auto; row-gap:calc(var(--v) * 14); } #menu dt { color:var(--hilja); }
+  .saav b { display:block; font:600 calc(var(--v) * 26)/1.15 var(--kivi); } .saav p { margin-top:calc(var(--v) * 3); color:var(--hilja); } .saav .lukossa > div { opacity:.55; }
+  #menu dl { display:grid; grid-template-columns:var(--s2) auto; row-gap:calc(var(--v) * 14); } #menu dt { color:var(--hilja); } #menu .tekija { font:600 calc(var(--v) * 44)/1.1 var(--kivi); }
   .seloste { position:absolute; right:var(--L); top:var(--T); width:calc(var(--v) * 430); opacity:0; transition:opacity .9s ease; pointer-events:none; }
   .seloste.esilla { opacity:1; transition:opacity 1.8s ease .4s; } .seloste b { display:block; margin-top:-.099em; font:600 calc(var(--v) * 24)/1 var(--kivi); } .seloste p { margin-top:calc(var(--v) * 10); color:var(--hilja); } .seloste span { white-space:nowrap; }
   #menu .verho { position:absolute; inset:0; background:#000; opacity:0; pointer-events:none; transition:opacity .55s ease-in; }
