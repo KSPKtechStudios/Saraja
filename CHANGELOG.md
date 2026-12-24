@@ -2,7 +2,7 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
-## [Julkaisematon]
+## [0.106.0] — 2026-12-24
 ### Lisätty
 - **Valvottaja:** haamu, joka tulee yöllä, kun et ole nukkunut kolmeen yöhön. Se liikkuu puiden latvoissa, haukottelee sinut väsyneeksi ja laskeutuu välillä maahan hyökkäämään. Se ei tule nuotion valoon eikä katon alle. Lyömällä siitä pääsee eroon yhdeksi yöksi, nukkumalla kokonaan.
 - **Nukkuminen:** laverilla voi illalla ja yöllä nukkua aamuun. Elinvoima palautuu. Unta ei saa, jos jokin vaanii lähellä.

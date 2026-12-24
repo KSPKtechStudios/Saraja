@@ -2,7 +2,7 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
-## 2026-12-24 — Valvottaja ja nukkuminen (julkaisematon, ohje 402)
+## 2026-12-24 — Valvottaja ja nukkuminen (v0.106.0, ohje 402)
 - `src/valvottaja.js`: käyttäjän malli (`assets/models/valvottaja.glb`), jonka kaikki kymmenen animaatiota ovat käytössä. Tilat: väijy, latvat, haukotus, maa, huomaa, syöksy, painaa, osuma, pois, nousu (jos lähellä ei ole puita).
 - Valvotut yöt lasketaan aamuista (`valve` tallennuksessa). Kolmannen jälkeen haamu tulee seuraavana yönä. Häädettynä se palaa vasta seuraavana yönä.
 - Ehto pomolle tai peliajalle tulee myöhemmin kohtaan `saaTulla`, nyt se on aina tosi.

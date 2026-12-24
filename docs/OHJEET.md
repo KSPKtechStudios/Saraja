@@ -820,3 +820,4 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
 400. "joo tee ovi noin ja korjaa samalla akkuna" = akkuna tehdään viereisen seinän aineesta
 401. "joo julkaise 0.105.0 ja sitte mitäs tehtäisiin sen jälkee"
 402. "Tommonen haamu joka tulee kun ei ole nukkunut 3 yöhön. Menee puunlatvustoja ja välillä maata pitkin. Ton voisi jo laittaa peliin, mut suunnitelma olis myöhemmin että se tulisi peliin vasta kun pelaaja on tappanut ekan bossin tai tietyn tuntimäärän peliä. Mutta se pitää kehitellä myöhemmi" (valvottaja.glb)
+403. "julkaise" = versio 0.106.0 (valvottaja ja nukkuminen)
