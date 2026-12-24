@@ -61,7 +61,7 @@ export const WEAPONS = {
   _nyrkki: { dmg: 9, reach: 2.4, suoja: 0.5, chop: 1, mine: 1, t: 0.55, tier: 1, tree: 0.02, huti: 0.35 },
   // puukko: nopea ja lyhyt, vähän voimaa iskua kohti
   kivipuukko: { dmg: 11, reach: 2.0, suoja: 0.55, chop: 1, mine: 1, t: 0.48, st: 6, tree: 0.01, huti: 0.35 },
-  kivikirves: { dmg: 25, reach: 2.4, suoja: 0.3, chop: 2, mine: 1, t: 0.82, huti: 0.6, st: 15, tier: 1, axe: true },
+  kivikirves: { dmg: 25, reach: 2.4, suoja: 0.3, chop: 2, mine: 1, t: 0.98, huti: 0.6, st: 15, tier: 1, axe: true },
   nuija: { dmg: 25, reach: 2.4, suoja: 0.25, chop: 1, mine: 1, t: 0.68, st: 11, tree: 0.08, huti: 0.55 },   // nopea taisteluase: st = iskun kestävyys (oletus 18)
   // puumiekka: parry = ajoitetun torjunnan aika (s, muilla 0,25, player.js PARRY_T)
   puumiekka: { dmg: 17, reach: 2.7, suoja: 0.2, chop: 1, mine: 1, t: 0.54, st: 8, tree: 0.01, huti: 0.42, parry: 0.36 },
@@ -80,7 +80,7 @@ export const WEAPONS = {
   vasara: { dmg: 9, reach: 2.4, suoja: 0.45, chop: 1, mine: 2, t: 0.55, tree: 0.06 },
   // louhi = louhintaiskun kesto (s): hidas isku olan takaa kiveen; taisteluisku on nopeampi (t)
   sarvikuokka: { dmg: 22, reach: 2.4, suoja: 0.3, chop: 1, mine: 2, t: 0.84, huti: 0.6, st: 15, tree: 0.04, pry: true, louhi: 1.45 },
-  hiottukirves: { dmg: 30, reach: 2.4, suoja: 0.27, chop: 3, mine: 1, t: 0.82, huti: 0.6, st: 15, tier: 2, axe: true },
+  hiottukirves: { dmg: 30, reach: 2.4, suoja: 0.27, chop: 3, mine: 1, t: 0.98, huti: 0.6, st: 15, tier: 2, axe: true },
   // jousi: vahinko nuolta kohti (arrows.js), t = veto + laukaisu (bowfight.js); ei lyö, joten isku ei koskaan tule tätä kautta
   jousi: { dmg: 30, reach: 40, suoja: 0.5, chop: 1, mine: 1, t: 0.88 },
 };

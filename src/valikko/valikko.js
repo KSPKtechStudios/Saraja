@@ -10,6 +10,7 @@ import { KUVAT } from './kuvat.js';
 import { Maisema } from './maisema.js';
 import { Lista, osa } from './lista.js';
 import { saavutusKuva } from './ikonit.js';
+import { Tiedote, UUTISET, juttu } from './tiedote.js';
 
 // Tekijät-sivulla on vain pelin tekijä (ohje 376). Lisenssit vaativat maininnan muiden töistä, ja ne ovat omalla sivullaan.
 const LISENSSIT = [
@@ -27,6 +28,7 @@ export class Menu {
     this.g = game; this.active = false; this.nakyma = null; this.muisti = null; this.tarkkuus = 1; this.saato = true;
     const $ = (id) => document.getElementById(id);
     this.juuri = $('menu'); this.palsta = this.juuri.querySelector('.palsta'); this.logo = this.juuri.querySelector('h1'); this.otsikko = this.juuri.querySelector('h2'); this.sisus = this.juuri.querySelector('.sisus'); this.ali = this.juuri.querySelector('.ali'); this.teksti = this.juuri.querySelector('.seloste');
+    this.tiedote = new Tiedote(this.aani); this.teksti.after(this.tiedote.el);
     this.versio = osa('p', 'pieni', $('versio').textContent.replace('versio', 'Versio'));
     this.maisema = new Maisema(game.renderer, KUVAT, (k) => this.seloste(k));
     // Selaimet sallivat äänen vasta ensimmäisen painalluksen jälkeen, joten äänikonteksti avataan silloin (ilman maailman ääniä)
@@ -68,11 +70,12 @@ export class Menu {
   }
   tausta() {
     const aset = this.g.ui?.asetukset?.auki, alku = this.nakyma === 'alku', M = this.maisema, esilla = this.kerrotaan && alku && !aset;
-    this.teksti.classList.toggle('esilla', !!esilla); M.varjo = { ...VARJOT[aset ? 'aset' : alku ? 'alku' : 'sivu'], seloste: esilla ? 1 : 0 }; M.lahemmas = aset ? 0.05 : alku ? 0 : 0.03;
+    this.teksti.classList.toggle('esilla', !!esilla); const V = VARJOT[aset ? 'aset' : alku ? 'alku' : 'sivu']; this.juuri.classList.toggle('uutisin', alku && !aset); M.varjo = { ...V, leveys: V.leveys + Math.max(0, innerWidth / innerHeight - 16 / 9) * 0.2, seloste: esilla ? 1 : 0 }; M.lahemmas = aset ? 0.05 : alku ? 0 : 0.03;
   }
   // Pelin silmukka kutsuu tätä valikossa pelin oman piirron tilalla. Kuva piirtyy näytön tarkkuudella (enintään 1440 riviä),
   // ja jos kone ei ehdi, tarkkuus laskee.
   piirra(dt, raaka) {
+    if (this.nakyma === 'alku' && !this.g.ui.asetukset.auki) this.tiedote.kay(dt);
     if (this.saato && raaka < 0.5 && !this.maisema.seur) {   // kuvan vaihtuessa piirretään hetki kahta kuvaa: ei lasketa mukaan
       this.keski = this.keski == null ? raaka : this.keski * 0.95 + raaka * 0.05; this.kuvia = (this.kuvia || 0) + 1;
       const raja = this.g.world?.busy ? 0.04 : 0.024;   // maailman rakentuminen taustalla hidastaa hetken, eikä se ole näytönohjaimen vika
@@ -96,10 +99,10 @@ export class Menu {
   // Jokainen näkymä palauttaa otsikon, sisällön (osat), valintalistan ja alarivin. Alkunäkymässä otsikon paikalla on kivilogo.
   avaa(n) {
     this.lista?.pois(); if (this.nakyma && this.nakyma !== 'alku') this.muisti = this.nakyma;
-    this.nakyma = n; const { otsikko = '', osat = [], lista, alarivi = [], pieni, alku, nimi } = this[n]();
+    this.nakyma = n; const { otsikko = '', osat = [], lista, alarivi = [], pieni, alku, nimi, vierita } = this[n]();
     this.palsta.className = 'palsta ' + n; linjaan(this.otsikko, otsikko).textContent = otsikko; this.sisus.replaceChildren(...osat); this.ali.replaceChildren(...(pieni ? [pieni] : []));
-    this.lista = new Lista({ kohdat: [...(lista || []), ...alarivi.map((k) => ({ ...k, paikka: this.ali }))], alku, nimi: nimi || otsikko, esc: n === 'alku' ? null : () => this.avaa(n === 'lisenssit' ? 'tekijat' : 'alku'), paalla: () => this.active && !this.lahdossa && !this.g.ui.asetukset.auki, aani: this.aani });
-    if (lista) this.sisus.append(this.lista.el); this.lista.kohdista(); this.tausta();
+    this.lista = new Lista({ kohdat: [...(lista || []), ...alarivi.map((k) => ({ paikka: this.ali, ...k }))], alku, nimi: nimi || otsikko, esc: n === 'alku' ? null : () => this.avaa(n === 'lisenssit' ? 'tekijat' : 'alku'), paalla: () => this.active && !this.lahdossa && !this.g.ui.asetukset.auki, aani: this.aani });
+    this.lista.vierita = vierita; if (lista) this.sisus.append(this.lista.el); this.lista.kohdista(); this.tausta();
   }
   get takaisin() { return { id: 'takaisin', nimi: 'Takaisin', aja: () => this.avaa('alku') }; }
   alku() {
@@ -111,7 +114,7 @@ export class Menu {
       { id: 'asetukset', nimi: 'Asetukset', aja: () => this.g.ui.toggleSettings(true) },
       { id: 'tekijat', nimi: 'Tekijät', aja: M('tekijat') },
       { id: 'hyvasti', nimi: 'Poistu', aja: () => this.poistu() },
-    ] };
+    ], alarivi: [{ id: 'uutiset', nimi: 'Kaikki uutiset', paikka: this.tiedote.ali, sivu: (k) => this.tiedote.selaa(k), aja: M('uutiset') }] };
   }
   // Selain sulkee vain omaan ikkunaansa avatun pelin. Muuten kerrotaan, että välilehden voi sulkea.
   poistu() { window.close(); setTimeout(() => { if (!window.closed) this.avaa('hyvasti'); }, 150); }
@@ -132,6 +135,10 @@ export class Menu {
     }));
     const nollaa = (r) => { if (varma) { ach.reset(); this.avaa('saavutukset'); return; } varma = true; r.t.textContent = 'Nollataanko varmasti?'; };   // toinen painallus nollaa
     return { otsikko: 'Saavutukset', alku: 'takaisin', osat: [ul], alarivi: [this.takaisin, ...(Object.keys(ach.got).length ? [{ id: 'nollaa', nimi: 'Nollaa saavutukset', aja: nollaa }] : [])] };
+  }
+  uutiset() {   // kaikki jutut allekkain, alussa se, joka oli ikkunassa
+    const jutut = UUTISET.map(juttu), el = osa('div', 'jutut', ...jutut); requestAnimationFrame(() => { el.scrollTop = jutut[this.tiedote.nyt].offsetTop - jutut[0].offsetTop; });
+    return { otsikko: 'Uutiset', osat: [el], vierita: el, alarivi: [this.takaisin] };
   }
   tekijat() { return { otsikko: 'Tekijät', alku: 'takaisin', osat: [osa('b', 'tekija', 'KSPKtechGames')], alarivi: [this.takaisin, { id: 'lisenssit', nimi: 'Lisenssit', aja: () => this.avaa('lisenssit') }] }; }
   lisenssit() {

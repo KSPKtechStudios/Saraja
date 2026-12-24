@@ -481,3 +481,11 @@ Kuu on kalevalainen tulkinta: kultainen tai hopeinen, "kumottava" elävä kiekko
 - Pelin päällä olevan pienen tekstin varjo on `--hvarjo`, jotta se erottuu kirkkaasta ruohosta ja taivaasta.
 - Uusi pelin sisäinen näkymä: luokka `ui`, osat luokalla `osa` ja niille `paneeli()`, otsikko `ots`, lokerot `kolo`, rivit `rivi()` (`src/valikko/rivi.js`) ja näppäimet `keyRow()` (`src/uiskin.js`).
 - Uusi näkymä päävalikkoon: metodi `Menu`-luokkaan (`valikko.js`), joka palauttaa otsikon, sisällön ja listan kohdat.
+
+## Ruoat ja syömisäänet (ohje 416)
+- **[PÄÄTETTY]** Jokaisella ruokatyypillä on oma syömisäänensä. Marjat ja liha ovat valmiina. Uudelle ruoalle merkitään laji kohtaan `aani` (`src/food.js`).
+- **[PÄÄTETTY]** Ruoka syödään F:llä: pikavalikosta valittuna tai repussa hiiren alta.
+- **[AUKI]** Sienen oma ääni ja rapea ruoka, jolle sipsiäänen puraisu sopii.
+
+## Päävalikon uutiset (ohje 415)
+- **[PÄÄTETTY]** Päivitykset tulevat ikkunaan itsestään muutoslokista. Kirjoitukset ja ilmoitukset kirjoitetaan käsin tiedostoon `src/valikko/uutiset.md`.

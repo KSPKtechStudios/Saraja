@@ -16,6 +16,9 @@ const RAJA = [1.6, 1.85, 1.3];
 // peukalo [sormien suunta, etusormen puoli, kämmenen puoli]
 const PEUKALO = [[0.8, 0.42, 0.42], [0.93, 0.2, 0.3], [0.97, 0.05, 0.22]];
 
+// avoin kämmen terän lappeella: sormien kulmat [tyvi, keski, kärki] (reunan yli kaartuen) ja peukalo terän suuntaan
+const LAPE = [[0.1, 0.62, 1.1], [0.06, 0.55, 1.05], [0.08, 0.62, 1.12], [0.12, 0.72, 1.2]], LAPE_P = [[0.62, 0.78, 0.1], [0.5, 0.86, -0.02], [0.45, 0.89, 0.02]];
+
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _v = new THREE.Vector3(), _ax = new THREE.Vector3(), _s = new THREE.Vector3();
 function mittaa(rp) {   // sormien perusasento käden luun suhteen
   let mesh = null; rp.model.traverse((o) => { if (!mesh && o.isSkinnedMesh && rp.fFing[0][0][0] && o.skeleton.bones.includes(rp.fFing[0][0][0])) mesh = o; });
@@ -55,14 +58,14 @@ function iho(mesh, A, hand) {
   P.needsUpdate = I.needsUpdate = G.needsUpdate = true;
 }
 const T = [0, 1, 2].map(() => new THREE.Quaternion());
-// w = [vasen, oikea] puristus 0-1, r = [vasen, oikea] varren säde cm (0 = tyhjä nyrkki), auki = suorat sormet (uinti)
-export function sormet(rp, w, r, auki, dt) {
+// w = [vasen, oikea] puristus 0-1, r = [vasen, oikea] varren säde cm (0 = tyhjä nyrkki), auki = suorat sormet (uinti), lape = vasen kämmen avoinna terän lappeella 0-1
+export function sormet(rp, w, r, auki, dt, lape = 0) {
   if (!bones(rp)) return;
   const S = rp.sormet === undefined ? (rp.sormet = mittaa(rp)) : rp.sormet; if (!S) return;
   const R = rp.sormiR ||= [...r], kk = 1 - Math.exp(-14 * (dt || 0));
   for (let h = 0; h < 2; h++) {
     const A = S[h]; if (!A) continue;
-    const W = cl(w[h], 0, 1); R[h] = W < 0.02 ? r[h] : R[h] + (r[h] - R[h]) * kk;
+    const W = cl(w[h], 0, 1), la = h ? 0 : lape; R[h] = W < 0.02 ? r[h] : R[h] + (r[h] - R[h]) * kk;
     const nyrkki = cl(1 - R[h] / 1.2, 0, 1), rad = Math.max(0.35, R[h]) * CM + IHO, { ax, F, hinge } = A, tk = ax.tk;
     const kesk = (k) => { const s = (k - ax.grip.dot(ax.k)) / tk.dot(ax.k); return [ax.grip.dot(ax.f) + tk.dot(ax.f) * s * (1 - nyrkki), ax.grip.dot(ax.palm) - 1.1 * nyrkki]; };
     for (let n = 0; n < 5; n++) {
@@ -73,20 +76,21 @@ export function sormet(rp, w, r, auki, dt) {
           const dx = cx - x, dy = cy - y, d = Math.hypot(dx, dy); let t = Math.atan2(dy, dx); if (t < a - 1) t += Math.PI * 2;
           t -= Math.asin(Math.min(1, rad / d)); if (i === 2) t += 0.5 * (1 - nyrkki); const g = a + cl(t - a, 0, RAJA[i]); a = g;
           x += Math.cos(a) * L[i].len; y += Math.sin(a) * L[i].len;
-          L[i].a = a;
+          L[i].a = a + (LAPE[n][i] - a) * la;
         }
         let lepo = 0;
         for (let i = 0; i < 3; i++) { lepo += RENTO[n][i] * (1 - 0.85 * auki); T[i].setFromAxisAngle(hinge, lepo + (L[i].a - lepo) * W).multiply(L[i].q); }
       } else {
-        const [cx, cy] = kesk(L[0].k + 0.8); let x = L[0].x, y = L[0].y, a = -0.3;
-        for (let i = 0; i < 3; i++) {   // peukalo kiertää varren ranteen puolelta
-          const dx = cx - x, dy = cy - y, d = Math.hypot(dx, dy), t = Math.atan2(dy, dx) + Math.asin(Math.min(1, (rad + 0.35) / d));
-          a = i ? cl(t, a - 0.95, a + 0.2) : cl(t, 0.35, 1.25);
-          const P = PEUKALO[i], c = Math.cos(a), s = Math.sin(a), side = [0.12, -0.12, -0.3][i] - 0.25 * nyrkki;
-          const v = (j, g) => P[j] + (g - P[j]) * W;
+        let x = L[0].x, y = L[0].y, z = L[0].k, a = -0.3;
+        for (let i = 0; i < 3; i++) {   // peukalo kiertää varren ranteen puolelta ja painuu vinosti etu- ja keskisormen päälle
+          const [cx, cy] = kesk(z + 0.8 * nyrkki), dx = cx - x, dy = cy - y, d = Math.hypot(dx, dy), vali = [0.3, 0.55, 0.75][i] * (1 - nyrkki) + 0.35 * nyrkki;
+          const t = Math.atan2(dy, dx) + Math.asin(Math.min(1, (rad + vali) / d));
+          a = i ? cl(t, a - (0.95 + 0.35 * (1 - nyrkki)), a + 0.2) : cl(t, 0.35, 1.25 + 0.15 * (1 - nyrkki));
+          const P = PEUKALO[i], c = Math.cos(a), s = Math.sin(a), side = ([0.12, -0.12, -0.3][i] - 0.25) * nyrkki + [0, -0.35, -0.9][i] * (1 - nyrkki);
+          const v = (j, g) => P[j] + (g + (LAPE_P[i][j] - g) * la - P[j]) * W;
           _v.set(0, 0, 0).addScaledVector(ax.f, v(0, c)).addScaledVector(ax.k, v(1, side)).addScaledVector(ax.palm, v(2, s)).normalize();
           T[i].setFromUnitVectors(L[i].d, _v).multiply(L[i].q);
-          x += c * L[i].len; y += s * L[i].len;
+          const l = L[i].len / Math.hypot(1, side); x += c * l; y += s * l; z += side * l;
         }
       }
       for (let i = 0; i < 3; i++) { const b = L[i].b; if (i) b.quaternion.copy(_q.copy(T[i - 1]).invert()).multiply(T[i]); else b.quaternion.copy(T[0]); }

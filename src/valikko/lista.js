@@ -35,7 +35,9 @@ export class Lista {
     const l = this.rivit, i = l.indexOf(this.valittu), c = e.code, kirjoittaa = this.valittu.kentta;
     const askel = c === 'ArrowDown' || (c === 'KeyS' && !kirjoittaa) || (c === 'Tab' && !e.shiftKey) ? 1 : c === 'ArrowUp' || (c === 'KeyW' && !kirjoittaa) || (c === 'Tab' && e.shiftKey) ? -1 : 0;
     const sivulle = this.valittu.paikka && !kirjoittaa ? (c === 'ArrowRight' ? 1 : c === 'ArrowLeft' ? -1 : 0) : 0;   // alarivin painikkeet ovat vierekkäin
-    if (sivulle) { if (l[i + sivulle]?.paikka) this.valitse(l[i + sivulle]); } else if (askel) this.valitse(l[(i + askel + l.length) % l.length]);
+    if (this.valittu.sivu && (c === 'ArrowRight' || c === 'ArrowLeft')) { this.aani.selaa(); this.valittu.sivu(c === 'ArrowRight' ? 1 : -1); }   // rivi, jolla on omaa selattavaa (uutisikkuna)
+    else if (askel && this.vierita) this.vierita.scrollBy({ top: askel * innerHeight * 0.18, behavior: 'smooth' });   // pitkä teksti: nuolet vierittävät
+    else if (sivulle) { if (l[i + sivulle]?.paikka) this.valitse(l[i + sivulle]); } else if (askel) this.valitse(l[(i + askel + l.length) % l.length]);
     else if (c === 'Enter' || c === 'NumpadEnter' || (c === 'Space' && !kirjoittaa)) { if (!e.repeat) this.aja(this.valittu); }
     else if (c === 'Escape' && this.esc) { if (!e.repeat) { this.aani.paina(); this.esc(); } }
     else return;

@@ -832,3 +832,7 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
 412. "Oven pitää avautua kumpaankin suuntaan riippuen siitä mistä suunnasta se avataan ulkoa vai sisältä ja de tarvii collisionit"
 413. "seinät ei snäppää parrujen välitilaan kuten lattia, sitten julkaise"
 414. "hirsiseinää ei tarvi mutta kiviseinä olis kiva jos parrut peittäs sen" = kiviseinä parrujen välissä ohuemmaksi
+415. (kuva päävalikosta leveällä näytöllä) "sillä voi toki olla aikas suuri vaikutus, kun mul on aika leveä näyttö mutta voisiko logo ja tekstit olla ihan vähä enemmä keskellä? ja mulla ainakin tos tyhjää tilaa vähä liikaaki, en tiiä 1080p perus näytöstä, mut voisko siihen saaha jonku ikkunan missä vaihtelis vaikka päivityslogit ja jotkut "blogikirjoitukset" / ilmotukset"
+416. (kolme syömisääntä) "lyhennä noita ääniä vähä ku moni on liika piktiä. voi syödä kun on hotbarista valittuna ruoka ja painaa f, tai sitte inventoryssä hoveraamalla ruoan päälle ja F. tässä sellainen epätavallisuus, että joka tyyppisellä ruoalla eri mässytysääni" = marjoille eating berries, lihalle eating meat, sipsiäänestä vain ensimmäinen puraisu talteen
+417. "kirveellä puunhakkausanimaatiota (ja pvp animaatiota) sais kyl vähä taas hidastaa"
+418. (kuva puumiekan torjunnasta) "edelleen esim miekassa sormet aikas hämärästi"

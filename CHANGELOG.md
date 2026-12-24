@@ -3,7 +3,15 @@
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
 ## [Julkaisematon]
+### Lisätty
+- **Uutiset päävalikossa:** rivien vieressä on ikkuna, jossa vaihtuvat päivitykset, kirjoitukset ja ilmoitukset. Kaikki uutiset avaa ne luettaviksi kokonaan.
+- **Syömisen äänet:** marjoilla ja lihalla on omat äänensä, kummallakin neljä erilaista.
+
 ### Muutettu
+- **Syöminen:** valittu ruoka syödään näppäimellä F, ja repussa F syö ruoan, jonka päällä hiiri on. Pikavalikon numero vain valitsee ruoan eikä enää syö sitä.
+- **Kirveet:** isku on noin viidenneksen hitaampi sekä puuhun että taistelussa. Koskee kivikirvestä ja kvartsikirvestä.
+- **Käsien otteet:** peukalo kiertyy sormien päälle kaikilla työkaluilla ja aseilla. Puumiekalla torjuttaessa vasen kämmen on avoinna lappeella, eikä terä mene sormien läpi.
+- **Leveä näyttö:** päävalikon logo, rivit ja kuvan teksti ovat lähempänä keskustaa. Asetukset ja taukovalikko siirtyvät saman verran.
 - **Kiviseinä:** pylväiden ja orsien välissä kiviseinä on ohuempi, joten parrut näkyvät sen päällä kehyksenä. Sama koskee kivistä akkunaa.
 
 ## [0.106.3] — 2026-12-24

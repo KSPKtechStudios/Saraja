@@ -12,6 +12,7 @@ import huitaisuWav from '../assets/audio/huitaisu.wav';     // Dragon Studio / P
 import vasaraWav from '../assets/audio/vasara.wav';           // käyttäjän antamat vasarointi ja puun hajoaminen, leikattu: tools/leikkaa_rakennus.py
 import hajoaminenWav from '../assets/audio/hajoaminen.wav';
 import oviWav from '../assets/audio/ovi.wav';                 // käyttäjän antama ovi, leikattu: tools/leikkaa_ovi.py
+import syontiWav from '../assets/audio/syonti.wav';           // käyttäjän antamat syömisäänet, leikattu: tools/leikkaa_syonti.py
 import karttaWav from '../assets/audio/kartta.wav';             // käyttäjän antamat paperiäänet, leikattu: tools/leikkaa_kartta.py
 import valmSahaMp3 from '../assets/audio/valmistus_saha.mp3'; // ja lopun vetoketju (leikattu kahtia, v0.36.0)
 
@@ -61,9 +62,9 @@ export class Sfx {
       this.tasot(0.001);
       this.out = this.tehV; this.muffled = false;
       this.ui = {};
-      for (const [k, bin] of [['naps', napsWav], ['vasara', vasaraWav], ['hajoaminen', hajoaminenWav], ['kartta', karttaWav], ['ovi', oviWav], ['saavutus', saavutusMp3], ['reppuAuki', reppuAukiMp3], ['reppuKiinni', reppuKiinniMp3], ['valmRasahdus', valmRasahdusMp3], ['valmSaha', valmSahaMp3], ['iskut', iskutWav], ['huitaisu', huitaisuWav]]) {
+      for (const [k, bin] of [['naps', napsWav], ['vasara', vasaraWav], ['hajoaminen', hajoaminenWav], ['kartta', karttaWav], ['ovi', oviWav], ['syonti', syontiWav], ['saavutus', saavutusMp3], ['reppuAuki', reppuAukiMp3], ['reppuKiinni', reppuKiinniMp3], ['valmRasahdus', valmRasahdusMp3], ['valmSaha', valmSahaMp3], ['iskut', iskutWav], ['huitaisu', huitaisuWav]]) {
         this.ui[k] = this.ctx.decodeAudioData(bin.buffer.slice(bin.byteOffset, bin.byteOffset + bin.byteLength)).catch(() => null);
-        if (['iskut', 'huitaisu', 'vasara', 'hajoaminen', 'kartta', 'ovi'].includes(k)) this.ui[k].then((b) => { this[['vasara', 'hajoaminen', 'kartta', 'ovi'].includes(k) ? k + 'B' : k] = b; });   // valmiina heti osumahetkellä
+        if (['iskut', 'huitaisu', 'vasara', 'hajoaminen', 'kartta', 'ovi', 'syonti'].includes(k)) this.ui[k].then((b) => { this[['vasara', 'hajoaminen', 'kartta', 'ovi', 'syonti'].includes(k) ? k + 'B' : k] = b; });   // valmiina heti osumahetkellä
       }
     }
     if (this.ctx.state === 'suspended') this.ctx.resume();
@@ -320,7 +321,16 @@ export class Sfx {
   hankaus(v) { this.noise(0.24, 750, 1.6, 0.26 * v); this.noise(0.12, 1900, 1.8, 0.1 * v, 'bandpass', 0.08); }
   ravistus(v) { for (let i = 0; i < 6; i++) this.noise(0.07, 850 + (i % 2) * 260, 1.2, 0.15 * v, 'bandpass', i * 0.115); }
   juonti(v) { this.noise(0.12, 700, 2.4, 0.14 * v); this.noise(0.1, 1100, 3, 0.07 * v, 'bandpass', 0.1); }
-  eat() { this.noise(0.08, 1200, 2, 0.3); this.noise(0.08, 1100, 2, 0.3, 'bandpass', 0.12); }
+  // Syöminen: neljä marjaääntä ja niiden perässä neljä lihaääntä, 1 s kukin. laji (food.js): marja, liha tai sieni.
+  // Sienellä ei ole vielä omaa ääntä, joten se on marjaääni matalampana. Sama ei soi kahdesti peräkkäin.
+  eat(laji = 'marja') {
+    if (!this.ctx || !this.syontiB) { this.noise(0.08, 1200, 2, 0.3); this.noise(0.08, 1100, 2, 0.3, 'bandpass', 0.12); return; }
+    const k = laji === 'liha' ? 4 : 0, i = this.syontiI = ((this.syontiI ?? (Math.random() * 4) | 0) + 1 + ((Math.random() * 3) | 0)) % 4;
+    const s = this.ctx.createBufferSource(), g = this.ctx.createGain(), t = this.ctx.currentTime;
+    this.syontiG?.gain.setTargetAtTime(0, t, 0.02); this.syontiG = g;   // edellinen suupala vaikenee, jos syödään nopeasti peräkkäin
+    s.buffer = this.syontiB; s.playbackRate.value = (laji === 'sieni' ? 0.8 : 1) * (0.96 + Math.random() * 0.08); g.gain.value = 0.3 * (0.9 + Math.random() * 0.2);
+    s.connect(g); g.connect(this.out); s.start(t, k + i, 1);
+  }
   fire() { this.noise(0.6, 500, 0.5, 0.5, 'lowpass'); this.tone(200, 0.4, 'triangle', 0.1, 400); }
   thunder() { this.noise(2.2, 160, 0.4, 1.2, 'lowpass'); this.noise(0.25, 2000, 0.5, 0.5, 'highpass'); }
   // Kanteleen näppäilyä: D-molli-pentatoniikka

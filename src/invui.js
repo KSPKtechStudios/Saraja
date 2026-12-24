@@ -290,7 +290,7 @@ export class InvUI {
       this.btn.nimea(this.making ? 'Valmistetaan…' : 'Valmista'); if (this.btn.disabled) this.btn.sammu(); nappi(this.btn); nappi(this.ch.btn);
       this.keys.innerHTML = this.touch ? '' : keyRow(chest
         ? [['Pikasiirto', 'Shift+LMB'], ['Puolet käteen', 'RMB'], ['Valitse määrä', 'Ctrl+LMB']]
-        : [['Pikasiirto', 'Shift+LMB'], ['Käytä tai puolita', 'RMB'], ['Vasen käsi', vihje('vasenkasi')], ['Pikavalikkoon', '1–8'], ['Pudota maahan', vihje('pudota')]]);
+        : [['Pikasiirto', 'Shift+LMB'], ['Käytä tai puolita', 'RMB'], ['Syö tai vasen käsi', vihje('vasenkasi')], ['Pikavalikkoon', '1–8'], ['Pudota maahan', vihje('pudota')]]);
       this.updStats();
     }
     const ls = this.g.leftSlot();
@@ -439,6 +439,11 @@ export class InvUI {
     if (!this.g.dropItem(s.k, n, s.f || null, s.w)) return;
     if ((s.n -= n) <= 0) this.inv.put(i, null);
     this.inv.changed(); this.pop(i); this.render(); this.g.ui.inv(this.inv);
+  }
+  // F repussa: hiiren alla oleva ruoka syödään, kilpi tai soihtu siirtyy vasempaan käteen
+  kaytaHover() {
+    if (this.drag || this.hand) return; const i = typeof this.hover === 'number' && this.hover < INV_N ? this.hover : -1;
+    if (this.g.kaytaEsine(i)) { this.pop(i); this.render(true); }
   }
   slotFrom(x, y) { const h = this.hitAt(x, y); return typeof h === 'number' ? h : null; }
 

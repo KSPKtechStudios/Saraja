@@ -19,7 +19,7 @@ export const RYHMAT = [
     ['suojaa', 'Suojaa', 'Attack2', ['Mouse2']],
     ['vaisto', 'Väistä', 'Vaisto', ['Space'], 'Kun väistöllä on sama näppäin kuin hypyllä, väistö tapahtuu vain suoja ylhäällä.'],
     ['kayta', 'Poimi ja käytä', 'KeyE', ['KeyE']],
-    ['vasenkasi', 'Esine vasempaan käteen', 'KeyF', ['KeyF']],
+    ['vasenkasi', 'Syö tai ota vasempaan käteen', 'KeyF', ['KeyF'], 'Syö valitun ruoan. Muuten kilpi tai soihtu siirtyy vasempaan käteen.'],
     ['pudota', 'Pudota esine', 'KeyQ', ['KeyQ'], 'Repussa Shift ja tämä näppäin pudottavat koko pinon.'],
     ['nuotio', 'Tee nuotio', 'KeyB', ['KeyB'], 'Vasara kädessä sama näppäin avaa rakennusvalikon.'],
     ['laulu', 'Laula', 'KeyT', ['KeyT'], 'Laulu toimii, kun Väinämöisen seita on herätetty.'],

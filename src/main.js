@@ -46,7 +46,7 @@ const LOAD_TIPS = [
   'Ruokaa ei ole pakko syödä, mutta syöneenä olet vahvempi. Kolme eri ruokaa vaikuttaa kerralla.',
   'Marjoilla jaksaa juosta, lihalla kestää iskuja.',
   'Hirvestä ja peurasta saa paljon lihaa, jäniksestä ja linnusta vähän.',
-  'Syö valitsemalla ruoka pikavalikosta tai repussa hiiren oikealla.',
+  'Syö valitsemalla ruoka pikavalikosta ja painamalla {vasenkasi}. Repussa sama näppäin syö ruoan, jonka päällä hiiri on.',
   'Metsästä keihäällä tai jousella. Nylje kivipuukolla ja paista nuotiolla.',
   'Tee ajoissa kivipuukko (1 puu, 2 kiveä). Ilman sitä saalis jää nylkemättä.',
   'Kartta ({kartta}) näkyy vain sieltä, missä olet käynyt.',
@@ -1043,9 +1043,15 @@ class Game {
     p.hp = Math.min(p.maxHp, p.hp + (F.heal || 0) + F.fill * 0.25);   // syödessä vähän elinvoimaa heti (sieni enemmän)
     if (F.heal) parts.push(`parantaa ${F.heal}`);
     this.ui.toast(`Söit ${F.name}: ${parts.join(', ')}.`, 'good');
-    this.sfx.eat();
+    this.sfx.eat(F.aani);
     this.ui.inv(this.inv);
     return true;
+  }
+
+  // Käytä esinettä (F): pikavalikossa valittu tai repussa hiiren alla oleva ruoka syödään, muuten vasen käsi. i = repun paikka
+  kaytaEsine(i) {
+    const k = this.inv.slots[i]?.k; if (FOODS[k] || COOKS[k]) return this.eatItem(k, i);
+    this.toggleLeft(LEFT_ITEMS.includes(k) ? k : null); return false;
   }
 
   // Vasen käsi (F, repussa hiiren oikea): kilpi tai soihtu. Ilman k:ta: pikavalikossa valittu, muuten nykyinen pois tai edellinen takaisin
@@ -1235,13 +1241,13 @@ class Game {
     if (open) {
       for (let i = 0; i < 8; i++) if (inp.consume('Digit' + (i + 1))) this.ui.invui.hotkey(i);
       if (inp.consume('KeyQ')) this.ui.invui.dropHover(inp.shift);
-      if (inp.consume('KeyF')) { const h = this.ui.invui.hover, k = typeof h === 'number' ? this.inv.slots[h]?.k : null; this.toggleLeft(LEFT_ITEMS.includes(k) ? k : null); }
+      if (inp.consume('KeyF')) this.ui.invui.kaytaHover();
       for (const c of ['KeyE', 'KeyB', 'KeyF', 'KeyQ', 'KeyT', 'Attack', 'Space']) inp.consume(c);
     } else {
       if (inp.consume('KeyE')) this.interact(focus);
       if (inp.consume('KeyB')) this.build();
-      if (inp.consume('KeyF')) this.toggleLeft();
-      for (let i = 0; i < 8; i++) if (inp.consume('Digit' + (i + 1))) this.ui.selectSlot(i, true);   // pikavalikon paikka (ruoka syödään valitessa)
+      if (inp.consume('KeyF')) this.kaytaEsine(this.ui.sel);
+      for (let i = 0; i < 8; i++) if (inp.consume('Digit' + (i + 1))) this.ui.selectSlot(i);
       if (inp.consume('PvEd')) this.ui.askel(-1);
       if (inp.consume('PvSeur')) this.ui.askel(1);
       if (inp.consume('KeyT')) this.song();
@@ -1354,7 +1360,8 @@ class Game {
       if (p.blocking || p.dodge) K.push(['Väistä', vihje('vaisto')]);
       if (!p.swimming) K.push([p.sneak ? 'Nouse' : 'Hiivi', vihje('hiivi')]);
       if (!p.swimming && !p.sneak) K.push(['Juokse', vihje('juoksu')]);
-      if (LEFT_ITEMS.some((k) => this.inv.count(k))) K.push([p.left ? 'Vasen käsi tyhjäksi' : 'Vasempaan käteen', vihje('vasenkasi')]);
+      if (FOODS[this.ui.selectedItem()]) K.push(['Syö', vihje('vasenkasi')]);
+      else if (LEFT_ITEMS.some((k) => this.inv.count(k))) K.push([p.left ? 'Vasen käsi tyhjäksi' : 'Vasempaan käteen', vihje('vasenkasi')]);
       if (!warm && this.inv.count('puu') >= 5 && this.inv.count('kivi') >= 3) K.push(['Nuotio', vihje('nuotio')]);
       if (this.blessed.has('vainamoinen') && this.songCd <= 0) K.push(['Laulu', vihje('laulu')]);
       K.push(['Reppu', vihje('reppu')]);

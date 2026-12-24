@@ -82,7 +82,7 @@ export class UI {
   }
   // hiiren rulla tai edellinen ja seuraava paikka: valinta siirtyy, mutta ruokaa ei syödä
   askel(d) { this.selectSlot((((this.sel + d) % HOTBAR_N) + HOTBAR_N) % HOTBAR_N); }
-  // user: pelaaja valitsi itse (numeronäppäin tai napautus) -> ruoka syödään saman tien
+  // user: pelaaja valitsi itse (kosketusnäytön napautus) -> ruoka syödään saman tien
   selectSlot(i, user = false) {
     if (!(i >= 0 && i < HOTBAR_N)) return;
     const k = this.g.inv.slots[i]?.k;

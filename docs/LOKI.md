@@ -2,6 +2,14 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
+## 2026-12-24 — Uutisikkuna, syöminen F:llä ja kirveen nopeus (julkaisematon, ohjeet 415–418)
+- `--lis` siirtää valikon reunoja sisäänpäin, kun ruutu on leveämpi kuin 16:9 (viidennes ylimääräisestä leveydestä kummaltakin puolelta).
+- Uutisikkuna `src/valikko/tiedote.js`. Sisältö kootaan koontivaiheessa (`tools/lue-uutiset.mjs`): kahdeksan uusinta versiota tiedostosta CHANGELOG.md ja kirjoitukset tiedostosta `src/valikko/uutiset.md`. Julkaisematon versio jää pois.
+- Paikka kokeiltiin kaikilla kuudella taustakuvalla. Oikealla ikkuna peitti kuvien hahmot, joten se on rivien vieressä alhaalla.
+- Syömisäänet `tools/leikkaa_syonti.py`. Sipsiäänen ensimmäinen puraisu on tallessa (`syonti_rapea.wav`), mutta ei pelissä: se odottaa rapeaa ruokaa. Sienellä ei ole omaa ääntä, joten se käyttää marjaääntä matalampana.
+- Kirveiden t 0,82 -> 0,98 s. Osumahetki siirtyy samassa suhteessa.
+- Sormet (`src/sormet.js`): peukalo lasketaan kolmessa ulottuvuudessa sormien päälle. Uusi `lape` avaa vasemman kämmenen miekan terälle. Nuijan torjunnassa vasemman käden säde on 3,7 cm.
+
 ## 2026-12-24 — Päävalikko isommaksi (v0.106.1, ohjeet 404–408)
 - Logon leveys 30 % -> 43 %, rivit 36 -> 58 yksikköä, vasen reuna 124 -> 72 ja yläreuna 104 -> 64. Alasivuilla oma suurempi `--v`. Pelin sisäiset näkymät (`.ui`) pitävät vanhan reunuksen.
 

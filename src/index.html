@@ -10,10 +10,10 @@
 <style>
   /* Yhteinen ulkoasu: valikot, pelin näkymät ja HUD käyttävät samoja värejä, fontteja ja ruudukkoa.
      Cinzel otsikoihin ja valintoihin, Garamond kaikkeen muuhun. Oranssi (--tuli) kertoo vain, missä valinta on.
-     --v = 1 px, kun näyttö on 1920 x 1080, --px = taidepikseli (menu.js). --L = vasen linja, --s2 - --s4 = palstojen leveydet. */
+     --v = 1 px, kun näyttö on 1920 x 1080, --px = taidepikseli (menu.js). --L = vasen linja (--lis: leveällä näytöllä lähempänä keskustaa), --s2 - --s4 = palstojen leveydet. */
   :root { --luu:#f1eadd; --hilja:#c9c0b2; --tuli:#ffc274; --hiillos:#f0923a; --reuna:rgba(241,234,221,.28); --pohja:rgba(12,11,10,.42); --huono:#ff8a5c;
     --kivi:'Cinzel','Trajan Pro','Palatino Linotype',Palatino,Georgia,serif; --kirja:'EB Garamond','Palatino Linotype',Palatino,Georgia,serif;
-    --v:max(.66px, min(.092593vh, .052083vw)); --L:calc(var(--v) * 72); --T:calc(var(--v) * 64); --B:calc(var(--v) * 60); --s2:calc(var(--v) * 320); --s3:calc(var(--v) * 200); --s4:calc(var(--v) * 240); }
+    --v:max(.66px, min(.092593vh, .052083vw)); --lis:max(0px, (100vw - 177.78vh) * .2); --L:calc(var(--v) * 96 + var(--lis)); --T:calc(var(--v) * 64); --B:calc(var(--v) * 60); --s2:calc(var(--v) * 320); --s3:calc(var(--v) * 200); --s4:calc(var(--v) * 240); }
   * { box-sizing: border-box; }
   html, body { margin:0; height:100%; overflow:hidden; background:#06080c; color:var(--luu); font:400 16px/1.38 var(--kirja); font-variant-numeric:lining-nums; user-select:none; -webkit-user-select:none; }
   #game { position:fixed; inset:0; width:100vw; height:100vh; display:block; }
@@ -57,10 +57,21 @@
   .saav li { display:grid; grid-template-columns:calc(var(--v) * 80) auto; align-items:center; } .saav .kuvake { width:calc(var(--px) * 24); height:calc(var(--px) * 24); filter:drop-shadow(0 1px 2px rgba(0,0,0,.6)); }
   .saav b { display:block; font:600 calc(var(--v) * 26)/1.15 var(--kivi); } .saav p { margin-top:calc(var(--v) * 3); color:var(--hilja); } .saav .lukossa > div { opacity:.55; }
   #menu dl { display:grid; grid-template-columns:var(--s2) auto; row-gap:calc(var(--v) * 14); } #menu dt { color:var(--hilja); } #menu .tekija { font:600 calc(var(--v) * 44)/1.1 var(--kivi); }
-  .seloste { position:absolute; right:calc(var(--v) * 34); top:calc(var(--v) * 34); width:calc(var(--v) * 500); text-align:right; font-size:calc(var(--v) * 26); opacity:0; transition:opacity .9s ease; pointer-events:none; }
+  .seloste { position:absolute; right:calc(var(--v) * 48 + var(--lis)); top:calc(var(--v) * 44); width:calc(var(--v) * 500); text-align:right; font-size:calc(var(--v) * 26); opacity:0; transition:opacity .9s ease; pointer-events:none; }
   .seloste.esilla { opacity:1; transition:opacity 1.8s ease .4s; } .seloste b { display:block; margin-top:-.099em; font:600 calc(var(--v) * 30)/1 var(--kivi); text-indent:0 !important; } .seloste p { text-wrap:balance; margin-top:calc(var(--v) * 10); color:var(--hilja); } .seloste span { white-space:nowrap; }
+  /* uutisikkuna (tiedote.js) rivien vieressä alhaalla, jossa se ei peitä kuvien hahmoja (ne ovat oikealla), ja Uutiset-sivu */
+  .tiedote { position:absolute; left:calc(var(--L) + var(--v) * 455); bottom:calc(var(--v) * 48); width:min(var(--v) * 540, var(--v) * 440 + var(--lis) * .8); height:calc(var(--v) * 350); display:flex; flex-direction:column; padding:calc(var(--v) * 28) calc(var(--v) * 32) calc(var(--v) * 16); text-shadow:none; opacity:0; visibility:hidden; transition:opacity .22s, visibility 0s .22s; }
+  #menu.uutisin .tiedote { opacity:1; visibility:visible; transition:opacity .4s; } @media (max-aspect-ratio:13/10) { #menu .tiedote { display:none; } }
+  .tsis { flex:1; min-height:0; display:flex; flex-direction:column; transition:opacity .16s; } .tsis.pois { opacity:0; }
+  .vp .tieto { color:var(--hilja); font-size:calc(var(--v) * 21); line-height:1; } .tiedote h3 { margin:calc(var(--v) * 12) 0 calc(var(--v) * 14); font:600 calc(var(--v) * 30)/1.1 var(--kivi); white-space:nowrap; }
+  .tiedote .teksti { flex:1; min-height:0; overflow:hidden; font-size:calc(var(--v) * 23); line-height:1.32; color:#e2dacd; } .teksti.jatkuu { -webkit-mask:linear-gradient(#000 calc(100% - var(--v) * 44), transparent); mask:linear-gradient(#000 calc(100% - var(--v) * 44), transparent); }
+  .tiedote .teksti p + p { margin-top:calc(var(--v) * 9); } :is(.tiedote, .jutut) p b { font-weight:600; color:var(--luu); }
+  .tala { display:flex; justify-content:space-between; align-items:baseline; margin-top:calc(var(--v) * 10); } .vp .tiedote .rivi { height:calc(var(--v) * 44); padding:calc(var(--v) * 10) 0 0; font-size:calc(var(--v) * 27); }
+  .selaus { display:flex; align-items:baseline; gap:calc(var(--v) * 6); color:var(--hilja); font-size:calc(var(--v) * 21); } .selaus .luku { min-width:calc(var(--v) * 44); text-align:center; } .vp .nuoli { padding:0 calc(var(--v) * 14); font-size:calc(var(--v) * 42); line-height:.8; color:var(--luu); } .vp .nuoli:hover { color:var(--tuli); }
+  #menu .palsta.uutiset .sisus { width:calc(var(--s2) + var(--s3) + var(--s4)); margin-bottom:calc(var(--v) * 20); } .jutut { height:100%; overflow-y:auto; padding:calc(var(--v) * 4) calc(var(--v) * 30) calc(var(--v) * 40) 0; scrollbar-width:thin; scrollbar-color:rgba(241,234,221,.28) transparent; -webkit-mask:linear-gradient(#000 calc(100% - var(--v) * 40), transparent); mask:linear-gradient(#000 calc(100% - var(--v) * 40), transparent); }
+  .jutut article + article { margin-top:calc(var(--v) * 46); } .jutut h3 { font:600 calc(var(--v) * 30)/1.1 var(--kivi); margin-bottom:calc(var(--v) * 8); } .jutut article p:not(.tieto) { margin-top:calc(var(--v) * 12); line-height:1.36; color:#e2dacd; }
   #menu .verho { position:absolute; inset:0; background:#000; opacity:0; pointer-events:none; transition:opacity .55s ease-in; }
-  #menu.lahtee .verho { opacity:1; } #menu.lahtee :is(.palsta, .seloste) { opacity:0; transition:opacity .4s; } #menu.lahtee { pointer-events:none; }
+  #menu.lahtee .verho { opacity:1; } #menu.lahtee :is(.palsta, .seloste, .tiedote) { opacity:0; transition:opacity .4s; } #menu.lahtee { pointer-events:none; }
   body.aset-auki :is(#menu, #pause) .palsta { opacity:0; visibility:hidden; transition:opacity .16s, visibility 0s .16s; }
   /* saavutus avautuu pelissä: sama kuvake ja asettelu kuin saavutusten luettelossa */
   #ach { position:fixed; left:50%; top:calc(var(--v) * 28); z-index:26; display:grid; grid-template-columns:auto auto; column-gap:calc(var(--v) * 24); align-items:center; padding:calc(var(--v) * 22) calc(var(--v) * 44) calc(var(--v) * 24) calc(var(--v) * 34); pointer-events:none; opacity:0; transform:translate(-50%, calc(var(--v) * -24)); }
@@ -147,7 +158,7 @@
      .osa = osio, .ots = osion otsikko ja luku, .kolo = esineen ruutu, .mk ja .toim = iso ja pieni nappi, .palkki = mitta */
   .ui { --L:calc(var(--v) * 124); position:fixed; inset:0; z-index:30; touch-action:none; user-select:none; -webkit-user-select:none; }
   .ui.hidden { display:none; }
-  :is(.ui, #rune, #ach) canvas.tausta { position:absolute; z-index:-1; pointer-events:none; display:block; } .ui canvas.ic { display:block; flex:none; }
+  :is(.ui, #rune, #ach, .tiedote) canvas.tausta { position:absolute; z-index:-1; pointer-events:none; display:block; } .ui canvas.ic { display:block; flex:none; }
   .ui .osa { position:absolute; display:flex; flex-direction:column; }
   .ui .ots { flex:none; display:flex; justify-content:space-between; align-items:baseline; height:calc(var(--v) * 44); font:600 calc(var(--v) * 26)/1 var(--kivi); white-space:nowrap; } .ui .ots i { font:400 calc(var(--v) * 21)/1 var(--kirja); color:var(--hilja); }
   .ui .nm { font:600 calc(var(--v) * 26)/1.15 var(--kivi); } .ui .kd { color:var(--hilja); }
