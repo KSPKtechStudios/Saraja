@@ -2,8 +2,6 @@
 // (käyttäjän nauhoittamat, kohinaiset hiljaiset osat leikattu pois, ks. LOKI v0.30.12) on upotettu pakettiin.
 import huminaMp3 from '../assets/audio/humina.mp3';
 import napsWav from '../assets/audio/valikko_naps.wav';
-import klikkausWav from '../assets/audio/valikko_painallus.wav';   // tehty osoitusäänestä (naps): tools/tee_klikkaus.py
-import asetusWav from '../assets/audio/valikko_asetus.wav';
 import saavutusMp3 from '../assets/audio/saavutus.mp3';   // käyttäjän antama saavutusääni
 import musiikkiMp3 from '../assets/audio/valikko_musiikki.mp3';
 import reppuAukiMp3 from '../assets/audio/reppu_auki.mp3';     // käyttäjän antama pussiääni: alun hiljainen rapina
@@ -21,7 +19,7 @@ import { A, aseta, onAsetus } from './asetukset.js';
 
 // Valikon äänitasot (master 0.5 päälle). Musiikki noin -35 dBFS RMS (huiput -25), painalluksen huippu noin -16 dBFS.
 // Hover on vieno (huippu noin -25 dBFS), koska se toistuu hiirtä liikutellessa. Ks. LOKI v0.30.15-16.
-export const MENU_VOL = { music: 0.35, hover: 0.07, press: 0.2, setting: 0.2, bagOpen: 0.67, bagClose: 0.42, craft: 0.6, saw: 0.9, map: 0.17 };   // valmistus (rasahdus ja sahaus): huiput noin -12 / -9 dBFS, samaa tasoa kuin vasara ja ovi   // reppu: huiput n. -26 / -22 dBFS
+export const MENU_VOL = { music: 0.35, hover: 0.07, press: 0.17, setting: 0.17, bagOpen: 0.67, bagClose: 0.42, craft: 0.6, saw: 0.9, map: 0.17 };   // valmistus (rasahdus ja sahaus): huiput noin -12 / -9 dBFS, samaa tasoa kuin vasara ja ovi   // reppu: huiput n. -26 / -22 dBFS
 // Nyrkin iskut: 16 ääntä samassa tiedostossa 0,3 s:n välein, 0-7 tummia (elävään), 8-15 kirkkaita (myös puuhun ja kiveen)
 const ISKU = { jako: 0.3, kesto: 0.27, n: 16, kirkas: 8 };
 export class Sfx {
@@ -63,7 +61,7 @@ export class Sfx {
       this.tasot(0.001);
       this.out = this.tehV; this.muffled = false;
       this.ui = {};
-      for (const [k, bin] of [['naps', napsWav], ['vasara', vasaraWav], ['hajoaminen', hajoaminenWav], ['kartta', karttaWav], ['ovi', oviWav], ['klikkaus', klikkausWav], ['asetus', asetusWav], ['saavutus', saavutusMp3], ['reppuAuki', reppuAukiMp3], ['reppuKiinni', reppuKiinniMp3], ['valmRasahdus', valmRasahdusMp3], ['valmSaha', valmSahaMp3], ['iskut', iskutWav], ['huitaisu', huitaisuWav]]) {
+      for (const [k, bin] of [['naps', napsWav], ['vasara', vasaraWav], ['hajoaminen', hajoaminenWav], ['kartta', karttaWav], ['ovi', oviWav], ['saavutus', saavutusMp3], ['reppuAuki', reppuAukiMp3], ['reppuKiinni', reppuKiinniMp3], ['valmRasahdus', valmRasahdusMp3], ['valmSaha', valmSahaMp3], ['iskut', iskutWav], ['huitaisu', huitaisuWav]]) {
         this.ui[k] = this.ctx.decodeAudioData(bin.buffer.slice(bin.byteOffset, bin.byteOffset + bin.byteLength)).catch(() => null);
         if (['iskut', 'huitaisu', 'vasara', 'hajoaminen', 'kartta', 'ovi'].includes(k)) this.ui[k].then((b) => { this[['vasara', 'hajoaminen', 'kartta', 'ovi'].includes(k) ? k + 'B' : k] = b; });   // valmiina heti osumahetkellä
       }
@@ -75,12 +73,13 @@ export class Sfx {
   // Käyttöliittymän ääni: naps (hiiri painikkeen päälle, selaus), klikkaus (painallus), asetus (asetuksen muutos)
   // tai saavutus
   uiSound(name, vol) {
+    const matala = name === 'klikkaus' || name === 'asetus'; if (matala) name = 'naps';   // painallus on osoitusääni matalampana
     if (!this.ctx || !this.ui[name]) return;
     if (this.ctx.state === 'suspended') this.ctx.resume();
     this.ui[name].then((buf) => {
       if (!buf || this.ctx.state !== 'running') return;
       const src = this.ctx.createBufferSource(), g = this.ctx.createGain();
-      src.buffer = buf; g.gain.value = vol;
+      src.buffer = buf; g.gain.value = vol; if (matala) src.playbackRate.value = 0.68;
       src.connect(g); g.connect(this.uiV); src.start(); (this.uiG ||= {})[name] = g;
     });
   }

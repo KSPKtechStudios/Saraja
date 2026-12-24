@@ -4,7 +4,7 @@ Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytä
 
 ## [Julkaisematon]
 ### Muutettu
-- **Valikoiden äänet:** painallus ja asetuksen muutos on tehty samasta napsusta kuin osoitusääni, joten ne sopivat yhteen.
+- **Valikoiden äänet:** painallus ja asetuksen muutos ovat sama napsu kuin osoitusääni, mutta matalampana.
 
 ## [0.106.1] — 2026-12-24
 ### Muutettu
