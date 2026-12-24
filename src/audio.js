@@ -21,7 +21,7 @@ import { A, aseta, onAsetus } from './asetukset.js';
 
 // Valikon äänitasot (master 0.5 päälle). Musiikki noin -35 dBFS RMS (huiput -25), painalluksen huippu noin -16 dBFS.
 // Hover on vieno (huippu noin -25 dBFS), koska se toistuu hiirtä liikutellessa. Ks. LOKI v0.30.15-16.
-export const MENU_VOL = { music: 0.35, hover: 0.07, press: 0.24, setting: 0.45, bagOpen: 0.67, bagClose: 0.42, craft: 0.2, map: 0.17 };   // valmistus: lähteiden huiput -10/-11 dBFS -> noin -24 dBFS   // reppu: huiput n. -26 / -22 dBFS
+export const MENU_VOL = { music: 0.35, hover: 0.07, press: 0.24, setting: 0.45, bagOpen: 0.67, bagClose: 0.42, craft: 0.6, saw: 0.9, map: 0.17 };   // valmistus (rasahdus ja sahaus): huiput noin -12 / -9 dBFS, samaa tasoa kuin vasara ja ovi   // reppu: huiput n. -26 / -22 dBFS
 // Nyrkin iskut: 16 ääntä samassa tiedostossa 0,3 s:n välein, 0-7 tummia (elävään), 8-15 kirkkaita (myös puuhun ja kiveen)
 const ISKU = { jako: 0.3, kesto: 0.27, n: 16, kirkas: 8 };
 export class Sfx {
@@ -81,9 +81,10 @@ export class Sfx {
       if (!buf || this.ctx.state !== 'running') return;
       const src = this.ctx.createBufferSource(), g = this.ctx.createGain();
       src.buffer = buf; g.gain.value = vol;
-      src.connect(g); g.connect(this.uiV); src.start();
+      src.connect(g); g.connect(this.uiV); src.start(); (this.uiG ||= {})[name] = g;
     });
   }
+  uiVaiti(...nimet) { for (const n of nimet) this.uiG?.[n]?.gain.setTargetAtTime(0, this.ctx.currentTime, 0.04); }   // keskeytynyt ääni häipyy
 
   // Kartan paperi: viisi avausta (0,95 s) ja niiden perässä kolme sulkemista (0,45 s). Sama ei soi kahdesti peräkkäin.
   kartta(auki) {

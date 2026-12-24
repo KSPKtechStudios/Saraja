@@ -634,11 +634,11 @@ export class InvUI {
     const T = 2000, t0 = performance.now();
     this.making = { r, t0 };
     this.snd('klikkaus');
-    this.g.sfx.uiSound('valmRasahdus', MENU_VOL.craft); this.g.sfx.uiSound('valmSaha', MENU_VOL.craft);   // kaksi kerrosta päällekkäin
+    this.g.sfx.uiSound('valmRasahdus', MENU_VOL.craft); this.g.sfx.uiSound('valmSaha', MENU_VOL.saw);   // kaksi kerrosta päällekkäin
     this.render(true);
     const step = () => {
       if (!this.making) return;
-      if (!this.open) { this.making = null; this.btn.style.removeProperty('--p'); return; }   // reppu suljettiin: keskeytyy
+      if (!this.open) { this.making = null; this.g.sfx.uiVaiti('valmRasahdus', 'valmSaha'); this.btn.style.removeProperty('--p'); return; }   // reppu suljettiin: keskeytyy
       const p = Math.min(1, (performance.now() - t0) / T);
       this.btn.style.setProperty('--p', p.toFixed(3));
       if (p < 1) { requestAnimationFrame(step); return; }
