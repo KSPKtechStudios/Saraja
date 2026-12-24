@@ -12,7 +12,7 @@ export function ulos(b, lx, lz) { const c = Math.cos(b.rot * RAD), s = Math.sin(
 export function sisaan(b, x, z) { const c = Math.cos(b.rot * RAD), s = Math.sin(b.rot * RAD), dx = x - b.x, dz = z - b.z; return [dx * c - dz * s, dx * s + dz * c]; }
 
 const PORTAAT = { portaat: 2, portaat1: 1 }, ONPYLVAS = (id) => BP[id].kind === 'post';
-const SEINAMAINEN = (id) => !!AINE[id] || id === 'ovi';
+const SEINAMAINEN = (id) => !!AINE[id] || id === 'ovi' || id === 'portti';
 const SIVUT = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 const jaot = (h, hb) => h === hb ? [0] : [-0.5, 0.5];   // metrin pala kahden metrin palan rinnalla: kumpi puoli tahansa
 
@@ -22,7 +22,7 @@ export function ehdota(B, id, lista, kaanto = 0, katse = 0) {
   const orsiKohdalla = (x, z, y) => lista.some((q) => ORRET.has(q.id) && Math.abs(q.y - y) < 0.1 && Math.hypot(q.x - x, q.z - z) < 1.1);
   const T = kaanto * 90;
   for (const b of lista) {
-    if (BP[b.id].kind === 'item' || b.kone) continue;
+    if (BP[b.id].kind === 'item' || b.id === 'portti' && kind !== 'wall') continue;
     const hb = puolikas(b.id), lattia = LATTIAT.has(b.id), orsi = ORRET.has(b.id), pylvas = ONPYLVAS(b.id), seina = SEINAMAINEN(b.id), lape = LAPPEET.has(b.id), hs = PORTAAT[b.id];
     if (LATTIAT.has(id)) {
       if (lattia) for (const [i, k] of SIVUT) for (const j of jaot(h, hb)) lisaa(b, i ? i * (hb + h) : j, b.y, k ? k * (hb + h) : j, T);
@@ -74,7 +74,7 @@ export function ehdota(B, id, lista, kaanto = 0, katse = 0) {
       }
       if (seina || id === 'aita' && b.id === 'aita') {
         for (const i of [-1, 1]) { lisaa(b, i * (hb + h), b.y, 0, 0, w, -i); if (!kolmio) for (const k of [-1, 1]) lisaa(b, i * hb, b.y, k * h, 90, 0.05, k); }
-        if (seina) { for (const j of jaot(h, hb)) lisaa(b, j, b.y + H(b), 0, 0, w); if (hb === 1 && !kolmio) for (const k of [-1, 1]) lisaa(b, 0, b.y, k * h, 90, 0.3, k); }
+        if (seina && b.id !== 'portti') { for (const j of jaot(h, hb)) lisaa(b, j, b.y + H(b), 0, 0, w); if (hb === 1 && !kolmio) for (const k of [-1, 1]) lisaa(b, 0, b.y, k * h, 90, 0.3, k); }
       }
       if (orsi) for (const j of jaot(h, hb)) { lisaa(b, j, b.y + 0.26, 0, 0, w); if (taysi(id)) lisaa(b, j, b.y - 2, 0); }
       if (pylvas && !kolmio) for (const [i, k] of SIVUT) lisaa(b, i * h, b.y, k * h, k ? 90 : 0, 0, k ? k : -i);

@@ -17,9 +17,9 @@ import { MENU_VOL } from './audio.js';
 const PLAN = { w: 130, h: 62 };
 const PALA = 264, VALI = REUNUS * 2 + 6;                    // palojen osion leveys ja osioiden väli
 // 2D-kuvat ovat suoraan edestä; poikkeukset [kallistus, kierto]: lattiat ylhäältä, portaat ja harja sivulta, katto lappeen puolelta, laveri yläviistosta
-const KUVAKULMA = { lattia: [Math.PI / 2, 0], kivilattia: [Math.PI / 2, 0], portaat: [0, Math.PI / 2], katto: [0, Math.PI], harja: [0, Math.PI / 2], vuode: [0.6, 0] };
+const KUVAKULMA = { koysi: [0.75, 0], vakipyora: [0.25, -0.75], salpa: [0.2, -0.45], astinlauta: [0.45, -0.5], vipu: [0.2, -0.75], lattia: [Math.PI / 2, 0], kivilattia: [Math.PI / 2, 0], portaat: [0, Math.PI / 2], katto: [0, Math.PI], harja: [0, Math.PI / 2], vuode: [0.6, 0] };
 
-const NON_STRUCT = ['tyopenkki', 'arkku', 'vuode', 'nuotio'];
+const NON_STRUCT = PIECES.filter((p) => p.cat && p.id !== 'portti').map((p) => p.id);
 // kantavuus kerroksina / ulokepaloina puulaadun menetyksistä (builds.js computeStab)
 const stabOf = (p) => { const w = WOOD[pieceWood(p)], k = p.lyhyt || p.metri ? 2 : 1; return { up: Math.floor(k / w.v + 1e-6), out: Math.floor(k / w.h + 1e-6), m: 2 / k, mat: w.name }; };
 const fmt = (v) => v.toFixed(1).replace('.', ',');
@@ -212,7 +212,7 @@ export class BuildUI {
     // tekninen kortti
     const D = this.det, struct = !NON_STRUCT.includes(p.id), S = stabOf(p), P = planOf(p.id);
     D.nm.textContent = p.name; linjaan(D.nm);
-    D.sub.textContent = `${struct ? S.mat : 'Kaluste, ' + S.mat.toLowerCase()}. Koko ${fmt(P.hi.x - P.lo.x)} × ${fmt(P.hi.z - P.lo.z)} × ${fmt(P.hi.y - P.lo.y)} m.`;
+    D.sub.textContent = `${struct ? S.mat : (p.cat === 2 ? 'Kone, ' : 'Kaluste, ') + S.mat.toLowerCase()}. Koko ${fmt(P.hi.x - P.lo.x)} × ${fmt(P.hi.z - P.lo.z)} × ${fmt(P.hi.y - P.lo.y)} m.`;
     this.drawPlan(p.id);
     this.mitta.style.display = toinenPituus(p.id) ? '' : 'none'; this.mitat2.forEach((b) => cls(b, 'on', !!p.lyhyt === (b.dataset.p === '1')));
     cls(D.pv, 'm3d', this.view);

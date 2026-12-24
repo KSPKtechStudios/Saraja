@@ -221,7 +221,7 @@ class Game {
       removed: [...this.world.removed], cracked: [...this.world.cracked], fires: this.campfires.list.map((f) => [f.x, f.z, f.y, Math.round(f.fuel)]),
       awake: this.world.seitas.filter((s) => s.awake).map((s) => s.god.id),
       t: this.sky.t, day: this.sky.day, respawn: this.respawn, won: this.won,
-      buffs: (p.buffs || []).map((b) => [b.k, Math.round(b.t)]), markers: this.map?.markers || [], builds: this.builds?.toJSON() || [],
+      buffs: (p.buffs || []).map((b) => [b.k, Math.round(b.t)]), markers: this.map?.markers || [], builds: this.builds?.toJSON() || [], koneet: this.builds?.koneet.toJSON(),
       valve: [this.valvottaja?.valve || 0, this.valvottaja?.ohi || 0],
       drops: this.drops?.toJSON() || [], stash: [...(this.maahiset?.stash || []), ...(this.maahiset?.list || []).flatMap((m) => m.loot || [])],
     };
@@ -275,7 +275,7 @@ class Game {
     this.map ||= new GameMap(this);
     this.map.load(save?.markers);
     this.minimap ||= new MiniMap(this, fxIcon);
-    this.builds?.clear(); this.builds = new BuildSystem(this); this.builds.load(save?.builds);
+    this.builds?.clear(); this.builds = new BuildSystem(this); this.builds.load(save?.builds); this.builds.koneet.load(save?.koneet);
     this.campfires = new Campfires(this.scene, this.world, this.particles);
     this.campfires.grass = this.grass; this.grass.fires = this.campfires;
     this.inv = new Inventory();

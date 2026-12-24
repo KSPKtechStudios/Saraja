@@ -44,6 +44,14 @@ export const PIECES = [
   { id: 'arkku', cat: 1, name: 'Arkku', cost: { jalopuu: 3, puu: 5 }, desc: 'Tukeva arkku kaikelle, mitä ei jaksa kantaa mukana.', spec: { saa: 2, luja: 3, ika: 'Pitkä' } },
   { id: 'vuode', cat: 1, name: 'Laveri', cost: { puu: 8 }, desc: 'Olkia lautojen päällä. Kovassa väsymyksessä melkein pehmeä.', spec: { saa: 1, luja: 2, ika: 'Kohtalainen' } },
   { id: 'nuotio', cat: 1, name: 'Nuotio', cost: { puu: 5, kivi: 3 }, desc: 'Lämmin, valoisa ja hiisien inhoama. Palaa yhden yön, jos puita riittää.', spec: { saa: 3, luja: 4, ika: 'Pitkä' } },
+  { id: 'koysi', cat: 2, name: 'Köysi', cost: { tuohi: 1 }, desc: 'Tuohesta punottu. Yhdistää kaksi konetta: kun toinen vetää, toinen antaa periksi.', spec: { saa: 3, luja: 2, ika: 'Pitkä' } },
+  { id: 'vakipyora', cat: 2, name: 'Väkipyörä', cost: { puu: 2 }, desc: 'Kääntää köyden suunnan. Kiinnittyy seinään, pylvääseen tai orren alle.', spec: { saa: 3, luja: 3, ika: 'Pitkä' } },
+  { id: 'vipu', cat: 2, name: 'Vipu', cost: { puu: 3 }, desc: 'Vetää köyttä 50 kilon voimalla ja jää siihen asentoon, johon sen jättää.', spec: { saa: 3, luja: 3, ika: 'Pitkä' } },
+  { id: 'astinlauta', cat: 2, name: 'Astinlauta', cost: { puu: 3 }, desc: 'Vetää köydestä, kun joku astuu päälle. Kivillä säädetään, kuka painaa tarpeeksi.', spec: { saa: 2, luja: 3, ika: 'Pitkä' } },
+  { id: 'kivikori', cat: 2, name: 'Kivikori', cost: { puu: 3 }, desc: 'Vastapaino. Tyhjänä viisi kiloa, ja jokainen kivi tuo kymmenen lisää.', spec: { saa: 3, luja: 2, ika: 'Pitkä' } },
+  { id: 'salpa', cat: 2, name: 'Salpa', cost: { puu: 2 }, desc: 'Pitää nostetun painon ylhäällä, kunnes toinen köysi vetää kielen syrjään.', spec: { saa: 3, luja: 3, ika: 'Pitkä' } },
+  { id: 'portti', cat: 2, name: 'Nostoportti', cost: { puu: 8 }, desc: 'Neljäkymmentä kiloa riukua. Kivillä siitä tulee raskaampi nostaa.', spec: { kanto: 300, saa: 3, luja: 4, ika: 'Pitkä' } },
+  { id: 'tukki', cat: 2, name: 'Pudotustukki', cost: { puu: 9 }, desc: 'Odottaa kärsivällisesti kahden metrin korkeudessa. Ei erota ystävää vihollisesta.', spec: { saa: 3, luja: 4, ika: 'Pitkä' } },
 ];
 // Lyhyet versiot (1 m) samoista paloista: tunnus on pitkän palan tunnus + 1. Valikossa ne ovat samassa kortissa pituusvalinnan takana.
 for (const [id, name] of [['lattia', 'Pieni lankkulattia'], ['kivilattia', 'Pieni kiveys'], ['portaat', 'Lyhyet portaat'], ['pylvas', 'Lyhyt tukipylväs'], ['palkki', 'Lyhyt orsi'], ['honkapylvas', 'Lyhyt honkapylväs'],

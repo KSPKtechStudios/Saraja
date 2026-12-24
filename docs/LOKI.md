@@ -2,6 +2,11 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
+## 2026-12-24 — Rakentaminen uusiksi ja ensimmäiset koneet (julkaisematta, ohjeet 446-448)
+- **Kiinnittyminen (`src/liitos.js`):** ruudukko poistui. Jokainen pala ehdottaa liitoskohtia omasta paikastaan ja suunnastaan, ja paras valitaan tähtäyksen mukaan. Lattian samaan tasoon osuminen: tasaisella ja loivalla 100 %, rinteessä 95 % (ennen 0-5 %).
+- **Koneet:** `src/koneverkko.js` laskee köysiverkon tasapainon (suurin yhteisvoima, saman köyden laitteista vain yksi vetää), `src/koneet.js` hoitaa laitteet, köydet, HUD-rivin ja tallennuksen, `src/konemallit.js` mallit. Köysi maksaa yhden tuohen ja yltää 12 metriä.
+- **Testattu:** JA, TAI, EI, salvan muisti, kynnysarvo, pudotustukin vahinko, portin törmäys, purettu tuki, tallennus. 300 palan talossa rakennuskuva vie 3,4 ms.
+
 ## 2026-12-24 — Askeleet hiljemmalle ja loiskahdukset (v0.111.1, ohjeet 444-445)
 - Askelten voimakkuuskäyrä muotoillaan yhdeksi osumaksi (`pehmea()`, `tools/leikkaa_askeleet.py`): nauhojen kantapää-päkiä kuulosti kahdelta askeleelta. Tasot noin kolmasosaan.
 - Loiskahdus pinnan ylityksestä (`pinta()`, `src/askeleet.js`), voimakas ääni yli 6,2 m/s ja yli 0,6 m vedessä. Roiske syvään hypätessä heti (`src/waterfx.js`).

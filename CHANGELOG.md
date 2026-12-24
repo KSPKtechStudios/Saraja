@@ -2,6 +2,18 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
+## [Julkaisematon]
+### Lisätty
+- **Koneet:** rakennusvalikossa on uusi osasto Mekaniikka. Siinä ovat köysi, väkipyörä, vipu, astinlauta, kivikori, salpa, nostoportti ja pudotustukki.
+- **Painot:** koneet vetävät toisiaan köydellä, ja raskaampi puoli voittaa. Porttiin, koriin ja astinlautaan voi lisätä kiviä.
+- **Pudotustukki:** putoaa, kun sen köydestä vedetään, ja satuttaa kaikkia alla olevia. Myös sinua.
+
+### Muutettu
+- **Rakentaminen:** palat kiinnittyvät naapuriin sen omassa korkeudessa ja suunnassa. Lattiat asettuvat samaan tasoon, ja talon voi rakentaa mihin kulmaan tahansa.
+- **Rinteet:** lattian alle tulee nurkkakivet, kun maa viettää.
+- **Rakennusvalikko:** osastot ovat nyt Rakennuspalat, Kalusteet ja Mekaniikka.
+- **Rakennusasetukset:** kiinnittyminen, kiertoaskel ja kantavuusvärit ovat omassa pienessä ikkunassaan, joka avautuu pikanäppäimellä. Toinen uusi näppäin vaihtaa palan seuraavaan sopivaan kohtaan.
+
 ## [0.111.1] — 2026-12-24
 ### Lisätty
 - **Veteen hyppy:** loiskahdus kuuluu, kun osut pintaan. Kovalla vauhdilla syvään hypätessä ääni on voimakkaampi.

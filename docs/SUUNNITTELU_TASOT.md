@@ -533,7 +533,7 @@ Kuu on kalevalainen tulkinta: kultainen tai hopeinen, "kumottava" elävä kiekko
 - **[PÄÄTETTY]** Ei erillistä ikkunaa kuvan päälle. Uutinen vuorottelee kuvan tekstin kanssa oikeassa yläkulmassa, ja valikossa on rivi Uutiset. Päivitykset tulevat itsestään muutoslokista. Kirjoitukset ja ilmoitukset kirjoitetaan käsin tiedostoon `src/valikko/uutiset.md`.
 
 ## Rakentamisen uudistus (ohje 446)
-**[EHDOTUS]** Odottaa käyttäjän hyväksyntää.
+**[PÄÄTETTY]** Hyväksytty ohjeessa 448. Kiinnittyminen ja rakennusasetusten ikkuna ovat pelissä, tarkkuustyökalut (haamun lukitus, siirto nuolilla, rivin veto, kumoaminen) puuttuvat.
 
 **Mitattu nykytilanne (v0.111.1):** pelaaja seisoo lattian vieressä ja tähtää yli viereiseen ruutuun. Uusi lattia osuu samaan tasoon 0–5 % tähtäyksistä. Muuten se menee vanhan päälle, väärälle korkeudelle tai toiseen ruutuun.
 - Korkeus otetaan maastosta joka palalle erikseen (`snap()`, src/builds.js), ellei tähtäin osu vanhan lattian 20 cm korkeaan kylkeen.
@@ -560,7 +560,7 @@ Kuu on kalevalainen tulkinta: kultainen tai hopeinen, "kumottava" elävä kiekko
 - Tekniikka: talo liikkuu siirtämällä vaiheen 1 runkoa, joten vaihe 1 on tämän pohja.
 
 ## Koneet (ohje 447)
-**[EHDOTUS]** Redstonen kaltainen rakentelu ilman sähköä ja taikaa. Kaikki toimii vedolla, pyörityksellä ja painolla, ja toiminnan näkee koneesta.
+**[PÄÄTETTY]** (ohje 448; tekojärjestyksen kohta 1 on pelissä) Redstonen kaltainen rakentelu ilman sähköä ja taikaa. Kaikki toimii vedolla, pyörityksellä ja painolla, ja toiminnan näkee koneesta.
 
 **Kaksi voimaa**
 - **Veto** kulkee köyttä pitkin: köysi on kireällä tai löysällä, ja siinä vaikuttaa kiloja. Väkipyörä kääntää suunnan, ja taljapyörä kaksinkertaistaa voiman puolella matkalla.
@@ -587,3 +587,6 @@ Kuu on kalevalainen tulkinta: kultainen tai hopeinen, "kumottava" elävä kiekko
 3. Tuulimylly, sadeastia, koho, saha, mylly ja heittovipu.
 
 **Heräävä talo ja koneet:** kantojalat ovat koneen osia ja talon haltija on moottori, joka pyörittää akselia. Pelaaja rakentaa voimansiirron itse, joten askellus riippuu rattaista.
+
+**Voimat pelissä (kohta 1):** vipu 50 kg, pelaaja astinlaudalla 80, hiisi 110, susi 40, maahinen 30, jänis 4. Nostoportti 40 kg, kivikori 5 kg, jokainen säätökivi 10 kg. Astinlaudan kivet vähentävät sen vetoa.
+**Rakennusvalikon osastot (ohje 448):** Rakennuspalat, Kalusteet (arkut, vuoteet, nuotio, työpisteet) ja Mekaniikka (kaikki koneet).
