@@ -386,6 +386,42 @@ Kuu on kalevalainen tulkinta: kultainen tai hopeinen, "kumottava" elävä kiekko
 - Jonossa: kirveiden taisteluisku, sarvikuokka, keihäs, jousi.
 - Torjunta-asennot ovat taulukossa `GUARDS` (`src/axe.js`), iskun kesto ja kestävyys taulukossa `WEAPONS` (`src/inventory.js`, `t` ja `st`).
 
+## Taistelu-uudistus (ohje 422, EHDOTUS, ei vielä hyväksytty)
+**Tavoite:** peli tottelee painallusta heti, ja jokaisesta vihollisesta näkee, milloin suojata ja milloin lyödä. Taistelu saa olla vaarallista, mutta ei kankeaa.
+
+**Mitattu nykytila (v0.107.1, 60 kuvaa/s, testipenkki `tahti.cjs`)**
+- Painallus katoaa, jos se tulee kesken iskun, horjahduksen tai väistön. Tämä koskee lyöntiä ja väistöä kaikilla aseilla.
+- Suojan saa ylös vasta iskun jälkeen: puumiekka 0,57 s, nuija 0,70 s, kirves 1,00 s. Suden purema osuu 0,58 s hyökkäyksen alusta.
+- Susi on purtuaan paikallaan noin 0,5 s ja juoksee sitten 1,2-2,2 s ajan 4,6 m/s poispäin. Pelaaja kävelee 3,2 m/s ja lyödessä 1,6 m/s. Nuijan osuma tulee 0,40 s ja kirveen 0,58 s kohdalla.
+- Kestävyys loppuu, kun lyönti on pohjassa: puumiekka 5 osumaa (85 vahinkoa), nuija 4 (100). Susi kestää 84 ja hiisi 120, eli hiisi ei kaadu yhdellä kestävyydellä kummallakaan. Täysi palautuminen kestää noin 7 s.
+- Osuma ei pysäytä eikä horjauta vihollista (ohje 326), joten lyönti ei tunnu miltään.
+
+**Vaihe 1: ohjaus**
+- Painallusjono 0,25 s: lyönti, suoja ja väistö toteutuvat heti, kun se on mahdollista.
+- Iskun alkunoston (ennen kuin ase lähtee eteen) voi perua suojaan tai väistöön. Osuman jälkeen suoja ja väistö katkaisevat palautuksen. Itse iskua ei voi perua, joten ajoituksella on yhä väliä.
+- Lyönti kääntyy lähimpään viholliseen, jos se on enintään noin 35 astetta sivussa ja lähes ulottuvilla. Lyödessä voi astua (vauhti 50 % -> 75 %).
+- Asetus "Tähtäysapu" päälle ja pois.
+
+**Vaihe 2: kestävyys ja huti**
+- Osumien hinta ei enää kasva sarjassa; huti maksaa enemmän kuin osuma. Tavoite: täydellä kestävyydellä kaataa yhden suden ja jää varaa kahteen väistöön.
+- Palautuminen alkaa 0,7 s kuluttua (nyt 1,3 s). Onnistunut torjunta antaa kestävyyttä takaisin.
+- Huti: lyhyempi horjahdus, jonka voi katkaista väistöllä.
+
+**Vaihe 3: viholliset**
+- Jokaisella hyökkäyksellä on kolme osaa: ennakko (näkyvä ja kuuluva), isku ja selvä aukko. Aukko on aina niin pitkä, että hitainkin ase ehtii osua kerran.
+- Susi: 1 s aukko ohi menneen pureman jälkeen, perääntyy hitaammin ja lyhyemmin. Hiisi: maahan lyönti jättää 1,4 s aukon.
+- Horjahdusmittari: kevyt osuma nytkäyttää, ja muutama osuma peräkkäin tai raskas ase horjauttaa hetkeksi. Aloitettu hyökkäys ei keskeydy kevyestä osumasta. Muuttaa ohjetta 326.
+- Vain yksi hyökkää kerrallaan (sudet jo nyt), ja selän takaa tuleva hyökkäys kuuluu aina.
+
+**Vaihe 4: osuman tuntu ja animaatiot**
+- Osumapysäys 0,04-0,09 s aseen painon mukaan, pieni kameran tärähdys (asetus pois päältä), vihollisen nytkähdys iskun suuntaan ja aseen kimmahdus.
+- Iskun painotus: pidempi ennakko ja nopea veto samassa kokonaisajassa. Vartalo ja askel mukaan.
+- Jokaiselle aseelle oma osumaääni, kun äänitiedostot saadaan.
+
+**Vaihe 5: aseiden erot** säädetään vasta, kun perusta on kokeiltu. Neljä mittaria ja valtit pysyvät.
+
+**Järjestys:** vaiheet 1 ja 2 ensin yhtenä testiversiona (ohjaus on suurin vika), sitten 3 ja 4 susi edellä, hiisi, maahinen ja Valvottaja perässä.
+
 ## Taistelu: sarja ja huti (ohje 324)
 - **Sarja väsyttää:** perättäisten osumien hinta kasvaa kertoimilla 1 / 1,4 / 1,9 / 2,5 / 3,2 (`COMBO_ST`). Sarja nollautuu, kun edellisestä osumasta on 1,2 s. Koskee nuijaa, puukkoa, soihtua ja nyrkkiä. Kirveillä ja muilla hitailla esineillä hinta on tasainen.
 - **Huti horjauttaa:** sarja katkeaa, ylävartalo jatkaa iskun mukana mutta hahmo pysyy paikallaan (ohje 348), eikä voi lyödä eikä juosta. Kesto `WEAPONS.huti` (0,35-0,6 s), ja kesken sarjan enintään 0,12 s lisää. Suojan saa nostettua, kun horjahduksesta on mennyt 60 %.

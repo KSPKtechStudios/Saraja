@@ -839,3 +839,4 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
 419. "Julkaise vaan mutta tuo uutisikkuna ei kyl voi olla tossa, katso vielä löydätkö sille fiksuu paikkaa vai joutuuko se kätkeä menuihin"
 420. (kuva päävalikosta 1080p-näytöllä) "nyt perus 1080p näytöllä tekstit onki jo melkee liian suuria, kuinkas ratkaisis"
 421. (kuva kilvestä oikeassa kädessä) "ukon käsi pitelee kilpee suht erikoisesti"
+422. "Mää haluaisin että sää nyt oikee kertoisit ja tekisit suunnitelman tollasesta suuresta pvp päivityksestä ja miten noi taistelumrkaniikat toimii, animaatiot on sillee suht ok mutta taisteleminen on tällä hetkellä pelissä tosi kankeaa eikä mitenkää helpooo tai mukavaa. Mikähän mättää, laiskat animaatiot ja usein tosi vikkelät mobit?"
