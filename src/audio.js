@@ -2,8 +2,8 @@
 // (käyttäjän nauhoittamat, kohinaiset hiljaiset osat leikattu pois, ks. LOKI v0.30.12) on upotettu pakettiin.
 import huminaMp3 from '../assets/audio/humina.mp3';
 import napsWav from '../assets/audio/valikko_naps.wav';
-import klikkausWav from '../assets/audio/valikko_klikkaus.wav';   // käyttäjän valitsema "Soft plastic click 4" (v0.30.24)
-import asetusWav from '../assets/audio/asetus.wav';   // lesiakower / Pixabay, "Minimalist Button Hover" (399749)
+import klikkausWav from '../assets/audio/valikko_painallus.wav';   // tehty osoitusäänestä (naps): tools/tee_klikkaus.py
+import asetusWav from '../assets/audio/valikko_asetus.wav';
 import saavutusMp3 from '../assets/audio/saavutus.mp3';   // käyttäjän antama saavutusääni
 import musiikkiMp3 from '../assets/audio/valikko_musiikki.mp3';
 import reppuAukiMp3 from '../assets/audio/reppu_auki.mp3';     // käyttäjän antama pussiääni: alun hiljainen rapina
@@ -21,7 +21,7 @@ import { A, aseta, onAsetus } from './asetukset.js';
 
 // Valikon äänitasot (master 0.5 päälle). Musiikki noin -35 dBFS RMS (huiput -25), painalluksen huippu noin -16 dBFS.
 // Hover on vieno (huippu noin -25 dBFS), koska se toistuu hiirtä liikutellessa. Ks. LOKI v0.30.15-16.
-export const MENU_VOL = { music: 0.35, hover: 0.07, press: 0.24, setting: 0.45, bagOpen: 0.67, bagClose: 0.42, craft: 0.6, saw: 0.9, map: 0.17 };   // valmistus (rasahdus ja sahaus): huiput noin -12 / -9 dBFS, samaa tasoa kuin vasara ja ovi   // reppu: huiput n. -26 / -22 dBFS
+export const MENU_VOL = { music: 0.35, hover: 0.07, press: 0.2, setting: 0.2, bagOpen: 0.67, bagClose: 0.42, craft: 0.6, saw: 0.9, map: 0.17 };   // valmistus (rasahdus ja sahaus): huiput noin -12 / -9 dBFS, samaa tasoa kuin vasara ja ovi   // reppu: huiput n. -26 / -22 dBFS
 // Nyrkin iskut: 16 ääntä samassa tiedostossa 0,3 s:n välein, 0-7 tummia (elävään), 8-15 kirkkaita (myös puuhun ja kiveen)
 const ISKU = { jako: 0.3, kesto: 0.27, n: 16, kirkas: 8 };
 export class Sfx {
