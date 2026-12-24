@@ -44,7 +44,7 @@
 - [x] Siemenellä generoitava iso maailma, laajat biomit ja taskut (v0.26)
 - [x] Joet maailmaan (v0.28)
 - [x] Valikon Saavutukset-sivu (Kuvastudion tilalle, v0.30.19)
-- [ ] Pelin tekijöiden nimet Tekijät-sivulle (sivu on valmis, `src/valikko/Valikko.jsx`: `TEKIJAT`)
+- [ ] Pelin tekijöiden nimet Tekijät-sivulle (sivu on valmis, `src/valikko/valikko.js`: `TEKIJAT`)
 - [ ] Lisää saavutuksia (nyt vain Tervetuloa)
 - [ ] Jokiveden virtaus (nyt vesi on tyyntä myös joissa)
 - [x] Pelaajalle luustoanimaatio ja fotoskannattu pohjamalli (v0.10)

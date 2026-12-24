@@ -2,20 +2,26 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
-## 2026-12-24 — Päävalikon uusi ulkoasu (julkaisematon, ohje 365)
-- `src/valikko/`: päävalikko on nyt React-koodia ja tyylit Tailwindia. `index.jsx` = `Menu`-luokka (tausta, äänet, yhteys peliin), `Valikko.jsx` = näkymät ja näppäimet, `savu.js` = savun reuna ja hiillos, `kuvat.js` = taustakuvien esitys, `ikonit.jsx` = 24 x 24 -kuvakkeet merkkiriveinä.
-- Kokoaminen: `tools/koonti.mjs` on yhteinen pelille ja kuvausstudiolle. Tailwindin luokat rajataan `#menu`-elementtiin eikä sen perusnollausta oteta mukaan, joten pelin muu käyttöliittymä ei muutu. Tiedosto kasvoi noin 270 kt (React ja JetBrains Mono).
-- Savu: neljä tasaista läpikuultavaa kerrosta, joiden rajat ovat kapeaa rasteria. Ensimmäinen versio oli pelkkää rasteria, ja se näytti vaalealla kuvalla kankaalta ja söi logon loppua. Piirto vie noin 2 ms kymmenen kertaa sekunnissa. Leveillä sivuilla savu siirtyy oikealle, ja asetusten ajaksi se väistyy.
-- Mitat ovat `--spacing`-yksikön kerrannaisia, joten valikko on samannäköinen 720p:stä 4K:hon. Tekstikoot ovat `@theme inline` -lohkossa: muuten ne lasketaan sivun juuressa eivätkä seuraa näyttöä.
+## 2026-12-24 — Päävalikon uusi ulkoasu (julkaisematon, ohjeet 365-366)
+- Ensimmäinen versio (React, Tailwind, savun reuna, tietopalkit) hylättiin: liian sekava, eikä kuva näkynyt sen läpi. Kirjastot ja JetBrains Mono poistettiin. Valikko on taas tavallista JavaScriptiä.
+- `src/valikko/valikko.js` = `Menu`-luokka ja näkymät (alku, uusi tarina, saavutukset, tekijät, hyvästi). `lista.js` = valintalista, jota käyttävät päävalikko ja tauko. `liekki.js` = valinnan pikseliliekki. `ikonit.js` = saavutusten 24 x 24 -kuvakkeet. `kuvat.js` = taustakuvien esitys. `maisema.js` = elävä kuva.
+- Elävä kuva: kuva otetaan pelistä kerroksina, ja varjostin laskee jokaisen pisteen paikan syvyyskartan avulla, joten valikon kamera liikkuu oikeasti kuvan sisällä. Vedessä on pelin omat aallot, ja liekit, savu, kipinät ja kurkiaura ovat pelin omia olioita samassa tilassa.
+- Hahmot ovat omia tasojaan. Ensimmäisessä versiossa hahmo oli osa taustakuvaa: sen reuna oli rosoinen, ja sen takaa paljastunut kohta piti arvata naapureista. Nyt studio kuvaa taustan ilman hahmoa (varjo ja peilikuva jäävät) ja hahmon erikseen pehmein reunoin.
+- Tekstin alla kuva tummenee vasemmasta reunasta, mutta ei koskaan peity. Varjostus on kuvan varjostimessa (`VARJOT`), ja se vaihtuu näkymän mukaan.
+- Mitat ovat CSS-muuttujan `--v` kerrannaisia (1 px, kun ikkuna on 1080p), joten valikko on samannäköinen 720p:stä 4K:hon. `--px` on yksi pikselitaiteen pikseli kokonaisina näytön pikseleinä.
+- Asetukset (`asetusui.js`) ja tauko (`ui.js`) käyttävät samoja tyylejä (`.vp`). Pelin päällä vasen reuna tummenee, ja peli näkyy koko ajan.
+- Valikko piirtää enintään 1440 riviä. Jos kone ei ehdi, tarkkuus laskee itsestään (`piirra`). Maailma rakentuu valikon aikana 3,5 ms:n paloissa (`world.rauhassa`), jotta kuva liikkuu tasaisesti.
+- Tauolta päävalikkoon: `game.valikkoon()` tallentaa, ja maailma jää muistiin. Aika, sää ja nuotiot seisovat, eivätkä maailman äänet kuulu.
 - Uusi tarina: jos tallennus on olemassa, valmiiksi valittuna on Takaisin, jotta vanha tarina ei katoa Enteriä naputtamalla. Siemen annetaan `game.start(false, siemen)`.
 - Tekijät-sivulla on nyt lisenssien vaatimat maininnat (peuran ja jäniksen mallit). Pelin tekijöiden nimet puuttuvat vielä.
-- Tauko ja asetusvalikko ovat edelleen vanhan ulkoasun väreissä.
+- Huomattu: seitakiven riimut ovat pelissä osin kiven sisällä (`makeSeitas`, `world.js`). Kuvassa ne on piilotettu, pelissä ei korjattu.
 
 ## 2026-12-23 — Menukuvat pelin sisältä (julkaisematon, ohjeet 362-364)
-- `tools/menukuvat/`: kuvausstudio. `studio.js` avaa koko pelin ja lisää lavastuksen (`S`), `apurit.js` asettelee eläimet, asennot, valot ja sään, ja `kohtaukset/*.js` ovat valmiit kuvat. `node tools/menukuvat/kuvaa.mjs [nimi ...]` tekee kuvat uudestaan (noin 15 s kuvaa kohden).
+- `tools/menukuvat/`: kuvausstudio. `studio.js` avaa koko pelin ja lisää lavastuksen (`S`), `apurit.js` asettelee eläimet, asennot, valot ja sään, ja `kohtaukset/*.js` ovat valmiit kuvat. `node tools/menukuvat/kuvaa.mjs [nimi ...]` tekee kuvat uudestaan (noin 2 min kohtausta kohden).
+- `kerrokset.js` ottaa jokaisesta kohtauksesta maiseman, syvyyden, taivaan, tulen valon, salaman, tuulen liikkeen ja hahmot, ja `kokoa.py` (Pillow ja numpy) pakkaa ne tiedostoiksi `assets/menu/<nimi>*.webp` ja `<nimi>.json`. Tiedostojen sisältö on kerrottu `kokoa.py`:n alussa.
 - Jokainen kohtaus kuvataan puhtaalta sivulta. Samalla sivulla peräkkäin otetuissa kuvissa edellisen myrsky näkyi seuraavan veden värissä.
 - Piirtoetäisyys on studiossa noin 900 m kameran suuntaan (pelissä enintään 340 m), joten metsä jatkuu horisonttiin asti. Peliin tämä ei vaikuta.
-- Kuvat piirretään 2560 x 1440 ja pienennetään 1920 x 1080:een. Tapahtumat ovat oikealla, koska valikko on vasemmalla.
+- Kuvat ovat 2560 x 1440, ja joka reunassa on 9 % varaa kameran liikkeelle. Tapahtumat ovat oikealla, koska valikko on vasemmalla.
 - Pirtin päätykolmiot ja nurkkien hirrenpäät on koottu pelin palkeista vain kuvaa varten: rakennusvalikossa ei ole päätypalaa.
 - Vanhat viisi kuvaa ja niiden lähteet ovat yhä `assets/menu`-kansiossa, mutta ne eivät ole enää pelissä mukana.
 

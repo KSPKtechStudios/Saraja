@@ -133,8 +133,8 @@ class Game {
   // (mobiilissa enintään 1,5×: puhelimen 3× tiheys kolminkertaistaisi työn ilman näkyvää hyötyä pienellä näytöllä)
   // resScale: automaattinen piirtotarkkuus (adaptRes), 0,5-1; tarkkuus ja pikselikoko tulevat asetuksista
   get pikselisuhde() { return Math.min(devicePixelRatio || 1, this.input?.touch ? 1.5 : 2) * AS.tarkkuus / 100 / AS.pikselit * (this.resScale || 1); }
-  // Päävalikko piirtää oman kuvansa pelin tilalle heti, kun käynnistysruutu väistyy
-  get valikossa() { return this.state === 'menu' && this.bootFrames === -1; }
+  // Päävalikko piirtää oman kuvansa pelin tilalle siitä, kun käynnistysruutu väistyy, siihen, kun latausnäyttö peittää sen
+  get valikossa() { return !!this.menu?.active && this.bootFrames === -1; }
 
   resize() {
     const w = innerWidth, h = innerHeight, v = this.valikossa;
@@ -1557,9 +1557,9 @@ class Game {
       if (e.t <= 0) { this.scene.remove(e.obj); e.obj.geometry.dispose(); this.effects.splice(i, 1); }
     }
     this.post.focus = this.curDist;
-    if (this.state === 'intro' && this.introCover) { inp.endFrame(); return; }   // video peittää: ei piirretä
     // päävalikko: maailma latautuu taustalla, ja ruudulle piirtyy valikon elävä kuva
     if (this.valikossa || (this.state === 'menu' && this.bootFrames > 4)) { if (this.valikossa) this.menu.piirra(dt, rawDt); inp.endFrame(); return; }
+    if (this.state === 'intro' && this.introCover) { inp.endFrame(); return; }   // video peittää: ei piirretä
     this.renderer.toneMappingExposure = this.exposure * AS.kirkkaus / 100;
     if (this.quality) {
       try { this.post.render(this.scene, this.camera, this.sky); this.renderStats = this.post.sceneTris; }

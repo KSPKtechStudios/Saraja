@@ -6,7 +6,7 @@ const sd=g.sky.sunDir, L=Math.hypot(sd.x,sd.z), ux=sd.x/L, uz=sd.z/L, d=8.2;
 const P=[mx-ux*d,0,mz-uz*d]; P[1]=Math.max(S.maa(P[0],P[2])+0.75,0.75);
 S.kaista([P[0]-1,0,P[2]],[mx+ux*60,0,mz+uz*60],6,26); S.raivaa(i=>Math.hypot(i.x-P[0],i.z-P[2])<4);
 g.player.model.root.visible=false;
-S.elain('hirvi',mx,mz,Math.atan2(uz,-ux)+0.42,{sarvet:1,tila:'alert',katse:[mx+uz*30-ux*14,mz-ux*30-uz*14],koko:1.42}).group.traverse(o=>{ if(o.material){ o.material.side=2; o.material.needsUpdate=true; } });   // korvan juuressa on mallissa rako
+const hirvi=S.elain('hirvi',mx,mz,Math.atan2(uz,-ux)+0.42,{sarvet:1,tila:'alert',katse:[mx+uz*30-ux*14,mz-ux*30-uz*14],koko:1.42}).group; S.hahmot=[[hirvi]]; hirvi.traverse(o=>{ if(o.material){ o.material.side=2; o.material.needsUpdate=true; } });   // korvan juuressa on mallissa rako
 S.eiPylvasta=1; S.taivas(s=>{ s.uniforms.hor.value.setRGB(.42,.115,.042); s.uniforms.top.value.setRGB(.014,.037,.155); s.fogColor.setRGB(.10,.07,.12); s.fogSun.setRGB(.45,.14,.05); s.hemi.intensity*=1.4; });
 g.exposure=.47; S.valo('kohde',0xff8a3a,240,[mx+ux*9,5.0,mz+uz*9],{K:[mx,1.6,mz],kulma:.5,d:30});
 const s=3.4; S.kamera(P,[mx+uz*s,2.15,mz-ux*s],46);

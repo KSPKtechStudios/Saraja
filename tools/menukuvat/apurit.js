@@ -3,7 +3,7 @@ S.tyhja = () => {   // edellinen kohtaus pois, seitojen valokeilat piiloon
   for (const s of g.world.seitas) if (s.beam) s.beam.material.opacity = 0;
   S.valotPois(); g.animals.clear(); g.wolves.clear(); g.hiisi.clearAll(); g.birds.clear(); g.maahiset.clear(); g.hares.clear(); g.wild.clear(); g.builds.clear();
   for (const f of [...g.campfires.list]) { g.scene.remove(f.group); } g.campfires.list.length = 0;
-  for (const o of S.osat || []) g.scene.remove(o); S.osat = []; g.camHook = null; g.exposure = 1.05;
+  for (const o of S.osat || []) g.scene.remove(o); S.osat = []; S.hahmot = []; g.camHook = null; g.exposure = 1.05;
   g.animals.spawnT = g.hares.spawnT = g.wild.spawnT = 1e9; g.dev.noFoes = false; g.hiisi.spawnT = 1e9; g.wolves.gap = 1e9; g.sky.day = 1; g.sky.aur = null; g.sky.auroraBoost = 0;
   S.tf = null; S.dof?.(false); g.input.keys.clear(); g.input.lmb = g.input.rmb = false; g.player.model.root.visible = true;
 };

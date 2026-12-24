@@ -1,6 +1,7 @@
-// Päävalikon elävä tausta. Kuva on otettu pelin sisältä kerroksina (tools/menukuvat): maisema, tulen valo, syvyys ja taivas.
-// Syvyyskartan avulla valikon kamera liikkuu kuvan sisällä: lähellä oleva siirtyy enemmän kuin kaukainen. Vesi, tuuli, pilvet,
-// tähdet, sade ja tulen valo elävät varjostimessa. Liekit, savu ja kipinät ovat pelin omia, samassa kolmiulotteisessa tilassa.
+// Päävalikon elävä tausta. Kuva on otettu pelin sisältä kerroksina (tools/menukuvat): maisema, hahmot, tulen valo, syvyys ja taivas.
+// Syvyyskartan avulla valikon kamera liikkuu kuvan sisällä: lähellä oleva siirtyy enemmän kuin kaukainen. Hahmot ovat omia tasojaan
+// samassa kolmiulotteisessa tilassa, ja niiden takana on oikea maisema. Vesi, tuuli, pilvet, tähdet, sade ja tulen valo elävät
+// varjostimessa. Liekit, savu ja kipinät ovat pelin omia.
 import * as THREE from 'three';
 import { makeFlame } from '../flame.js';
 import { Smoke } from '../smoke.js';
@@ -8,17 +9,28 @@ import { Particles } from '../particles.js';
 import { SkyBirds } from '../birds.js';
 
 const VS = 'varying vec2 v; void main(){ v = position.xy; gl_Position = vec4(position.xy, 0.0, 1.0); }';
-const KUVA_FS = /* glsl */`
+const YHTEISET = /* glsl */`
+  uniform vec2 uPuoli; uniform float uAika, uValo, uSade, uSalama, uLod;
+  float hash(vec2 p){ vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+  vec3 sade(vec2 s, float k, float nop, float voima){   // yksi pisarakerros
+    vec2 q = vec2(s.x * uPuoli.x / uPuoli.y + s.y * 0.07, s.y) * k, c = vec2(floor(q.x * 9.0), 0.0); float h = hash(c + k);
+    float y = q.y * 0.55 + uAika * nop * (0.85 + 0.3 * h) + h * 17.0, r = hash(vec2(c.x, floor(y)) + k * 3.1);
+    float x = abs(fract(q.x * 9.0) - 0.15 - r * 0.7), f = fract(y);
+    return vec3(0.62, 0.7, 0.85) * step(0.45, r) * smoothstep(0.022 * k, 0.0, x) * smoothstep(0.0, 0.05, f) * smoothstep(0.3, 0.05, f) * voima;
+  }
+  vec3 sateessa(vec3 c, vec2 s){ return uSade > 0.0 ? c + (sade(s, 1.0, 1.5, 0.16) + sade(s, 1.9, 1.9, 0.12) + sade(s, 3.4, 2.3, 0.07)) * uSade * (0.55 + 1.2 * uSalama) : c; }
+  vec3 salamassa(vec3 c, vec3 s){ return 1.0 - (1.0 - min(c, 1.0)) * (1.0 - min(s * uSalama * (1.0 + 2.5 * s * s), 1.0)); }   // ydin pysyy valkoisena pisimpään
+`;
+const KUVA_FS = YHTEISET + /* glsl */`
   uniform sampler2D uKuva, uTuli, uSyv, uPilvi, uIsku;
-  uniform vec2 uTan, uKesk, uPuoli, uTuulenSuunta; uniform vec3 uT, uKiekko; uniform mat4 uKam;
-  uniform float uDmax, uDhi, uPolvi, uAika, uValo, uVesi, uAallot, uHuojunta, uPilvet, uRevon, uTuike, uSade, uSalama, uPikseli;
+  uniform vec2 uTan, uKesk, uTuulenSuunta; uniform vec3 uT, uKiekko; uniform mat4 uKam;
+  uniform float uDmax, uDhi, uPolvi, uVesi, uAallot, uHuojunta, uPilvet, uRevon, uTuike, uPikseli;
   varying vec2 v;
   vec2 uvT(vec2 t){ return t / uTan * 0.5 + 0.5; }
   // etäisyyden käänteisluku; aivan lähellä oleva maa siirtyy hillitymmin
   float lahi(vec2 t){ float r = textureLod(uSyv, uvT(t), 0.0).r; r *= r * uDmax; return r < uPolvi ? r : uPolvi + (r - uPolvi) * 0.3; }
   vec2 kohta(vec2 t, float d){ return t * (1.0 - uT.z * d) + uT.xy * d; }
   vec3 pilvi(vec2 u, float puoli){ return textureLod(uPilvi, vec2(clamp(u.x, 0.002, 0.998) * 0.5 + puoli, u.y), 0.0).rgb; }
-  float hash(vec2 p){ vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
   vec3 kohina(vec2 p){   // arvo ja kaltevuus
     vec2 i = floor(p), f = fract(p), u = f * f * f * (f * (f * 6.0 - 15.0) + 10.0), du = 30.0 * f * f * (f * (f - 2.0) + 1.0);
     float a = hash(i), b = hash(i + vec2(1.0, 0.0)), c = hash(i + vec2(0.0, 1.0)), d = hash(i + 1.0);
@@ -35,12 +47,6 @@ const KUVA_FS = /* glsl */`
       L *= 0.56;
     }
     return g;
-  }
-  vec3 sade(vec2 s, float k, float nop, float voima){   // yksi pisarakerros
-    vec2 q = vec2(s.x * uPuoli.x / uPuoli.y + s.y * 0.07, s.y) * k, c = vec2(floor(q.x * 9.0), 0.0); float h = hash(c + k);
-    float y = q.y * 0.55 + uAika * nop * (0.85 + 0.3 * h) + h * 17.0, r = hash(vec2(c.x, floor(y)) + k * 3.1);
-    float x = abs(fract(q.x * 9.0) - 0.15 - r * 0.7), f = fract(y);
-    return vec3(0.62, 0.7, 0.85) * step(0.45, r) * smoothstep(0.022 * k, 0.0, x) * smoothstep(0.0, 0.05, f) * smoothstep(0.3, 0.05, f) * voima;
   }
   void main(){
     vec2 t1 = uKesk + v * uPuoli;
@@ -68,7 +74,7 @@ const KUVA_FS = /* glsl */`
     }
     vec2 uv = uvT(t0); vec3 kartta = textureLod(uSyv, uv, 0.0).rgb;
     float dk = kartta.r * kartta.r * uDmax; bool vesi = kartta.g > 0.5, taivas = kartta.r < 0.004 && !vesi;
-    vec3 col = textureLod(uKuva, uv, 0.0).rgb;
+    vec3 col = textureLod(uKuva, uv, uLod).rgb;
     mat3 R = mat3(uKam); vec3 rd = R * vec3(t0, -1.0);   // pituus: 1 metri syvyyttä
     vec2 uvv = uv; float kirkkaus = 1.0;
     if (vesi && rd.y < -1e-4) {
@@ -77,7 +83,7 @@ const KUVA_FS = /* glsl */`
       vec3 q = transpose(R) * (P + vec3(r.x, -abs(r.y), r.z) * 40.0 - uKam[3].xyz);   // peilattu kohde kuvassa
       vec2 u2 = uvT(q.xy / -q.z); vec3 k2 = textureLod(uSyv, u2, 0.0).rgb;
       if (k2.g > 0.5) uvv = u2; else { u2 = mix(uv, u2, 0.4); if (textureLod(uSyv, u2, 0.0).g > 0.5) uvv = u2; }
-      col = textureLod(uKuva, uvv, 0.0).rgb;
+      col = textureLod(uKuva, uvv, uLod).rgb;
       float F0 = 0.02 + 0.8 * pow(1.0 + kd.y, 4.6), F = 0.02 + 0.8 * pow(1.0 - max(dot(n, -kd), 0.0), 4.6); kirkkaus = clamp(mix(1.0, F / F0, 0.55), 0.55, 1.35);
     } else if (taivas) {
       // pilvet ajelehtivat ja revontulet lainehtivat; tähdet, kuu ja aurinko pysyvät paikallaan
@@ -99,12 +105,30 @@ const KUVA_FS = /* glsl */`
     }
     col -= textureLod(uTuli, uvv, 0.0).rgb * (1.0 - uValo);
     col = max(col, 0.0) * kirkkaus;
-    if (uSalama > 0.0) { vec3 s = textureLod(uIsku, uv, 0.0).rgb * uSalama; col = 1.0 - (1.0 - min(col, 1.0)) * (1.0 - min(s, 1.0)); }
-    if (uSade > 0.0) col += (sade(v, 1.0, 1.5, 0.16) + sade(v, 1.9, 1.9, 0.12) + sade(v, 3.4, 2.3, 0.07)) * uSade * (0.55 + 1.2 * uSalama);
-    gl_FragColor = vec4(col, 1.0);
+    if (uSalama > 0.0) col = salamassa(col, textureLod(uIsku, uv, 0.0).rgb);
+    gl_FragColor = vec4(sateessa(col, v), 1.0);
     // syvyyspuskuriin oikea etäisyys, jotta liekit ja savu jäävät etualan taakse
     float Z = dk > 1e-4 ? max(1.0 / dk - uT.z, 0.11) : 1e6;
     gl_FragDepth = min((KAUKO / (KAUKO - LAHI)) * (1.0 - LAHI / Z), 0.9999999);
+  }`;
+
+// Hahmo: taso hahmon läpi. Kuva heijastetaan tasolle alkuperäisen kameran paikasta, joten hahmo kääntyy ja siirtyy oikein.
+// uSiirto (m) siirtää vain syvyyttä: väri voittaa jalkojen alla olevan maan, ja syvyyspuskuriin jää hahmon takapinta.
+const HAHMO_VS = 'uniform float uSiirto; varying vec3 p; varying vec4 c; void main(){ p = position; vec4 m = viewMatrix * vec4(position, 1.0), e = projectionMatrix * (m + vec4(0.0, 0.0, uSiirto, 0.0)); c = projectionMatrix * m; gl_Position = vec4(c.xy, e.z / e.w * c.w, c.w); }';
+const HAHMO_FS = YHTEISET + /* glsl */`
+  uniform sampler2D uArkki; uniform mat4 uKam; uniform vec4 uRajat, uVari, uPeitto, uTulessa, uIskussa; varying vec3 p; varying vec4 c;
+  void main(){
+    vec3 q = transpose(mat3(uKam)) * (p - uKam[3].xyz); vec2 f = (q.xy / -q.z - uRajat.xy) / (uRajat.zw - uRajat.xy);
+    float a = smoothstep(0.04, 0.96, textureLod(uArkki, mix(uPeitto.xy, uPeitto.zw, f), uLod).g);
+    #ifdef SYVYYS
+      if (a < 0.5) discard; gl_FragColor = vec4(0.0);
+    #else
+      if (a < 0.004) discard;
+      vec3 col = textureLod(uArkki, mix(uVari.xy, uVari.zw, f), uLod).rgb;
+      if (uTulessa.z > 0.0) col = max(col - textureLod(uArkki, mix(uTulessa.xy, uTulessa.zw, f), 0.0).rgb * (1.0 - uValo), 0.0);
+      if (uIskussa.z > 0.0) col = salamassa(col, textureLod(uArkki, mix(uIskussa.xy, uIskussa.zw, f), 0.0).rgb);
+      gl_FragColor = vec4(sateessa(col, c.xy / c.w), a);
+    #endif
   }`;
 
 // Viimeistely: kuvan vaihto, valikon varjostus ja reunat. Varjostus himmentää kuvaa mutta ei koskaan peitä sitä.
@@ -160,10 +184,21 @@ class Kohtaus {
     const u = this.u = Object.fromEntries(Object.entries({
       uKuva: tx.kuva, uTuli: tx.tuli || MUSTA, uSyv: tx.syvyys, uPilvi: tx.taivas, uIsku: tx.isku || MUSTA, uTan: this.tan, uKesk: new THREE.Vector2(), uPuoli: new THREE.Vector2(1, 1), uT: this.T, uKam: this.M,
       uTuulenSuunta: new THREE.Vector2(...(k.tuulenSuunta || [0.94, 0.34])).normalize(), uDmax: J.dmax, uPolvi: 0.34, uDhi: 0.34 + (J.dmax - 0.34) * 0.3, uAika: 0, uValo: 1, uVesi: J.vesi, uAallot: k.aallot ?? 0.5, uHuojunta: k.huojunta ?? 0.0022,
-      uPilvet: k.pilvet ?? 0.5, uRevon: k.revontulet ? 1 : 0, uKiekko: new THREE.Vector3(...J.aurinko).multiplyScalar(-1), uTuike: J.yo > 0.4 ? k.tuike ?? 0.55 : 0, uSade: k.sade || 0, uSalama: 0, uPikseli: 0.001,
+      uPilvet: k.pilvet ?? 0.5, uRevon: k.revontulet ? 1 : 0, uKiekko: new THREE.Vector3(...J.aurinko).multiplyScalar(-1), uTuike: J.yo > 0.4 ? k.tuike ?? 0.55 : 0, uSade: k.sade || 0, uSalama: 0, uPikseli: 0.001, uLod: 0,
     }).map(([n, value]) => [n, { value }]));
     const q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: KUVA_FS, uniforms: u, defines: { LAHI: LAHI.toFixed(1), KAUKO: KAUKO.toFixed(1) }, depthFunc: THREE.AlwaysDepth }));
     q.frustumCulled = false; q.renderOrder = -10; this.scene.add(q);
+    // hahmot kauimmaisesta lähimpään
+    const V4 = (a) => ({ value: new THREE.Vector4(...(a || [0, 0, 0, 0])) });
+    (J.hahmot || []).forEach((h, i) => {
+      const [x0, y0, x1, y1] = h.r, [a, b, c] = h.d, geo = new THREE.BufferGeometry(), kulma = (x, y) => { const Z = 1 / (a + b * x + c * y); return _t.set(x * Z, y * Z, -Z).applyMatrix4(this.M).toArray(); };
+      geo.setAttribute('position', new THREE.Float32BufferAttribute([...kulma(x0, y0), ...kulma(x1, y0), ...kulma(x1, y1), ...kulma(x0, y1)], 3)); geo.setIndex([0, 1, 2, 0, 2, 3]);
+      const y = { uPuoli: u.uPuoli, uAika: u.uAika, uValo: u.uValo, uSade: u.uSade, uSalama: u.uSalama, uLod: u.uLod, uKam: u.uKam, uArkki: { value: tx.hahmot }, uRajat: V4(h.r), uVari: V4(h.k), uPeitto: V4(h.a), uTulessa: V4(h.t), uIskussa: V4(h.i) };
+      for (const syvyys of [0, 1]) {
+        const m = new THREE.Mesh(geo, new THREE.ShaderMaterial({ vertexShader: HAHMO_VS, fragmentShader: HAHMO_FS, transparent: true, depthWrite: !!syvyys, colorWrite: !syvyys, side: THREE.DoubleSide, defines: syvyys ? { SYVYYS: 1 } : {}, uniforms: { ...y, uSiirto: { value: syvyys ? -0.35 : 0.15 } } }));
+        m.frustumCulled = false; m.renderOrder = -9 + i + syvyys * 0.5; this.scene.add(m);
+      }
+    });
     // tuli: pelin liekki, hehku sen ympärillä, savu ja kipinät
     this.tulet = J.liekit.map((l) => {
       const f = makeFlame(l.w, l.h, { bright: k.liekki ?? 1.1 }); naytolle(f.material); f.position.fromArray(l.p); this.scene.add(f);
@@ -206,7 +241,7 @@ class Kohtaus {
     const Cx = this.tan.x / vara, Cy = this.tan.y / vara; let hx = Cx, hy = Cx / o.suhde, cx = 0, cy = 0;
     if (hy > Cy) { hy = Cy; hx = Cy * o.suhde; cx = (Cx - hx) * ((k.tahtays ?? 0.8) * 2 - 1); } else cy = (Cy - hy) * ((k.korkeus ?? 0.4) * 2 - 1);
     cx = raja(cx - T.x / Z, hx - this.tan.x, this.tan.x - hx); cy = raja(cy - T.y / Z, hy - this.tan.y, this.tan.y - hy);
-    u.uKesk.value.set(cx, cy); u.uPuoli.value.set(hx, hy); u.uPikseli.value = 2 * hy / o.korkeus;
+    u.uKesk.value.set(cx, cy); u.uPuoli.value.set(hx, hy); u.uPikseli.value = 2 * hy / o.korkeus; u.uLod.value = Math.max(0, Math.log2(u.uPikseli.value * 720 / this.tan.y) - 0.35);   // pienessä ikkunassa kuva haetaan pienemmästä koosta, ettei se kimallu
     const C = this.kam; C.matrixWorld.copy(this.M).multiply(new THREE.Matrix4().makeTranslation(T.x, T.y, -T.z)); C.matrixWorldInverse.copy(C.matrixWorld).invert(); C.matrixWorldAutoUpdate = false;
     C.near = LAHI; C.far = KAUKO; C.projectionMatrix.makePerspective((cx - hx) * LAHI, (cx + hx) * LAHI, (cy + hy) * LAHI, (cy - hy) * LAHI, LAHI, KAUKO); C.projectionMatrixInverse.copy(C.projectionMatrix).invert();
     // tulen valo lepattaa
@@ -217,7 +252,7 @@ class Kohtaus {
     if (this.linnut && !o.rauha) this.linnut.update(dt, { pos: this.K }, { night: 0 }, null, 0);
     // salama: harvoin, kolme nopeaa välähdystä, ja välillä vain kajo
     if (this.tx.isku) {
-      if ((this.isku ??= 1.2) > -9) this.isku -= dt;
+      if ((this.isku ??= 2.8) > -9) this.isku -= dt;
       if (this.isku < -1.4) this.isku = 4.5 + Math.random() * 5;
       const s = -this.isku; u.uSalama.value = o.rauha ? 0.75 : s < 0 ? 0 : Math.max(Math.exp(-s * 9), s > 0.16 ? Math.exp(-(s - 0.16) * 4.2) : 0) * (0.86 + 0.14 * Math.sin(s * 70));
     }
@@ -248,11 +283,21 @@ export class Maisema {
     return this.pakka.pop();
   }
   async hae(i = this.nosta()) {
-    const k = this.kuvat[i], D = k.kerrokset, [kuva, syvyys, taivas, tuli, isku] = await Promise.all([lataa(D.kuva), lataa(D.syvyys), lataa(D.taivas), D.tuli && lataa(D.tuli), D.isku && lataa(D.isku)]);
+    const k = this.kuvat[i], D = k.kerrokset, [kuva, syvyys, taivas, hahmot, tuli, isku] = await Promise.all([lataa(D.kuva, true), lataa(D.syvyys), lataa(D.taivas), lataa(D.hahmot, true), D.tuli && lataa(D.tuli), D.isku && lataa(D.isku)]);
     syvyys.minFilter = syvyys.magFilter = THREE.NearestFilter;
-    const s = new Kohtaus(k, { kuva, syvyys, taivas, ...(tuli && { tuli }), ...(isku && { isku }) }); Object.values(s.tx).forEach((t) => this.r.initTexture(t)); return s;
+    const s = new Kohtaus(k, { kuva, syvyys, taivas, hahmot, ...(tuli && { tuli }), ...(isku && { isku }) }), r = this.r;
+    // näytönohjaimelle yksi kartta ruutua kohden ja varjostimet valmiiksi, ettei näkyvä kuva nykäise
+    for (const t of Object.values(s.tx)) { r.initTexture(t); await new Promise(requestAnimationFrame); }
+    const rt = r.getRenderTarget(); r.setRenderTarget(this.B); const valmiit = r.extensions.has('KHR_parallel_shader_compile') ? r.compileAsync(s.scene, s.kam) : r.compile(s.scene, s.kam); r.setRenderTarget(rt); await valmiit;
+    return s;
   }
-  async kayntiin(i) { this.kaynnissa = true; if (this.nyt || this.haussa) return; this.haussa = true; const s = await this.hae(i); this.haussa = false; if (!this.kaynnissa) { s.pois(); return; } this.nyt = s; this.avaus = 0; this.vaihtui?.(s.k); }
+  // Seuraava kuva, tai null, jos valikko ehti sulkeutua latauksen aikana
+  async nouda(i) { this.haussa = true; try { const s = await this.hae(i); if (this.kaynnissa) return s; s.pois(); return null; } finally { this.haussa = false; } }
+  ota(s) {   // ensimmäinen kuva syttyy mustasta, seuraavat vaihtuvat edellisen tilalle
+    if (!s) return; if (!this.nyt) { this.nyt = s; this.avaus = 0; this.vaihtui?.(s.k); return; }
+    this.seur = s; this.vaihto = 0; setTimeout(() => { if (this.kaynnissa) this.vaihtui?.(s.k); }, VAIHTO * 600);
+  }
+  async kayntiin(i) { this.kaynnissa = true; if (!this.nyt && !this.haussa) this.ota(await this.nouda(i)); }
   seis() { this.kaynnissa = false; for (const s of [this.nyt, this.seur]) s?.pois(); this.nyt = this.seur = null; this.vaihto = 0; for (const t of [this.A, this.B]) t.setSize(16, 16); }
   get lepatus() { return this.nyt?.lepatus ?? 1; }
   piirra(dt, o = {}) {
@@ -262,7 +307,7 @@ export class Maisema {
     const f = 1 - Math.exp(-dt * 5.5); for (const a in n) n[a] += (this.varjo[a] - n[a]) * f; this.lahi += ((o.rauha ? 0 : this.lahemmas) - this.lahi) * (1 - Math.exp(-dt * 3));
     const m = { hiiri: this.hiiri, suhde: W / H, kesto: KESTO + VAIHTO * 2, rauha: o.rauha, korkeus: H, lahemmas: this.lahi };
     if (this.avaus < 1) this.avaus = Math.min(1, this.avaus + dt / 1.6);
-    if (S.aika > KESTO && !this.seur && !this.haussa && this.kuvat.length > 1 && !o.pysy) { this.haussa = true; this.hae().then((s) => { this.haussa = false; if (!this.kaynnissa) { s.pois(); return; } this.seur = s; this.vaihto = 0; setTimeout(() => this.vaihtui?.(s.k), VAIHTO * 600); }); }
+    if (S.aika > KESTO && !this.seur && !this.haussa && this.kuvat.length > 1 && !o.pysy) this.nouda().then((s) => this.ota(s), (e) => { S.aika = 0; console.warn('valikon kuva', e); });
     const piirto = (s, t) => { s.paivita(dt, m); r.setRenderTarget(t); r.setClearColor(0x000000, 1); r.clear(); r.render(s.scene, s.kam); };
     const au = r.autoClear, sh = r.shadowMap.autoUpdate; r.autoClear = false; r.shadowMap.autoUpdate = false;
     piirto(S, this.A); if (this.seur) piirto(this.seur, this.B);

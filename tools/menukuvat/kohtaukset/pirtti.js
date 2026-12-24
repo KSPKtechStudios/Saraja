@@ -26,6 +26,6 @@ S.niita(ox,oz,2.6);S.niita(ox,oz+1.4,2);S.niita(ox,oz-1.4,2);S.niita(fx,fz,1.6);
 for(const [x,z,v] of [[.4,1.6,14],[.4,-1.6,14]])S.valo('piste',0xffc890,v,[ox+x,y0+1.5,oz+z],{d:9});
 S.valo('piste',0xffb060,4,[ox+1.2,y0+1.3,oz+4.1],{d:7});
 const c=[ox+7.2,H(ox+7.2,oz+10.6)+.75,oz+10.6]; S.raivaa(i=>i.x<c[0]+2&&i.x>ox-40&&Math.abs(i.z-oz-6)<16&&S.TYPES[i.type]?.tree); S.niita(c[0]-1.5,c[2]-.6,3); S.kamera(c,[ox-3.4,3.95,oz+4.0],50); g.exposure=1.45;
-S.linnunrata=0; S.lisat={savut:[[ox,y0+3.45,oz-1]]};
+S.hahmot=[[g.player.model.root]]; S.linnunrata=0; S.lisat={savut:[[ox,y0+3.45,oz-1]]};
 S.taivas(s=>{ s.uniforms.hor.value.setRGB(.085,.075,.13); s.uniforms.top.value.setRGB(.010,.016,.05); s.fogColor.setRGB(.085,.065,.09); s.hemi.color.setRGB(.55,.68,1); s.hemi.intensity*=1.5; s.sun.intensity*=.3; });
 return {H:H(c[0],c[2]),lintu:1};

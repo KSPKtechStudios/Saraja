@@ -4,15 +4,16 @@ Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytä
 
 ## [Julkaisematon]
 ### Muutettu
-- **Päävalikko:** kokonaan uusi ulkoasu. Tumma, savuava pinta hajoaa taustakuvan päälle pikseleinä, ja valittu kohta erottuu punamultaisesta nuolesta ja viivasta. Kullatut koristeet poistuivat, ja kivilogo jäi.
-- **Valikon tiedot:** valitun kohdan alla näkyy, mitä se sisältää: tallennuksen päivä, paikka, elinvoima ja herätetyt seidat, tai esimerkiksi grafiikan taso.
+- **Päävalikko:** kokonaan uusi ulkoasu. Elävä kuva täyttää koko ruudun, ja teksti on suoraan kuvan päällä ilman paneeleita. Valitun kohdan vieressä palaa pieni pikseliliekki. Kullatut koristeet poistuivat, ja kivilogo jäi.
+- **Taustakuvat:** kuusi uutta kuvaa pelin sisältä: Hirvi aamulla, Susien saarto, Hiisi aarnimetsässä, Maailmanpylväs, Ukon ilma ja Pirtti järven rannalla. Kamera liikkuu kuvan sisällä, vesi väreilee, kasvit huojuvat, tuli lepattaa ja savuaa, ja Ukon ilmassa sataa ja salamoi. Latausruudun suokuva on ennallaan.
+- **Asetukset ja tauko:** sama ulkoasu kuin päävalikossa. Taustakuva tai peli näkyy koko ajan tekstin takana.
 - **Uusi tarina:** oma sivu, jolla annetaan maailman siemen. Jos tallennus on olemassa, sivu kertoo, mikä tarina poistuu, ja valmiiksi valittuna on Takaisin.
-- **Taustakuvat:** kuusi uutta kuvaa, jotka on otettu pelin sisältä: Hirvi aamulla, Susien saarto, Hiisi aarnimetsässä, Maailmanpylväs, Ukon ilma ja Pirtti järven rannalla. Kuvan tiedot ovat alapalkissa. Latausruudun suokuva on ennallaan.
+- **Saavutukset:** uudet kuvakkeet punamullan väreissä.
 
 ### Lisätty
-- **Loitsut ja taidot:** päävalikon sivu, jolla näkyvät viiden seidan jumalat. Herätetyn seidan loitsun ja taidon voi lukea sieltä.
+- **Tauko:** tauolta pääsee takaisin päävalikkoon. Peli tallentuu samalla, eikä aika kulu valikossa.
 - **Tekijät:** sivu, jolla mainitaan mallien, äänten ja fonttien tekijät.
-- **Näppäimet:** valikkoa voi käyttää kokonaan näppäimistöllä, ja kulloinkin toimivat näppäimet näkyvät alareunassa.
+- **Näppäimet:** valikoissa voi liikkua nuolilla tai W- ja S-näppäimillä, avata Enterillä ja palata Escillä.
 
 ## [0.102.0] — 2026-12-23
 ### Lisätty

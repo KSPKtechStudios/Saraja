@@ -80,7 +80,7 @@ Lähdekoodi on kansiossa `src/`:
 | `post.js` | renderöintiketju: SSAO, volumetrinen valo, vesi + SSR, sumu, DOF, bloom, värimäärittely, SMAA |
 | `grass.js`, `materials.js` | ruohikko, tuulimateriaalit, maaston tekstuurisekoitus |
 | `ui.js`, `index.html` | käyttöliittymä |
-| `valikko/` | päävalikko (React ja Tailwind CSS) |
+| `valikko/` | päävalikko ja sen elävät taustakuvat |
 | `lore.js` | jumalat, säkeet, tarinatekstit |
 
 Projektin dokumentaatio on kansiossa [`docs/`](docs/): [ohjeloki](docs/OHJEET.md), [työloki](docs/LOKI.md),
@@ -92,4 +92,4 @@ Peuran malli pohjautuu Sketchfab-malliin "Deer (Non-Commercial)" (tekijä [Nyilo
 
 Jäniksen malli ja juoksuanimaatio pohjautuvat Sketchfab-malliin "Rabbit Rigged" (tekijä [FourthGreen](https://sketchfab.com/FourthGreen), lisenssi [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/)); verkkoa on yksinkertaistettu ja tekstuuri tehty pikselitaiteeksi (`tools/blender/convert_rabbit.py`).
 
-Grafiikkamoottorina on [three.js](https://threejs.org/) ja päävalikossa [React](https://react.dev/) ja [Tailwind CSS](https://tailwindcss.com/) (kaikki MIT-lisenssillä). Ne on niputettu `dist/saraja.html`-tiedostoon.
+Grafiikkamoottorina on [three.js](https://threejs.org/) (MIT-lisenssi), joka on niputettu `dist/saraja.html`-tiedostoon.

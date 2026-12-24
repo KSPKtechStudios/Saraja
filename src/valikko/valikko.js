@@ -69,7 +69,7 @@ export class Menu {
   // Pelin silmukka kutsuu tätä valikossa pelin oman piirron tilalla. Kuva piirtyy näytön tarkkuudella (enintään 1440 riviä),
   // ja jos kone ei ehdi, tarkkuus laskee.
   piirra(dt, raaka) {
-    if (this.saato && raaka < 0.5) {
+    if (this.saato && raaka < 0.5 && !this.maisema.seur) {   // kuvan vaihtuessa piirretään hetki kahta kuvaa: ei lasketa mukaan
       this.keski = this.keski == null ? raaka : this.keski * 0.95 + raaka * 0.05; this.kuvia = (this.kuvia || 0) + 1;
       const raja = this.g.world?.busy ? 0.04 : 0.024;   // maailman rakentuminen taustalla hidastaa hetken, eikä se ole näytönohjaimen vika
       if (this.kuvia > 50 && this.keski > Math.max(raja, (A.katto ? 1 / A.katto : 0) * 1.3) && this.tarkkuus > 0.45) { this.tarkkuus *= 0.8; this.kuvia = 0; this.keski = null; this.g.resize(); }

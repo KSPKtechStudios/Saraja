@@ -8,5 +8,5 @@ const P=[px-2.9,H(px-2.9,pz-1.0)+.55,pz-1.0], K=[px+1.2,H(px,pz)+1.95,pz-1.55];
 S.raivaa(i=>S.TYPES[i.type]?.tree&&i.x>hx+2&&i.x<hx+22&&Math.abs(i.z-hz-3)<4.5); S.kaista(P,[px+30,0,pz+2],2.6,10); S.raivaa(i=>S.TYPES[i.type]?.tree&&Math.hypot(i.x-P[0],i.z-P[2])<7&&i.z<P[2]+1); S.niita(P[0]+1,P[2]+.6,2.0); S.niita(px+.3,pz,1.5);
 S.valo('piste',0xff7a28,30,[px+1.2,H(px,pz)+2.1,pz-.9],{d:14});
 S.valo('kohde',0x86aaff,900,[hx+10,H(px,pz)+12,hz+4],{K:[hx,H(hx,hz)+2.2,hz],kulma:.34,d:44});
-S.taivas(s=>{ s.hemi.intensity*=2.6; }); g.exposure=1.35; S.kamera(P,K,50);
+S.hahmot=[[g.hiisi.list[0].group],[g.player.model.root]]; S.taivas(s=>{ s.hemi.intensity*=2.6; }); g.exposure=1.35; S.kamera(P,K,50);
 return {torch:g.player.torchL,n:g.hiisi.list.length,bl:g.player.blocking};

@@ -752,3 +752,7 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
      JetBrains Mono; 16 x 16 tai 24 x 24 pikselin yksiväriset SVG-ikonit; 1 px hiusviivat ja salmiakki; muutama leijuva hiillospikseli; kohdat Jatka
      matkaa, Uusi tarina, Loitsut ja taidot, Asetukset ja Poistu; valittuna luunvalkoinen teksti, punamultainen nuoli ja 1 px viiva ilman
      häivytyksiä; nuolinäppäimet, W/S, Enter ja Esc, jotka merkitään alareunaan.
+366. "Älä piittaa noista mun pitkistä tekoälyprompteista, vaan tee miten teet, kunhan säilytät vähän sitä pixel artia ja fontit. Haluaisin, että
+     valikossa näkisi läpi koko ajan. Että teet oikeasti nyt laadukkaan, AAA-studiomaisen valikon: laadukas, moderni mutta kuitenkin kotoisa.
+     Täydellinen modernin funktionalismin ja pikselisen kotoisuuden fuusio. Tuo tämänhetkinen on liian sekava." = ohjeen 365 pitkä määrittely
+     (React, värit, fontit, viivat, savu, sivun Loitsut ja taidot) ei enää päde. Fontit ovat Cinzel ja EB Garamond, ja logo jää.

@@ -452,14 +452,17 @@ Kuu on kalevalainen tulkinta: kultainen tai hopeinen, "kumottava" elävä kiekko
 
 ## Menukuvat (ohjeet 362-364)
 - Kuvat otetaan aina pelin sisältä (`tools/menukuvat`), ei kuvageneraattorilla. Poikkeus on latausruudun suokuva, joka jää.
-- Tapahtumat ovat kuvan oikealla puoliskolla. Vasen 45 % jää valikon savun alle.
+- Tapahtumat ovat kuvan oikealla puoliskolla. Vasemmalla on rauhallinen alue tekstille, mutta silläkin on katsottavaa, koska kuva näkyy läpi.
 - Yhdessä kuvassa on yksi selvä tapahtuma ja yksi vahva valonlähde (aurinko, soihtu, nuotio, salama, revontulet).
-- Kun peliin tulee uusi olento tai paikka, siitä voi tehdä kohtauksen lisää: tiedosto `kohtaukset`-kansioon ja rivi `src/valikko/kuvat.js`:n `KUVAT`-listaan.
+- Kuva elää, mutta hahmo pysyy paikallaan: vesi, kasvit, tuli, savu, sade, pilvet ja kameran hidas liike riittävät.
+- Kun peliin tulee uusi olento tai paikka, siitä voi tehdä kohtauksen lisää: tiedosto `kohtaukset`-kansioon (hahmot luetellaan `S.hahmot`-listassa) ja rivi `src/valikko/kuvat.js`:n `KUVAT`-listaan.
 
-## Päävalikon tyyli (ohje 365)
-- Värit: terva #0D110E, kuusi #141A16, luu #E6E1D6, sammal #7D857C, punamulta #D94E28 vain valinnalle, virva #5E8C8A vain pienille tilamerkeille. Ei kultaa eikä liukuvärejä.
-- Fontit: Cinzel otsikoihin ja valikon kohtiin, JetBrains Mono tietoihin, näppäimiin ja pikkukohtiin, EB Garamond vain loitsujen säkeisiin.
-- Valittu kohta: teksti luunväriseksi, punamultainen nuoli viereen ja 1 px viiva alle. Vaihto on heti valmis, ei häivytyksiä.
-- Tyhjään tilaan tulee oikeaa tietoa (tallennus, seidat, asetukset), ei koristetta.
-- Kuvakkeet: 24 x 24 pikseliä, yksi väri, aiheet kalliomaalauksista ja pelistä. Pikselin koko on sama kuin logossa.
-- Uusi näkymä: komponentti `Valikko.jsx`:ään, rivi `NAKYMAT`-listaan ja sen näppäimet `VIHJEET`-listaan. Alapalkissa mainitaan vain näppäimet, jotka tekevät sivulla jotain.
+## Valikoiden tyyli (ohjeet 365-366)
+- Kuva näkyy läpi koko ajan, joka näkymässä. Ei paneeleita, kehyksiä eikä laatikoita: teksti on suoraan kuvan päällä, ja kuva vain tummenee tekstin alta.
+- Vähän asioita kerrallaan. Päävalikossa on vain kohdat ja tallennuksen päivä ja paikka. Muu tieto on omalla sivullaan.
+- Moderni osuus on asettelussa: yksi vasen linja, selvä kokojärjestys, tasainen rytmi ja paljon tilaa. Kotoisuus tulee kuvista, liekistä ja kivilogosta.
+- Pikselitaidetta on kolme asiaa: kivilogo, valinnan liekki ja saavutusten kuvakkeet. Niiden pikseli on samankokoinen.
+- Värit: luu #F1EADD (teksti), himmeä luu #C9C0B2 (toissijainen teksti) ja tuli #FFC274 (valinta). Muita korostusvärejä ei ole.
+- Fontit: Cinzel otsikoihin ja kohtiin, EB Garamond kaikkeen muuhun.
+- Valittu kohta: liekki viereen ja teksti lämpenee tulen puolelta. Asetuksissa valinnat ovat tekstiä, jonka alla on viiva, ja säätimet ohuita.
+- Uusi näkymä: metodi `Menu`-luokkaan (`valikko.js`), joka palauttaa otsikon, sisällön ja listan kohdat.
