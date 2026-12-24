@@ -22,6 +22,7 @@ Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi
 - Jokainen kohtaus kuvataan puhtaalta sivulta. Samalla sivulla peräkkäin otetuissa kuvissa edellisen myrsky näkyi seuraavan veden värissä.
 - Piirtoetäisyys on studiossa noin 900 m kameran suuntaan (pelissä enintään 340 m), joten metsä jatkuu horisonttiin asti. Peliin tämä ei vaikuta.
 - Kuvat ovat 2560 x 1440, ja joka reunassa on 9 % varaa kameran liikkeelle. Tapahtumat ovat oikealla, koska valikko on vasemmalla.
+- Kuuden kuvan kerrokset vievät yhteensä noin 3,6 Mt, ja pelin tiedosto kasvoi 20,9 Mt:stä 23,9 Mt:hen.
 - Pirtin päätykolmiot ja nurkkien hirrenpäät on koottu pelin palkeista vain kuvaa varten: rakennusvalikossa ei ole päätypalaa.
 - Vanhat viisi kuvaa ja niiden lähteet ovat yhä `assets/menu`-kansiossa, mutta ne eivät ole enää pelissä mukana.
 
