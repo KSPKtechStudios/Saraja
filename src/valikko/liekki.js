@@ -42,13 +42,13 @@ export class Liekki {
     const d = L.kuva.data; d.fill(0);
     const pane = (x, y, c, a = 255) => { x = Math.round(x); y = H - 1 - Math.round(y); if (x < 0 || y < 0 || x >= W || y >= H) return; const i = (y * W + x) * 4; d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2]; d[i + 3] = a; };
     if (L.voima > 0.06) {
-      const t = L.t, v = L.voima, kork = 22 * v * (0.92 + 0.06 * Math.sin(t * 5.3) + 0.05 * Math.sin(t * 8.9 + 1)) * (1 + L.roihu * 0.3), lev = 5.6 * Math.sqrt(v) * (1 + L.roihu * 0.14);
+      const t = L.t, v = L.voima, kork = 23.5 * v * (0.92 + 0.06 * Math.sin(t * 5.3) + 0.05 * Math.sin(t * 8.9 + 1)) * (1 + L.roihu * 0.3), lev = 5.6 * Math.sqrt(v) * (1 + L.roihu * 0.14);
       const taso = [];   // -1 = tyhjä, muuten värin numero
       for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
         const k = (y + 0.5) / kork; if (k >= 1) { taso.push(-1); continue; }
         // pisaran muoto: pyöreä tyvi, leveimmillään alakolmanneksessa, kärki kaartuu tuulessa ja repeilee
         const kesk = W / 2 + (Math.sin(t * 3.7 - k * 2.9) * 1.9 + Math.sin(t * 6.7 - k * 5.5) * 0.7) * k * k * v, w = lev * Math.pow(Math.sin(Math.PI * Math.pow(k, 0.54)), 0.8);
-        const n = kohina(x * 0.36 + 3, y * 0.24 - t * 4.6) - 0.5, e = 1 - Math.abs(x + 0.5 - kesk) / Math.max(w, 0.4) + n * (0.2 + 1.5 * k * k);
+        const n = kohina(x * 0.36 + 3, y * 0.24 - t * 4.6) - 0.5, e = 1 - Math.abs(x + 0.5 - kesk) / Math.max(w, 0.4) + n * (0.2 + (n < 0 ? 1.5 : 0.25) * k * k);   // kohina repii kärkeä mutta ei levitä sitä
         const q = e * (1.3 - 0.72 * k) + n * 0.34 + (k < 0.16 ? (k - 0.16) * 1.6 : 0);
         taso.push(e <= 0.02 ? -1 : q < 0.13 ? 0 : q < 0.4 ? 1 : q < 0.7 ? 2 : q < 0.98 ? 3 : 4);
       }
