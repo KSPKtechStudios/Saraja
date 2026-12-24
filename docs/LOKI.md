@@ -2,7 +2,7 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
-## 2026-12-24 — Tummat paneelit takaisin ja pikselinapit (julkaisematon, ohjeet 369-375)
+## 2026-12-24 — Tummat paneelit takaisin ja pikselinapit (v0.103.0, ohjeet 369-375)
 - Paneeliton versio ei kelvannut. Kaksi muuta kokeilua hylättiin: koko ruudun tumma pohja himmeällä maisemalla ja sama pohja symbolikuviolla, jossa oli ikkuna hahmolle. Käyttäjä halusi takaisin version 0.102.0 paneelit, joita nyt jalostetaan.
 - `paneeli(el, w, h, sc, jaot)` (`src/uiskin.js`) piirtää osion taakse paneelin taidepikseleinä: viistetyt kulmat, ääriviiva, ohut reuna ja jakoviiva hannunvaakunalla. Pinnaksi valittiin kolmesta vaihtoehdosta tervattu lauta (muut: sileä ja pirtanauha). `ikkuna(el)` tekee saman ikkunalle, jonka koko tulee sisällöstä (riimu, saavutus, karttamerkki).
 - `nappi(el)` piirtää napin puulautana neljässä tilassa (tavallinen, osoitettu, painettu, pois käytöstä). Tilat menevät CSS-muuttujiin `--n0`-`--n3`, ja luokka `.lauta` vaihtaa niitä.
@@ -12,7 +12,7 @@ Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi
 - Elinvoima, kestävyys ja pikavalikko ovat omalla paneelillaan, koska teksti ei erottunut kirkkaasta ruohosta.
 - Testattu näppäimillä ja hiirellä: 1920 x 1080, 2580 x 1080 ja 1280 x 960.
 
-## 2026-12-24 — Pelin näkymät päävalikon ulkoasuun (julkaisematon, ohjeet 367-368)
+## 2026-12-24 — Pelin näkymät päävalikon ulkoasuun (v0.103.0, ohjeet 367-368)
 - Yhteiset mitat ja värit ovat `:root`-muuttujina `src/index.html`:n alussa: vasen linja `--L`, ylälinja `--T`, alarivi `--B`, sarakkeet `--s2`, `--s3` ja `--s4`. Päävalikko, asetukset, tauko ja pelin näkymät käyttävät samoja.
 - Kirjainten vasen reuna on mitattu kirjain kerrallaan (`TYHJA`, `src/menu.js`), koska Cinzelissä esimerkiksi U:n edessä on enemmän tyhjää kuin A:n edessä. Otsikot ja painikkeet alkavat nyt silmin katsoen samalta linjalta.
 - `src/valikko/rivi.js` = yksittäinen painike, jonka viereen syttyy sama liekki kuin päävalikossa (Sulje, Valmista, Rakenna, Ota kaikki).
@@ -22,7 +22,7 @@ Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi
 - "Susien saarto": kuu siirrettiin alemmas, koska kuvan selite jäi sen päälle.
 - Testattu oikeassa pelissä näppäimillä ja hiirellä: valmistus, määrän valinta, siirrot, kirstu, välilehdet, rakennusvalikon kytkimet, karttamerkki, tauko ja asetukset (1920 x 1080, 2580 x 1080 ja 1280 x 960).
 
-## 2026-12-24 — Päävalikon uusi ulkoasu (julkaisematon, ohjeet 365-366)
+## 2026-12-24 — Päävalikon uusi ulkoasu (v0.103.0, ohjeet 365-366)
 - Ensimmäinen versio (React, Tailwind, savun reuna, tietopalkit) hylättiin: liian sekava, eikä kuva näkynyt sen läpi. Kirjastot ja JetBrains Mono poistettiin. Valikko on taas tavallista JavaScriptiä.
 - `src/valikko/valikko.js` = `Menu`-luokka ja näkymät (alku, uusi tarina, saavutukset, tekijät, hyvästi). `lista.js` = valintalista, jota käyttävät päävalikko ja tauko. `liekki.js` = valinnan pikseliliekki. `ikonit.js` = saavutusten 24 x 24 -kuvakkeet. `kuvat.js` = taustakuvien esitys. `maisema.js` = elävä kuva.
 - Elävä kuva: kuva otetaan pelistä kerroksina, ja varjostin laskee jokaisen pisteen paikan syvyyskartan avulla, joten valikon kamera liikkuu oikeasti kuvan sisällä. Vedessä on pelin omat aallot, ja liekit, savu, kipinät ja kurkiaura ovat pelin omia olioita samassa tilassa.
@@ -36,7 +36,7 @@ Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi
 - Tekijät-sivulla on nyt lisenssien vaatimat maininnat (peuran ja jäniksen mallit). Pelin tekijöiden nimet puuttuvat vielä.
 - Huomattu: seitakiven riimut ovat pelissä osin kiven sisällä (`makeSeitas`, `world.js`). Kuvassa ne on piilotettu, pelissä ei korjattu.
 
-## 2026-12-23 — Menukuvat pelin sisältä (julkaisematon, ohjeet 362-364)
+## 2026-12-23 — Menukuvat pelin sisältä (v0.103.0, ohjeet 362-364)
 - `tools/menukuvat/`: kuvausstudio. `studio.js` avaa koko pelin ja lisää lavastuksen (`S`), `apurit.js` asettelee eläimet, asennot, valot ja sään, ja `kohtaukset/*.js` ovat valmiit kuvat. `node tools/menukuvat/kuvaa.mjs [nimi ...]` tekee kuvat uudestaan (noin 2 min kohtausta kohden).
 - `kerrokset.js` ottaa jokaisesta kohtauksesta maiseman, syvyyden, taivaan, tulen valon, salaman, tuulen liikkeen ja hahmot, ja `kokoa.py` (Pillow ja numpy) pakkaa ne tiedostoiksi `assets/menu/<nimi>*.webp` ja `<nimi>.json`. Tiedostojen sisältö on kerrottu `kokoa.py`:n alussa.
 - Jokainen kohtaus kuvataan puhtaalta sivulta. Samalla sivulla peräkkäin otetuissa kuvissa edellisen myrsky näkyi seuraavan veden värissä.

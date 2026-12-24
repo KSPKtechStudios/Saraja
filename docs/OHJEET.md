@@ -773,3 +773,6 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
 374. "Mut voisko esim justiin noihin punaisiin valmista ja rakenna yms nappeihin tehä nuo napit vähäsen pikselimäisiksi" = napit ovat
      pikselipiirrettyjä puulautoja.
 375. "otetaan tervattu lauta" = paneelien pinta on tervattua lautaa kaikissa pelin näkymissä.
+376. "joo julkaise, ja korjaa sitten ne seitakivien riimut ja tekijöihin tulee vain kspktechgames ja tee niin että achievementit on pimennossa ja
+     sellainen pixelart lukkoikoni päällä ennen kuin ne avaa ja unlockaa" = 0.103.0 julkaistaan. Sen jälkeen seitojen riimut näkyviin, Tekijät-
+     sivulle pelin tekijäksi vain KSPKtechGames, ja avaamattomat saavutukset pimeinä lukon takana.

@@ -2,7 +2,7 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
-## [Julkaisematon]
+## [0.103.0] — 2026-12-24
 ### Muutettu
 - **Päävalikko:** kokonaan uusi ulkoasu. Elävä kuva täyttää koko ruudun, ja teksti on suoraan kuvan päällä ilman paneeleita. Valitun kohdan vieressä palaa pieni pikseliliekki. Kullatut koristeet poistuivat, ja kivilogo jäi.
 - **Taustakuvat:** kuusi uutta kuvaa pelin sisältä: Hirvi aamulla, Susien saarto, Hiisi aarnimetsässä, Maailmanpylväs, Ukon ilma ja Pirtti järven rannalla. Kamera liikkuu kuvan sisällä, vesi väreilee, kasvit huojuvat, tuli lepattaa ja savuaa, ja Ukon ilmassa sataa ja salamoi. Latausruudun suokuva on ennallaan.
@@ -20,6 +20,9 @@ Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytä
 - **Tauko:** tauolta pääsee takaisin päävalikkoon. Peli tallentuu samalla, eikä aika kulu valikossa.
 - **Tekijät:** sivu, jolla mainitaan mallien, äänten ja fonttien tekijät.
 - **Näppäimet:** valikoissa voi liikkua nuolilla tai W- ja S-näppäimillä, avata Enterillä ja palata Escillä.
+
+### Korjattu
+- **Reppu:** pikkuinen pelaaja ei enää näy ison hahmon jalkojen välistä, ja soihdun liekki näkyy kokonaan.
 
 ## [0.102.0] — 2026-12-23
 ### Lisätty
