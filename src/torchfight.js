@@ -144,17 +144,6 @@ export function clubLegs(t, n) {
   const back = ease(t / 0.54), go = ease((t - 0.5) / 0.5), off = ease((t - 1.12) / 0.38);
   return [ease(t / 0.3) * (1 - off), (-0.45 * back + 1.4 * go) * (1 - off), (0.03 * back + (n === 2 ? 0.1 : 0.055) * go) * (1 - off)];
 }
-// Jalat ja painonsiirto sarjassa: [asennon paino, painonsiirto, notkahdus] jatkuu edellisen iskun arvoista ja vauhdista
-export function chainLegs(rp, id, t, rate, now, dt) {
-  const L = rp.tLegs || (rp.tLegs = { x: [0, 0, 0], v: [0, 0, 0], id: -1 });
-  if (t < 0) { L.x = [0, 0, 0]; L.v = [0, 0, 0]; L.id = -1; return null; }
-  if (L.id !== id) { L.id = id; L.f = L.x; L.fv = L.v.map((v) => v / rate); L.on = L.x[0] > 0.01; }
-  const T = 0.6, u = cl(t / T);
-  const x = L.on && u < 1 ? now.map((n, i) => herm(L.f[i], L.fv[i], 0, 0, T, u) + n * ease(u)) : now;
-  if (dt > 0) L.v = x.map((a, i) => (a - L.x[i]) / dt);
-  L.x = x; return x;
-}
-
 // Torjunta: soihtu suoralla kädellä edessä. Se keinuu hitaasti ja tasaisesti puolelta toiselle, ei työntöjä (ohje 313).
 // clock = juokseva aika, hit = osuman painallus 0-1
 export function torchBlock(clock, hit) {

@@ -8,6 +8,7 @@ import { playerModel, playerRP } from './models.js';
 import { wetU, wetify } from './wet.js';
 import { HP_REGEN } from './food.js';
 import { swimBody, swimLimbs, swimSurge, swimDepth, wipeFace } from './swim.js';
+import { taisteluJalat } from './jalat.js';
 import { fightBody, fightArms, bones, carrySway, carryArm, torchPose, clubPose, punchDrive, twistSplit, PUNCH_T, PUNCH_HIT, PUNCH_RATE } from './fight.js';
 import { makeAxe, makeGroundAxe, makePick, attachTool, restoreTools, swingBody, swingArms, swingPhase, SWING_T, SWING_HIT, swingPace, vetoPace, slideGrip, attachShield, guardArms, GUARDS, leftGrip } from './axe.js';
 import { WEAPONS } from './inventory.js';
@@ -41,7 +42,7 @@ import { isKaksin, kaksinMotion } from './kaksin.js';
 import { mineMotion, hoeMotion, mineLegs } from './louhinta.js';
 import { attachBow, updateBow, bowPose, bowArms, bowBlock, bowLegs, DRAW_T, LOOSE_T } from './bowfight.js';
 import { curve, isDig, isKilpi, TWO_HANDED, bashMotion, bashLegs, kilpiLegs, shieldPose, digMotion, digLegs, torchPoseL } from './kilpi.js';
-import { isAxe, isPick, KIND, isTwo, isTorch, isSword, oneHand, isClub, flowing, CLUB_CHAIN, clubLegs, knifeReady, knifeBlock, torchMotion, torchLegs, chainLegs, torchBlock, torchLeft, mixArm, TORCH_CHAIN } from './torchfight.js';
+import { isAxe, isPick, KIND, isTwo, isTorch, isSword, oneHand, isClub, flowing, CLUB_CHAIN, clubLegs, knifeReady, knifeBlock, torchMotion, torchLegs, torchBlock, torchLeft, mixArm, TORCH_CHAIN } from './torchfight.js';
 // v0.89: keihäs, soihtu ja vasara näkyvät nyt kädessä (itemmodels.js: varsi +Y, ote origossa kuten kirveessä)
 const held = (k) => () => { const g = ITEM_MODELS[k](); g.traverse((o) => { if (o.isMesh) o.castShadow = true; }); g.name = k; return g; };
 const HELD_MODELS = { kivikirves: makeAxe, hiottukirves: makeGroundAxe, sarvikuokka: makePick, nuija: makeClub, keihas: makeSpear, soihtu: makeTorch, sammunutsoihtu: () => makeTorch(false), vasara: makeHammer, kivipuukko: makeKnife, puumiekka: makeSword, kivilapio: makeShovel, kivikuokka: makeHoe };
@@ -312,7 +313,7 @@ function applyRun(rp, root, w, ph) {
 const AB_AXIS = [0, 0, 1];
 const GUARD_HOLD = 0.3;   // s: nyrkkeilyasento pysyy iskun jälkeen vain hetken ja häipyy sitten
 const STANCE_AB = 0.12, STANCE_DIP = 0.06;
-const FIGHT_AB = 0.1, FIGHT_DIP = 0.055;   // lyödessä (nyrkit ja kirves): jalat hieman haarassa ja polvet joustossa   // suojan haara-asento: reiden sivukulma (rad) ja polvijousto (m)
+const FIGHT_DIP = 0.04;   // lyödessä (nyrkit ja kirves): jalat hieman haarassa ja polvet joustossa   // suojan haara-asento: reiden sivukulma (rad) ja polvijousto (m)
 function applyPose(rp, root, w, P) {
   const B = rp.runBones, cur = B.map((b) => b && b.quaternion.clone());
   const rot = (i, ang, ax = 1, ay = 0, az = 0) => { if (B[i]) rotateBoneAboutSide(B[i], root, ang, ax, ay, az); };
@@ -1188,7 +1189,7 @@ export class Player {
   // hengitetään ja käsiä liikutellaan hieman. Pitkään paikallaan oltua ukko alkaa katsella ympärilleen.
   animateRP(dt, hs, sprinting) {
     const m = this.model, rp = m.rp;
-    const moving = hs > 0.3 || this.swimming;
+    const moving = (hs > 0.3 && (this.moving || !((rp.tj?.pito > 0) && this.onGround))) || this.swimming;   // iskun oma askel ei käynnistä kävelyä (jalat.js)
     // Kriittisesti vaimennettu jousi: siirtymä kävelystä juoksuun lähtee ja päättyy pehmeästi (ohje 298)
     const spring = (k, to, w) => { const n = Math.max(1, Math.ceil(dt * 60)), h = dt / n; for (let i = 0; i < n; i++) { rp[k + 'V'] = (rp[k + 'V'] || 0) + ((to - (rp[k] || 0)) * w * w - 2 * w * (rp[k + 'V'] || 0)) * h; rp[k] = (rp[k] || 0) + rp[k + 'V'] * h; } return rp[k]; };
     const run = Math.max(0, Math.min(1, spring('runW', sprinting && moving && !this.swimming ? 1 : 0, 9)));
@@ -1353,9 +1354,10 @@ export class Player {
     if (this.punch) { drv = Math.max(0, punchDrive(this.punch.t)); ps = this.punch.side; fgw = Math.max(fgw, Math.min(1, this.punch.t / 0.08)); }
     const hC = this.hakC || 0, h0 = this.hak0 || 0, hW = this.swingT < 0 && this.hakP > 0 ? this.hakP * this.hakP * (3 - 2 * this.hakP) * hC : 0;   // hakkaamisen jatko, alkupaino ja jälkipaino
     const sPh = this.swingT >= 0 ? swingPhase(this.swingT, hC, h0) : null, sLeg = sPh && (this.swingKind === 'kilpi' ? bashLegs(this.swingT) : this.swingKind === 'keihas' ? spearLegs(this.swingT) : this.swingKind === 'louhinta' ? mineLegs(this.swingT, hC, h0) : this.swingKind ? digLegs(this.swingT, this.swingKind, hC, h0) : this.swingTorch ? isClub(this.heldItem) || isAxe(this.heldItem) || isPick(this.heldItem) ? clubLegs(this.swingT, this.torchN) : torchLegs(this.swingT) : [sPh.w, sPh.drive, sPh.dip]);
-    const legs = chainLegs(rp, this.torchId, this.swingT, this.swingRate, sLeg, dt);   // soihdun sarjassa jalat jatkavat edellisestä iskusta
+    if (sLeg && !(this.swingKind && isDig(this.swingKind)) && this.swingKind !== 'louhinta') sLeg[2] *= 0.55;   // sarjassa lantio ei pumppaa
+    const jal = taisteluJalat(rp, sLeg || (this.punch ? [1, drv, 0] : null), this.pos, this.facing, this.vel, iw * legFree, rp.leg, dt);
     if (hW > 0.005) fgw = Math.max(fgw, hW);
-    if (sPh) { fgw = Math.max(fgw, legs[0]); drv = legs[1]; ps = -1; amp = 0.08; }   // kahden käden isku: jalat maassa
+    if (jal.w > 0.01) { fgw = Math.max(fgw, jal.w * (1 - (rp.blockW || 0))); if (!this.punch) { drv = jal.drive; ps = 1; amp = 0.08; } }   // takajalan kantapää nousee iskun mukana
     if ((rp.bowW || 0) > 0.005 && !sPh) { const b = bowLegs(rp.bowW, rp.bowD || 0); fgw = Math.max(fgw, b[0]); drv = b[1]; }   // jousella haara-asento, paino takajalalla
     if (this.shieldUp && this.shieldK === 'sarvikilpi' && (rp.blockW || 0) > 0.005) { const b = kilpiLegs(rp.blockW); fgw = Math.max(fgw, b[0]); if (!sPh) drv = b[1]; dip += b[2] * iw * legFree; }
     fgw *= iw * legFree;
@@ -1363,20 +1365,19 @@ export class Player {
     m.inner.position.z = shift + (skl ? skl.fwd * rp.skW : 0);
     if (fgw > 0.01) {
       // raskas, tukeva asento: jalat hieman haarassa (reidet sivuille), vasen jalka aavistuksen edessä, polvet joustossa
-      const L = rp.leg, hipH = L.H0 - FIGHT_DIP;
+      const L = rp.leg, fd = FIGHT_DIP + jal.dip, hipH = L.H0 - fd;
       const leg = [0, 1].map((sd) => {
-        const heel = sd === ps ? Math.max(0, drv) : 0;
-        const [th, kn] = legIK(L, -shift / Math.max(fgw, 0.01) + (sd ? -0.05 : 0.06), 0.04 * heel, hipH);
-        return [th, kn, 0.45 * heel, FIGHT_AB];
+        const heel = sd === ps ? (this.punch ? Math.max(0, drv) : 0.6 * jal.kanta) : 0, J = jal.leg[sd];
+        const [th, kn] = legIK(L, -shift / Math.max(fgw, 0.01) + J.z, 0.04 * heel + J.y, hipH);
+        return [th, kn, 0.45 * heel + 0.5 * J.kp, J.ab];
       });
       applyPose(rp, m.root, fgw, { leg });
-      if (rp.runBones[2]) rotateBoneAboutSide(rp.runBones[2], m.root, -FIGHT_AB * fgw, 0, 0, 1);
-      if (rp.runBones[5]) rotateBoneAboutSide(rp.runBones[5], m.root, FIGHT_AB * fgw, 0, 0, 1);
+      if (rp.runBones[2]) rotateBoneAboutSide(rp.runBones[2], m.root, -jal.leg[0].ab * fgw, 0, 0, 1);
+      if (rp.runBones[5]) rotateBoneAboutSide(rp.runBones[5], m.root, jal.leg[1].ab * fgw, 0, 0, 1);
       // kantapään kierto ulospäin (päkiä paikallaan)
-      if (ps >= 0 && drv > 0.01) { const fb = rp.runBones[ps ? 5 : 2]; if (fb) rotateBoneAboutSide(fb, m.root, (ps ? -1 : 1) * 0.35 * drv * fgw, 0, 1, 0); }
-      dip += FIGHT_DIP * fgw;
+      if (ps >= 0 && drv > 0.01) { const fb = rp.runBones[ps ? 5 : 2]; if (fb) rotateBoneAboutSide(fb, m.root, (ps ? -1 : 1) * (this.punch ? 0.35 : 0.2) * drv * fgw, 0, 1, 0); }
+      dip += fd * fgw;
     }
-    if (this.swingT >= 0) dip += legs[2] * iw * legFree;   // polvet notkahtavat iskussa
     // Väistöaskel: ponnistus, matala harppaus jalat levällään väistön suuntaan, ja jousto alastulossa
     let dgW = 0, hop = 0; rp.dgL = null;
     if (rp.dg) {

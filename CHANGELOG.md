@@ -6,6 +6,9 @@ Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytä
 ### Lisätty
 - **Kilpi iskussa:** isku kumahtaa kilpeen, lastut lentävät, kilpi antaa periksi ja jää tärisemään. Vihollinen lentää taaksepäin noin metrin, ja ajoitettu torjunta kaataa sen lähes selälleen.
 - **Arkku:** kannella on omat avaus- ja sulkuäänet.
+- **Lyöntisarjat:** jalat eivät enää nyi iskujen välissä. Taisteluasento säilyy koko sarjan ajan, ja lähestyessä otetaan oikea askel.
+- **Askeläänet:** ruohikolla, suolla ja vedessä on omat askeleet. Matalan veden roiske muuttuu syvemmällä vähitellen kahlaukseksi.
+- **Rapina:** pensaat, kaislat, varvut ja kuusen oksat rapisevat, kun kuljet niiden läpi.
 - **Susien murina:** saartava ja jahtaava lauma murisee, ja puraisua edeltää ärähdys.
 - **Susien haukunta:** sudet haukkuvat usein, kun ne huomaavat sinut tai pelästyvät, ja joskus muutenkin. Pää ja leuka liikkuvat mukana.
 - **Susien ulvonta:** uudet äänet. Lauman susilla on eri äänenkorkeus, ja kaukaa ulvonta kuuluu vaimeampana.

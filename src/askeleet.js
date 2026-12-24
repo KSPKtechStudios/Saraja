@@ -1,0 +1,56 @@
+// Pelaajan askeläänet ja kasvien rapina (ohjeet 438-442). Ääni lähtee hetkellä, jolla jalkaterä oikeasti laskeutuu maahan, joten se
+// osuu kävelyyn, juoksuun ja hiipimiseen. Pohjana ruoho tai suo, ja vedessä matala roiske liukuu syvyyden mukaan kahlaukseksi.
+import { BIOME, WATER_LEVEL, smooth } from './terrain.js';
+const YLOS = 0.25, ALAS = 0.19;   // jalkaterän korkeus (m): nousi maasta / osui maahan
+// kasvit, joiden läpi kulkiessa rapisee: [säde (m), voimakkuus]
+const RAPISEE = { pajupuska: [1.1, 1], pensas: [0.9, 1], kataja: [0.8, 0.9], vadelma: [0.8, 0.9], ruoko: [0.8, 1], osmankaami: [0.7, 0.9], horsma: [0.6, 0.6], varpu: [0.6, 0.5], mustikka: [0.6, 0.55], tupas: [0.45, 0.45], taimi: [0.7, 0.8], konkelo: [0.9, 0.6], kuusi: [1.3, 0.55], aarnikuusi: [1.7, 0.55] };
+
+export class Askeleet {
+  constructor(sfx) { this.sfx = sfx; this.yl = [false, false]; this.ilma = 0; this.matka = 0; this.ed = null; this.viime = 9; }
+
+  // Äänten painot kohdassa: { ruoho, suo, matala, syva } (0-1), tasavoimainen liuku
+  painot(p, world) {
+    if (world.caves.inside) return null;
+    const T = world.terrain, x = p.pos.x, z = p.pos.z, h = T.height(x, z), suo = T.biome(x, z, h) === BIOME.SUO;
+    if (p.onRock || p.pos.y > Math.max(h, WATER_LEVEL - 2) + 0.12) return null;   // kiven tai lattian päällä: ei vielä omaa ääntä
+    let sy = WATER_LEVEL - h; if (suo) sy = Math.max(sy, (p.sink || 0) * 0.9 - 0.04);   // rimmessä jalka uppoaa turpeen läpi veteen
+    const v = smooth(-0.02, 0.1, sy), k = smooth(0.14, 0.72, sy), s = Math.sin, c = Math.cos, H = Math.PI / 2;
+    const hiekka = !suo && T.biome(x, z, h) === BIOME.RANTA ? 1 - smooth(0.9, 1.4, h) : 0;   // hiekalla ei ruohoa
+    return { ruoho: suo ? 0 : c(v * H) * (1 - hiekka), suo: suo ? c(k * H) * (1 - 0.6 * v) : 0, matala: s(v * H) * c(k * H), syva: s(v * H) * s(k * H) };
+  }
+  askel(p, world, v) {
+    const W = this.painot(p, world); if (!W) return;
+    if (W.ruoho > 0.03) this.sfx.askel('ruoho', v * W.ruoho); if (W.suo > 0.03) this.sfx.askel('suo', v * W.suo);
+    if (W.matala > 0.03) this.sfx.askel('matala', v * W.matala); if (W.syva > 0.03) this.sfx.askel('syva', v * W.syva);
+  }
+  update(dt, p, world) {
+    const rp = p.model?.rp, vx = p.vel.x, vz = p.vel.z, hs = Math.hypot(vx, vz); this.viime += dt;
+    if (!rp || !p.alive || p.swimming || p.knockT > 0) { this.yl[0] = this.yl[1] = false; this.ilma = 0; return; }
+    const v = p.sneak ? 0.3 : 0.55 + 0.45 * smooth(3.3, 6, hs), pohja = p.model.root.matrixWorld.elements[13];
+    if (!p.onGround) this.ilma += dt;
+    else {
+      if (this.ilma > 0.22) { this.askel(p, world, Math.min(1.25, 0.7 + this.ilma * 0.6)); this.viime = 0; this.yl[0] = this.yl[1] = false; }   // alastulo
+      this.ilma = 0;
+      for (let i = 0; i < 2; i++) {
+        const b = rp.runBones[i * 3 + 2]; if (!b) continue;
+        const y = b.matrixWorld.elements[13] - pohja, J = rp.tj?.f?.[i];
+        if (y > YLOS) this.yl[i] = true;
+        else if (y < ALAS && this.yl[i]) { this.yl[i] = false; if (hs > 0.4 && this.viime > 0.12) { this.viime = 0; this.askel(p, world, v); } }
+        if (J?.osui) { J.osui = false; if (this.viime > 0.12) { this.viime = 0; this.askel(p, world, 0.35); } }   // taisteluaskel (jalat.js)
+      }
+    }
+    this.rapise(p, world, hs, dt);
+  }
+  // Rapina: heti kun kasviin osutaan ja sitten kuljetun matkan mukaan, paikallaan hiljaa
+  rapise(p, world, hs, dt) {
+    if (hs < 0.4 || world.caves.inside) return;
+    this.matka += hs * dt; if (this.matka < (this.kasvi ? 0.6 : 0.2)) return;
+    let paras = 0, uusi = null;
+    for (const it of world.nearbyItems(p.pos.x, p.pos.z, 1.8)) {
+      const R = RAPISEE[it.type]; if (!R || Math.abs((it.y ?? p.pos.y) - p.pos.y) > 1.5) continue;
+      const d = Math.hypot(it.x - p.pos.x, it.z - p.pos.z); if (d < R[0] && R[1] > paras) { paras = R[1]; uusi = it; }
+    }
+    this.matka = uusi ? -Math.random() * 0.25 : 0; this.kasvi = uusi;
+    if (uusi) this.sfx.rapina(paras * (p.sneak ? 0.35 : 0.6 + 0.4 * smooth(3, 6, hs)));
+  }
+}

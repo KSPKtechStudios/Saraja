@@ -76,6 +76,7 @@ import { A as AS, aseta, onAsetus, vaihdaKevyt, EFEKTIT, VARJOT, RUOHO, NAKYVYYS
 import { vihje, vihjeSana, tayta } from './nappaimet.js';
 import { keyCap } from './uiskin.js';
 import { Grass } from './grass.js';
+import { Askeleet } from './askeleet.js';
 import { wind, windState, grassPhase, updateTrail, trail, updateTrample, trampleMap } from './materials.js';
 import { loadTreeModels } from './models.js';
 import { Weather } from './weather.js';
@@ -1231,6 +1232,7 @@ class Game {
     document.body.classList.toggle('bow', this.ui.selectedItem() === 'jousi' && !this.invOpen && !this.buildOpen && !this.mapOpen);
     const open = this.invOpen || this.buildOpen || this.mapOpen, ci = open || this.uni.t >= 0 ? NULL_INPUT : inp;
     p.update(dt, ci, this.camYaw, this);
+    (this.askeleet ||= new Askeleet(this.sfx)).update(dt, p, this.world);
     if (this.dev?.noFoes) { this.hiisi.clearAll(); this.hiisi.spawnT = 1e9; }   // kehittäjätyökalut: ei vihollisia
     else if (this.hiisi.spawnT > 1e8) this.hiisi.spawnT = 3;
     if (!deep) {   // syvällä luolassa maanpinnan eläimet ja viholliset odottavat paikallaan

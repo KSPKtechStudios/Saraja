@@ -2,11 +2,13 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
-## 2026-12-24 — Kilpi, kestävyys ja arkku (julkaisematon, ohjeet 429-436)
+## 2026-12-24 — Kilpi, kestävyys ja arkku (julkaisematon, ohjeet 429-442)
 - Syy uupumiseen: kestävyyden yläraja ilman ruokaa on 60, ei 100, ja iskut kallistuivat 0.110.0:ssa. Torjunnan jälkeen palautuminen alkoi myöhemmin kuin oman iskun jälkeen. Taitavan botin uupunut aika (alle 20) laski kilven kanssa 35 prosentista 6:een.
 - `kimpoa()` (horjahdus.js): suojaan osunut lyöjä lentää taaksepäin. Mitattu hiisi 1,57 -> 2,42 m tavallisessa ja 2,45 m ajoitetussa torjunnassa, kallistus 13 ja 32 astetta.
 - Suoja ylhäällä `facing` seuraa kameraa. Lantio kääntyy menosuuntaan (enintään 66 astetta), hartiat pysyvät, taaksepäin kävely kulkee takaperin. Suoraan sivulle astuessa jalka liukuu hieman.
 - Hakkaaja, nuija ja hiisi: 4 voittoa 24:stä. Välivaiheessa 8/12, koska hiiden tauko osuman jälkeen pidennettiin; peruttu. Hinta kohdistettiin iskuihin, jotka osuvat valmiina olevaan viholliseen (`heikkoOsuma`).
+- Iskusarjan jalat (`src/jalat.js`): asennon paino, painonsiirto ja notkahdus kulkevat jousella, jalkaterät on lukittu maahan ja astuvat vuorotellen. Ennen paino nollautui joka iskulla (polvi 880°/s, nyt 80-110°/s) ja iskun oma askel käynnisti kävelyklipin.
+- Askeläänet (`src/askeleet.js`, `tools/leikkaa_askeleet.py`): ääni jalkaterän korkeudesta, painot syvyydestä (matala -> syvä 14-72 cm). Kivellä, hiekalla ja lattialla ei vielä ääntä.
 - Susien murina: viisi pitkää murinaa ja kolme ärähdystä (`tools/leikkaa_susimurina.py`), `murinat()`. Vain mielialoissa stalk (alle 24 m) ja hunt. Ärähdys korvaa puraisun synteettisen varoitusäänen.
 - Susien haukunta: kahdeksan haukahdusta irrotettiin nauhoista (`tools/leikkaa_haukku.py`), `haukut()` kokoaa sarjat. Havaitessa 80 %, pakoon lähtiessä 85 %, vaeltaessa 45-120 s välein.
 - Susien ulvonta: kaksi käyttäjän nauhaa (`tools/leikkaa_ulvonta.py`), synteettinen ulvonta poistettu. Korkeus suden `slot`-numeron mukaan.
