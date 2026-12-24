@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import * as SkeletonUtils from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { floatDamage, osuma } from './plates.js';
-import { avoimuus, horju, nytkayta, horjuAika } from './horjahdus.js';
+import { kimpoa, avoimuus, horju, nytkayta, horjuAika } from './horjahdus.js';
 import { WATER_LEVEL } from './terrain.js';
 import { TYPES } from './world.js';
 import glb from '../assets/models/valvottaja.glb';
@@ -185,7 +185,8 @@ export class Valvottaja {
         if (!o.tehty && o.t >= ISKU_T) {
           o.tehty = true; let torjui = false; const hp = player.hp;
           if (d < 2 && ux * Math.sin(o.facing) + uz * Math.cos(o.facing) > 0.4 && player.alive && Math.abs(p.y - o.pos.y) < 1.8 && !B?.wallBetween(o.pos, p)) player.damage(ISKU, game, o.pos, () => { torjui = true; }, (n, x, z) => this.damage(o, n, x, z, game));
-          if (torjui) { o.kx = -ux * 4; o.kz = -uz * 4; this.set(o, 'osuma'); } else if (player.hp <= hp - ISKU + 0.01 && !o.dead) this.set(o, 'painaa');
+          kimpoa(o, player, 0.9);
+          if (torjui) this.set(o, 'osuma'); else if (player.hp <= hp - ISKU + 0.01 && !o.dead) this.set(o, 'painaa');
         }
         if (o.st === 'syoksy' && o.t > this.kesto(o) + 0.35) this.ylos(o, p);   // ohi menneen syöksyn jälkeen hetken avoin
         break;

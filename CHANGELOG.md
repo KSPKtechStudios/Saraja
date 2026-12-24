@@ -2,6 +2,17 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
+## [Julkaisematon]
+### Lisätty
+- **Kilpi iskussa:** isku kumahtaa kilpeen, lastut lentävät, kilpi antaa periksi ja jää tärisemään. Vihollinen lentää taaksepäin noin metrin, ja ajoitettu torjunta kaataa sen lähes selälleen.
+- **Arkku:** kannella on omat avaus- ja sulkuäänet.
+- **Risut:** risun poimimisella on oma ääni.
+
+### Muutettu
+- **Suoja seuraa kameraa:** suoja ylhäällä hahmo katsoo aina kameran suuntaan. Taaksepäin ja sivulle astutaan kääntymättä.
+- **Kestävyys:** ilman ruokaa 75 (ennen 60), ja se palautuu nopeammin, varsinkin heti torjunnan jälkeen. Torjunta ja väistö vievät vähemmän. Isku valmiina olevaan viholliseen väsyttää puolet enemmän.
+- **Kilvet:** ajoitettuun torjuntaan on enemmän aikaa, ja kilven takana liikutaan nopeammin. Kilpeen jäänyt isku ei enää näytä eikä kuulosta osumalta.
+
 ## [0.110.0] — 2026-12-24
 ### Lisätty
 - **Osuman tuntu:** osuma pysäyttää liikkeen hetkeksi, ase tarttuu kohteeseen ja kamera heilahtaa hieman. Raskaalla aseella vaikutus on suurempi. Kameran tärähdyksen saa pois asetuksista kohdasta Peli.

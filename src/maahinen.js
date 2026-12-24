@@ -7,7 +7,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import * as SkeletonUtils from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { floatDamage } from './plates.js';
-import { horju, nytkayta, horjuAika } from './horjahdus.js';
+import { kimpoa, horju, nytkayta, horjuAika } from './horjahdus.js';
 import { charK } from './palo.js';
 import { groundModel } from './drops.js';
 import { BIOME } from './terrain.js';
@@ -278,7 +278,8 @@ export class Maahiset {
           if (d < 1.55 && front > 0.5 && player.alive && Math.abs(player.pos.y - m.pos.y) < 1.2 && !game.builds?.wallBetween(m.pos, player.pos, 0.7)) { if (player.hp > MERCY) player.damage(STICK_DMG, game, m.pos, () => { parry = true; }, (n, x, z) => this.damage(m, n, x, z, game)); m.hits = 1; }
           this.particles.emit(m.pos.x + Math.sin(m.facing) * 0.7, m.pos.y + 0.1, m.pos.z + Math.cos(m.facing) * 0.7, 6, 0x5a4630, { speed: 1.4, up: 1.2 });
           this.sfx.tomahdys(Math.max(0.15, 0.7 - d / 30));
-          if (parry) { this.set(m, 'hurt'); m.t = -0.8; m.kx = -ux * 2.5; m.kz = -uz * 2.5; break; }   // torjuttu: kimpoaa taaksepäin ja huojuu hetken
+          kimpoa(m, player);
+          if (parry) { this.set(m, 'hurt'); m.t = -0.8; break; }   // torjuttu: kimpoaa taaksepäin ja huojuu hetken
         }
         if (m.t >= dur('Hyökkäys') + 0.25) this.set(m, 'scurry');   // jää hetkeksi avoimeksi
         break;

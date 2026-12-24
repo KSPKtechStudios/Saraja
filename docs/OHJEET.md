@@ -846,3 +846,7 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
 426. "se on edellee nii typerää että nytkin pystyn oikeestaan kombottamaa hiiden ja suden hengiltä vaan pitämällä hiiren vasenta pohjassa... pelaanks mä varmasti oikeaa versiota koska nyt tuntuu siltä että ei combatis ole MITÄÄ haastetta..."
 427. "no tuota pitöskö tehä viimeinen vaihekin tuosta combat updatesta ja sitte vaa niinku julkasu ja mää testin"
 428. "ja btw tossa kartan alla vois lukee vaan biomi ja päivä ei tota aikaa. Ja laita ne sillai siististi"
+429. "mut miks nyt jotenki tulee taas jopa sellainen fiilis että stamina riittää niin vähän että heti kuolee, pelin pvp siis menossa jo oikeeseen suuntaa mut joku kaipaa buffin vielä. Kilpi? ainaki se on hämärä ku siitä ei saa minkäänlaista feedbackia että se tärähtäisi ja että vihu lentäis vaikka pikkase taaksepäin siitä tai horjahtais parrysta."
+430. "toine minkä huomaan ni kun kilven laittaa eteenpäi ja aattelee astua kauemmaksi ni ukko kääntyy!! todella ärsyttvä! eli tuo pitää jotenki muuttaa et se kävelysuunta sillee seuraa kameraakin eikä vaa näppäimiä"
+431. (ovinauhoite) "chest avaus ja sulku äänet tähä väliin"
+432. (kaksi risuääntä) "siinä on äänet kun ottaa risun maasta"

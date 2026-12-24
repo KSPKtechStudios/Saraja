@@ -490,8 +490,10 @@ class Game {
   toggleInventory(v) {
     const open = v ?? !this.invOpen;
     if (open && (this.state !== 'play' || this.paused)) return;
-    if (!open && this.ui.invui.chest) { this.ui.invui.setChest(null); this.save(); }
-    if (open !== this.invOpen) this.sfx.uiSound(open ? 'reppuAuki' : 'reppuKiinni', open ? MENU_VOL.bagOpen : MENU_VOL.bagClose);
+    const arkku = !!this.ui.invui.chest;   // arkun kannella on oma ääni repun äänen tilalla
+    if (!open && arkku) { this.ui.invui.setChest(null); this.save(); }
+    if (open !== this.invOpen && arkku) this.sfx.arkku(open);
+    else if (open !== this.invOpen) this.sfx.uiSound(open ? 'reppuAuki' : 'reppuKiinni', open ? MENU_VOL.bagOpen : MENU_VOL.bagClose);
     if (!open) this.ui.invui.setBench(null);
     this.invOpen = open;
     this.ui.invui.show(open);
@@ -660,7 +662,7 @@ class Game {
     const lit = !fist && wpn === 'soihtu', fire = (kind, o) => { if (lit) this.palo.ignite(kind, o, p.pos); };   // palava soihtu sytyttää (palo.js)
     const W = (fist ? null : WEAPONS[wpn]) || WEAPONS._nyrkki, reach = W.reach;
     // vahinko = aseen vahinko + valtti, jos sen ehto täyttyy (valtti.js); valtin osuma näkyy keltaisena lukuna
-    const lyo = (kind, o, d, fn, extra = 0) => { const v = fist ? 0 : valtti(wpn, kind, o, p, d); osuma.valtti = v > 0; osuma.paino = this.sfx.paino = W.paino || 10; osuma.horjui = osuma.heikko = false; this.sfx.koko = LYONTI_KOKO[kind] || 1; let heikko = false; try { fn(W.dmg + v + extra); } finally { heikko = osuma.heikko; osuma.valtti = osuma.heikko = false; osuma.paino = 0; this.sfx.paino = 0; }
+    const lyo = (kind, o, d, fn, extra = 0) => { const v = fist ? 0 : valtti(wpn, kind, o, p, d); osuma.valtti = v > 0; osuma.paino = this.sfx.paino = W.paino || 10; osuma.horjui = osuma.heikko = false; this.sfx.koko = LYONTI_KOKO[kind] || 1; let heikko = false; try { fn(W.dmg + v + extra); } finally { heikko = p.heikkoOsuma = osuma.heikko; osuma.valtti = osuma.heikko = false; osuma.paino = 0; this.sfx.paino = 0; }
       this.tuntuma.osui((W.paino || 10) * (heikko ? 0.6 : 1), kind, fist ? (p.punch?.side ? 1 : -1) : p.swingTorch ? [1, -1, 0][p.torchN] : 0, osuma.horjui || o.dead || o.hp <= 0); fire(kind, o); };
     const fx = Math.sin(p.facing), fz = Math.cos(p.facing);
     let hitAny = false;
@@ -954,7 +956,7 @@ class Game {
       const it = focus.target;
       const [k, n] = TYPES[it.type].pick;
       this.world.removeItem(it);
-      this.sfx.pick();
+      if (it.type === 'risu' || it.type === 'kelorisu') this.sfx.risu(); else this.sfx.pick();
       this.gain(k, n);
     }
   }

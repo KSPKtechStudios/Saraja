@@ -17,7 +17,7 @@ export class Tuntuma {
   }
   // pelaajaan osui: kamera heilahtaa iskun suuntaan. sivu ja eteen = iskun suunta kameran suhteen (-1..1)
   sattui(maara, sivu, eteen) { const f = 0.45 + 0.6 * Math.min(1, maara / 15); this.pysay(0.03); this.tonaise(eteen * f * 0.7, -sivu * f, -sivu * f * 0.9); }
-  suoja(sivu) { this.tonaise(0.2, -sivu * 0.22, 0); }
+  suoja(sivu, kilpi) { const f = kilpi ? 0.42 : 0.26; if (kilpi) this.pysay(0.05); this.tonaise(f, -sivu * f, -sivu * f * 0.5); }
   torjunta() { this.pysay(0.075); this.tonaise(0.3, 0, 0.22); }
   kamera(cam, dt) {
     const { x, v } = this; if (!(Math.abs(x[0]) + Math.abs(x[1]) + Math.abs(x[2]) + Math.abs(v[0]) + Math.abs(v[1]) + Math.abs(v[2]) > 1e-4)) return;

@@ -26,12 +26,19 @@ export function nytkayta(o, kx, kz, paino = osuma.paino) {
   const l = Math.hypot(kx, kz); if (l < 1e-4) return;
   o.nyt = { t: 0, x: kx / l, z: kz / l, a: 0.07 + 0.11 * Math.min(1, paino / 40) };
 }
+// Suojaan osunut isku kimpoaa: hyökkääjä lentää taaksepäin ja sen vartalo retkahtaa (ohje 429). Kutsutaan heti player.damagen jälkeen.
+// player.torjuttu = työnnön vauhti (m/s), kilpi ja oikea ajoitus kovempia; k = olennon keveys
+export function kimpoa(o, player, k = 1) {
+  const v = player.torjuttu; player.torjuttu = 0; if (!v || o.dead) return;
+  const x = o.pos.x - player.pos.x, z = o.pos.z - player.pos.z, d = Math.hypot(x, z) || 1;
+  o.kx = x / d * v * k; o.kz = z / d * v * k; nytkayta(o, x, z, 40); o.nyt.a = 0.1 + 0.05 * v; o.nyt.T = 0.42;
+}
 // Joka kuvassa: mittari ja nytkähdyksen kallistus [eteen, sivulle] (rad) olennon omassa suunnassa
 export function horjuAika(o, dt) {
   if (o.sieto > 0) o.sieto -= dt;
   if (o.horj > 0 && (o.horjT += dt) > TAUKO) o.horj = Math.max(0, o.horj - LASKU * dt);
   const N = o.nyt; if (!N) return [0, 0];
-  N.t += dt; const u = N.t / 0.3; if (u >= 1) { o.nyt = null; return [0, 0]; }
+  N.t += dt; const u = N.t / (N.T || 0.3); if (u >= 1) { o.nyt = null; return [0, 0]; }
   const e = N.a * Math.sin(Math.PI * Math.sqrt(u)), s = Math.sin(o.facing), c = Math.cos(o.facing);
   return [e * (N.x * s + N.z * c), -e * (N.x * c - N.z * s)];
 }

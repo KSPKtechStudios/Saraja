@@ -11,6 +11,8 @@ import iskutWav from '../assets/audio/nyrkki_iskut.wav';   // storegraphic / Pix
 import huitaisuWav from '../assets/audio/huitaisu.wav';     // Dragon Studio / Pixabay, "Simple Whoosh" (382724)
 import vasaraWav from '../assets/audio/vasara.wav';           // käyttäjän antamat vasarointi ja puun hajoaminen, leikattu: tools/leikkaa_rakennus.py
 import hajoaminenWav from '../assets/audio/hajoaminen.wav';
+import arkkuWav from '../assets/audio/arkku.wav';             // sama nauha, tools/leikkaa_arkku.py
+import risuWav from '../assets/audio/risu.wav';               // käyttäjän antamat risut: tools/leikkaa_risu.py
 import oviWav from '../assets/audio/ovi.wav';                 // käyttäjän antama ovi, leikattu: tools/leikkaa_ovi.py
 import syontiWav from '../assets/audio/syonti.wav';           // käyttäjän antamat syömisäänet, leikattu: tools/leikkaa_syonti.py
 import hiisiMurinaMp3 from '../assets/audio/hiisi_murina.mp3'; // käyttäjän antamat murinat ja niiden muunnelmat: tools/leikkaa_hiisi.py
@@ -63,9 +65,9 @@ export class Sfx {
       this.tasot(0.001);
       this.out = this.tehV; this.muffled = false;
       this.ui = {};
-      for (const [k, bin] of [['naps', napsWav], ['vasara', vasaraWav], ['hajoaminen', hajoaminenWav], ['kartta', karttaWav], ['ovi', oviWav], ['syonti', syontiWav], ['murina', hiisiMurinaMp3], ['saavutus', saavutusMp3], ['reppuAuki', reppuAukiMp3], ['reppuKiinni', reppuKiinniMp3], ['valmRasahdus', valmRasahdusMp3], ['valmSaha', valmSahaMp3], ['iskut', iskutWav], ['huitaisu', huitaisuWav]]) {
+      for (const [k, bin] of [['naps', napsWav], ['vasara', vasaraWav], ['hajoaminen', hajoaminenWav], ['kartta', karttaWav], ['ovi', oviWav], ['arkku', arkkuWav], ['risu', risuWav], ['syonti', syontiWav], ['murina', hiisiMurinaMp3], ['saavutus', saavutusMp3], ['reppuAuki', reppuAukiMp3], ['reppuKiinni', reppuKiinniMp3], ['valmRasahdus', valmRasahdusMp3], ['valmSaha', valmSahaMp3], ['iskut', iskutWav], ['huitaisu', huitaisuWav]]) {
         this.ui[k] = this.ctx.decodeAudioData(bin.buffer.slice(bin.byteOffset, bin.byteOffset + bin.byteLength)).catch(() => null);
-        if (['iskut', 'huitaisu', 'vasara', 'hajoaminen', 'kartta', 'ovi', 'syonti', 'murina'].includes(k)) this.ui[k].then((b) => { this[['vasara', 'hajoaminen', 'kartta', 'ovi', 'syonti', 'murina'].includes(k) ? k + 'B' : k] = b; });   // valmiina heti osumahetkellä
+        if (['iskut', 'huitaisu', 'vasara', 'hajoaminen', 'kartta', 'ovi', 'arkku', 'risu', 'syonti', 'murina'].includes(k)) this.ui[k].then((b) => { this[['vasara', 'hajoaminen', 'kartta', 'ovi', 'arkku', 'risu', 'syonti', 'murina'].includes(k) ? k + 'B' : k] = b; });   // valmiina heti osumahetkellä
       }
     }
     if (this.ctx.state === 'suspended') this.ctx.resume();
@@ -282,6 +284,15 @@ export class Sfx {
     s.buffer = this.oviB; s.playbackRate.value = 0.96 + Math.random() * 0.08; g.gain.value = 0.23 * (0.9 + Math.random() * 0.2);
     s.connect(g); g.connect(this.out); s.start(t, (auki ? 0 : 4.4) + i * 1.1 + o, 1.1 - o);
   }
+  // Arkku: kolme avausta ja kolme sulkemista (0,9 s kukin). Soi käyttöliittymän väylällä, koska maailma vaimenee arkun ollessa auki.
+  arkku(auki) {
+    if (!this.ctx || !this.arkkuB) return;
+    const k = auki ? 'arkkuA' : 'arkkuS', i = this[k] = ((this[k] ?? (Math.random() * 3) | 0) + 1 + ((Math.random() * 2) | 0)) % 3;
+    const s = this.ctx.createBufferSource(), g = this.ctx.createGain(), t = this.ctx.currentTime;
+    this.arkkuG?.gain.setTargetAtTime(0, t, 0.02); this.arkkuG = g;
+    s.buffer = this.arkkuB; s.playbackRate.value = 0.96 + Math.random() * 0.08; g.gain.value = 0.3 * (0.9 + Math.random() * 0.2);
+    s.connect(g); g.connect(this.uiV); s.start(t, (auki ? 0 : 2.7) + i * 0.9, 0.9);
+  }
   stone() { if (this.nyrkki && this.lyonti('kivi')) return; this.noise(0.09, 2600, 2, 0.36); this.tone(900, 0.05, 'square', 0.035); }
   // tulenteko: vesi kuumalle kivelle sihisee höyrynä, ja kallio halkeaa ritisten ja paukahtaen
   hiss() { this.noise(1.6, 4200, 0.5, 0.55, 'highpass'); this.noise(0.5, 600, 0.6, 0.4, 'lowpass'); }
@@ -291,6 +302,7 @@ export class Sfx {
   hit() { if (this.nyrkki && this.lyonti('liha', this.koko)) return; const p = Math.min(1.2, (this.paino || 14) / 36); this.tone(108 - 22 * p, 0.1 + 0.08 * p, 'sine', 0.3 * p, 44); this.noise(0.08, 240, 0.8, 0.4 * p, 'lowpass');   // raskas ase jysähtää
     this.tone(220, 0.15, 'sawtooth', 0.13, 70); this.noise(0.1, 700, 1, 0.24); }
   splat() { this.noise(0.5, 320, 0.6, 1.1, 'lowpass'); this.noise(0.28, 1400, 1.2, 0.6, 'bandpass', 0.03); this.tone(62, 0.35, 'sine', 0.5, 28); this.noise(0.35, 700, 2.5, 0.35, 'bandpass', 0.12); }   // läts
+  kilpeen(v) { this.tone(112, 0.2, 'sine', 0.4 * v, 46); this.tone(230, 0.07, 'triangle', 0.16 * v, 130); this.noise(0.11, 480, 0.9, 0.5 * v); this.noise(0.05, 1500, 1.4, 0.16 * v); }   // isku kumahtaa kilpeen
   hurt() { this.tone(320, 0.22, 'square', 0.11, 110); }
   // hiiden karjaisu: matala, rosoinen ja pitkä; v = voimakkuus etäisyydestä 0..1
   roar(v) {
@@ -328,6 +340,13 @@ export class Sfx {
   }
   puraisu(v) { this.noise(0.05, 2100, 1.4, 0.55 * v); this.noise(0.22, 480, 0.9, 0.35 * v); this.tone(140, 0.18, 'sawtooth', 0.12 * v, 70); }
   susivinku(v) { this.tone(780, 0.16, 'triangle', 0.16 * v, 1250); this.tone(1200, 0.28, 'triangle', 0.13 * v, 560, 0.13); }
+  // Risu maasta: kaksi ääntä vuorotellen, korkeus ja voimakkuus vaihtelevat, joten peräkkäiset risut eivät kuulosta samalta
+  risu() {
+    if (!this.ctx || !this.risuB) { this.twig(0.6); return; }
+    const i = this.risuI = 1 - (this.risuI ?? (Math.random() * 2 | 0)), s = this.ctx.createBufferSource(), g = this.ctx.createGain(), r = 0.88 + Math.random() * 0.26;
+    s.buffer = this.risuB; s.playbackRate.value = r; g.gain.value = 0.62 * (0.85 + Math.random() * 0.3);
+    s.connect(g); g.connect(this.out); s.start(this.ctx.currentTime, i * 0.52, 0.51);
+  }
   pick() { this.tone(660, 0.08, 'triangle', 0.25); this.tone(990, 0.1, 'triangle', 0.2, null, 0.07); }
   // eläinten hätä-äänet osumasta: hirven ähkäisy, peuran parkaisu, jäniksen kiljaisu (v = voimakkuus etäisyydestä 0..1)
   hirviparka(v) { this.tone(165, 0.55, 'sawtooth', 0.16 * v, 88); this.tone(248, 0.4, 'triangle', 0.14 * v, 120, 0.03); this.noise(0.5, 420, 0.8, 0.3 * v, 'bandpass'); this.noise(0.3, 900, 0.8, 0.16 * v, 'bandpass', 0.55); }

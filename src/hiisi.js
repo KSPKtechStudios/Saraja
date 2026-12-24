@@ -10,7 +10,7 @@ import { floatDamage, osuma } from './plates.js';
 import { charK } from './palo.js';
 import { BIOME } from './terrain.js';
 import { bakeHiisiGaits, turn, GAITS } from './hiisigait.js';
-import { avoimuus, horju, nytkayta, horjuAika } from './horjahdus.js';
+import { kimpoa, avoimuus, horju, nytkayta, horjuAika } from './horjahdus.js';
 import hiisiGlb from '../assets/models/hiisi_kauhu.glb';
 
 const wrapAngle = (a) => { while (a > Math.PI) a -= Math.PI * 2; while (a < -Math.PI) a += Math.PI * 2; return a; };
@@ -458,7 +458,7 @@ export class HiisiManager {
         if (!K.done && K.t >= K.A.hit) {
           K.done = true;
           const front = (dx * Math.sin(h.facing) + dz * Math.cos(h.facing)) / d;
-          if (d < K.A.reach * h.s && front > K.A.arc && Math.abs(player.pos.y - h.pos.y) < 2 && player.alive && !game.builds?.wallBetween(h.pos, player.pos)) { const hp = player.hp; player.damage(K.A.dmg, game, h.pos, () => this.parried(h, player), (n, x, z) => this.damage(h, n, x, z)); K.osui = player.hp < hp && !player.blocking; }
+          if (d < K.A.reach * h.s && front > K.A.arc && Math.abs(player.pos.y - h.pos.y) < 2 && player.alive && !game.builds?.wallBetween(h.pos, player.pos)) { const hp = player.hp; player.damage(K.A.dmg, game, h.pos, () => this.parried(h, player), (n, x, z) => this.damage(h, n, x, z)); kimpoa(h, player, 0.9); K.osui = player.hp < hp && !player.blocking; }
           if (K.name === 'Attack_Slam') {
             this.sfx.slam(Math.max(0.2, 1 - d / 30));
             this.particles.emit(h.pos.x + Math.sin(h.facing) * 1.1, h.pos.y + 0.15, h.pos.z + Math.cos(h.facing) * 1.1, 16, 0x4a3a26, { speed: 2.6, up: 1.8 });

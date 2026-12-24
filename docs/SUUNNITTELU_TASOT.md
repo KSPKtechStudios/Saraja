@@ -398,6 +398,8 @@ Kuu on kalevalainen tulkinta: kultainen tai hopeinen, "kumottava" elävä kiekko
 
 **Perussääntö (ohje 426):** pelkkä hakkaaminen ei saa voittaa. Vihollinen on joko valmiina (kestää iskut) tai avoinna (oman iskun jälkeen, horjuessa tai selin). Taito on torjua tai väistää ja iskeä aukkoon.
 
+**Suoja (ohjeet 429 ja 430):** puolustaminen palkitaan: torjunnan jälkeen kestävyys palautuu nopeammin, ja kilpi työntää lyöjän kauemmas kuin ase. Suoja ylhäällä hahmo katsoo kameran suuntaan. Suojaan jäänyt isku ei saa näyttää osumalta.
+
 **Vaihe 1: ohjaus**
 - Painallusjono 0,35 s (suunniteltu 0,25 s ei olisi kattanut kirveen palautusta): lyönti, suoja ja väistö toteutuvat heti, kun se on mahdollista.
 - Iskun alkunoston (ennen kuin ase lähtee eteen) voi perua suojaan tai väistöön. Osuman jälkeen suoja ja väistö katkaisevat palautuksen. Itse iskua ei voi perua, joten ajoituksella on yhä väliä.

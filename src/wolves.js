@@ -8,7 +8,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import * as SkeletonUtils from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { floatDamage } from './plates.js';
-import { avoimuus, horju, nytkayta, horjuAika } from './horjahdus.js';
+import { kimpoa, avoimuus, horju, nytkayta, horjuAika } from './horjahdus.js';
 import { charK } from './palo.js';
 import { BIOME } from './terrain.js';
 import { pressGrass } from './materials.js';
@@ -288,7 +288,7 @@ export class WolfManager {
         if (!K.done && K.t >= BITE.from) {
           const front = (dx * Math.sin(w.facing) + dz * Math.cos(w.facing)) / d;
           if (!K.snap) { K.snap = true; this.sfx.puraisu(clamp(1.1 - d / 25, 0.2, 1)); }
-          if (d < BITE.reach * w.s && front > BITE.arc && Math.abs(p.y - w.pos.y) < 1.3 && player.alive && !game.builds?.wallBetween(w.pos, p, 0.7)) { const hp = player.hp; K.done = true; player.damage(BITE.dmg, game, w.pos, () => this.parried(w, player), (n, x, z) => this.damage(w, n, x, z, game)); K.osui = player.hp < hp && !player.blocking; }
+          if (d < BITE.reach * w.s && front > BITE.arc && Math.abs(p.y - w.pos.y) < 1.3 && player.alive && !game.builds?.wallBetween(w.pos, p, 0.7)) { const hp = player.hp; K.done = true; player.damage(BITE.dmg, game, w.pos, () => this.parried(w, player), (n, x, z) => this.damage(w, n, x, z, game)); kimpoa(w, player, 1.2); K.osui = player.hp < hp && !player.blocking; }
           else if (K.t > BITE.to) K.done = true;
         }
         if (w.atk && K.t >= 1.22) { w.atk = null; w.busy = AUKKO[K.osui ? 0 : 1]; this.play(w, 'Idle', 0.25); w.cd = K.osui ? rnd(0.5, 1) : rnd(1.1, 2); w.back = w.busy + (K.osui ? rnd(0.4, 0.8) : rnd(0.8, 1.5)); w.dir = Math.random() < 0.5 ? 1 : -1; if (P.turn === w) { P.turn = null; P.wait = K.osui ? rnd(0.2, 0.7) : rnd(0.6, 1.5); } }
