@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { PIECES, pieceWood } from './building.js';
 
 export const VAIHEET = ['Terve', 'Tummunut', 'Halkeillut', 'Laho'];
-const KESTO = { puu: 80, jalopuu: 80, ydinpuu: 160 };   // vuorokautta taivasalla, kun sään kesto on 2 (yksi vuorokausi on 20 min)
+const KESTO = { puu: 50, jalopuu: 50, ydinpuu: 100 };   // vuorokautta taivasalla, kun sään kesto on 2 (yksi vuorokausi on 20 min)
 const SUOJA = 0.15, SADE = 2, MAA = 0.15;              // nopeus katon alla, kovan sateen lisä, maakosketuksen lisä
 export const HEIKKO = [1, 1.05, 1.2, 1.5];                // kantavuuden menetys liitoksessa kerrotaan vaiheen mukaan
 export const JUURI = [1, 1, 0.9, 0.75];              // maasta nousevan palan kantavuus

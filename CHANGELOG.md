@@ -12,7 +12,11 @@ Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytä
 ### Lisätty
 - **Lyhyet osat (1 m):** lattioista, portaista, pylväistä, orsista, umpiseinistä ja aidasta on nyt myös metrin versio. Pituuden voi vaihtaa rakennusvalikosta tai rakentaessa näppäimellä V.
 
-- **Lahoaminen:** puiset rakennuspalat lahoavat neljässä vaiheessa (terve, tummunut, halkeillut, laho). Puu ruskistuu, halkeilee ja taipuu hieman, ja kantavuus heikkenee. Tavallinen puu kestää kuivalla säällä taivasalla noin 80 päivää, honka kaksi kertaa pidempään ja katon alla kaikki moninkertaisesti. Kova sade jopa kolminkertaistaa vauhdin. Kivi ei lahoa.
+- **Puuseinä:** entinen perushirsiseinä on nyt lautaseinä. Veistettyjä lautoja pystyssä kahdessa kerroksessa, takana kaksi poikkipuuta.
+- **Rakentamisen äänet:** palan paikalleen lyöminen ja korjaaminen kuuluvat parina vasaraniskuna, ja purettu puu hajoaa rasahtaen.
+- **Honkahirsiseinä:** uusi malli. Kahdeksan päällekkäin ladottua hirttä, saumoissa sammalta. Nurkissa hirsien päät menevät ristiin.
+- **Kiveys:** uusi malli. Eri kokoisia liuskekiviä, välissä multaa ja sammalta. Vierekkäiset kiveykset jatkuvat ilman ruudukon saumaa.
+- **Lahoaminen:** puiset rakennuspalat lahoavat neljässä vaiheessa (terve, tummunut, halkeillut, laho). Puu ruskistuu, halkeilee ja taipuu hieman, ja kantavuus heikkenee. Tavallinen puu kestää kuivalla säällä taivasalla noin 50 päivää, honka kaksi kertaa pidempään ja katon alla kaikki moninkertaisesti. Kova sade jopa kolminkertaistaa vauhdin. Kivi ei lahoa.
 - **Korjaaminen:** lahon palan voi korjata vasaralla (H). Täysin lahonnut rakennepala pettää, ja lahosta puusta saa purkaessa vähemmän takaisin. Kalusteet eivät hajoa.
 - **Lattia kehikkoon:** lattia uppoaa oletuksena orsien väliin, niin että orret jäävät sen kehykseksi.
 

@@ -19,6 +19,9 @@ import { makeTolppa, asetaTolppa } from './tolppa.js';
 import { makeOrsi, asetaOrsi } from './orsi.js';
 import { VAIHEET, HEIKKO, JUURI, kesto, vaihe, lahoaa, korjausHinta, palautus, naytaLaho } from './laho.js';
 import { makeLattia, asetaLattia } from './lattia.js';
+import { makeKiveys, asetaKiveys } from './kiveys.js';
+import { makeSeina, asetaSeina } from './hirsiseina.js';
+import { makePuuseina, asetaPuuseina } from './puuseina.js';
 import { makePortaat, asetaPortaat } from './portaat.js';
 import { FIRE_START } from './campfires.js';
 
@@ -98,12 +101,12 @@ function box(w, h, d, mat, x = 0, y = 0, z = 0) {
 // cols: törmäyslaatikot [x0, y0, z0, x1, y1, z1]
 export const BP = {
   lattia: { kind: 'floor', make: () => [makeLattia()], aseta: asetaLattia, cols: [[-1, 0, -1, 1, 0.2, 1]] },
-  kivilattia: { kind: 'floor', make: (M) => [box(2, 0.2, 2, M.stone, 0, 0.1)], cols: [[-1, 0, -1, 1, 0.2, 1]] },
+  kivilattia: { kind: 'floor', make: () => [makeKiveys()], aseta: asetaKiveys, cols: [[-1, 0, -1, 1, 0.2, 1]] },
   portaat: { kind: 'floor', make: () => [makePortaat()], aseta: asetaPortaat,
     cols: [0, 1, 2, 3, 4, 5, 6, 7].map((k) => [-1, 0, -1 + 0.25 * k - (k === 7 ? 0.17 : 0), 1, 0.25 * (k + 1), -0.75 + 0.25 * k]) },   // ylin alkaa aiemmin: siltä yltää orsien päällä olevalle lattialle, ennen kuin lattian reuna pysäyttää
   pylvas: { kind: 'post', make: () => [makeTolppa()], aseta: asetaTolppa, cols: [[-0.13, 0, -0.13, 0.13, 2, 0.13]] },
   palkki: { kind: 'wall', make: () => [makeOrsi()], aseta: asetaOrsi, cols: [[-1, 0, -0.13, 1, 0.26, 0.13]] },
-  seina: { kind: 'wall', make: (M) => [box(2, 2, 0.22, M.log, 0, 1)], cols: [[-1, 0, -0.11, 1, 2, 0.11]] },
+  seina: { kind: 'wall', make: () => [makePuuseina()], aseta: asetaPuuseina, cols: [[-1, 0, -0.11, 1, 2, 0.11]] },
   ikkuna: { kind: 'wall', make: (M) => [box(2, 0.9, 0.22, M.log, 0, 0.45), box(2, 0.5, 0.22, M.log, 0, 1.75), box(0.6, 0.6, 0.22, M.log, -0.7, 1.2), box(0.6, 0.6, 0.22, M.log, 0.7, 1.2)],
     cols: [[-1, 0, -0.11, 1, 2, 0.11]] },
   ovi: { kind: 'wall', door: true, make: (M) => [box(0.6, 2, 0.22, M.log, -0.7, 1), box(0.6, 2, 0.22, M.log, 0.7, 1), box(0.8, 0.36, 0.22, M.log, 0, 1.82)],
@@ -123,21 +126,24 @@ export const BP = {
 for (const p of PIECES) { if (p.base && BP[p.base]) BP[p.id] = { ...BP[p.base] }; if (BP[p.id]) BP[p.id].wood = pieceWood(p); }
 Object.assign(BP.honkapylvas, { make: (M) => [box(0.26, 2, 0.26, M.log, 0, 1)], aseta: null });   // järeä honka on oma mallinsa, ei hento tukipylväs
 Object.assign(BP.honkaorsi, { make: (M) => [box(2, 0.26, 0.26, M.log, 0, 0.13)], aseta: null });
+Object.assign(BP.honkaseina, { make: () => [makeSeina()], aseta: asetaSeina });
 
 // 1 m:n versiot: sama rakenne, puolet mitasta. Ne asettuvat 1 m:n ruudukkoon, ja liitos vie puolet kantavuudesta, joten metreissä kantavuus on sama.
 const vaaka = (d, h) => [[-0.5, 0, -d, 0.5, h, d]], LYHYET = {
-  lattia: { make: () => [makeLattia(1)], cols: vaaka(0.5, 0.2) }, kivilattia: { make: (M) => [box(1, 0.2, 1, M.stone, 0, 0.1)], cols: vaaka(0.5, 0.2) },
+  lattia: { make: () => [makeLattia(1)], cols: vaaka(0.5, 0.2) }, kivilattia: { make: () => [makeKiveys(1)], cols: vaaka(0.5, 0.2) },
   portaat: { make: () => [makePortaat(4)], cols: [0, 1, 2, 3].map((k) => [-1, 0, -0.5 + 0.25 * k - (k === 3 ? 0.17 : 0), 1, 0.25 * (k + 1), -0.25 + 0.25 * k]) },
   pylvas: { make: () => [makeTolppa(1)], cols: [[-0.13, 0, -0.13, 0.13, 1, 0.13]] }, honkapylvas: { make: (M) => [box(0.26, 1, 0.26, M.log, 0, 0.5)], cols: [[-0.13, 0, -0.13, 0.13, 1, 0.13]] },
   palkki: { make: () => [makeOrsi(1)], cols: vaaka(0.13, 0.26) }, honkaorsi: { make: (M) => [box(1, 0.26, 0.26, M.log, 0, 0.13)], cols: vaaka(0.13, 0.26) },
-  seina: { make: (M) => [box(1, 2, 0.22, M.log, 0, 1)], cols: vaaka(0.11, 2) }, kiviseina: { make: (M) => [box(1, 2, 0.3, M.stone, 0, 1)], cols: vaaka(0.15, 2) },
+  seina: { make: () => [makePuuseina(1)], cols: vaaka(0.11, 2) }, kiviseina: { make: (M) => [box(1, 2, 0.3, M.stone, 0, 1)], cols: vaaka(0.15, 2) },
   aita: { make: (M) => [box(0.12, 1.1, 0.12, M.log, -0.44, 0.55), box(0.12, 1.1, 0.12, M.log, 0.44, 0.55), box(1, 0.08, 0.08, M.log, 0, 0.45), box(1, 0.08, 0.08, M.log, 0, 0.85)], cols: vaaka(0.06, 1) },
 };
-LYHYET.honkaseina = LYHYET.seina;
+LYHYET.honkaseina = { make: () => [makeSeina(1)], cols: vaaka(0.11, 2) };
 for (const p of PIECES) if (p.lyhyt) { BP[p.id] = { ...BP[p.lyhyt], ...LYHYET[p.lyhyt], lyhyt: true }; STRUCTURAL.add(p.id); }
 
 const ORRET = new Set(['palkki', 'palkki1', 'honkaorsi', 'honkaorsi1']), LATTIAT = new Set(['lattia', 'lattia1', 'kivilattia', 'kivilattia1']);
 const UPOTUS = 0.04;   // lattian pohja orren pohjasta: lankut jäävät kaksi senttiä orren yläpinnan alle, joten orret näkyvät kehyksenä
+
+const kivea = (id) => !!PIECES.find((p) => p.id === id)?.cost.kivi;   // kivestä tehdyt palat kolahtavat, puisia vasaroidaan
 
 export class BuildSystem {
   constructor(game) {
@@ -554,7 +560,7 @@ export class BuildSystem {
     for (const b of pettaa) { this.list = this.list.filter((q) => q !== b); this.suojat = null; this.falling.push({ b, t: 0, vy: 0, spin: (Math.random() - 0.5) * 2, tilt: (Math.random() - 0.5) * 2 }); }
     // terveet palat, jotka putoavat lahon mukana, jättävät aineensa maahan
     for (const b of this.collapseUnstable()) for (const [k, n] of Object.entries(PIECES.find((p) => p.id === b.id).cost)) { const m = palautus(b, k, n); if (m > 0) this.g.drops.add(k, m, null, b.x, b.y + 0.5, b.z); }
-    if (pettaa.length) { this.g.ui.toast(`${this.name(pettaa[0].id)} petti.`, 'bad'); this.g.sfx.chop(); this.g.save(); }
+    if (pettaa.length) { this.g.ui.toast(`${this.name(pettaa[0].id)} petti.`, 'bad'); this.g.sfx.hajoaa(Math.max(0.15, 1 - Math.hypot(pettaa[0].x - this.g.player.pos.x, pettaa[0].z - this.g.player.pos.z) / 40)); this.g.save(); }
   }
   // Vasaralla korjaus: laho kohta vaihdetaan uuteen puuhun
   repairAimed() {
@@ -566,7 +572,7 @@ export class BuildSystem {
     this.g.player.startHammer(b.x, Math.min(this.g.player.pos.y + 1.2, this.extent(b.id, b.x, b.y, b.z, b.rot).top), b.z, () => {
       if (!this.list.includes(b) || this.g.inv.count(k) < n) return;
       this.g.inv.remove(k, n); b.laho = 0; naytaLaho(b); this.dirty = true;
-      this.g.sfx.chop(); this.g.particles.emit(b.x, b.y + 0.6, b.z, 14, 0xc9a26b, { speed: 2.2, up: 1.6 }); this.g.ui.inv(this.g.inv); this.g.save();
+      this.g.sfx.vasara(); this.g.particles.emit(b.x, b.y + 0.6, b.z, 14, 0xc9a26b, { speed: 2.2, up: 1.6 }); this.g.ui.inv(this.g.inv); this.g.save();
     });
   }
 
@@ -605,7 +611,7 @@ export class BuildSystem {
       const o = f.b.obj; o.position.y += f.vy * dt; o.rotation.y += f.spin * dt; o.rotation.z += f.tilt * dt;
       if (f.t > 0.9) { this.scene.remove(o); this.g.particles.emit(o.position.x, o.position.y + 0.6, o.position.z, 16, 0x9c8a6c, { speed: 3, up: 1.5, life: 1.2 }); }
     }
-    if (this.falling.some((f) => f.t > 0.9)) this.g.sfx.chop();
+    if (this.falling.some((f) => f.t > 0.9 && !f.purettu)) this.g.sfx.chop();
     this.falling = this.falling.filter((f) => f.t <= 0.9);
   }
 
@@ -657,7 +663,7 @@ export class BuildSystem {
     if (!this.canAfford(id) || this.occupied(id, S) || this.stabAt(id, S) <= 0.001) return;
     for (const [k, n] of Object.entries(PIECES.find((p) => p.id === id).cost)) this.g.inv.remove(k, n);
     if (id === 'nuotio') { this.g.campfires.add(S.x, S.z); this.g.respawn = { x: S.x, z: S.z }; this.g.sfx.fire(); }
-    else { this.add(id, S.x, S.y, S.z, S.rot); this.g.sfx.chop(); }
+    else { this.add(id, S.x, S.y, S.z, S.rot); if (kivea(id)) this.g.sfx.stone(); else this.g.sfx.vasara(); }
     this.g.particles.emit(S.x, S.y + 0.3, S.z, 14, 0xc9a26b, { speed: 2.2, up: 1.6 });
     this.g.ui.inv(this.g.inv); this.g.save();
   }
@@ -702,14 +708,14 @@ export class BuildSystem {
       return;
     }
     this.list = this.list.filter((q) => q !== b); this.dirty = true; this.suojat = null;
-    this.falling.push({ b, t: 0.5, vy: -1, spin: 0, tilt: 0.6 });   // purettu pala kaatuu lyhyesti ja hajoaa
+    this.falling.push({ b, t: 0.5, vy: -1, spin: 0, tilt: 0.6, purettu: true });   // purettu pala kaatuu lyhyesti ja hajoaa
     const pc = PIECES.find((p) => p.id === b.id);
     for (const [k, n] of Object.entries(pc?.cost || {})) if (palautus(b, k, n)) this.g.gain(k, palautus(b, k, n));
     const collapsed = this.collapseUnstable();
     for (const fallen of collapsed) for (const [k, n] of Object.entries(PIECES.find((p) => p.id === fallen.id)?.cost || {})) if (palautus(fallen, k, n)) this.g.gain(k, palautus(fallen, k, n));
     this.g.ui.inv(this.g.inv);
     this.g.ui.toast(`${pc?.name || 'Rakennuspala'} purettu.${collapsed.length ? ` ${collapsed.length} ${collapsed.length > 1 ? 'palaa' : 'pala'} romahti samalla.` : ''} ${b.vaihe ? 'Lahosta puusta ei saa kaikkea takaisin.' : 'Aineet tulivat takaisin.'}`, collapsed.length ? 'bad' : 'good');
-    this.g.sfx.chop(); this.g.save();
+    if (kivea(b.id)) this.g.sfx.stone(); else this.g.sfx.hajoaa(); this.g.save();
   }
   hideGhost() { if (this.ghost) this.ghost.visible = false; }
   name(id) { return PIECES.find((p) => p.id === id)?.name || id; }

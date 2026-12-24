@@ -2,8 +2,16 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
+## 2026-12-24 — Puuseinän, honkahirsiseinän ja kiveyksen mallit, rakentamisen äänet (julkaisematon, ohjeet 389-391)
+- `src/puuseina.js` (`seina`, nimi nyt Puuseinä): alalaudat ja raot peittävät pintalaudat, 256 kolmiota. Etu- ja takapuoli ovat erilaiset, joten paikka ei käännä seinää.
+- Äänet: `tools/leikkaa_rakennus.py` leikkaa vasaroinnista neljä kahden iskun paria ja kaksi hajoamista. `sfx.vasara` nopeuttaa noin 1,3-kertaiseksi. Kivipalat kolahtavat (`sfx.stone`).
+- `src/hirsiseina.js` (`honkaseina`): 548 kolmiota, tekstuuri 128 x 256. Hirsien korkeudet ja sävyt ovat samat joka seinässä ja poikkileikkaus ruudun reunalla sama, joten seinät jatkuvat saumatta. Päät jatkuvat 12-15 cm yli ruudun kavennettuina: naapurin sisällä piilossa, nurkassa ristissä.
+- `src/kiveys.js`: kivet ovat pistejoukon ympärille leikattuja monikulmioita, ja sekä malli että tekstuuri lasketaan samoista pisteistä. Ruudun reunalla ei ole rakoa, joten ruudukko ei näy. Kiven väri maalataan särmän yli, muuten reunasta tulee sahalaitainen.
+- Ikkuna, ovi ja kivimuuri käyttävät vielä vanhoja laatikkomalleja.
+- Lahoamisen kesto lyheni 80 vuorokaudesta 50:een.
+
 ## 2026-12-24 — Lahoaminen ja lattia orsikehikkoon (julkaisematon, ohjeet 385-388)
-- `src/laho.js`: `b.laho` 0-1, neljä vaihetta 0,25 välein. Kesto taivasalla `KESTO` x sään kesto / 2 (puu 80 vrk, honka 160 vrk, vuorokausi 20 min). Katon alla nopeus 0,15, kova sade lisää 2 x voimakkuus, maakosketus lisää 0,15.
+- `src/laho.js`: `b.laho` 0-1, neljä vaihetta 0,25 välein. Kesto taivasalla `KESTO` x sään kesto / 2 (puu 50 vrk, honka 100 vrk, vuorokausi 20 min). Katon alla nopeus 0,15, kova sade lisää 2 x voimakkuus, maakosketus lisää 0,15.
 - `lahota` (`src/builds.js`) käy läpi muutaman palan ruudussa ja antaa sille edellisestä vuorosta kertyneen ajan ja sateen. Aika kuluu vain pelatessa. Tallennuksen 9. kenttä.
 - Ulkonäkö: sama tekstuuri, väri ja halkeamat varjostimessa pikseleittäin. Vääntymä on jatkuva kenttä maailman koordinaateissa, joten liitokset eivät aukea. Ensimmäinen versio (5 cm) oli liian mutkalla, nyt enintään noin 2 cm.
 - `kehikko`: lattian pohja 4 cm orren pohjan yläpuolelle, jolloin lankut jäävät 2 cm orren yläpinnan alle.

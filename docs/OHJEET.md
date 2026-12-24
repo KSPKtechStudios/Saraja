@@ -805,3 +805,7 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
      kumminkaan ole sellasta että se alkupelin talo lahoaa käsiin 2 päivässä"
 388. "Ei ihan noin mutkalle ku toi on jo epärealistinen ja toisekseen ton lattian pitäs aina oletuksena mennä/snäpätä siten tohon
      parrurakenteesee, että se ei niinku ole siinä "päällä" vaan se lattiapala uppoaa siihen kehikkoon jos ymmärrät mitä meinaa"
+389. "Okei ehkä vois mädäntyä kyl hieman nopeampaa tahtia. Tee kivilattialle ja puuseinällekin omat mallit nyt."
+390. "Ei, tuo on nyt hirsiseinä, eikä perus puuseinä. Säästä toi hirrelle" = hirsimalli kuuluu Honkahirsiseinälle, perusseinä on lautaa.
+391. Kolme ääntä: "yksi vasarointi (leikkaat ja nopeutat tarvittaessa niin et kuuluu aiva pari paukutusta ku rakentaa jotaki) ja sitten kaksi
+     vähä eri varianttia puun hajoamisesta mitkä siis kuuluu silloin kun purkaa rakennuksen"

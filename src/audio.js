@@ -11,6 +11,8 @@ import reppuKiinniMp3 from '../assets/audio/reppu_kiinni.mp3';
 import valmRasahdusMp3 from '../assets/audio/valmistus_rasahdus.mp3';   // käyttäjän antamat valmistusäänet (2 s), soivat päällekkäin
 import iskutWav from '../assets/audio/nyrkki_iskut.wav';   // storegraphic / Pixabay, "Punch Sound" (310523), leikattu: tools/leikkaa_iskut.py
 import huitaisuWav from '../assets/audio/huitaisu.wav';     // Dragon Studio / Pixabay, "Simple Whoosh" (382724)
+import vasaraWav from '../assets/audio/vasara.wav';           // käyttäjän antamat vasarointi ja puun hajoaminen, leikattu: tools/leikkaa_rakennus.py
+import hajoaminenWav from '../assets/audio/hajoaminen.wav';
 import valmSahaMp3 from '../assets/audio/valmistus_saha.mp3'; // ja lopun vetoketju (leikattu kahtia, v0.36.0)
 
 import { A, aseta, onAsetus } from './asetukset.js';
@@ -59,9 +61,9 @@ export class Sfx {
       this.tasot(0.001);
       this.out = this.tehV; this.muffled = false;
       this.ui = {};
-      for (const [k, bin] of [['naps', napsWav], ['klikkaus', klikkausWav], ['asetus', asetusWav], ['saavutus', saavutusMp3], ['reppuAuki', reppuAukiMp3], ['reppuKiinni', reppuKiinniMp3], ['valmRasahdus', valmRasahdusMp3], ['valmSaha', valmSahaMp3], ['iskut', iskutWav], ['huitaisu', huitaisuWav]]) {
+      for (const [k, bin] of [['naps', napsWav], ['vasara', vasaraWav], ['hajoaminen', hajoaminenWav], ['klikkaus', klikkausWav], ['asetus', asetusWav], ['saavutus', saavutusMp3], ['reppuAuki', reppuAukiMp3], ['reppuKiinni', reppuKiinniMp3], ['valmRasahdus', valmRasahdusMp3], ['valmSaha', valmSahaMp3], ['iskut', iskutWav], ['huitaisu', huitaisuWav]]) {
         this.ui[k] = this.ctx.decodeAudioData(bin.buffer.slice(bin.byteOffset, bin.byteOffset + bin.byteLength)).catch(() => null);
-        if (k === 'iskut' || k === 'huitaisu') this.ui[k].then((b) => { this[k] = b; });   // valmiina heti osumahetkellä
+        if (['iskut', 'huitaisu', 'vasara', 'hajoaminen'].includes(k)) this.ui[k].then((b) => { this[k === 'vasara' || k === 'hajoaminen' ? k + 'B' : k] = b; });   // valmiina heti osumahetkellä
       }
     }
     if (this.ctx.state === 'suspended') this.ctx.resume();
@@ -245,6 +247,17 @@ export class Sfx {
     return true;
   }
   chop() { if (this.nyrkki && this.lyonti('puu')) return; this.noise(0.12, 900, 1.2, 0.42); this.tone(140, 0.08, 'square', 0.07); }
+  // Rakentaminen: kaksi nopeaa vasaraniskua (neljä paria, sama ei toistu peräkkäin). Purkaminen: puu hajoaa, kaksi ääntä vuorotellen.
+  vasara() {
+    if (!this.ctx || !this.vasaraB) { this.chop(); return; }
+    this.vasaraI = ((this.vasaraI ?? 0) + 1 + ((Math.random() * 3) | 0)) % 4;
+    this.nayte(this.vasaraB, 1.22 + Math.random() * 0.12, 0.3 + Math.random() * 0.05, this.vasaraI * 0.6, 0.6, 500, 'peaking', (Math.random() - 0.5) * 5);
+  }
+  hajoaa(v = 1) {
+    if (!this.ctx || !this.hajoaminenB) { this.chop(); return; }
+    this.hajoaaI = 1 - (this.hajoaaI ?? ((Math.random() * 2) | 0));
+    this.nayte(this.hajoaminenB, 0.96 + Math.random() * 0.1, 0.36 * v, this.hajoaaI * 1.3, 1.3, 400, 'peaking', (Math.random() - 0.5) * 4);
+  }
   stone() { if (this.nyrkki && this.lyonti('kivi')) return; this.noise(0.09, 2600, 2, 0.36); this.tone(900, 0.05, 'square', 0.035); }
   // tulenteko: vesi kuumalle kivelle sihisee höyrynä, ja kallio halkeaa ritisten ja paukahtaen
   hiss() { this.noise(1.6, 4200, 0.5, 0.55, 'highpass'); this.noise(0.5, 600, 0.6, 0.4, 'lowpass'); }

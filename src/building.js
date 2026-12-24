@@ -26,9 +26,9 @@ export const PIECES = [
   { id: 'palkki', cat: 0, name: 'Orsi', cost: { puu: 1 }, desc: 'Sitoo pylväät yhteen.', spec: { kanto: 400, saa: 2, luja: 2, ika: 'Lyhyt' } },
   { id: 'honkapylvas', base: 'pylvas', cat: 0, name: 'Honkapylväs', cost: { ydinpuu: 2 }, desc: 'Järeä pylväs vanhasta hongasta. Tämä ei heti notkahda.', spec: { kanto: 1500, saa: 4, luja: 4, ika: 'Pitkä' } },
   { id: 'honkaorsi', base: 'palkki', cat: 0, name: 'Honkaorsi', cost: { ydinpuu: 1 }, desc: 'Honkaa päästä päähän. Kantaa isommankin katon.', spec: { kanto: 1000, saa: 4, luja: 4, ika: 'Pitkä' } },
-  { id: 'seina', cat: 1, name: 'Hirsiseinä', cost: { puu: 2 }, desc: 'Päällekkäin ladottuja hirsiä. Tuuli jää ulkopuolelle.', spec: { kanto: 500, saa: 2, luja: 3, ika: 'Kohtalainen' } },
+  { id: 'seina', cat: 1, name: 'Puuseinä', cost: { puu: 2 }, desc: 'Veistettyjä lautoja kahdessa kerroksessa. Sade jää ulos, veto ei aina.', spec: { kanto: 500, saa: 2, luja: 3, ika: 'Kohtalainen' } },
   { id: 'honkaseina', base: 'seina', cat: 1, name: 'Honkahirsiseinä', cost: { ydinpuu: 3 }, desc: 'Paksua honkahirttä. Näiden takana nukkuu hyvin.', spec: { kanto: 1200, saa: 4, luja: 4, ika: 'Satoja vuosia' } },
-  { id: 'ikkuna', cat: 1, name: 'Akkunaseinä', cost: { puu: 2 }, desc: 'Hirsiseinä, josta näkee ulos. Ja josta näkee sisään.', spec: { kanto: 350, saa: 2, luja: 2, ika: 'Kohtalainen' } },
+  { id: 'ikkuna', cat: 1, name: 'Akkunaseinä', cost: { puu: 2 }, desc: 'Puuseinä, josta näkee ulos. Ja josta näkee sisään.', spec: { kanto: 350, saa: 2, luja: 2, ika: 'Kohtalainen' } },
   { id: 'ovi', cat: 1, name: 'Lankkuovi', cost: { puu: 4 }, desc: 'Tukeva ovi, joka kannattaa muistaa sulkea.', spec: { kanto: 200, saa: 3, luja: 2, ika: 'Kohtalainen' } },
   { id: 'kiviseina', cat: 1, name: 'Kivimuuri', cost: { kivi: 4 }, desc: 'Raskas latoa, vielä raskaampi kaataa.', spec: { kanto: 2000, saa: 5, luja: 5, ika: 'Vuosisatoja' } },
   { id: 'katto', cat: 2, name: 'Turvekatto', cost: { puu: 2 }, desc: 'Tuohta ja turvetta. Pitää sateen poissa ja kasvaa vähän heinää.', spec: { kanto: 120, saa: 4, luja: 1, ika: 'Kohtalainen' } },
@@ -41,7 +41,7 @@ export const PIECES = [
 ];
 // Lyhyet versiot (1 m) samoista paloista: tunnus on pitkän palan tunnus + 1. Valikossa ne ovat samassa kortissa pituusvalinnan takana.
 for (const [id, name] of [['lattia', 'Pieni lankkulattia'], ['kivilattia', 'Pieni kiveys'], ['portaat', 'Lyhyet portaat'], ['pylvas', 'Lyhyt tukipylväs'], ['palkki', 'Lyhyt orsi'], ['honkapylvas', 'Lyhyt honkapylväs'],
-  ['honkaorsi', 'Lyhyt honkaorsi'], ['seina', 'Kapea hirsiseinä'], ['honkaseina', 'Kapea honkahirsiseinä'], ['kiviseina', 'Kapea kivimuuri'], ['aita', 'Lyhyt riukuaita']]) {
+  ['honkaorsi', 'Lyhyt honkaorsi'], ['seina', 'Kapea puuseinä'], ['honkaseina', 'Kapea honkahirsiseinä'], ['kiviseina', 'Kapea kivimuuri'], ['aita', 'Lyhyt riukuaita']]) {
   const p = PIECES.find((q) => q.id === id); PIECES.push({ ...p, id: id + '1', base: undefined, lyhyt: id, name, cost: Object.fromEntries(Object.entries(p.cost).map(([k, n]) => [k, Math.ceil(n / 2)])) });
 }
 // sama pala toisessa pituudessa, tai null
