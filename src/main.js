@@ -1491,7 +1491,7 @@ class Game {
 
   loop() {
     // käynnistysruutu pois, kun maailma on piirtynyt muutaman kerran (varjostimet käännetty) ja valikon ensimmäinen kuva on valmis
-    if (this.bootFrames !== -1 && ++this.bootFrames > 4 && this.menu.valmis) { this.bootFrames = -1; this.resize(); window.sarajaSplash?.done(); }
+    if (this.bootFrames !== -1 && ++this.bootFrames > 4 && this.menu.valmis) { this.bootFrames = -1; this.resize(); if (window.sarajaSplash) { window.sarajaSplash.pois = () => this.menu.esiin(); window.sarajaSplash.done(); } }
     if (this.touch) this.touch.update();
     // kuvataajuuden katto: liian aikaisin tullut kuva jätetään väliin (kello jatkaa, joten aika ei katoa)
     if (AS.katto) {
@@ -1557,7 +1557,7 @@ class Game {
     }
     this.post.focus = this.curDist;
     // päävalikko: maailma latautuu taustalla, ja ruudulle piirtyy valikon elävä kuva
-    if (this.valikossa || (this.state === 'menu' && this.bootFrames > 4)) { if (this.valikossa) this.menu.piirra(dt, rawDt); inp.endFrame(); return; }
+    if (this.valikossa || (this.state === 'menu' && this.bootFrames > 4)) { if (this.valikossa && !(this.bootFrames === -1 && window.sarajaSplash?.soi)) this.menu.piirra(dt, rawDt); inp.endFrame(); return; }
     if (this.state === 'intro' && this.introCover) { inp.endFrame(); return; }   // video peittää: ei piirretä
     this.renderer.toneMappingExposure = this.exposure * AS.kirkkaus / 100;
     // repussa hahmo piirretään erikseen (renderPreview), joten maailmasta sen pinnat ovat sillä aikaa piilossa

@@ -411,6 +411,11 @@
 #splash { position: fixed; inset: 0; z-index: 9500; background: #000; display: flex; align-items: center; justify-content: center; transition: opacity 1.1s ease-in-out; }
 #splash.out { opacity: 0; pointer-events: none; }
 #splash canvas { image-rendering: pixelated; image-rendering: crisp-edges; display: block; }
+#splash .sp-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #000; opacity: 0; transition: opacity .7s; } #splash .sp-video.soi { opacity: 1; }
+#splash:has(.sp-ohje) { cursor: none; } #splash.hiiri { cursor: default; }
+#splash .sp-ohje { position: absolute; right: calc(var(--v) * 40); bottom: calc(var(--v) * 32); display: flex; align-items: baseline; gap: calc(var(--v) * 36); font: 400 calc(var(--v) * 21)/1.2 var(--kirja); color: var(--luu); text-shadow: 0 1px 3px #000; }
+#splash .sp-ohje span { opacity: 0; animation: spOhje 9s 1.5s; } #splash .sp-ohje button { all: unset; cursor: pointer; } #splash .sp-ohje button[hidden] { display: none; } #splash .sp-ohje button:is(:hover, :focus-visible) { color: var(--tuli); }
+@keyframes spOhje { 10%, 85% { opacity: .75; } }
 #splash .sp-box { position: relative; transform: translateY(-3vh); opacity: 0; transition: opacity 1.6s ease-out .15s; }
 #splash.on .sp-box { opacity: 1; }
 #splash .sp-wide, #splash .sp-near { position: absolute; will-change: opacity; }

@@ -2,6 +2,12 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
+## 2026-12-24 — Alkuanimaatio käynnistysruutuun (julkaisematon, ohje 378)
+- `src/splash.js` soittaa videon `saraja-intro.mp4` logon päällä. Build kopioi sen kansiosta `assets/video` pelitiedoston viereen.
+- Video on oma tiedostonsa, koska se alkaa silloin soida ennen kuin 23 Mt:n peli on latautunut, ja artefaktin tiedostoraja on 32 Mt.
+- Jos video puuttuu tai jumittuu, näkyy vanha kivilogo. Valikon kuvaa ei piirretä videon takana.
+- Uuden maailman runovideo (`intro.mp4`) on ennallaan.
+
 ## 2026-12-24 — Seitojen riimut, saavutusten lukot ja Tekijät (v0.103.1, ohjeet 376-377)
 - `makeSeitaRunes` (`src/models.js`): riimut leikataan kiven omista tahkoista (`DecalGeometry`), joten ne seuraavat pintaa. Ennen ne olivat neljä litteää levyä 1,25 m kiven keskeltä, ja kivi oli paikoin paksumpi. Kaikki viisi seitaa käyttävät samaa riimupintaa, ja kuvio tulee tekstuurista.
 - `src/valikko/ikonit.js`: avaamattoman saavutuksen kuva on tumma, ja päällä on munalukko (sanka ja runko erikseen). `lukkoAukeaa` toistaa aukeamisen 11 ruutuna noin 1,4 sekunnissa. Jos Vähennä liikettä on päällä, valmis kuva näkyy heti.

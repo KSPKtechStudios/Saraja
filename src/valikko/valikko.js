@@ -54,6 +54,11 @@ export class Menu {
   painallus() { this.g.sfx.uiSound('klikkaus', MENU_VOL.press); }
   get aani() { return { selaa: () => this.hoverSound(), paina: () => this.painallus() }; }
 
+  esiin() {   // alkuanimaatio väistyi: musiikki alkaa, jos selain jo sallii äänen, ja kuvan teksti näkyy alusta asti
+    if (!this.active) return; if (navigator.userActivation?.hasBeenActive) { this.g.sfx.init(false); this.g.sfx.menuMusic(true); }
+    if (this.maisema.nyt) this.seloste(this.maisema.nyt.k);
+  }
+
   // ---------- tausta ----------
   get valmis() { return !!this.maisema.nyt || this.vika; }
   seloste(k) {   // kuvan nimi ja tieto näkyvät hetken aina, kun kuva vaihtuu

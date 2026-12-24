@@ -3,6 +3,9 @@
 // ajan. Hehkun lepatus ja kipinät ovat CSS-animaatioita (vain transform ja opacity), jotta ne liikkuvat
 // myös silloin, kun selain on kiireinen kääntämässä pelikoodia. Peli kutsuu window.sarajaSplash.done(), kun
 // valikko on piirtynyt; ruutu on näkyvissä vähintään MIN_MS ja häivytetään sitten valikon päältä.
+// Alkuanimaatio (saraja-intro.mp4 pelitiedoston vieressä) soi logon päällä joka käynnistyksellä, ja peli latautuu sen
+// takana. Hiiren vasen, Esc, Enter tai välilyönti ohittaa. Jos peli ei ole vielä valmis, logo jää näkyviin lopun ajaksi.
+// Jos videota ei ole (pelkkä html-tiedosto) tai se ei lähde soimaan, ruutu toimii kuten ennen.
 import cinzel700 from '../assets/fonts/cinzel-latin-700-normal.woff2';
 import { textMask, stoneText, pxDev, place } from './logo.js';
 
@@ -64,7 +67,7 @@ function build() {
   const pad = Math.round(tSize * 0.42);
   const wide = place(glowCanvas(logo, pad, true)), near = place(glowCanvas(logo, pad, false));
   place(logo);
-  root.innerHTML = '';
+  root.querySelector('.sp-box')?.remove();
   const box = document.createElement('div'); box.className = 'sp-box';
   // kaikki kerrokset samaan pikseliruudukkoon: hehkujen vasen yläkulma = logo - pad
   box.style.width = (logo.width * px) + 'px'; box.style.height = (logo.height * px) + 'px';
@@ -85,7 +88,7 @@ function build() {
   }
   box.append(sparks, logo);
   logo.className = 'sp-logo';
-  root.append(box);
+  root.prepend(box);
 }
 
 let built = false, closing = false;
@@ -99,16 +102,62 @@ font.load().catch(() => {}).then(() => {
 let rt = 0;
 addEventListener('resize', () => { if (!built || closing) return; clearTimeout(rt); rt = setTimeout(build, 200); });
 
+let valmis = false, vahti = 0;
+const v = document.createElement('video');
+function sulje() {   // ruutu pois valikon päältä
+  if (closing) return;
+  closing = true;
+  setTimeout(() => {
+    root.classList.add('out'); window.sarajaSplash.pois?.();
+    setTimeout(() => root.remove(), 1300);
+  }, video ? 0 : Math.max(0, MIN_MS - (performance.now() - t0)));
+}
+
+// ---------- alkuanimaatio ----------
+let video = true, ohi = false;
+const ohje = document.createElement('div'), aani = document.createElement('button'), teksti = document.createElement('span');
+ohje.className = 'sp-ohje'; aani.type = 'button'; aani.textContent = 'Ääni päälle'; aani.hidden = true; teksti.textContent = 'Ohita: hiiren vasen tai Esc'; ohje.append(aani, teksti);
+let asetukset = {}; try { asetukset = JSON.parse(localStorage.getItem('saraja-asetukset')) || {}; } catch { /* ei tallennustilaa */ }
+const voima = asetukset.aanet === false ? 0 : Math.min(1, (asetukset.paa ?? 100) / 100);
+
+function lopeta() {   // video loppui, ohitettiin tai ei toimi
+  if (ohi) return;
+  ohi = true; clearInterval(vahti); ohje.remove(); root.classList.remove('hiiri');
+  removeEventListener('pointerdown', osoitin, true); removeEventListener('keydown', nappain, true); document.removeEventListener('visibilitychange', nakyvyys);
+  const alku = v.volume, t = performance.now(), hiljene = setInterval(() => {   // ääni häipyy kuvan mukana
+    const k = Math.min(1, (performance.now() - t) / 700); v.volume = alku * (1 - k);
+    if (k >= 1) { clearInterval(hiljene); v.pause(); v.removeAttribute('src'); v.load(); if (!closing) v.remove(); }
+  }, 40);
+  if (valmis) sulje(); else { v.classList.remove('soi'); video = false; }
+}
+function osoitin(e) {
+  if (e.target === aani) { e.stopImmediatePropagation(); return; }   // muuten valikon musiikki alkaisi videon päälle
+  if (e.button === 0) lopeta(); else e.stopImmediatePropagation();
+}
+function nappain(e) {
+  if (e.ctrlKey || e.metaKey || e.altKey || /^F\d/.test(e.code)) return;
+  e.stopImmediatePropagation(); if (e.target === aani && e.code !== 'Escape') return;
+  if (['Escape', 'Enter', 'NumpadEnter', 'Space'].includes(e.code)) { e.preventDefault(); if (!e.repeat) lopeta(); }
+}
+const soita = () => v.play().catch((e) => {   // selain ei anna soittaa ääntä ennen ensimmäistä painallusta: mykkänä ja nappi äänelle
+  if (ohi || document.hidden || e.name === 'AbortError') return;
+  if (e.name !== 'NotAllowedError' || v.muted) { lopeta(); return; }
+  v.muted = true; if (voima) { aani.hidden = false; root.classList.add('hiiri'); } soita();
+});
+function nakyvyys() { if (document.hidden) v.pause(); else soita(); }
+aani.addEventListener('click', () => { v.muted = false; aani.hidden = true; root.classList.remove('hiiri'); });
+v.className = 'sp-video'; v.playsInline = true; v.preload = 'auto'; v.volume = voima; v.muted = !voima; v.disablePictureInPicture = true;
+v.addEventListener('playing', () => v.classList.add('soi'), { once: true });
+v.addEventListener('ended', lopeta); v.addEventListener('error', lopeta);
+v.src = 'saraja-intro.mp4'; root.append(v, ohje);
+addEventListener('pointerdown', osoitin, true); addEventListener('keydown', nappain, true); document.addEventListener('visibilitychange', nakyvyys);
+if (!document.hidden) soita();
+let kohta = -1, seis = 0;   // jos peli on valmis ja video on jumissa (hidas verkko), valikko avautuu ilman sitä
+vahti = setInterval(() => { if (document.hidden || v.currentTime !== kohta) { kohta = v.currentTime; seis = 0; } else if (valmis && ++seis >= 6) lopeta(); }, 1000);
+
 window.sarajaSplash = {
-  done() {
-    if (closing) return;
-    closing = true;
-    const wait = Math.max(0, MIN_MS - (performance.now() - t0));
-    setTimeout(() => {
-      root.classList.add('out');
-      setTimeout(() => root.remove(), 1300);
-    }, wait);
-  },
+  get soi() { return !ohi; },
+  done() { valmis = true; if (ohi) sulje(); },
 };
 // pelikoodin kaatuessa ruutu ei saa jäädä virheilmoituksen päälle
-addEventListener('error', () => window.sarajaSplash.done());
+addEventListener('error', () => { window.sarajaSplash.done(); lopeta(); });

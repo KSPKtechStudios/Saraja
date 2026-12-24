@@ -778,3 +778,6 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
      sivulle pelin tekijäksi vain KSPKtechGames, ja avaamattomat saavutukset pimeinä lukon takana.
 377. "joo julkaise 0.103.1 ja päivitä samalla githack linkki. Mutta samaan updateen vielä poista tuo liekki noista menun napeista. En tykkää
      siitä" = valikoissa ei ole liekkiä valitun kohdan vieressä. 0.103.1 julkaistaan.
+378. "Laittoiko claude sinne github repoon sen sen tekemän alkuanimaation … voitko korvata ton alun saraja-näytön sillä että se alkuanimaatio
+     joka kerta olis siinä alussa ja saa skipattuu sitten vaikka hiirellä" = 3D-intro (1 min 18 s) käynnistysruudun tilalle joka käynnistyksellä.
+     Käyttäjä lähetti videon itse (`assets/video/alkuanimaatio.mp4`).
