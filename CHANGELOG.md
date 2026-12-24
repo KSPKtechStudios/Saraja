@@ -2,7 +2,7 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
-## [Julkaisematon]
+## [0.111.0] — 2026-12-24
 ### Lisätty
 - **Kilpi iskussa:** isku kumahtaa kilpeen, lastut lentävät, kilpi antaa periksi ja jää tärisemään. Vihollinen lentää taaksepäin noin metrin, ja ajoitettu torjunta kaataa sen lähes selälleen.
 - **Arkku:** kannella on omat avaus- ja sulkuäänet.

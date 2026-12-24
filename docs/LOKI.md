@@ -2,7 +2,7 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
-## 2026-12-24 — Kilpi, kestävyys ja arkku (julkaisematon, ohjeet 429-442)
+## 2026-12-24 — Kilpi, kestävyys ja arkku (v0.111.0, ohjeet 429-442)
 - Syy uupumiseen: kestävyyden yläraja ilman ruokaa on 60, ei 100, ja iskut kallistuivat 0.110.0:ssa. Torjunnan jälkeen palautuminen alkoi myöhemmin kuin oman iskun jälkeen. Taitavan botin uupunut aika (alle 20) laski kilven kanssa 35 prosentista 6:een.
 - `kimpoa()` (horjahdus.js): suojaan osunut lyöjä lentää taaksepäin. Mitattu hiisi 1,57 -> 2,42 m tavallisessa ja 2,45 m ajoitetussa torjunnassa, kallistus 13 ja 32 astetta.
 - Suoja ylhäällä `facing` seuraa kameraa. Lantio kääntyy menosuuntaan (enintään 66 astetta), hartiat pysyvät, taaksepäin kävely kulkee takaperin. Suoraan sivulle astuessa jalka liukuu hieman.

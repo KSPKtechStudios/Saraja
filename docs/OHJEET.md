@@ -860,3 +860,4 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
 440. (syvän veden askeleet) "siinä on ku kahlataa vedessä"
 441. (matalan veden askeleet) "siinä matalassa vedessä "roiskuvat" askeleet ne blendaa smoothisti ku menee syvemmälle!!"
 442. (muta ja suo) "siinä suobiomin kävelyääniä"
+443. "Julkase" (0.111.0)
