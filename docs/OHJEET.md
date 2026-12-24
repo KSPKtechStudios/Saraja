@@ -810,3 +810,8 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
 391. Kolme ääntä: "yksi vasarointi (leikkaat ja nopeutat tarvittaessa niin et kuuluu aiva pari paukutusta ku rakentaa jotaki) ja sitten kaksi
      vähä eri varianttia puun hajoamisesta mitkä siis kuuluu silloin kun purkaa rakennuksen"
 392. "Olisiko hirsiseiniin vähä twiikkejä että voisko hirret olla hieman tukevampia ja jotenki oikee enemmä sellasta järeän sydänpuun näköistö"
+393. "Ei tehä mitää hirsijuttuja vielä mutta voit tehä vaikka kaiken muun" (hirsiseinästä: "aikas ruma vielä mutta ei välitetä siitä")
+394. "Voiko sängyssä edes olla hieman eri väriä ku tuo on nii typerää että jokainen palanen näyttää aivan täysin samakta"
+395. "Ikkunassa ei saa olla lasia kun sitä ei vielä tossa vaiheessa peliä ole, joten ehkä olisi parasta ja loogisinta että tota ristiäkään ei olis akkunassa"
+396. "Ja riukuaidassa vähä liikaa seipäitä, olisko 3 tai 4 viistossa per tommonen väli" = neljä vinoa riukua väliä kohti
+397. "Haluan että toi ovi on niinku vaan pelkästään ovi joka on koko yhden seinäpalan kokoinen"

@@ -7,9 +7,11 @@ import { flatGeo, hash } from './axe.js';
 import { canvasTex } from './textures.js';
 
 const TW = 256, TH = 192, RAKO = 0.02;   // rako = puolet kivien välistä (m)
-const KIVI = [[44, 45, 44], [68, 68, 65], [92, 92, 87], [112, 111, 104], [131, 129, 120], [152, 149, 138], [176, 172, 159]];
+export const KIVI = [[44, 45, 44], [68, 68, 65], [92, 92, 87], [112, 111, 104], [131, 129, 120], [152, 149, 138], [176, 172, 159]];
 const LAMMIN = [[48, 43, 38], [76, 68, 59], [102, 92, 80], [122, 111, 97], [141, 130, 114], [161, 149, 131], [182, 170, 151]];   // osa kivistä on ruskeampia
-const MULTA = [[36, 31, 24], [50, 43, 32]], SAMMAL = [[52, 64, 30], [74, 88, 40], [98, 112, 52]], JAKALA = [[124, 128, 92], [148, 150, 112]];
+export const MULTA = [[36, 31, 24], [50, 43, 32]];
+export const SAMMAL = [[52, 64, 30], [74, 88, 40], [98, 112, 52]];
+const JAKALA = [[124, 128, 92], [148, 150, 112]];
 // kivien keskipisteet pikseleinä (2 cm), n = sivu
 const LADONTA = [
   { ox: 0, oy: 0, n: 100, s: [[17, 14], [52, 10], [85, 18], [10, 45], [40, 37], [70, 45], [94, 55], [22, 73], [53, 68], [80, 82], [40, 95], [9, 95]] },
@@ -19,11 +21,12 @@ const LADONTA = [
 ];
 const h = (a, b) => hash(a, b);
 // ruudun reunalla kivi jatkuu naapuriruutuun, joten siihen ei tule saumaa eikä viistoa
-const reuna = (p, q, L) => [0, 1].some((j) => p[j] < 0.001 && q[j] < 0.001 || p[j] > L - 0.001 && q[j] > L - 0.001);
+const reuna = (p, q, L) => [0, 1].some((j) => p[j] < 0.001 && q[j] < 0.001 || p[j] > L[j] - 0.001 && q[j] > L[j] - 0.001);
 
 // kiven monikulmio: ruutu leikattuna jokaisen naapurin puolivälistä, rako pois joka sivulta (metreinä, origo ruudun kulmassa)
-function kivi(D, i) {
-  const L = D.n / 50, [ax, ay] = D.s[i]; let R = [[0, 0], [L, 0], [L, L], [0, L]];
+// D.k > 1 litistää kivet mataliksi ja leveiksi (muuri)
+export function kiviKulmat(D, i) {
+  const L = D.n / 50, M = (D.m || D.n) / 50, [ax, ay] = D.s[i]; let R = [[0, 0], [L, 0], [L, M], [0, M]];
   const leikkaa = (nx, ny, d) => {   // pidetään puoli, jolla n·p <= d
     const U = [];
     R.forEach((p, k) => {
@@ -32,35 +35,37 @@ function kivi(D, i) {
     });
     R = U;
   };
-  D.s.forEach(([bx, by], j) => { if (j === i) return; const dx = bx - ax, dy = by - ay, l = Math.hypot(dx, dy); leikkaa(dx / l, dy / l, ((ax + bx) / 2 * dx + (ay + by) / 2 * dy) / l / 50 - RAKO); });
+  D.s.forEach(([bx, by], j) => { if (j === i) return; const dx = bx - ax, dy = (by - ay) * (D.k || 1), l = Math.hypot(dx, dy); leikkaa(dx / l, dy / l, ((ax + bx) / 2 * dx + (ay + by) / 2 * dy) / l / 50 - RAKO); });
   return R.filter((p, k) => { const q = R[(k + 1) % R.length]; return Math.hypot(p[0] - q[0], p[1] - q[1]) > 0.05; });   // aivan lyhyet särmät pois
 }
-const KIVET = LADONTA.map((D) => D.s.map((_, i) => kivi(D, i)));
+const KIVET = LADONTA.map((D) => D.s.map((_, i) => kiviKulmat(D, i)));
 
+// Maalaa yhden ladonnan kivet; v = siemen, joka valitsee sävyt
+export function maalaaKivet(put, D, kulmat, v) {
+  const omat = kulmat.map((R, i) => ({ R, V: h(i, 11 + v) > 0.66 ? LAMMIN : KIVI, t: 3 + Math.round(h(i, 21 + v) * 1.4), k: h(i, 31 + v) * 6.28 }));
+  for (let y = 0; y < (D.m || D.n); y++) for (let x = 0; x < D.n; x++) {
+    const px = (x + 0.5) / 50, py = (y + 0.5) / 50; let c = null;
+    omat.forEach((K, i) => {
+      let e = Infinity, nx = 0, ny = 0;   // etäisyys lähimpään reunaan ja sen suunta ulospäin
+      K.R.forEach((p, k) => { const q = K.R[(k + 1) % K.R.length]; if (reuna(p, q, [D.n / 50, (D.m || D.n) / 50]) && px > 0 && py > 0) return; const l = Math.hypot(q[0] - p[0], q[1] - p[1]), ax = (q[1] - p[1]) / l, ay = -(q[0] - p[0]) / l, d = -((px - p[0]) * ax + (py - p[1]) * ay); if (d < e) { e = d; nx = ax; ny = ay; } });
+      if (e < -RAKO) return;   // kiven väri jatkuu raon puoliväliin, joten särmä pysyy suorana eikä multa näy kiven päällä
+      // liuskeen porrastus: kaksi matalaa tasoa, joiden raja kulkee kiven poikki
+      const u = (px - D.s[i][0] / 50) * Math.cos(K.k) + (py - D.s[i][1] / 50) * Math.sin(K.k), w = -(px - D.s[i][0] / 50) * Math.sin(K.k) + (py - D.s[i][1] / 50) * Math.cos(K.k);
+      const raja = 0.09 + 0.03 * Math.round(2 * Math.sin(w * 13 + i)) / 2, taso = u > raja ? 1 : 0;
+      let s = K.t - taso; if (Math.abs(u - raja) < 0.011) s = K.t - 2; else if (u < raja && raja - u < 0.03) s = K.t + 1;
+      if (e < 0.036) s = nx + ny < -0.3 ? K.t + 2 : nx + ny > 0.3 ? K.t - 2 : K.t - 1;   // valo ylhäältä vasemmalta
+      else { const a = h(x >> 1, (y >> 1) * 3 + v * 97), b = h(x >> 3, (y >> 2) + 40 + v); if (b > 0.7 && a > 0.55) s--; else if (b < 0.3 && a > 0.72) s++; }
+      c = K.V[Math.max(0, Math.min(6, s))];
+      const jx = D.s[i][0] / 50 - Math.cos(K.k) * 0.12, jy = D.s[i][1] / 50 - Math.sin(K.k) * 0.12, jd = Math.hypot(px - jx, (py - jy) * 1.2);   // jäkälälaikku joka kolmannessa kivessä
+      if (i % 3 === v % 3 && e > 0.03 && jd < 0.075 && h(x, y * 7 + v) > jd * 9) c = JAKALA[h(x, y + 9) > 0.6 ? 1 : 0];
+    });
+    c ||= KIVI[1];
+    put(D.ox + x, D.oy + y, c);
+  }
+}
 function maalaa(put) {
   for (let y = 0; y < TH; y++) for (let x = 0; x < TW; x++) put(x, y, MULTA[0]);
-  LADONTA.forEach((D, v) => {
-    const omat = KIVET[v].map((R, i) => ({ R, V: h(i, 11 + v) > 0.66 ? LAMMIN : KIVI, t: 3 + Math.round(h(i, 21 + v) * 1.4), k: h(i, 31 + v) * 6.28 }));
-    for (let y = 0; y < D.n; y++) for (let x = 0; x < D.n; x++) {
-      const px = (x + 0.5) / 50, py = (y + 0.5) / 50; let c = null;
-      omat.forEach((K, i) => {
-        let e = Infinity, nx = 0, ny = 0;   // etäisyys lähimpään reunaan ja sen suunta ulospäin
-        K.R.forEach((p, k) => { const q = K.R[(k + 1) % K.R.length]; if (reuna(p, q, D.n / 50) && px > 0 && py > 0) return; const l = Math.hypot(q[0] - p[0], q[1] - p[1]), ax = (q[1] - p[1]) / l, ay = -(q[0] - p[0]) / l, d = -((px - p[0]) * ax + (py - p[1]) * ay); if (d < e) { e = d; nx = ax; ny = ay; } });
-        if (e < -RAKO) return;   // kiven väri jatkuu raon puoliväliin, joten särmä pysyy suorana eikä multa näy kiven päällä
-        // liuskeen porrastus: kaksi matalaa tasoa, joiden raja kulkee kiven poikki
-        const u = (px - D.s[i][0] / 50) * Math.cos(K.k) + (py - D.s[i][1] / 50) * Math.sin(K.k), w = -(px - D.s[i][0] / 50) * Math.sin(K.k) + (py - D.s[i][1] / 50) * Math.cos(K.k);
-        const raja = 0.09 + 0.03 * Math.round(2 * Math.sin(w * 13 + i)) / 2, taso = u > raja ? 1 : 0;
-        let s = K.t - taso; if (Math.abs(u - raja) < 0.011) s = K.t - 2; else if (u < raja && raja - u < 0.03) s = K.t + 1;
-        if (e < 0.036) s = nx + ny < -0.3 ? K.t + 2 : nx + ny > 0.3 ? K.t - 2 : K.t - 1;   // valo ylhäältä vasemmalta
-        else { const a = h(x >> 1, (y >> 1) * 3 + v * 97), b = h(x >> 3, (y >> 2) + 40 + v); if (b > 0.7 && a > 0.55) s--; else if (b < 0.3 && a > 0.72) s++; }
-        c = K.V[Math.max(0, Math.min(6, s))];
-        const jx = D.s[i][0] / 50 - Math.cos(K.k) * 0.12, jy = D.s[i][1] / 50 - Math.sin(K.k) * 0.12, jd = Math.hypot(px - jx, (py - jy) * 1.2);   // jäkälälaikku joka kolmannessa kivessä
-        if (i % 3 === v % 3 && e > 0.03 && jd < 0.075 && h(x, y * 7 + v) > jd * 9) c = JAKALA[h(x, y + 9) > 0.6 ? 1 : 0];
-      });
-      c ||= KIVI[1];
-      put(D.ox + x, D.oy + y, c);
-    }
-  });
+  LADONTA.forEach((D, v) => maalaaKivet(put, D, KIVET[v], v));
   for (let y = 0; y < 60; y++) for (let x = 0; x < 72; x++) {   // kivien väli: multaa ja sammalta
     const m = h(x >> 2, (y >> 2) + 60), p = h(x, y * 5 + 3); put(54 + x, 130 + y, m > 0.4 ? SAMMAL[p > 0.8 ? 2 : p > 0.35 ? 1 : 0] : MULTA[p > 0.7 ? 1 : 0]);
   }

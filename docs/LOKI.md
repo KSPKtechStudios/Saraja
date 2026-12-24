@@ -2,6 +2,15 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
+## 2026-12-24 — Loput rakennusmallit: akkuna, ovi, muuri, katto, päädyt, laveri, aita (julkaisematon, ohjeet 393-397)
+- `src/puutavara.js`: yhteinen puutekstuuri ja apurit `palkki`, `riuku`, `verkko`. `puuaine(laji)` antaa saman tekstuurin eri puulajina (mänty, leppä, koivu, tumma, harmaa), koska käyttäjän mielestä kaikki palat näyttivät samalta.
+- `src/seinaosat.js`: akkuna, ovi, ovilehti, päätykolmiot ja matala seinä samoista laudoista kuin puuseinä. Akkunan ristipuut poistettiin: lasia ei ole tässä vaiheessa peliä.
+- Ovi on pelkkä 2 m:n ovilehti ilman seinää ympärillä. Avoimella ovella ei ole törmäyslaatikkoa; tähtäys osuu avoimen lehden paikkaan (`auki`).
+- `src/katto.js`: kaltevuus 0,55 m / m sekä lappeessa että harjassa. Räystäs ja sivut jatkuvat 12 cm yli ruudun ohuempina, joten ne jäävät naapurin turpeen sisään. `lapeJatko` (`src/builds.js`) asettaa lappeen viereisen jatkoksi.
+- `src/kivimuuri.js`: sama ladonta kuin kiveyksessä, mutta `D.k` litistää kivet mataliksi.
+- 6 m leveä talo: katto, harja, katto; päätyyn päätykolmio, matala seinä ja sen päälle harjakolmio, päätykolmio.
+- Honkapylväs ja honkaorsi jätettiin odottamaan. Honkahirsiseinä on käyttäjän mielestä vielä ruma.
+
 ## 2026-12-24 — Puuseinän, honkahirsiseinän ja kiveyksen mallit, rakentamisen äänet (julkaisematon, ohjeet 389-392)
 - `src/puuseina.js` (`seina`, nimi nyt Puuseinä): alalaudat ja raot peittävät pintalaudat, 256 kolmiota. Etu- ja takapuoli ovat erilaiset, joten paikka ei käännä seinää.
 - Äänet: `tools/leikkaa_rakennus.py` leikkaa vasaroinnista neljä kahden iskun paria ja kaksi hajoamista. `sfx.vasara` nopeuttaa noin 1,3-kertaiseksi. Kivipalat kolahtavat (`sfx.stone`).

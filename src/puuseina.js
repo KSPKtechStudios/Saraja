@@ -2,12 +2,15 @@
 // Laudat on lyöty puutapeilla kahteen poikkipuuhun, jotka näkyvät seinän takana. Low poly, 50 px / m.
 import * as THREE from 'three';
 import { flatGeo, hash } from './axe.js';
-import { canvasTex } from './textures.js';
+import { kartta } from './puutavara.js';
 import { PAL } from './tolppa.js';
 
-const TW = 128, TH = 256, X0 = 8, V = PAL.v, K = PAL.k;
-const RA = 13, RP = 9, VALI = 6 * RA + 5 * RP;   // alalaudan ja pintalaudan rivit, yhden muodon korkeus tekstuurissa (laudat makaavat, tyvi vasemmalla)
-const POIKKI = [0.42, 1.5];                       // poikkipuiden korkeudet (m)
+const TW = 128, TH = 256;
+export const SEINA_TW = TW, SEINA_TH = TH, X0 = 8;
+const V = PAL.v, K = PAL.k;
+const RA = 13, RP = 9;
+export const VALI = 6 * RA + 5 * RP;   // alalaudan ja pintalaudan rivit, yhden muodon korkeus tekstuurissa (laudat makaavat, tyvi vasemmalla)
+export const POIKKI = [0.42, 1.5];                       // poikkipuiden korkeudet (m)
 const SAVY = [[3, 2, 3, 4, 3, 2, 4, 3, 4, 3, 4], [2, 3, 4, 3, 2, 3, 3, 4, 4, 3, 4]];   // 6 alalautaa, 5 pintalautaa
 const OKSAT = [[[30, 0, 6], [78, 2, 5], [55, 4, 7], [40, 6, 4], [86, 8, 5], [22, 9, 4]], [[66, 1, 6], [24, 3, 7], [90, 5, 5], [58, 7, 4], [34, 9, 5], [80, 10, 4]]];   // [x, lauta, rivi]
 const RAOT = [[[70, 1, 7, 30], [0, 3, 5, 22], [62, 5, 8, 24], [74, 7, 5, 26], [0, 10, 4, 18]], [[0, 0, 6, 26], [60, 2, 8, 28], [76, 4, 5, 24], [0, 6, 4, 20], [70, 8, 5, 30]]];   // [x, lauta, rivi, pituus]
@@ -39,7 +42,7 @@ function maalaa(put) {
 }
 const Q = (p, u, w) => ({ p, uv: [u / TW, 1 - w / TH] });
 // lautojen paikat: [x0, x1, z takaa, z edestä, rivi, rivejä]
-function laudat(L, v) {
+export function laudat(L, v) {
   const n = 3 * L, E = L / 2, wa = 0.26, rako = (L - n * wa) / (n - 1), out = [];
   const o = L < 2 ? v * 3 : 0;   // 1 m:n seinä ottaa puolet laudoista
   for (let i = 0; i < n; i++) { const x = -E + i * (wa + rako), h = (k) => (hash(i * 5 + k, 45 + v + L) - 0.5); out.push([i ? x + h(1) * 0.016 : -E, i < n - 1 ? x + wa + h(2) * 0.016 : E, -0.042, -0.006 + h(3) * 0.004, (i + o) % 6 * RA, RA]); }
@@ -71,14 +74,11 @@ function geo(L, v) {
   return flatGeo(T);
 }
 let _g = null, _m = null;
+export const lautaAine = () => (_m ||= kartta(TW, TH, maalaa));
 // L = 2 tai 1 m
 export function makePuuseina(L = 2) {
-  if (!_g) {
-    _g = { 2: [geo(2, 0), geo(2, 1)], 1: [geo(1, 0), geo(1, 1)] };
-    const map = canvasTex(TW, TH, (g) => { const im = g.createImageData(TW, TH); maalaa((x, y, c) => { const i = (y * TW + x) * 4; im.data[i] = c[0]; im.data[i + 1] = c[1]; im.data[i + 2] = c[2]; im.data[i + 3] = 255; }); g.putImageData(im, 0, 0); });
-    _m = new THREE.MeshLambertMaterial({ map });
-  }
-  const m = new THREE.Mesh(_g[L][0], _m), E = L / 2; m.castShadow = m.receiveShadow = true; m.name = 'puuseina'; m.userData.muodot = _g[L];
+  _g ||= { 2: [geo(2, 0), geo(2, 1)], 1: [geo(1, 0), geo(1, 1)] };
+  const m = new THREE.Mesh(_g[L][0], lautaAine()), E = L / 2; m.castShadow = m.receiveShadow = true; m.name = 'puuseina'; m.userData.muodot = _g[L];
   m.userData.osat = laudat(L, 0).map(([a, b, z0, z1]) => [a, 0, z0, b, 2, z1]).concat(POIKKI.map((y) => [-E, y, -0.1, E, y + 0.14, -0.042]));
   return m;
 }

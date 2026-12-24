@@ -16,8 +16,8 @@ import { MENU_VOL } from './audio.js';
 
 const PLAN = { w: 130, h: 62 };
 const PALA = 264, VALI = REUNUS * 2 + 6;                    // palojen osion leveys ja osioiden väli
-// 2D-kuvat ovat suoraan edestä; poikkeukset [kallistus, kierto]: lattiat ylhäältä, portaat ja harja sivulta, katto lappeen puolelta
-const KUVAKULMA = { lattia: [Math.PI / 2, 0], kivilattia: [Math.PI / 2, 0], portaat: [0, Math.PI / 2], katto: [0, Math.PI], harja: [0, Math.PI / 2] };
+// 2D-kuvat ovat suoraan edestä; poikkeukset [kallistus, kierto]: lattiat ylhäältä, portaat ja harja sivulta, katto lappeen puolelta, laveri yläviistosta
+const KUVAKULMA = { lattia: [Math.PI / 2, 0], kivilattia: [Math.PI / 2, 0], portaat: [0, Math.PI / 2], katto: [0, Math.PI], harja: [0, Math.PI / 2], vuode: [0.6, 0] };
 
 const NON_STRUCT = ['tyopenkki', 'arkku', 'vuode', 'nuotio'];
 // kantavuus kerroksina / ulokepaloina puulaadun menetyksistä (builds.js computeStab)
