@@ -2,7 +2,7 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
-## [Julkaisematon]
+## [0.105.0] — 2026-12-24
 ### Muutettu
 - **Tukipylväs:** uusi malli. Ohut, puukolla kuorittu puunrunko, jossa on oksantynkiä ja kuoren rippeitä. Vierekkäiset pylväät ovat vähän erilaisia, ja niitä voi kasata päällekkäin.
 - **Orsi:** uusi malli. Samanlainen kuorittu runko kuin tukipylväs, mutta päältä ja alta tasaiseksi veistetty. Orret jatkuvat siististi toisistaan ja nurkissa.

@@ -818,3 +818,4 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
 398. "Mite toi ovi ratkastas nyt ku se on nyt taas liian isokokone" = metrin levyinen ovi
 399. "Mut entä sitten kun on vaikka hirsiseinä ja sit laittaa oven ja siinä onki normipuu seinää?" = ovessa ei ole seinää mukana, viereen tulee talon omaa seinää
 400. "joo tee ovi noin ja korjaa samalla akkuna" = akkuna tehdään viereisen seinän aineesta
+401. "joo julkaise 0.105.0 ja sitte mitäs tehtäisiin sen jälkee"

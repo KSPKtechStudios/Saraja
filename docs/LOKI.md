@@ -2,7 +2,7 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
-## 2026-12-24 — Metrin ovi ja viereisen seinän mukainen akkuna (julkaisematon, ohjeet 398-400)
+## 2026-12-24 — Metrin ovi ja viereisen seinän mukainen akkuna (v0.105.0, ohjeet 398-400)
 - 2 m:n ovi oli liian iso. Ovi on nyt 1 m, ja aukon toinen puoli täytetään kapealla seinällä. Pala ei sisällä seinää, joten hirsitaloon ei tule lautaa.
 - `sovita` (`src/builds.js`) ajetaan, kun paloja tulee tai lähtee: karmin syvyys naapuriseinän mukaan, joka toinen vierekkäinen ovi peilikuvana (pariovi) sekä hirsien ja muurin yli ruudun jatkuvat päät katkaistuina oven tai toisenlaisen seinän vieressä.
 - Akkunoita on kolme palaa (`ikkuna`, `honkaikkuna`, `kiviikkuna`), valikossa yksi. `oikeaMuoto` valitsee aineen, joten hinta ja lahoaminen tulevat oikeasta aineesta.
@@ -10,7 +10,7 @@ Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi
 - Korjattu: metrin seinät asettuivat puoli metriä sivuun ruudukosta.
 - `collide`: avoimen oven kohdalla törmäyssäde on 0,18 m, muuten aukosta mahtui vain tarkalleen keskeltä.
 
-## 2026-12-24 — Loput rakennusmallit: akkuna, ovi, muuri, katto, päädyt, laveri, aita (julkaisematon, ohjeet 393-397)
+## 2026-12-24 — Loput rakennusmallit: akkuna, ovi, muuri, katto, päädyt, laveri, aita (v0.105.0, ohjeet 393-397)
 - `src/puutavara.js`: yhteinen puutekstuuri ja apurit `palkki`, `riuku`, `verkko`. `puuaine(laji)` antaa saman tekstuurin eri puulajina (mänty, leppä, koivu, tumma, harmaa), koska käyttäjän mielestä kaikki palat näyttivät samalta.
 - `src/seinaosat.js`: akkuna, ovi, ovilehti, päätykolmiot ja matala seinä samoista laudoista kuin puuseinä. Akkunan ristipuut poistettiin: lasia ei ole tässä vaiheessa peliä.
 - Ovi on pelkkä 2 m:n ovilehti ilman seinää ympärillä. Avoimella ovella ei ole törmäyslaatikkoa; tähtäys osuu avoimen lehden paikkaan (`auki`).
@@ -19,7 +19,7 @@ Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi
 - 6 m leveä talo: katto, harja, katto; päätyyn päätykolmio, matala seinä ja sen päälle harjakolmio, päätykolmio.
 - Honkapylväs ja honkaorsi jätettiin odottamaan. Honkahirsiseinä on käyttäjän mielestä vielä ruma.
 
-## 2026-12-24 — Puuseinän, honkahirsiseinän ja kiveyksen mallit, rakentamisen äänet (julkaisematon, ohjeet 389-392)
+## 2026-12-24 — Puuseinän, honkahirsiseinän ja kiveyksen mallit, rakentamisen äänet (v0.105.0, ohjeet 389-392)
 - `src/puuseina.js` (`seina`, nimi nyt Puuseinä): alalaudat ja raot peittävät pintalaudat, 256 kolmiota. Etu- ja takapuoli ovat erilaiset, joten paikka ei käännä seinää.
 - Äänet: `tools/leikkaa_rakennus.py` leikkaa vasaroinnista neljä kahden iskun paria ja kaksi hajoamista. `sfx.vasara` nopeuttaa noin 1,3-kertaiseksi. Kivipalat kolahtavat (`sfx.stone`).
 - `src/hirsiseina.js` (`honkaseina`): kuusi 30 cm paksua sydänpuuhirttä, 532 kolmiota, tekstuuri 128 x 256. Hirsien korkeudet ja sävyt ovat samat joka seinässä ja poikkileikkaus ruudun reunalla sama, joten seinät jatkuvat saumatta. Päät jatkuvat 12-15 cm yli ruudun kavennettuina: naapurin sisällä piilossa, nurkassa ristissä.
@@ -27,25 +27,25 @@ Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi
 - Ikkuna, ovi ja kivimuuri käyttävät vielä vanhoja laatikkomalleja.
 - Lahoamisen kesto lyheni 80 vuorokaudesta 50:een.
 
-## 2026-12-24 — Lahoaminen ja lattia orsikehikkoon (julkaisematon, ohjeet 385-388)
+## 2026-12-24 — Lahoaminen ja lattia orsikehikkoon (v0.105.0, ohjeet 385-388)
 - `src/laho.js`: `b.laho` 0-1, neljä vaihetta 0,25 välein. Kesto taivasalla `KESTO` x sään kesto / 2 (puu 50 vrk, honka 100 vrk, vuorokausi 20 min). Katon alla nopeus 0,15, kova sade lisää 2 x voimakkuus, maakosketus lisää 0,15.
 - `lahota` (`src/builds.js`) käy läpi muutaman palan ruudussa ja antaa sille edellisestä vuorosta kertyneen ajan ja sateen. Aika kuluu vain pelatessa. Tallennuksen 9. kenttä.
 - Ulkonäkö: sama tekstuuri, väri ja halkeamat varjostimessa pikseleittäin. Vääntymä on jatkuva kenttä maailman koordinaateissa, joten liitokset eivät aukea. Ensimmäinen versio (5 cm) oli liian mutkalla, nyt enintään noin 2 cm.
 - `kehikko`: lattian pohja 4 cm orren pohjan yläpuolelle, jolloin lankut jäävät 2 cm orren yläpinnan alle.
 
-## 2026-12-24 — Lankkulattia, 1 m:n osat ja jatkuvat portaat (julkaisematon, ohjeet 383-384)
+## 2026-12-24 — Lankkulattia, 1 m:n osat ja jatkuvat portaat (v0.105.0, ohjeet 383-384)
 - `src/lattia.js`: yläpinta maalattu kokonaan (100 x 100 px), kaksi lattiaa ja peilaukset, 1 m:n lattiat samassa tekstuurissa.
 - Portaiden jalat poistettu. Sivulankku on suunnikas ruudun reunasta reunaan, ja siksak toistuu 4 m:n (z + y) välein, joten peräkkäiset portaat jatkuvat saumatta.
 - `portaanJatko` (`src/builds.js`): tähtäys portaiden yläosaan asettaa seuraavat portaat (samaan suuntaan käännettynä) tai lattian jatkoksi.
 - Lyhyet palat: tunnus on pitkän palan tunnus + `1` (`PIECES`-kenttä `lyhyt`, `LYHYET` tiedostossa `src/builds.js`). 1 m:n ruudukko ja puolikas kantavuuden menetys, joten metreissä kantavuus on sama kuin pitkällä. Pitkä pylväs osuu 1 m:n ruudukkoon, kun kohdassa on lyhyen palan pää.
 
-## 2026-12-24 — Orren ja portaiden mallit (julkaisematon, ohje 382)
+## 2026-12-24 — Orren ja portaiden mallit (v0.105.0, ohje 382)
 - `src/orsi.js`: kolme muotoa, 185 kolmiota, sama pinta kuin tukipylväässä (`maalaaRunko`). Päät jatkuvat 7 cm yli ruudun naapurin sisään.
 - `src/portaat.js`: 860 kolmiota ja oma tekstuuri. Ensimmäinen versio oli tehty samoista pyöreistä rungoista kuin pylväs, eikä se erottunut siitä.
 - Portaiden törmäys on nyt kahdeksan 25 cm:n askelta. Ylin laatikko on 17 cm syvempi kuin askelma: muuten orsien päällä olevan lattian reuna pysäytti pelaajan toiseksi ylimmälle askelmalle.
 - Honkaorsi pitää vanhan laatikon, kunnes saa omansa.
 
-## 2026-12-24 — Tukipylvään malli (julkaisematon, ohjeet 380-381)
+## 2026-12-24 — Tukipylvään malli (v0.105.0, ohjeet 380-381)
 - `src/tolppa.js`: kolme muotoa, 187 kolmiota ja yksi 64 x 64 -tekstuuri. Muoto ja asento tulevat paikasta (`BP.aseta`, `src/builds.js`), joten tallennukseen ei tarvita mitään uutta.
 - Ensimmäinen versio oli liian kiero, ja tyvellä oli multakumpu ja kiilakivet. Käyttäjä ei halunnut kumpaakaan.
 - Honkapylväs ei enää lainaa tukipylvään mallia, vaan pitää vanhan laatikon, kunnes saa omansa.
