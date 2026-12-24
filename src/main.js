@@ -510,14 +510,11 @@ class Game {
         fragmentShader: `uniform vec4 rect; uniform vec2 res; uniform float show;
           void main(){
             vec2 p = gl_FragCoord.xy / res;
-            float a = mix(0.80, 0.50 + 0.30 * smoothstep(0.10, 0.27, abs(p.x - 0.5)), show);   // tekstien alla tummempi kuin hahmon ympärillä
+            float a = mix(0.42, 0.34 * smoothstep(0.17, 0.36, abs(p.x - 0.5)) + 0.55 * smoothstep(0.80, 1.0, p.y), show) + 0.42 * smoothstep(0.075, 0.03, p.y);   // hahmon kohdalla peli näkyy sellaisenaan
             vec3 col = vec3(0.031, 0.031, 0.035);
             vec2 c = vec2((rect.x + rect.z) * 0.5, mix(rect.y, rect.w, 0.58));
-            vec2 d = (p - c) * vec2(res.x / res.y, 1.0);
-            float g = exp(-dot(d, d) * 9.0) * show;                       // lämmin hehku hahmon takana
-            col += vec3(0.10, 0.05, 0.02) * g;
             vec2 f = (p - vec2(c.x, rect.y + (rect.w - rect.y) * 0.03)) * vec2(res.x / res.y * 5.0, 22.0);
-            a += 0.3 * exp(-dot(f, f)) * show;                            // varjo jalkoihin
+            a += 0.5 * exp(-dot(f, f)) * show;                            // varjo jalkoihin
             gl_FragColor = vec4(col, clamp(a, 0.0, 0.94));
           }`,
       }));
@@ -1562,6 +1559,9 @@ class Game {
     if (this.valikossa || (this.state === 'menu' && this.bootFrames > 4)) { if (this.valikossa) this.menu.piirra(dt, rawDt); inp.endFrame(); return; }
     if (this.state === 'intro' && this.introCover) { inp.endFrame(); return; }   // video peittää: ei piirretä
     this.renderer.toneMappingExposure = this.exposure * AS.kirkkaus / 100;
+    // repussa hahmo piirretään erikseen (renderPreview), joten maailmasta sen pinnat ovat sillä aikaa piilossa
+    const oma = [];
+    if (this.invOpen && this.ui.invui.page === 0) this.player?.model?.root.traverse((o) => { if (!o.isLight && o.layers.isEnabled(0)) { o.layers.disable(0); oma.push(o); } });
     if (this.quality) {
       try { this.post.render(this.scene, this.camera, this.sky); this.renderStats = this.post.sceneTris; }
       catch (e) {
@@ -1570,6 +1570,7 @@ class Game {
         aseta('jalki', false);
       }
     } else { this.renderer.render(this.scene, this.camera); this.renderStats = this.renderer.info.render.triangles; }
+    for (const o of oma) o.layers.enable(0);
     this.sfx.setMuffle(this.isUiOpen());
     if (this.invOpen) { this.ui.invui.frame(dt); this.renderPreview(); }
     else if (this.state === 'play' && !this.invWarm) { this.invWarm = true; setTimeout(() => this.ui.invui.warm(), 1200); }

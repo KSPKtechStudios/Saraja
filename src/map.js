@@ -11,7 +11,7 @@
 import { vihje } from './nappaimet.js';
 import { BIOME, WORLD_RADIUS } from './terrain.js';
 import { artSprite, ART_SIZE, compassRose } from './mapart.js';
-import { installSkin, onSkin, fitUnit, skinVars, dprOf, blit, IMG, K, keyRow, keyCap } from './uiskin.js';
+import { installSkin, onSkin, fitUnit, skinVars, dprOf, blit, IMG, K, keyRow, keyCap, ikkuna, nappi } from './uiskin.js';
 import { rivi } from './valikko/rivi.js';
 import { PAL, InkLayer, stretch } from './mapui.js';
 
@@ -371,7 +371,7 @@ export class GameMap {
     skinVars(root, sc);
     if (!IMG.kartta) { this.R = { x: 0, y: 0, w: 1, h: 1 }; this.aw = 0; return; }
     const aw = this.aw = Math.floor((innerWidth / sc - 40) * K), ah = this.ah = Math.floor(Math.min(innerHeight / sc - 50, 300) * K);
-    const w = aw * ap, h = ah * ap, x = Math.round((innerWidth - w) / 2), y = Math.round((innerHeight - h) / 2 - sc * 9);   // alareunaan jää rivi: Sulje ja näppäimet
+    const w = aw * ap, h = ah * ap, x = Math.round((innerWidth - w) / 2), y = Math.round((innerHeight - h) / 2 + sc * 4);   // yläreunaan jää Sulje ja alareunaan näppäimet
     this.R = { x, y, w, h };
     this.cv.width = Math.round(w * dpr); this.cv.height = Math.round(h * dpr);
     this.art_.width = aw; this.art_.height = ah;
@@ -411,7 +411,7 @@ export class GameMap {
     this.cur = { ...m }; this.curRef = m.isNew ? null : m;
     this.pop.classList.remove('hidden');
     const inp = this.pop.querySelector('.mname'); inp.value = m.name || '';
-    this.pop.querySelector('[data-x="del"]').style.display = m.isNew ? 'none' : '';
+    this.pop.querySelector('[data-x="del"]').style.display = m.isNew ? 'none' : ''; ikkuna(this.pop); this.pop.querySelectorAll('.macts button').forEach(nappi);
     this.syncPop();
     setTimeout(() => inp.focus(), 30);
   }

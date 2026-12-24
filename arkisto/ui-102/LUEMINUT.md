@@ -1,6 +1,6 @@
 # Käyttöliittymä versiossa 0.102.0 (karsittu, tummat paneelit)
 
-Tämä ulkoasu (tasaiset tummat paneelit, yhden pikselin reunaviiva, himmeä okra ja hannunvaakuna) korvattiin päävalikon mukaisella ulkoasulla, jossa ei ole paneeleita. Palautus:
+Tämä ulkoasu (tasaiset tummat paneelit, yhden pikselin reunaviiva, himmeä okra ja hannunvaakuna) jalostettiin nykyiseksi: paneelit jäivät, mutta ne piirtää nyt koodi (`paneeli`, src/uiskin.js). Palautus:
 
     cp arkisto/ui-102/src/* src/ && cp arkisto/ui-102/assets-ui/* assets/ui/ && cp arkisto/ui-102/tools/ui_draw.py tools/ && npm run build
 

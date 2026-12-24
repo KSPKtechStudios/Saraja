@@ -1,6 +1,7 @@
 // Repun, rakennusvalikon ja kartan yhteiset osat: mittakaava, pikselikuvien terävä skaalaus, kuvakkeet ja näppäinvihjeet.
 //
-// Ulkoasu on sama kuin valikoissa (src/index.html: yhteiset värit, fontit ja ruudukko), eikä osioilla ole taustakuvia. Kuvina
+// Värit, fontit ja ruudukko ovat samat kuin valikoissa (src/index.html). Osioiden tummat paneelit ja puiset napit piirtää koodi
+// (paneeli, ikkuna ja nappi). Kuvina
 // (assets/ui, tools/ui_draw.py) ovat vain kartan paperi ja puukepit, tuohi, seitakivet ja rakennuspalojen piirrokset.
 // Aiemmat ulkoasut: arkisto/ui-vanha, arkisto/ui-093 ja arkisto/ui-102.
 //
@@ -53,6 +54,101 @@ export function panelSkin(el, name, sc, x = 12, y = 14) {
   c.width = Math.round(w * d); c.height = Math.round(h * d);
   Object.assign(c.style, { left: -x * sc + 'px', top: -y * sc + 'px', width: w + 'px', height: h + 'px' });
   blit(c.getContext('2d'), im, 0, 0, c.width, c.height);
+}
+
+// ---------- tummat paneelit ----------
+// Paneeli piirretään taidepikseleinä osion (el) taakse, REUNUS yksikköä sen sisältöä leveämpänä: tumma, aavistuksen läpikuultava
+// pinta, viistetyt kulmat ja yhden pikselin reunaviiva. jaot = väliviivojen korkeudet sisällön yläreunasta (yksikköä), ja
+// jokaisen keskellä on pieni hannunvaakuna.
+export const REUNUS = 9;
+const PINTA = [27, 23, 21], REUNAV = [58, 49, 42], VIIVAV = [57, 48, 41], MERKKIV = [117, 97, 74];
+const VAAKUNA = ['..##.....##..', '.#..#...#..#.', '#...#...#...#', '.#..#...#..#.', '..#########..', '....#...#....', '....#...#....', '....#...#....', '..#########..', '.#..#...#..#.', '#...#...#...#', '.#..#...#..#.', '..##.....##..'];
+const TYYLI = +(new URLSearchParams(location.search).get('pinta') ?? 0);
+export function paneeli(el, w, h, sc, jaot = [], reunus = REUNUS) {
+  let c = el._pa; if (!c || c.parentNode !== el) { c = el._pa = cvs(1, 1); c.className = 'tausta'; el.prepend(c); }
+  const d = dprOf(), key = [w, h, sc, d, reunus, jaot].join(); if (c._k === key) return; c._k = key;
+  const M = 2, W = Math.round((w + reunus * 2) * K), H = Math.round((h + reunus * 2) * K), t = cvs(W + M * 2, H + M * 2), g = t.getContext('2d'), im = g.createImageData(t.width, t.height), D = im.data;
+  const px = (x, y, [r, v, b], a = 255) => { const i = ((y + M) * t.width + x + M) * 4; D[i] = r; D[i + 1] = v; D[i + 2] = b; D[i + 3] = a; };
+  for (let y = -1; y <= H; y++) for (let x = -1; x <= W; x++) {
+    const rx = Math.min(x, W - 1 - x), ry = Math.min(y, H - 1 - y), k = rx + ry;
+    if (k < 2) continue;
+    if (k === 2 || rx < 0 || ry < 0) px(x, y, [11, 8, 7], 235);                    // tumma ääriviiva
+    else if (k === 3 || !rx || !ry) px(x, y, REUNAV);
+    else px(x, y, pinta(x, y, W, H), 243);
+  }
+  for (const j of jaot) {
+    const y = Math.round((j + reunus) * K), x0 = (reunus || REUNUS) * K, x1 = W - x0, cx = W >> 1;
+    for (let x = x0; x < x1; x++) if (Math.abs(x - cx) > 13) px(x, y, VIIVAV);
+    VAAKUNA.forEach((r, v) => [...r].forEach((m, u) => { if (m === '#') px(cx - (r.length >> 1) + u, y - (VAAKUNA.length >> 1) + v, MERKKIV); }));
+  }
+  g.putImageData(im, 0, 0);
+  const q = sc / K, o = (reunus * K + M) * q;
+  c.width = Math.round(t.width * q * d); c.height = Math.round(t.height * q * d);
+  Object.assign(c.style, { left: -o + 'px', top: -o + 'px', width: t.width * q + 'px', height: t.height * q + 'px' });
+  blit(c.getContext('2d'), t, 0, 0, c.width, c.height);
+}
+// sama paneeli pienelle ikkunalle, jonka koko tulee sen sisällöstä (riimu, saavutus, karttamerkki)
+export function ikkuna(el, jaot) { const sc = fitUnit(); paneeli(el, el.offsetWidth / sc, el.offsetHeight / sc, sc, jaot, 0); }
+// pinnan sävy taidepikselissä
+const lisaa = (n) => PINTA.map((v, i) => v + n * [1, .9, .78][i]);
+const NAUHA = ['#.......#.......', '.#.....#.#.....#', '..#...#...#...#.', '...#.#..#..#.#..', '....#..###..#...', '...#.#..#..#.#..', '..#...#...#...#.', '.#.....#.#.....#', '#.......#.......'];
+function pinta(x, y, W, H) {
+  if (TYYLI === 1) {   // pirtanauha: himmeä kudottu raita paneelin yläreunassa ja alareunassa
+    const v = y - 5, a = H - 1 - y - 5, n = v >= 0 && v < 13 ? v : a >= 0 && a < 13 ? a : -1;
+    if (n < 0 || Math.min(x, W - 1 - x) < 4) return PINTA;
+    if (n === 0 || n === 12) return lisaa(9);
+    return NAUHA[n - 2]?.[((Math.abs(x - (W >> 1)) + 8) % 16)] === '#' ? lisaa(20) : lisaa(3);
+  }
+  if (TYYLI === 2) {   // tervattu lauta: leveät vaakalaudat, joissa himmeät syyt ja oksankohdat
+    const L = 46, l = Math.floor(y / L), v = y % L, s = Math.sin(l * 91.7) * 400;
+    if (v === 0) return lisaa(-11); if (v === 1) return lisaa(7);
+    const ox = (Math.sin(l * 37.3) * .5 + .5) * W, oy = 14 + (l * 17) % 20, dx = (x - ox) / 26, dy = (v - oy) / 7, r2 = dx * dx + dy * dy, kupu = Math.exp(-r2) * 9 * Math.sign(v - oy || 1);
+    const f = (v + kupu + Math.sin((x + s) / 71) * 2.4 + Math.sin((x + s) / 23) * .7) / 4.6, m = f - Math.floor(f);
+    if (r2 < .05) return lisaa(-8);
+    return m < .2 ? lisaa(-5) : m < .34 ? lisaa(6) : lisaa(Math.floor(f) % 3 === 0 ? 2 : 0);
+  }
+  return PINTA;
+}
+
+// ---------- pikselinapit ----------
+// Nappi on lautaa: tumma ääriviiva, puun syyt, valo yläreunassa, laudan paksuus alareunassa ja isossa napissa tappi kummassakin
+// päässä. Koko mitataan elementistä. Tilat menevät CSS:lle kuvina (index.html: .lauta): --n0 tavallinen, --n1 osoitettu, --n2 painettu
+// ja --n3 pois käytöstä. Sävyt: ääriviiva, paksuus, syy, varjo, pinta, valo ja yläreuna.
+const LAUTA = [
+  ['120a07', '2b150c', '46261a', '55301f', '623825', '6e412b', '94603f'],
+  ['120a07', '3b1d10', '633620', '754228', '834c2f', '925837', 'c4874f'],
+  ['120a07', '1f0f08', '3c2016', '48281a', '523020', '5c3725', '43251a'],
+  ['0d0a09', '171311', '221d1a', '27211e', '2c2622', '312a26', '3d352f'],
+].map((p) => p.map((h) => [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16))));
+const nappiKuvat = {};
+function lautaKuva(W, H, tila) {
+  const c = cvs(W, H), g = c.getContext('2d'), im = g.createImageData(W, H), D = im.data, S = LAUTA[tila], paksu = H > 26 ? 3 : 2, alas = tila === 2 ? 1 : 0;
+  const px = (x, y, k) => { const i = (y * W + x) * 4; [D[i], D[i + 1], D[i + 2]] = S[k]; D[i + 3] = 255; };
+  const y0 = alas, y1 = H - 1, pinta = y1 - 1 - (alas ? 1 : paksu);   // painettuna lauta laskeutuu ja sen paksuus katoaa
+  for (let y = y0; y <= y1; y++) for (let x = 0; x < W; x++) {
+    const rx = Math.min(x, W - 1 - x), ry = Math.min(y - y0, y1 - y);
+    if (rx + ry < 2) continue;
+    if (!rx || !ry || rx + ry === 2) { px(x, y, 0); continue; }
+    if (y > pinta) { px(x, y, 1); continue; }
+    if (y === y0 + 1) { px(x, y, 6); continue; }
+    if (y === pinta) { px(x, y, 3); continue; }
+    if (rx === 1) { px(x, y, x === 1 ? 5 : 3); continue; }
+    const v = y - y0, oksa = Math.exp(-(((x - W * .77) / 15) ** 2) - ((v - H * .36) / 4) ** 2) * 5;                     // syyt kiertävät oksan
+    const f = (v + oksa * Math.sign(v - H * .36 || 1) + Math.sin(x / 31 + 1) * 1.7 + Math.sin(x / 11) * .5) / 5.2, m = f - Math.floor(f), katko = Math.sin(x / 17 + Math.floor(f) * 4.1);
+    px(x, y, m < .2 && katko > -.55 ? 2 : m < .4 && katko > -.1 ? 3 : m > .8 && katko < .2 ? 5 : 4);
+  }
+  if (H > 26) for (const cx of [7, W - 11]) {   // puutapit
+    const cy = Math.round((y0 + pinta) / 2) - 1;
+    for (let v = 0; v < 4; v++) for (let u = 0; u < 4; u++) if ((u % 3) + (v % 3)) px(cx + u, cy + v, 1);
+    px(cx + 1, cy + 1, 6); px(cx + 2, cy + 1, 5); px(cx + 1, cy + 2, 5); px(cx + 2, cy + 2, 3);
+  }
+  g.putImageData(im, 0, 0); return c;
+}
+export function nappi(el) {
+  const sc = fitUnit(), d = dprOf(), W = Math.round(el.offsetWidth / sc * K), H = Math.round(el.offsetHeight / sc * K), key = [W, H, sc, d].join(); if (!W || el._na === key) return;
+  el._na = key; el.classList.add('lauta');
+  const kuvat = nappiKuvat[key] ||= LAUTA.map((_, i) => { const c = cvs(Math.round(W * sc / K * d), Math.round(H * sc / K * d)); blit(c.getContext('2d'), lautaKuva(W, H, i), 0, 0, c.width, c.height); return `url(${c.toDataURL()})`; });
+  kuvat.forEach((u, i) => el.style.setProperty('--n' + i, u));
 }
 
 // ---------- kuvakkeet pikselitaiteeksi ----------

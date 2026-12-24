@@ -212,8 +212,9 @@ Kuu on kalevalainen tulkinta: kultainen tai hopeinen, "kumottava" elävä kiekko
 ## Kartta, reppu ja rakennusvalikko: karsittu linja (v0.94.0)
 
 **Periaate:** esineet, kartta ja teksti ovat pääosassa, käyttöliittymä itse on lähes huomaamaton. Koristeellinen v0.93.0 (villavaate, pronssitangot, kehykset, riipukset) näytti halvalta juuri siksi, että jokainen reuna oli koristeltu.
-- **Ei paneeleita (ohje 368).** Teksti ja esineet ovat suoraan pelikuvan päällä, ja kuva vain tummenee niiden alta. Säännöt ovat samat kuin päävalikossa, katso kohta Valikoiden tyyli.
-- **Yksi korostusväri** (tuli #FFC274) kertoo vain valinnan: osoitettu painike, resepti, pala ja lokero. Osoitetun painikkeen vieressä palaa liekki. Muu on luunvaaleaa.
+- **Tummat paneelit reunoilla, pelimaailma keskellä (ohjeet 369-373).** Paneeli on lähes peittävä (alfa 243/255), ja sen läpi kuultaa vain aavistus maailmaa. Hahmon kohdalla ei ole mitään pelin päällä. Kokeiltu ja hylätty: teksti suoraan pelikuvan päällä, koko ruudun tumma pohja maisemakuvalla ja sama pohja symbolikuviolla ("tuo on ruma").
+- **Napit ovat pikselipiirrettyjä lautoja (ohje 374).** Tumma ääriviiva, puun syyt, valo yläreunassa ja laudan paksuus alareunassa. Osoitettuna lauta vaalenee, painettuna se laskeutuu, ja pois käytöstä se on harmaa. Kuvan piirtää `nappi()` (`src/uiskin.js`) napin koon mukaan.
+- **Yksi korostusväri** (tuli #FFC274) kertoo vain valinnan: osoitettu painike, resepti, pala ja lokero. Osoitetun tekstikohdan vieressä palaa liekki, ja valitulla reseptillä on oranssi reuna. Muu on luunvaaleaa.
 - **Elinvoima- ja kestävyyspalkit:** pelinäkymässä pidetään koristeelliset palkit ennallaan (pyöreä pronssisolki, kierukkanauha ja vinoneliöpääty), eikä niitä muuteta ilman käyttäjän pyyntöä. Repussa samat arvot näkyvät yksinkertaisina palkkeina.
 - **Fontti** on sama kuin päävalikossa: Cinzel otsikoissa, välilehdissä, painikkeissa ja nimissä, EB Garamond leipätekstissä. Ei pikselikirjaimia.
 - **Kartta** on tarkka ja yksityiskohtainen, ja se pidetään sellaisena kuin versiossa 0.93.0: rypistynyt paperikäärö puukepeissä, vesiväriä ja mustetta, piirretyt puut, suot ja tunturit, monisakarainen kompassi. Paperin pitää olla rauhallinen, koska se kuultaa piirroksen läpi. Särmikäs low poly -paperi kokeiltiin, ja se sotki piirroksen. Vain fontti ja painikkeet ovat karsitun linjan mukaiset.
@@ -222,7 +223,7 @@ Kuu on kalevalainen tulkinta: kultainen tai hopeinen, "kumottava" elävä kiekko
 - **Kuvien tyyli:** low poly ja pikselit tasapainossa. Muodot ovat karkeita ja särmikkäitä, ja jokainen tahko on yksi tasainen väri. Ei kohinaa, kiiltoja eikä liukuja.
 
 **Työtapa (samalla tavalla voi tehdä uusia osia):**
-1. `tools/ui_draw.py [nimi]` piirtää kuvat suoraan taidepikseleinä: 2 taidepikseliä käyttöliittymän yksikköä kohden, käsin valittu paletti joka aineelle. Tulos: `assets/ui/*.webp`. Kartan paperi ja puukepit ovat Blender-malleista (`arkisto/ui-093/tools`). Painikkeet, lokerot ja mittarit ovat pelkkiä tyylisääntöjä (src/index.html).
+1. `tools/ui_draw.py [nimi]` piirtää kuvat suoraan taidepikseleinä: 2 taidepikseliä käyttöliittymän yksikköä kohden, käsin valittu paletti joka aineelle. Tulos: `assets/ui/*.webp`. Kartan paperi ja puukepit ovat Blender-malleista (`arkisto/ui-093/tools`). Lokerot ja mittarit ovat pelkkiä tyylisääntöjä (src/index.html), ja paneelit ja napit piirtää koodi (`paneeli` ja `nappi`, src/uiskin.js).
 2. `src/uiskin.js` skaalaa kuvat ruudulle niin, että pikselit ovat tasakokoisia ja teräviä myös silloin, kun suurennus ei ole kokonaisluku. Näkymä on 480 × 270 yksikköä, joten 1920 × 1080 -näytöllä taidepikseli on tasan 2 × 2 näytön pikseliä.
 3. Esineiden ja rakennuspalojen 3D-kuvakkeet tehdään pelin omista malleista ja muunnetaan samaan pikselityyliin (`toPixels`), joten uusi esine saa oikean kuvakkeen itsestään. Uusi rakennuspala tarvitsee lisäksi piirroksen (`piece2` tiedostossa tools/ui_draw.py ja nimi listaan `KUVAT` tiedostossa src/buildui.js).
 
@@ -456,8 +457,8 @@ Kuu on kalevalainen tulkinta: kultainen tai hopeinen, "kumottava" elävä kiekko
 - Kuva elää, mutta hahmo pysyy paikallaan: vesi, kasvit, tuli, savu, sade, pilvet ja kameran hidas liike riittävät.
 - Kun peliin tulee uusi olento tai paikka, siitä voi tehdä kohtauksen lisää: tiedosto `kohtaukset`-kansioon (hahmot luetellaan `S.hahmot`-listassa) ja rivi `src/valikko/kuvat.js`:n `KUVAT`-listaan.
 
-## Valikoiden tyyli (ohjeet 365-368)
-- Kuva näkyy läpi koko ajan, joka näkymässä. Ei paneeleita, kehyksiä eikä laatikoita: teksti on suoraan kuvan päällä, ja kuva vain tummenee tekstin alta.
+## Valikoiden tyyli (ohjeet 365-374)
+- Päävalikossa, asetuksissa ja tauolla kuva näkyy läpi koko ajan. Ei paneeleita, kehyksiä eikä laatikoita: teksti on suoraan kuvan päällä, ja kuva vain tummenee tekstin alta. Pelin omissa näkymissä (reppu, rakentaminen) on tummat paneelit, katso Kartta, reppu ja rakennusvalikko.
 - Vähän asioita kerrallaan. Päävalikossa on vain kohdat ja tallennuksen päivä ja paikka. Muu tieto on omalla sivullaan.
 - Moderni osuus on asettelussa: yksi vasen linja, selvä kokojärjestys, tasainen rytmi ja paljon tilaa. Kotoisuus tulee kuvista, liekistä ja kivilogosta.
 - Pikselitaidetta on kolme asiaa: kivilogo, valinnan liekki ja saavutusten kuvakkeet. Niiden pikseli on samankokoinen.
@@ -467,5 +468,5 @@ Kuu on kalevalainen tulkinta: kultainen tai hopeinen, "kumottava" elävä kiekko
 - **Linjat ovat yhteiset kaikille näkymille, myös pelin sisällä.** Mitat ovat `:root`-muuttujina (`src/index.html`): vasen linja `--L` (124), ylälinja `--T` (104), alarivi `--B` (60) ja sarakkeet `--s2`, `--s3`, `--s4`, kaikki 1920 x 1080 -ruudun pikseleinä kerrottuna `--v`:llä. Kaikki teksti on tasattu vasempaan. Oikean reunan tieto (näppäinvihjeet, lukumäärät) päättyy saman levyiseen marginaaliin.
 - Alarivillä on vasemmalla aina paluu (Takaisin tai Sulje) ja oikealla näppäimet. Päätoiminto (Valmista, Rakenna, Ota kaikki) on oman sarakkeensa lopussa.
 - Pelin päällä olevan pienen tekstin varjo on `--hvarjo`, jotta se erottuu kirkkaasta ruohosta ja taivaasta.
-- Uusi pelin sisäinen näkymä: luokka `ui`, osat luokalla `osa`, otsikko `ots`, lokerot `kolo`, rivit `rivi()` (`src/valikko/rivi.js`) ja näppäimet `keyRow()` (`src/uiskin.js`).
+- Uusi pelin sisäinen näkymä: luokka `ui`, osat luokalla `osa` ja niille `paneeli()`, otsikko `ots`, lokerot `kolo`, rivit `rivi()` (`src/valikko/rivi.js`) ja näppäimet `keyRow()` (`src/uiskin.js`).
 - Uusi näkymä päävalikkoon: metodi `Menu`-luokkaan (`valikko.js`), joka palauttaa otsikon, sisällön ja listan kohdat.

@@ -761,3 +761,14 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
 368. "Ja muutenkin nyt on sellainen ongelma, että pelin sisäiset UI:t ei taida olla oikein linjassa tuon menun ulkoasun kanssa" = reppu, kirstu,
      taidot, löydöt, seidat, rakennusvalikko, kartta, vihjeet, riimu, saavutus, kuolema ja voitto samoilla linjoilla, fonteilla ja väreillä kuin
      päävalikko. Elinvoima- ja kestävyyspalkit sekä kartan piirros pysyvät ennallaan (aiemmat ohjeet).
+369. "Eläs tee läpinäkyvää tohon peliin, tykkään että tumma pohja. Voisko se tumma pohja tosin olla hieman läpikuultava, ja jotakin pieniä himmeitä
+     kuvioita / taidetta siinä pohjassa? (Korkearesoluutioisenpuoleista pixel taidetta toki)" = koskee repun kaltaisia pelin näkymiä. Päävalikko
+     pysyy läpinäkyvänä (ohje 366).
+370. "Keskellä missä pelaaja on ni pitää olla läpinäkyvää ja katso, toi on ehkä hieman liian läpikuultava vielä" = hahmon kohdalla näkyy
+     pelimaailma, ja tumma pohja on lähes peittävä.
+371. "Ja ei ehkä noita kuvia tonne taustalle, vaan jotakin kuvioita tai symboleja tms" = ei maisemakuvaa pohjaan.
+372. "Ei, tuo on ruma. Pitää kehitellä jotaki muuta. Koitas ideoida" = koko ruudun pohja symbolikuviolla hylättiin.
+373. "Palataan siihen alkuperäseen inventoryyn mikä oli ennen näitä läpinäkyvyyksiä, se oli hyvä se tumma pohja. Aletaan sitä jalostamaan" =
+     lähtökohta on version 0.102.0 reppu: tummat paneelit reunoilla ja hahmo keskellä pelimaailmassa.
+374. "Mut voisko esim justiin noihin punaisiin valmista ja rakenna yms nappeihin tehä nuo napit vähäsen pikselimäisiksi" = napit ovat
+     pikselipiirrettyjä puulautoja.

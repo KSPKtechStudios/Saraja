@@ -1,4 +1,4 @@
-// Inventaario (Tab): koko ruudun näkymä pelimaailman päällä. Maailma himmennetään ja hahmo seisoo vapaana
+// Inventaario (Tab): tummat paneelit reunoilla, ja pelimaailma näkyy keskellä sellaisenaan. Hahmo seisoo vapaana
 // keskellä (main.js piirtää sen WebGL:llä omalla kameralla). Vasemmalla valmistus (tai kirstu), oikealla reppu, alhaalla
 // pikavalikko. Ylhäällä välilehdet: Reppu, Taidot, Löydöt, Seidat.
 //
@@ -14,9 +14,8 @@ import { ITEMS, RECIPES, HOTBAR_N, INV_N, CHEST_N, itemStats, cellOf, vkey, item
 import { TYOKALUT } from './tyokalut.js';
 import { LEFT_ITEMS } from './kilpi.js';
 import { Canvas, pixelize, iconPainter } from './hud.js';
-import { installSkin, onSkin, fitUnit, skinVars, pixIcon, blit, dprOf, IMG, keyRow, keyCap, LINJA } from './uiskin.js';
+import { installSkin, onSkin, fitUnit, skinVars, pixIcon, blit, dprOf, IMG, keyRow, keyCap, LINJA, paneeli, REUNUS, nappi } from './uiskin.js';
 import { linjaan } from './menu.js';
-import { Liekki } from './valikko/liekki.js';
 import { rivi } from './valikko/rivi.js';
 import { GODS } from './lore.js';
 import { MENU_VOL } from './audio.js';
@@ -25,7 +24,9 @@ import { FOODS, COOKS } from './food.js';
 // ---------- mitat yksiköissä (ruudun koko w × h yksikköinä riippuu kuvasuhteesta; 16:9 = 480 × 270) ----------
 const S = 18, STEP = 19;                                  // ruutu ja ruutuväli
 const PW = 6 * STEP - 1, HW = 8 * STEP - 1;               // osion (6 ruutua) ja pikavalikon (8 ruutua) leveys
-const OY = 52, GY = OY + 11, ALA = 42;                    // osioiden yläreuna, ruudukon yläreuna ja alareunan etäisyys ruudun alareunasta
+const OY = 32 + REUNUS, GY = OY + 12, ALA = 14 + REUNUS;  // osioiden yläreuna, ruudukon yläreuna ja alareunan etäisyys ruudun alareunasta
+const PIKA = 6;                                           // pikavalikon paneelin reunus
+const JAKO = GY - OY + 4 * STEP + 7, RJAKO = 62;            // väliviiva: repun ruudukon alla, valmistuksessa näin korkealla alareunasta
 const TABS = ['Reppu', 'Taidot', 'Löydöt', 'Seidat'];
 const SKILLS = [
   ['Puunkaato', 'Puiden kaato.'], ['Louhinta', 'Kiven hakkaaminen.'],
@@ -35,7 +36,7 @@ const SKILLS = [
 ];
 // ruudun paikka: 0-7 pikavalikko, sitten reppu (oikea osio) ja kirstu (vasen osio), kummassakin 6 × 4
 function slotPos(i, w, h) {
-  if (i < HOTBAR_N) return [(w - HW) / 2 + i * STEP, h - 32];
+  if (i < HOTBAR_N) return [(w - HW) / 2 + i * STEP, h - 14 - PIKA - S];
   const j = i < INV_N ? i - HOTBAR_N : i - INV_N;
   return [(i < INV_N ? w - LINJA - PW : LINJA) + (j % 6) * STEP, GY + ((j / 6) | 0) * STEP];
 }
@@ -54,7 +55,7 @@ export class InvUI {
     const ots = (nimi, luku = '') => `<div class="ots"><span>${nimi}</span><i>${luku}</i></div>`;
     root.innerHTML = `<div class="nav iso">${TABS.map((t, i) => `<button class="tab" data-t="${i}"><span>${t}</span></button>`).join('')}</div>
       <div class="pg" data-p="0">
-        <div class="osa cr">${ots('Valmistus')}<p class="huom">Kerää tavaraa, niin reseptit tulevat näkyviin.</p><div class="recs vieri"></div><h4>Aineet</h4><div class="need"></div></div>
+        <div class="osa cr">${ots('Valmistus')}<p class="huom">Kerää tavaraa, niin reseptit tulevat näkyviin.</p><div class="recs vieri"></div><div class="det"><div class="nm"></div><div class="need"></div></div></div>
         <div class="osa ch">${ots('Kirstu')}</div>
         <div class="view"></div>
         <div class="vit"><div class="hp"><p><span>Elinvoima</span><span class="luku"></span></p><div class="palkki"><i></i></div></div><div class="st"><p><span>Kestävyys</span><span class="luku"></span></p><div class="palkki"><i></i></div></div></div>
@@ -77,11 +78,10 @@ export class InvUI {
     this.vit = { el: $('.vit'), n: [...root.querySelectorAll('.vit .luku')], i: [...root.querySelectorAll('.vit i')] };
     this.bag = $('.bag'); this.bagN = $('.bag .ots i'); this.keys = $('.keys');
     this.info = { el: $('.info'), nm: $('.info .nm'), kd: $('.info .kd'), ds: $('.info .ds'), sp: $('.info .sp') };
-    this.cr = { el: $('.cr'), ttl: $('.cr .ots span'), hint: $('.cr .ots i'), recs: $('.cr .recs'), huom: $('.cr .huom'), h4: $('.cr h4'), need: $('.cr .need') };
-    // valitun reseptin liekki väistyy, kun osoitin on jollain muulla rivillä
-    const vaihtui = (v) => { this.muualla = v; this.reslie(); if (v) this.snd('naps'); };
-    this.btn = rivi('Valmista', { luokka: 'mk', aja: () => this.craft(), vaihtui }); this.cr.el.append(this.btn);
-    this.ch = { el: $('.ch'), n: $('.ch .ots i'), btn: rivi('Ota kaikki', { luokka: 'cb', aja: () => this.chestAll(), vaihtui }) }; this.ch.el.append(this.ch.btn);
+    this.cr = { el: $('.cr'), ttl: $('.cr .ots span'), hint: $('.cr .ots i'), recs: $('.cr .recs'), huom: $('.cr .huom'), det: $('.cr .det'), nm: $('.cr .det .nm'), need: $('.cr .need') };
+    const vaihtui = (v) => { if (v) this.snd('naps'); };
+    this.btn = rivi('Valmista', { luokka: 'mk', aja: () => this.craft(), vaihtui }); this.cr.det.append(this.btn);
+    this.ch = { el: $('.ch'), n: $('.ch .ots i'), btn: rivi('Ota kaikki', { luokka: 'mk cb', aja: () => this.chestAll(), vaihtui }) }; this.ch.el.append(this.ch.btn);
     this.napit = document.createElement('span'); this.napit.className = 'nappain';
     this.sulje = rivi('Sulje', { aja: () => this.g.toggleInventory(false), vaihtui }); $('.ali').append(this.sulje);   // sulkemisessa soi vetoketju
     // määrävalitsin (Ctrl + vasen): liukusäädin, määrä ja Ota
@@ -131,9 +131,9 @@ export class InvUI {
     this.px = (u) => u * sc + 'px';
     const ox = w - LINJA - PW, kork = h - ALA - OY, reuna = LINJA + PW + 8;
     this.place(this.cr.el, LINJA, OY, PW, kork); this.place(this.ch.el, LINJA, OY, PW, kork); this.place(this.bag, ox, OY, PW, kork);
-    this.place(this.view, reuna, 38, w - reuna * 2, h - 90); this.place(this.vit.el, (w - HW) / 2, h - 47, HW);
-    this.info.el.style.top = this.px(GY - OY + 4 * STEP + 7); this.ch.btn.style.top = this.px(GY - OY + 4 * STEP + 3);
-    this.keys.style.maxWidth = this.px((w - HW) / 2 - LINJA - 6);
+    this.place(this.view, reuna, 28, w - reuna * 2, h - 92); this.place(this.vit.el, (w - HW) / 2, h - 14 - PIKA - 32, HW, 32); paneeli(this.vit.el, HW, 32, sc, [], PIKA);
+    this.info.el.style.top = this.px(JAKO + 8);
+    paneeli(this.cr.el, PW, kork, sc, [kork - RJAKO]); paneeli(this.ch.el, PW, kork, sc); paneeli(this.bag, PW, kork, sc, [JAKO]);
     this.root.querySelectorAll('.big').forEach((el) => { this.place(el, LINJA, OY, w - LINJA * 2, kork); });
     this.slots.forEach((s, i) => {
       this.iconCv(s.cv, 15); s.key = ''; this.place(s.el, ...slotPos(i, w, h));
@@ -142,6 +142,7 @@ export class InvUI {
     this.iconCv(this.ghost.querySelector('canvas'), 15);
     this.buildRecs();
     this.buildPages();
+    this.root.querySelectorAll('.big').forEach((el) => paneeli(el, w - LINJA * 2, kork, sc));
   }
   place(el, x, y, w, h) {
     const px = this.px;
@@ -189,22 +190,21 @@ export class InvUI {
   }
 
   buildRecs() {
-    this.recEls?.forEach((R) => R.l.pois()); this.cr.recs.replaceChildren();
+    this.cr.recs.replaceChildren();
     this.recEls = RECIPES.map((r, i) => {
-      const el = document.createElement('div'), l = new Liekki();
+      const el = document.createElement('div');
       el.className = 'rec';
       el.innerHTML = '<canvas class="ic"></canvas><span class="t"></span><span class="kpl"></span>';
-      const cv = el.querySelector('canvas'); el.append(l.cv);
+      const cv = el.querySelector('canvas');
       this.iconCv(cv, 10);
-      el.addEventListener('pointerdown', (e) => { e.preventDefault(); this.recipe = i; this.recInfo = r.out; this.render(true); l.leimahda(); this.snd('klikkaus'); });
+      el.addEventListener('pointerdown', (e) => { e.preventDefault(); this.recipe = i; this.recInfo = r.out; this.render(true); this.snd('klikkaus'); });
       el.addEventListener('pointerenter', () => { this.hover = null; this.recInfo = r.out; this.renderInfo(); });   // hover nollataan heti: pointermove tulee vasta tämän jälkeen
       this.hoverSnd(el);
       if (r.penkki) el.style.order = -1;   // työpöydällä sen omat reseptit ovat listassa ensin
       this.cr.recs.appendChild(el);
-      return { el, cv, l, nm: el.querySelector('.t'), kpl: el.querySelector('.kpl'), r };
+      return { el, cv, nm: el.querySelector('.t'), kpl: el.querySelector('.kpl'), r };
     });
   }
-  reslie() { this.recEls?.forEach((R, i) => R.l.palaa(this.open && !this.page && !this.chest && !this.muualla && i === this.recipe && this.canMake(R.r))); }
 
   buildPages() {
     const [sk, fd, sd] = ['.sk', '.fd', '.sd'].map((q) => this.root.querySelector(q));
@@ -241,7 +241,7 @@ export class InvUI {
   // ---------- sisältö ----------
   render(force = false) {
     if (!this.open) return;
-    this.layout(); this.keys.style.display = this.page || this.touch ? 'none' : ''; this.reslie();
+    this.layout(); this.keys.style.display = this.page || this.touch ? 'none' : '';
     if (!this.sulje.contains(this.napit)) this.sulje.append(this.napit);
     const nappi = vihje('reppu'); if (this.napit._k !== nappi) { this.napit._k = nappi; this.napit.innerHTML = keyCap(nappi); }
     if (this.page === 0) this.renderBag(force);
@@ -281,13 +281,13 @@ export class InvUI {
         this.txt(R.nm, ITEMS[R.r.out].name); this.txt(R.kpl, R.r.n > 1 ? `${R.r.n} kpl` : '');
       });
       const r = known.length ? RECIPES[this.recipe] : null;
-      for (const e of [this.cr.recs, this.cr.h4, this.btn]) e.style.display = r ? '' : 'none';
+      for (const e of [this.cr.recs, this.cr.det]) e.style.display = r ? '' : 'none';
       this.cr.huom.style.display = r ? 'none' : '';
       const can = !!r && inv.canCraft(r) && !this.making;
+      this.txt(this.cr.nm, r ? ITEMS[r.out].name : ''); if (r) linjaan(this.cr.nm);
       this.renderNeed(this.cr.need, r);
       this.btn.disabled = !can; this.btn.classList.toggle('teko', !!this.making);
-      this.btn.nimea(this.making ? 'Valmistetaan…' : 'Valmista'); if (this.btn.disabled) this.btn.sammu();
-      this.reslie();
+      this.btn.nimea(this.making ? 'Valmistetaan…' : 'Valmista'); if (this.btn.disabled) this.btn.sammu(); nappi(this.btn); nappi(this.ch.btn);
       this.keys.innerHTML = this.touch ? '' : keyRow(chest
         ? [['Pikasiirto', 'Shift+LMB'], ['Puolet käteen', 'RMB'], ['Valitse määrä', 'Ctrl+LMB']]
         : [['Pikasiirto', 'Shift+LMB'], ['Käytä tai puolita', 'RMB'], ['Vasen käsi', vihje('vasenkasi')], ['Pikavalikkoon', '1–8'], ['Pudota maahan', vihje('pudota')]]);
@@ -341,6 +341,7 @@ export class InvUI {
       I.sp._k = sk;
       I.sp.innerHTML = s ? itemStats(s.k, FOODS, s).map(([a, v, f, e]) => f === 'nappi' ? `<button class="toim ter">${a}</button>` : f === 'valtti' ? `<div class="vlt"><b>${a}</b><b>${v}</b><span>${e}</span></div>` :
         `<div class="st${f == null ? (v.length > 26 ? ' t pitka' : ' t') : ''}"><span>${a}</span>${f != null ? `<div class="palkki" style="--p:${Math.round(Math.min(1, f) * 100)}%"><i></i></div>` : ''}<b>${v}</b></div>`).join('') : '';
+      I.sp.querySelectorAll('.ter').forEach(nappi);
     }
   }
 
@@ -424,7 +425,7 @@ export class InvUI {
     if (this.page) return false;
     const hit = (el, m) => { const r = el.getBoundingClientRect(); return r.width > 0 && e.clientX > r.left - m && e.clientX < r.right + m && e.clientY > r.top - m && e.clientY < r.bottom + m; };
     if (this.slots.some((s) => hit(s.el, 10))) return false;
-    return ![...this.root.querySelectorAll('.pg.on > .osa, .nav, .ali, .vit, .qty')].some((el) => getComputedStyle(el).display !== 'none' && hit(el, 2));
+    return ![...this.root.querySelectorAll('.pg.on > .osa, .nav, .ali, .vit, .qty')].some((el) => getComputedStyle(el).display !== 'none' && hit(el, el.classList.contains('osa') ? REUNUS * this.sc : 2));
   }
   throwOut(i) {
     const s = this.inv.at(i);
@@ -598,7 +599,7 @@ export class InvUI {
     this.maara();
     const [sx, sy] = slotPos(i, this.w, this.h);
     this.place(q.el, Math.min(sx - 10, this.w - 96), sy > this.h - 60 ? sy - 14 : sy + S + 1, 92, 13);
-    q.el.classList.add('on');
+    q.el.classList.add('on'); nappi(q.ok);
     this.tick(true);
   }
   maara() { const r = this.qty.r; this.txt(this.qty.n, r.value); r.style.setProperty('--p', (r.value - 1) / Math.max(1, r.max - 1) * 100 + '%'); }

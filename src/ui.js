@@ -9,7 +9,7 @@ import { AsetusUI } from './asetusui.js';
 import { onAsetus } from './asetukset.js';
 import { tayta } from './nappaimet.js';
 import { linjaan } from './menu.js';
-import { keyRow } from './uiskin.js';
+import { keyRow, ikkuna, fitUnit } from './uiskin.js';
 const PI2 = Math.PI * 2;
 const wrap = (a) => { while (a > Math.PI) a -= PI2; while (a < -Math.PI) a += PI2; return a; };
 
@@ -152,7 +152,7 @@ export class UI {
     el.querySelector('.title').textContent = god.title;
     el.querySelector('pre').textContent = god.verse.join('\n');
     el.querySelector('.bless').textContent = tayta(god.blessing);
-    el.classList.remove('hidden', 'fade');
+    el.classList.remove('hidden', 'fade'); const s = el.querySelector('.bless'); ikkuna(el, [(s.offsetTop - parseFloat(getComputedStyle(s).marginTop) / 2) / fitUnit()]);
     clearTimeout(this.runeTimer);
     this.runeTimer = setTimeout(() => { el.classList.add('fade'); setTimeout(() => el.classList.add('hidden'), 900); }, 9000);
   }

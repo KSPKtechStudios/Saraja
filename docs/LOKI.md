@@ -2,6 +2,15 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
+## 2026-12-24 — Tummat paneelit takaisin ja pikselinapit (julkaisematon, ohjeet 369-374)
+- Paneeliton versio ei kelvannut. Kaksi muuta kokeilua hylättiin: koko ruudun tumma pohja himmeällä maisemalla ja sama pohja symbolikuviolla, jossa oli ikkuna hahmolle. Käyttäjä halusi takaisin version 0.102.0 paneelit, joita nyt jalostetaan.
+- `paneeli(el, w, h, sc, jaot)` (`src/uiskin.js`) piirtää osion taakse paneelin taidepikseleinä: viistetyt kulmat, ääriviiva, ohut reuna ja jakoviiva hannunvaakunalla. `ikkuna(el)` tekee saman ikkunalle, jonka koko tulee sisällöstä (riimu, saavutus, karttamerkki).
+- `nappi(el)` piirtää napin puulautana neljässä tilassa (tavallinen, osoitettu, painettu, pois käytöstä). Tilat menevät CSS-muuttujiin `--n0`-`--n3`, ja luokka `.lauta` vaihtaa niitä.
+- Valmistuksen edistyminen näkyy niin, että napin vaalea versio paljastuu vasemmalta oikealle.
+- Pelaajan oma pieni hahmo näkyi repussa ison hahmon jalkojen välistä. Nyt se piilotetaan kerroksilla siksi aikaa, kun reppu on auki, ja kädessä palavan soihdun valo jää.
+- Elinvoima, kestävyys ja pikavalikko ovat omalla paneelillaan, koska teksti ei erottunut kirkkaasta ruohosta.
+- Testattu näppäimillä ja hiirellä: 1920 x 1080, 2580 x 1080 ja 1280 x 960.
+
 ## 2026-12-24 — Pelin näkymät päävalikon ulkoasuun (julkaisematon, ohjeet 367-368)
 - Yhteiset mitat ja värit ovat `:root`-muuttujina `src/index.html`:n alussa: vasen linja `--L`, ylälinja `--T`, alarivi `--B`, sarakkeet `--s2`, `--s3` ja `--s4`. Päävalikko, asetukset, tauko ja pelin näkymät käyttävät samoja.
 - Kirjainten vasen reuna on mitattu kirjain kerrallaan (`TYHJA`, `src/menu.js`), koska Cinzelissä esimerkiksi U:n edessä on enemmän tyhjää kuin A:n edessä. Otsikot ja painikkeet alkavat nyt silmin katsoen samalta linjalta.

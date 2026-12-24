@@ -8,12 +8,13 @@ import { PIECES, BUILD_CATS, BUILD_LORE, WOOD, pieceWood } from './building.js';
 import { BP } from './builds.js';
 import { ITEMS } from './inventory.js';
 import { itemIcon, renderIcon } from './itemicons.js';
-import { installSkin, onSkin, fitUnit, skinVars, panelSkin, pixIcon, blit, dprOf, IMG, K, keyRow } from './uiskin.js';
+import { installSkin, onSkin, fitUnit, skinVars, panelSkin, pixIcon, blit, dprOf, IMG, K, keyRow, keyCap, nappi, paneeli, REUNUS } from './uiskin.js';
 import { linjaan } from './menu.js';
 import { rivi } from './valikko/rivi.js';
 import { MENU_VOL } from './audio.js';
 
 const PLAN = { w: 130, h: 62 };
+const PALA = 264, VALI = REUNUS * 2 + 6;                    // palojen osion leveys ja osioiden väli
 // palojen piirroskuvat kuvassa palat2d (tools/ui_draw.py, sama järjestys), ruutu 72 taidepikseliä
 const KUVAT = ['lattia', 'kivilattia', 'portaat', 'pylvas', 'palkki', 'honkapylvas', 'honkaorsi', 'seina', 'honkaseina', 'ikkuna', 'ovi', 'kiviseina', 'katto', 'harja', 'tyopenkki', 'arkku', 'vuode', 'nuotio', 'aita'];
 const YAW = { portaat: 2.5 };                              // kuvakkeen kiertokulma, jos etupuoli on muualla
@@ -51,9 +52,9 @@ export class BuildUI {
     const root = this.root = document.createElement('div');
     root.id = 'bld'; root.className = 'ui vp hidden';
     const kytkin = (nimi) => `<button class="kyt"><span>${nimi}</span><i></i></button>`;
-    root.innerHTML = `<h2>Rakentaminen</h2><div class="nav">${BUILD_CATS.map((n, i) => `<button class="tab" data-i="${i}"><span>${n}</span></button>`).join('')}</div>
-      <div class="pieces"></div>
-      <div class="sets">${kytkin('Ruudukko')}<button class="kyt"><span></span><span class="askel"><u></u><u></u><u></u></span></button>${kytkin('Kantavuusvärit')}${kytkin('3D-kuvat')}</div>
+    root.innerHTML = `<div class="nav iso">${BUILD_CATS.map((n, i) => `<button class="tab" data-i="${i}"><span>${n}</span></button>`).join('')}</div>
+      <div class="osa pal"><div class="ots"><span>Rakentaminen</span></div><div class="pieces"></div>
+      <div class="sets">${kytkin('Ruudukko')}<button class="kyt"><span></span><span class="askel"><u></u><u></u><u></u></span></button>${kytkin('Kantavuusvärit')}${kytkin('3D-kuvat')}</div></div>
       <div class="osa det"><div class="ots"><span></span><div class="vtog"><button data-m="0">Mitat</button><button data-m="1">3D</button></div></div>
         <div class="pv"><canvas class="plan"></canvas><canvas class="v3d"></canvas></div>
         <p class="ds"></p><div class="kd"></div><div class="spec"></div><div class="need"></div></div>
@@ -62,11 +63,12 @@ export class BuildUI {
     document.body.appendChild(root);
     const $ = (q) => root.querySelector(q);
     this.pieces = $('.pieces'); this.tabEls = [...root.querySelectorAll('.tab')];
+    this.pal = $('.pal'); this.detEl = $('.det');
     this.det = { nm: $('.det .ots span'), sub: $('.det .kd'), plan: $('.det .plan'), v3d: $('.det .v3d'), pv: $('.det .pv'), ds: $('.det .ds'), spec: $('.det .spec'), need: $('.det .need') };
     this.btn = rivi('Rakenna', { luokka: 'mk', aja: () => this.choose(), vaihtui: (v) => v && this.snd('naps') }); $('.det').append(this.btn);
     this.hint = document.createElement('p'); this.hint.className = 'lore';
-    this.sulje = rivi('Sulje', { aja: () => this.g.toggleBuild(false), vaihtui: (v) => v && this.snd('naps') }); $('.ali').append(this.sulje, this.hint);
-    linjaan($('h2')); this.tabEls.forEach((el) => linjaan(el.firstChild));
+    this.sulje = rivi('Sulje', { aja: () => this.g.toggleBuild(false), vaihtui: (v) => v && this.snd('naps') }); $('.ali').append(this.sulje); this.sulje.insertAdjacentHTML('beforeend', `<span class="nappain">${keyCap('Esc')}</span>`); root.append(this.hint);
+    linjaan($('.pal .ots span')); this.tabEls.forEach((el) => linjaan(el.firstChild));
     // mittakuva / pyörivä 3D-malli (valinta muistetaan)
     this.view = +(localStorage.getItem('saraja-build-view') || 0);
     this.togs = [...root.querySelectorAll('.vtog button')];
@@ -116,10 +118,14 @@ export class BuildUI {
   }
 
   layout() {
-    const sc = fitUnit();
-    if (sc === this.sc) return;
-    this.sc = sc; this.icons = {};
+    const sc = fitUnit(), h = innerHeight / sc, key = sc + ',' + h;
+    if (this.sc && key === this.mitat) return;
+    this.mitat = key; this.sc = sc; this.icons = {};
     skinVars(this.root, sc);
+    // paneelit ovat samalla korkeudella kuin repussa, ja pari on ruudun keskellä
+    const y = 32 + REUNUS, kork = h - 14 - REUNUS - y, vas = (innerWidth / sc - PALA - VALI - PLAN.w) / 2, px = (u) => u * sc + 'px';
+    [[this.pal, vas, PALA, [kork - 20]], [this.detEl, vas + PALA + VALI, PLAN.w, []]].forEach(([el, x, w, jaot]) => { Object.assign(el.style, { left: px(x), top: px(y), width: px(w), height: px(kork) }); paneeli(el, w, kork, sc, jaot); });
+    this.hint.style.left = px(vas);
     panelSkin(this.det.pv, 'tuohi', sc, 3, 3);
     this.cards.forEach((el) => {
       this.iconCv(el.querySelector(':scope > canvas'), 46);
@@ -228,6 +234,7 @@ export class BuildUI {
     // asetukset
     [B.snapEnabled, null, B.showStab, this.k3d].forEach((on, i) => { if (on != null) this.setBtns[i].setAttribute('aria-checked', on); });
     const [as, vali] = this.setBtns[1].children; as.textContent = `Kiertoaskel ${B.rotStep}°`; [...vali.children].forEach((u, i) => cls(u, 'on', [15, 45, 90][i] === B.rotStep));
+    nappi(this.btn);
     this.hint.textContent = BUILD_LORE[this.lore % BUILD_LORE.length];
   }
   // pyörivä 3D-malli: oma pieni renderöijä (luodaan ensimmäisellä käyttökerralla), pyörii valikon ollessa auki

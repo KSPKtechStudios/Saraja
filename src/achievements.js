@@ -1,4 +1,5 @@
 // Saavutukset: avataan kerran (tallessa selaimessa), avautuessa ruudun yläreunaan liukuu ilmoitus ja soi ääni.
+import { ikkuna } from './uiskin.js';
 import { saavutusKuva } from './valikko/ikonit.js';
 
 export const ACHIEVEMENTS = [
@@ -39,7 +40,7 @@ export class Achievements {
     this.el.querySelector('.ach-name').textContent = a.name;
     this.el.querySelector('.ach-desc').textContent = a.desc;
     this.el.classList.remove('hidden', 'out');
-    void this.el.offsetWidth;
+    ikkuna(this.el);
     this.el.classList.add('in');
     this.g.sfx.uiSound('saavutus', this.g.sfx.ACH_VOL);
     setTimeout(() => {
