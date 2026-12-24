@@ -318,6 +318,13 @@ export class Sfx {
   // susi: kaukainen ulvonta (nousee, jää soimaan ja laskee), murina, leukojen naksahdus ja vinkaisu
   ulvonta(v, n = 0) { const f = 330 * (1 + n * 0.13), g = 0.1 * v; this.tone(f, 0.7, 'triangle', g, f * 1.75); this.tone(f * 1.75, 1.7, 'triangle', g * 1.1, f * 1.62, 0.6); this.tone(f * 1.62, 1.3, 'triangle', g * 0.8, f * 0.95, 2.1); this.tone(f * 3.5, 1.5, 'sine', g * 0.2, f * 3.2, 0.7); }
   susimurina(v) { for (let i = 0; i < 9; i++) this.tone(82 + (i % 3) * 7, 0.17, 'sawtooth', 0.075 * v, 62, i * 0.14); this.noise(1.3, 380, 1.1, 0.28 * v); }
+  // varoitukset juuri ennen hyökkäystä: suden ärähdys, hiiden ärinä, maahisen sihahdus ja Valvottajan henkäys (väliaikaiset äänet)
+  uhka(laji, v) {
+    if (laji === 'susi') { for (let i = 0; i < 4; i++) this.tone(104 + (i % 2) * 11, 0.13, 'sawtooth', 0.09 * v, 84, i * 0.09); this.noise(0.42, 620, 1.2, 0.34 * v); }
+    else if (laji === 'hiisi') { this.tone(66, 0.55, 'sawtooth', 0.15 * v, 96); this.tone(99, 0.5, 'sawtooth', 0.07 * v, 138, 0.04); this.noise(0.55, 460, 1, 0.4 * v); }
+    else if (laji === 'maahinen') { this.noise(0.3, 3600, 2, 0.22 * v); this.tone(720, 0.16, 'triangle', 0.08 * v, 1080, 0.08); }
+    else { this.noise(0.5, 1300, 1.8, 0.4 * v); this.tone(420, 0.45, 'sine', 0.12 * v, 640); }
+  }
   puraisu(v) { this.noise(0.05, 2100, 1.4, 0.55 * v); this.noise(0.22, 480, 0.9, 0.35 * v); this.tone(140, 0.18, 'sawtooth', 0.12 * v, 70); }
   susivinku(v) { this.tone(780, 0.16, 'triangle', 0.16 * v, 1250); this.tone(1200, 0.28, 'triangle', 0.13 * v, 560, 0.13); }
   pick() { this.tone(660, 0.08, 'triangle', 0.25); this.tone(990, 0.1, 'triangle', 0.2, null, 0.07); }

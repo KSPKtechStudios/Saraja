@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import * as SkeletonUtils from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { floatDamage } from './plates.js';
+import { horju, nytkayta, horjuAika } from './horjahdus.js';
 import { WATER_LEVEL } from './terrain.js';
 import { TYPES } from './world.js';
 import glb from '../assets/models/valvottaja.glb';
@@ -97,7 +98,8 @@ export class Valvottaja {
     floatDamage('valvottaja', o, o.pos.x, o.pos.y + 2.4, o.pos.z, n);
     this.sfx.hit(); this.particles.emit(o.pos.x, o.pos.y + 1.6, o.pos.z, 12, 0x1c2028, { speed: 1.8, up: 1.4, grav: -0.1, life: 0.9 });
     if (o.hp <= 0) { this.ohi = game.sky.day; this.haihdu(o); game.ui.toast('Valvottaja katosi täksi yöksi.', 'good'); return; }
-    if (o.st !== 'syoksy' || o.t > ISKU_T) this.set(o, 'osuma');   // aloitettu syöksy menee loppuun
+    nytkayta(o, fx, fz);
+    if (horju(o, 60) || o.st !== 'syoksy' || o.t > ISKU_T) this.set(o, 'osuma');   // aloitetun syöksyn katkaisee vain täysi horjahdusmittari
   }
   haihdu(o) { if (o.st === 'pois') return; o.dead = true; this.set(o, 'pois'); this.sfx.haamuhuuto(this.kuuluu(o)); }
   kuuluu(o) { return Math.max(0.15, 1 - (o.d ?? 20) / 45); }
@@ -130,7 +132,7 @@ export class Valvottaja {
       if (o.st === 'pois' && o.t >= this.kesto(o)) { this.remove(o); continue; }
       o.flash -= dt; const k = o.flash > 0 ? TINT * 2 : TINT; for (const t of o.mats) t.color.setRGB(k, o.flash > 0 ? TINT : k, o.flash > 0 ? TINT : k);
       if (o.st === 'pois') { const q = Math.max(0.02, 1 - Math.max(0, o.t / this.kesto(o) - 0.72) / 0.28); o.group.scale.set(q, 1 + (1 - q) * 0.5, q); if (Math.random() < dt * 22) this.particles.emit(o.pos.x + rnd(-0.4, 0.4), o.pos.y + rnd(1, 3), o.pos.z + rnd(-0.4, 0.4), 1, 0x1c2028, { speed: 0.5, up: 0.9, grav: -0.2, life: 1.2 }); }
-      o.group.position.copy(o.pos); o.group.rotation.y = o.facing; o.mixer.update(dt);
+      o.group.position.copy(o.pos); const N = horjuAika(o, dt); o.group.rotation.order = 'YXZ'; o.group.rotation.set(N[0], o.facing, N[1]); o.mixer.update(dt);
     }
   }
 
@@ -175,6 +177,7 @@ export class Valvottaja {
       }
       case 'huomaa': y = this.maa(o.pos.x, o.pos.z); o.nahty = true; if (!o.tehty) { o.tehty = true; this.sfx.haamuhuuto(this.kuuluu(o)); } if (loppu) this.set(o, d < 6 ? 'syoksy' : 'maa'); break;
       case 'syoksy':
+        if (o.t <= dt * 1.5) this.sfx.uhka('valvottaja', 1);
         y = Math.max(this.maa(o.pos.x, o.pos.z), Math.min(p.y, this.maa(o.pos.x, o.pos.z) + 4)); kaanto = o.t < 0.45 ? 9 : 0;
         if (o.t > 0.42 && o.t < ISKU_T) { if (d > 1.15) { mx = Math.sin(o.facing); mz = Math.cos(o.facing); v = 9.5; o.speed += (v - o.speed) * Math.min(1, dt * 14); } else o.speed *= Math.pow(0.0001, dt * 3); }
         if (!o.tehty && o.t >= ISKU_T) {
@@ -182,7 +185,7 @@ export class Valvottaja {
           if (d < 2 && ux * Math.sin(o.facing) + uz * Math.cos(o.facing) > 0.4 && player.alive && Math.abs(p.y - o.pos.y) < 1.8 && !B?.wallBetween(o.pos, p)) player.damage(ISKU, game, o.pos, () => { torjui = true; }, (n, x, z) => this.damage(o, n, x, z, game));
           if (torjui) { o.kx = -ux * 4; o.kz = -uz * 4; this.set(o, 'osuma'); } else if (player.hp <= hp - ISKU + 0.01 && !o.dead) this.set(o, 'painaa');
         }
-        if (o.st === 'syoksy' && loppu) this.ylos(o, p);
+        if (o.st === 'syoksy' && o.t > this.kesto(o) + 0.35) this.ylos(o, p);   // ohi menneen syöksyn jälkeen hetken avoin
         break;
       case 'painaa':
         // painajainen: istuu päällä, kunnes sitä lyö tai pääsee alta pois

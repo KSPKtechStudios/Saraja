@@ -2,6 +2,16 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
+## [Julkaisematon]
+### Lisätty
+- **Horjahdus:** raskaat aseet ja monta osumaa peräkkäin horjauttavat vihollisen ja katkaisevat sen iskun. Jokainen osuma myös nytkäyttää sitä.
+- **Varoitusäänet:** susi, hiisi, maahinen ja Valvottaja ääntelevät juuri ennen hyökkäystä. Hyökkäys kuuluu, vaikka se tulisi selän takaa.
+
+### Muutettu
+- **Aukko iskun jälkeen:** vihollinen jää lyönnin jälkeen hetkeksi avoimeksi. Hiiden maahan lyönti jättää pisimmän aukon.
+- **Sudet:** loikkaavat puraisuun kauempaa, mutta valmistautuvat siihen pidempään ja perääntyvät rauhallisemmin. Purema tekee vahinkoa 7 (ennen 4).
+- **Hiidet:** ryntäävät iskuun ja lyövät takaisin, kun niitä lyödään.
+
 ## [0.108.0] — 2026-12-24
 ### Lisätty
 - **Hiiden murina:** hiisi murisee hiljaa itsekseen, kun se ei ole huomannut sinua. Murinoita on kuusi, ja etäältä ne kuuluvat vaimeampina.

@@ -64,7 +64,8 @@ const LOAD_TIPS = [
   'Nosta suoja juuri ennen iskua, niin vihollinen horjahtaa ja saat kestävyyttä takaisin.',
   'Väistä suoja ylhäällä ({vaisto}).',
   'Iskun ehtii perua suojaan, kunnes ase lähtee eteen.',
-  'Vihollinen lyö, vaikka osuisit siihen. Torju tai väistä.',
+  'Yksi osuma ei pysäytä vihollisen iskua. Raskas ase tai monta osumaa peräkkäin horjauttaa sen.',
+  'Lyönnin jälkeen vihollinen on hetken avoin. Silloin kannattaa iskeä.',
   'Jos olo on heikko, sieni auttaa heti.',
   'Aarnimetsän jättiläisille kivikirves on pelkkä kutitus.',
 ];
@@ -657,7 +658,7 @@ class Game {
     const lit = !fist && wpn === 'soihtu', fire = (kind, o) => { if (lit) this.palo.ignite(kind, o, p.pos); };   // palava soihtu sytyttää (palo.js)
     const W = (fist ? null : WEAPONS[wpn]) || WEAPONS._nyrkki, reach = W.reach;
     // vahinko = aseen vahinko + valtti, jos sen ehto täyttyy (valtti.js); valtin osuma näkyy keltaisena lukuna
-    const lyo = (kind, o, d, fn, extra = 0) => { const v = fist ? 0 : valtti(wpn, kind, o, p, d); osuma.valtti = v > 0; this.sfx.koko = LYONTI_KOKO[kind] || 1; try { fn(W.dmg + v + extra); } finally { osuma.valtti = false; } fire(kind, o); };
+    const lyo = (kind, o, d, fn, extra = 0) => { const v = fist ? 0 : valtti(wpn, kind, o, p, d); osuma.valtti = v > 0; osuma.paino = W.paino || 10; this.sfx.koko = LYONTI_KOKO[kind] || 1; try { fn(W.dmg + v + extra); } finally { osuma.valtti = false; osuma.paino = 0; } fire(kind, o); };
     const fx = Math.sin(p.facing), fz = Math.cos(p.facing);
     let hitAny = false;
     const wall = (o, h) => Math.hypot(o.pos.x - p.pos.x, o.pos.z - p.pos.z) < 5 && this.builds?.wallBetween(p.pos, o.pos, 1.25, h);   // seinän läpi ei lyödä

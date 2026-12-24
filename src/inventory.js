@@ -54,33 +54,34 @@ export const ITEMS = {
 export const WEAPONS = {
   // Yhteiset mittarit (ohje 333): dmg = vahinko (sama kaikkiin kohteisiin), t = yhden iskun kesto (s), reach = ulottuvuus (m),
   // suoja = torjunnasta läpi tuleva osuus vahingosta. Jokaisen aseen oma etu on valtti.js:ssä.
+  // paino = kuinka paljon osuma täyttää vihollisen horjahdusmittaria (horjahdus.js)
   // huti = hudin horjahdus osumahetkestä (s, oletus 0,6; pelissä 75 %), jona ei voi lyödä. Huti maksaa puolet lisää kestävyyttä (player.js struck)
   // tree = vahinko isoon puuhun muulla kuin kirveellä (naarmu; taimet ja suopuut kaatuvat chop-arvolla)
-  _nyrkki: { dmg: 9, reach: 2.4, suoja: 0.5, chop: 1, mine: 1, t: 0.55, tier: 1, tree: 0.02, huti: 0.35 },
+  _nyrkki: { dmg: 9, paino: 11, reach: 2.4, suoja: 0.5, chop: 1, mine: 1, t: 0.55, tier: 1, tree: 0.02, huti: 0.35 },
   // puukko: nopea ja lyhyt, vähän voimaa iskua kohti
-  kivipuukko: { dmg: 11, reach: 2.0, suoja: 0.55, chop: 1, mine: 1, t: 0.48, st: 6, tree: 0.01, huti: 0.35 },
-  kivikirves: { dmg: 25, reach: 2.4, suoja: 0.3, chop: 2, mine: 1, t: 0.98, huti: 0.6, st: 15, tier: 1, axe: true },
-  nuija: { dmg: 25, reach: 2.4, suoja: 0.25, chop: 1, mine: 1, t: 0.68, st: 11, tree: 0.08, huti: 0.55 },   // nopea taisteluase: st = iskun kestävyys (oletus 18)
+  kivipuukko: { dmg: 11, paino: 12, reach: 2.0, suoja: 0.55, chop: 1, mine: 1, t: 0.48, st: 6, tree: 0.01, huti: 0.35 },
+  kivikirves: { dmg: 25, paino: 36, reach: 2.4, suoja: 0.3, chop: 2, mine: 1, t: 0.98, huti: 0.6, st: 15, tier: 1, axe: true },
+  nuija: { dmg: 25, paino: 32, reach: 2.4, suoja: 0.25, chop: 1, mine: 1, t: 0.68, st: 11, tree: 0.08, huti: 0.55 },   // nopea taisteluase: st = iskun kestävyys (oletus 18)
   // puumiekka: parry = ajoitetun torjunnan aika (s, muilla 0,25, player.js PARRY_T)
-  puumiekka: { dmg: 17, reach: 2.7, suoja: 0.2, chop: 1, mine: 1, t: 0.54, st: 8, tree: 0.01, huti: 0.42, parry: 0.36 },
+  puumiekka: { dmg: 17, paino: 20, reach: 2.7, suoja: 0.2, chop: 1, mine: 1, t: 0.54, st: 8, tree: 0.01, huti: 0.42, parry: 0.36 },
   // puukilpi: työntö paljain käsin (push = kuinka paljon kauemmas kohde lentää);
   // suojaSt = torjutun iskun kestävyys (muilla 14)
-  puukilpi: { dmg: 8, reach: 2.2, chop: 1, mine: 1, t: 0.58, st: 11, tree: 0.01, huti: 0.4, push: 2.4, suoja: 0.08, suojaSt: 7 },
+  puukilpi: { dmg: 8, paino: 40, reach: 2.2, chop: 1, mine: 1, t: 0.58, st: 11, tree: 0.01, huti: 0.4, push: 2.4, suoja: 0.08, suojaSt: 7 },
   // hirvensarvikilpi: raskas ja hidas; piikit = vahinko lyöjälle, kun isku osuu kilpeen; sivu = kuinka sivulta kilpi vielä peittää
-  sarvikilpi: { dmg: 14, reach: 2.3, chop: 1, mine: 1, t: 0.8, st: 15, tree: 0.02, huti: 0.55, push: 1.5, suoja: 0.1, suojaSt: 11, parry: 0.2, piikit: 10, sivu: -0.35 },
+  sarvikilpi: { dmg: 14, paino: 46, reach: 2.3, chop: 1, mine: 1, t: 0.8, st: 15, tree: 0.02, huti: 0.55, push: 1.5, suoja: 0.1, suojaSt: 11, parry: 0.2, piikit: 10, sivu: -0.35 },
   // dig = maan työkalu: isku maahan ei ole huti
-  kivilapio: { dmg: 14, reach: 2.6, suoja: 0.28, chop: 1, mine: 1, t: 0.86, huti: 0.6, st: 12, tree: 0.02, dig: true },
-  kivikuokka: { dmg: 18, reach: 2.5, suoja: 0.35, chop: 1, mine: 1, t: 0.88, huti: 0.6, st: 14, tree: 0.03, dig: true },
-  keihas: { dmg: 34, reach: 3.3, suoja: 0.25, chop: 1, mine: 1, t: 0.8, huti: 0.55, st: 15, tree: 0.02 },
+  kivilapio: { dmg: 14, paino: 26, reach: 2.6, suoja: 0.28, chop: 1, mine: 1, t: 0.86, huti: 0.6, st: 12, tree: 0.02, dig: true },
+  kivikuokka: { dmg: 18, paino: 28, reach: 2.5, suoja: 0.35, chop: 1, mine: 1, t: 0.88, huti: 0.6, st: 14, tree: 0.03, dig: true },
+  keihas: { dmg: 34, paino: 26, reach: 3.3, suoja: 0.25, chop: 1, mine: 1, t: 0.8, huti: 0.55, st: 15, tree: 0.02 },
   // soihtu ei ole ase: pieni vahinko ja nopea huitominen, mutta palava soihtu sytyttää osuman saaneen (palo.js)
-  soihtu: { dmg: 8, reach: 2.4, suoja: 0.45, chop: 1, mine: 1, t: 0.56, st: 8, tree: 0.01, huti: 0.45 },
-  sammunutsoihtu: { dmg: 8, reach: 2.4, suoja: 0.45, chop: 1, mine: 1, t: 0.56, st: 8, tree: 0.01, huti: 0.45 },
-  vasara: { dmg: 9, reach: 2.4, suoja: 0.45, chop: 1, mine: 2, t: 0.55, tree: 0.06 },
+  soihtu: { dmg: 8, paino: 10, reach: 2.4, suoja: 0.45, chop: 1, mine: 1, t: 0.56, st: 8, tree: 0.01, huti: 0.45 },
+  sammunutsoihtu: { dmg: 8, paino: 10, reach: 2.4, suoja: 0.45, chop: 1, mine: 1, t: 0.56, st: 8, tree: 0.01, huti: 0.45 },
+  vasara: { dmg: 9, paino: 14, reach: 2.4, suoja: 0.45, chop: 1, mine: 2, t: 0.55, tree: 0.06 },
   // louhi = louhintaiskun kesto (s): hidas isku olan takaa kiveen; taisteluisku on nopeampi (t)
-  sarvikuokka: { dmg: 22, reach: 2.4, suoja: 0.3, chop: 1, mine: 2, t: 0.84, huti: 0.6, st: 15, tree: 0.04, pry: true, louhi: 1.45 },
-  hiottukirves: { dmg: 30, reach: 2.4, suoja: 0.27, chop: 3, mine: 1, t: 0.98, huti: 0.6, st: 15, tier: 2, axe: true },
+  sarvikuokka: { dmg: 22, paino: 34, reach: 2.4, suoja: 0.3, chop: 1, mine: 2, t: 0.84, huti: 0.6, st: 15, tree: 0.04, pry: true, louhi: 1.45 },
+  hiottukirves: { dmg: 30, paino: 40, reach: 2.4, suoja: 0.27, chop: 3, mine: 1, t: 0.98, huti: 0.6, st: 15, tier: 2, axe: true },
   // jousi: vahinko nuolta kohti (arrows.js), t = veto + laukaisu (bowfight.js); ei lyö, joten isku ei koskaan tule tätä kautta
-  jousi: { dmg: 30, reach: 40, suoja: 0.5, chop: 1, mine: 1, t: 0.88 },
+  jousi: { dmg: 30, paino: 22, reach: 40, suoja: 0.5, chop: 1, mine: 1, t: 0.88 },
 };
 
 // Tietoruudun speksit: [nimi, arvo tekstinä, palkin täyttö 0-1 tai null]

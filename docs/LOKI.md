@@ -2,6 +2,12 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
+## 2026-12-24 — Vihollisten rytmi (julkaisematon, ohje 424)
+- `src/horjahdus.js`: aseen `paino` täyttää mittaria. Rajat: susi 80, hiisi 105, maahinen 44, Valvottaja 60. Horjahduksen jälkeen mittari täyttyy 5 s puolella teholla. Liekit ja kilven piikit eivät täytä sitä.
+- Susi: puraisu lähtee 3,5 metristä (ennen 2,4) ja osuu noin 0,78 s kohdalla (ennen 0,58). Aukko 0,85 s, jos purema osui, ja 1,25 s, jos meni ohi (ennen 0,5). Hiisi: aukko 0,95 s tai maahan lyönnistä 1,4 s.
+- Botin ottelut: hiisi kivikirveellä 12,6 s ja nuijalla 5,8 s. Nuija on selvästi parempi kuin kirves samalla vahingolla; säädetään vaiheessa 5.
+- **Korjaus edelliseen:** version 0.108.0 hiisiottelut ajettiin päivällä, jolloin aurinko poltti hiittä. Ne luvut (5,1 s ja 4,9 s) eivät kelpaa.
+
 ## 2026-12-24 — Taistelun ohjaus ja kestävyys (v0.108.0, ohjeet 422–424)
 - Hiiden murinat `tools/leikkaa_hiisi.py`: kolme käyttäjän ääntä ja kolme niistä tehtyä muunnelmaa. Soivat 7-17 s välein rauhalliselta hiideltä alle 26 metrin päästä. Vaaniessa murina korvaa joskus hengityksen hyvin hiljaa.
 - `JONO` 0,35 s: aikainen lyönti ja väistö jäävät muistiin. `irrota()` keskeyttää iskun: ennen swingT 0,5 taaksepäin (kestävyys takaisin), osuman jälkeen palautus nopeasti loppuun. Välissä (noin 0,1 s) iskua ei voi perua. Suojan viive 0,02-0,03 s, ennen 0,5-1,0 s.

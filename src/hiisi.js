@@ -6,10 +6,11 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import * as SkeletonUtils from 'three/examples/jsm/utils/SkeletonUtils.js';
-import { floatDamage } from './plates.js';
+import { floatDamage, osuma } from './plates.js';
 import { charK } from './palo.js';
 import { BIOME } from './terrain.js';
 import { bakeHiisiGaits, turn, GAITS } from './hiisigait.js';
+import { horju, nytkayta, horjuAika } from './horjahdus.js';
 import hiisiGlb from '../assets/models/hiisi_kauhu.glb';
 
 const wrapAngle = (a) => { while (a > Math.PI) a -= Math.PI * 2; while (a < -Math.PI) a += Math.PI * 2; return a; };
@@ -22,9 +23,10 @@ const TURN = 2.6, TURN_ATK = 2.4, TURN_PANIC = 4.5;
 // hit = osumahetki (s mallin omaa aikaa, mitattu kynsien radasta), reach = ulottuvuus, arc = osumakeilan kosini
 const HP = 120;   // noin viisi nuijan tai kirveen osumaa (ohje 325)
 const ATTACKS = {
-  Attack_Swipe: { hit: 0.58, reach: 2.5, arc: 0.3, dmg: 12, pause: 0.7, rate: 0.8 },
-  Attack_Slam: { hit: 0.86, reach: 2.4, arc: 0.45, dmg: 18, pause: 1, rate: 0.82 },
+  Attack_Swipe: { hit: 0.58, reach: 2.5, arc: 0.3, dmg: 12, aukko: 0.95, pause: 0.35, rate: 0.8 },
+  Attack_Slam: { hit: 0.86, reach: 2.4, arc: 0.45, dmg: 18, aukko: 1.4, pause: 0.5, rate: 0.82 },
 };
+const RAJA = 105, RYNNISTYS = 3.1;   // horjahdusmittari (horjahdus.js); RYNNISTYS = mistä asti hiisi lähtee iskuun (m); aukko = kuinka kauan hiisi on avoin osumahetken jälkeen (s)
 const DEATH_T = 1.87, SMOKE_T = 0.9;
 
 const _v = new THREE.Vector3(), _qy = new THREE.Quaternion(), _up = new THREE.Vector3(0, 1, 0);
@@ -123,7 +125,7 @@ export class HiisiManager {
     this.stun(h, 1.7);
   }
 
-  // Iskut eivät horjauta eivätkä keskeytä hiiden omaa lyöntiä: vain oikea-aikainen torjunta (ohje 326)
+  // Yksi isku ei keskeytä hiiden omaa lyöntiä, täysi horjahdusmittari keskeyttää (ohje 422). Lyöty hiisi lyö takaisin eikä jää kiertelemään.
   damage(h, amount, kx, kz) {
     if (h.dead) return;
     h.hp -= amount;
@@ -131,7 +133,10 @@ export class HiisiManager {
     if (h.stalk) { h.stalk = false; h.noticed = true; }   // paljastui: vaaniminen loppuu
     floatDamage('hiisi', h, h.pos.x, h.pos.y + 2.4 * h.s, h.pos.z, amount);
     h.flash = 0.15;
-    const kn = h.atk || h.reel ? 1.2 : 3; h.kx = kx * kn; h.kz = kz * kn;
+    const kn = h.atk || h.reel ? 1 : 1.8; h.kx = kx * kn; h.kz = kz * kn;
+    nytkayta(h, kx, kz);
+    if (horju(h, RAJA) && h.hp > 0 && !h.panic && !h.fire) this.stun(h, 1.25);
+    else if (osuma.paino && h.noticed && !(h.lost > 0) && !h.atk) { h.atkCd = Math.min(h.atkCd, 0.2); if (h.tac && h.tac !== 'charge' && Math.random() < 0.7) this.pick(h, 'charge'); }
     this.sfx.hit();
     this.particles.emit(h.pos.x, h.pos.y + 1.2, h.pos.z, 10, 0x2a3320, { speed: 3, up: 2 });
     if (h.hp > 0 && h.hp < h.maxHp * 0.35 && !h.fled && Math.random() < 0.7) { h.fled = true; h.atk = null; this.leave(h); }   // haavoittuneena pakenee kerran
@@ -417,7 +422,7 @@ export class HiisiManager {
       }
       const dirX = Math.sin(h.mvA || 0), dirZ = Math.cos(h.mvA || 0);
       let vx = dirX * h.speed, vz = dirZ * h.speed;
-      if (h.atk && d > 1.5) { const u = h.atk.A.hit - h.atk.t; if (u > 0 && u < 0.25) { vx = Math.sin(h.facing) * 2.2; vz = Math.cos(h.facing) * 2.2; } }   // syöksähdys iskuun
+      if (h.atk && d > 1.5) { const u = h.atk.A.hit - h.atk.t; if (u > 0 && u < 0.3) { const v = Math.max(2.2, Math.min(6, (d - 1.5) / Math.max(0.06, u / h.atk.A.rate))); vx = Math.sin(h.facing) * v; vz = Math.cos(h.facing) * v; } }   // syöksähdys iskuun
       for (const o of this.list) {   // hiidet eivät kulje toistensa sisällä
         if (o === h || o.dead) continue;
         const ox = h.pos.x - o.pos.x, oz = h.pos.z - o.pos.z, od = Math.hypot(ox, oz) || 0.01;
@@ -459,13 +464,13 @@ export class HiisiManager {
           }
         }
         if (h.atk && K.t >= h.act[K.name].getClip().duration - 0.12) {
-          h.atkCd = K.A.pause; h.atk = null;
+          h.busy = Math.max(0, K.A.aukko - (K.t - K.A.hit) / K.A.rate); h.atkCd = h.busy + K.A.pause; h.atk = null; if (h.busy > 0) play(h, 'Idle', 0.3);
           const q = Math.random();   // iskun jälkeen: perääntyy, kiertää tai jatkaa heti päälle
           this.pick(h, q < 0.45 ? 'back' : q < 0.7 ? 'circle' : 'charge');
         }
-      } else if (d < 2.3 * h.s && h.atkCd <= 0 && h.busy <= 0 && !h.stalk && !h.panic && !h.fire && !(h.rest > 0) && h.tac !== 'back' && player.alive && game.state === 'play') {
+      } else if (d < RYNNISTYS * h.s && h.atkCd <= 0 && h.busy <= 0 && !h.stalk && !h.panic && !h.fire && !(h.rest > 0) && h.tac !== 'back' && player.alive && game.state === 'play') {
         const name = Math.random() < 0.3 ? 'Attack_Slam' : 'Attack_Swipe';
-        h.atk = { name, A: ATTACKS[name], t: 0, done: false }; play(h, name, 0.12);
+        h.atk = { name, A: ATTACKS[name], t: 0, done: false }; play(h, name, 0.12); this.sfx.uhka('hiisi', 1);
       }
 
       // liike: askelten tahti seuraa todellista vauhtia, joten jalat eivät luista
@@ -475,11 +480,11 @@ export class HiisiManager {
       lookAt(h, !h.atk && h.busy <= 0 && !h.panic && !h.fire && !(h.lost > 0) && (h.noticed || h.stalk) && d < 45 ? wrapAngle(face - h.facing) : 0, dt);
       if (h.flash > 0) { h.flash -= dt; h.skin.color.setRGB(2.2, 0.9, 0.7); } else if (h.burn > 0) { const k = Math.min(1, h.burn) * (0.75 + 0.25 * Math.sin(h.burn * 23)); h.skin.color.setRGB(1 + 1.3 * k, 1 + 0.25 * k, 1 - 0.3 * k); } else h.skin.color.setScalar(charK(h));
       h.group.position.copy(h.pos);
-      let tx = 0, tz = 0;
+      let [tx, tz] = horjuAika(h, dt);
       if (h.reel) {   // ruho kallistuu taakse ja huojuu
         const R = h.reel; R.t += dt;
         const u = R.t / R.T, s01 = (x) => { const q = Math.min(1, Math.max(0, x)); return q * q * (3 - 2 * q); }, e = s01(R.t / 0.2) * (1 - s01((u - 0.45) / 0.55));
-        tx = -0.24 * e; tz = 0.1 * e * Math.sin(R.t * 5.5);
+        tx += -0.24 * e; tz += 0.1 * e * Math.sin(R.t * 5.5);
         if (u >= 1) h.reel = null;
       }
       h.group.rotation.set(tx, h.facing, tz, 'YXZ');

@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import * as SkeletonUtils from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { floatDamage } from './plates.js';
+import { horju, nytkayta, horjuAika } from './horjahdus.js';
 import { charK } from './palo.js';
 import { groundModel } from './drops.js';
 import { BIOME } from './terrain.js';
@@ -135,12 +136,14 @@ export class Maahiset {
     m.hp -= n; m.flash = 0.15; { const kn = m.st === 'whack' ? 0.8 : 2.5; m.kx = fx * kn; m.kz = fz * kn; } m.tricks = Math.min(m.tricks, 2);
     floatDamage('maahinen', m, m.pos.x, m.pos.y + 0.92 * SCALE, m.pos.z, n);
     this.sfx.hit(); this.particles.emit(m.pos.x, m.pos.y + 0.6, m.pos.z, 10, 0x5f7a34, { speed: 2.2, up: 2.4 });
+    nytkayta(m, fx, fz); const kaatui = horju(m, 44);
     if (m.loot) this.giveBack(m, game);
     if (m.hp <= 0) {
       // tarpeeksi saanut: pudottaa sienet päästään ja sukeltaa maan alle
       this.drops.add('sieni', 1 + (Math.random() < 0.5 ? 1 : 0), null, m.pos.x, m.pos.y + 0.8, m.pos.z, { x: rnd(-1, 1), y: 2.6, z: rnd(-1, 1) });
       this.set(m, 'hurt'); m.beaten = true; game?.ui.toast('Maahinen luovutti.', 'good');
-    } else if (m.st !== 'whack' && m.st !== 'hurt') this.set(m, 'scurry');   // ei horjahda iskusta (ohje 326): pinkaisee karkuun, ja aloitettu lyönti menee loppuun
+    } else if (kaatui) { this.set(m, 'hurt'); m.t = -0.45; }                 // mittari täynnä: lyöntikin katkeaa
+    else if (m.st !== 'whack' && m.st !== 'hurt') this.set(m, 'scurry');   // muuten pinkaisee karkuun, ja aloitettu lyönti menee loppuun
   }
   giveBack(m, game) {
     for (const [k, n, f] of m.loot) { const a = rnd(0, 6.28); this.drops.add(k, n, f || null, m.pos.x, m.pos.y + 0.7, m.pos.z, { x: Math.sin(a) * 1.2, y: 3, z: Math.cos(a) * 1.2 }).own = 6; }
@@ -217,7 +220,7 @@ export class Maahiset {
       if (m.st === 'gone') { this.remove(m); continue; }
       if (m.flash > 0) { m.flash -= dt; const f = m.flash > 0; for (const t of m.mats) t.color.setRGB(TINT * (f ? 2 : 1), TINT * (f ? 0.8 : 1), TINT * (f ? 0.6 : 1)); }
       else if (m.char > 0) for (const t of m.mats) t.color.setScalar(TINT * charK(m));
-      m.group.position.copy(m.pos); m.group.rotation.y = m.facing;
+      m.group.position.copy(m.pos); const N = horjuAika(m, dt); m.group.rotation.order = 'YXZ'; m.group.rotation.set(N[0], m.facing, N[1]);
       if (d < 45 || m.st !== 'mound') m.mixer.update(dt);
     }
     this.updateCones(dt, player, game);
@@ -266,6 +269,7 @@ export class Maahiset {
         break;
       }
       case 'whack':
+        if (m.t <= dt * 1.5) this.sfx.uhka('maahinen', 1);
         if (m.t > HIT_T - 0.2) turn = 0;
         if (m.t > 0.38 && m.t < HIT_T && d > 0.9) { mx = Math.sin(m.facing); mz = Math.cos(m.facing); v = 2; }   // loikka iskuun
         if (!m.done && m.t >= HIT_T) {
@@ -276,7 +280,7 @@ export class Maahiset {
           this.sfx.tomahdys(Math.max(0.15, 0.7 - d / 30));
           if (parry) { this.set(m, 'hurt'); m.t = -0.8; m.kx = -ux * 2.5; m.kz = -uz * 2.5; break; }   // torjuttu: kimpoaa taaksepäin ja huojuu hetken
         }
-        if (m.t >= dur('Hyökkäys') - 0.1) this.set(m, 'scurry');
+        if (m.t >= dur('Hyökkäys') + 0.25) this.set(m, 'scurry');   // jää hetkeksi avoimeksi
         break;
       case 'scurry':
         // pinkaisee sivulle tai taakse ja nauraa päälle
