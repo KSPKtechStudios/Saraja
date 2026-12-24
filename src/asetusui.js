@@ -93,7 +93,7 @@ const SIVUT = [
       kytkin('kyltit', 'Olentojen nimet', 'Nimi, elinvoima ja havainnon silmä katsotun olennon päällä.'),
       kytkin('luvut', 'Vahinkoluvut', 'Iskun voima lukuna osumakohdassa.'),
     ]],
-    ['Liike', [kytkin('rauha', 'Vähennä liikettä', 'Päävalikon kuvat pysyvät paikallaan, eikä kamera hätkähdä maahisen pelästyttäessä.')]],
+    ['Liike', [kytkin('tarahdys', 'Kameran tärähdys', 'Kamera heilahtaa hieman, kun isku osuu.'), kytkin('rauha', 'Vähennä liikettä', 'Päävalikon kuvat pysyvät paikallaan, eikä kamera hätkähdä iskuista tai maahisen pelästyttäessä.')]],
     ['Maailma', [{ t: 'siemen', k: 'siemen', nm: 'Maailman siemen', sel: 'Samalla siemenellä syntyy sama maailma. Sen voi kirjoittaa uuden pelin alussa.' }]],
   ] },
 ];

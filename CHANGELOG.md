@@ -2,6 +2,16 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
+## [Julkaisematon]
+### Lisätty
+- **Osuman tuntu:** osuma pysäyttää liikkeen hetkeksi, ase tarttuu kohteeseen ja kamera heilahtaa hieman. Raskaalla aseella vaikutus on suurempi. Kameran tärähdyksen saa pois asetuksista kohdasta Peli.
+- **Askel iskuun:** hahmo harppaa vihollista kohti, jos se on hieman liian kaukana.
+- **Vihollisen isku:** hahmo nytkähtää iskun suuntaan, kun vihollinen osuu.
+
+### Muutettu
+- **Iskujen rytmi:** taistelussa ase viipyy hetken ylhäällä ja iskee sitten nopeammin. Iskun kesto on sama kuin ennen.
+- **Osuman ääni:** raskaan aseen osuma jysähtää matalammin.
+
 ## [0.109.0] — 2026-12-24
 ### Lisätty
 - **Horjahdus:** raskaat aseet ja monta osumaa peräkkäin horjauttavat vihollisen ja katkaisevat sen iskun. Jokainen osuma myös nytkäyttää sitä.

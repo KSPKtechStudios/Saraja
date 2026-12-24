@@ -11,7 +11,7 @@ let active = null;
 
 // Kutsutaan olentojen damage()-funktioista: luku nousee osumakohdasta, ja lyöty olento jää kylttiin hetkeksi
 // Aseen valtti osui: seuraava luku näkyy isompana ja keltaisena (valtti.js)
-export const osuma = { valtti: false, paino: 0 };
+export const osuma = { valtti: false, paino: 0, horjui: false };
 
 export function floatDamage(kind, o, x, y, z, amount) { if (!active) return; active.hitBy(kind, o); active.number(x, y, z, amount); }
 

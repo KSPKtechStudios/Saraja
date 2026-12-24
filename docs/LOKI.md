@@ -2,6 +2,11 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
+## 2026-12-24 — Osuman tuntu (julkaisematon, ohje 425)
+- `src/tuntuma.js`: pysäys 34-74 ms aseen painon mukaan, horjahduksessa ja kaatumisessa enintään 110 ms. Kameran heilahdus nuijalla 0,6 astetta, asettuu noin 0,25 sekunnissa. Ensimmäinen versio (0,3 astetta) ei erottunut.
+- `vetoPace` (axe.js): ase viipyy ylhäällä ja veto on noin puolitoista kertaa nopeampi. Osumahetki ja kesto eivät muutu. Ensimmäinen versio oli lähes kaksi kertaa nopeampi ja olisi rikkonut ohjetta 353.
+- Askel iskuun: enintään noin 0,9 m, vain kun tähtäysapu on valinnut vihollisen eikä pelaaja ole menossa poispäin. Hudissa ei astuta (ohje 348).
+
 ## 2026-12-24 — Vihollisten rytmi (v0.109.0, ohje 424)
 - `src/horjahdus.js`: aseen `paino` täyttää mittaria. Rajat: susi 80, hiisi 105, maahinen 44, Valvottaja 60. Horjahduksen jälkeen mittari täyttyy 5 s puolella teholla. Liekit ja kilven piikit eivät täytä sitä.
 - Susi: puraisu lähtee 3,5 metristä (ennen 2,4) ja osuu noin 0,78 s kohdalla (ennen 0,58). Aukko 0,85 s, jos purema osui, ja 1,25 s, jos meni ohi (ennen 0,5). Hiisi: aukko 0,95 s tai maahan lyönnistä 1,4 s.

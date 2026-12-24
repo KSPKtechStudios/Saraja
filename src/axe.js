@@ -28,6 +28,11 @@ const ss = (x) => { const t = Math.min(1, Math.max(0, x)); return t * t * (3 - 2
 const PACE = (t) => 1 + 0.8 * (1 - ss((t - 0.3) / 0.25)) + 0.2 * ss((t - 1) / 0.2);
 let PACE_SUM = 0; for (let i = 0; i < 300; i++) PACE_SUM += SWING_T / 300 / PACE((i + 0.5) * SWING_T / 300);
 export const swingPace = (t, T) => PACE_SUM / T * PACE(t);
+// Taisteluisku (ohje 425): ase viipyy hetken ylhäällä, veto kiihtyy osumaan ja paino hidastaa läpiviennin. Kesto ja osumahetki ovat samat kuin yllä.
+const VETO = (t) => PACE(t) - 0.32 * ss((t - 0.36) / 0.12) * (1 - ss((t - 0.6) / 0.12)) + 0.42 * ss((t - 0.62) / 0.14) * (1 - ss((t - 0.9) / 0.1)) - 0.12 * ss((t - 0.96) / 0.08) * (1 - ss((t - 1.12) / 0.12));
+const summa = (f, a, b) => { let s = 0; for (let i = 0; i < 300; i++) s += (b - a) / 300 / f(a + (i + 0.5) * (b - a) / 300); return s; };
+const VETO_K = [summa(VETO, 0, SWING_HIT) / summa(PACE, 0, SWING_HIT), summa(VETO, SWING_HIT, SWING_T) / summa(PACE, SWING_HIT, SWING_T)];
+export const vetoPace = (t, T) => PACE_SUM / T * VETO(t) * VETO_K[t < SWING_HIT ? 0 : 1];
 
 // ---------- Tekstuuri ----------
 // Ei satunnaiskohinaa: jokainen pikseli tulee harkitusta muodosta (kuoren halkeama, kulunut laikku, lohkeaman

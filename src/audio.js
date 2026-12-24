@@ -288,7 +288,8 @@ export class Sfx {
   crack() { for (let i = 0; i < 5; i++) this.noise(0.05 + i * 0.01, 1800 - i * 220, 2.5, 0.7 - i * 0.08, 'bandpass', 0.25 + i * 0.09 + Math.random() * 0.05); this.tone(70, 0.5, 'triangle', 0.35, 35, 0.3); }
   pour() { this.noise(0.7, 900, 0.8, 0.35, 'lowpass'); this.noise(0.5, 2400, 1, 0.12, 'bandpass', 0.1); }
   fell() { this.noise(0.9, 300, 0.7, 0.6, 'lowpass'); this.tone(90, 0.6, 'triangle', 0.25, 40); }
-  hit() { if (this.nyrkki && this.lyonti('liha', this.koko)) return; this.tone(220, 0.15, 'sawtooth', 0.13, 70); this.noise(0.1, 700, 1, 0.24); }
+  hit() { if (this.nyrkki && this.lyonti('liha', this.koko)) return; const p = Math.min(1.2, (this.paino || 14) / 36); this.tone(108 - 22 * p, 0.1 + 0.08 * p, 'sine', 0.3 * p, 44); this.noise(0.08, 240, 0.8, 0.4 * p, 'lowpass');   // raskas ase jysähtää
+    this.tone(220, 0.15, 'sawtooth', 0.13, 70); this.noise(0.1, 700, 1, 0.24); }
   splat() { this.noise(0.5, 320, 0.6, 1.1, 'lowpass'); this.noise(0.28, 1400, 1.2, 0.6, 'bandpass', 0.03); this.tone(62, 0.35, 'sine', 0.5, 28); this.noise(0.35, 700, 2.5, 0.35, 'bandpass', 0.12); }   // läts
   hurt() { this.tone(320, 0.22, 'square', 0.11, 110); }
   // hiiden karjaisu: matala, rosoinen ja pitkä; v = voimakkuus etäisyydestä 0..1

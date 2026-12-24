@@ -8,13 +8,13 @@ export function horju(o, raja) {
   if (!osuma.paino) return false;
   o.horjT = 0; o.horj = (o.horj || 0) + osuma.paino * (o.sieto > 0 ? HIDAS : 1);
   if (o.horj < raja) return false;
-  o.horj = 0; o.sieto = KESTO; return true;
+  o.horj = 0; o.sieto = KESTO; osuma.horjui = true; return true;
 }
 // Pieni nytkähdys jokaisesta osumasta iskun suuntaan (kx, kz = maailman suunta)
-export function nytkayta(o, kx, kz) {
-  if (!osuma.paino) return;
+export function nytkayta(o, kx, kz, paino = osuma.paino) {
+  if (!paino) return;
   const l = Math.hypot(kx, kz); if (l < 1e-4) return;
-  o.nyt = { t: 0, x: kx / l, z: kz / l, a: 0.07 + 0.11 * Math.min(1, osuma.paino / 40) };
+  o.nyt = { t: 0, x: kx / l, z: kz / l, a: 0.07 + 0.11 * Math.min(1, paino / 40) };
 }
 // Joka kuvassa: mittari ja nytkähdyksen kallistus [eteen, sivulle] (rad) olennon omassa suunnassa
 export function horjuAika(o, dt) {

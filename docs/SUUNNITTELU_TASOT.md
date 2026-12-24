@@ -386,7 +386,7 @@ Kuu on kalevalainen tulkinta: kultainen tai hopeinen, "kumottava" elävä kiekko
 - Jonossa: kirveiden taisteluisku, sarvikuokka, keihäs, jousi.
 - Torjunta-asennot ovat taulukossa `GUARDS` (`src/axe.js`), iskun kesto ja kestävyys taulukossa `WEAPONS` (`src/inventory.js`, `t` ja `st`).
 
-## Taistelu-uudistus (ohjeet 422–423, hyväksytty; vaiheet 1, 2 ja 3 tehty)
+## Taistelu-uudistus (ohjeet 422–423, hyväksytty; vaiheet 1-4 tehty, aseiden omat osumaäänet odottavat tiedostoja)
 **Tavoite:** peli tottelee painallusta heti, ja jokaisesta vihollisesta näkee, milloin suojata ja milloin lyödä. Taistelu saa olla vaarallista, mutta ei kankeaa.
 
 **Mitattu nykytila (v0.107.1, 60 kuvaa/s, testipenkki `tahti.cjs`)**

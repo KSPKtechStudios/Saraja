@@ -70,6 +70,7 @@ const LOAD_TIPS = [
   'Aarnimetsän jättiläisille kivikirves on pelkkä kutitus.',
 ];
 import { Post } from './post.js';
+import { Tuntuma } from './tuntuma.js';
 import { A as AS, aseta, onAsetus, vaihdaKevyt, EFEKTIT, VARJOT, RUOHO, NAKYVYYS } from './asetukset.js';
 import { vihje, vihjeSana, tayta } from './nappaimet.js';
 import { keyCap } from './uiskin.js';
@@ -119,7 +120,7 @@ class Game {
     this.touch = this.input.touch ? new TouchControls(this) : null;
     this.state = 'menu';
     this.paused = false;
-    this.camYaw = 0.6; this.camPitch = 0.35; this.camDist = 7; this.curDist = 7;
+    this.tuntuma = new Tuntuma(); this.camYaw = 0.6; this.camPitch = 0.35; this.camDist = 7; this.curDist = 7;
     this.effects = [];
     addEventListener('resize', () => this.resize());
     addEventListener('beforeunload', () => { if (this.state !== 'menu') this.save(); });
@@ -658,7 +659,8 @@ class Game {
     const lit = !fist && wpn === 'soihtu', fire = (kind, o) => { if (lit) this.palo.ignite(kind, o, p.pos); };   // palava soihtu sytyttää (palo.js)
     const W = (fist ? null : WEAPONS[wpn]) || WEAPONS._nyrkki, reach = W.reach;
     // vahinko = aseen vahinko + valtti, jos sen ehto täyttyy (valtti.js); valtin osuma näkyy keltaisena lukuna
-    const lyo = (kind, o, d, fn, extra = 0) => { const v = fist ? 0 : valtti(wpn, kind, o, p, d); osuma.valtti = v > 0; osuma.paino = W.paino || 10; this.sfx.koko = LYONTI_KOKO[kind] || 1; try { fn(W.dmg + v + extra); } finally { osuma.valtti = false; osuma.paino = 0; } fire(kind, o); };
+    const lyo = (kind, o, d, fn, extra = 0) => { const v = fist ? 0 : valtti(wpn, kind, o, p, d); osuma.valtti = v > 0; osuma.paino = this.sfx.paino = W.paino || 10; osuma.horjui = false; this.sfx.koko = LYONTI_KOKO[kind] || 1; try { fn(W.dmg + v + extra); } finally { osuma.valtti = false; osuma.paino = 0; this.sfx.paino = 0; }
+      this.tuntuma.osui(W.paino || 10, kind, fist ? (p.punch?.side ? 1 : -1) : p.swingTorch ? [1, -1, 0][p.torchN] : 0, osuma.horjui || o.dead || o.hp <= 0); fire(kind, o); };
     const fx = Math.sin(p.facing), fz = Math.cos(p.facing);
     let hitAny = false;
     const wall = (o, h) => Math.hypot(o.pos.x - p.pos.x, o.pos.z - p.pos.z) < 5 && this.builds?.wallBetween(p.pos, o.pos, 1.25, h);   // seinän läpi ei lyödä
@@ -1207,6 +1209,7 @@ class Game {
 
   // ---------- Silmukka ----------
   updateGame(dt) {
+    dt = this.tuntuma.aika(dt);   // osumapysäys
     const p = this.player, inp = this.input, T = this.world.ground, cave = this.world.caves, deep = cave.inside && cave.k > 0.35;
     if (this.mapOpen && (inp.consume('Escape') || inp.consume('KeyM'))) this.toggleMap(false);
     else if (!this.mapOpen && !this.invOpen && !this.buildOpen && inp.consume('KeyM')) this.toggleMap(true);
@@ -1515,6 +1518,7 @@ class Game {
       const k = this.maahiset.scareT = Math.max(0, this.maahiset.scareT - dt), a = k * k * 0.22;
       this.camera.rotateX(Math.sin(k * 70) * a); this.camera.rotateZ(Math.cos(k * 53) * a);
     }
+    this.tuntuma.kamera(this.camera, dt);
     if (this.camHook) this.camHook(this.camera);   // testit ja kehitystyökalut: vapaa kamera
   }
 

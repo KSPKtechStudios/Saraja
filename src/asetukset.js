@@ -34,7 +34,7 @@ export const OLETUS = {
   kuva: { ...TASOT[kosketus ? 'matala' : 'korkea'], nakokentta: 60, kirkkaus: 100, katto: 0, fps: false, autotarkkuus: true, pikselit: 1 },
   ohjaus: { tahtaysapu: true, herkkyys: 100, kaanteinen: false, rulla: 'kamera', hiivi: 'kytkin', juoksu: 'pito', napkoko: 100, napnak: 100, napit: {} },
   aani: { aanet: true, paa: 100, musiikki: 70, tehosteet: 70, ymparisto: 70, valikot: 70, tausta: true },
-  peli: { hud: 100, vihjeet: true, minikartta: true, kyltit: true, luvut: true, rauha: RAUHA },
+  peli: { hud: 100, vihjeet: true, minikartta: true, kyltit: true, luvut: true, tarahdys: !RAUHA, rauha: RAUHA },
 };
 const KAIKKI = Object.assign({}, ...Object.values(OLETUS));
 

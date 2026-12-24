@@ -9,9 +9,10 @@ import { wetU, wetify } from './wet.js';
 import { HP_REGEN } from './food.js';
 import { swimBody, swimLimbs, swimSurge, swimDepth, wipeFace } from './swim.js';
 import { fightBody, fightArms, bones, carrySway, carryArm, torchPose, clubPose, punchDrive, twistSplit, PUNCH_T, PUNCH_HIT, PUNCH_RATE } from './fight.js';
-import { makeAxe, makeGroundAxe, makePick, attachTool, restoreTools, swingBody, swingArms, swingPhase, SWING_T, SWING_HIT, swingPace, slideGrip, attachShield, guardArms, GUARDS, leftGrip } from './axe.js';
+import { makeAxe, makeGroundAxe, makePick, attachTool, restoreTools, swingBody, swingArms, swingPhase, SWING_T, SWING_HIT, swingPace, vetoPace, slideGrip, attachShield, guardArms, GUARDS, leftGrip } from './axe.js';
 import { WEAPONS } from './inventory.js';
 import { kohde } from './tahtays.js';
+import { nytkayta, horjuAika } from './horjahdus.js';
 // Kirves on raskas työkalu: heilautus 1,5 s / 1,2 = 1,25 s, ja yksi isku vie 8 kestävyyttä (nyrkki 3).
 // Oikea-aikainen torjunta ja väistö (ohje 325): suoja nostettu enintään PARRY_T ennen osumaa torjuu iskun kokonaan;
 // näpyttely ei auta, koska suojan on pitänyt olla alhaalla PARRY_GAP. Väistön alussa (DODGE_SAFE) isku menee ohi.
@@ -617,7 +618,7 @@ export class Player {
 
   // Sarja ja huti (ohjeet 324 ja 422). combo = perättäiset osumat (nuijan valtti); huti katkaisee sarjan, horjauttaa ja vie lisää kestävyyttä.
   struck(res, W, dir) {
-    if (res === 'osuma') { this.combo = (this.time > (this.comboEnd ?? -9) ? 0 : this.combo || 0) + 1; this.comboEnd = this.time + Math.max(1.2, (W.t || 1) + 0.4); return; }
+    if (res === 'osuma') { this.kiinni = 0.07 * Math.min(1.2, (W.paino || 0) / 36); this.combo = (this.time > (this.comboEnd ?? -9) ? 0 : this.combo || 0) + 1; this.comboEnd = this.time + Math.max(1.2, (W.t || 1) + 0.4); return; }
     if (res === 'huti') {
       this.stumble = { t: 0, dur: (W.huti || 0.6) * 0.75, dir, amp: Math.min(0.75, (W.huti || 0.6) / 0.8) };
       this.stamina = Math.max(0, this.stamina - (W.st || PUNCH_ST) * 0.5); this.stDelay = Math.max(this.stDelay, 0.9);
@@ -677,22 +678,30 @@ export class Player {
           this.parryT = 0; this.stamina = Math.min(this.maxSt, this.stamina + TORJUNTA_ST); this.stDelay = 0;   // onnistunut torjunta palkitsee
           const hx = this.pos.x + dx / d * 0.75, hz = this.pos.z + dz / d * 0.75;
           game.sfx.torju(); game.particles.emit(hx, this.pos.y + 1.35, hz, 12, 0xffe6b0, { speed: 3.2, up: 1.6, life: 0.3, glow: 0.8 });
-          parried?.();
+          parried?.(); game.tuntuma?.torjunta();
           return;
         }
         amount *= W.suoja ?? 0.5;
         this.stamina -= W.suojaSt ?? 14; this.stDelay = 0.9;
         if (this.model?.rp) this.model.rp.flinch = 1;
         if (kilpi || GUARDS[this.heldItem]) game.sfx.chop();   // isku kolahtaa puuhun
+        game.tuntuma?.suoja(this.sivu(dx / d, dz / d, game)[0]);
         if (this.stamina <= 0) { this.stamina = 0; this.blockBreak = 1.4; game.ui.toast('Suoja petti!', 'bad'); }
       }
     }
     game.nylky?.stop();   // osuma keskeyttää nylkemisen
     this.hp -= amount;
     this.lastHurt = 0;
+    if (from) {   // vartalo nytkähtää iskun suuntaan ja kamera heilahtaa (tuntuma.js)
+      const dx = this.pos.x - from.x, dz = this.pos.z - from.z, d = Math.hypot(dx, dz) || 1;
+      nytkayta(this, dx, dz, this.blocking ? 8 : 40); game.tuntuma?.sattui(amount, ...this.sivu(dx / d, dz / d, game));
+    }
     game.sfx.hurt();
     game.ui.hurt();
   }
+
+  // suunta kameran suhteen: [oikealle, eteen]
+  sivu(x, z, game) { const s = Math.sin(game.camYaw || 0), c = Math.cos(game.camYaw || 0); return [x * c - z * s, -x * s - z * c]; }
 
   update(dt, input, camYaw, game) {
     const T = this.world.ground;
@@ -811,8 +820,14 @@ export class Player {
         speed *= 0.5 + 0.5 * Math.max(0, S.t / S.dur - 0.4);
       }
     }
-    vel.x += (mx * speed - vel.x) * k;
-    vel.z += (mz * speed - vel.z) * k;
+    // askel iskuun: vihollista kohti, jos se jää hieman kauas eikä pelaaja ole menossa poispäin
+    let sx = 0, sz = 0;
+    if (this.swingT > 0.45 && this.swingT < SWING_HIT && !this.irti && this.maali?.vihu && this.onGround && !this.swimming) {
+      const o = this.maali.o.pos, ax = o.x - pos.x, az = o.z - pos.z, d = Math.hypot(ax, az) || 1, v = Math.min(2.4, Math.max(0, (d - 1.35) * 4));
+      if (mx * ax + mz * az >= 0) { sx = ax / d * v; sz = az / d * v; }
+    }
+    vel.x += (mx * speed + sx - vel.x) * k;
+    vel.z += (mz * speed + sz - vel.z) * k;
     if (this.dodge) {
       const D = this.dodge; D.t += dt;
       if (D.t >= DODGE_T || this.swimming || this.knockT > 0 || !this.alive) this.dodge = null;
@@ -926,7 +941,7 @@ export class Player {
       if (this.stamina < cost) this.atkTired = true;
       else {
         this.hak0 = this.swingT < 0 ? (this.hakC || 0) * (this.hakP || 0) : 0; this.hakC = 0;   // edellisestä hakkuusta jäänyt ote
-        this.swingT = 0; this.hitDone = false; this.irti = null; this.atkQ = -9; this.swingCost = cost;
+        this.swingT = 0; this.hitDone = false; this.irti = null; this.kiinni = 0; this.atkQ = -9; this.swingCost = cost;
         const K = this.tahtaa(game, Math.atan2(fx, fz), W.reach || 2.4);   // vihollinen tähtäimessä: aina taisteluisku
         this.turnHold = 0; this.turnV = 0;
         this.swingMir = Math.random() < 0.5;   // vaihtelua: isku oikean tai vasemman olan yli
@@ -969,7 +984,8 @@ export class Player {
       if (!turning) {
         if (this.swingT + dt * this.swingRate > SWING_HIT && this.swingT <= SWING_HIT) this.facing = this.swingDir;   // osumahetkellä suunta täsmälleen
         // louhinta: raskas nosto ja palautus ovat hitaita, itse isku on täysivauhtinen (vauhti vaihtuu, kun hakku on ylhäällä tai kivessä paikallaan)
-        this.swingRate = swingPace(this.swingT, this.swingLen);
+        this.swingRate = (this.swingTorch ? vetoPace : swingPace)(this.swingT, this.swingLen);
+        if (this.kiinni > 0) { this.kiinni -= dt; this.swingRate *= 0.35; }   // ase tarttuu hetkeksi kohteeseen
         if (this.louhi) this.swingRate = this.swingT > 0.66 && this.swingT < 1.2 ? 1.2 : 0.96 / (this.louhi - 0.45);
         this.swingT += dt * this.swingRate;
       }
@@ -1570,6 +1586,8 @@ export class Player {
         b.updateMatrixWorld(true);
       }
     }
+    const NY = horjuAika(this, dt);   // vihollisen osuma nytkäyttää ylävartaloa
+    if (NY[0] || NY[1]) { m.root.updateMatrixWorld(true); for (const [b, q] of [[rp.runBones?.[10], 0.35], [rp.sp2, 0.6], [rp.sp3, 0.6], [rp.neck, 0.5]]) if (b) { rotateBoneAboutSide(b, m.root, NY[0] * q); rotateBoneAboutSide(b, m.root, NY[1] * q, 0, 0, 1); b.updateMatrixWorld(true); } }
     // hudin horjahdus: ylävartalo jatkaa iskun suuntaan ja kumartuu, pää yrittää pysyä pystyssä, sitten oikaistaan hitaasti
     const S = this.stumble, se = S ? ss01(S.t / Math.min(0.3, S.dur * 0.4)) * (1 - ss01((S.t - S.dur * 0.42) / (S.dur * 0.58))) * S.amp : 0;
     rp.stW = (rp.stW || 0) + (se - (rp.stW || 0)) * Math.min(1, dt * 20); if (S) rp.stDir = S.dir;
