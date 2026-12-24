@@ -116,7 +116,7 @@ export const BP = {
   honkaikkuna: { kind: 'wall', lyhyt: true, make: makeHirsiakkuna, cols: [[-0.5, 0, -0.15, 0.5, 2, 0.15]] },
   kiviikkuna: { kind: 'wall', lyhyt: true, make: makeKiviakkuna, cols: [[-0.5, 0, -0.15, 0.5, 2, 0.15]] },
   // karmi ei törmää, jotta metrin aukosta mahtuu; auki = avoimen lehden paikka tähtäystä varten
-  ovi: { kind: 'wall', lyhyt: true, door: true, make: () => [], kaavio: () => [makeKarmi(), makeOvilehti()], cols: [], leaf: [[-0.5, 0, -0.08, 0.5, 2, 0.08]], auki: [[-0.5, 0, 0, -0.32, 2, 1]] },
+  ovi: { kind: 'wall', lyhyt: true, door: true, make: () => [], kaavio: () => [makeKarmi(), makeOvilehti()], cols: [], leaf: [[-0.5, 0, -0.08, 0.5, 2, 0.08]] },
   kiviseina: { kind: 'wall', make: () => [makeMuuri()], aseta: asetaMuuri, cols: [[-1, 0, -0.15, 1, 2, 0.15]] },
   katto: { kind: 'floor', make: () => makeKatto('katto'), aseta: asetaKatto, cols: [] },
   harja: { kind: 'floor', make: () => makeKatto('harja'), aseta: asetaKatto, cols: [] },
@@ -201,12 +201,13 @@ export class BuildSystem {
   setShowStab(v) { this.showStab = v; this.saveSettings(); this.applyTint(this.tinted); }
 
   // ---------- tallennus: 7. kenttä 1 = kierto asteina (vanhemmissa 90°:n askelina), 2 = lisäksi ovi ja akkuna ovat 1 m leveitä ----------
+  // 6. kenttä: ovi 0 = kiinni, 1 = auki etupuolelle, 2 = auki takapuolelle (b.sisaan)
   // 8. kenttä: kirstun sisältö [[esine, määrä] | 0, ...] tai 0, 9. kenttä: lahoaminen 0-1
-  toJSON() { return this.list.map((b) => { const a = [b.id, +b.x.toFixed(2), +b.y.toFixed(3), +b.z.toFixed(2), b.rot, b.open ? 1 : 0, 2]; if (b.items || b.laho > 0) a.push(b.items ? b.items.map(writeCell) : 0); if (b.laho > 0) a.push(+b.laho.toFixed(4)); return a; }); }
+  toJSON() { return this.list.map((b) => { const a = [b.id, +b.x.toFixed(2), +b.y.toFixed(3), +b.z.toFixed(2), b.rot, b.open ? (b.sisaan ? 2 : 1) : 0, 2]; if (b.items || b.laho > 0) a.push(b.items ? b.items.map(writeCell) : 0); if (b.laho > 0) a.push(+b.laho.toFixed(4)); return a; }); }
   load(arr) {
     this.clear();
     for (const a of this.muunna(arr || [])) if (BP[a[0]]) {
-      const b = this.add(a[0], a[1], a[2], a[3], a[6] ? a[4] : a[4] * 90, !!a[5], false);
+      const b = this.add(a[0], a[1], a[2], a[3], a[6] ? a[4] : a[4] * 90, !!a[5], false); if (a[5] === 2) { b.sisaan = true; this.asetaOvi(b); }
       if (b.items && Array.isArray(a[7])) a[7].slice(0, CHEST_N).forEach((s, i) => { const c = readCell(s); if (c) b.items[i] = c; });
       if (a[8] > 0 && kesto(a[0])) { b.laho = Math.min(1, a[8]); if (vaihe(b)) naytaLaho(b); }
     }
@@ -244,8 +245,7 @@ export class BuildSystem {
     this.scene.add(obj);
     const b = { id, x, y, z, rot, obj, open };
     if (id === 'arkku') b.items = new Array(CHEST_N).fill(null);
-    if (obj.userData.hinge) obj.userData.hinge.rotation.y = open ? -1.5 : 0;
-    b.boxes = this.boxesOf(b);
+    b.boxes = this.boxesOf(b); if (obj.userData.hinge) { b.kaanto = open ? 1 : 0; this.asetaOvi(b); }
     this.list.push(b); this.dirty = true; this.suojat = null; b.pv = this.pv; b.sade = this.sade;
     if (pop) { obj.scale.setScalar(0.86); this.anims.push({ b, t: 0 }); }
     return b;
@@ -275,7 +275,7 @@ export class BuildSystem {
     const pari = peili || !!samat(o), paksu = [v, o].some((k) => k && ['hirsi', 'kivi'].includes(AINE[k.id])) || [v, o].some((k) => k?.id === 'ovi' && this.viereiset(k, k).some((q) => q && ['hirsi', 'kivi'].includes(AINE[q.id]))), syv = paksu ? 'syva' : 'ohut';
     const a = vaihdaMuoto(obj.getObjectByName('ovikarmi'), karmiGeo(syv, pari)), b = vaihdaMuoto(obj.getObjectByName('ovilehti'), lehtiGeo(pari)), { runko, hinge } = obj.userData, x = peili ? -1 : 1;
     const c = runko.scale.x !== x; runko.scale.x = x; hinge.position.z = KARMI[syv] - 0.03;
-    if (oma) oma.peili = peili;
+    if (oma) { oma.peili = peili; oma.syv = syv; oma.pari = pari; this.asetaOvi(oma); }
     return a || b || c;
   }
   // Kun paloja on tullut tai lähtenyt: ovet ja seinien päät naapureiden mukaan
@@ -311,8 +311,7 @@ export class BuildSystem {
   // paikalliset laatikot maailmaan: kierretyn laatikon ympäröivä akselinsuuntainen laatikko
   boxesOf(b) {
     const bp = BP[b.id], out = [], a = b.rot * Math.PI / 180, c = Math.cos(a), s = Math.sin(a);
-    const cols = b.tahtays ? b.peili ? bp.auki.map(([x0, y0, z0, x1, y1, z1]) => [-x1, y0, z0, -x0, y1, z1]) : bp.auki : [...bp.cols, ...(bp.leaf && !b.open ? bp.leaf : [])];
-    for (const [x0, y0, z0, x1, y1, z1] of cols) {
+    for (const [x0, y0, z0, x1, y1, z1] of [...bp.cols, ...(bp.leaf || [])]) {
       let ax = Infinity, bx = -Infinity, az = Infinity, bz = -Infinity;
       for (const [x, z] of [[x0, z0], [x1, z0], [x0, z1], [x1, z1]]) {
         const wx = x * c + z * s, wz = -x * s + z * c;
@@ -322,17 +321,37 @@ export class BuildSystem {
     }
     return out;
   }
+  // ---------- ovi ----------
+  // Ovi aukeaa avaajasta poispäin: etupuolelle (paikallinen +z) tai takapuolelle (b.sisaan). b.kaanto 0 = kiinni, 1 = auki.
+  // Takapuolelle auetessa lehti jää karmin sisään, joten sarana siirtyy lehden paksuuden verran irti karmin kyljestä.
+  asetaOvi(b) {
+    const h = b.obj.userData.hinge, k = b.kaanto, a = 1.5 * k * k * (3 - 2 * k) * (b.sisaan ? 1 : -1);
+    h.rotation.y = a; h.position.x = -0.415 + 0.058 * Math.max(0, Math.sin(a));
+    if (!k) { const [ux, uz] = suunta(b.rot), d = KARMI[b.syv || 'ohut'] - 0.03; b.lehti = null; b.boxes = this.boxesOf(b); b.siirto = [-uz * d, ux * d]; return; }   // siirto: törmäys lehden kohdalla, ei seinän keskellä
+    const p = b.peili ? -1 : 1, W = b.pari ? 0.912 : 0.832, [ux, uz] = suunta(b.rot), hx = h.position.x * p, hz = KARMI[b.syv || 'ohut'] - 0.03, dx = Math.cos(a) * W * p, dz = -Math.sin(a) * W;
+    const P = (t) => { const x = hx + dx * t, z = hz + dz * t; return [b.x + x * ux - z * uz, b.z + x * uz + z * ux]; }, A = P(0), B = P(1), N = 5, m = 0.05;
+    b.lehti = [A[0], A[1], B[0], B[1]];
+    b.boxes = Array.from({ length: N }, (_, i) => { const q = P(i / N), v = P((i + 1) / N); return { lehti: true, x0: Math.min(q[0], v[0]) - m, x1: Math.max(q[0], v[0]) + m, z0: Math.min(q[1], v[1]) - m, z1: Math.max(q[1], v[1]) + m, y0: b.y, y1: b.y + 1.92 }; });
+  }
   near(x, z, r) { return this.list.filter((b) => Math.abs(b.x - x) < r + 2 && Math.abs(b.z - z) < r + 2); }
 
   // ---------- törmäys pelaajalle: palauttaa korkeimman pinnan jalkojen alla, työntää seinistä ulos ----------
   collide(pos, feetY, rad = 0.4) {
-    let top = -Infinity;
-    // avoin ovi: hartiat kapenevat aukon kohdalla, ettei karmiin jää kiinni
-    for (const b of this.near(pos.x, pos.z, 1)) if (b.open && Math.abs(b.y - feetY) < 1.2) {
-      const [ux, uz] = suunta(b.rot), dx = pos.x - b.x, dz = pos.z - b.z, w = Math.abs(dx * ux + dz * uz);
-      if (w < 0.5 && Math.abs(dx * uz - dz * ux) < 0.8) rad = Math.min(rad, 0.18 + 1.2 * Math.max(0, w - 0.32));
+    let top = -Infinity, seina = rad;
+    // avoin tai kääntyvä ovi: hartiat kapenevat aukon kohdalla, ettei karmiin jää kiinni. Lehti työntää tieltään joka asennossa.
+    for (const b of this.near(pos.x, pos.z, 1.5)) if ((b.lehti || b.tila > 0) && feetY < b.y + 1.9 && feetY + 1.7 > b.y) {
+      const [ux, uz] = suunta(b.rot), dx = pos.x - b.x, dz = pos.z - b.z, w = Math.abs(dx * ux + dz * uz), n = Math.abs(dx * uz - dz * ux);
+      const kapea = w < 0.5 && n < 1.6 ? Math.min(rad, 0.18 + 1.2 * Math.max(0, w - 0.32, n - 1.3)) : rad;
+      if (!b.lehti) { seina = Math.min(seina, rad + (kapea - rad) * b.tila); continue; }   // juuri sulkeutunut: tilaa otetaan takaisin vähitellen, ettei päälle jäänyt hypähdä
+      const [ax, az, bx, bz] = b.lehti, ex = bx - ax, ez = bz - az, t = Math.max(0, Math.min(1, ((pos.x - ax) * ex + (pos.z - az) * ez) / (ex * ex + ez * ez)));
+      const R = kapea + 0.045, qx = pos.x - ax - ex * t, qz = pos.z - az - ez * t, d = Math.hypot(qx, qz);
+      if (d < R && d > 1e-4) { pos.x += qx / d * (R - d); pos.z += qz / d * (R - d); }
+      if (kapea < seina) seina = kapea;
     }
-    for (const b of this.near(pos.x, pos.z, 1.5)) for (const B of b.boxes) {
+    rad = seina;
+    for (const b of this.near(pos.x, pos.z, 1.5)) for (let B of b.boxes) {
+      if (B.lehti) continue;
+      if (b.siirto) B = { ...B, x0: B.x0 + b.siirto[0], x1: B.x1 + b.siirto[0], z0: B.z0 + b.siirto[1], z1: B.z1 + b.siirto[1] };
       const inX = pos.x > B.x0 - rad && pos.x < B.x1 + rad, inZ = pos.z > B.z0 - rad && pos.z < B.z1 + rad;
       if (!inX || !inZ) continue;
       const onTopZone = pos.x > B.x0 - 0.15 && pos.x < B.x1 + 0.15 && pos.z > B.z0 - 0.15 && pos.z < B.z1 + 0.15;
@@ -346,9 +365,10 @@ export class BuildSystem {
   }
 
   // Onko pisteiden välissä seinä, ovi tai muu pala? Iskut, puremat ja heitot eivät mene niiden läpi.
-  blocks(ax, ay, az, bx, by, bz) {
+  blocks(ax, ay, az, bx, by, bz, ovet = true) {
     const dx = bx - ax, dy = by - ay, dz = bz - az;
     for (const b of this.near((ax + bx) / 2, (az + bz) / 2, Math.hypot(dx, dz) / 2)) for (const B of b.boxes) {
+      if (B.lehti && !ovet) continue;
       let t0 = 0, t1 = 1;
       for (const [o, d, lo, hi] of [[ax, dx, B.x0, B.x1], [ay, dy, B.y0, B.y1], [az, dz, B.z0, B.z1]]) {
         if (Math.abs(d) < 1e-6) { if (o < lo || o > hi) t1 = -1; continue; }
@@ -364,7 +384,7 @@ export class BuildSystem {
   // Reitti avoimesta ovesta: jos olennon ja kohteen välissä on seinä, palauttaa pisteen, jota kohti kulkea (tai null)
   doorway(o, to) {
     if (!this.list.length) return null;
-    const wall = this.wallBetween(o, to);
+    const wall = this.blocks(o.x, o.y + 1.15, o.z, to.x, to.y + 1.15, to.z, false);   // avoin ovilehti ei ole seinä: sen kiertää
     let best = null, bd = Infinity;
     for (const b of this.near(to.x, to.z, 7)) {
       if (!b.open || !BP[b.id].door || Math.abs(b.y - to.y) > 1.2) continue;
@@ -392,7 +412,7 @@ export class BuildSystem {
     const cam = this.g.camera, o = cam.position.clone(), d = new THREE.Vector3(); cam.getWorldDirection(d);
     const p = this.g.player.pos;
     let best = Infinity, hitB = null, nrm = null;
-    for (const b of this.near(p.x, p.z, REACH + 6)) for (const B of b.boxes.length ? b.boxes : b.open ? this.boxesOf({ id: b.id, x: b.x, y: b.y, z: b.z, rot: b.rot, peili: b.peili, tahtays: true }) : [this.extentBox(b)]) {
+    for (const b of this.near(p.x, p.z, REACH + 6)) for (const B of b.boxes.length ? b.boxes : [this.extentBox(b)]) {
       const t = rayBox(o, d, B);
       if (t && t.t < best) { best = t.t; hitB = b; nrm = t.n; }
     }
@@ -452,7 +472,7 @@ export class BuildSystem {
       x = Math.round(Q.x / R) * R; z = Math.round(Q.z / R) * R;
       // pitkä pylväs osuu myös 1 m:n ruudukkoon, kun kohdassa on jonkin lyhyen palan pää tai kulma
       const px = Math.round(Q.x), pz = Math.round(Q.z);
-      if (!bp.lyhyt && (px !== x || pz !== z) && this.near(px, pz, 1).some((b) => BP[b.id].lyhyt && b.boxes.some((B) => px > B.x0 - 0.2 && px < B.x1 + 0.2 && pz > B.z0 - 0.2 && pz < B.z1 + 0.2 && Math.abs(B.y0 - P.y) < 2.5))) { x = px; z = pz; }
+      if (!bp.lyhyt && (px !== x || pz !== z) && this.near(px, pz, 1).some((b) => BP[b.id].lyhyt && !b.lehti && b.boxes.some((B) => px > B.x0 - 0.2 && px < B.x1 + 0.2 && pz > B.z0 - 0.2 && pz < B.z1 + 0.2 && Math.abs(B.y0 - P.y) < 2.5))) { x = px; z = pz; }
     }
     else { x = Math.round(Q.x * 2) / 2; z = Math.round(Q.z * 2) / 2; }
     const jatko = !free && hit && this.portaanJatko(id, hit, P, Q);
@@ -477,13 +497,13 @@ export class BuildSystem {
       y = -Infinity;
       for (const [qx, qz] of [[E.x0, E.z0], [E.x1, E.z0], [E.x0, E.z1], [E.x1, E.z1], [x, z]]) y = Math.max(y, this.T.height(qx, qz));
       for (const b of this.near(x, z, 2)) for (const B of b.boxes) {
-        if (B.x1 <= E.x0 + 0.05 || B.x0 >= E.x1 - 0.05 || B.z1 <= E.z0 + 0.05 || B.z0 >= E.z1 - 0.05) continue;
+        if (B.lehti || B.x1 <= E.x0 + 0.05 || B.x0 >= E.x1 - 0.05 || B.z1 <= E.z0 + 0.05 || B.z0 >= E.z1 - 0.05) continue;
         if (B.y1 <= P.y + 0.4) y = Math.max(y, B.y1);
       }
     }
     // katto: seinien / pylväiden yläreunaan
     if (LAPPEET.has(id)) for (const b of this.near(x, z, 2)) if (!PAADYT.has(b.id) && BP[b.id].kind === 'wall' || BP[b.id].kind === 'post') for (const B of b.boxes) {
-      if (B.x1 < x - 1.05 || B.x0 > x + 1.05 || B.z1 < z - 1.05 || B.z0 > z + 1.05) continue;
+      if (B.lehti || B.x1 < x - 1.05 || B.x0 > x + 1.05 || B.z1 < z - 1.05 || B.z0 > z + 1.05) continue;
       if (B.y1 <= y + 1.2 && B.y1 >= y - 0.3) y = Math.max(y, B.y1);
     }
     S.y = y;
@@ -707,10 +727,9 @@ export class BuildSystem {
     for (const a of this.anims) { a.t += dt; const u = Math.min(1, a.t / 0.2), k = 1 + 2.2 * Math.pow(u - 1, 3) + 1.2 * Math.pow(u - 1, 2); a.b.obj.scale.setScalar(0.86 + 0.14 * k); }
     this.anims = this.anims.filter((a) => a.t < 0.2 || (a.b.obj.scale.setScalar(1), false));
     if (this.sovittu !== this.list || this.sovittuja !== this.list.length) { this.sovittu = this.list; this.sovittuja = this.list.length; this.sovita(); }
-    // ovi kääntyy saranoillaan; b.kaanto 0 = kiinni, 1 = auki
     for (const b of this.ovet) {
-      b.kaanto = Math.max(0, Math.min(1, (b.kaanto ?? (b.open ? 0 : 1)) + (b.open ? dt : -dt) / 0.55));
-      b.obj.userData.hinge.rotation.y = -1.5 * b.kaanto * b.kaanto * (3 - 2 * b.kaanto); if (b.kaanto === (b.open ? 1 : 0)) this.ovet.delete(b);
+      b.kaanto = Math.max(0, Math.min(1, b.kaanto + (b.open ? dt : -dt) / 0.55)); if (b.kaanto || b.lehti) this.asetaOvi(b);
+      b.tila = b.kaanto ? 1 : Math.max(0, b.tila - dt / 0.35); if (b.open ? b.kaanto === 1 : !b.tila) this.ovet.delete(b);   // tila: collide
     }
     // kirstun kansi: nousee, kun kirstu avataan, ja putoaa kiinni kiihtyen
     const auki = this.g.invOpen ? this.g.ui.invui?.chest : null;
@@ -846,8 +865,9 @@ export class BuildSystem {
   }
   use(b) {
     if (b.id === 'ovi') {
-      b.open = !b.open; this.ovet.add(b); b.boxes = this.boxesOf(b);
-      this.g.sfx.ovi(b.open, (1 - (b.kaanto ?? 1)) * 0.55); this.g.save();
+      b.open = !b.open; this.ovet.add(b);
+      if (!b.kaanto) { const [ux, uz] = suunta(b.rot), p = this.g.player.pos; b.sisaan = (p.z - b.z) * ux - (p.x - b.x) * uz > 0; }   // avaajasta poispäin
+      this.g.sfx.ovi(b.open, (1 - b.kaanto) * 0.55); this.g.save();
     } else if (b.id === 'vuode') { this.g.respawn = { x: b.x, z: b.z }; if (!this.g.uni.nukahda()) this.g.save(); }
     else if (b.id === 'tyopenkki') this.g.openBench(b);
     else if (b.id === 'arkku') this.g.openChest(b);
