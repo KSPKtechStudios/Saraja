@@ -791,3 +791,6 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
 381. "Ja rakennusvalikkoo ei tommosta huonoa pixelartia vaan oikea kuva siitä!" = rakennusvalikon kuvat tulevat suoraan malleista.
     - "Eikä tarvi olla tollane 3d välttis että voi olla vaan edestäpäinkin vaa kuvattu" = palat kuvataan suoraan edestä.
     - "Ja muista että näkymää voi togglettaa 3d/2d! Ja sitten vaiha kirstun nimeksi arkku" = kytkin jää: 2D on kuva edestä ja 3D vinosti.
+382. "tee sitten se orsi ja tee vaikka portaat kans."
+    - "Älä tee noista portaista noin saman näkösiä ku ne jot3nki näyttää noilta parruilta liikaa eikä erotu. Vähä persoonallinen vaikka
+      materiaali dama" = jokaisella rakennuspalalla on oma muotonsa ja ilmeensä, vaikka materiaali on sama.

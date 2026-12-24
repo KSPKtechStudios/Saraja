@@ -2,6 +2,12 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
+## 2026-12-24 — Orren ja portaiden mallit (julkaisematon, ohje 382)
+- `src/orsi.js`: kolme muotoa, 185 kolmiota, sama pinta kuin tukipylväässä (`maalaaRunko`). Päät jatkuvat 7 cm yli ruudun naapurin sisään.
+- `src/portaat.js`: 860 kolmiota ja oma tekstuuri. Ensimmäinen versio oli tehty samoista pyöreistä rungoista kuin pylväs, eikä se erottunut siitä.
+- Portaiden törmäys on nyt kahdeksan 25 cm:n askelta. Ylin laatikko on 17 cm syvempi kuin askelma: muuten orsien päällä olevan lattian reuna pysäytti pelaajan toiseksi ylimmälle askelmalle.
+- Honkaorsi pitää vanhan laatikon, kunnes saa omansa.
+
 ## 2026-12-24 — Tukipylvään malli (julkaisematon, ohjeet 380-381)
 - `src/tolppa.js`: kolme muotoa, 187 kolmiota ja yksi 64 x 64 -tekstuuri. Muoto ja asento tulevat paikasta (`BP.aseta`, `src/builds.js`), joten tallennukseen ei tarvita mitään uutta.
 - Ensimmäinen versio oli liian kiero, ja tyvellä oli multakumpu ja kiilakivet. Käyttäjä ei halunnut kumpaakaan.

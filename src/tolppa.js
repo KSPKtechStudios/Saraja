@@ -10,7 +10,7 @@ import { loft, pixelTex } from './loft.js';
 import { ulos } from './tyopoyta.js';
 
 const N = 7, W = 26, PX = 50, TAU = Math.PI * 2;   // särmiä, kaistan korkeus (koko ympärys), pikseliä metrillä
-const PAL = {
+export const PAL = {
   v: [[70, 54, 40], [104, 83, 60], [138, 114, 84], [163, 138, 104], [184, 160, 124], [204, 182, 146]],   // kuorittu, vähän harmaantunut puu
   k: [[42, 30, 23], [66, 46, 33], [92, 64, 44], [120, 86, 58]],                                         // nila ja kuori, joka jäi puukolta
 };
@@ -25,9 +25,9 @@ const MUODOT = [
 
 // Tekstuuri: rungon alaosa y 0-25 ja yläosa y 26-51 (syyt u-suuntaan, v kiertää rungon), alarivillä y 52-63 latvan leikkaus
 // x 0-11 ja oksan leikkaus x 12-19
-function maalaa(put) {
-  for (let b = 0; b < 2; b++) {
-    const o = b * W, P = (x, y, c) => put(((x % 64) + 64) % 64, o + ((y % W) + W) % W, c);
+// Kuorittu pinta, kaista b = 0 tai 1, 26 riviä alkaen riviltä o (myös orsi ja portaat käyttävät tätä)
+export function maalaaRunko(put, b, o) {
+    const P = (x, y, c) => put(((x % 64) + 64) % 64, o + ((y % W) + W) % W, c);
     for (let r = 0, y0 = 0; y0 < W; r++) {   // puukon vedot: eri levyisiä ja pitkiä kaistaleita syyn suuntaan, päissä heikko lovi
       const w = Math.min(W - y0, 2 + Math.floor(hash(r, 21 + b) * 3)), e = [0, 1, 2].map((i) => Math.floor(i * 21 + hash(r, 30 + i + b * 5) * 14));
       for (let x = 0; x < 64; x++) {
@@ -47,16 +47,22 @@ function maalaa(put) {
     }
     const [hx, hy, hn] = [[12, 23, 40], [0, 4, 34]][b];   // kuivumishalkeama, joka elää syyn mukana
     for (let i = 0; i < hn; i++) { const y = hy + [0, 0, 1, 1, 0, -1][Math.floor(i / 7) % 6]; P(hx + i, y, PAL.v[i < 4 || i > hn - 5 ? 1 : 0]); if (i > 12 && i < hn - 14) P(hx + i, y + 1, PAL.v[1]); if (i % 11 < 7) P(hx + i, y - 1, PAL.v[4]); }
-  }
-  for (const [h, a] of OKSAT) {   // tumma rengas oksantyngän ympärillä
-    const x = Math.round(h * PX), o = h < 1.28 ? 0 : W, cy = a * W;
+}
+// tumma rengas oksantyngän ympärillä; x pikseleinä, cy rivinä kaistalla
+export function maalaaOksa(put, x, cy, o) {
     for (let j = -3; j <= 3; j++) for (let i = -4; i <= 4; i++) { const d = Math.hypot(i / 1.35, j); if (d < 3) put((x + i + 64) % 64, o + ((Math.round(cy) + j + W) % W), PAL.v[d < 2 ? 1 : 2]); }
-  }
+}
+export function maalaaPaa(put) {
   for (let y = 0; y < 12; y++) for (let x = 0; x < 12; x++) {   // kirveellä katkaistu latva: renkaat ja säteittäinen halkeama
     const d = Math.hypot(x - 5.5, y - 5.5); let k = Math.round(d) % 2 ? 4 : 3; if (d < 1) k = 1; if (d > 5) k = 2; if (x > 5 && Math.abs(y - 5.5 - (x - 5) * 0.5) < 0.6) k = 0;
     put(x, 52 + y, PAL.v[k]);
     if (x < 8) put(12 + x, 52 + y, PAL.v[Math.hypot(x - 3.5, y - 3.5) < 1.2 ? 1 : 4]);
   }
+}
+function maalaa(put) {
+  maalaaRunko(put, 0, 0); maalaaRunko(put, 1, W);
+  for (const [h, a] of OKSAT) maalaaOksa(put, Math.round(h * PX), a * W, h < 1.28 ? 0 : W);
+  maalaaPaa(put);
 }
 const kehaR = (k, s) => 1 + (hash(k + 3, s) - 0.5) * 0.17;   // särmien epätasaisuus on sama koko matkalla: puukko kulki pitkin syytä
 
@@ -75,11 +81,7 @@ function runko(M, seed) {
   for (const [h, a, r, L] of OKSAT) {   // viisikulmainen tynkä, osoittaa vähän ylös
     const i = P.findIndex((p) => p[0] > h) - 1, f = (h - P[i][0]) / (P[i + 1][0] - P[i][0]), at = (j) => P[i][j] + (P[i + 1][j] - P[i][j]) * f, an = a * TAU + h * 0.22, s = at(3) * 0.86;
     const D = new THREE.Vector3(Math.cos(an), 0.45, Math.sin(an)).normalize(), S = new THREE.Vector3(-Math.sin(an), 0, Math.cos(an)), U = new THREE.Vector3().crossVectors(S, D), C = new THREE.Vector3(at(1) + Math.cos(an) * s, h, at(2) + Math.sin(an) * s);
-    const ring = (d, q, v) => Array.from({ length: 5 }, (_, k) => { const b = k / 5 * TAU; return C.clone().addScaledVector(D, d + Math.cos(b) * v).addScaledVector(S, Math.cos(b) * q).addScaledVector(U, Math.sin(b) * q).toArray(); });
-    const A = ring(0, r * 1.45, 0), B = ring(L, r, 0.006), t = loft([A, B], (p, k, ri) => [20 + k * 2, 30.5 + ri * 3], [false, false]);
-    const c = { p: C.clone().addScaledVector(D, L).toArray(), uv: [15.5 / 64, 1 - 55.5 / 64] }, Q = (k) => ({ p: B[k % 5], uv: [(15.5 + Math.cos(k / 5 * TAU) * 3) / 64, 1 - (55.5 + Math.sin(k / 5 * TAU) * 3) / 64] });
-    for (let k = 0; k < 5; k++) t.push([c, Q(k), Q(k + 1)]);
-    out.push(...ulkona(t, C.clone().addScaledVector(D, L / 2)));
+    out.push(...tynka(C, D, S, U, r, L));
   }
   return flatGeo(out);
 }
@@ -87,6 +89,14 @@ function runko(M, seed) {
 const ulkona = (T, C) => T.map(([a, b, c]) => {
   const A = new THREE.Vector3(...a.p), n = new THREE.Vector3(...b.p).sub(A).cross(new THREE.Vector3(...c.p).sub(A)); return n.dot(A.sub(C)) < 0 ? [a, c, b] : [a, b, c];
 });
+// oksantynkä: C juuri, D suunta, S ja U sen kohtisuorat, säde ja pituus
+export function tynka(C, D, S, U, r, L) {
+  const ring = (d, q, v) => Array.from({ length: 5 }, (_, k) => { const b = k / 5 * TAU; return C.clone().addScaledVector(D, d + Math.cos(b) * v).addScaledVector(S, Math.cos(b) * q).addScaledVector(U, Math.sin(b) * q).toArray(); });
+  const A = ring(0, r * 1.45, 0), B = ring(L, r, 0.006), t = loft([A, B], (p, k, ri) => [20 + k * 2, 30.5 + ri * 3], [false, false]);
+  const c = { p: C.clone().addScaledVector(D, L).toArray(), uv: [15.5 / 64, 1 - 55.5 / 64] }, Q = (k) => ({ p: B[k % 5], uv: [(15.5 + Math.cos(k / 5 * TAU) * 3) / 64, 1 - (55.5 + Math.sin(k / 5 * TAU) * 3) / 64] });
+  for (let k = 0; k < 5; k++) t.push([c, Q(k), Q(k + 1)]);
+  return ulkona(t, C.clone().addScaledVector(D, L / 2));
+}
 let _g = null, _m = null;
 export function makeTolppa() {
   if (!_g) { _g = MUODOT.map((M, i) => runko(M, i + 1)); const map = pixelTex(maalaa); map.generateMipmaps = true; map.minFilter = THREE.NearestMipmapLinearFilter; _m = new THREE.MeshLambertMaterial({ map }); }

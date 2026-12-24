@@ -16,6 +16,8 @@ import { makeHearth } from './nuotio.js';
 import { makeWorkbench } from './tyopoyta.js';
 import { makeChest } from './kirstu.js';
 import { makeTolppa, asetaTolppa } from './tolppa.js';
+import { makeOrsi, asetaOrsi } from './orsi.js';
+import { makePortaat, asetaPortaat } from './portaat.js';
 import { FIRE_START } from './campfires.js';
 
 const G = 2;                 // ruudukko (m)
@@ -95,10 +97,10 @@ function box(w, h, d, mat, x = 0, y = 0, z = 0) {
 export const BP = {
   lattia: { kind: 'floor', make: (M) => [box(2, 0.2, 2, M.plank, 0, 0.1)], cols: [[-1, 0, -1, 1, 0.2, 1]] },
   kivilattia: { kind: 'floor', make: (M) => [box(2, 0.2, 2, M.stone, 0, 0.1)], cols: [[-1, 0, -1, 1, 0.2, 1]] },
-  portaat: { kind: 'floor', make: (M) => [0, 1, 2, 3].map((k) => box(2, 0.5 * (k + 1), 0.5, M.plank, 0, 0.25 * (k + 1), -0.75 + 0.5 * k)),
-    cols: [0, 1, 2, 3].map((k) => [-1, 0, -1 + 0.5 * k, 1, 0.5 * (k + 1), -0.5 + 0.5 * k]) },
+  portaat: { kind: 'floor', make: () => [makePortaat()], aseta: asetaPortaat,
+    cols: [0, 1, 2, 3, 4, 5, 6, 7].map((k) => [-1, 0, -1 + 0.25 * k - (k === 7 ? 0.17 : 0), 1, 0.25 * (k + 1), -0.75 + 0.25 * k]) },   // ylin alkaa aiemmin: siltä yltää orsien päällä olevalle lattialle, ennen kuin lattian reuna pysäyttää
   pylvas: { kind: 'post', make: () => [makeTolppa()], aseta: asetaTolppa, cols: [[-0.13, 0, -0.13, 0.13, 2, 0.13]] },
-  palkki: { kind: 'wall', make: (M) => [box(2, 0.26, 0.26, M.log, 0, 0.13)], cols: [[-1, 0, -0.13, 1, 0.26, 0.13]] },
+  palkki: { kind: 'wall', make: () => [makeOrsi()], aseta: asetaOrsi, cols: [[-1, 0, -0.13, 1, 0.26, 0.13]] },
   seina: { kind: 'wall', make: (M) => [box(2, 2, 0.22, M.log, 0, 1)], cols: [[-1, 0, -0.11, 1, 2, 0.11]] },
   ikkuna: { kind: 'wall', make: (M) => [box(2, 0.9, 0.22, M.log, 0, 0.45), box(2, 0.5, 0.22, M.log, 0, 1.75), box(0.6, 0.6, 0.22, M.log, -0.7, 1.2), box(0.6, 0.6, 0.22, M.log, 0.7, 1.2)],
     cols: [[-1, 0, -0.11, 1, 2, 0.11]] },
@@ -118,6 +120,7 @@ export const BP = {
 // Puulaatuversiot (esim. Honkapylväs = Tukipylvään malli ydinpuusta) ja jokaisen palan puulaatu
 for (const p of PIECES) { if (p.base && BP[p.base]) BP[p.id] = { ...BP[p.base] }; if (BP[p.id]) BP[p.id].wood = pieceWood(p); }
 Object.assign(BP.honkapylvas, { make: (M) => [box(0.26, 2, 0.26, M.log, 0, 1)], aseta: null });   // järeä honka on oma mallinsa, ei hento tukipylväs
+Object.assign(BP.honkaorsi, { make: (M) => [box(2, 0.26, 0.26, M.log, 0, 0.13)], aseta: null });
 
 export class BuildSystem {
   constructor(game) {

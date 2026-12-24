@@ -5,6 +5,8 @@ Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytä
 ## [Julkaisematon]
 ### Muutettu
 - **Tukipylväs:** uusi malli. Ohut, puukolla kuorittu puunrunko, jossa on oksantynkiä ja kuoren rippeitä. Vierekkäiset pylväät ovat vähän erilaisia, ja niitä voi kasata päällekkäin.
+- **Orsi:** uusi malli. Samanlainen kuorittu runko kuin tukipylväs, mutta päältä ja alta tasaiseksi veistetty. Orret jatkuvat siististi toisistaan ja nurkissa.
+- **Portaat:** uusi malli. Leveissä sivulankuissa on puukolla kaiverrettu siksak, askelmat ovat kuluneet keskeltä, ja yksi on vaihdettu uudempaan. Askelmia on kahdeksan neljän sijasta, joten nousu on tasaisempi.
 - **Rakennusvalikko:** palojen kuvat ovat nyt tarkkoja kuvia pelin omista malleista: suoraan edestä tai kytkimellä "3D-kuvat" vinosti. Pikselipiirrokset poistuivat.
 - **Kirstu** on nyt nimeltään **Arkku**.
 

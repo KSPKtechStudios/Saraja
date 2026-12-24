@@ -219,6 +219,7 @@ Kuu on kalevalainen tulkinta: kultainen tai hopeinen, "kumottava" elävä kiekko
 - **Fontti** on sama kuin päävalikossa: Cinzel otsikoissa, välilehdissä, painikkeissa ja nimissä, EB Garamond leipätekstissä. Ei pikselikirjaimia.
 - **Kartta** on tarkka ja yksityiskohtainen, ja se pidetään sellaisena kuin versiossa 0.93.0: rypistynyt paperikäärö puukepeissä, vesiväriä ja mustetta, piirretyt puut, suot ja tunturit, monisakarainen kompassi. Paperin pitää olla rauhallinen, koska se kuultaa piirroksen läpi. Särmikäs low poly -paperi kokeiltiin, ja se sotki piirroksen. Vain fontti ja painikkeet ovat karsitun linjan mukaiset.
 - **Mittapiirros** on vaalealla tuohella. Seidat ovat särmikkäitä kiviä, joihin herätessä ilmestyy punamultamaalaus; nukkuva kivi on sammaleinen.
+- **Rakennuspalojen mallit** tehdään yksi kerrallaan. Sama puu, mutta joka palalla on oma muotonsa: tukipylväs ja orsi ovat kuorittuja runkoja, portaat veistettyä lankkua. Pelkkä sama runko eri asennossa ei riitä (ohje 382).
 - **Rakennuspalat** näkyvät valikossa tarkkoina kuvina pelin omista malleista, suoraan edestä (2D) tai vinosti (3D). Kytkin "3D-kuvat" on palojen alla, ja valinta muistetaan (ohje 381). Ei pikselipiirroksia.
 - **Kuvien tyyli:** low poly ja pikselit tasapainossa. Muodot ovat karkeita ja särmikkäitä, ja jokainen tahko on yksi tasainen väri. Ei kohinaa, kiiltoja eikä liukuja.
 
