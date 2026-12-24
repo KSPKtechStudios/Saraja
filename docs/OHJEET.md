@@ -788,3 +788,6 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
     - "Nyt on jo liian kiero..." = taipuma vain aavistus.
     - "Ja ei mitää multakekoa maahan, pelkkä rakennuspylväs et niitä voi kasata päällrtyztenkin halutessaa" = ei multaa eikä kiviä tyvelle, ja
       pylväät sopivat päällekkäin.
+381. "Ja rakennusvalikkoo ei tommosta huonoa pixelartia vaan oikea kuva siitä!" = rakennusvalikon kuvat tulevat suoraan malleista.
+    - "Eikä tarvi olla tollane 3d välttis että voi olla vaan edestäpäinkin vaa kuvattu" = palat kuvataan suoraan edestä.
+    - "Ja muista että näkymää voi togglettaa 3d/2d! Ja sitten vaiha kirstun nimeksi arkku" = kytkin jää: 2D on kuva edestä ja 3D vinosti.

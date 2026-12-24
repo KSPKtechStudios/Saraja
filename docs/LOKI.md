@@ -2,10 +2,12 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
-## 2026-12-24 — Tukipylvään malli (julkaisematon, ohje 380)
+## 2026-12-24 — Tukipylvään malli (julkaisematon, ohjeet 380-381)
 - `src/tolppa.js`: kolme muotoa, 187 kolmiota ja yksi 64 x 64 -tekstuuri. Muoto ja asento tulevat paikasta (`BP.aseta`, `src/builds.js`), joten tallennukseen ei tarvita mitään uutta.
 - Ensimmäinen versio oli liian kiero, ja tyvellä oli multakumpu ja kiilakivet. Käyttäjä ei halunnut kumpaakaan.
 - Honkapylväs ei enää lainaa tukipylvään mallia, vaan pitää vanhan laatikon, kunnes saa omansa.
+- Rakennusvalikon kuvat renderöidään suoraan malleista (`drawPiece`). Piirrokset (`palat2d`) poistettiin; ne löytyvät git-historiasta (v0.104.0).
+- Harjahirren lappeet kallistuivat väärin päin (`BP.harja`), korjattu. Kirstun nimi on Arkku; tunnus `arkku` ja tiedosto `src/kirstu.js` ennallaan.
 
 ## 2026-12-24 — Alkuanimaatio käynnistysruutuun (v0.104.0, ohjeet 378-379)
 - `src/splash.js` soittaa videon `saraja-intro.mp4` logon päällä. Build kopioi sen kansiosta `assets/video` pelitiedoston viereen.

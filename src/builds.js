@@ -106,7 +106,7 @@ export const BP = {
     cols: [[-1, 0, -0.11, -0.4, 2, 0.11], [0.4, 0, -0.11, 1, 2, 0.11]], leaf: [[-0.4, 0, -0.05, 0.4, 1.64, 0.05]] },
   kiviseina: { kind: 'wall', make: (M) => [box(2, 2, 0.3, M.stone, 0, 1)], cols: [[-1, 0, -0.15, 1, 2, 0.15]] },
   katto: { kind: 'floor', make: (M) => { const m = box(2.0, 0.12, 2.3, M.roof, 0, 0.55, 0); m.rotation.x = -Math.atan2(1.1, 2); return [m]; }, cols: [] },
-  harja: { kind: 'floor', make: (M) => { const a = box(2, 0.12, 1.2, M.roof, 0, 0.32, -0.5), b = box(2, 0.12, 1.2, M.roof, 0, 0.32, 0.5); a.rotation.x = 0.55; b.rotation.x = -0.55; return [a, b]; }, cols: [] },
+  harja: { kind: 'floor', make: (M) => { const a = box(2, 0.12, 1.2, M.roof, 0, 0.32, -0.5), b = box(2, 0.12, 1.2, M.roof, 0, 0.32, 0.5); a.rotation.x = -0.55; b.rotation.x = 0.55; return [a, b]; }, cols: [] },
   tyopenkki: { kind: 'item', make: () => makeWorkbench(),
     cols: [[-0.8, 0, -0.35, 0.8, 0.92, 0.35]] },
   arkku: { kind: 'item', make: () => makeChest(), cols: [[-0.5, 0, -0.3, 0.5, 0.64, 0.3]] },
@@ -561,7 +561,7 @@ export class BuildSystem {
     const A = this.aim();
     if (!A || !A.b) { this.g.ui.toast('Tähtää purettavaan palaan.', 'bad'); return; }
     const b = A.b;
-    if (b.items?.some(Boolean)) { this.g.ui.toast('Tyhjennä kirstu ensin.', 'bad'); return; }
+    if (b.items?.some(Boolean)) { this.g.ui.toast('Tyhjennä arkku ensin.', 'bad'); return; }
     this.g.sfx.swish();
     this.g.player.startHammer(A.P.x, A.P.y, A.P.z, () => this.dismantle(b));
   }
@@ -609,7 +609,7 @@ export class BuildSystem {
     else if (b.id === 'tyopenkki') this.g.openBench(b);
     else if (b.id === 'arkku') this.g.openChest(b);
   }
-  label(b) { return b.id === 'ovi' ? (b.open ? 'Sulje ovi' : 'Avaa ovi') : b.id === 'vuode' ? 'Aseta herätyspaikka' : b.id === 'arkku' ? 'Avaa kirstu' : 'Käytä työpöytää'; }
+  label(b) { return b.id === 'ovi' ? (b.open ? 'Sulje ovi' : 'Avaa ovi') : b.id === 'vuode' ? 'Aseta herätyspaikka' : b.id === 'arkku' ? 'Avaa arkku' : 'Käytä työpöytää'; }
 }
 
 // säde vs. akselinsuuntainen laatikko: { t, n } tai null

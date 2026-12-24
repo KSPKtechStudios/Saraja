@@ -8,16 +8,15 @@ import { PIECES, BUILD_CATS, BUILD_LORE, WOOD, pieceWood } from './building.js';
 import { BP } from './builds.js';
 import { ITEMS } from './inventory.js';
 import { itemIcon, renderIcon } from './itemicons.js';
-import { installSkin, onSkin, fitUnit, skinVars, panelSkin, pixIcon, blit, dprOf, IMG, K, keyRow, keyCap, nappi, paneeli, REUNUS } from './uiskin.js';
+import { installSkin, onSkin, fitUnit, skinVars, panelSkin, pixIcon, blit, dprOf, K, keyRow, keyCap, nappi, paneeli, REUNUS } from './uiskin.js';
 import { linjaan } from './menu.js';
 import { rivi } from './valikko/rivi.js';
 import { MENU_VOL } from './audio.js';
 
 const PLAN = { w: 130, h: 62 };
 const PALA = 264, VALI = REUNUS * 2 + 6;                    // palojen osion leveys ja osioiden väli
-// palojen piirroskuvat kuvassa palat2d (tools/ui_draw.py, sama järjestys), ruutu 72 taidepikseliä
-const KUVAT = ['lattia', 'kivilattia', 'portaat', 'pylvas', 'palkki', 'honkapylvas', 'honkaorsi', 'seina', 'honkaseina', 'ikkuna', 'ovi', 'kiviseina', 'katto', 'harja', 'tyopenkki', 'arkku', 'vuode', 'nuotio', 'aita'];
-const YAW = { portaat: 2.5 };                              // kuvakkeen kiertokulma, jos etupuoli on muualla
+// 2D-kuvat ovat suoraan edestä; poikkeukset [kallistus, kierto]: lattiat ylhäältä, portaat ja harja sivulta, katto lappeen puolelta
+const KUVAKULMA = { lattia: [Math.PI / 2, 0], kivilattia: [Math.PI / 2, 0], portaat: [0, Math.PI / 2], katto: [0, Math.PI], harja: [0, Math.PI / 2] };
 
 const NON_STRUCT = ['tyopenkki', 'arkku', 'vuode', 'nuotio'];
 // kantavuus kerroksina / ulokepaloina puulaadun menetyksistä (builds.js computeStab)
@@ -76,11 +75,9 @@ export class BuildUI {
       this.view = +b.dataset.m; try { localStorage.setItem('saraja-build-view', this.view); } catch { /* */ }
       this.snd('klikkaus'); this.render();
     }));
-    // palojen kuvat 3D-malleina tai piirroksina (valinta muistetaan)
-    this.k3d = localStorage.getItem('saraja-build-3d') !== '0';
-    const kuvat3d = () => {
-      this.k3d = !this.k3d; try { localStorage.setItem('saraja-build-3d', this.k3d ? '1' : '0'); } catch { /* */ }
-    };
+    // palojen kuvat: malli suoraan edestä (2D) tai vinosti (3D); valinta muistetaan
+    this.k3d = localStorage.getItem('saraja-build-3d') === '1';
+    const kuvat3d = () => { this.k3d = !this.k3d; try { localStorage.setItem('saraja-build-3d', this.k3d ? '1' : '0'); } catch { /* */ } };
     this.setBtns = [...root.querySelectorAll('.sets button')];
     const B = () => this.g.builds;
     const acts = [() => B().setSnap(!B().snapEnabled), () => B().setStep({ 90: 45, 45: 15, 15: 90 }[B().rotStep]), () => B().setShowStab(!B().showStab), kuvat3d];
@@ -145,16 +142,12 @@ export class BuildUI {
     const n = cv.width, img = this.icons[key + n] ||= pixIcon(make, cv._u, n, colors), g = cv.getContext('2d');
     g.clearRect(0, 0, n, n); if (img) g.drawImage(img, 0, 0);
   }
+  // palan kuva: pelin oma malli näytön tarkkuudella, ei pikseliksi muunnettuna
   drawPiece(cv, id) {
-    const i = KUVAT.indexOf(id), im = IMG.palat2d;
-    if (!this.k3d && i >= 0 && im?.width) {
-      if (cv._k === '2d' + id) return;
-      cv._k = '2d' + id;
-      const n = cv.width, a = cv._u * K, s = im.height, g = cv.getContext('2d'), o = (a - s) / 2 / a * n;
-      g.clearRect(0, 0, n, n); blit(g, im, o, o, s / a * n, s / a * n, i * s, 0, s, s);
-      return;
-    }
-    this.draw(cv, id, (n) => renderIcon(this.g.builds.build(id), n, [0.42, YAW[id] ?? -0.62, 0], 0.54), 16);
+    const k = 'pala:' + id + this.k3d, n = cv.width; if (cv._k === k) return; cv._k = k;
+    const kulma = this.k3d ? [0.42, id === 'portaat' ? 2.5 : -0.62] : KUVAKULMA[id] || [0, 0];
+    const img = this.icons[k + n] ||= renderIcon(this.g.builds.build(id), n, [...kulma, 0], 0.54), g = cv.getContext('2d');
+    g.clearRect(0, 0, n, n); g.drawImage(img, 0, 0);
   }
   drawItem(cv, k) { this.draw(cv, 'e:' + k, (n) => itemIcon(k, n)); }
 
@@ -241,7 +234,7 @@ export class BuildUI {
   start3d(id) {
     const cv = this.det.v3d;
     if (!this.r3d) {
-      this.r3d = new THREE.WebGLRenderer({ canvas: cv, alpha: true, antialias: false });   // taidepikselin tarkkuudella, CSS suurentaa
+      this.r3d = new THREE.WebGLRenderer({ canvas: cv, alpha: true, antialias: true });
       this.r3d.setPixelRatio(1);
       this.r3d.outputColorSpace = THREE.SRGBColorSpace;
       this.s3d = new THREE.Scene();
@@ -249,7 +242,7 @@ export class BuildUI {
       const sun = new THREE.DirectionalLight(0xffe8c4, 3.6); sun.position.set(-3, 5, 4); this.s3d.add(sun);
       this.c3d = new THREE.PerspectiveCamera(30, PLAN.w / PLAN.h, 0.1, 100);
     }
-    this.r3d.setSize(PLAN.w * K, PLAN.h * K, false);
+    const tark = this.sc * dprOf(); this.r3d.setSize(Math.round(PLAN.w * tark), Math.round(PLAN.h * tark), false);   // näytön tarkkuus
     if (this.m3dId !== id) {
       if (this.m3d) this.s3d.remove(this.m3d);
       const o = this.g.builds.build(id), box = new THREE.Box3().setFromObject(o), c = box.getCenter(new THREE.Vector3()), sz = box.getSize(new THREE.Vector3());

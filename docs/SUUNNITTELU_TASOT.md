@@ -219,13 +219,13 @@ Kuu on kalevalainen tulkinta: kultainen tai hopeinen, "kumottava" elävä kiekko
 - **Fontti** on sama kuin päävalikossa: Cinzel otsikoissa, välilehdissä, painikkeissa ja nimissä, EB Garamond leipätekstissä. Ei pikselikirjaimia.
 - **Kartta** on tarkka ja yksityiskohtainen, ja se pidetään sellaisena kuin versiossa 0.93.0: rypistynyt paperikäärö puukepeissä, vesiväriä ja mustetta, piirretyt puut, suot ja tunturit, monisakarainen kompassi. Paperin pitää olla rauhallinen, koska se kuultaa piirroksen läpi. Särmikäs low poly -paperi kokeiltiin, ja se sotki piirroksen. Vain fontti ja painikkeet ovat karsitun linjan mukaiset.
 - **Mittapiirros** on vaalealla tuohella. Seidat ovat särmikkäitä kiviä, joihin herätessä ilmestyy punamultamaalaus; nukkuva kivi on sammaleinen.
-- **Rakennuspalat** näkyvät 3D-malleina tai pikselipiirroksina. Kytkin "3D-kuvat" on palojen alla, ja valinta muistetaan.
+- **Rakennuspalat** näkyvät valikossa tarkkoina kuvina pelin omista malleista, suoraan edestä (2D) tai vinosti (3D). Kytkin "3D-kuvat" on palojen alla, ja valinta muistetaan (ohje 381). Ei pikselipiirroksia.
 - **Kuvien tyyli:** low poly ja pikselit tasapainossa. Muodot ovat karkeita ja särmikkäitä, ja jokainen tahko on yksi tasainen väri. Ei kohinaa, kiiltoja eikä liukuja.
 
 **Työtapa (samalla tavalla voi tehdä uusia osia):**
 1. `tools/ui_draw.py [nimi]` piirtää kuvat suoraan taidepikseleinä: 2 taidepikseliä käyttöliittymän yksikköä kohden, käsin valittu paletti joka aineelle. Tulos: `assets/ui/*.webp`. Kartan paperi ja puukepit ovat Blender-malleista (`arkisto/ui-093/tools`). Lokerot ja mittarit ovat pelkkiä tyylisääntöjä (src/index.html), ja paneelit ja napit piirtää koodi (`paneeli` ja `nappi`, src/uiskin.js).
 2. `src/uiskin.js` skaalaa kuvat ruudulle niin, että pikselit ovat tasakokoisia ja teräviä myös silloin, kun suurennus ei ole kokonaisluku. Näkymä on 480 × 270 yksikköä, joten 1920 × 1080 -näytöllä taidepikseli on tasan 2 × 2 näytön pikseliä.
-3. Esineiden ja rakennuspalojen 3D-kuvakkeet tehdään pelin omista malleista ja muunnetaan samaan pikselityyliin (`toPixels`), joten uusi esine saa oikean kuvakkeen itsestään. Uusi rakennuspala tarvitsee lisäksi piirroksen (`piece2` tiedostossa tools/ui_draw.py ja nimi listaan `KUVAT` tiedostossa src/buildui.js).
+3. Esineiden kuvakkeet tehdään pelin omista malleista ja muunnetaan samaan pikselityyliin (`toPixels`), joten uusi esine saa oikean kuvakkeen itsestään. Uusi rakennuspala tarvitsee lisäksi piirroksen (`piece2` tiedostossa tools/ui_draw.py ja nimi listaan `KUVAT` tiedostossa src/buildui.js).
 
 **Asettelu:** sama tieto näytetään vain kerran. Vasemmalla on resepti ja sen aineet, oikealla osoitetun esineen (tai reseptin tuotteen) tiedot. Pienellä ruudulla jätetään pois näppäinvihjeet ja pitkät kuvaukset.
 

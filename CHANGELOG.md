@@ -5,6 +5,11 @@ Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytä
 ## [Julkaisematon]
 ### Muutettu
 - **Tukipylväs:** uusi malli. Ohut, puukolla kuorittu puunrunko, jossa on oksantynkiä ja kuoren rippeitä. Vierekkäiset pylväät ovat vähän erilaisia, ja niitä voi kasata päällekkäin.
+- **Rakennusvalikko:** palojen kuvat ovat nyt tarkkoja kuvia pelin omista malleista: suoraan edestä tai kytkimellä "3D-kuvat" vinosti. Pikselipiirrokset poistuivat.
+- **Kirstu** on nyt nimeltään **Arkku**.
+
+### Korjattu
+- **Harjahirsi** oli ylösalaisin kuin kouru. Nyt se on oikea harja, myös jo rakennetuissa taloissa.
 
 ## [0.104.0] — 2026-12-24
 ### Lisätty

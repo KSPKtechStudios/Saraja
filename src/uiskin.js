@@ -11,9 +11,8 @@ import tuohi from '../assets/ui/tuohi.webp';
 import seidat from '../assets/ui/seidat.webp';
 import kartta from '../assets/ui/kartta.webp';
 import rulla from '../assets/ui/rulla.webp';
-import palat2d from '../assets/ui/palat2d.webp';
 
-const SRC = { tuohi, seidat, kartta, rulla, palat2d };
+const SRC = { tuohi, seidat, kartta, rulla };
 export const K = 2;
 export const IMG = {};
 let ready = false; const waiting = [];

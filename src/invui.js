@@ -56,7 +56,7 @@ export class InvUI {
     root.innerHTML = `<div class="nav iso">${TABS.map((t, i) => `<button class="tab" data-t="${i}"><span>${t}</span></button>`).join('')}</div>
       <div class="pg" data-p="0">
         <div class="osa cr">${ots('Valmistus')}<p class="huom">Kerää tavaraa, niin reseptit tulevat näkyviin.</p><div class="recs vieri"></div><div class="det"><div class="nm"></div><div class="need"></div></div></div>
-        <div class="osa ch">${ots('Kirstu')}</div>
+        <div class="osa ch">${ots('Arkku')}</div>
         <div class="view"></div>
         <div class="vit"><div class="hp"><p><span>Elinvoima</span><span class="luku"></span></p><div class="palkki"><i></i></div></div><div class="st"><p><span>Kestävyys</span><span class="luku"></span></p><div class="palkki"><i></i></div></div></div>
         <div class="osa bag">${ots('Reppu')}<div class="info"><div class="nm"></div><div class="kd"></div><div class="ds"></div><div class="sp"></div></div></div>
