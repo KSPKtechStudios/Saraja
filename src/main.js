@@ -60,9 +60,10 @@ const LOAD_TIPS = [
   'Yksinkertaiset esineet syntyvät repussa ({reppu}), muut työpöydällä.',
   'Hiidet liikkuvat öisin eivätkä pidä tulesta.',
   'Karkuun kannattaa juosta ennen kuin kestävyys loppuu.',
-  'Mitä pidempään lyöt putkeen, sitä enemmän kestävyyttä menee. Hutilyönnistä horjahdat.',
-  'Nosta suoja juuri ennen iskua, niin vihollinen horjahtaa.',
+  'Hutilyönti vie enemmän kestävyyttä kuin osuma, ja siitä horjahtaa.',
+  'Nosta suoja juuri ennen iskua, niin vihollinen horjahtaa ja saat kestävyyttä takaisin.',
   'Väistä suoja ylhäällä ({vaisto}).',
+  'Iskun ehtii perua suojaan, kunnes ase lähtee eteen.',
   'Vihollinen lyö, vaikka osuisit siihen. Torju tai väistä.',
   'Jos olo on heikko, sieni auttaa heti.',
   'Aarnimetsän jättiläisille kivikirves on pelkkä kutitus.',
@@ -660,7 +661,11 @@ class Game {
     const fx = Math.sin(p.facing), fz = Math.cos(p.facing);
     let hitAny = false;
     const wall = (o, h) => Math.hypot(o.pos.x - p.pos.x, o.pos.z - p.pos.z) < 5 && this.builds?.wallBetween(p.pos, o.pos, 1.25, h);   // seinän läpi ei lyödä
-    for (const h of this.hiisi.list) {
+    // tähtäysavun kohde ensin, jos se on ulottuvilla; muuten lajit käydään läpi järjestyksessä
+    const M = p.maali?.o, mx = M ? M.pos.x - p.pos.x : 0, mz = M ? M.pos.z - p.pos.z : 0, ml = Math.hypot(mx, mz) || 1;
+    const eka = M && !M.dead && ml - (M.S?.r ? M.S.r * (M.s || 1) : 0) < reach - 0.05 && (mx * fx + mz * fz) / ml > 0.4 && !wall(M, 1);
+    const et = (l) => !eka ? l : !l.includes(M) ? [] : l === this.hiisi.list ? l : [M];   // hiisiä voi osua useampaan yhdellä iskulla
+    for (const h of et(this.hiisi.list)) {
       if (h.dead) continue;
       if (wall(h, 1.2)) continue;
       const dx = h.pos.x - p.pos.x, dz = h.pos.z - p.pos.z, d = Math.hypot(dx, dz);
@@ -672,31 +677,31 @@ class Game {
     }
     if (hitAny) return 'osuma';
     // metsästys: lyönti tai keihäs eläimeen tai jänikseen edessä
-    for (const a of this.animals.list) {
+    for (const a of et(this.animals.list)) {
       if (a.dead) continue;
       if (wall(a, 1)) continue;
       const dx = a.pos.x - p.pos.x, dz = a.pos.z - p.pos.z, d = Math.hypot(dx, dz) - a.S.r * a.s;
       if (d < reach && (dx * fx + dz * fz) / Math.max(Math.hypot(dx, dz), 0.01) > 0.3) { lyo('animal', a, d, (n) => this.animals.damage(a, n, p.pos.x, p.pos.z, this)); return 'osuma'; }
     }
-    for (const h of this.hares.list) {
+    for (const h of et(this.hares.list)) {
       if (h.dead) continue;
       if (wall(h, 0.4)) continue;
       const dx = h.pos.x - p.pos.x, dz = h.pos.z - p.pos.z, d = Math.hypot(dx, dz);
       if (d < reach && (dx * fx + dz * fz) / Math.max(d, 0.01) > 0.3) { lyo('hare', h, d, (n) => this.hares.damage(h, n, p.pos.x, p.pos.z, this)); return 'osuma'; }
     }
-    for (const w of this.wolves.list) {
+    for (const w of et(this.wolves.list)) {
       if (w.dead) continue;
       if (wall(w, 0.7)) continue;
       const dx = w.pos.x - p.pos.x, dz = w.pos.z - p.pos.z, d = Math.hypot(dx, dz) - 0.35;
       if (d < reach && (dx * fx + dz * fz) / Math.max(Math.hypot(dx, dz), 0.01) > 0.3) { lyo('wolf', w, d, (n) => this.wolves.damage(w, n, fx * push, fz * push, this)); return 'osuma'; }
     }
-    for (const m of this.maahiset.list) {
+    for (const m of et(this.maahiset.list)) {
       if (m.dead || m.st === 'dive') continue;
       if (wall(m, 0.6)) continue;
       const dx = m.pos.x - p.pos.x, dz = m.pos.z - p.pos.z, d = Math.hypot(dx, dz);
       if (d < reach && (dx * fx + dz * fz) / Math.max(d, 0.01) > 0.35) { lyo('maahinen', m, d, (n) => this.maahiset.damage(m, Math.min(30, n), fx * push, fz * push, this)); return 'osuma'; }
     }
-    for (const o of this.valvottaja.list) {
+    for (const o of et(this.valvottaja.list)) {
       if (o.dead || o.pos.y > p.pos.y + 2.2 || wall(o, 1.2)) continue;
       const dx = o.pos.x - p.pos.x, dz = o.pos.z - p.pos.z, d = Math.hypot(dx, dz);
       if (d < reach + 0.3 && (dx * fx + dz * fz) / Math.max(d, 0.01) > 0.35) { lyo('valvottaja', o, d, (n) => this.valvottaja.damage(o, n, fx * push, fz * push, this)); return 'osuma'; }

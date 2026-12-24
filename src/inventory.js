@@ -51,12 +51,10 @@ export const ITEMS = {
 // dmg = vahinko eläimiin, foe = vahinko hiisiin, reach = ulottuvuus (m), chop/mine = puunkaadon / louhinnan teho
 // (iskun vähentämät kestopisteet; ilman axe-merkintää puihin osuu vain pehmeisiin taimiin), t = iskun kesto (s), tier = työkalutaso: kovat puut (honka, kelo) vaativat
 // tason 2 kirveen (rautakausi, tulossa). Kivikauden välineet ovat tasoa 1.
-// Sarja (ohje 324): jokainen perättäinen osuma sarja-aseella tai nyrkillä maksaa kestävyyttä edellistä enemmän (kerroin osumien määrän mukaan)
-export const COMBO_ST = [1, 1.4, 1.9, 2.5, 3.2];
 export const WEAPONS = {
   // Yhteiset mittarit (ohje 333): dmg = vahinko (sama kaikkiin kohteisiin), t = yhden iskun kesto (s), reach = ulottuvuus (m),
   // suoja = torjunnasta läpi tuleva osuus vahingosta. Jokaisen aseen oma etu on valtti.js:ssä.
-  // huti = horjahduksen kesto osumahetkestä (s, oletus 0,6), jona ei voi lyödä
+  // huti = hudin horjahdus osumahetkestä (s, oletus 0,6; pelissä 75 %), jona ei voi lyödä. Huti maksaa puolet lisää kestävyyttä (player.js struck)
   // tree = vahinko isoon puuhun muulla kuin kirveellä (naarmu; taimet ja suopuut kaatuvat chop-arvolla)
   _nyrkki: { dmg: 9, reach: 2.4, suoja: 0.5, chop: 1, mine: 1, t: 0.55, tier: 1, tree: 0.02, huti: 0.35 },
   // puukko: nopea ja lyhyt, vähän voimaa iskua kohti

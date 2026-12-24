@@ -386,7 +386,7 @@ Kuu on kalevalainen tulkinta: kultainen tai hopeinen, "kumottava" elävä kiekko
 - Jonossa: kirveiden taisteluisku, sarvikuokka, keihäs, jousi.
 - Torjunta-asennot ovat taulukossa `GUARDS` (`src/axe.js`), iskun kesto ja kestävyys taulukossa `WEAPONS` (`src/inventory.js`, `t` ja `st`).
 
-## Taistelu-uudistus (ohje 422, EHDOTUS, ei vielä hyväksytty)
+## Taistelu-uudistus (ohjeet 422–423, hyväksytty; vaiheet 1 ja 2 tehty)
 **Tavoite:** peli tottelee painallusta heti, ja jokaisesta vihollisesta näkee, milloin suojata ja milloin lyödä. Taistelu saa olla vaarallista, mutta ei kankeaa.
 
 **Mitattu nykytila (v0.107.1, 60 kuvaa/s, testipenkki `tahti.cjs`)**
@@ -397,9 +397,9 @@ Kuu on kalevalainen tulkinta: kultainen tai hopeinen, "kumottava" elävä kiekko
 - Osuma ei pysäytä eikä horjauta vihollista (ohje 326), joten lyönti ei tunnu miltään.
 
 **Vaihe 1: ohjaus**
-- Painallusjono 0,25 s: lyönti, suoja ja väistö toteutuvat heti, kun se on mahdollista.
+- Painallusjono 0,35 s (suunniteltu 0,25 s ei olisi kattanut kirveen palautusta): lyönti, suoja ja väistö toteutuvat heti, kun se on mahdollista.
 - Iskun alkunoston (ennen kuin ase lähtee eteen) voi perua suojaan tai väistöön. Osuman jälkeen suoja ja väistö katkaisevat palautuksen. Itse iskua ei voi perua, joten ajoituksella on yhä väliä.
-- Lyönti kääntyy lähimpään viholliseen, jos se on enintään noin 35 astetta sivussa ja lähes ulottuvilla. Lyödessä voi astua (vauhti 50 % -> 75 %).
+- Lyönti kääntyy lähimpään viholliseen, jos se on enintään noin 39 astetta sivussa ja lähes ulottuvilla. Lyödessä voi astua (vauhti 50 % -> 75 %).
 - Asetus "Tähtäysapu" päälle ja pois.
 
 **Vaihe 2: kestävyys ja huti**
@@ -423,12 +423,13 @@ Kuu on kalevalainen tulkinta: kultainen tai hopeinen, "kumottava" elävä kiekko
 **Järjestys:** vaiheet 1 ja 2 ensin yhtenä testiversiona (ohjaus on suurin vika), sitten 3 ja 4 susi edellä, hiisi, maahinen ja Valvottaja perässä.
 
 ## Taistelu: sarja ja huti (ohje 324)
-- **Sarja väsyttää:** perättäisten osumien hinta kasvaa kertoimilla 1 / 1,4 / 1,9 / 2,5 / 3,2 (`COMBO_ST`). Sarja nollautuu, kun edellisestä osumasta on 1,2 s. Koskee nuijaa, puukkoa, soihtua ja nyrkkiä. Kirveillä ja muilla hitailla esineillä hinta on tasainen.
+- **Muutettu ohjeessa 423:** osumien hinta on tasainen, huti maksaa puolet lisää ja sen horjahdus on 75 % alla olevista kestoista, ja iskun voi perua. Ks. Taistelu-uudistus.
+- **Sarja väsyttää (poistettu):** perättäisten osumien hinta kasvaa kertoimilla 1 / 1,4 / 1,9 / 2,5 / 3,2 (`COMBO_ST`). Sarja nollautuu, kun edellisestä osumasta on 1,2 s. Koskee nuijaa, puukkoa, soihtua ja nyrkkiä. Kirveillä ja muilla hitailla esineillä hinta on tasainen.
 - **Huti horjauttaa:** sarja katkeaa, ylävartalo jatkaa iskun mukana mutta hahmo pysyy paikallaan (ohje 348), eikä voi lyödä eikä juosta. Kesto `WEAPONS.huti` (0,35-0,6 s), ja kesken sarjan enintään 0,12 s lisää. Suojan saa nostettua, kun horjahduksesta on mennyt 60 %.
 - **Ei horjahdusta:** puuhun tai kiveen osuessa, kaatuneen eläimen kohdalla, eikä kirveellä, sarvihakulla tai nyrkillä, kun ketään ei ole 10 metrin sisällä. Puunhakkuu ei siis kärsi.
 - **Viholliset lyövät läpi (ohje 326):** iskut eivät horjauta hiittä, sutta eivätkä maahista eivätkä keskeytä niiden omaa lyöntiä. Osuma näkyy välähdyksenä, lukuna ja pienenä tönäisynä. Vain oikea-aikainen torjunta horjauttaa.
 - **Oikea-aikainen torjunta:** suoja nostettu enintään 0,25 s ennen osumaa: ei vahinkoa eikä kestävyyden menetystä, hiisi sekaisin 1,7 s, susi 1,3 s, maahinen reilun sekunnin. Suojan on pitänyt olla alhaalla 0,45 s, joten näpyttely ei auta. Pohjassa pidetty suoja toimii kuten ennen.
-- **Väistö:** suoja + välilyönti, 15 kestävyyttä, 2 m liikesuuntaan (muuten taaksepäin), katse kääntyy lähimpään viholliseen. Isku menee ohi ensimmäiset 0,3 s. Kesken lyönnin tai horjahduksen ei voi väistää.
+- **Väistö:** suoja + välilyönti, 15 kestävyyttä, 2 m liikesuuntaan (muuten taaksepäin), katse kääntyy lähimpään viholliseen. Isku menee ohi ensimmäiset 0,3 s. Horjahduksesta ja lyönnistä pääsee väistämään, paitsi juuri ennen osumaa (ohje 423).
 - **Kesto:** hiisi 120 (ennen 60), susi 84, maahinen 82, hirvi 165, peura 82 (nostettu ohjeessa 333, kun aseiden vahinko yhtenäistyi). Jänis ja linnut ennallaan, jotta pienriista kaatuu yhdestä osumasta. Auringon poltto ja nuoli tekevät hiiteen enemmän vahinkoa samassa suhteessa, joten ne eivät heikentyneet paljon.
 
 ## Eläinten ja hiisien paino (ohjeet 319 ja 322)

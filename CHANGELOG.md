@@ -2,6 +2,17 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
+## [Julkaisematon]
+### Lisätty
+- **Tähtäysapu:** lyönti kääntyy lähellä olevaan viholliseen, vaikka katsoisit hieman sen ohi. Sen saa pois asetuksista kohdasta Ohjaus.
+
+### Muutettu
+- **Taistelun ohjaus:** hieman liian aikainen lyönti tai väistö jää muistiin ja toteutuu heti, kun se on mahdollista.
+- **Iskun peruminen:** iskun ehtii vaihtaa suojaan tai väistöön, kunnes ase lähtee eteen. Osuman jälkeen suojan ja väistön saa heti.
+- **Liikkuminen lyödessä:** taistelussa voi astua iskun mukana nopeammin kuin ennen.
+- **Kestävyys:** peräkkäiset osumat eivät enää maksa edellistä enemmän, ja palautuminen alkaa aiemmin. Oikea-aikainen torjunta antaa kestävyyttä takaisin.
+- **Huti:** vie enemmän kestävyyttä kuin osuma, mutta horjahdus on lyhyempi ja siitä pääsee väistämällä.
+
 ## [0.107.1] — 2026-12-24
 ### Muutettu
 - **Päävalikon koko:** logo, rivit ja kuvan teksti ovat pienempiä tavallisella näytöllä. Leveällä näytöllä ne pienenevät vain vähän.

@@ -2,6 +2,13 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
+## 2026-12-24 — Taistelun ohjaus ja kestävyys (julkaisematon, ohjeet 422–423)
+- `JONO` 0,35 s: aikainen lyönti ja väistö jäävät muistiin. `irrota()` keskeyttää iskun: ennen swingT 0,5 taaksepäin (kestävyys takaisin), osuman jälkeen palautus nopeasti loppuun. Välissä (noin 0,1 s) iskua ei voi perua. Suojan viive 0,02-0,03 s, ennen 0,5-1,0 s.
+- Ensimmäinen peruminen liikutti kättä jopa 39 cm yhdessä ruudussa. Hitaampi paluu korjasi sen: nyt käsi ei liiku perumisessa nopeammin kuin tavallisessa iskussa. Väistössä nyrkkilyönti viedään loppuun ilman osumaa.
+- `src/tahtays.js` valitsee kohteen 39 asteen sisältä. Piilossa olevaa maahista ja latvoissa olevaa Valvottajaa ei valita, jottei apu paljasta niitä. `swingHits` lyö ensin valittua kohdetta.
+- `COMBO_ST` poistui. Täysi kestävyys riittää nuijalla 9 osumaan (ennen 4) ja puumiekalla 12:een (ennen 5).
+- Botti taisteli kymmenen kertaa kummallakin versiolla: kolmen suden lauma puumiekalla 5,7 s (ennen 11,0), yksi susi nuijalla 2,3 s (3,5), hiisi kivikirveellä 5,1 s (4,9). Viholliset ovat botille helppoja, joten vaihe 3 määrää vaikeuden. Ensimmäiset ajot hylättiin: peli oli yhä alkuintrossa, eivätkä viholliset hyökänneet.
+
 ## 2026-12-24 — Päävalikon koko ja kilpien ote (v0.107.1, ohjeet 420–421)
 - `--r` on päävalikon ja tauon rivien yksikkö: 0,78 `--v` 16:9-ruudulla, enintään 0,92 leveällä. Logon leveys 34,5–40 % 16:9-alueesta (ennen 43 %). Yli 2,25:1 ruudulla kuvan teksti siirtyy vasemmalle, ettei se osu Maailmanpylväs-kuvan mieheen.
 - Kilvet: uudet kantoasennot (`KANTO_P`, `KANTO_S`), tiukemmat hihnat ja 1,85 cm:n kahvat. `sormet` sai tiedon `suora`: kilpi ja vasemman käden soihtu ovat kädessä suorassa, työkalut vinossa.

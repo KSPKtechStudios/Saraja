@@ -63,6 +63,9 @@ const SIVUT = [
         liuku('napnak', 'Painikkeiden näkyvyys', [30, 100, 5], ' %', 'Himmeämmät painikkeet peittävät maisemaa vähemmän.'),
       ] : [valinta('rulla', 'Hiiren rulla', [['kamera', 'Kameran etäisyys'], ['pikavalikko', 'Pikavalikko']], 'Kameran etäisyyttä voi muuttaa myös näppäimillä. Rakentaessa rulla kääntää palaa.')]),
     ]],
+    ['Taistelu', [
+      kytkin('tahtaysapu', 'Tähtäysapu', 'Lyönti kääntyy lähellä olevaan viholliseen, vaikka katsoisit hieman sen ohi.'),
+    ]],
     ...(kosketus ? [] : [
       ['Pito tai kytkin', [
         valinta('juoksu', 'Juokseminen', [['pito', 'Näppäin pohjassa'], ['kytkin', 'Kytkin']], 'Kytkimellä yksi painallus aloittaa juoksun, ja se loppuu pysähtyessä.'),
