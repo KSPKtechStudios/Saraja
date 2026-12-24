@@ -852,3 +852,5 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
 432. (kaksi risuääntä) "siinä on äänet kun ottaa risun maasta"
 433. (kaksi kiviääntä) "siinä maasta kivenmurikan noukkimisäänet"
 434. (kaksi ulvontaa) "susien ulvontaa"
+435. (kaksi haukuntaa) "suden haukkuminen, joskus voi olla muuten vaa mut usein ku havaitsee pelaajan tai pelkää"
+436. (kaksi murinakoostetta) "siino sitte pitkät compilationit susien tollasta murinaa ja tuotaha se pitää agressiivisena"

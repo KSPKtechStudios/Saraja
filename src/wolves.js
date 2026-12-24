@@ -54,7 +54,7 @@ function makeWolf() {
   for (const n in model.clips) { const a = act[n] = mixer.clipAction(model.clips[n]); if (!LOOP[n]) { a.setLoop(THREE.LoopOnce); a.clampWhenFinished = true; } }
   act.Idle.play(); act.Idle.time = Math.random() * 3;
   const bone = (n) => { const b = root.getObjectByName(n); return { b, q: b.quaternion.clone(), on: false }; };
-  return { group, root, mixer, act, cur: 'Idle', skin, neck: bone('Neck'), head: bone('Head'), lookYaw: 0, low: 0 };
+  return { group, root, mixer, act, cur: 'Idle', skin, neck: bone('Neck'), head: bone('Head'), jaw: bone('Jaw'), lookYaw: 0, low: 0 };
 }
 
 export class WolfManager {
@@ -106,7 +106,7 @@ export class WolfManager {
 
   damage(w, amount, kx, kz, game) {
     if (w.dead) return;
-    w.ulvo?.(); w.ulvo = null;
+    w.ulvo?.(); w.ulvo = null; w.mur?.(); w.mur = null; w.murT = 0;
     const P0 = w.pack;
     amount *= avoimuus(w, P0.mood !== 'hunt' || w.run > 0 || w.busy > 0 || !!w.fire || (!!w.atk?.done && !w.atk.osui), kx, kz);
     w.hp -= amount; w.flash = 0.14; const kn = w.atk || w.busy > 0 ? 1.2 : 2.5; w.kx = kx * kn; w.kz = kz * kn;
@@ -139,12 +139,50 @@ export class WolfManager {
     if (GAIT[name] && GAIT[w.cur]) a.time = b.time / b.getClip().duration * a.getClip().duration;
     b.crossFadeTo(a, fade, false); w.cur = name;
   }
-  unlook(w) { for (const L of [w.neck, w.head]) if (L.on) { L.b.quaternion.copy(L.q); L.on = false; } }
+  unlook(w) { for (const L of [w.neck, w.head, w.jaw]) if (L.on) { L.b.quaternion.copy(L.q); L.on = false; } }
   // pää kääntyy pelaajaan, ja vaaniessa se laskeutuu
   look(w, yaw, low, dt) {
     w.lookYaw += (clamp(yaw, -1.2, 1.2) - w.lookYaw) * Math.min(1, dt * 6); w.low += (low - w.low) * Math.min(1, dt * 3);
-    if (Math.abs(w.lookYaw) < 0.01 && w.low < 0.01) return;
-    for (const [L, k] of [[w.neck, 1], [w.head, -0.75]]) { L.q.copy(L.b.quaternion); L.on = true; L.b.quaternion.premultiply(_q.setFromEuler(_e.set(w.low * 0.5 * k, w.lookYaw * 0.5, 0, 'YXZ'))); }
+    // haukahdus: pää nytkähtää ylös ja leuka aukeaa
+    const u = w.hauP < 0.26 ? (w.hauP += dt) / 0.26 : 1, h = u < 1 ? Math.sin(Math.PI * Math.sqrt(u)) : 0;
+    if (w.murT > 0) w.murT -= dt;
+    const j = Math.max(h, w.murT > 0 && !w.atk && w.busy <= 0 ? Math.min(1, w.murT * 4, (1.9 - w.murT) * 5) * (0.3 + 0.06 * Math.sin(w.murT * 47)) : 0);   // murina: hampaat näkyvissä
+    if (j) { const L = w.jaw; L.q.copy(L.b.quaternion); L.on = true; L.b.quaternion.premultiply(_q.setFromEuler(_e.set(0.42 * j, 0, 0, 'YXZ'))); }
+    if (Math.abs(w.lookYaw) < 0.01 && w.low < 0.01 && !h) return;
+    for (const [L, k] of [[w.neck, 1], [w.head, -0.75]]) { L.q.copy(L.b.quaternion); L.on = true; L.b.quaternion.premultiply(_q.setFromEuler(_e.set(w.low * 0.5 * k - 0.16 * h, w.lookYaw * 0.5, 0, 'YXZ'))); }
+  }
+
+  // Haukkuminen (ohje 435): usein, kun lauma havaitsee pelaajan tai pelkää, muuten harvoin. n = haukahdusten määrä, t = viive (s)
+  hauku(P, n, t = 0) {
+    const W = this.list.filter((w) => w.pack === P && !w.dead && !w.fire && !w.atk && !(w.hauN > 0) && !(w.murT > 0) && w.cur !== 'Howl'), w = W[(Math.random() * W.length) | 0];
+    if (w) { w.hauN = n; w.hauT = t; }
+    return w;
+  }
+  murise(w, v) { w.mur?.(); w.mur = this.sfx.susimurina(v, w.slot); w.murT = 1.9; w.hauN = 0; }
+  // Murina (ohje 436) kuuluu hyökkäävälle laumalle: saartaessa yhä tiheämmin, jahdin alkaessa ja kiertäjiltä jahdin aikana
+  murinat(P, dt, d, p) {
+    const m = P.mood, uhka = m === 'hunt' || (m === 'stalk' && d < 24), W = this.list.filter((w) => w.pack === P && !w.dead);
+    if (!uhka) { for (const w of W) if (w.murT > 0 && m !== 'stalk') { w.mur?.(); w.mur = null; w.murT = 0; } P.murT = Math.min(P.murT ?? 9, rnd(1.5, 4)); P.murE = m; return; }
+    if (m === 'hunt' && P.murE !== 'hunt') P.murT = Math.min(P.murT ?? 9, 0.25);
+    P.murE = m;
+    if ((P.murT = (P.murT ?? rnd(1.5, 4)) - dt) > 0) return;
+    P.murT = m === 'hunt' ? rnd(2.6, 5) : rnd(6, 10) - 3.5 * Math.min(1, P.nerve);
+    const c = W.filter((w) => !w.atk && !w.fire && !(w.run > 0) && !(w.murT > 0) && !(w.hauN > 0) && w.cur !== 'Hit'), w = c[(Math.random() * c.length) | 0];
+    if (w) this.murise(w, clamp(1.1 - Math.hypot(w.pos.x - p.x, w.pos.z - p.z) / 32, 0.15, 1) * (m === 'hunt' ? 1 : 0.8));
+  }
+  haukut(P, dt, camp, torch) {
+    const ed = P.edel, m = P.mood; P.edel = m; P.hauT = (P.hauT ?? rnd(20, 70)) - dt;
+    if (ed && ed !== m) {
+      const nahty = ed === 'roam' && (m === 'stalk' || m === 'watch' || m === 'hunt'), pelko = m === 'flee';
+      if ((nahty && Math.random() < 0.8) || (pelko && Math.random() < 0.85)) {
+        this.hauku(P, 2 + ((Math.random() * 3) | 0), rnd(0.15, 0.6)); if (P.size > 1 && Math.random() < 0.55) this.hauku(P, 1 + ((Math.random() * 3) | 0), rnd(0.7, 1.6));   // toinen yhtyy
+        P.hauT = rnd(5, 11);
+      }
+    }
+    if (P.hauT > 0) return;
+    const arka = m === 'flee' || m === 'watch' || (m === 'stalk' && (camp || torch));   // tuli tai ihminen pelottaa
+    P.hauT = arka ? rnd(4, 10) : m === 'hunt' ? rnd(7, 15) : m === 'stalk' ? rnd(14, 30) : rnd(45, 120);
+    this.hauku(P, arka ? 2 + ((Math.random() * 3) | 0) : 1 + ((Math.random() * 2) | 0));
   }
 
   // Lauman mieliala. Palauttaa pelaajaan liittyvät tiedot kaikille jäsenille.
@@ -178,6 +216,7 @@ export class WolfManager {
         const c = W.filter((w) => !(w.run > 0) && w.cd <= 0 && w.back <= 0); if (c.length) P.turn = c.sort((a, b) => a.pos.distanceToSquared(p) - b.pos.distanceToSquared(p))[0];
       }
     } else if (P.t <= 0) { P.mood = 'roam'; P.t = 30; }
+    this.haukut(P, dt, camp, torch); this.murinat(P, dt, d, p);
     return { d, hs, torch, camp, off, night };
   }
 
@@ -203,7 +242,7 @@ export class WolfManager {
         const t = Math.min(0.5, d / 9), ax = dx + player.vel.x * t, az = dz + player.vel.z * t;
         o.a = Math.atan2(ax, az); o.v = d > 9 ? 6.7 - 1.9 * clamp((P.tired - 9) / 10, 0, 1) : d > 3.2 ? 5.2 : d > 1.4 ? 2.6 : 0;
         // varoitusmurina ennen lauman ensimmäistä hyökkäystä
-        if (!P.warned && d < 8 && d > 3) { P.warned = true; w.busy = 1.5; this.play(w, 'Snarl', 0.18); this.sfx.susimurina(1); }
+        if (!P.warned && d < 8 && d > 3) { P.warned = true; w.busy = 1.5; this.play(w, 'Snarl', 0.18); this.murise(w, 1); }
         return o;
       }
       const R = 5.2 + w.slot * 0.8, k = clamp((d - R) / 2.5, -1, 1);
@@ -246,6 +285,10 @@ export class WolfManager {
       const I = info.get(w.pack), P = w.pack;
       if (d > 105 || (d > 62 && (P.mood === 'flee' || P.age > 260))) { this.remove(i); continue; }
       if (w.howl > 0 && (w.howl -= dt) <= 0) { w.howl = 0; if (P.mood === 'roam') { w.busy = 4; this.play(w, 'Howl', 0.3); w.ulvo = this.sfx.ulvonta(clamp(1.1 - d / 95, 0.15, 1), w.slot); } }
+      if (w.hauN > 0) {
+        if (w.atk || w.reel || w.cur === 'Howl' || w.cur === 'Hit') w.hauN = 0;
+        else if ((w.hauT -= dt) <= 0) { w.hauN--; w.hauT = Math.random() < 0.22 ? rnd(0.75, 1.1) : rnd(0.36, 0.55); w.hauP = 0; this.sfx.haukku(clamp(1.1 - d / 75, 0.12, 1), w.slot); }
+      }
       if (P.mood !== 'roam' && w.cur === 'Howl') { w.busy = 0; w.ulvo?.(); w.ulvo = null; }   // ulvonta katkeaa, kun susi huomaa jotain
       w.busy -= dt; w.cd -= dt;
       const o = this.think(w, dt, player, I, fires);
@@ -294,7 +337,7 @@ export class WolfManager {
         }
         if (w.atk && K.t >= 1.22) { w.atk = null; w.busy = AUKKO[K.osui ? 0 : 1]; this.play(w, 'Idle', 0.25); w.cd = K.osui ? rnd(0.5, 1) : rnd(1.1, 2); w.back = w.busy + (K.osui ? rnd(0.4, 0.8) : rnd(0.8, 1.5)); w.dir = Math.random() < 0.5 ? 1 : -1; if (P.turn === w) { P.turn = null; P.wait = K.osui ? rnd(0.2, 0.7) : rnd(0.6, 1.5); } }
       } else if (P.mood === 'hunt' && P.turn === w && d < LOIKKA && w.busy <= 0 && w.cd <= 0 && Math.abs(wrap(Math.atan2(dx, dz) - w.facing)) < 0.7 && player.alive && game.state === 'play') {
-        w.atk = { t: 0, done: false }; this.play(w, 'Bite', 0.1); this.sfx.uhka('susi', 1);
+        w.atk = { t: 0, done: false }; w.mur?.(); w.mur = null; w.murT = 0; this.play(w, 'Bite', 0.1); this.sfx.uhka('susi', 1);
       }
 
       // askellaji todellisen vauhdin mukaan: tassut eivät luista
