@@ -9,6 +9,11 @@ Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytä
 - **Asetukset ja tauko:** sama ulkoasu kuin päävalikossa. Taustakuva tai peli näkyy koko ajan tekstin takana.
 - **Uusi tarina:** oma sivu, jolla annetaan maailman siemen. Jos tallennus on olemassa, sivu kertoo, mikä tarina poistuu, ja valmiiksi valittuna on Takaisin.
 - **Saavutukset:** uudet kuvakkeet punamullan väreissä.
+- **Reppu, kirstu, taidot, löydöt ja seidat:** sama ulkoasu kuin päävalikossa. Paneelit poistuivat, ja peli näkyy taustalla. Kirstun sisältö on nyt vasemmalla ja oma reppu oikealla.
+- **Rakennusvalikko:** palat neljässä sarakkeessa ja valitun palan tiedot oikealla. Asetukset ovat omalla rivillään palojen alla.
+- **Kartta:** ennallaan, mutta sulkeminen, näppäimet ja karttamerkin ikkuna ovat samaa tyyliä kuin muualla.
+- **Pelinäkymä:** paikka, päivä ja siunaukset ovat minikartan alla. Näppäinvihjeet ja rakentamisen tiedot erottuvat paremmin ruohoa vasten.
+- **Kuolema, voitto, riimut ja saavutusilmoitus:** sama ulkoasu kuin päävalikossa.
 
 ### Lisätty
 - **Tauko:** tauolta pääsee takaisin päävalikkoon. Peli tallentuu samalla, eikä aika kulu valikossa.

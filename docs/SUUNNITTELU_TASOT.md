@@ -212,14 +212,13 @@ Kuu on kalevalainen tulkinta: kultainen tai hopeinen, "kumottava" elävä kiekko
 ## Kartta, reppu ja rakennusvalikko: karsittu linja (v0.94.0)
 
 **Periaate:** esineet, kartta ja teksti ovat pääosassa, käyttöliittymä itse on lähes huomaamaton. Koristeellinen v0.93.0 (villavaate, pronssitangot, kehykset, riipukset) näytti halvalta juuri siksi, että jokainen reuna oli koristeltu.
-- **Paneeli** on tasainen tumma pinta, jossa on yhden pikselin reunaviiva ja viistetyt pikselikulmat. Ei kehyksiä, tankoja, nyörejä, helmoja eikä nauloja.
-- **Yksi korostusväri** (himmeä okra) kertoo vain valinnan: valittu välilehti, resepti, pala ja lokero. Päätoiminto on ruskea laatta. Muu on luunvaaleaa ja harmaata.
+- **Ei paneeleita (ohje 368).** Teksti ja esineet ovat suoraan pelikuvan päällä, ja kuva vain tummenee niiden alta. Säännöt ovat samat kuin päävalikossa, katso kohta Valikoiden tyyli.
+- **Yksi korostusväri** (tuli #FFC274) kertoo vain valinnan: osoitettu painike, resepti, pala ja lokero. Osoitetun painikkeen vieressä palaa liekki. Muu on luunvaaleaa.
 - **Elinvoima- ja kestävyyspalkit:** pelinäkymässä pidetään koristeelliset palkit ennallaan (pyöreä pronssisolki, kierukkanauha ja vinoneliöpääty), eikä niitä muuteta ilman käyttäjän pyyntöä. Repussa samat arvot näkyvät yksinkertaisina palkkeina.
-- **Koriste:** pieni himmeä hannunvaakuna repun ja valmistuksen jakoviivalla sekä isojen sivujen alareunassa. Uusia koristeita ei lisätä ilman syytä.
 - **Fontti** on sama kuin päävalikossa: Cinzel otsikoissa, välilehdissä, painikkeissa ja nimissä, EB Garamond leipätekstissä. Ei pikselikirjaimia.
 - **Kartta** on tarkka ja yksityiskohtainen, ja se pidetään sellaisena kuin versiossa 0.93.0: rypistynyt paperikäärö puukepeissä, vesiväriä ja mustetta, piirretyt puut, suot ja tunturit, monisakarainen kompassi. Paperin pitää olla rauhallinen, koska se kuultaa piirroksen läpi. Särmikäs low poly -paperi kokeiltiin, ja se sotki piirroksen. Vain fontti ja painikkeet ovat karsitun linjan mukaiset.
 - **Mittapiirros** on vaalealla tuohella. Seidat ovat särmikkäitä kiviä, joihin herätessä ilmestyy punamultamaalaus; nukkuva kivi on sammaleinen.
-- **Rakennuspalat** näkyvät 3D-malleina tai pikselipiirroksina. Kytkin "3D-näkymä" on palojen yläpuolella oikealla, ja valinta muistetaan.
+- **Rakennuspalat** näkyvät 3D-malleina tai pikselipiirroksina. Kytkin "3D-kuvat" on palojen alla, ja valinta muistetaan.
 - **Kuvien tyyli:** low poly ja pikselit tasapainossa. Muodot ovat karkeita ja särmikkäitä, ja jokainen tahko on yksi tasainen väri. Ei kohinaa, kiiltoja eikä liukuja.
 
 **Työtapa (samalla tavalla voi tehdä uusia osia):**
@@ -229,7 +228,7 @@ Kuu on kalevalainen tulkinta: kultainen tai hopeinen, "kumottava" elävä kiekko
 
 **Asettelu:** sama tieto näytetään vain kerran. Vasemmalla on resepti ja sen aineet, oikealla osoitetun esineen (tai reseptin tuotteen) tiedot. Pienellä ruudulla jätetään pois näppäinvihjeet ja pitkät kuvaukset.
 
-**Aiemmat ulkoasut** saa takaisin kansioista `arkisto/ui-vanha` (ennen v0.93.0) ja `arkisto/ui-093` (v0.93.0).
+**Aiemmat ulkoasut** saa takaisin kansioista `arkisto/ui-vanha` (ennen v0.93.0), `arkisto/ui-093` (v0.93.0) ja `arkisto/ui-102` (v0.102.0, tummat paneelit).
 
 ## Esineiden tyyli (v0.89.1)
 
@@ -301,7 +300,7 @@ Kuu on kalevalainen tulkinta: kultainen tai hopeinen, "kumottava" elävä kiekko
 - **Jekut (3–5 kohtaamista kohti):** käpyheitto (2 vahinkoa), selän taakse hiipiminen ja näpäytys kepillä (3 vahinkoa, seuraavilla kerroilla useimmiten vain nauru korvan juuressa), pinkaisu, piiloutuminen takaisin mättääksi, naurut. Katsottaessa hiipijä jähmettyy. Lopuksi se sukeltaa maan alle.
 - **Varastaminen:** maahan pudotettu esine 16–24 m sisällä houkuttelee sen. Se nappaa esineen ja juoksee karkuun. Osuma pudottaa saaliin. Jos se pääsee maan alle, tavara jää maahisten piiloon (tallentuu), ja seuraava maahinen kantaa sitä: mitään ei katoa lopullisesti.
 - **Kestävyys:** 40, yksi lyönti vie enintään 20. Kahdesta osumasta se saa tarpeekseen, pudottaa sieniä ja pakenee maan alle.
-- **Pudottaminen (Minecraftin tapaan):** Q pudottaa pikavalikon valitun esineen. Repussa Q pudottaa yhden osoittimen alta ja Shift + Q koko pinon, tai esine raahataan paneelien ohi maailman päälle, jolloin osoittimessa lukee ”Pudota maahan” (myös kädessä oleva osa pinosta). Esine lentää pienessä kaaressa, jää maahan omana mallinaan ja välähtää välillä. E poimii. Enintään 60 esinettä, tallentuvat peliin.
+- **Pudottaminen (Minecraftin tapaan):** Q pudottaa pikavalikon valitun esineen. Repussa Q pudottaa yhden osoittimen alta ja Shift + Q koko pinon, tai esine raahataan lokeroiden ohi maailman päälle, jolloin osoittimessa lukee ”Pudota maahan” (myös kädessä oleva osa pinosta). Esine lentää pienessä kaaressa, jää maahan omana mallinaan ja välähtää välillä. E poimii. Enintään 60 esinettä, tallentuvat peliin.
 
 ## Jänikset (ohje 288)
 - **Paikat:** lehto (enintään 8), niitty (7) ja satunnaisesti mäntymetsä (2). Aarnimetsään ne eivät ilmesty eivätkä mene edes paetessaan. Usein 1–3 yhdessä, enintään 12 pelaajan ympärillä.
@@ -457,7 +456,7 @@ Kuu on kalevalainen tulkinta: kultainen tai hopeinen, "kumottava" elävä kiekko
 - Kuva elää, mutta hahmo pysyy paikallaan: vesi, kasvit, tuli, savu, sade, pilvet ja kameran hidas liike riittävät.
 - Kun peliin tulee uusi olento tai paikka, siitä voi tehdä kohtauksen lisää: tiedosto `kohtaukset`-kansioon (hahmot luetellaan `S.hahmot`-listassa) ja rivi `src/valikko/kuvat.js`:n `KUVAT`-listaan.
 
-## Valikoiden tyyli (ohjeet 365-366)
+## Valikoiden tyyli (ohjeet 365-368)
 - Kuva näkyy läpi koko ajan, joka näkymässä. Ei paneeleita, kehyksiä eikä laatikoita: teksti on suoraan kuvan päällä, ja kuva vain tummenee tekstin alta.
 - Vähän asioita kerrallaan. Päävalikossa on vain kohdat ja tallennuksen päivä ja paikka. Muu tieto on omalla sivullaan.
 - Moderni osuus on asettelussa: yksi vasen linja, selvä kokojärjestys, tasainen rytmi ja paljon tilaa. Kotoisuus tulee kuvista, liekistä ja kivilogosta.
@@ -465,4 +464,8 @@ Kuu on kalevalainen tulkinta: kultainen tai hopeinen, "kumottava" elävä kiekko
 - Värit: luu #F1EADD (teksti), himmeä luu #C9C0B2 (toissijainen teksti) ja tuli #FFC274 (valinta). Muita korostusvärejä ei ole.
 - Fontit: Cinzel otsikoihin ja kohtiin, EB Garamond kaikkeen muuhun.
 - Valittu kohta: liekki viereen ja teksti lämpenee tulen puolelta. Asetuksissa valinnat ovat tekstiä, jonka alla on viiva, ja säätimet ohuita.
-- Uusi näkymä: metodi `Menu`-luokkaan (`valikko.js`), joka palauttaa otsikon, sisällön ja listan kohdat.
+- **Linjat ovat yhteiset kaikille näkymille, myös pelin sisällä.** Mitat ovat `:root`-muuttujina (`src/index.html`): vasen linja `--L` (124), ylälinja `--T` (104), alarivi `--B` (60) ja sarakkeet `--s2`, `--s3`, `--s4`, kaikki 1920 x 1080 -ruudun pikseleinä kerrottuna `--v`:llä. Kaikki teksti on tasattu vasempaan. Oikean reunan tieto (näppäinvihjeet, lukumäärät) päättyy saman levyiseen marginaaliin.
+- Alarivillä on vasemmalla aina paluu (Takaisin tai Sulje) ja oikealla näppäimet. Päätoiminto (Valmista, Rakenna, Ota kaikki) on oman sarakkeensa lopussa.
+- Pelin päällä olevan pienen tekstin varjo on `--hvarjo`, jotta se erottuu kirkkaasta ruohosta ja taivaasta.
+- Uusi pelin sisäinen näkymä: luokka `ui`, osat luokalla `osa`, otsikko `ots`, lokerot `kolo`, rivit `rivi()` (`src/valikko/rivi.js`) ja näppäimet `keyRow()` (`src/uiskin.js`).
+- Uusi näkymä päävalikkoon: metodi `Menu`-luokkaan (`valikko.js`), joka palauttaa otsikon, sisällön ja listan kohdat.

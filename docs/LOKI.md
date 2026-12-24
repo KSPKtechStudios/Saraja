@@ -2,6 +2,16 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
+## 2026-12-24 — Pelin näkymät päävalikon ulkoasuun (julkaisematon, ohjeet 367-368)
+- Yhteiset mitat ja värit ovat `:root`-muuttujina `src/index.html`:n alussa: vasen linja `--L`, ylälinja `--T`, alarivi `--B`, sarakkeet `--s2`, `--s3` ja `--s4`. Päävalikko, asetukset, tauko ja pelin näkymät käyttävät samoja.
+- Kirjainten vasen reuna on mitattu kirjain kerrallaan (`TYHJA`, `src/menu.js`), koska Cinzelissä esimerkiksi U:n edessä on enemmän tyhjää kuin A:n edessä. Otsikot ja painikkeet alkavat nyt silmin katsoen samalta linjalta.
+- `src/valikko/rivi.js` = yksittäinen painike, jonka viereen syttyy sama liekki kuin päävalikossa (Sulje, Valmista, Rakenna, Ota kaikki).
+- `src/uiskin.js`: näkymä on 480 x 270 yksikköä, ja yksikkö on tasan 4 x `--v`, joten pelin näkymät ja valikko osuvat samoille linjoille joka näytöllä.
+- Pelin mittarit väistyvät tauolla, kuollessa ja voittaessa.
+- Edellinen ulkoasu on kansiossa `arkisto/ui-102`. Paneelien kuvat poistuivat pelistä, ja `src/logo.js`:stä poistui kullattujen koristeiden piirto, jota mikään ei enää käyttänyt.
+- "Susien saarto": kuu siirrettiin alemmas, koska kuvan selite jäi sen päälle.
+- Testattu oikeassa pelissä näppäimillä ja hiirellä: valmistus, määrän valinta, siirrot, kirstu, välilehdet, rakennusvalikon kytkimet, karttamerkki, tauko ja asetukset (1920 x 1080, 2580 x 1080 ja 1280 x 960).
+
 ## 2026-12-24 — Päävalikon uusi ulkoasu (julkaisematon, ohjeet 365-366)
 - Ensimmäinen versio (React, Tailwind, savun reuna, tietopalkit) hylättiin: liian sekava, eikä kuva näkynyt sen läpi. Kirjastot ja JetBrains Mono poistettiin. Valikko on taas tavallista JavaScriptiä.
 - `src/valikko/valikko.js` = `Menu`-luokka ja näkymät (alku, uusi tarina, saavutukset, tekijät, hyvästi). `lista.js` = valintalista, jota käyttävät päävalikko ja tauko. `liekki.js` = valinnan pikseliliekki. `ikonit.js` = saavutusten 24 x 24 -kuvakkeet. `kuvat.js` = taustakuvien esitys. `maisema.js` = elävä kuva.

@@ -756,3 +756,8 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
      valikossa näkisi läpi koko ajan. Että teet oikeasti nyt laadukkaan, AAA-studiomaisen valikon: laadukas, moderni mutta kuitenkin kotoisa.
      Täydellinen modernin funktionalismin ja pikselisen kotoisuuden fuusio. Tuo tämänhetkinen on liian sekava." = ohjeen 365 pitkä määrittely
      (React, värit, fontit, viivat, savu, sivun Loitsut ja taidot) ei enää päde. Fontit ovat Cinzel ja EB Garamond, ja logo jää.
+367. "Vielä vähän sekava tuo menu, huomaan että kaikki tekstit ei ole linjassa ja jotkut jutut on vielä sekavaa. Parantele" = jokainen näkymä
+     alkaa samalta vasemmalta linjalta, sarakkeet ovat samoissa kohdissa ja alarivi on aina samalla korkeudella.
+368. "Ja muutenkin nyt on sellainen ongelma, että pelin sisäiset UI:t ei taida olla oikein linjassa tuon menun ulkoasun kanssa" = reppu, kirstu,
+     taidot, löydöt, seidat, rakennusvalikko, kartta, vihjeet, riimu, saavutus, kuolema ja voitto samoilla linjoilla, fonteilla ja väreillä kuin
+     päävalikko. Elinvoima- ja kestävyyspalkit sekä kartan piirros pysyvät ennallaan (aiemmat ohjeet).

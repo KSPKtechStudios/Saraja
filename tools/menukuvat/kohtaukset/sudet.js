@@ -12,5 +12,6 @@ for(const [a,s,n,t] of [[-3.9,1.25,'Snarl',.4],[-1.0,-4.4,'Walk',.3],[3.0,-4.75,
 S.valo('kohde',0x8fb0ff,1300,[x+ux*16-uz*3,H(x,z)+12,z+uz*16+ux*3],{K:[x,H(x,z)+.8,z],kulma:.55,d:60});
 S.kaista(P,[x+ux*60,0,z+uz*60],2.5,22); S.niita(P[0]+ux,P[2]+uz,2.4); S.niita(x,z,2); S.raivaa(i=>S.TYPES[i.type]?.tree&&Math.hypot(i.x-x,i.z-z)<17);
 S.hahmot=[g.wolves.list.map(w=>w.group),[g.player.model.root]]; S.linnunrata=0; S.eiPylvasta=1;
-S.taivas(s=>{ s.hemi.intensity*=1.5; s.uniforms.mPhase.value=.5; s.uniforms.top.value.setRGB(.008,.014,.042); s.uniforms.hor.value.setRGB(.035,.062,.13); s.fogColor.setRGB(.05,.08,.15); }); g.exposure=1.3; const K=p(0,-3.2); S.kamera(P,[K[0],H(x,z)+1.9,K[1]],50);
+// kuu on taivaalla hieman valon suuntaa alempana ja oikeammalla, jotta kuvan selite ei jää sen päälle
+S.taivas(s=>{ s.uniforms.sunDir.value.set(-0.9249,-0.2757,0.2620); s.hemi.intensity*=1.5; s.uniforms.mPhase.value=.5; s.uniforms.top.value.setRGB(.008,.014,.042); s.uniforms.hor.value.setRGB(.035,.062,.13); s.fogColor.setRGB(.05,.08,.15); }); g.exposure=1.3; const K=p(0,-3.2); S.kamera(P,[K[0],H(x,z)+1.9,K[1]],50);
 return {b,md,w:g.wolves.list.length};
