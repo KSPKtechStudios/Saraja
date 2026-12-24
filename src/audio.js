@@ -13,6 +13,7 @@ import iskutWav from '../assets/audio/nyrkki_iskut.wav';   // storegraphic / Pix
 import huitaisuWav from '../assets/audio/huitaisu.wav';     // Dragon Studio / Pixabay, "Simple Whoosh" (382724)
 import vasaraWav from '../assets/audio/vasara.wav';           // käyttäjän antamat vasarointi ja puun hajoaminen, leikattu: tools/leikkaa_rakennus.py
 import hajoaminenWav from '../assets/audio/hajoaminen.wav';
+import oviWav from '../assets/audio/ovi.wav';                 // käyttäjän antama ovi, leikattu: tools/leikkaa_ovi.py
 import karttaWav from '../assets/audio/kartta.wav';             // käyttäjän antamat paperiäänet, leikattu: tools/leikkaa_kartta.py
 import valmSahaMp3 from '../assets/audio/valmistus_saha.mp3'; // ja lopun vetoketju (leikattu kahtia, v0.36.0)
 
@@ -62,9 +63,9 @@ export class Sfx {
       this.tasot(0.001);
       this.out = this.tehV; this.muffled = false;
       this.ui = {};
-      for (const [k, bin] of [['naps', napsWav], ['vasara', vasaraWav], ['hajoaminen', hajoaminenWav], ['kartta', karttaWav], ['klikkaus', klikkausWav], ['asetus', asetusWav], ['saavutus', saavutusMp3], ['reppuAuki', reppuAukiMp3], ['reppuKiinni', reppuKiinniMp3], ['valmRasahdus', valmRasahdusMp3], ['valmSaha', valmSahaMp3], ['iskut', iskutWav], ['huitaisu', huitaisuWav]]) {
+      for (const [k, bin] of [['naps', napsWav], ['vasara', vasaraWav], ['hajoaminen', hajoaminenWav], ['kartta', karttaWav], ['ovi', oviWav], ['klikkaus', klikkausWav], ['asetus', asetusWav], ['saavutus', saavutusMp3], ['reppuAuki', reppuAukiMp3], ['reppuKiinni', reppuKiinniMp3], ['valmRasahdus', valmRasahdusMp3], ['valmSaha', valmSahaMp3], ['iskut', iskutWav], ['huitaisu', huitaisuWav]]) {
         this.ui[k] = this.ctx.decodeAudioData(bin.buffer.slice(bin.byteOffset, bin.byteOffset + bin.byteLength)).catch(() => null);
-        if (['iskut', 'huitaisu', 'vasara', 'hajoaminen', 'kartta'].includes(k)) this.ui[k].then((b) => { this[['vasara', 'hajoaminen', 'kartta'].includes(k) ? k + 'B' : k] = b; });   // valmiina heti osumahetkellä
+        if (['iskut', 'huitaisu', 'vasara', 'hajoaminen', 'kartta', 'ovi'].includes(k)) this.ui[k].then((b) => { this[['vasara', 'hajoaminen', 'kartta', 'ovi'].includes(k) ? k + 'B' : k] = b; });   // valmiina heti osumahetkellä
       }
     }
     if (this.ctx.state === 'suspended') this.ctx.resume();
@@ -268,6 +269,16 @@ export class Sfx {
     if (!this.ctx || !this.hajoaminenB) { this.chop(); return; }
     this.hajoaaI = 1 - (this.hajoaaI ?? ((Math.random() * 2) | 0));
     this.nayte(this.hajoaminenB, 0.96 + Math.random() * 0.1, 0.36 * v, this.hajoaaI * 1.3, 1.3, 400, 'peaking', (Math.random() - 0.5) * 4);
+  }
+  // Ovi: neljä avausta ja neljä sulkemista (1,1 s kukin), sama ei soi kahdesti peräkkäin. ohi (s) = kuinka pitkällä kääntyminen jo on,
+  // kun raollaan oleva ovi suljetaan: paukahdus osuu silti hetkeen, jolloin ovi on kiinni.
+  ovi(auki, ohi = 0) {
+    if (!this.ctx || !this.oviB) { this.chop(); return; }
+    const k = auki ? 'oviA' : 'oviS', i = this[k] = ((this[k] ?? (Math.random() * 4) | 0) + 1 + ((Math.random() * 3) | 0)) % 4;
+    const s = this.ctx.createBufferSource(), g = this.ctx.createGain(), t = this.ctx.currentTime, o = auki ? 0 : Math.min(0.42, ohi);
+    this.oviG?.gain.setTargetAtTime(0, t, 0.02); this.oviG = g;
+    s.buffer = this.oviB; s.playbackRate.value = 0.96 + Math.random() * 0.08; g.gain.value = 0.23 * (0.9 + Math.random() * 0.2);
+    s.connect(g); g.connect(this.out); s.start(t, (auki ? 0 : 4.4) + i * 1.1 + o, 1.1 - o);
   }
   stone() { if (this.nyrkki && this.lyonti('kivi')) return; this.noise(0.09, 2600, 2, 0.36); this.tone(900, 0.05, 'square', 0.035); }
   // tulenteko: vesi kuumalle kivelle sihisee höyrynä, ja kallio halkeaa ritisten ja paukahtaen
