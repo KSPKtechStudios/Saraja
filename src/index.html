@@ -18,22 +18,13 @@
   .ornament { height:8px; margin:10px auto; width:70%;
     background: repeating-linear-gradient(90deg, var(--red) 0 8px, transparent 8px 12px, #26386a 12px 16px, transparent 16px 20px); image-rendering:pixelated; }
 
-  /* Päävalikko: elävät taustakuvat + pikselivalikko oikealla */
-  #menu { position:fixed; inset:0; z-index:20; overflow:hidden; background:#05060a; }
-  #mbg, #mbg .slide, #mbg .shade { position:absolute; inset:0; }
+  /* Päävalikko (src/valikko): taustakuvat, savun reuna ja React-näkymä. Valikon muut tyylit tulevat Tailwindista (VALIKKO). */
+  #menu { position:fixed; inset:0; z-index:20; overflow:hidden; background:#0d110e; }
+  #mbg, #mbg .slide, #mui { position:absolute; inset:0; }
   #mbg .slide { background-size:cover; background-repeat:no-repeat; opacity:0; will-change:transform, opacity; transform-origin:50% 50%; }
-  #mbg .shade { z-index:3; pointer-events:none;
-    background: linear-gradient(to right, rgba(4,5,8,.86) 0%, rgba(4,5,8,.7) 28%, rgba(4,5,8,.24) 50%, rgba(4,5,8,0) 64%),
-                radial-gradient(ellipse at 60% 50%, rgba(0,0,0,0) 55%, rgba(0,0,0,.55) 100%),
-                linear-gradient(to bottom, rgba(0,0,0,.35), rgba(0,0,0,0) 16%, rgba(0,0,0,0) 82%, rgba(0,0,0,.45)); }
-  #menu .mpanel { position:absolute; z-index:4; left:5.5vw; top:50%; transform:translateY(-50%);
-    display:flex; flex-direction:column; align-items:flex-start; text-align:left; }
+  #msavu { position:absolute; left:0; top:0; pointer-events:none; }
+  #mbg { isolation:isolate; }
   #menu canvas { image-rendering:pixelated; image-rendering:crisp-edges; display:block; }
-  #mtitle canvas { filter: drop-shadow(0 8px 30px rgba(0,0,0,.65)); }
-  #menu, #bye { --cinzel:'Cinzel', 'Trajan Pro', 'Palatino Linotype', Palatino, Georgia, serif; --garamond:'EB Garamond', 'Palatino Linotype', Palatino, Georgia, serif; }
-  /* koristeviiva: lintu - kaksoislinja - vinoneliö - kaksoislinja - lintu, keskitetty logon kirjaimiin */
-  #menu .mrule { display:block; width:var(--lw, 320px); margin:calc(var(--ruletop, 0px) + clamp(6px, 1.3vh, 14px)) 0 clamp(14px, 3.2vh, 32px) var(--lx, 0); }
-  #menu .mrule canvas { display:block; }
   .mlist { display:flex; flex-direction:column; align-items:flex-start; gap:clamp(2px, 0.9vh, 10px); }
   /* painike: viiva - teksti - viiva; viivat ja hehku häivytetään esiin valittaessa */
   .pbtn { position:relative; display:grid; grid-template-columns:auto auto auto; align-items:center; column-gap:clamp(8px, 1.3vh, 14px);
@@ -71,29 +62,7 @@
     100% { opacity:0; transform:translate(var(--px, 2px), -2em); } }
   @media (prefers-reduced-motion: reduce) { .pbtn .emb { display:none; } }
   .pbtn:active { transform: translate(1px, 2px); }
-  /* kuvan nimi ja nippelitieto: pienenä oikeassa yläkulmassa, ei pomppaa silmille */
-  #mcap { position:absolute; z-index:4; right:clamp(14px, 3vw, 44px); top:clamp(12px, 3vh, 34px); max-width:min(30vw, 360px); text-align:right;
-    display:flex; flex-direction:column; align-items:flex-end; gap:3px; opacity:0; transform:translateY(-4px); transition:opacity 1.2s ease, transform 1.2s ease; pointer-events:none; }
-  #mcap.on { opacity:.88; transform:none; }
-  /* hento tumma varjo tekstin takana: luettava myös kirkkaan kuvan (aurinko, koivun kylki) päällä */
-  #mcap::before { content:''; position:absolute; inset:-60px -60px -190px -420px; z-index:-1; pointer-events:none;
-    background:radial-gradient(ellipse 100% 100% at 100% 0%, rgba(8,7,10,.74), rgba(8,7,10,.62) 30%, rgba(8,7,10,.36) 55%, rgba(8,7,10,.12) 80%, transparent); }
-  #mcap-name { font-family:var(--cinzel); font-weight:600; font-size:clamp(10px, 1.55vh, 14px); letter-spacing:.22em; text-transform:uppercase;
-    color:#d6a453; text-shadow:0 1px 2px #000, 0 0 10px rgba(0,0,0,.85); }
-  #mcap-tip { font-family:var(--garamond); font-style:italic; font-size:clamp(11px, 1.6vh, 15px);
-    line-height:1.35; color:#d3c9b2; text-shadow:0 1px 2px #000, 0 0 10px rgba(0,0,0,.9); }
-  /* saavutukset: lista valikossa */
-  .achhead { display:flex; align-items:baseline; gap:16px; margin:0 0 4px 4px; font-family:var(--cinzel); font-weight:600; font-size:clamp(11px, 1.6vh, 14px); letter-spacing:.2em; text-transform:uppercase; color:#b89a64; }
-  #btn-ach-reset { background:none; border:0; padding:0; cursor:pointer; font:inherit; font-size:.85em; color:#7a6c58; letter-spacing:.15em; text-transform:uppercase; }
-  #btn-ach-reset:hover { color:#d6a453; }
-  #achlist { display:flex; flex-direction:column; gap:10px; margin:6px 0 10px 4px; max-width:min(560px, 60vw); }
-  .achrow { display:flex; align-items:center; gap:14px; padding:10px 14px; background:linear-gradient(to right, rgba(10,8,6,.72), rgba(10,8,6,.2));
-    border-left:2px solid rgba(214,164,83,.35); }
-  .achrow .ai canvas, #ach .ach-icon canvas { display:block; image-rendering:pixelated; image-rendering:crisp-edges; }
-  .achrow .at { display:flex; flex-direction:column; gap:2px; }
-  .achrow b { font-family:var(--cinzel); font-weight:700; font-size:clamp(14px, 2.3vh, 20px); letter-spacing:.06em; color:#8a8070; }
-  .achrow.got b { color:#ffd88a; }
-  .achrow i { font-family:var(--garamond); font-style:italic; font-size:clamp(12px, 1.9vh, 16px); color:#bdb39c; }
+  #ach .ach-icon canvas { display:block; image-rendering:pixelated; image-rendering:crisp-edges; }
   /* saavutusilmoitus pelissä: liukuu ylhäältä */
   #ach { position:fixed; left:50%; top:12px; z-index:26; display:flex; align-items:center; gap:14px; padding:10px 22px 11px 14px; min-width:min(420px, 86vw);
     transform:translate(-50%, -140%); opacity:0; pointer-events:none;
@@ -109,15 +78,6 @@
   #ach .ach-desc { font-family:var(--garamond); font-style:italic; font-size:15px; color:#d3c9b2; }
   body.ach-on #info { opacity:0; }
   #info { transition:opacity .4s; }
-  #menu .intro { display:none; }
-  #menu .ver { position:absolute; z-index:4; right:16px; bottom:12px; font-family:var(--cinzel); font-weight:600; font-size:11px; color:#8a8070; letter-spacing:.2em; }
-  #bye { position:fixed; inset:0; z-index:40; background:#020203; display:flex; align-items:center; justify-content:center; animation: byein 1.4s ease-out; }
-  #bye .byebox { text-align:center; }
-  #byetitle { font-family:var(--cinzel); font-weight:700; font-size:clamp(24px, 5vh, 46px); letter-spacing:.1em; text-transform:uppercase; color:#ffd88a;
-    text-shadow:0 2px 3px #000, 0 0 18px rgba(255,150,50,.35); margin-bottom:14px; }
-  #bye p { color:#a8a090; margin-bottom:24px; font-family:var(--garamond); font-style:italic; font-size:19px; }
-  #bye .pbtn { margin:0 auto; }
-  @keyframes byein { from { opacity:0; } }
   .btn { font:inherit; font-weight:bold; font-size:17px; letter-spacing:.15em; text-transform:uppercase; color:var(--bone);
     background:#2a1e14; border:3px solid #6b5236; box-shadow:0 0 0 2px #050403, 4px 4px 0 #050403; padding:12px 26px; margin:6px; cursor:pointer; }
   .btn:hover { background:var(--red); border-color:#e0a070; }
@@ -456,8 +416,7 @@
     background:#1b1715; box-shadow:var(--ap) 0 0 #0c0706, calc(var(--ap) * 2) 0 0 #3b322b, calc(var(--ap) * 3) 0 0 #0c0706; }
   #aset:not(.hidden) .ap { animation:asetIn .2s ease-out; }
   @keyframes asetIn { from { transform:translateX(calc(var(--u) * -10)); opacity:0; } }
-  body.aset-auki #pause, body.aset-auki #menu .mpanel, body.aset-auki #mcap, body.aset-auki #menu .ver { visibility:hidden; }
-  body.aset-auki #menu #mbg .shade { opacity:.35; }
+  body.aset-auki #pause, body.aset-auki #mui { visibility:hidden; }
   /* mittarit siirtyvät paneelin viereen; esillä vain Peli-sivulla (kuvataajuus aina) */
   body.aset-auki #hud { left:var(--aset); right:0; width:auto; }
   body.aset-auki #hud > :not(#fps) { visibility:hidden; }
@@ -579,11 +538,9 @@
   body.touch #hb-name { bottom:52px; font-size:11px; }
   body.touch #prompt { top:auto; bottom:64px; font-size:12px; }
   body.touch .controls { display:none; }
-  #seed-input { font-family:var(--garamond); font-style:italic; font-size:16px; width:300px; max-width:80vw; margin:8px 0 4px 4px; padding:7px 10px; background:rgba(10,8,6,.62); color:#e6dcc4; border:0; border-bottom:1px solid rgba(214,164,83,.7); text-align:left; outline:none; }
-  #seed-input:focus { border-bottom-color:#ffd88a; background:rgba(10,8,6,.8); }
   .tcontrols { display:none; font-size:12px; margin:8px 0; color:#c8bfa8; }
   body.touch .tcontrols { display:block; }
-  @media (max-height: 500px) { body.touch #menu .inner { transform:scale(.8); } body.touch .intro { display:none; } }
+  @media (max-height: 500px) { body.touch #menu .inner { transform:scale(.8); } }
 /* Alkuvideo uuden maailman alussa: video häivytetään mustaan, hetki pimeyttä, sitten maailma häivyttyy esiin */
 #introvid { position: fixed; inset: 0; background: #000; z-index: 9000; opacity: 1; transition: opacity 2.6s ease-in-out; cursor: none; }
 #introvid.out { opacity: 0; pointer-events: none; }
@@ -620,6 +577,7 @@
 @keyframes spNear { 0%, 100% { opacity: .78; } 12% { opacity: .9; } 26% { opacity: .7; } 41% { opacity: .86; } 60% { opacity: .66; } 77% { opacity: .92; } 88% { opacity: .74; } }
 @keyframes spRise { 0% { transform: translate(0, 0); opacity: 0; } 6% { opacity: 1; } 60% { opacity: .85; } 100% { transform: translate(var(--dx), var(--dy)); opacity: 0; } }
 @keyframes spHot { 0% { opacity: 1; } 35% { opacity: 0; } 100% { opacity: 0; } }
+/*VALIKKO*/
 </style>
 </head>
 <body>
@@ -650,40 +608,9 @@
 
 <div id="rune" class="panel hidden"><h2></h2><div class="title"></div><pre></pre><div class="bless"></div></div>
 
-<div id="menu">
-  <div id="mbg"><div class="slide"></div><div class="slide"></div><div class="shade"></div></div>
-  <div id="mcap"><div id="mcap-name"></div><div id="mcap-tip"></div></div>
-  <div class="mpanel">
-    <div id="mtitle"></div>
-    <div class="mrule" id="mrule"></div>
-    <nav class="mlist" id="mmain">
-      <button class="pbtn" id="btn-play"></button>
-      <button class="pbtn" id="btn-opts"></button>
-      <button class="pbtn" id="btn-ach"></button>
-      <button class="pbtn" id="btn-credits"></button>
-      <button class="pbtn" id="btn-quit"></button>
-    </nav>
-    <nav class="mlist hidden" id="mplay">
-      <button class="pbtn" id="btn-continue"></button>
-      <button class="pbtn" id="btn-new"></button>
-      <input id="seed-input" placeholder="Siemen (tyhjä = satunnainen)" maxlength="24" autocomplete="off">
-      <button class="pbtn" id="btn-back"></button>
-    </nav>
-    <nav class="mlist hidden" id="mach">
-      <div class="achhead"><span id="achcount"></span><button id="btn-ach-reset" title="Testausta varten">Nollaa</button></div>
-      <div id="achlist"></div>
-      <button class="pbtn" id="btn-ach-back"></button>
-    </nav>
-    <p class="intro" id="intro"></p>
-  </div>
-  <div class="ver">versio 0.102.0</div>
-</div>
+<div id="menu"><div id="mbg"><div class="slide"></div><div class="slide"></div></div><canvas id="msavu"></canvas><div id="mui"></div></div>
+<div id="versio" hidden>versio 0.102.0</div>
 <div id="ach" class="hidden"><div class="ach-icon"></div><div class="ach-text"><div class="ach-k">Saavutus avattu</div><div class="ach-name"></div><div class="ach-desc"></div></div></div>
-<div id="bye" class="hidden">
-  <div class="byebox"><div id="byetitle"></div><p>Saraja jää odottamaan. Voit nyt sulkea välilehden.</p>
-  <button class="pbtn" id="btn-bye"></button></div>
-</div>
-
 <div id="pause" class="overlay hidden"><h2>Tauko</h2>
   <nav class="mlist"><button class="pbtn" id="btn-resume"></button><button class="pbtn" id="btn-settings"></button></nav>
   <p>Peli tallentuu automaattisesti selaimeen.</p></div>

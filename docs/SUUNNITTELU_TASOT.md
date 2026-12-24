@@ -452,6 +452,14 @@ Kuu on kalevalainen tulkinta: kultainen tai hopeinen, "kumottava" elävä kiekko
 
 ## Menukuvat (ohjeet 362-364)
 - Kuvat otetaan aina pelin sisältä (`tools/menukuvat`), ei kuvageneraattorilla. Poikkeus on latausruudun suokuva, joka jää.
-- Tapahtumat ovat kuvan oikealla puoliskolla. Vasen puoli on rauhallinen ja tumma, ja oikea yläkulma jää tekstille.
+- Tapahtumat ovat kuvan oikealla puoliskolla. Vasen 45 % jää valikon savun alle.
 - Yhdessä kuvassa on yksi selvä tapahtuma ja yksi vahva valonlähde (aurinko, soihtu, nuotio, salama, revontulet).
-- Kun peliin tulee uusi olento tai paikka, siitä voi tehdä kohtauksen lisää: tiedosto `kohtaukset`-kansioon ja rivi `src/menu.js`:n `SLIDES`-listaan.
+- Kun peliin tulee uusi olento tai paikka, siitä voi tehdä kohtauksen lisää: tiedosto `kohtaukset`-kansioon ja rivi `src/valikko/kuvat.js`:n `KUVAT`-listaan.
+
+## Päävalikon tyyli (ohje 365)
+- Värit: terva #0D110E, kuusi #141A16, luu #E6E1D6, sammal #7D857C, punamulta #D94E28 vain valinnalle, virva #5E8C8A vain pienille tilamerkeille. Ei kultaa eikä liukuvärejä.
+- Fontit: Cinzel otsikoihin ja valikon kohtiin, JetBrains Mono tietoihin, näppäimiin ja pikkukohtiin, EB Garamond vain loitsujen säkeisiin.
+- Valittu kohta: teksti luunväriseksi, punamultainen nuoli viereen ja 1 px viiva alle. Vaihto on heti valmis, ei häivytyksiä.
+- Tyhjään tilaan tulee oikeaa tietoa (tallennus, seidat, asetukset), ei koristetta.
+- Kuvakkeet: 24 x 24 pikseliä, yksi väri, aiheet kalliomaalauksista ja pelistä. Pikselin koko on sama kuin logossa.
+- Uusi näkymä: komponentti `Valikko.jsx`:ään, rivi `NAKYMAT`-listaan ja sen näppäimet `VIHJEET`-listaan. Alapalkissa mainitaan vain näppäimet, jotka tekevät sivulla jotain.

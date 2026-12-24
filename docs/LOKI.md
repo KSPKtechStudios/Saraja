@@ -2,13 +2,21 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
+## 2026-12-24 — Päävalikon uusi ulkoasu (julkaisematon, ohje 365)
+- `src/valikko/`: päävalikko on nyt React-koodia ja tyylit Tailwindia. `index.jsx` = `Menu`-luokka (tausta, äänet, yhteys peliin), `Valikko.jsx` = näkymät ja näppäimet, `savu.js` = savun reuna ja hiillos, `kuvat.js` = taustakuvien esitys, `ikonit.jsx` = 24 x 24 -kuvakkeet merkkiriveinä.
+- Kokoaminen: `tools/koonti.mjs` on yhteinen pelille ja kuvausstudiolle. Tailwindin luokat rajataan `#menu`-elementtiin eikä sen perusnollausta oteta mukaan, joten pelin muu käyttöliittymä ei muutu. Tiedosto kasvoi noin 270 kt (React ja JetBrains Mono).
+- Savu: neljä tasaista läpikuultavaa kerrosta, joiden rajat ovat kapeaa rasteria. Ensimmäinen versio oli pelkkää rasteria, ja se näytti vaalealla kuvalla kankaalta ja söi logon loppua. Piirto vie noin 2 ms kymmenen kertaa sekunnissa. Leveillä sivuilla savu siirtyy oikealle, ja asetusten ajaksi se väistyy.
+- Mitat ovat `--spacing`-yksikön kerrannaisia, joten valikko on samannäköinen 720p:stä 4K:hon. Tekstikoot ovat `@theme inline` -lohkossa: muuten ne lasketaan sivun juuressa eivätkä seuraa näyttöä.
+- Uusi tarina: jos tallennus on olemassa, valmiiksi valittuna on Takaisin, jotta vanha tarina ei katoa Enteriä naputtamalla. Siemen annetaan `game.start(false, siemen)`.
+- Tekijät-sivulla on nyt lisenssien vaatimat maininnat (peuran ja jäniksen mallit). Pelin tekijöiden nimet puuttuvat vielä.
+- Tauko ja asetusvalikko ovat edelleen vanhan ulkoasun väreissä.
+
 ## 2026-12-23 — Menukuvat pelin sisältä (julkaisematon, ohjeet 362-364)
 - `tools/menukuvat/`: kuvausstudio. `studio.js` avaa koko pelin ja lisää lavastuksen (`S`), `apurit.js` asettelee eläimet, asennot, valot ja sään, ja `kohtaukset/*.js` ovat valmiit kuvat. `node tools/menukuvat/kuvaa.mjs [nimi ...]` tekee kuvat uudestaan (noin 15 s kuvaa kohden).
 - Jokainen kohtaus kuvataan puhtaalta sivulta. Samalla sivulla peräkkäin otetuissa kuvissa edellisen myrsky näkyi seuraavan veden värissä.
 - Piirtoetäisyys on studiossa noin 900 m kameran suuntaan (pelissä enintään 340 m), joten metsä jatkuu horisonttiin asti. Peliin tämä ei vaikuta.
 - Kuvat piirretään 2560 x 1440 ja pienennetään 1920 x 1080:een. Tapahtumat ovat oikealla, koska valikko on vasemmalla.
 - Pirtin päätykolmiot ja nurkkien hirrenpäät on koottu pelin palkeista vain kuvaa varten: rakennusvalikossa ei ole päätypalaa.
-- Kuvan tiedon tausta on nyt nurkan pehmeä tummennus. Entinen soikio näkyi läikkänä vaalealla kuvalla.
 - Vanhat viisi kuvaa ja niiden lähteet ovat yhä `assets/menu`-kansiossa, mutta ne eivät ole enää pelissä mukana.
 
 ## 2026-12-23 — Asetusvalikko (v0.102.0, ohjeet 358-360)

@@ -1,0 +1,46 @@
+/* Päävalikon tyylit: Tailwind CSS (kootaan build.mjs:ssä, ks. tools/koonti.mjs). Luokat koskevat vain #menu-elementtiä, joten
+   pelin muu käyttöliittymä ei muutu. Kaikki mitat ovat --spacing-yksikön kerrannaisia (4 px, kun näyttö on 1920 x 1080). */
+@import "tailwindcss/theme.css";
+
+@theme {
+  --color-*: initial;
+  --color-terva: #0d110e;
+  --color-kuusi: #141a16;
+  --color-luu: #e6e1d6;
+  --color-sammal: #7d857c;
+  --color-punamulta: #d94e28;
+  --color-virva: #5e8c8a;
+  --color-viiva: #333b34;    /* hiusviiva: luunväriä tervan päällä */
+  --color-himmea: #4c544d;   /* ei valittavissa */
+
+  --font-*: initial;
+  --font-kivi: 'Cinzel', 'Trajan Pro', 'Palatino Linotype', Palatino, Georgia, serif;
+  --font-loitsu: 'EB Garamond', 'Palatino Linotype', Palatino, Georgia, serif;
+  --font-mono: 'JetBrains Mono', Consolas, 'DejaVu Sans Mono', monospace;
+
+  --animate-piirto: piirto .12s steps(6) both;
+  @keyframes piirto { from { transform: scaleX(0); } }
+}
+/* inline: koot lasketaan elementissä, jossa --spacing on #menu:n oma, eikä sivun juuressa */
+@theme inline {
+  --text-*: initial;
+  --text-pieni: max(11.5px, calc(var(--spacing) * 3.2));
+  --text-leipa: max(12.5px, calc(var(--spacing) * 3.6));
+  --text-sae: max(17px, calc(var(--spacing) * 5.75));
+  --text-ala: max(16px, calc(var(--spacing) * 5));
+  --text-kohta: max(20px, calc(var(--spacing) * 7.75));
+  --text-otsikko: max(24px, calc(var(--spacing) * 9.5));
+}
+
+#menu { --spacing: max(2.7px, min(.3704vh, .2084vw)); @tailwind utilities; }
+
+:where(#menu) :where(h1, h2, p, ul, ol, dl, dt, dd) { margin: 0; padding: 0; list-style: none; font: inherit; }
+:where(#menu) :where(button, input) { appearance: none; border: 0; border-radius: 0; background: none; padding: 0; margin: 0; font: inherit; letter-spacing: inherit; color: inherit; text-align: left; outline: none; }
+:where(#menu) :where(button:not(:disabled)) { cursor: pointer; }
+
+/* hehku nuolen ympärillä: kaksi voimakkuutta, ei häivytystä */
+#menu .hehku { opacity: .5; animation: hehku 1.4s steps(1) infinite; }
+@keyframes hehku { 0% { opacity: .5; } 45% { opacity: .25; } 60% { opacity: .42; } 75% { opacity: .2; } }
+/* lovetut kulmat: yhden taidepikselin askel */
+#menu .lovi { clip-path: polygon(var(--px) 0, calc(100% - var(--px)) 0, calc(100% - var(--px)) var(--px), 100% var(--px), 100% calc(100% - var(--px)), calc(100% - var(--px)) calc(100% - var(--px)), calc(100% - var(--px)) 100%, var(--px) 100%, var(--px) calc(100% - var(--px)), 0 calc(100% - var(--px)), 0 var(--px), var(--px) var(--px)); }
+@media (prefers-reduced-motion: reduce) { #menu .hehku, #menu .animate-piirto { animation: none; } }

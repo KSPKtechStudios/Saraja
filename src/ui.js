@@ -22,18 +22,6 @@ export class UI {
     this.invui = new InvUI(game);
     this.sel = 0;
     this.lastT = performance.now();
-    this.$('btn-continue').onclick = () => game.start(true);
-    const btnNew = this.$('btn-new');
-    btnNew.onclick = () => {
-      // Kaksivaiheinen vahvistus (confirm() ei toimi kaikissa upotuksissa)
-      if (game.hasSave() && !btnNew.dataset.armed) {
-        btnNew.dataset.armed = '1';
-        setLabel(btnNew, 'Korvaa tallennus?');
-        setTimeout(() => { delete btnNew.dataset.armed; setLabel(btnNew, 'Uusi peli'); }, 4000);
-        return;
-      }
-      game.start(false);
-    };
     this.$('pause').onclick = () => game.resume();
     this.$('btn-win').onclick = () => { this.$('win').classList.add('hidden'); game.resume(); };
     this.runeTimer = null;
@@ -56,10 +44,9 @@ export class UI {
     if (prop === 'width') el.style.width = val; else el[prop] = val;
   }
 
-  showMenu(hasSave) {
+  showMenu() {
     this.$('menu').classList.remove('hidden');
     this.$('hud').classList.add('hidden');
-    this.$('btn-continue').style.display = hasSave ? '' : 'none';
     this.g.menu?.setActive(true);
   }
   hideMenu() {

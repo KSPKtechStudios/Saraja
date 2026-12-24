@@ -32,7 +32,7 @@ import { UI, fxIcon } from './ui.js';
 import { MiniMap } from './minimap.js';
 import { Input } from './input.js';
 import { TouchControls } from './touch.js';
-import { GODS, INTRO, ITEM_NAMES } from './lore.js';
+import { GODS, ITEM_NAMES } from './lore.js';
 import { Inventory, ITEMS, WEAPONS, itemInfo } from './inventory.js';
 import { valtti } from './valtti.js';
 import { TYOKALUT, tylsa, teho } from './tyokalut.js';
@@ -73,7 +73,8 @@ import { wind, windState, grassPhase, updateTrail, trail, updateTrample, trample
 import { loadTreeModels } from './models.js';
 import { Weather } from './weather.js';
 import { DevTools } from './devtools.js';
-import { Menu, makeLogo } from './menu.js';
+import { Menu } from './valikko/index.jsx';
+import { makeLogo } from './logo.js';
 import latausKuva from '../assets/menu/lataus_suo.webp';
 import introMp4 from '../assets/video/intro.mp4';
 import { Achievements } from './achievements.js';
@@ -115,7 +116,6 @@ class Game {
     this.paused = false;
     this.camYaw = 0.6; this.camPitch = 0.35; this.camDist = 7; this.curDist = 7;
     this.effects = [];
-    document.getElementById('intro').textContent = INTRO;
     addEventListener('resize', () => this.resize());
     addEventListener('beforeunload', () => { if (this.state !== 'menu') this.save(); });
     this.sovella();
@@ -123,7 +123,7 @@ class Game {
 
     const save = this.loadSave();
     this.setupWorld(save ? save.seed : (Math.random() * 1e9) | 0, save);
-    this.ui.showMenu(!!save);
+    this.ui.showMenu();
     this.clock = new THREE.Clock();
     this.bootFrames = 0;
     this.renderer.setAnimationLoop(() => this.loop());
@@ -297,12 +297,12 @@ class Game {
     this.wasNight = this.sky.isNight;
   }
 
-  start(cont) {
+  // cont = jatka tallennuksesta; siemen = uuden maailman siemen (numero tai teksti, tyhjä = satunnainen)
+  start(cont, siemen = '') {
     this.sfx.init();
     if (!cont) {
       try { localStorage.removeItem(SAVE_KEY); } catch { /* ei tallennustilaa */ }
-      // Maailman siemen: valikon kentästä (numero tai teksti) tai satunnainen
-      const raw = (document.getElementById('seed-input')?.value || '').trim();
+      const raw = siemen.trim();
       let seed = (Math.random() * 1e9) | 0;
       if (raw) { seed = /^-?\d+$/.test(raw) ? parseInt(raw, 10) | 0 : [...raw].reduce((h, ch) => (Math.imul(h, 31) + ch.charCodeAt(0)) | 0, 7); }
       this.setupWorld(seed, null);

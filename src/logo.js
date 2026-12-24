@@ -101,7 +101,6 @@ export function stoneText(text, size) {
 // Koristeena maailmanluojalintu: muinaisen suomalaisen kalliomaalauksen tyylinen vesilintu (pitkä kaula, kaareva
 // selkä, jalat ja muna alla; Kalevalassa sotka munii maailmanmunan). Oma vektoripiirros käyttäjän esimerkkikuvan
 // mukaan, kullattuna. mirror = peilikuva (pää ulospäin oikealla puolella).
-let gid = 0;
 const BIRD = [
   'M36 82C38 64 56 58 67 68C77 80 79 112 79 150C79 186 81 214 94 225C101 231 110 232 120 232L206 232C214 232 218 229 215 225',
   'M99 222C104 198 124 181 156 181C186 181 206 199 213 224',
@@ -114,15 +113,6 @@ export function makeLogo(frac = 0.34, aspect = 1.8) {
   const probe = textMask('SARAJA', 40, 0.04);
   const tSize = Math.max(20, Math.min(260, Math.round(40 * (Math.min(innerWidth, innerHeight * aspect) * frac / px) / probe.W)));
   return place(stoneText('Saraja', tSize));
-}
-
-export function birdSvg(mirror = false) {
-  const id = 'lg' + (++gid);
-  const flip = mirror ? ' transform="translate(250 0) scale(-1 1)"' : '';
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="24 50 202 230"><defs><linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" y1="55" x2="0" y2="275">`
-    + '<stop offset="0" stop-color="#ffe9a8"/><stop offset=".55" stop-color="#e0a74e"/><stop offset="1" stop-color="#9a6228"/></linearGradient></defs>'
-    + `<g${flip}><g fill="none" stroke="url(#${id})" stroke-width="13" stroke-linecap="round" stroke-linejoin="round">${BIRD.map((d) => `<path d="${d}"/>`).join('')}</g>`
-    + `<ellipse cx="150" cy="246" rx="10" ry="6.5" fill="url(#${id})"/></g></svg>`;
 }
 
 // --- Pikselikoristeet -------------------------------------------------------------------------------------------
@@ -236,32 +226,6 @@ function greyOut(cv) {
 
 // Kopio kankaasta (välimuistin kuvaa ei saa liittää DOMiin useaan paikkaan)
 export function cloneCv(src) { const cv = document.createElement('canvas'); cv.width = src.width; cv.height = src.height; cv.getContext('2d').drawImage(src, 0, 0); return cv; }
-
-// Koristeviiva pikseleinä: lintu - kaksoislinja - vinoneliö - kaksoislinja - lintu, leveys W pikseliä.
-export function pixelRule(W, birdH) {
-  const L = pixelBird(birdH, false), R = pixelBird(birdH, true);
-  const H = L.cv.height, ly = L.body - 1;   // ylempi linja rungon kohdalla
-  const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
-  const c = cv.getContext('2d');
-  const gap = Math.max(2, Math.round(birdH / 7)), x0 = L.cv.width - 2 + gap, x1 = W - R.cv.width + 2 - gap, mid = Math.round(W / 2);
-  const dm = Math.max(3, Math.round(birdH / 6));          // vinoneliön säde
-  const line = (a, b) => {
-    for (let x = a; x < b; x++) {
-      c.fillStyle = OUTLINE; c.fillRect(x, ly - 1, 1, 1); c.fillRect(x, ly + 3, 1, 1);
-      c.fillStyle = (x + ly) % 9 === 0 ? GOLD[1] : GOLD[2]; c.fillRect(x, ly, 1, 1);
-      c.fillStyle = 'rgba(16,10,4,.7)'; c.fillRect(x, ly + 1, 1, 1);
-      c.fillStyle = GOLD[4]; c.fillRect(x, ly + 2, 1, 1);
-      c.fillStyle = 'rgba(0,0,0,.5)'; c.fillRect(x + 1, ly + 4, 1, 1);
-    }
-  };
-  line(x0, mid - dm - 2); line(mid + dm + 3, x1);
-  // vinoneliö: maski ja kultaus valolla vasemmalta ylhäältä
-  const n = dm * 2 + 1, m = new Uint8Array(n * n);
-  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) m[y * n + x] = Math.abs(x - dm) + Math.abs(y - dm) <= dm ? 1 : 0;
-  gild(m, n, n, cv, mid - dm, ly + 1 - dm, (x, y) => (x + y < n - 1 ? 1 : x + y === n - 1 ? 2 : 4));
-  c.drawImage(L.cv, 0, 0); c.drawImage(R.cv, W - R.cv.width, 0);
-  return { cv, line: ly };
-}
 
 // Painikkeen sivuviiva: kultaa, joka häipyy porrastetusti (järjestetty rasterointi) poispäin tekstistä.
 const dashCache = {};

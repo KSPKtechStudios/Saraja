@@ -4,7 +4,15 @@ Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytä
 
 ## [Julkaisematon]
 ### Muutettu
-- **Päävalikko:** kuusi uutta taustakuvaa, jotka on otettu pelin sisältä: Hirvi aamulla, Susien saarto, Hiisi aarnimetsässä, Maailmanpylväs, Ukon ilma ja Pirtti järven rannalla. Jokaisella on oma tietonsa oikeassa yläkulmassa. Latausruudun suokuva on ennallaan.
+- **Päävalikko:** kokonaan uusi ulkoasu. Tumma, savuava pinta hajoaa taustakuvan päälle pikseleinä, ja valittu kohta erottuu punamultaisesta nuolesta ja viivasta. Kullatut koristeet poistuivat, ja kivilogo jäi.
+- **Valikon tiedot:** valitun kohdan alla näkyy, mitä se sisältää: tallennuksen päivä, paikka, elinvoima ja herätetyt seidat, tai esimerkiksi grafiikan taso.
+- **Uusi tarina:** oma sivu, jolla annetaan maailman siemen. Jos tallennus on olemassa, sivu kertoo, mikä tarina poistuu, ja valmiiksi valittuna on Takaisin.
+- **Taustakuvat:** kuusi uutta kuvaa, jotka on otettu pelin sisältä: Hirvi aamulla, Susien saarto, Hiisi aarnimetsässä, Maailmanpylväs, Ukon ilma ja Pirtti järven rannalla. Kuvan tiedot ovat alapalkissa. Latausruudun suokuva on ennallaan.
+
+### Lisätty
+- **Loitsut ja taidot:** päävalikon sivu, jolla näkyvät viiden seidan jumalat. Herätetyn seidan loitsun ja taidon voi lukea sieltä.
+- **Tekijät:** sivu, jolla mainitaan mallien, äänten ja fonttien tekijät.
+- **Näppäimet:** valikkoa voi käyttää kokonaan näppäimistöllä, ja kulloinkin toimivat näppäimet näkyvät alareunassa.
 
 ## [0.102.0] — 2026-12-23
 ### Lisätty

@@ -745,3 +745,10 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
      joka jää. Kaikki viisi päävalikon kuvaa korvataan.
 364. "Pystyykö studiossa manipuloimaan peliä niin, että piirtoetäisyys olisi kauemmaksi, ettei horisontti tökkää? Ei kai se haittaa,
      vaikka peli hidastuisi, kun se on vain studio?" = noin 900 m, vain studiossa.
+365. "Voisiko päävalikon käyttöliittymääkin modernisoida? Pidän kyllä tuosta fontista, ja hennon pixel art -viehätyksen tulee säilyä, mutta muuten
+     voisiko tehdä hienommaksi? Tällä hetkellä se on aika tyhjä, eivätkä kultaiset koristeet nyt oikein sovi. Pistä taas parastasi." Mukana tarkka ohje:
+     React ja Tailwind CSS; muinaissuomalainen ja Valheim-henkinen tunnelma, mutta moderni ja ilmava; ei pyöristettyjä kortteja, kiiltäviä nappeja,
+     liukuvärejä, neonia, kivitauluja, geneerisiä fontteja eikä emojeja; värit #0D110E, #141A16, #E6E1D6, #7D857C, #D94E28 ja #5E8C8A; Cinzel ja
+     JetBrains Mono; 16 x 16 tai 24 x 24 pikselin yksiväriset SVG-ikonit; 1 px hiusviivat ja salmiakki; muutama leijuva hiillospikseli; kohdat Jatka
+     matkaa, Uusi tarina, Loitsut ja taidot, Asetukset ja Poistu; valittuna luunvalkoinen teksti, punamultainen nuoli ja 1 px viiva ilman
+     häivytyksiä; nuolinäppäimet, W/S, Enter ja Esc, jotka merkitään alareunaan.
