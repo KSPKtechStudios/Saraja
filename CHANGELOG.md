@@ -2,7 +2,7 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
-## [Julkaisematon]
+## [0.112.0] — 2026-12-25
 ### Lisätty
 - **Koneet:** rakennusvalikossa on uusi osasto Mekaniikka. Siinä ovat köysi, väkipyörä, vipu, astinlauta, kivikori, salpa, nostoportti ja pudotustukki.
 - **Painot:** koneet vetävät toisiaan köydellä, ja raskaampi puoli voittaa. Porttiin, koriin ja astinlautaan voi lisätä kiviä.

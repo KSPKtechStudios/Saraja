@@ -2,7 +2,7 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
-## 2026-12-24 — Rakentaminen uusiksi ja ensimmäiset koneet (julkaisematta, ohjeet 446-449)
+## 2026-12-24 — Rakentaminen uusiksi ja ensimmäiset koneet (v0.112.0, ohjeet 446-449)
 - **Kiinnittyminen (`src/liitos.js`):** ruudukko poistui. Jokainen pala ehdottaa liitoskohtia omasta paikastaan ja suunnastaan, ja paras valitaan tähtäyksen mukaan. Lattian samaan tasoon osuminen: tasaisella ja loivalla 100 %, rinteessä 95 % (ennen 0-5 %).
 - **Koneet:** `src/koneverkko.js` laskee köysiverkon tasapainon (suurin yhteisvoima, saman köyden laitteista vain yksi vetää), `src/koneet.js` hoitaa laitteet, köydet, HUD-rivin ja tallennuksen, `src/konemallit.js` mallit. Köysi maksaa yhden tuohen ja yltää 12 metriä.
 - **Koneiden puu (`src/konepuu.js`, ohje 449):** yhdeksän puulajia yhdessä kartassa: honka, leppä, vaalea, paju, harmaa, terva, koivu tuohineen, sammalkuusi ja punamulta. Mallit rakennettiin uusiksi, ja väkipyörä pyörii köyden mukana. `riuku()` ei enää kierrä pystypuuta.

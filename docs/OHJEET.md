@@ -867,3 +867,4 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
 447. "Hmm tuo kieltämättä kuulostaa hyvältä tuo kävelevä talo, mut mä oon enemmänkin tällee vähä insinöörisieluna nii täpinöissäni kaikista noista vehkeistä mitkä mahdollistaisi tollasia minecragt redstone tyylisiä juttuja."
 448. "joo sopii, aloita rakentamisen korjaamisesta ja jatka siitä koneisiin. Koneille oma kategoria,  itseasiassa ne vois järjestellä siellä rakennusvalikossa nyt sillai että rakennuspalat tsi mitkä lie, sitte olis kaikki tollaset niinku arkut, sängyt, nuotio, työstöpisteet, ja sit olis mekaniikka"
 449. "Voitko parannella noita mekaniikkaosien malleja vähä. Mää nyt haluaisin että vaikka esim tuo puumateriaalin ulkonäkö ja väri voisi vähä vaihdella ku kaikki nuo näyttää nyt keskenään aivan samalta. Ylipäätään parantele vähän malleja"
+450. "julakise"
