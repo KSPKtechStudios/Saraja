@@ -115,6 +115,7 @@
   /* biomi, päivä ja siunaukset keskitettynä minikartan alle (minimap.js antaa kohdan) */
   #info { position:absolute; right:14px; top:var(--mm-ala, 16px); width:var(--mm-lev, 160px); display:flex; flex-direction:column; align-items:center; color:var(--luu); text-shadow:var(--hvarjo); white-space:nowrap; }
   #info b { font:600 calc(var(--hv) * 20)/1.15 var(--kivi); }
+  #info b { transition:opacity .5s ease; } #info b.vaihtuu { opacity:0; }
   #info > span { font:600 calc(var(--hv) * 15)/1.15 var(--kivi); opacity:.78; margin-top:calc(var(--hv) * 4); }
   #blessings span { font:600 calc(var(--hv) * 19)/1.25 var(--kirja); }
   #blessings { display:grid; gap:calc(var(--hv) * 3); margin-top:calc(var(--hv) * 12); } #blessings span { display:flex; align-items:center; gap:calc(var(--hv) * 9); } #blessings i { width:calc(var(--px) * 3); height:calc(var(--px) * 3); background:var(--c); box-shadow:0 0 0 1px rgba(0,0,0,.5); }

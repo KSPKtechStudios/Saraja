@@ -1,4 +1,4 @@
-// Eläimet: hirvi ja peura (metsäpeura) havu- ja aarnimetsissä.
+// Eläimet: hirvi ja peura (metsäpeura) metsissä ja koivulehdoissa, peuroja toisinaan myös niityillä (ohje 465).
 // Mallit tehdään Blenderissä (tools/blender/make_animals.py): sileä skin-modifier-vartalo, luuranko, pikselitekstuuri.
 // Liike on proseduraalista: askellajit (käynti, ravi, laukka) jalkojen IK:lla (gait.js), eleet, pään liikkeet ja
 // osumareaktiot (eleet.js). Osumasta eläin joutuu paniikkiin (a.panic) ja koko lauma hajoaa pakoon.
@@ -17,6 +17,7 @@ import { floatDamage } from './plates.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import * as SkeletonUtils from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { BIOME } from './terrain.js';
+import { hash2 } from './noise.js';
 import { windState } from './materials.js';
 import { buildLegRig, animateIK } from './gait.js';
 import { initLife, makeSprig, calm, planLife, bodyPose, headPose, stopAct, updateShakes, hitReact } from './eleet.js';
@@ -31,7 +32,7 @@ export const SPECIES = {
     // Peura: kevyempi, pakenee laukaten ja välillä loikaten (bound = loikkien väli s). cry = parkaisu osumasta (audio.js)
     name: 'Hirvi', cry: 'hirviparka', glb: hirviGlb, herd: [1, 2], scale: [1.25, 1.42], walk: 0.95, trot: 4.2, flee: 5.6, cruise: 4.3, hp: 165, loot: { raakaliha: 5, nahka: 2, luu: 2 }, rare: { sarvi: [2, 0.38] },
     legLen: 1.32, r: 0.55, half: 0.95, labelY: 2.45, plateY: 1.6, sight: 44, hear: 1.0, smell: 70, fleeDist: 24, run: [70, 170], turn: 1.7, zig: 0.08, antler: 0.55,
-    weight: 0.45,
+    weight: 0.45, jaksaa: 22, moka: [6, 12],   // jaksaa = täyteen väsymykseen (s pakoa), moka = pakovirheiden väli (s)
     // jalkojen IK-askellajit (gait.js); pituudet mallin yksiköissä (lavan korkeus 1,32), kulmat radiaaneina.
     // Luvut [käynti, ravi, laukka]. k = mitat hirveen verrattuna, galF = laukan askeltiheys (vain laukkaavilla), low = kehon lisäpainuma.
     // tip = sorkan kärki vuohisesta Blender-solmuina ja säären pituus solmuina.
@@ -45,7 +46,7 @@ export const SPECIES = {
   peura: {
     name: 'Peura', cry: 'peuraparka', glb: peuraGlb, herd: [2, 4], scale: [0.88, 1.06], walk: 0.9, trot: 3.2, flee: 7.4, cruise: 5.0, bound: [1.6, 3.4], hp: 82, loot: { raakaliha: 3, nahka: 1, luu: 1 },
     legLen: 0.8, r: 0.38, half: 0.62, labelY: 1.62, plateY: 1.15, sight: 52, hear: 1.25, smell: 50, fleeDist: 32, run: [40, 110], turn: 3.0, zig: 0.4, antler: 0.85,
-    weight: 0.55,
+    weight: 0.55, jaksaa: 40, moka: [12, 24],
     ik: {
       tip: { f: [0.06, -0.065, 0.2402], b: [0.06, -0.065, 0.2828] }, k: 0.6, galF: 2.8,
       walkF: 1.1, trotF: 2.24, duty: [0.65, 0.4, 0.36, 0.22], crouch: 0.085, low: [0.015, 0.024, 0.07],
@@ -120,11 +121,23 @@ export class AnimalManager {
     for (const s of this.shakes.values()) s.fx = s.fz = 0;
   }
 
-  okSpot(x, z) {
+  okSpot(x, z, kind = 'peura') {
     const T = this.T, h = T.height(x, z);
     if (h < 0.6) return false;
     const b = T.biome(x, z, h);
-    return (b === BIOME.HAVU || b === BIOME.AARNI || b === BIOME.VAARA) && T.startArea(x, z) < 0.05;
+    const alku = T.startArea(x, z);
+    if (b === BIOME.HAVU || b === BIOME.AARNI || b === BIOME.VAARA || b === BIOME.LEHTO) return alku < 0.05;
+    return b === BIOME.NIITTY && kind === 'peura' && alku < 0.7;   // niityllä vain peuroja, ei aivan aloituspaikalla
+  }
+
+  // Mikä lauma paikkaan syntyy (tai null): metsässä hirviä 45 %, koivulehdossa 25 %. Niityllä peuralauma käy vain osana
+  // päivistä ja paikoista (arvotaan 240 m ruudulle päivää kohti), ja niitä on kerrallaan yksi.
+  laji(x, z, paiva) {
+    if (!this.okSpot(x, z)) return null;
+    const b = this.T.biome(x, z), kpl = (q) => { let n = 0; for (const a of this.list) if (!a.dead && this.T.biome(a.pos.x, a.pos.z) === q) n++; return n; };
+    if (b === BIOME.NIITTY) return hash2(Math.floor(x / 240), Math.floor(z / 240), this.world.seed + 4650 + paiva) < 0.3 && !kpl(b) ? 'peura' : null;
+    if (b === BIOME.LEHTO) return kpl(b) > 5 ? null : Math.random() < 0.25 ? 'hirvi' : 'peura';
+    return Math.random() < SPECIES.hirvi.weight ? 'hirvi' : 'peura';
   }
 
   spawnHerd(kind, x, z) {
@@ -133,7 +146,7 @@ export class AnimalManager {
     let lead = null;
     for (let i = 0; i < n; i++) {
       const px = x + (i ? rnd(-5, 5) : 0), pz = z + (i ? rnd(-5, 5) : 0);
-      if (!this.okSpot(px, pz)) continue;
+      if (!this.okSpot(px, pz, kind)) continue;
       const m = makeAnimal(kind);
       const s = rnd(S.scale[0], S.scale[1]) * (i && Math.random() < 0.4 ? 0.85 : 1);
       const male = Math.random() < S.antler;
@@ -169,8 +182,9 @@ export class AnimalManager {
         for (let tries = 0; tries < 6; tries++) {
           const ang = Math.random() * Math.PI * 2, d = rnd(70, 130);
           const x = player.pos.x + Math.cos(ang) * d, z = player.pos.z + Math.sin(ang) * d;
-          if (!this.okSpot(x, z)) continue;
-          this.spawnHerd(Math.random() < SPECIES.hirvi.weight ? 'hirvi' : 'peura', x, z);
+          const laji = this.laji(x, z, game?.sky?.day || 0);
+          if (!laji) continue;
+          this.spawnHerd(laji, x, z);
           break;
         }
       }
@@ -291,13 +305,22 @@ export class AnimalManager {
     a.fleeT += dt;
     a.ran += a.speed * dt;
     const panic = a.panic > 0, lame = 1 - 0.25 * (a.limp?.k || 0);      // haavoittunut ontuu eikä jaksa täyttä vauhtia
-    if (panic) a.tgtSpeed = S.flee * 1.08 * a.spd; else if (a.fleeT > a.burst) a.tgtSpeed = S.cruise * a.spd * lame;
+    a.vasy = Math.min(1, (a.vasy || 0) + dt / S.jaksaa);                 // pitkä pako väsyttää, lepo palauttaa (move)
+    const vire = 1 - 0.4 * a.vasy;
+    if (panic) a.tgtSpeed = S.flee * 1.08 * a.spd * (1 - 0.3 * a.vasy); else if (a.fleeT > a.burst) a.tgtSpeed = S.cruise * a.spd * lame * vire;
     if ((a.planT -= dt) <= 0) {
       a.planT = panic ? rnd(0.35, 0.9) : rnd(0.8, 1.5); a.fleeBase = this.planFlee(a, src);
       if (panic) a.fleeBase += rnd(-0.75, 0.75);                          // paniikissa sinne tänne, mutta aina poispäin
     }
     a.zigP += dt * rnd(1.8, 2.6) * (panic ? 1.6 : 1);
     a.fleeDir = a.fleeBase + Math.sin(a.zigP) * (panic ? Math.max(0.3, S.zig * 1.3) : S.zig);
+    // Mokat (ohje 466): kompastuu tai pysähtyy vilkaisemaan taakse, vaikka uhka on yhä kannoilla
+    if (a.moka) { if ((a.moka.t -= dt) <= 0) a.moka = null; else a.tgtSpeed *= a.moka.v; }
+    else if (a.fleeT > 3 && (a.mokaT -= dt) <= 0) {
+      a.mokaT = rnd(...S.moka);
+      if (Math.random() < 0.6) { a.moka = { t: 1.1, v: 0.25 }; a.stum = { t: 0, dur: 1.1 }; a.leap = null; }
+      else a.moka = { t: rnd(1.2, 2), v: 0.05 };
+    }
     const far = !panic && a.ran > a.runDist || (d > 75 && a.fleeT > 4);
     if (far && !(threat && approaching && d < S.fleeDist * 1.4)) {
       a.tgtSpeed = Math.min(a.tgtSpeed, S.walk * 1.2);
@@ -398,7 +421,7 @@ export class AnimalManager {
   }
 
   bolt(a) {
-    a.state = 'flee'; a.fleeT = 0; a.ran = 0; a.planT = rnd(0.8, 1.5); a.zigP = Math.random() * 6;
+    a.state = 'flee'; a.fleeT = 0; a.ran = 0; a.moka = null; a.mokaT = rnd(...a.S.moka); a.planT = rnd(0.8, 1.5); a.zigP = Math.random() * 6;
     a.spd = rnd(0.9, 1.05); a.burst = rnd(1.5, 2.5);
     a.tgtSpeed = a.S.flee * a.spd;
     if (a.S.bound) a.boundT = rnd(0.6, 1.4);
@@ -420,7 +443,7 @@ export class AnimalManager {
         const d = away ? rnd(20, 35) : rnd(6, 22);
         x = a.pos.x + Math.sin(ang) * d; z = a.pos.z + Math.cos(ang) * d;
       }
-      if (this.okSpot(x, z) || away) { a.target = { x, z }; a.tgtSpeed = a.S.walk * rnd(0.85, 1.1); return; }
+      if (this.okSpot(x, z, a.kind) || away) { a.target = { x, z }; a.tgtSpeed = a.S.walk * rnd(0.85, 1.1); return; }
     }
     a.target = null; a.state = 'graze'; a.t = rnd(3, 6); a.tgtSpeed = 0;
   }
@@ -479,6 +502,7 @@ export class AnimalManager {
     // Kävellessä reitti kaartelee hieman (eläin ei kulje viivasuoraan).
     if (a.state === 'walk' && !a.leaving && !(a.plan && a.tgtSpeed < a.S.walk * 0.98)) want += Math.sin(performance.now() * 0.00031 + a.herd * 2.1 + a.s * 9) * 0.16;
     const flee = a.state === 'flee';
+    if (!flee && a.vasy > 0) a.vasy = Math.max(0, a.vasy - dt / 40);
     const pn = flee && a.panic > 0, maxRate = flee ? S.turn * (pn ? 1.7 : 1) : 1.3, err = wrap(want - a.facing);
     const desired = Math.max(-maxRate, Math.min(maxRate, err * (flee ? 3.2 : 2.2)));
     const yAcc = (pn ? 15 : flee ? 7 : 2.6) * dt;

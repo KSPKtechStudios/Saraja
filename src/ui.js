@@ -123,7 +123,17 @@ export class UI {
     this.set(el, 'innerHTML', text || '');
     el.style.display = text ? '' : 'none';
   }
-  info(paikka, aika) { const [b, s] = this.$('info').children; if (b.textContent !== paikka) b.textContent = paikka; if (s.textContent !== aika) s.textContent = aika; }
+  info(paikka, aika) {   // paikan nimi häipyy ja uusi nousee tilalle, kun uudessa paikassa on oltu hetki (ohje 464)
+    const [b, s] = this.$('info').children, T = performance.now();
+    if (!b.textContent) { b.textContent = paikka; this.paikka = paikka; }
+    if (paikka === this.paikka) this.paikkaT = 0;
+    else if (paikka !== this.paikkaU || !this.paikkaT) { this.paikkaU = paikka; this.paikkaT = T; }
+    else if (T - this.paikkaT > 700) {
+      this.paikka = paikka; this.paikkaT = 0; b.classList.add('vaihtuu'); clearTimeout(this.paikkaA);
+      this.paikkaA = setTimeout(() => { b.textContent = this.paikka; b.classList.remove('vaihtuu'); }, 520);
+    }
+    if (s.textContent !== aika) s.textContent = aika;
+  }
   // Näppäinvihjeet: [[toiminto, näppäin]]. Uudet rivit ponnahtavat esiin; DOM päivitetään vain muuttuessa.
   keyHints(list) {
     const key = list.map((r) => r.join(':')).join('|');

@@ -182,6 +182,12 @@ export class Terrain {
     const n = this.nDetail(x * 0.01 + 5, z * 0.01 - 9);
     return n > (this.lakeMask(x, z) > 0.2 ? -0.1 : 0.45);
   }
+  // hiekkarannan osuus maan värissä (0-1): liukuu rannan päissä, 0,5 on isBeachin raja
+  ranta(x, z) {
+    if (Math.hypot(x, z) > WORLD_RADIUS * 0.74) return this.river(x, z).near < 0.3 ? 1 : 0;
+    const n = this.nDetail(x * 0.01 + 5, z * 0.01 - 9), raja = this.lakeMask(x, z) > 0.2 ? -0.1 : 0.45;
+    return n < raja - 0.07 ? 0 : smooth(raja - 0.07, raja + 0.07, n) * smooth(0.45, 0.15, this.river(x, z).near);
+  }
   // Joet: kohinan nollakohta piirtää pitkiä mutkittelevia linjoja; etäisyys linjaan metreinä = |n| / |∇n|.
   // Joki kapenee puroksi ja loppuu ylängöllä, vaaroilla ja osalla linjoista (oma maski) -> lähteet ja latvapurot.
   river(x, z, base) {

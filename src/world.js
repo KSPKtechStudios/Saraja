@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { Terrain, BIOME, smooth, WATER_LEVEL } from './terrain.js';
 import { Caves } from './caves.js';
 import { Terrain1 } from './terrain1.js';
+import { Reuna, MAA, NB } from './reuna.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { hash2, makeRng } from './noise.js';
 import * as M from './models.js';
@@ -124,10 +125,7 @@ const COL = {
 };
 
 // Pinnan väri (palautetaan out-parametrissa) ja tekstuurien sekoituspainot [ruoho, kivi, maa]
-export function surface(T, x, z, h, ny, out) {
-  const b = T.biome(x, z, h);
-  const n1 = T.nDetail(x * 0.045, z * 0.045) * 0.5 + 0.5;
-  const n2 = T.nDetail(x * 0.19 + 31, z * 0.19) * 0.5 + 0.5;
+function pinta(T, b, x, z, h, n1, n2, out) {   // yhden biomin väri ja painot
   let g = 1, r = 0, s = 0, snow = false;
   if (h < 0.2 && b === BIOME.SUO) {
     out.copy(COL.wetPeat).lerp(COL.sphGreen, smooth(-0.1, 0.2, h) * 0.35); g = 0.8; s = 0.2;   // suolammen ranta: märkä turve, ei vaaleaa hiekkaa
@@ -159,8 +157,30 @@ export function surface(T, x, z, h, ny, out) {
   } else {
     out.copy(COL.grass).lerp(COL.grass2, n1 * 0.8).lerp(COL.dry, smooth(0.7, 0.95, n2) * 0.5);
   }
-  if (h > 0.3 && !(b === BIOME.SUO && h < 1.5)) {   // matalalla suolla jyrkät reunat (lammen rannat) eivät ole kalliota
-    const rw = smooth(0.84, 0.66, ny) * (snow ? 0.6 : 1);
+  return [g, r, s, snow];
+}
+const _pc = new THREE.Color();
+export function surface(T, x, z, h, ny, out) {
+  const b = T.biome(x, z, h);
+  const n1 = T.nDetail(x * 0.045, z * 0.045) * 0.5 + 0.5;
+  const n2 = T.nDetail(x * 0.19 + 31, z * 0.19) * 0.5 + 0.5;
+  let g = 0, r = 0, s = 0, snow = false, suo = b === BIOME.SUO ? 1 : 0;
+  if (T.reuna && (MAA.has(b) || b === BIOME.RANTA)) {   // biomien värit liukuvat toisiinsa (reuna.js)
+    const o = T.reuna.osuudet(x, z); let tot = 0; suo = o[BIOME.SUO];
+    out.setRGB(0, 0, 0);
+    for (let k = 0; k < NB; k++) {
+      const w = o[k]; if (w < 0.02) continue;
+      const q = pinta(T, k, x, z, h, n1, n2, _pc);
+      out.r += _pc.r * w; out.g += _pc.g * w; out.b += _pc.b * w; g += q[0] * w; r += q[1] * w; s += q[2] * w; tot += w;
+    }
+    out.multiplyScalar(1 / tot); g /= tot; r /= tot; s /= tot;
+    if (h >= 0.2 && h < 1.4) {   // hiekkarannan päät liukuvat maahan samoin kuin yläreuna
+      const v = (T.ranta ? T.ranta(x, z) : b === BIOME.RANTA ? 1 : 0) * (1 - suo) * (1 - smooth(0.9, 1.4, h));
+      if (v > 0) { out.lerp(COL.sand, v); g *= 1 - v; r *= 1 - v; s = s * (1 - v) + v; }
+    }
+  } else [g, r, s, snow] = pinta(T, b, x, z, h, n1, n2, out);
+  if (h > 0.3) {   // matalalla suolla jyrkät reunat (lammen rannat) eivät ole kalliota
+    const rw = smooth(0.84, 0.66, ny) * (snow ? 0.6 : 1) * (h < 1.5 ? 1 - suo : 1);
     if (rw > 0) { out.lerp(COL.rock, rw); r = r + (1 - r) * rw; g *= 1 - rw; s *= 1 - rw; }
     if (rw > 0 && !snow) out.lerp(COL.granite, rw * 0.6);                                     // jyrkänteiden punertava graniitti
   }
@@ -181,6 +201,7 @@ export class World {
     this.seed = seed;
     this.gen = gen;                         // maailmangeneraattorin versio: 1 = ennen v0.100.0 tehdyt tallennukset
     this.terrain = gen === 1 ? new Terrain1(seed) : new Terrain(seed);
+    this.terrain.reuna = new Reuna(this.terrain); this.vanhat = [];   // vanhat: paikat, joiden ympärillä puut pysyvät ennallaan (reunaPuut)
     this.removed = removed; this.poimitut = new Map(); this.aika = 0;   // poimitut: tunnus -> { x, z, t, it }, aika: pelattu aika (s)
     this.chunks = new Map();
     this.queue = []; this.resQueue = []; this.job = null;
@@ -280,6 +301,9 @@ export class World {
     s.runeMat.color.set(0xffd27a).multiplyScalar(3);
   }
 
+  // Kasvavatko biomien puut tässä sekaisin (ohje 464)? Ennen sitä rakennettujen paikkojen ympärillä puut pysyvät ennallaan.
+  reunaPuut(x, z) { return this.gen !== 1 && !this.vanhat.some((v) => Math.hypot(v[0] - x, v[1] - z) < 16); }
+
   // Jättipuu 8 m ruudussa (deterministinen, laskettavissa mistä tahansa)
   giantAt(ggx, ggz) {
     const T = this.terrain, seed = this.seed + 777;
@@ -287,7 +311,8 @@ export class World {
     const z = (ggz + 0.25 + hash2(ggx, ggz, seed + 2) * 0.5) * GIANT_CELL;
     const h = T.height(x, z);
     if (h < 0.5 || T.bogMask(x, z) > 0.3) return null;   // ei jättipuita soilla
-    const b = T.biome(x, z, h);
+    let b = T.biome(x, z, h);
+    if (this.reunaPuut(x, z)) b = T.reuna.arvo(b, x, z, hash2(ggx, ggz, seed + 5), false);
     if (hash2(ggx, ggz, seed) > (GIANT_P[b] || 0)) return null;
     if (T.normal(x, z).y < 0.82) return null;
     return { x, z, h, b, type: b === BIOME.VAARA || hash2(ggx, ggz, seed + 3) < 0.45 ? 'honka' : 'aarnikuusi', id: 'G' + ggx + ':' + ggz, ggx, ggz };
@@ -510,7 +535,8 @@ export class World {
       const z = gz * CELL + hash2(gx, gz, seed + 2) * CELL;
       const h = T.height(x, z);
       if (h < -1.35 || (mouths.length && Caves.clear(mouths, x, z, 0.8))) continue;
-      const b = T.biome(x, z, h);
+      let b = T.biome(x, z, h);
+      if (h > 0.35 && this.reunaPuut(x, z)) b = T.reuna.arvo(b, x, z, hash2(gx, gz, seed + 91), false);
       let acc = 0, type = null;
       // Koivulehdon aluskasvillisuus omana kerroksenaan (ei vie paikkaa puilta): horsmaa ja villivadelmaa tiheästi
       if (b === BIOME.LEHTO && h > 0.5) {

@@ -134,9 +134,10 @@ export class Grass {
 
   // Kasvaako kohdassa ruohotupas tai saniainen r metrin säteellä (sama arvonta kuin build())
   covered(x, z, r) {
-    const T = this.world.terrain, seed = this.world.seed + 991, k = Math.ceil(r / CELL) + 1, ci = Math.floor(x / CELL), cj = Math.floor(z / CELL), b = T.biome(x, z);
+    const T = this.world.terrain, seed = this.world.seed + 991, k = Math.ceil(r / CELL) + 1, ci = Math.floor(x / CELL), cj = Math.floor(z / CELL), b0 = T.biome(x, z);
     for (let gz = cj - k; gz <= cj + k; gz++) for (let gx = ci - k; gx <= ci + k; gx++) {
       if (Math.hypot((gx + hash2(gx, gz, seed + 1)) * CELL - x, (gz + hash2(gx, gz, seed + 2)) * CELL - z) > r) continue;
+      const b = T.reuna.arvo(b0, (gx + hash2(gx, gz, seed + 1)) * CELL, (gz + hash2(gx, gz, seed + 2)) * CELL, hash2(gx, gz, seed + 41));
       if (hash2(gx, gz, seed) <= (DENSITY[b] || 0) || hash2(gx, gz, seed + 9) < (FERNS[b] || 0)) return true;
     }
     return false;
@@ -172,10 +173,11 @@ export class Grass {
       const h = T.height(x, z);
       if (fires.some((f) => (f.x - x) ** 2 + (f.z - z) ** 2 < BARE * BARE)) continue;   // nuotion ympärys on paljas
       if (h < -0.32 || (mouths.length && Caves.clear(mouths, x, z, -0.2))) continue;
-      const b = T.biome(x, z, h);
+      let b = T.biome(x, z, h);
       if (h < 0.25 && b !== BIOME.SUO) continue;               // suolla sara kasvaa myös matalasta vedestä (rimmet)
       const nrm = T.normal(x, z);
       if (nrm.y < 0.78) continue;
+      b = T.reuna.arvo(b, x, z, hash2(gx, gz, seed + 41));   // biomien rajalla kasvit sekaisin (ohje 464)
       // Saniaiset arvotaan ruohosta riippumatta (metsän harva ruoho ei harvenna saniaisia)
       const talus = nrm.y < 0.9 && h > 0.3;   // jyrkänteiden juurella ja rinteillä saniaisia tiheämmin
       if ((FERNS[b] || talus) && hash2(gx, gz, seed + 9) < (talus ? Math.max(0.2, FERNS[b] || 0) : FERNS[b])) {
