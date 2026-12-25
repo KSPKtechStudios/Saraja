@@ -1131,3 +1131,36 @@ export function quartzTexture() {
     return [cl(c[0]), cl(c[1]), cl(c[2])];
   });
 }
+
+// Marjapensaiden pikselipinnat (marjapensaat.js): lehti kuvan vasemmassa osassa (u 0-0,75), varren kaista oikealla.
+function pensasPinta(P, V, S, hammas, suonet = true) {
+  return pixelArt(32, 24, (put) => {
+    for (let y = 0; y < 24; y++) for (let x = 0; x < 24; x++) {
+      const d = Math.abs(x - 11.5), y1 = 23 - y, suoni = d < 1, sivu = suonet && (y1 - Math.floor(d * 0.8) + 24) % 6 === 0 && d < 9;   // y1 = 0 lehden tyvi
+      const reuna = d > 8 || (hammas && d > 6 && (y1 + (x > 11 ? 1 : 0)) % 3 === 0);
+      put(x, y, suoni ? V[0] : sivu ? V[1] : P[reuna ? 0 : d > 5 ? 1 : y1 > 14 ? 3 : 2]);
+    }
+    for (let y = 0; y < 24; y++) for (let x = 24; x < 32; x++) put(x, y, S[x < 26 ? 0 : x < 30 ? (y % 7 === 3 && x === 28 ? 2 : 1) : 0]);
+  });
+}
+export const mustikkaPinta = () => pensasPinta(['#3d5a1e', '#527426', '#668a2e', '#7a9e3a'].map(hex), ['#a9c25c', '#8aae48'].map(hex), ['#4a6a2c', '#62863a', '#7d9c4a'].map(hex), false, false);
+export const vadelmaPinta = () => pensasPinta(['#44661f', '#587f29', '#6d9634', '#82aa42'].map(hex), ['#b8cf74', '#98b956'].map(hex), ['#6a4a34', '#86603f', '#a8805a'].map(hex), true);
+// mustikka: tummansininen, vaalea vahapinta yläpuolella ja tumma kruunukuoppa alhaalla
+export const mustikkaMarjaPinta = () => pixelArt(12, 8, (put) => { const P = ['#141a44', '#26337c', '#3a4ea6', '#5a70c4', '#8c9cdc'].map(hex);
+  for (let y = 0; y < 8; y++) for (let x = 0; x < 12; x++) put(x, y, P[y < 1 ? 0 : y < 2 ? ((x % 2) ? 3 : 0) : y < 4 ? 1 : y < 6 ? (x % 6 === 1 ? 4 : 2) : 3]); });
+// vadelma: luumarjat tiiliskiviladonnassa, kussakin valopilkku vasemmassa yläkulmassa ja tumma rako; tyvessä vihreä verhiö
+const marjaPinta = (V) => pixelArt(21, 14, (put) => { const P = V.map(hex), G = ['#5c8a38', '#7fac50'].map(hex);
+  for (let y = 0; y < 14; y++) for (let x = 0; x < 21; x++) { const r = Math.floor((13 - y) / 3), u = (x + (r % 2 ? 1 : 0)) % 3, v = (13 - y) % 3; put(x, y, y > 11 ? G[x % 2] : u === 2 || v === 2 ? P[u === 2 && v === 2 ? 0 : 1] : u === 0 && v === 0 ? P[3] : P[2]); } });
+export const vadelmaMarjaPinta = () => marjaPinta(['#8e1230', '#c81f42', '#e83a58', '#ff8a96']);
+export const lakkaMarjaPinta = () => marjaPinta(['#a85a10', '#dc8a1c', '#f6ae36', '#ffe08a']);
+// lakan lehti: kämmensuonet tyvestä (0,42 korkeudelta) säteittäin
+export const lakkaPinta = () => pixelArt(32, 24, (put) => { const P = ['#43601f', '#56782a', '#6a8e34'].map(hex), V = hex('#809e44'), R = ['#6a5a2e', '#8a7a3c'].map(hex);
+  for (let y = 0; y < 24; y++) for (let x = 0; x < 24; x++) { const dx = x - 11.5, dy = 13.5 - y, d = Math.hypot(dx, dy), a = Math.atan2(dx, dy + 0.001) / 0.9, lahi = Math.abs(a - Math.round(a)) * d * 0.9; put(x, y, lahi < 0.42 && d < 9 ? V : P[d > 9.5 ? 0 : lahi > 2.2 ? 2 : 1]); }
+  for (let y = 0; y < 24; y++) for (let x = 24; x < 32; x++) put(x, y, R[x % 4 < 2 ? 0 : 1]); });
+// lumme: lehti vasemmalla (32 px = 0,64 m), lovi oikealle; suonet haarovat keskeltä, reuna tummempi ja punertava. Oikealla kukan valkoinen ja keltainen.
+export const lummePinta = () => pixelArt(40, 32, (put) => { const P = ['#3f6424', '#4c752a', '#588230', '#65903a'].map(hex), V = hex('#739a42'), E = ['#5c5a28', '#74502c'].map(hex), n = pnoise(32, 32, 4, 468);
+  for (let y = 0; y < 32; y++) for (let x = 0; x < 32; x++) {
+    const dx = x - 15.5, dy = 15.5 - y, d = Math.hypot(dx, dy), a = Math.atan2(dy, dx), k = a / (Math.PI / 6), v = Math.abs(k - Math.round(k)) * (Math.PI / 6) * d, k2 = k + 0.5, v2 = Math.abs(k2 - Math.round(k2)) * (Math.PI / 6) * d;
+    put(x, y, d > 14.6 ? E[(Math.round(k * 2) + 24) % 3 === 0 ? 1 : 0] : (v < 0.42 && d < 13) || (v2 < 0.4 && d > 10 && d < 13) || d < 1.5 ? V : P[Math.max(0, Math.min(3, (d > 12.5 ? 0 : 1) + (n(x, y) > 0.5 ? 1 : 0) + (dx < 0 && dy > 0 ? 1 : 0)))]);
+  }
+  for (let y = 0; y < 32; y++) for (let x = 32; x < 40; x++) put(x, y, hex(y > 20 ? (y > 27 ? '#c88a1e' : '#f2c23a') : x === 35 || x === 36 ? '#e6dfd2' : y < 5 ? '#ffffff' : '#f6f1e6')); });

@@ -218,7 +218,7 @@ class Game {
     const p = this.player;
     const data = {
       v: 1, gen: this.world.gen, seed: this.world.seed, pos: [p.pos.x, p.pos.y, p.pos.z], hp: p.hp, inv: this.inv.toJSON(), vasen: p.left || 0,
-      removed: [...this.world.removed], vanhat: this.world.vanhat, aika: Math.round(this.world.aika), poimitut: [...this.world.poimitut].map(([id, q]) => [id, +q.x.toFixed(1), +q.z.toFixed(1), Math.round(q.t)]), cracked: [...this.world.cracked], fires: this.campfires.list.map((f) => [f.x, f.z, f.y, Math.round(f.fuel)]),
+      removed: [...this.world.removed], vanhat: this.world.vanhat, aika: Math.round(this.world.aika), poimitut: [...this.world.poimitut].map(([id, q]) => [id, +q.x.toFixed(1), +q.z.toFixed(1), Math.round(q.t), ...(q.marja ? [1] : [])]), cracked: [...this.world.cracked], fires: this.campfires.list.map((f) => [f.x, f.z, f.y, Math.round(f.fuel)]),
       awake: this.world.seitas.filter((s) => s.awake).map((s) => s.god.id),
       t: this.sky.t, day: this.sky.day, respawn: this.respawn, won: this.won,
       buffs: (p.buffs || []).map((b) => [b.k, Math.round(b.t)]), markers: this.map?.markers || [], builds: this.builds?.toJSON() || [], koneet: this.builds?.koneet.toJSON(),
@@ -251,7 +251,7 @@ class Game {
     this.sky.weather = this.weather.cur;
     this.debris = new Particles(this.scene, 500, 0.17); // tuulessa lentävät lehdet ja roskat
     this.world = new World(this.scene, seed, new Set(save?.removed || []), new Set(save?.cracked || []), save ? save.gen || 1 : GEN);
-    this.world.aika = save?.aika || 0; for (const [id, x, z, t] of save?.poimitut || []) this.world.poimitut.set(id, { x, z, t, it: null });
+    this.world.aika = save?.aika || 0; for (const [id, x, z, t, m] of save?.poimitut || []) this.world.poimitut.set(id, { x, z, t, it: null, marja: !!m });
     if (save && Array.isArray(save.vanhat)) this.world.vanhat = save.vanhat;
     else if (save) {   // ennen ohjetta 464 tehty tallennus: rakennusten ja nuotioiden ympäriltä puut eivät muutu
       const P = new Map(); for (const [x, z] of [...(save.builds || []).map((b) => [b[1], b[3]]), ...(save.fires || []), save.pos ? [save.pos[0], save.pos[2]] : [0, 0]]) P.set(Math.round(x / 6) + ',' + Math.round(z / 6), [Math.round(x), Math.round(z)]);
@@ -887,7 +887,7 @@ class Game {
       }
     }
     for (const it of this.world.nearbyItems(p.pos.x, p.pos.z, 2.2)) {
-      if (!TYPES[it.type]?.pick) continue;
+      if (!TYPES[it.type]?.pick || it.tyhja) continue;
       const d = Math.hypot(it.x - p.pos.x, it.z - p.pos.z);
       if (d < bd) { bd = d; best = { kind: 'pick', target: it }; }
     }
@@ -963,7 +963,7 @@ class Game {
     } else if (focus.kind === 'pick') {
       const it = focus.target;
       const [k, n] = TYPES[it.type].pick;
-      this.world.removeItem(it);
+      if (it.marja) this.world.poimiMarjat(it); else this.world.removeItem(it);
       const aani = { risu: 'risu', kelorisu: 'risu', pikkukivi: 'murikka' }[it.type]; if (aani) this.sfx.poimi(aani); else this.sfx.pick();
       this.gain(k, n);
     }

@@ -6,10 +6,17 @@ Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytä
 ### Lisätty
 - **Sateen äänet:** tihku, sade ja rankkasade kuulostavat erilaisilta, ja ääni liukuu voimakkuuden mukana.
 - **Sadekuurot:** jokainen kuuro on erilainen, ja sen voimakkuus vaihtelee.
+- **Marjat kasvavat takaisin:** poimiessa pensas jää paikalleen, ja uudet marjat kypsyvät 30–45 minuutissa. Myös aiemmin poimitut pensaat palaavat.
+- **Peurat ja hirvet koivulehdoissa.** Peuroja käy toisinaan myös niityillä.
 
 ### Muutettu
 - **Hiidet:** iskut tekevät vähemmän vahinkoa, ja alussa kestät yhden osuman enemmän. Kantama on lyhyempi, eikä syöksy enää seuraa, kun väistät.
 - **Kuivuminen:** nuotio kuivattaa sitä nopeammin, mitä lähempänä olet. Myös kahlatessa kastuneet lahkeet kuivuvat tulella.
+- **Marjapensaat ja lumpeet:** uudet mallit mustikalle, vadelmalle ja lakalle. Lumpeissa näkyvät suonet ja kukan terälehdet.
+- **Biomien rajat:** maan väri, ruoho ja puut vaihtuvat vähitellen. Vanhoissa maailmoissa puut eivät muutu rakennustesi ympärillä.
+- **Paikan nimi** kartan alla häipyy ja vaihtuu pehmeästi.
+- **Saalis väsyy:** pakeneva hirvi ja peura hidastuvat, kompastuvat ja pysähtyvät joskus liian aikaisin.
+- **Risut ja kivet** ovat isompia ja vähän koholla. Niiden ympärillä kasvaa taas ruohoa, mutta matalampana.
 
 ## [0.112.3] — 2026-12-25
 ### Muutettu

@@ -441,10 +441,17 @@ export function makeVegetationMaterials() {
     reedStalk: windify(lam({ color: 0x9c9a5a }), 0.1, 0, 'reedstalk', 1.2, { swayOnly: true }),
     reedLeaf: windify(lam({ color: 0x86964e, side: THREE.DoubleSide }), 0.1, 0.012, 'reedleaf', 1.2, { swayOnly: true }),
     reedHead: windify(lam({ color: 0x8a6a62 }), 0.1, 0, 'reedhead', 1.2, { swayOnly: true }),
-    lily: lam({ side: THREE.DoubleSide }),
+    lily: lam({ map: TX.lummePinta(), side: THREE.DoubleSide }),
     cattailStalk: windify(lam({ color: 0x6e7c3a }), 0.12, 0, 'cattail', 1.0, { swayOnly: true }),
     cattailLeaf: windify(lam({ map: TX.cattailLeafTexture(), side: THREE.DoubleSide }), 0.12, 0.012, 'cattaill', 1.0, { swayOnly: true }),
     // marjat kallistuvat samoin kuin varpujen lehdet (muuten marjat jäävät leijumaan, kun varpu väistää)
+    // marjapensaat (marjapensaat.js): marjat huojuvat samoin kuin pensas
+    mustikkaPensas: windify(lam({ map: TX.mustikkaPinta(), side: THREE.DoubleSide }), 0.12, 0.004, 'mustp', 0.6),
+    mustikkaMarja: windify(lam({ map: TX.mustikkaMarjaPinta() }), 0.12, 0, 'mustm', 0.6),
+    lakkaPensas: windify(lam({ map: TX.lakkaPinta(), side: THREE.DoubleSide }), 0.05, 0.003, 'lakp'),
+    lakkaMarja: windify(lam({ map: TX.lakkaMarjaPinta() }), 0.05, 0, 'lakm'),
+    vadelmaPensas: windify(lam({ map: TX.vadelmaPinta(), side: THREE.DoubleSide }), TREE_SWAY * 1.6, 0.006, 'vadp'),
+    vadelmaMarja: windify(lam({ map: TX.vadelmaMarjaPinta() }), TREE_SWAY * 1.6, 0, 'vadm'),
     berryBlue: windify(lam({ color: 0x2c3c9a }), 0.12, 0, 'berryb', 0.6),
     berryRed: windify(lam({ color: 0xe02a40 }), TREE_SWAY * 1.6, 0, 'berryr'),   // sama huojunta kuin vadelman varsilla ja lehdillä   // kirkas vadelmanpunainen: erottuu lehdistä
     // maitohorsma: vihreä varsi, kapeat lehdet, vaaleanpunainen kukkatähkä; heilahtaa läpi kuljettaessa (ei taitu)

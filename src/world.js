@@ -11,6 +11,7 @@ import * as M from './models.js';
 import { waterNormalTexture, runeTexture, rockArtTexture } from './textures.js';
 import { makeVegetationMaterials, makeTerrainMaterial } from './materials.js';
 import { GODS } from './lore.js';
+import { makeMustikka, makeVadelma, makeLakka, makeLumme } from './marjapensaat.js';
 
 export const CHUNK = 48;
 const RES = 1.0;        // maastoverkon pisteväli kauempana (m)
@@ -44,18 +45,19 @@ export const TYPES = {
   tervaleppa: { geo: 'tervaleppa', lod: 'tervaleppaLod', mats: ['alderBark', 'alderLeaves'], r: 0.3, hp: 8, drop: ['puu', 4, 5], tree: true, top: 8, dark: true },
   horsma: { geo: 'horsma', mats: ['horsmaStem', 'horsmaLeaf', 'horsmaFlower'], r: 0, sink: 0, near: 2 },   // maitohorsma: heilahtaa läpi kuljettaessa
   pajupuska: { geo: 'pajupuska', mats: ['bigShrubBirchBark', 'bigBushLeaves'], r: 0, near: 2 },
-  vadelma: { geo: 'vadelma', mats: ['bigShrubBark', 'bigBushLeaves', 'berryRed'], r: 0, pick: ['vadelma', 3], near: 2 },
+  vadelma: { geo: 'vadelma', mats: ['vadelmaPensas'], marja: ['vadelmaM', 'vadelmaMarja'], r: 0, pick: ['vadelma', 3], near: 2 },
   manty: { geo: 'pine', lod: 'pineLod', mats: ['pineBark', 'pineTufts'], r: 0.36, hp: 12, drop: ['puu', 8, 10], extra: [['puu', 4, 5, 1, 1, 1], ['ydinpuu', 4, 6, 1, 2]], tier: 2, tree: true, top: 11 },
   honka: { geo: 'honka', lod: 'honkaLod', mats: ['pineBark', 'pineTufts'], r: 0.55, hp: 20, drop: ['ydinpuu', 8, 10], extra: [['puu', 6, 8, 1]], tier: 2, tree: true, top: 28 },
   aarnikuusi: { geo: 'bigSpruce', lod: 'bigSpruceLod', mats: ['bark', 'spruceCards', 'naava'], r: 0.6, hp: 18, drop: ['puu', 16, 20], tier: 2, tree: true, top: 26 },
   lahopuu: { geo: 'log', mats: ['mossBark', 'stumpTop', 'moss'], r: 0, hp: 6, drop: ['puu', 2, 3], log: true },
   kivi: { geo: 'rock', mats: ['rock'], r: 0.85, hp: 4, drop: ['kivi', 2], rock: true },
-  mustikka: { geo: 'bush', mats: ['berryBlue', 'blueberryLeaves'], r: 0, pick: ['mustikka', 3], near: 2 },
+  mustikka: { geo: 'bush', mats: ['mustikkaPensas'], marja: ['bushM', 'mustikkaMarja'], r: 0, pick: ['mustikka', 3], near: 2 },
+  // Risut ja kivet ovat hieman koholla (sink < 0), jotta ne erottuvat ruohosta; ylhäältä katsottuna leijumista ei huomaa (ohje 469)
   // Maasta poimittavat: risut ja pikkukivet (pelin alku: niistä ensimmäinen kirves ja vasara)
-  risu: { geo: 'risu', mats: ['twigBark'], r: 0, sink: 0.005, pick: ['puu', 1], near: 1 },
-  kelorisu: { geo: 'risu', mats: ['keloBark'], r: 0, sink: 0.005, pick: ['puu', 1], near: 1 },   // kuivunut harmaa oksa
-  pikkukivi: { geo: 'pebble', mats: ['shoreRock'], r: 0, sink: 0.02, pick: ['kivi', 1], near: 1 },
-  lakka: { geo: 'lakka', mats: ['cloudberryStem', 'cloudberryLeaves', 'berryOrange'], r: 0, pick: ['lakka', 2], near: 2 },
+  risu: { geo: 'risu', mats: ['twigBark'], r: 0, sink: -0.16, pick: ['puu', 1], near: 1 },
+  kelorisu: { geo: 'risu', mats: ['keloBark'], r: 0, sink: -0.16, pick: ['puu', 1], near: 1 },   // kuivunut harmaa oksa
+  pikkukivi: { geo: 'pebble', mats: ['shoreRock'], r: 0, sink: -0.1, pick: ['kivi', 1], near: 1 },
+  lakka: { geo: 'lakka', mats: ['lakkaPensas'], marja: ['lakkaM', 'lakkaMarja'], r: 0, pick: ['lakka', 2], near: 2 },
   // Aarnimetsän elämää (Blender-mallit)
   taimi: { geo: 'taimi', lod: 'taimiLod', mats: ['bark', 'spruceCards'], r: 0.12, hp: 3, soft: true, drop: ['puu', 1, 1] },
   kelo: { geo: 'kelo', mats: ['keloBark'], r: 0.3, hp: 14, drop: ['ydinpuu', 5, 7], extra: [['puu', 2, 3, 1]], tier: 2, tree: true, top: 13 },
@@ -188,8 +190,8 @@ export function surface(T, x, z, h, ny, out) {
   return [g, r, s];
 }
 
-const THIN = new Set(['horsma', 'vadelma', 'ruoko', 'kataja']);   // harvennettu malli kauas, varjoon ja heijastukseen
-const UUSIUTUU = new Set(['risu', 'kelorisu', 'pikkukivi', 'irtokivi']), UUSI_AIKA = 1200;   // poimitut risut ja kivet palaavat 1-1,5 vuorokauden päästä (ohje 459)
+const THIN = new Set(['horsma', 'mustikka', 'vadelma', 'ruoko', 'kataja']);   // harvennettu malli kauas, varjoon ja heijastukseen
+const UUSIUTUU = new Set(['risu', 'kelorisu', 'pikkukivi', 'irtokivi']), UUSI_AIKA = 1200, MARJA_AIKA = 1800;   // poimitut risut ja kivet palaavat 1-1,5 vuorokauden päästä (ohje 459)
 const UUSI_PELAAJA = 32, UUSI_RAKENNUS = 10;   // m: ei pelaajan silmien eteen eikä rakennusten tai nuotion lähelle
 const BODY = [0.6, 1.2];   // korkeudet jaloista, joilla vartalo törmää kallioon
 
@@ -214,9 +216,8 @@ export class World {
       birchH: M.treeModels.hieskoivu || M.makeBirch(), birchHLod: M.treeModels.hieskoivu_lod || M.makeBirch(),
       ohutkoivu: M.treeModels.ohutkoivu || M.makeBirch(), ohutkoivuLod: M.treeModels.ohutkoivu_lod || M.makeBirch(),
       tervaleppa: M.treeModels.tervaleppa || M.makeBirch(), tervaleppaLod: M.treeModels.tervaleppa_lod || M.makeBirch(),
-      vadelma: M.treeModels.vadelma || M.makeBush(0x3a5a2a), horsma: M.treeModels.horsma || M.makeBush(0xc0508a), pajupuska: M.treeModels.pajupuska || M.makeBush(0x4a6a3a),
-      birchK: M.treeModels.haarakoivu || M.makeBirch(), birchKLod: M.treeModels.haarakoivu_lod || M.makeBirch(), pine: M.treeModels.manty || M.makePine(), rock: M.makeRock(), lilypads: M.makeLilyPads(),
-      bush: M.treeModels.mustikka || M.makeBush(0x2a3a9a), lakka: M.treeModels.lakka || M.makeBush(0xf09a2a),
+      horsma: M.treeModels.horsma || M.makeBush(0xc0508a), pajupuska: M.treeModels.pajupuska || M.makeBush(0x4a6a3a),
+      birchK: M.treeModels.haarakoivu || M.makeBirch(), birchKLod: M.treeModels.haarakoivu_lod || M.makeBirch(), pine: M.treeModels.manty || M.makePine(), rock: M.makeRock(), lilypads: makeLumme(),
       shoreStones: M.makeShoreStones(3), kelo: M.treeModels.kelo || M.makeLog(), log: M.treeModels.lahopuu || M.makeLog(), stump: M.treeModels.kanto || M.makeLog(), rootplate: M.treeModels.juurakko || M.makeRock(),
       anthill: M.treeModels.keko || M.makeRock(), risu: M.treeModels.risu || M.makeLog(), pebble: M.makePebble(), mushrooms: M.treeModels.sienet || M.makeRock(), mound: M.treeModels.matas || M.makeRock(),
       kataja: M.treeModels.kataja || M.makeBush(0x2a3a2a), pensas: M.treeModels.pensas || M.makeBush(0x3a5a2a),
@@ -228,6 +229,8 @@ export class World {
       spruceLod: M.treeModels.kuusi_lod || M.makeSpruce(), pineLod: M.treeModels.manty_lod || M.makePine(),
       bigSpruceLod: M.treeModels.aarnikuusi_lod || M.treeModels.aarnikuusi || M.makeSpruce({ h: 26, w: 3.2, tiers: 22, bare: 7, dead: 10 }), bigSpruce: M.treeModels.aarnikuusi || M.makeSpruce({ h: 26, w: 3.2, tiers: 22, bare: 7, dead: 10 }),
     };
+    [this.geos.bush, this.geos.bushM] = makeMustikka(); [this.geos.vadelma, this.geos.vadelmaM] = makeVadelma();
+    [this.geos.lakka, this.geos.lakkaM] = makeLakka();
     this.caves = new Caves(scene, this);
     // Maa pelaajan jalkojen alla: luolassa luolan lattia, muuten maasto (ohje 294)
     this.ground = Object.create(this.terrain);
@@ -368,7 +371,7 @@ export class World {
     if (ch.cliff && ch.cliff.userData.lo !== lo) this.resQueue[lo ? 'push' : 'unshift']({ cliffOnly: ch });   // kallioiden tarkkuus vaihtuu (lähimmät ensin)
     const cd = this.chunkDist(ch.cx, ch.cz);
     for (const im of ch.inst) {
-      if (im.userData.near) { im.visible = cd <= im.userData.near; im.castShadow = cd <= 1; }   // pienet kasvit vain lähilohkoissa
+      if (im.userData.near) { im.visible = cd <= im.userData.near; im.castShadow = cd <= 1 && im.userData.near > 1; }   // pienet kasvit vain lähilohkoissa
       if (!im.userData.lo) continue;
       const g = (im.userData.near ? cd > 1 : lo) ? im.userData.lo : im.userData.hi;
       if (im.geometry !== g) { im.geometry = g; im.computeBoundingSphere(); }
@@ -543,7 +546,7 @@ export class World {
         const ru = hash2(gx, gz, seed + 71);
         const ut = ru < 0.3 ? 'horsma' : ru < 0.38 ? 'vadelma' : null;
         const uid = gx + ':' + gz + ':u';
-        if (ut && !this.removed.has(uid)) {
+        if (ut && (ut === 'vadelma' || !this.removed.has(uid))) {
           const ux = gx * CELL + hash2(gx, gz, seed + 72) * CELL, uz = gz * CELL + hash2(gx, gz, seed + 73) * CELL, uh = T.height(ux, uz);
           if (uh > 0.5 && T.normal(ux, uz).y > 0.85) {
             const us = ut === 'horsma' ? 0.8 + hash2(gx, gz, seed + 74) * 0.5 : 0.9 + hash2(gx, gz, seed + 74) * 0.7;
@@ -594,7 +597,7 @@ export class World {
               if (!big && ph > 0.05 && hash2(gx + k, gz * 4, seed + 40) < 0.45 && !this.removed.has(pid)) {
                 const ps = 0.8 + hash2(gx + k, gz, seed + 41) * 0.6;
                 q.setFromAxisAngle(up, pa * 3.1);
-                m4.compose(p3.set(px, ph - TYPES.pikkukivi.sink * ps, pz), q, s3.set(ps, ps * 0.9, ps));
+                m4.compose(p3.set(px, ph - 0.02 * ps, pz), q, s3.set(ps, ps * 0.9, ps));
                 const pit = { type: 'pikkukivi', x: px, y: ph, z: pz, r: 0, hp: 1, id: pid, alive: true };
                 (lists.pikkukivi ||= []).push({ m: m4.clone(), c: new THREE.Color(tt * 1.05, tt * 1.02, tt), item: pit });
                 items.push(pit);
@@ -663,7 +666,7 @@ export class World {
       // Puut vain joka toiseen ruutuun (shakkilauta) ja irti jättipuista -> ei päällekkäisiä runkoja
       if (def.tree && ((type !== 'ohutkoivu' && ((gx + gz) & 1) !== 0) || this.nearGiant(x, z, 3.5))) continue;   // lehdon ohuet koivut tiheästi, muut shakkilaudalle
       const id = gx + ':' + gz;
-      if (this.removed.has(id)) { if (UUSIUTUU.has(type)) this.muista(id, x, z); continue; }   // vanhan tallennuksen poiminnat pääsevät myös kiertoon
+      if (this.removed.has(id) && !def.marja) { if (UUSIUTUU.has(type)) this.muista(id, x, z); continue; }   // vanhan tallennuksen poiminnat pääsevät myös kiertoon
       let s = 0.8 + hash2(gx, gz, seed + 3) * 0.5;
       if (b === BIOME.TUNTURI && TYPES[type].birch) s *= 0.55;
       let sy = s;
@@ -685,8 +688,8 @@ export class World {
       if (type === 'pajupuska') { s = 0.8 + hash2(gx, gz, seed + 3) * 0.7; sy = s * (0.85 + hash2(gx, gz, seed + 5) * 0.3); tint.multiply(new THREE.Color(0.95, 1.08, 0.9)); }
       if (type === 'vadelma') { s = 0.9 + hash2(gx, gz, seed + 3) * 0.7; sy = s * (0.85 + hash2(gx, gz, seed + 5) * 0.3); }
       if (b === BIOME.LEHTO && type === 'koivu' || b === BIOME.LEHTO && (type === 'hieskoivu' || type === 'haarakoivu')) { s *= 1.12; sy = s; }   // lehdon harvat vanhat koivut isompia
-      if (type === 'risu' || type === 'kelorisu') { s = 1.25 + hash2(gx, gz, seed + 3) * 0.45; sy = s; }   // kuiva harmaa oksa erottuu ruohosta
-      if (type === 'pikkukivi') { s = 1.0 + hash2(gx, gz, seed + 3) * 0.6; sy = s * (0.8 + hash2(gx, gz, seed + 5) * 0.4); if (b === BIOME.AARNI || b === BIOME.HAVU) tint.multiply(new THREE.Color(0.72, 0.74, 0.68)); }
+      if (type === 'risu' || type === 'kelorisu') { s = 1.6 + hash2(gx, gz, seed + 3) * 0.5; sy = s; }   // kuiva harmaa oksa erottuu ruohosta
+      if (type === 'pikkukivi') { s = 1.4 + hash2(gx, gz, seed + 3) * 0.7; sy = s * (0.8 + hash2(gx, gz, seed + 5) * 0.4); if (b === BIOME.AARNI || b === BIOME.HAVU) tint.multiply(new THREE.Color(0.72, 0.74, 0.68)); }
       if (type === 'keko') { s = 0.8 + hash2(gx, gz, seed + 3) * 0.4; sy = s * (0.85 + hash2(gx, gz, seed + 5) * 0.3); }   // 1–1,6 m leveä
       // Kitumänty: 1,5-5 m, avosuon keskellä pienimmät; saarekkeilla ja reunoilla vähän isompia
       if (type === 'suomanty') {
@@ -835,8 +838,25 @@ export class World {
       im.computeBoundingSphere();
       this.scene.add(im);
       inst.push(im);
+      if (def.marja) this.marjat(def, arr, im, inst);
     }
     return { cx, cz, mesh, inst, items, cliff };
+  }
+
+  // Marjat ovat oma mallinsa pensaan päällä (ohje 467). Poimittu pensas jää paikalleen, ja marjat palaavat ajan kuluttua (uusiudu).
+  marjat(def, arr, pensas, inst) {
+    const im = new THREE.InstancedMesh(this.geos[def.marja[0]], this.mats[def.marja[1]], arr.length);
+    arr.forEach(({ m, item: it }, k) => {
+      it.marja = { mesh: im, i: k, m }; it.tyhja = this.removed.has(it.id);
+      im.setMatrixAt(k, it.tyhja ? ZERO : m); im.setColorAt(k, _vr.setRGB(1, 1, 1));
+      if (it.tyhja) { this.muista(it.id, it.x, it.z, it, true); this.poimitut.get(it.id).it = it; }
+    });
+    im.userData.near = 1; im.userData.noShadow = true; im.visible = pensas.visible && pensas.castShadow; im.castShadow = false; im.receiveShadow = true; im.layers.set(1);
+    im.computeBoundingSphere(); this.scene.add(im); inst.push(im);
+  }
+  poimiMarjat(it) {
+    it.tyhja = true; it.marja.mesh.setMatrixAt(it.marja.i, ZERO); it.marja.mesh.instanceMatrix.needsUpdate = true;
+    this.removed.add(it.id); this.muista(it.id, it.x, it.z, it, true);
   }
 
   thin(name) { this.thins ||= {}; return this.thins[name] ||= M.thinGeometry(this.geos[name]); }
@@ -1335,12 +1355,18 @@ export class World {
     this.removed.add(it.id);
     if (UUSIUTUU.has(it.type)) this.muista(it.id, it.x, it.z, it);
   }
-  muista(id, x, z, it = null) { if (!this.poimitut.has(id)) this.poimitut.set(id, { x, z, t: this.aika, it }); }
+  muista(id, x, z, it = null, marja = false) { if (!this.poimitut.has(id)) this.poimitut.set(id, { x, z, t: this.aika, it, marja }); }
   // Poimitut risut ja kivet palaavat paikoilleen, kun aikaa on kulunut ja pelaaja on muualla. Pelaajan rakentamalle alueelle ei synny mitään:
   // paikka odottaa, ja jos rakennus joskus puretaan, se täyttyy taas.
   uusiudu(px, pz) {
     for (const [id, q] of this.poimitut) {
-      if (this.aika - q.t < UUSI_AIKA * (1 + 0.5 * hash2(Math.round(q.x * 7), Math.round(q.z * 7), this.seed + 71))) continue;
+      if (this.aika - q.t < (q.marja ? MARJA_AIKA : UUSI_AIKA) * (1 + 0.5 * hash2(Math.round(q.x * 7), Math.round(q.z * 7), this.seed + 71))) continue;
+      if (q.marja) {   // marjat kypsyvät myös talon vieressä, kunhan pelaaja ei seiso puskan luona
+        if (Math.hypot(q.x - px, q.z - pz) < 8) continue;
+        this.poimitut.delete(id); this.removed.delete(id);
+        const it = q.it; if (it?.marja) { it.tyhja = false; it.marja.mesh.setMatrixAt(it.marja.i, it.marja.m); it.marja.mesh.instanceMatrix.needsUpdate = true; }
+        continue;
+      }
       if (Math.hypot(q.x - px, q.z - pz) < UUSI_PELAAJA || this.rakennettu?.(q.x, q.z, UUSI_RAKENNUS)) continue;
       this.poimitut.delete(id); this.removed.delete(id);
       const it = q.it, ch = it && this.chunks.get(this.key(Math.floor(it.x / CHUNK), Math.floor(it.z / CHUNK)));

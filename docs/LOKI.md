@@ -2,6 +2,17 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
+## 2026-12-25 — Biomirajat, saaliseläimet, marjapensaat, risut ja lumpeet (julkaisematta, ohjeet 464-469)
+- **Biomirajat (`src/reuna.js`):** biomi luetaan 4 m ruudukosta ja sekoitetaan naapureihin (säde 3 ruutua). `surface()` sekoittaa värit ja tekstuuripainot osuuksien mukaan, ruoho ja puut arvotaan (`arvo`). Pelin säännöt käyttävät yhä tarkkaa `terrain.biome`a. Suon puut eivät sekoitu, ja vanhan generaattorin maailmoissa puut pysyvät ennallaan. Lohkon rakennusaika ei kasvanut.
+- **Vanhat tallennukset:** `world.vanhat` = rakennusten, nuotioiden ja pelaajan paikat ensimmäisellä latauksella, 16 m säteellä puut kasvavat vanhalla säännöllä (tallessa avaimessa `vanhat`). Testissä 0 muutosta 14 m säteellä.
+- **Paikan nimi (`ui.info`):** vaihtuu, kun uudessa paikassa on oltu 0,7 s, ja häipyy 0,5 s. Rajalla nimi ei välky.
+- **Eläimet (`animals.laji`):** lehdossa laumoista 25 % hirviä (metsässä 45 %), niityllä vain peuroja, yksi lauma kerrallaan ja vain osassa 240 m ruutuja päivää kohti. Aiemmin kumpikin syntyi vain havu- ja aarnimetsään ja vaaroille.
+- **Sarvet:** arvonta on oikein, 38 % kerran raatoa kohti (`nylky.js`).
+- **Väsyminen:** `jaksaa` (hirvi 22 s, peura 40 s) hidastaa ravia enintään 40 %, `moka` = virheiden väli. Mitattu metsästys kaatoon: hirvi 94 -> 32 s, peura 134 -> 49 s (mediaani).
+- **Marjapensaat (`src/marjapensaat.js`):** pensas ja marjat ovat eri `InstancedMesh`iä (`TYPES.marja`). `poimiMarjat` piilottaa marjat, `uusiudu` palauttaa ne 30-45 min päästä, kun pelaaja on yli 8 m päässä. Paluu toimii myös rakennusten vieressä.
+- **Lumpeet:** `makeLumme`, sama muoto kuin ennen, pikselipinta 50 px/m.
+- **Risut ja kivet:** mallit noin 25-40 % isompia ja 10-16 cm koholla (`sink` < 0), ruoho lähimpänä 38 % korkeudesta.
+
 ## 2026-12-25 — Sateen äänet (julkaisematta, ohje 463)
 - **Nauhat:** `tools/leikkaa_sade.py` tekee käyttäjän kolmesta nauhasta 20 s silmukat, jotka on tasattu samalle tasolle (A-painotus): `sade_tihku.mp3` (gentle rain), `sade.mp3` (rain sound) ja `sade_rankka.mp3` (calming rain). Korvaavat vanhan kohinan.
 - **Vaihtuminen:** `setRain` liu'uttaa tihkusta sateeseen voimakkuuksilla 0,25-0,55 ja sateesta rankkasateeseen 0,7-0,98. Mitattu taso -45 dB tihkulla ja -31 dB myrskyssä. Väylä on ympäristön äänet, ja luolassa sade vaimenee kuten ennen.
