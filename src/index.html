@@ -11,7 +11,7 @@
   /* Yhteinen ulkoasu: valikot, pelin näkymät ja HUD käyttävät samoja värejä, fontteja ja ruudukkoa.
      Cinzel otsikoihin ja valintoihin, Garamond kaikkeen muuhun. Oranssi (--tuli) kertoo vain, missä valinta on.
      --v = 1 px, kun näyttö on 1920 x 1080, --px = taidepikseli (menu.js). --L = vasen linja (--lis: leveällä näytöllä lähempänä keskustaa), --r = päävalikon ja tauon rivien yksikkö: 16:9-ruudulla pienempi, leveällä isompi, --s2 - --s4 = palstojen leveydet. */
-  :root { --luu:#f1eadd; --hilja:#c9c0b2; --tuli:#ffc274; --hiillos:#f0923a; --reuna:rgba(241,234,221,.28); --pohja:rgba(12,11,10,.42); --huono:#ff8a5c;
+  :root { --luu:#f1eadd; --hilja:#c9c0b2; --tuli:#ffc274; --hiillos:#f0923a; --reuna:rgba(241,234,221,.28); --pohja:rgba(12,11,10,.42); --huono:#ff8a5c; --uusi:#a3cf5b;
     --kivi:'Cinzel','Trajan Pro','Palatino Linotype',Palatino,Georgia,serif; --kirja:'EB Garamond','Palatino Linotype',Palatino,Georgia,serif;
     --v:max(.66px, min(.092593vh, .052083vw)); --lis:max(0px, (100vw - 177.78vh) * .2); --r:min(var(--v) * .92, var(--v) * .78 + var(--lis) * .00106); --L:calc(var(--v) * 96 + var(--lis)); --T:calc(var(--v) * 64); --B:calc(var(--v) * 60); --s2:calc(var(--v) * 320); --s3:calc(var(--v) * 200); --s4:calc(var(--v) * 240); }
   * { box-sizing: border-box; }
@@ -73,6 +73,12 @@
   @keyframes achin { from { transform:translate(-50%, calc(var(--v) * -24)); opacity:0; } to { transform:translate(-50%, 0); opacity:1; } }
   #ach .kuvake { display:block; width:calc(var(--px) * 24); height:calc(var(--px) * 24); filter:drop-shadow(0 1px 2px rgba(0,0,0,.6)); }
   #ach p { white-space:nowrap; color:var(--hilja); } #ach b { display:block; font:600 calc(var(--v) * 26)/1.2 var(--kivi); white-space:nowrap; }
+  /* uusi resepti tai rakennuspala: samalla paikalla kuin saavutus */
+  #uutta { position:fixed; left:50%; top:calc(var(--v) * 28); z-index:26; display:grid; grid-template-columns:auto auto; column-gap:calc(var(--v) * 20); align-items:center; padding:calc(var(--v) * 18) calc(var(--v) * 40) calc(var(--v) * 20) calc(var(--v) * 28); pointer-events:none; opacity:0; transform:translate(-50%, calc(var(--v) * -24)); }
+  #uutta.in { animation:achin .5s cubic-bezier(.2,.8,.3,1) forwards; } #uutta.out { animation:achin .5s ease-in reverse forwards; } #uutta.kuvaton { grid-template-columns:auto; padding-left:calc(var(--v) * 40); } #uutta.kuvaton .kuva { display:none; }
+  #uutta .kuva, #uutta .kuva canvas { display:block; width:calc(var(--v) * 76); height:calc(var(--v) * 76); } #uutta p { white-space:nowrap; color:var(--hilja); } #uutta p.ots { color:var(--uusi); } #uutta .lisa:empty { display:none; } #uutta b { display:block; font:600 calc(var(--v) * 26)/1.2 var(--kivi); white-space:nowrap; }
+  .uutta::before { content:'' !important; position:absolute; z-index:2; width:calc(var(--px) * 4) !important; height:calc(var(--px) * 4) !important; background:var(--uusi) !important; box-shadow:0 0 0 var(--px) rgba(12,11,10,.8); pointer-events:none; }
+  .vp .nav button.uutta::before { right:calc(var(--v) * -16); top:calc(var(--v) * 5); } #inv .rec.uutta::before { left:calc(var(--v) * 10); top:calc(var(--v) * 6); } #bld .card.uutta::before { left:calc(var(--u) * 33) !important; top:calc(var(--u) * 4) !important; }
   #errbox { position:fixed; left:10px; top:10px; z-index:50; max-width:60vw; padding:8px 12px; background:rgba(60,8,8,.92); color:#ffd8d0; font-size:15px; pointer-events:none; }
   #errbox div { margin-top:4px; }
 
@@ -156,7 +162,7 @@
      .osa = osio, .ots = osion otsikko ja luku, .kolo = esineen ruutu, .mk ja .toim = iso ja pieni nappi, .palkki = mitta */
   .ui { --L:calc(var(--v) * 124); position:fixed; inset:0; z-index:30; touch-action:none; user-select:none; -webkit-user-select:none; }
   .ui.hidden { display:none; }
-  :is(.ui, #rune, #ach) canvas.tausta { position:absolute; z-index:-1; pointer-events:none; display:block; } .ui canvas.ic { display:block; flex:none; }
+  :is(.ui, #rune, #ach, #uutta) canvas.tausta { position:absolute; z-index:-1; pointer-events:none; display:block; } .ui canvas.ic { display:block; flex:none; }
   .ui .osa { position:absolute; display:flex; flex-direction:column; }
   .ui .ots { flex:none; display:flex; justify-content:space-between; align-items:baseline; height:calc(var(--v) * 44); font:600 calc(var(--v) * 26)/1 var(--kivi); white-space:nowrap; } .ui .ots i { font:400 calc(var(--v) * 21)/1 var(--kirja); color:var(--hilja); }
   .ui .nm { font:600 calc(var(--v) * 26)/1.15 var(--kivi); } .ui .kd { color:var(--hilja); }
@@ -257,6 +263,7 @@
   #bld .card:hover { --hehku:rgba(241,234,221,.12); } #bld .card.on { --hehku:rgba(240,146,58,.3); } #bld .card.on .nm { color:var(--tuli); }
   #bld .card .nm { position:relative; font-size:calc(var(--v) * 18); white-space:nowrap; }
   #bld .card .cost { position:relative; display:flex; gap:calc(var(--v) * 16); line-height:1; color:var(--hilja); } #bld .cost span { display:flex; align-items:center; gap:.3em; } #bld .cost .no { color:var(--huono); }
+  #bld .card.lukko > canvas { filter:brightness(0) invert(1) opacity(.13) !important; } #bld .card.lukko .nm { color:var(--hilja); opacity:.7; } #bld .card.lukko .cost { visibility:hidden; } #bld .det.lukko .ots .vtog { visibility:hidden; }
   #bld .card.poor > canvas { filter:brightness(.62) saturate(.7); }
   #bld .sets { position:absolute; left:0; right:0; bottom:0; height:calc(var(--u) * 11); display:grid; grid-template-columns:repeat(4, calc(var(--u) * 66)); align-items:center; }
   #bld .kyt { display:flex; align-items:center; gap:calc(var(--v) * 18); height:calc(var(--v) * 44); color:#e2dacd; } #bld .kyt:hover { color:var(--luu); }
@@ -482,6 +489,7 @@
 <div id="menu" class="vp"><div class="palsta"><h1 aria-label="Saraja"></h1><h2></h2><div class="sisus"></div><div class="ali"></div></div><div class="seloste"></div><div class="verho"></div></div>
 <div id="versio" hidden>versio 0.112.3</div>
 <div id="ach" class="vp hidden"><div class="ach-icon"></div><div><p>Saavutus avattu</p><b class="ach-name"></b><p class="ach-desc"></p></div></div>
+<div id="uutta" class="vp hidden"><div class="kuva"></div><div><p class="ots"></p><b></b><p class="lisa"></p></div></div>
 <div id="pause" class="overlay vp hidden"><div class="palsta"><h2>Tauko</h2><div class="sisus"></div><div class="ali"><p class="pieni">Peli tallentuu itsestään.</p></div></div></div>
 <div id="death" class="overlay vp hidden"><div class="palsta"><h2>Kuolit</h2><div class="sisus"><p>Tuonela ei huolinut sinua vielä. Heräät nuotiollasi tai laverillasi.</p></div></div></div>
 <div id="win" class="overlay vp hidden"><div class="palsta"><h2>Sampo herää</h2><div class="sisus"><p>Kaikki viisi seitaa on herätetty ja Sampo pyörii taas. Hiidet jäivät. Voit jatkaa pelaamista.</p></div></div></div>

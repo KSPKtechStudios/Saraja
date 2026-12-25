@@ -130,7 +130,7 @@ export const RECIPES = [
   { out: 'soihtu', n: 1, need: { puu: 1, tuohi: 1, pihka: 1 } },
   { out: 'tuohiastia', n: 1, need: { tuohi: 2, pihka: 1 } },
   { out: 'sarvikuokka', n: 1, penkki: true, need: { sarvi: 1, puu: 2, nahka: 1 } },
-  { out: 'jalopuu', n: 1, penkki: true, vain: true, need: { puu: 3, tuohi: 1 } },
+  { out: 'jalopuu', n: 2, penkki: true, vain: true, need: { puu: 2, tuohi: 4 } },
   { out: 'hiottukirves', n: 1, penkki: true, need: { puu: 3, kivi: 2, kvartsi: 2, nahka: 1 } },
 ];
 
@@ -169,6 +169,7 @@ export class Inventory {
   constructor() {
     this.slots = new Array(INV_N).fill(null);
     this.found = new Set();   // löydetyt materiaalit ja esineet (Löydöt-sivu, reseptien avautuminen)
+    this.nahty = null;        // tarkastellut reseptit ja rakennuspalat (avaus.js)
     this.ver = 0;   // kasvaa jokaisesta muutoksesta (käyttöliittymä piirtää uudelleen)
     this.ext = null;   // avoimen kirstun paikat: indeksit INV_N.. viittaavat niihin (siirrot, pikasiirto)
   }
@@ -305,10 +306,11 @@ export class Inventory {
     return hit;
   }
 
-  toJSON() { return { slots: this.slots.map(cell), found: [...this.found] }; }
+  toJSON() { return { slots: this.slots.map(cell), found: [...this.found], ...(this.nahty ? { nahty: [...this.nahty] } : null) }; }
   load(data) {
     this.slots.fill(null);
     this.found = new Set(((data && data.found) || []).filter((k) => ITEMS[k]));
+    this.nahty = data && Array.isArray(data.nahty) ? new Set(data.nahty) : null;
     if (data && Array.isArray(data.slots)) {
       // v0.37.0:n risut olivat oma esineensä; nyt risusta saa puuta
       data.slots.forEach((s) => { if (s && s[0] === 'risu') s[0] = 'puu'; });

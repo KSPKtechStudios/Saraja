@@ -6,6 +6,7 @@ Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytä
 ### Lisätty
 - **Sateen äänet:** tihku, sade ja rankkasade kuulostavat erilaisilta, ja ääni liukuu voimakkuuden mukana.
 - **Sadekuurot:** jokainen kuuro on erilainen, ja sen voimakkuus vaihtelee.
+- **Reseptit ja rakennuspalat avautuvat**, kun niiden kaikki aineet on löydetty. Uusista tulee ilmoitus, ja valikoissa niillä on vihreä merkki, kunnes ne on tarkasteltu. Tuntematon pala näkyy rakennusvalikossa vain hahmona.
 - **Linnut ääntelevät:** harakka, varis, korppi ja kuukkeli. Lintuja kuuluu päivisin myös kauempaa, eniten koivulehdossa. Yöllä, rankkasateella ja aarnimetsässä on hiljaista.
 - **Marjat kasvavat takaisin:** poimiessa pensas jää paikalleen, ja uudet marjat kypsyvät 30–45 minuutissa. Myös aiemmin poimitut pensaat palaavat.
 - **Peurat ja hirvet koivulehdoissa.** Peuroja käy toisinaan myös niityillä.
@@ -17,6 +18,8 @@ Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytä
 - **Biomien rajat:** maan väri, ruoho ja puut vaihtuvat vähitellen. Vanhoissa maailmoissa puut eivät muutu rakennustesi ympärillä.
 - **Paikan nimi** kartan alla häipyy ja vaihtuu pehmeästi.
 - **Käyttäminen:** käytettäväksi tulee se, mitä kohti katsot tai minkä vieressä seisot. Nuotioon saa taas lisättyä puuta, vaikka vieressä olisi työpöytä ja ovi.
+- **Jalopuu:** 2 puuta ja 4 tuohta antavat 2 jalopuuta.
+- **Virhe korjattu:** vasaralla ei enää tule virheilmoitusta, kun tähtää nuotiolla olemassa olevaan nuotioon.
 - **Tuohiastian täyttöä** tarjotaan rannassa vain, kun tyhjä astia on valittuna kädessä.
 - **Puu kädessä** lisätään tuleen, vaikka repussa olisi raakaa lihaa.
 - **Saalis väsyy:** pakeneva hirvi ja peura hidastuvat, kompastuvat ja pysähtyvät joskus liian aikaisin.

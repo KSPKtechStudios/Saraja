@@ -8,6 +8,7 @@
 // Siirtely: napsautus valitsee esineen (ponnahtaa ja välkkyy) ja toinen napsautus vie sen ruutuun (tyhjään siirtyy,
 // samaan pinoutuu, muuten vaihtaa paikkaa). Painike pohjassa raahaaminen siirtää vetämällä. Shift+napsautus on
 // pikasiirto pikavalikon ja repun välillä. Numeronäppäin kursorin ollessa ruudun päällä vie esineen pikavalikkoon.
+import { tarkastelu } from './avaus.js';
 import { vihje, tayta } from './nappaimet.js';
 import { itemIcon } from './itemicons.js';
 import { ITEMS, RECIPES, HOTBAR_N, INV_N, CHEST_N, itemStats, cellOf, vkey, itemInfo } from './inventory.js';
@@ -200,7 +201,7 @@ export class InvUI {
       this.iconCv(cv, 10);
       el.addEventListener('pointerdown', (e) => { e.preventDefault(); this.recipe = i; this.recInfo = r.out; this.render(true); this.snd('klikkaus'); });
       el.addEventListener('pointerenter', () => { this.hover = null; this.recInfo = r.out; this.renderInfo(); });   // hover nollataan heti: pointermove tulee vasta tämän jälkeen
-      this.hoverSnd(el);
+      this.hoverSnd(el); tarkastelu(el, 'r:' + r.out, () => this.g.avaus, () => this.merkit());
       if (r.penkki) el.style.order = -1;   // työpöydällä sen omat reseptit ovat listassa ensin
       this.cr.recs.appendChild(el);
       return { el, cv, nm: el.querySelector('.t'), kpl: el.querySelector('.kpl'), r };
@@ -239,12 +240,20 @@ export class InvUI {
     });
   }
 
+  // vihreä merkki uusissa resepteissä ja Reppu-välilehdessä, kunnes ne on tarkasteltu
+  merkit() {
+    let n = 0; const A = this.g.avaus;
+    this.recEls.forEach((R) => { const u = !!A && this.canMake(R.r) && A.uusi('r:' + R.r.out); R.el.classList.toggle('uutta', u); if (u) n++; });
+    this.tabEls[0].classList.toggle('uutta', n > 0);
+  }
+
   // ---------- sisältö ----------
   render(force = false) {
     if (!this.open) return;
     this.layout(); this.keys.style.display = this.page || this.touch ? 'none' : '';
     if (!this.sulje.contains(this.napit)) this.sulje.append(this.napit);
     const nappi = vihje('reppu'); if (this.napit._k !== nappi) { this.napit._k = nappi; this.napit.innerHTML = keyCap(nappi); }
+    this.merkit();
     if (this.page === 0) this.renderBag(force);
     else if (this.page === 2) this.renderFinds();
     else if (this.page === 3) this.renderGods();
@@ -658,7 +667,7 @@ export class InvUI {
   finishCraft(r) {
     const inv = this.inv;
     if (!inv.hasAll(r.need, r.vain)) { this.g.ui.toast('Aineet eivät riitä.', 'bad'); this.render(true); return; }
-    const at = inv.craft(r);
+    const at = inv.craft(r); if (at >= 0) this.g.avaus?.katso('r:' + r.out);
     if (at < 0) { this.g.ui.toast('Reppu on täynnä.', 'bad'); return; }
     this.pop(at);
     this.g.ui.toast(`Valmistit: ${ITEMS[r.out].name}${r.n > 1 ? ' ×' + r.n : ''}`, 'good');

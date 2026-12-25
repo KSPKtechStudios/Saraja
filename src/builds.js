@@ -7,6 +7,7 @@
 //   tuettomat palat (putoamisanimaatio, aineet palautuvat).
 // Törmäykset: palat ovat akselinsuuntaisia laatikoita (vino kierto -> ympäröivä laatikko), joiden päällä voi kävellä
 // ja joiden läpi ei pääse (askel enintään 0,55 m, joten portaat nousevat).
+import { palaTuttu } from './avaus.js';
 import { vihje, vihjeSana } from './nappaimet.js';
 import { keyRow } from './uiskin.js';
 import * as THREE from 'three';
@@ -334,9 +335,10 @@ export class BuildSystem {
     this.g.sfx.uiSound?.('naps', 0.25);
   }
   // Shift + rulla: seuraava / edellinen pala samasta osastosta
-  cycle(steps) {
+  cycle(steps) {   // vain tutut palat
     const cur = PIECES.find((p) => p.id === this.g.buildSel); if (!cur) return;
-    const same = PIECES.filter((p) => p.cat === cur.cat && !p.lyhyt && !p.muoto), i = same.findIndex((p) => p.id === (cur.lyhyt || cur.id));
+    const same = PIECES.filter((p) => p.cat === cur.cat && !p.lyhyt && !p.muoto && palaTuttu(this.g.inv, p)), i = same.findIndex((p) => p.id === (cur.lyhyt || cur.id));
+    if (!same.length) return;
     const uusi = same[((i + Math.sign(steps)) % same.length + same.length) % same.length].id;
     this.g.buildSel = (cur.lyhyt && toinenPituus(uusi)) || uusi;   // valittu pituus säilyy, jos palalla on lyhyt versio
     this.g.sfx.uiSound?.('naps', 0.3);
@@ -592,7 +594,7 @@ export class BuildSystem {
   // Paikka on varattu vain, jos siinä on jo samanlainen pala: lattia lattian, seinä seinän tai arkku arkun kohdalla. Muuten palat saavat
   // mennä toistensa sisään (ohje 453).
   occupied(id, S) {
-    if (id === 'nuotio') return this.g.campfires.list.some((f) => Math.hypot(f.x - S.x, f.z - S.z) < 1.1);
+    if (id === 'nuotio') return this.g.campfires.list.some((f) => Math.hypot(f.x - S.x, f.z - S.z) < 1.1) ? { id: 'nuotio' } : null;
     if (KONEET[id]?.kiinnike) return this.list.find((b) => KONEET[b.id]?.kiinnike && Math.hypot(b.x - S.x, b.y - S.y, b.z - S.z) < 0.1) || null;
     const laji = lajiOf(id), raja = laji === 'item' ? 0.6 : 0.9;
     return this.near(S.x, S.z, 3).find((b) => lajiOf(b.id) === laji && !KONEET[b.id]?.kiinnike && this.yhteinen({ ...S, id }, b) > raja) || null;

@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import { kesto, kestoSuojassa } from './laho.js';
 import { toinenPituus, PIECES, BUILD_CATS, BUILD_LORE, WOOD, pieceWood } from './building.js';
 import { BP } from './builds.js';
+import { palaTuttu, tarkastelu } from './avaus.js';
 import { ITEMS } from './inventory.js';
 import { itemIcon, renderIcon } from './itemicons.js';
 import { installSkin, onSkin, fitUnit, skinVars, panelSkin, pixIcon, blit, dprOf, K, keyRow, keyCap, nappi, paneeli, REUNUS } from './uiskin.js';
@@ -86,13 +87,14 @@ export class BuildUI {
     const acts = [kuvat3d];
     this.setBtns.forEach((el, i) => el.addEventListener('click', () => { acts[i](); this.snd('klikkaus'); this.render(); }));
     this.tabEls.forEach((el, i) => el.addEventListener('click', () => {
-      if (this.cat !== i) { this.cat = i; this.sel = PIECES.findIndex((p) => p.cat === i); this.snd('klikkaus'); this.render(); }
+      if (this.cat !== i) { this.cat = i; this.sel = this.eka(i); this.snd('klikkaus'); this.render(); }
     }));
     this.cards = PIECES.map((p, i) => {
       const el = document.createElement('button'); el.className = 'card';
       el.innerHTML = `<canvas class="ic"></canvas><span class="nm">${p.name}</span><span class="cost">${Object.entries(p.cost).map(([k, n]) => `<span data-k="${k}" title="${ITEMS[k]?.name || k}"><canvas class="ic"></canvas>${n}</span>`).join('')}</span>`;
       el.addEventListener('click', () => { const q = PIECES[this.sel]; if (this.sel !== i && q.lyhyt !== p.id) this.valitse((q.lyhyt && toinenPituus(p.id)) || p.id); });
       el.addEventListener('dblclick', () => { if (PIECES[this.sel].lyhyt !== p.id) this.sel = i; this.choose(); });
+      tarkastelu(el, 'p:' + p.id, () => (palaTuttu(this.g.inv, p) ? this.g.avaus : null), () => this.merkit());
       this.pieces.appendChild(el); return el;
     });
     root.querySelectorAll('button:not(.rivi)').forEach((el) => el.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') this.snd('naps'); }));
@@ -101,6 +103,14 @@ export class BuildUI {
     onSkin(() => { this.sc = 0; if (this.open) { this.layout(); this.render(); } });
   }
 
+  // osaston ensimmäinen tuttu pala
+  eka(cat) { const i = PIECES.findIndex((p) => p.cat === cat && palaTuttu(this.g.inv, p)); return i >= 0 ? i : PIECES.findIndex((p) => p.cat === cat); }
+  // vihreä merkki uusissa paloissa ja niiden osastossa, kunnes ne on tarkasteltu
+  merkit() {
+    const n = BUILD_CATS.map(() => 0), A = this.g.avaus;
+    PIECES.forEach((p, i) => { const u = !!A && !p.lyhyt && !p.muoto && palaTuttu(this.g.inv, p) && A.uusi('p:' + p.id); this.cards[i].classList.toggle('uutta', u); if (u) n[p.cat]++; });
+    this.tabEls.forEach((el, i) => el.classList.toggle('uutta', n[i] > 0));
+  }
   valitse(id) { this.sel = PIECES.findIndex((p) => p.id === id); this.snd('klikkaus'); this.render(); }
   snd(name) {
     const t = performance.now();
@@ -113,6 +123,7 @@ export class BuildUI {
     if (v) {
       const cur = PIECES.findIndex((p) => p.id === this.g.buildSel);
       if (cur >= 0) { this.sel = cur; this.cat = PIECES[cur].cat; }
+      if (!palaTuttu(this.g.inv, PIECES[this.sel])) this.sel = this.eka(this.cat);
       this.lore = Math.floor(Math.random() * BUILD_LORE.length);
       this.layout(); this.render();
     }
@@ -209,7 +220,10 @@ export class BuildUI {
       this.drawPiece(el.firstChild, q.id);
       el.querySelectorAll('.cost > span').forEach((c) => { cls(c, 'no', inv.count(c.dataset.k) < q.cost[c.dataset.k]); this.drawItem(c.firstChild, c.dataset.k); });
     });
+    this.cards.forEach((el, i) => { const L = !palaTuttu(inv, PIECES[i]); cls(el, 'lukko', L); el.querySelector('.nm').textContent = L ? 'Tuntematon' : PIECES[i].name; });
+    this.merkit();
     // tekninen kortti
+    const lukko = !palaTuttu(inv, p); cls(this.detEl, 'lukko', lukko); this.btn.disabled = lukko; if (lukko) { this.lukittu(p); return; }
     const D = this.det, struct = !NON_STRUCT.includes(p.id), S = stabOf(p), P = planOf(p.id);
     D.nm.textContent = p.name; linjaan(D.nm);
     D.sub.textContent = `${struct ? S.mat : (p.cat === 2 ? 'Kone, ' : 'Kaluste, ') + S.mat.toLowerCase()}. Koko ${fmt(P.hi.x - P.lo.x)} × ${fmt(P.hi.z - P.lo.z)} × ${fmt(P.hi.y - P.lo.y)} m.`;
@@ -233,6 +247,15 @@ export class BuildUI {
     this.setBtns[0].setAttribute('aria-checked', this.k3d);
     nappi(this.btn);
     this.hint.textContent = BUILD_LORE[this.lore % BUILD_LORE.length];
+  }
+  // Tuntematon pala: nimi, piirros ja mitat ovat piilossa, ja puuttuvien aineiden tilalla on kysymysmerkki
+  lukittu(p) {
+    const D = this.det, g = D.plan.getContext('2d'), w = D.plan.width, h = D.plan.height;
+    D.nm.textContent = 'Tuntematon'; linjaan(D.nm); D.sub.textContent = D.spec.innerHTML = ''; this.mitta.style.display = 'none';
+    D.ds.textContent = 'Et ole löytänyt vielä kaikkia aineita, joita tähän tarvitaan.';
+    D.pv.classList.remove('m3d'); D.plan._k = 'lukko'; g.clearRect(0, 0, w, h); g.fillStyle = 'rgba(44,23,12,.75)'; g.font = `600 ${Math.round(h * 0.5)}px Cinzel, serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('?', w / 2, h * 0.53);
+    D.need.innerHTML = Object.keys(p.cost).map((k) => `<div class="nd"><span class="a">${this.g.inv.found.has(k) ? ITEMS[k].name : '?'}</span></div>`).join('');
+    this.setBtns[0].setAttribute('aria-checked', this.k3d); this.btn.sammu(); nappi(this.btn); this.hint.textContent = BUILD_LORE[this.lore % BUILD_LORE.length];
   }
   // pyörivä 3D-malli: oma pieni renderöijä (luodaan ensimmäisellä käyttökerralla), pyörii valikon ollessa auki
   start3d(id) {
@@ -267,7 +290,8 @@ export class BuildUI {
     this.raf = requestAnimationFrame(loop);
   }
   choose() {
-    const p = PIECES[this.sel]; this.g.buildSel = p.id; this.snd('klikkaus'); this.g.toggleBuild(false);
+    const p = PIECES[this.sel]; if (!palaTuttu(this.g.inv, p)) return;
+    this.g.buildSel = p.id; this.snd('klikkaus'); this.g.toggleBuild(false);
     this.g.ui.toast(`${p.name} valittu.`, 'myth');
   }
 }

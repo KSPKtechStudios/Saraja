@@ -2,6 +2,12 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
+## 2026-12-25 — Reseptien ja rakennuspalojen avautuminen (julkaisematta, ohjeet 474 ja 475)
+- **`src/avaus.js`:** resepti tai pala on tuttu, kun kaikki sen aineet ovat `inv.found`issa. 1,4 s sisällä avautuneet kootaan yhteen ilmoitukseen (`#uutta`), joka odottaa vuoroaan saavutusten kanssa. `inv.nahty` = tarkastellut (tallessa `inv.nahty`), merkki poistuu painamalla, valmistamalla tai osoittimen viipyessä 0,6 s. Vanhassa tallennuksessa kaikki jo tutut ovat tarkasteltuja.
+- **Rakennusvalikko:** tuntematon pala on harmaa hahmo ilman nimeä ja hintaa, eikä sitä voi valita. Vaihto + rulla ohittaa tuntemattomat.
+- **Jalopuu:** 2 puuta + 4 tuohta -> 2 (ennen 3 + 1 -> 1).
+- **Vika (0.112.3):** `occupied('nuotio')` palautti `true` eikä palaa, joten `name(occ.id).toLowerCase()` kaatui joka ruudussa, kun nuotion haamu oli olemassa olevan nuotion päällä.
+
 ## 2026-12-25 — Lintujen äänet (julkaisematta, ohjeet 471 ja 472)
 - **Leikkaus:** `tools/leikkaa_linnut.py`. Taustasilmukka 55 s (jyrinä ja kohina pois, kaksi kovinta säettä tasoitettu), yksi laulun säe, variksen 7, korpin 4, kuukkelin 14 ja harakan 11 ääntä. Harakoista kohina poistettiin taajuuskaistoittain nauhan hiljaisten kohtien profiililla (26 -> 52 dB ja 35 -> 60 dB).
 - **Tausta (`src/lintuaanet.js`):** voimakkuus biomin mukaan (lehto 1, havumetsä 0,7, niitty 0,65 ... aarnimetsä 0), kertoimina päivä, sade, luola ja hiiden läheisyys. Kaukainen ääni 14-40 s välein alueen lajeista. Mitattu lehdossa -46 dB, metsän humina -39 dB.

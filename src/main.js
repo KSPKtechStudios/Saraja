@@ -9,6 +9,7 @@ import { Nylky } from './nylky.js';
 import { HiisiManager, loadHiisiModel } from './hiisi.js';
 import { SkyBirds } from './birds.js';
 import { LintuAanet } from './lintuaanet.js';
+import { Avaus } from './avaus.js';
 import { WildBirds, loadBirdModel } from './wildbirds.js';
 import { Drops, REACH } from './drops.js';
 import { Maahiset, loadMaahinenModel } from './maahinen.js';
@@ -273,6 +274,7 @@ class Game {
     this.birds = new SkyBirds(this.scene, this.world);
     this.wild = new WildBirds(this.scene, this.world, this.particles, this.sfx);
     this.lintuaanet = new LintuAanet(this.sfx);
+    this.avaus = new Avaus(this);
     this.drops = new Drops(this.scene, this.world, this.particles); this.drops.load(save?.drops);
     this.maahiset = new Maahiset(this.scene, this.world, this.particles, this.sfx, this.drops, this.grass);
     this.maahiset.stash = (Array.isArray(save?.stash) ? save.stash : []).filter((s) => ITEMS[s[0]] && s[1] > 0);
@@ -1596,6 +1598,7 @@ class Game {
     this.weather.update(seis ? 0 : dt, this.sky, this.camera.position, windState.value);
     if (cave.k > 0.6 && this.weather.rain) this.weather.rain.lines.visible = false;
     this.sfx.setRain(this.weather.cur.rain * (1 - cave.k));
+    if (!this.valikossa) this.avaus.update(dt);
     this.lintuaanet.update(seis ? 0 : dt, this.biome, 1 - this.sky.night, this.weather.cur.rain, (1 - cave.k) * (1 - this.hiisi.dread));
     this.dev.update(dt);
     this.world.rauhassa = this.valikossa;   // valikon kuva liikkuu tasaisesti: maailma rakentuu pienin askelin
