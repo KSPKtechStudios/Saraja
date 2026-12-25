@@ -4,7 +4,8 @@ import * as THREE from 'three';
 import { itemModel } from './itemicons.js';
 import { ITEMS, FILLS } from './inventory.js';
 
-const MAX = 60, REACH = 2;
+const MAX = 60;
+export const REACH = 2;
 const _box = new THREE.Box3(), _s = new THREE.Vector3(), _c = new THREE.Vector3();
 
 // Esineen malli maassa makaavana: pitkät esineet kyljellään, pienet hieman suurennettuina, pinosta näkyy enintään kolme

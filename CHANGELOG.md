@@ -15,6 +15,8 @@ Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytä
 - **Marjapensaat ja lumpeet:** uudet mallit mustikalle, vadelmalle ja lakalle. Lumpeissa näkyvät suonet ja kukan terälehdet.
 - **Biomien rajat:** maan väri, ruoho ja puut vaihtuvat vähitellen. Vanhoissa maailmoissa puut eivät muutu rakennustesi ympärillä.
 - **Paikan nimi** kartan alla häipyy ja vaihtuu pehmeästi.
+- **Käyttäminen:** käytettäväksi tulee se, mitä kohti katsot tai minkä vieressä seisot. Nuotioon saa taas lisättyä puuta, vaikka vieressä olisi työpöytä ja ovi.
+- **Puu kädessä** lisätään tuleen, vaikka repussa olisi raakaa lihaa.
 - **Saalis väsyy:** pakeneva hirvi ja peura hidastuvat, kompastuvat ja pysähtyvät joskus liian aikaisin.
 - **Risut ja kivet** ovat isompia ja vähän koholla. Niiden ympärillä kasvaa taas ruohoa, mutta matalampana.
 

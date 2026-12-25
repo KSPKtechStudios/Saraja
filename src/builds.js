@@ -975,14 +975,9 @@ export class BuildSystem {
   name(id) { return PIECES.find((p) => p.id === id)?.name || id; }
 
   // E: ovi auki/kiinni, makuulava herätyspaikaksi, työpöytä (valmistus) ja kirstu (säilytys)
-  focus(x, z) {
-    let best = null, bd = 2.2;
-    for (const b of this.near(x, z, 2)) {
-      if (!['ovi', 'vuode', 'arkku', 'tyopenkki'].includes(b.id) && !this.koneet.kaytettava(b)) continue;
-      const d = Math.hypot(b.x - x, b.z - z);
-      if (d < bd) { bd = d; best = b; }
-    }
-    return best;
+  // Käytettävät palat lähistöllä. Kohteen valitsee main.findFocus katseen ja etäisyyden mukaan.
+  kaytettavat(x, y, z) {
+    return this.near(x, z, 2).filter((b) => Math.abs(b.y - y) < 3 && (['ovi', 'vuode', 'arkku', 'tyopenkki'].includes(b.id) || this.koneet.kaytettava(b)));
   }
   use(b) {
     if (b.kone) { this.koneet.use(b); return; }

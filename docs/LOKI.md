@@ -2,6 +2,12 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
+## 2026-12-25 — Käytettävän kohteen valinta (julkaisematta, ohje 470)
+- **Vika:** `findFocus` kävi kohteet kiinteässä järjestyksessä, joten rakennelma alle 2,2 m päässä voitti aina nuotion. Lisäksi raaka liha repussa esti puun lisäämisen, koska paistaminen meni aina edelle.
+- **Nyt:** poimittavat, maahan pudotetut, rakennelmat, raadot ja nuotiot pisteytetään yhdessä: etäisyys + kulma katseeseen (kameran suunta, hahmon suunta kevyemmin). Yli 1,1 m päässä olevaa pitää katsoa. Edellinen kohde saa 0,15 edun. Seidat ja kvartsisuonet menevät yhä edelle.
+- **Nuotio:** puu kädessä = lisää puu, muuten raaka liha paistetaan ensin. Täysi tuli näkyy kohteena, jottei E avaa viereistä ovea.
+- Rakennelmissa tarkistetaan nyt myös korkeus (alle 3 m), joten toisen kerroksen ovi ei aukea alhaalta.
+
 ## 2026-12-25 — Biomirajat, saaliseläimet, marjapensaat, risut ja lumpeet (julkaisematta, ohjeet 464-469)
 - **Biomirajat (`src/reuna.js`):** biomi luetaan 4 m ruudukosta ja sekoitetaan naapureihin (säde 3 ruutua). `surface()` sekoittaa värit ja tekstuuripainot osuuksien mukaan, ruoho ja puut arvotaan (`arvo`). Pelin säännöt käyttävät yhä tarkkaa `terrain.biome`a. Suon puut eivät sekoitu, ja vanhan generaattorin maailmoissa puut pysyvät ennallaan. Lohkon rakennusaika ei kasvanut.
 - **Vanhat tallennukset:** `world.vanhat` = rakennusten, nuotioiden ja pelaajan paikat ensimmäisellä latauksella, 16 m säteellä puut kasvavat vanhalla säännöllä (tallessa avaimessa `vanhat`). Testissä 0 muutosta 14 m säteellä.

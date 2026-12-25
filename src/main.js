@@ -9,7 +9,7 @@ import { Nylky } from './nylky.js';
 import { HiisiManager, loadHiisiModel } from './hiisi.js';
 import { SkyBirds } from './birds.js';
 import { WildBirds, loadBirdModel } from './wildbirds.js';
-import { Drops } from './drops.js';
+import { Drops, REACH } from './drops.js';
 import { Maahiset, loadMaahinenModel } from './maahinen.js';
 import { Valvottaja, loadValvottajaModel } from './valvottaja.js';
 import { Uni } from './uni.js';
@@ -886,23 +886,32 @@ class Game {
         if (d < 2.8 && (dx * fx + dz * fz) / Math.max(d, 0.01) > 0.2 && Math.abs(it.y - p.pos.y - 1) < 1.8) return { kind: 'vein', target: it };
       }
     }
-    for (const it of this.world.nearbyItems(p.pos.x, p.pos.z, 2.2)) {
-      if (!TYPES[it.type]?.pick || it.tyhja) continue;
-      const d = Math.hypot(it.x - p.pos.x, it.z - p.pos.z);
-      if (d < bd) { bd = d; best = { kind: 'pick', target: it }; }
+    // Ohje 470: kohde on se, jota kohti katsotaan tai jonka aivan vieressä seistään. Katse = kameran suunta, hahmon suunta
+    // painaa vähemmän. Pienin pistemäärä voittaa; edellinen kohde saa pienen edun, ettei valinta välky kahden välillä.
+    const kx = -Math.sin(this.camYaw || 0), kz = -Math.cos(this.camYaw || 0), hx = Math.sin(p.facing), hz = Math.cos(p.facing), ed = this.focusEd;
+    const ehdolla = (kind, target, x, z, raja, sade = 0) => {
+      const dx = x - p.pos.x, dz = z - p.pos.z, d0 = Math.hypot(dx, dz), d = Math.max(0, d0 - sade);
+      if (d > raja) return;
+      const katse = d0 > 0.01 ? (dx * kx + dz * kz) / d0 : 1, keho = d0 > 0.01 ? (dx * hx + dz * hz) / d0 : 1;
+      if (d > 1.1 && katse < 0.6 && keho < 0.75) return;
+      const pist = d + Math.min(1, d0 / 0.8) * ((1 - katse) * 1.8 + (1 - keho) * 0.5) - (ed === target ? 0.15 : 0);
+      if (pist < bd) { bd = pist; best = { kind, target }; }
+    };
+    for (const it of this.world.nearbyItems(p.pos.x, p.pos.z, 2.2)) if (TYPES[it.type]?.pick && !it.tyhja) ehdolla('pick', it, it.x, it.z, Infinity);
+    for (const o of this.drops.list) if (!o.vel && Math.abs(o.pos.y - p.pos.y) < 4) ehdolla('drop', o, o.pos.x, o.pos.z, REACH);
+    if (!inCave && this.builds) for (const o of this.builds.kaytettavat(p.pos.x, p.pos.y, p.pos.z)) ehdolla('build', o, o.x, o.z, 2.2);
+    for (const c of [this.animals.carcassNear(p.pos.x, p.pos.z), this.hares.carcassNear(p.pos.x, p.pos.z), this.wild.carcassNear(p.pos.x, p.pos.z)])
+      if (c && Math.abs(c.pos.y - p.pos.y) < 4) ehdolla('carcass', c, c.pos.x, c.pos.z, 2.6, (c.S?.half || 0) * (c.s || 1) * 0.6);
+    const kasi = this.ui.selectedItem(), soihtu = kasi === 'sammunutsoihtu' || p.left === 'sammunutsoihtu', raaka = !this.cook && this.cookable();
+    for (const f of this.campfires.list) {
+      if (Math.abs(f.y - p.pos.y) > 5) continue;
+      const mahtuu = !this.cook && f.fuel <= FIRE_MAX - FIRE_WOOD;
+      // puu kädessä lisätään tuleen, vaikka repussa olisi raakaa lihaa
+      const kind = f.fuel > 0 && soihtu ? 'relight' : mahtuu && kasi === 'puu' ? 'fuel' : f.fuel > 0 && raaka ? 'cook' : mahtuu ? 'fuel' : 'tuli';
+      ehdolla(kind, f, f.x, f.z, kind === 'relight' || kind === 'cook' ? 3.2 : 2.6);
     }
-    const dr = this.drops.near(p.pos.x, p.pos.z, undefined, p.pos.y);
-    if (dr && dr.dist < bd) best = { kind: 'drop', target: dr.d };
+    this.focusEd = best?.target || null;
     if (best) return best;
-    const bo = inCave ? null : this.builds?.focus(p.pos.x, p.pos.z);
-    if (bo) return { kind: 'build', target: bo };
-    const car = this.animals.carcassNear(p.pos.x, p.pos.z) || this.hares.carcassNear(p.pos.x, p.pos.z) || this.wild.carcassNear(p.pos.x, p.pos.z);
-    if (car && Math.abs(car.pos.y - p.pos.y) < 4) return { kind: 'carcass', target: car };
-    const nf = this.campfires.nearest(p.pos.x, p.pos.z, p.pos.y);
-    if (nf && nf.dist < 3.2 && (this.ui.selectedItem() === 'sammunutsoihtu' || this.player.left === 'sammunutsoihtu')) return { kind: 'relight', target: nf };
-    if (nf && nf.dist < 3.2 && !this.cook && this.cookable()) return { kind: 'cook', target: nf.fire };
-    const af = this.cook ? null : this.campfires.nearest(p.pos.x, p.pos.z, p.pos.y, true);
-    if (af && af.dist < 2.6 && af.fire.fuel <= FIRE_MAX - FIRE_WOOD) return { kind: 'fuel', target: af.fire };
     if (this.inv.countFill('tuohiastia', null) && this.nearWater()) return { kind: 'fill' };
     const fx = Math.sin(p.facing), fz = Math.cos(p.facing);
     for (const it of this.world.nearbyItems(p.pos.x + fx * 1.1, p.pos.z + fz * 1.1, 0.9)) {
@@ -1299,6 +1308,7 @@ class Game {
         : st === 'heating' ? `Kallio lämpenee, ${pct} %`
         : `${keyCap(vihje('nuotio'))} Tee nuotio kvartsin viereen`;
     }
+    else if (focus?.kind === 'tuli') prompt = `Nuotio (palaa noin ${Math.max(1, Math.round(focus.target.fuel / 60))} min)`;
     else if (focus?.kind === 'fill') prompt = `${E_} Täytä tuohiastia vedellä`;
     else if (focus?.kind === 'chop') prompt = `${H_} Kaada puu`;
     else if (focus?.kind === 'mine') prompt = `${H_} Louhi kiveä`;
