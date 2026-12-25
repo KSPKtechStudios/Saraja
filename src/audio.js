@@ -215,7 +215,7 @@ export class Sfx {
     const B = this.linnut?.[laji]; if (!B) return;
     const [jako, n, sarja, vali, rate, taso] = { laulu: [2.17, 1, [1, 1], 0, 1, 0.3], varis: [0.75, 7, [2, 4], 0.66, 1, 0.34], korppi: [0.7, 4, [1, 3], 0.78, 0.86, 0.34], kuukkeli: [0.6, 14, [2, 5], 0.52, 1.08, 0.22], harakka: [1.6, 11, [1, 2], 1.5, 1, 0.3] }[laji];
     const c = this.ctx, f = c.createBiquadFilter(), g = c.createGain(), p = c.createStereoPanner(), r0 = rate * (0.95 + Math.random() * 0.1), m = sarja[0] + ((Math.random() * (sarja[1] - sarja[0] + 1)) | 0), M = this.linI || (this.linI = {});
-    f.type = 'lowpass'; f.frequency.value = 1800 + 11000 * v * v; g.gain.value = taso * v; p.pan.value = Math.max(-0.85, Math.min(0.85, pan * 0.85));
+    f.type = 'lowpass'; f.frequency.value = 3400 + 10000 * v * v; g.gain.value = taso * v; p.pan.value = Math.max(-0.85, Math.min(0.85, pan * 0.85));
     f.connect(g); g.connect(p); p.connect(tausta ? this.ympV : this.out);
     let t = c.currentTime + 0.01;
     for (let k = 0; k < m; k++) {

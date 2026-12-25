@@ -2,6 +2,9 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
+## 2026-12-25 — Harakat ja varikset taustalla (julkaisematta, ohje 478)
+- `lintuaanet.js`: laululla (18-45 s) ja huudoilla (15-45 s) on omat ajastimet. Harakka ja varis kuuluvat niityllä, lehdossa, rannalla ja havumetsässä, varis myös suolla ja vaaralla. Kuuluvuus 0,42-0,75 (ennen 0,2-0,45), ja etäisyyden alipäästö alkaa 3,4 kHz:stä (ennen 1,8 kHz leikkasi harakan räkätyksen).
+
 ## 2026-12-25 — Hirven jaksaminen (julkaisematta, ohje 477)
 - Kompastelut ja pysähtelyt pois (hirvi ja peura). Vauhti laskee tasaisesti enintään 25 %: hirvellä 100 s, peuralla 120 s pakoa. Lepo palauttaa 60 s:ssa.
 - Mitattu metsästys kaatoon (8 paikkaa, mediaani): hirvi 0.112.3 140 s, 0.113.0 34 s, nyt 96 s. Peura 137 s, 46 s, 104 s.

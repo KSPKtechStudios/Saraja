@@ -895,3 +895,4 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
 475. "(kuva virheestä: Cannot read properties of undefined, toLowerCase) näin tuli ku otti vasaran yhesssä vaihessa"
 476. "julkaise" (0.113.0)
 477. "ehkä pidetään se hirven jaksaminen entisellää, pikku twiikki voisi vaan olla että mitä pitempään sitä ajaa takaa ni se alkaa sitte pikkuhiljaa vähä väsymään että pikkasen hidastuu meno sillä"
+478. "sais kyl kuulua niitä harakan ja variksenki ääniä satunnaisesti taustalla"
