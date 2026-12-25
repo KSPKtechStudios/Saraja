@@ -871,3 +871,4 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
 451. "No tuo eicoo kiva et tuo runko tuossa systeemissä on koivua. No anyways tee mallit sitten kans hirsiparruille ja orsille"
 452. "Voisko honkapylväät ja nuo osat olla oikeasti pyöreitä ja suhteellisen suoria ja toi hirsiseinäkin olla niinku oikee pyöreistä hirsistä pinotti"
 453. "Okei mutta huomaan että ei toimi toi rakentaminen siinä mielessä vielä ollenkaan, että joskus seiniä laittaessa tulee collisionit vastaa että ei tarvis kyllä niitä olla sillee ollenkaa kuhan edessä ei ole itse pelaaja tai jokin muu mobi tai vaikka kivi tai puu mut sillee et käytännössä noita palikoita voi laittaa siten et niitä menee toistesa sisälle vähä"
+454. "joo julkaise 0.112.1"
