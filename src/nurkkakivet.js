@@ -17,7 +17,7 @@ export function makeNurkkakivet(pinot, siemen = 0) {
       const pisto = (p, s) => [cx + dx + (p[0] - cx - dx) * s, cz + dz + (p[1] - cz - dz) * s], y2 = y1 - kork * 0.22, y3 = y0 + kork * 0.18;
       for (let k = 0; k < N; k++) {
         const a = K[k], b = K[(k + 1) % N], at = pisto(a, 0.86), bt = pisto(b, 0.86), u = (k * 9 + j * 5) % 20, w = 9;
-        const nelio = (p, q, r, s) => tris.push([p, r, q], [p, s, r]);
+        const nelio = (p, q, r, s) => tris.push([p, q, r], [p, r, s]);
         nelio(P(at[0], y1, at[1], u, 1), P(bt[0], y1, bt[1], u + w, 1), P(b[0], y2, b[1], u + w, 5), P(a[0], y2, a[1], u, 5));
         nelio(P(a[0], y2, a[1], u, 5), P(b[0], y2, b[1], u + w, 5), P(b[0], y3, b[1], u + w, 24), P(a[0], y3, a[1], u, 24));
         nelio(P(a[0], y3, a[1], u, 24), P(b[0], y3, b[1], u + w, 24), P(bt[0], y0, bt[1], u + w, 27), P(at[0], y0, at[1], u, 27));

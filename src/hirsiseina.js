@@ -1,4 +1,4 @@
-// Honkahirsiseinä: kuusi järeää, sydänpuuhun asti veistettyä honkahirttä päällekkäin, saumoissa sammaltilke. Low poly, 50 px / m.
+// Honkahirsiseinä: kuusi järeää, pyöreää honkahirttä päällekkäin, saumoissa sammaltilke. Low poly, 50 px / m.
 //
 // Hirsien korkeudet ovat samat joka seinässä ja poikkileikkaus on ruudun reunalla aina sama, joten vierekkäiset seinät jatkuvat
 // saumatta. Päät jatkuvat vähän kavennettuina yli ruudun: suorassa seinässä ne jäävät naapurin sisään, nurkassa hirret menevät ristiin.
@@ -10,8 +10,9 @@ const TW = 128, TH = 256, PX = 50, R = 18, X0 = 10;   // R = hirren rivit tekstu
 const KORK = [0.35, 0.33, 0.32, 0.34, 0.33, 0.33], N = 6;   // hirret alhaalta ylös, yhteensä 2 m
 // sydänpuu: tiivistä, pihkan punaamaa honkaa. Pintapuu on vaaleampaa, ja sitä on jäljellä vain ohuelti hirren päissä.
 export const V = [[54, 35, 25], [86, 56, 38], [116, 78, 52], [142, 99, 66], [166, 121, 83], [189, 146, 103]], MANTO = [[150, 116, 76], [182, 147, 101], [204, 172, 124]], PIHKA = [[112, 58, 20], [186, 112, 34], [226, 164, 66]], K = [[40, 26, 20]], SAMMAL = [[46, 50, 28], [68, 76, 38], [92, 100, 52]];
-// puolikkaan hirren poikkileikkaus alhaalta ylös: [z, osuus korkeudesta]; paksuin kohta 15 cm keskeltä
-const LEIKKAUS = [[0.112, 0], [0.142, 0.15], [0.153, 0.45], [0.145, 0.8], [0.112, 1]], KY = 4;
+// puolikkaan hirren poikkileikkaus alhaalta ylös: [z, osuus korkeudesta, osuus kaaresta]. Hirsi on pyöreä, ja päällekkäiset
+// hirret koskettavat vain kapealta varaukselta, joten sauma jää syväksi uraksi.
+const KY = 8, KAARI = 1.33, SADE = 0.163, LEIKKAUS = Array.from({ length: KY + 1 }, (_, k) => { const a = (k / KY * 2 - 1) * KAARI; return [Math.cos(a) * SADE, 0.5 + Math.sin(a) / Math.sin(KAARI) / 2, k / KY]; });
 const SAVY = [3, 2, 3, 3, 2, 3];   // samat joka seinässä, joten hirsi näyttää jatkuvan palasta toiseen
 const YLI = [0.17, 0.19, 0.16, 0.18, 0.19, 0.16];
 const OKSAT = [[[34, 1, 8], [88, 0, 10], [62, 3, 9], [101, 5, 8], [22, 4, 10]], [[49, 2, 9], [94, 3, 8], [28, 5, 10], [70, 0, 8], [83, 4, 9]]];   // [x, hirsi, rivi]
@@ -52,23 +53,23 @@ const P = (p, u, w) => ({ p, uv: [u / TW, 1 - w / TH] });
 function geo(L, v, aukko = null) {
   const E = L / 2, T = []; let y0 = 0;
   KORK.forEach((H, i) => {
-    const h = (k) => hash(i * 7 + k, 81 + v + L * 3), yli = YLI[(i + v * 2) % N], pienene = 0.88;
+    const h = (k) => hash(i * 7 + k, 81 + v + L * 3), yli = YLI[(i + v * 2) % N], pienene = 0.95;
     for (const [a0, a1, y0li, y1li] of aukko && i >= aukko[2] && i <= aukko[3] ? [[-E, aukko[0], yli, 0], [aukko[1], E, 0, yli]] : [[-E, E, yli, yli]]) {
     const O = [], kesk = (a0 + a1) / 2;
     // renkaat: [x, sivusiirto, koko]; reunalla siirto 0 ja koko 1
-    const M = [[a0 - y0li, 0, pienene, 1], [a0, 0, 1], [kesk + (h(1) - 0.5) * (a1 - a0) * 0.35, (h(2) - 0.5) * 0.018, 0.97 + h(3) * 0.05], [a1, 0, 1], [a1 + y1li, 0, pienene, 1]];
+    const M = [[a0 - y0li, 0, pienene, 1], [a0, 0, 1], [kesk + (h(1) - 0.5) * (a1 - a0) * 0.35, (h(2) - 0.5) * 0.008, 0.985 + h(3) * 0.02], [a1, 0, 1], [a1 + y1li, 0, pienene, 1]];
     const piste = ([x, dz, s, paa], [z, q], sivu) => [x, y0 + H * (0.5 + (q - 0.5) * (paa ? s : 1)), dz + sivu * z * (q > 0 && q < 1 || s < 0.9 ? s : 1)];
     const alku = L < 2 ? (i * 23 + v * 11) % 50 : 0;   // lyhyt seinä ottaa eri kohdan joka hirrestä
     for (const sivu of [1, -1]) {
       const rivi = ((sivu > 0) === (v === 0) ? 0 : N * R) + (N - 1 - i) * R, u = (x) => X0 + alku + (sivu > 0 ? x + E : E - x) * PX, w = (q) => rivi + 0.3 + (1 - q) * (R - 0.6);
       for (let r = 0; r < M.length - 1; r++) for (let k = 0; k < KY; k++) {
-        const a = P(piste(M[r], LEIKKAUS[k], sivu), u(M[r][0]), w(LEIKKAUS[k][1])), b = P(piste(M[r + 1], LEIKKAUS[k], sivu), u(M[r + 1][0]), w(LEIKKAUS[k][1]));
-        const c = P(piste(M[r + 1], LEIKKAUS[k + 1], sivu), u(M[r + 1][0]), w(LEIKKAUS[k + 1][1])), d = P(piste(M[r], LEIKKAUS[k + 1], sivu), u(M[r][0]), w(LEIKKAUS[k + 1][1]));
+        const a = P(piste(M[r], LEIKKAUS[k], sivu), u(M[r][0]), w(LEIKKAUS[k][2])), b = P(piste(M[r + 1], LEIKKAUS[k], sivu), u(M[r + 1][0]), w(LEIKKAUS[k][2]));
+        const c = P(piste(M[r + 1], LEIKKAUS[k + 1], sivu), u(M[r + 1][0]), w(LEIKKAUS[k + 1][2])), d = P(piste(M[r], LEIKKAUS[k + 1], sivu), u(M[r][0]), w(LEIKKAUS[k + 1][2]));
         O.push([a, b, c], [a, c, d]); if (sivu < 0) { const n = O.length; O[n - 2] = [a, c, b]; O[n - 1] = [a, d, c]; }
       }
     }
     for (const paa of [0, 4]) {   // pään leikkauspinta, ja päiden ylä- ja alapinnat, jotka näkyvät vain nurkan ulkopuolella
-      const q = (i + (paa ? 2 : 0) + v) % 4, K2 = [...LEIKKAUS.map((l) => piste(M[paa], l, 1)), ...LEIKKAUS.slice().reverse().map((l) => piste(M[paa], l, -1))].map((p) => P(p, q * 32 + 16 + p[2] * 114, 240 - (p[1] - y0 - H / 2) * 100));
+      const q = (i + (paa ? 2 : 0) + v) % 4, K2 = [...LEIKKAUS.map((l) => piste(M[paa], l, 1)), ...LEIKKAUS.slice().reverse().map((l) => piste(M[paa], l, -1))].map((p) => P(p, q * 32 + 16 + p[2] * 93, 240 - (p[1] - y0 - H / 2) * 93));
       for (let k = 1; k < K2.length - 1; k++) O.push(paa ? [K2[0], K2[k + 1], K2[k]] : [K2[0], K2[k], K2[k + 1]]);
       const s = M[paa], e = M[paa ? 3 : 1];
       for (const j of [0, KY]) {

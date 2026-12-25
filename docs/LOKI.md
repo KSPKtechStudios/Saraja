@@ -2,8 +2,10 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
-## 2026-12-25 — Honkapylvään ja honkaorren mallit (julkaisematta, ohje 451)
-- **`src/honkahirsi.js`:** neliskanttiseksi veistetty hirsi, kolme muotoa kumpaakin pituutta kohti, sävyt hirsiseinästä. Päät ovat täyden kokoiset, joten hirret jatkuvat toisistaan.
+## 2026-12-25 — Honkapylvään ja honkaorren mallit (julkaisematta, ohjeet 451-452)
+- **`src/honkahirsi.js`:** pyöreä, melkein suora hirsi (12 särmää), kolme muotoa kumpaakin pituutta kohti, sävyt hirsiseinästä. Päät ovat täyden kokoiset, joten hirret jatkuvat toisistaan.
+- **Hirsiseinä:** poikkileikkaus on lähes täysi ympyrä (säde 16 cm), joten saumat ovat syviä uria. Päät katkaistaan pylvään kohdalla samoin kuin kivimuurissa.
+- **Virhe:** `nurkkakivet.js` piirsi kivien kyljet nurin päin (0.112.0). Korjattu, ja pylvään kivi tulee vasta yli 13 cm:n raossa.
 - **Koneet:** koivu pois rungoista, sillä käyttäjä ei pitänyt siitä. Koivuarkki poistui kartasta `src/konepuu.js`.
 
 ## 2026-12-24 — Rakentaminen uusiksi ja ensimmäiset koneet (v0.112.0, ohjeet 446-449)

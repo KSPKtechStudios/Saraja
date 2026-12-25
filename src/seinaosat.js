@@ -47,7 +47,7 @@ function akkunanPuut(y0, y1, D, poikki) {
 }
 const karmi = (k, ...a) => verkko(kerran('akkuna' + k, () => akkunanPuut(...a)), puuaine('koivu'), 'karmi');
 export const makeAkkuna = () => [verkko(kerran('akkunaL', () => aukollinen(0, [-HX, HX, 0.9, 1.5])), lautaAine(), 'laudat', [[-0.5, 0, -0.1, 0.5, 0.9, 0.03], [-0.5, 1.5, -0.1, 0.5, 2, 0.03], [-0.5, 0.9, -0.1, -HX, 1.5, 0.03], [HX, 0.9, -0.1, 0.5, 1.5, 0.03]]), karmi('lauta', 0.9, 1.5, 0.075, true)];
-export const makeHirsiakkuna = () => [makeSeina(1, true), karmi('hirsi', 1, 1.67, 0.165)];
+export const makeHirsiakkuna = () => [makeSeina(1, true), karmi('hirsi', 1, 1.67, 0.175)];
 export const makeKiviakkuna = () => [makeMuuri(1, true), karmi('kivi', 0.9, 1.5, 0.17)];
 
 // ---------- lankkuovi: 1 m leveä, karmi ja lehti ilman seinää ympärillä ----------

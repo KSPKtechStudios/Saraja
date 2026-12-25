@@ -4,7 +4,11 @@ Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytä
 
 ## [Julkaisematon]
 ### Muutettu
-- **Honkapylväs ja honkaorsi:** uudet mallit. Hirret on veistetty kirveellä, ja kulmissa näkyy vaaleaa pintapuuta.
+- **Honkapylväs ja honkaorsi:** uudet mallit. Hirret ovat kuorittuja, pyöreitä ja suoria.
+- **Honkahirsiseinä:** seinä on nyt pinottu pyöreistä hirsistä, ja nurkassa hirsien päät menevät ristiin. Pylvään kohdalla hirret päättyvät pylvääseen.
+
+### Korjattu
+- **Nurkkakivet ja kivikorin kivet:** kivistä näkyi vain takaseinä. Nyt ne ovat ehjiä. Pieneen kuoppaan pylvään alle ei enää tule kiveä.
 - **Pudotustukki ja astinlauta:** koivu vaihtui harmaaksi hongaksi ja lepäksi.
 
 ## [0.112.0] — 2026-12-25

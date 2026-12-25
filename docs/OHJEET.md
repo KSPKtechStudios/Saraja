@@ -869,3 +869,4 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
 449. "Voitko parannella noita mekaniikkaosien malleja vähä. Mää nyt haluaisin että vaikka esim tuo puumateriaalin ulkonäkö ja väri voisi vähä vaihdella ku kaikki nuo näyttää nyt keskenään aivan samalta. Ylipäätään parantele vähän malleja"
 450. "julakise"
 451. "No tuo eicoo kiva et tuo runko tuossa systeemissä on koivua. No anyways tee mallit sitten kans hirsiparruille ja orsille"
+452. "Voisko honkapylväät ja nuo osat olla oikeasti pyöreitä ja suhteellisen suoria ja toi hirsiseinäkin olla niinku oikee pyöreistä hirsistä pinotti"

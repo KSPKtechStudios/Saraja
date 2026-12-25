@@ -315,7 +315,7 @@ export class BuildSystem {
       let uusi = false;
       if (b.id === 'ovi') uusi = this.sovitaOvi(b.obj, b, b);
       else if (AINE[b.id] === 'hirsi' || AINE[b.id] === 'kivi') {
-        const m = b.obj.getObjectByName('hirsiseina') || b.obj.getObjectByName('kivimuuri'), kivi = AINE[b.id] === 'kivi', K = kivi ? this.kehys(b) : null, eri = this.viereiset(b, b).map((k, i) => !!k && AINE[k.id] !== AINE[b.id] || !!K?.paat[i]); if (m.rotation.y > 1) eri.reverse();
+        const m = b.obj.getObjectByName('hirsiseina') || b.obj.getObjectByName('kivimuuri'), kivi = AINE[b.id] === 'kivi', K = this.kehys(b), eri = this.viereiset(b, b).map((k, i) => !!k && AINE[k.id] !== AINE[b.id] || !!K?.paat[i]); if (m.rotation.y > 1) eri.reverse();
         const pohja = m.userData.pohja ||= m.userData.terveGeo || m.geometry; uusi = vaihdaMuoto(m, katkaise(pohja, puolikas(b.id), eri[0], eri[1], !!K?.upoksissa)); if (kivi) this.kavenna(b.obj, b.id, K);
       }
       if (uusi && b.vaihe) naytaLaho(b);
@@ -651,9 +651,10 @@ export class BuildSystem {
     for (const b of this.list) {
       const post = BP[b.id].kind === 'post'; if (!post && !LATTIAT.has(b.id)) continue;
       const h = puolikas(b.id), pinot = [];
+      // pylvään tyvi jatkuu 12 cm maahan, joten pieni kuoppa ei tarvitse kiveä
       for (const [u, v] of post ? [[0, 0]] : [[-h, -h], [h, -h], [-h, h], [h, h]]) {
         const [x, z] = ulos(b, u, v), k = x.toFixed(1) + ',' + z.toFixed(1) + ',' + b.y.toFixed(1); if (varattu.has(k)) continue; varattu.add(k);
-        const vali = b.y - this.T.height(x, z); if (vali > 0.06 && vali < KIVIJALKA + 0.4) pinot.push([u * (1 - 0.12 / h), v * (1 - 0.12 / h), vali]);
+        const vali = b.y - this.T.height(x, z); if (vali > (post ? 0.13 : 0.06) && vali < KIVIJALKA + 0.4) pinot.push([u * (1 - 0.12 / h), v * (1 - 0.12 / h), vali]);
       }
       const maassa = pinot.length && this.grounded(b.id, b.x, b.y, b.z, b.rot), k = maassa ? pinot.map((q) => q.map((w) => w.toFixed(2))).join('|') : '';
       if (k === (b.kivet || '')) continue; b.kivet = k;
