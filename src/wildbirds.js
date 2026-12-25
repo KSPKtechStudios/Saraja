@@ -216,8 +216,17 @@ export class WildBirds {
   // nuolen tömähdys tai muu ääni säikäyttää
   scare(x, z, r = 12) { for (const b of this.list) if (Math.hypot(b.pos.x - x, b.pos.z - z) < r) this.flee(b, x, z, rnd(0, 0.2)); }
 
-  update(dt, player, sky) {
+  // Ääni (ohje 471): harakka, varis, korppi ja kuukkeli. Kerralla ääntelee yksi, ja yöllä ollaan hiljaa.
+  huuda(b, hata = false) {
+    if (this.aaniT > 0 || this.yo > 0.5 || !['harakka', 'varis', 'korppi', 'kuukkeli'].includes(b.kind)) return;
+    const dx = b.pos.x - this.px, dz = b.pos.z - this.pz, d = Math.hypot(dx, dz); if (d > 85) return;
+    this.aaniT = hata ? 5 : rnd(8, 18);
+    this.sfx.lintu?.(b.kind, Math.max(0.12, 1.08 - d / 85) ** 1.4, (dx * Math.cos(this.cam) - dz * Math.sin(this.cam)) / Math.max(d, 4));
+  }
+
+  update(dt, player, sky, cam = 0) {
     if (!model || dt <= 0) return;
+    this.aaniT = (this.aaniT || 0) - dt; this.yo = sky.night; this.px = player.pos.x; this.pz = player.pos.z; this.cam = cam;
     if ((this.spawnT -= dt) <= 0) { this.spawnT = 5 + Math.random() * 8; this.trySpawn(player, sky); }
     for (let i = this.list.length - 1; i >= 0; i--) {
       const b = this.list[i], d = Math.hypot(b.pos.x - player.pos.x, b.pos.y - player.pos.y, b.pos.z - player.pos.z);
@@ -244,14 +253,14 @@ export class WildBirds {
     this.perchPos(b.perch, b.pos);
     if (b.t > 0) return;
     const q = Math.random();
-    if (b.perch.fix && q > 0.6) { play(b, 'Peck'); b.t = 3.2; } else if (q < 0.25) { play(b, 'Call'); b.t = 1.5; b.back = true; } else if (q < 0.4) { this.takeOff(b, false); } else { play(b, 'Idle', 0.3); b.t = rnd(4, 11); if (q > 0.8) b.yaw += rnd(-1.4, 1.4); }
+    if (b.perch.fix && q > 0.6) { play(b, 'Peck'); b.t = 3.2; } else if (q < 0.25) { play(b, 'Call'); this.huuda(b); b.t = 1.5; b.back = true; } else if (q < 0.4) { this.takeOff(b, false); } else { play(b, 'Idle', 0.3); b.t = rnd(4, 11); if (q > 0.8) b.yaw += rnd(-1.4, 1.4); }
   }
 
   walk(b, dt, sky) {
     if (b.t <= 0) {
       const q = Math.random(); b.sp0 = 0;
       if (sky.isNight || q < 0.05) { this.takeOff(b, false); return; }
-      if (q < 0.4) { play(b, 'Peck'); b.t = 3.2; } else if (q < 0.62) { play(b, 'Walk'); b.t = rnd(1, 2.6); b.sp0 = 0.3 * b.s; b.turn = rnd(-0.9, 0.9); } else if (q < 0.8) { play(b, 'Hop'); b.t = 0.43 * (1 + ((Math.random() * 4) | 0)); b.sp0 = 0.75 * b.s; b.turn = rnd(-1.2, 1.2); } else if (q < 0.86) { play(b, 'Call'); b.t = 1.5; } else { play(b, 'Idle', 0.25); b.t = rnd(1.5, 4); }
+      if (q < 0.4) { play(b, 'Peck'); b.t = 3.2; } else if (q < 0.62) { play(b, 'Walk'); b.t = rnd(1, 2.6); b.sp0 = 0.3 * b.s; b.turn = rnd(-0.9, 0.9); } else if (q < 0.8) { play(b, 'Hop'); b.t = 0.43 * (1 + ((Math.random() * 4) | 0)); b.sp0 = 0.75 * b.s; b.turn = rnd(-1.2, 1.2); } else if (q < 0.86) { play(b, 'Call'); this.huuda(b); b.t = 1.5; } else { play(b, 'Idle', 0.25); b.t = rnd(1.5, 4); }
     }
     if (b.sp0) {
       b.yaw += b.turn * dt;
@@ -266,7 +275,7 @@ export class WildBirds {
     if (!scared) b.away = rnd(-3.14, 3.14);
     play(b, 'Takeoff', 0.06, scared ? 1.7 : 1.2);
     b.vel.set(Math.sin(b.away) * 1.5, scared ? 3.4 : 2.4, Math.cos(b.away) * 1.5);
-    if (scared) { this.sfx.flap?.(1); this.particles.emit(b.pos.x, b.pos.y + 0.2, b.pos.z, 2, b.sp.feather[0], { speed: 0.8, up: 0.8, grav: -0.8, life: 1.6 }); }
+    if (scared) { this.huuda(b, true); this.sfx.flap?.(1); this.particles.emit(b.pos.x, b.pos.y + 0.2, b.pos.z, 2, b.sp.feather[0], { speed: 0.8, up: 0.8, grav: -0.8, life: 1.6 }); }
   }
 
   // Uusi laskeutumispaikka: säikähtäneenä kaukaa pakosuunnasta, mieluiten oksalta

@@ -17,8 +17,6 @@ import mantyLod from '../assets/models/manty_lod.glb';
 import honkaLod from '../assets/models/honka_lod.glb';
 import koivuGlb from '../assets/models/koivu.glb';
 import koivuLod from '../assets/models/koivu_lod.glb';
-import mustikkaGlb from '../assets/models/mustikka.glb';
-import lakkaGlb from '../assets/models/lakka.glb';
 import keloGlb from '../assets/models/kelo.glb';
 import kantoGlb from '../assets/models/kanto.glb';
 import lahopuuGlb from '../assets/models/lahopuu.glb';
@@ -45,7 +43,6 @@ import ohutkoivuGlb from '../assets/models/ohutkoivu.glb';
 import ohutkoivuLod from '../assets/models/ohutkoivu_lod.glb';
 import tervaleppaGlb from '../assets/models/tervaleppa.glb';
 import tervaleppaLod from '../assets/models/tervaleppa_lod.glb';
-import vadelmaGlb from '../assets/models/vadelma.glb';
 import pajupuskaGlb from '../assets/models/pajupuska.glb';
 import horsmaGlb from '../assets/models/horsma.glb';
 import pelaajaGlb from '../assets/models/pelaaja.glb';
@@ -115,8 +112,7 @@ export const treeModels = {};
 const GLBS = {
   kuusi: [kuusiGlb, 'spruce'], aarnikuusi: [aarnikuusiGlb, 'spruce'], manty: [mantyGlb, 'pine'], honka: [hankaGlb, 'pine'],
   koivu: [koivuGlb, 'pine'], koivu_lod: [koivuLod, 'pine'], hieskoivu: [hieskoivuGlb, 'pine'], hieskoivu_lod: [hieskoivuLod, 'pine'], haarakoivu: [haarakoivuGlb, 'pine'], haarakoivu_lod: [haarakoivuLod, 'pine'],
-  ohutkoivu: [ohutkoivuGlb, 'pine'], ohutkoivu_lod: [ohutkoivuLod, 'pine'], tervaleppa: [tervaleppaGlb, 'pine'], tervaleppa_lod: [tervaleppaLod, 'pine'], vadelma: [vadelmaGlb, 'pine'], pajupuska: [pajupuskaGlb, 'pine'], horsma: [horsmaGlb, 'pine'],
-  mustikka: [mustikkaGlb, 'pine'], lakka: [lakkaGlb, 'pine'],
+  ohutkoivu: [ohutkoivuGlb, 'pine'], ohutkoivu_lod: [ohutkoivuLod, 'pine'], tervaleppa: [tervaleppaGlb, 'pine'], tervaleppa_lod: [tervaleppaLod, 'pine'], pajupuska: [pajupuskaGlb, 'pine'], horsma: [horsmaGlb, 'pine'],
   kelo: [keloGlb, 'solid'], kanto: [kantoGlb, 'solid'], lahopuu: [lahopuuGlb, 'solid'], juurakko: [juurakkoGlb, 'solid'], keko: [kekoGlb, 'solid'],
   sienet: [sienetGlb, 'solid'], matas: [matasGlb, 'solid'], kataja: [katajaGlb, 'pine'], pensas: [pensasGlb, 'pine'],
   suomanty: [suomantyGlb, 'pine'], suomanty_lod: [suomantyLod, 'pine'], tupas: [tupasGlb, 'pine'], taimi: [taimiGlb, 'spruce'], taimi_lod: [taimiLod, 'spruce'], varpu: [varpuGlb, 'pine'], osmankaami: [osmankaamiGlb, 'pine'], ruoko: [ruokoGlb, 'pine'], risu: [risuGlb, 'solid'],

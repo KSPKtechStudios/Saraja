@@ -8,6 +8,7 @@ import { Palo } from './palo.js';
 import { Nylky } from './nylky.js';
 import { HiisiManager, loadHiisiModel } from './hiisi.js';
 import { SkyBirds } from './birds.js';
+import { LintuAanet } from './lintuaanet.js';
 import { WildBirds, loadBirdModel } from './wildbirds.js';
 import { Drops, REACH } from './drops.js';
 import { Maahiset, loadMaahinenModel } from './maahinen.js';
@@ -271,6 +272,7 @@ class Game {
     this.wolves = new WolfManager(this.scene, this.world, this.particles, this.sfx);
     this.birds = new SkyBirds(this.scene, this.world);
     this.wild = new WildBirds(this.scene, this.world, this.particles, this.sfx);
+    this.lintuaanet = new LintuAanet(this.sfx);
     this.drops = new Drops(this.scene, this.world, this.particles); this.drops.load(save?.drops);
     this.maahiset = new Maahiset(this.scene, this.world, this.particles, this.sfx, this.drops, this.grass);
     this.maahiset.stash = (Array.isArray(save?.stash) ? save.stash : []).filter((s) => ITEMS[s[0]] && s[1] > 0);
@@ -1256,7 +1258,7 @@ class Game {
       this.animals.update(dt, p, this.camera, this);
       this.hares.update(dt, p, this.camera);
       if (this.dev?.noFoes) this.wolves.clear(); else this.wolves.update(dt, p, this);
-      this.wild.update(dt, p, this.sky);
+      this.wild.update(dt, p, this.sky, this.camYaw);
       this.maahiset.update(dt, p, this);
       if (this.dev?.noFoes) this.valvottaja.clear(); else this.valvottaja.update(dt, p, this);
       this.palo.update(dt);
@@ -1593,6 +1595,7 @@ class Game {
     this.weather.update(seis ? 0 : dt, this.sky, this.camera.position, windState.value);
     if (cave.k > 0.6 && this.weather.rain) this.weather.rain.lines.visible = false;
     this.sfx.setRain(this.weather.cur.rain * (1 - cave.k));
+    this.lintuaanet.update(seis ? 0 : dt, this.biome, 1 - this.sky.night, this.weather.cur.rain, (1 - cave.k) * (1 - this.hiisi.dread));
     this.dev.update(dt);
     this.world.rauhassa = this.valikossa;   // valikon kuva liikkuu tasaisesti: maailma rakentuu pienin askelin
     this.world.update(this.player.pos.x, this.player.pos.z, seis ? 0 : dt);

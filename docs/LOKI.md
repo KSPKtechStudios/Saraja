@@ -2,6 +2,11 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
+## 2026-12-25 — Lintujen äänet (julkaisematta, ohjeet 471 ja 472)
+- **Leikkaus:** `tools/leikkaa_linnut.py`. Taustasilmukka 55 s (jyrinä ja kohina pois, kaksi kovinta säettä tasoitettu), yksi laulun säe, variksen 7, korpin 4, kuukkelin 14 ja harakan 11 ääntä. Harakoista kohina poistettiin taajuuskaistoittain nauhan hiljaisten kohtien profiililla (26 -> 52 dB ja 35 -> 60 dB).
+- **Tausta (`src/lintuaanet.js`):** voimakkuus biomin mukaan (lehto 1, havumetsä 0,7, niitty 0,65 ... aarnimetsä 0), kertoimina päivä, sade, luola ja hiiden läheisyys. Kaukainen ääni 14-40 s välein alueen lajeista. Mitattu lehdossa -46 dB, metsän humina -39 dB.
+- **Näkyvät linnut:** ääni Call-animaation ja säikähdyksen hetkellä, yksi kerrallaan 8-18 s välein, suunta stereossa ja etäisyys tasona ja alipäästönä. Teerellä ja rastaalla ei ole vielä omaa ääntä.
+
 ## 2026-12-25 — Käytettävän kohteen valinta (julkaisematta, ohje 470)
 - **Vika:** `findFocus` kävi kohteet kiinteässä järjestyksessä, joten rakennelma alle 2,2 m päässä voitti aina nuotion. Lisäksi raaka liha repussa esti puun lisäämisen, koska paistaminen meni aina edelle.
 - **Nyt:** poimittavat, maahan pudotetut, rakennelmat, raadot ja nuotiot pisteytetään yhdessä: etäisyys + kulma katseeseen (kameran suunta, hahmon suunta kevyemmin). Yli 1,1 m päässä olevaa pitää katsoa. Edellinen kohde saa 0,15 edun. Seidat ja kvartsisuonet menevät yhä edelle.

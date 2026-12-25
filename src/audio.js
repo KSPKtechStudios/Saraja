@@ -30,6 +30,12 @@ import sadeRankkaMp3 from '../assets/audio/sade_rankka.mp3';
 import loiskeMp3 from '../assets/audio/loiske.mp3';           // tools/leikkaa_loiske.py
 import rapinaWav from '../assets/audio/rapina.wav';
 import haukkuWav from '../assets/audio/susi_haukku.wav';     // tools/leikkaa_haukku.py
+import linnutTaustaMp3 from '../assets/audio/linnut_tausta.mp3';   // käyttäjän antamat linnut: tools/leikkaa_linnut.py
+import linnutLauluMp3 from '../assets/audio/linnut_laulu.mp3';
+import varisMp3 from '../assets/audio/varis.mp3';
+import korppiMp3 from '../assets/audio/korppi.mp3';
+import harakkaMp3 from '../assets/audio/harakka.mp3';
+import kuukkeliMp3 from '../assets/audio/kuukkeli.mp3';
 import ulvontaMp3 from '../assets/audio/susi_ulvonta.mp3';   // käyttäjän antamat ulvonnat: tools/leikkaa_ulvonta.py
 import karttaWav from '../assets/audio/kartta.wav';             // käyttäjän antamat paperiäänet, leikattu: tools/leikkaa_kartta.py
 import valmSahaMp3 from '../assets/audio/valmistus_saha.mp3'; // ja lopun vetoketju (leikattu kahtia, v0.36.0)
@@ -151,6 +157,7 @@ export class Sfx {
     for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
     this.startWind();
     this.startAmbience();
+    this.puraLinnut();
   }
 
   setRain(level) {
@@ -193,6 +200,28 @@ export class Sfx {
     const t = this.ctx.currentTime;
     if (this.ambGain) this.ambGain.gain.setTargetAtTime(level, t, 1.2);
     if (this.windGain) this.windGain.gain.setTargetAtTime(0.03 + gust * 0.06, t, 0.8);
+  }
+
+  // ---------- linnut (ohje 471, milloin mikin kuuluu: lintuaanet.js) ----------
+  puraLinnut() {
+    this.linnut = {}; this.linG = this.ctx.createGain(); this.linG.gain.value = 0; this.linG.connect(this.ympV);
+    const pura = (bin, fn) => this.ctx.decodeAudioData(bin.buffer.slice(bin.byteOffset, bin.byteOffset + bin.byteLength)).then(fn).catch(() => null);
+    pura(linnutTaustaMp3, (B) => { const s = this.ctx.createBufferSource(); s.buffer = B; s.loop = true; s.loopStart = 0.25; s.loopEnd = 55.25; s.connect(this.linG); s.start(0, 0.25 + Math.random() * 54); });
+    for (const [k, bin] of [['laulu', linnutLauluMp3], ['varis', varisMp3], ['korppi', korppiMp3], ['kuukkeli', kuukkeliMp3], ['harakka', harakkaMp3]]) pura(bin, (B) => { this.linnut[k] = B; });
+  }
+  setLinnut(v) { if (this.ctx && this.linG) this.linG.gain.setTargetAtTime(v, this.ctx.currentTime, 2.5); }
+  // Yksi lintu ääntelee: v = kuuluvuus 0-1 (kaukaa kuuluu hiljempaa ja tummempana), pan = -1 vasen, 1 oikea, tausta = ympäristön väylään
+  lintu(laji, v, pan = 0, tausta = false) {
+    const B = this.linnut?.[laji]; if (!B) return;
+    const [jako, n, sarja, vali, rate, taso] = { laulu: [2.17, 1, [1, 1], 0, 1, 0.3], varis: [0.75, 7, [2, 4], 0.66, 1, 0.34], korppi: [0.7, 4, [1, 3], 0.78, 0.86, 0.34], kuukkeli: [0.6, 14, [2, 5], 0.52, 1.08, 0.22], harakka: [1.6, 11, [1, 2], 1.5, 1, 0.3] }[laji];
+    const c = this.ctx, f = c.createBiquadFilter(), g = c.createGain(), p = c.createStereoPanner(), r0 = rate * (0.95 + Math.random() * 0.1), m = sarja[0] + ((Math.random() * (sarja[1] - sarja[0] + 1)) | 0), M = this.linI || (this.linI = {});
+    f.type = 'lowpass'; f.frequency.value = 1800 + 11000 * v * v; g.gain.value = taso * v; p.pan.value = Math.max(-0.85, Math.min(0.85, pan * 0.85));
+    f.connect(g); g.connect(p); p.connect(tausta ? this.ympV : this.out);
+    let t = c.currentTime + 0.01;
+    for (let k = 0; k < m; k++) {
+      const i = M[laji] = n < 2 ? 0 : ((M[laji] ?? (Math.random() * n) | 0) + 1 + ((Math.random() * (n - 1)) | 0)) % n, s = c.createBufferSource(), e = c.createGain();   // sama ääni ei toistu peräkkäin
+      s.buffer = B; s.playbackRate.value = r0 * (0.98 + Math.random() * 0.04); e.gain.value = 0.8 + Math.random() * 0.3; s.connect(e); e.connect(f); s.start(t, i * jako, jako - 0.01); t += (vali / r0) * (0.95 + Math.random() * 0.35);
+    }
   }
 
   // Sumennus päälle/pois (pehmeä liuku). Kutsutaan joka ruutu; tekee jotain vain tilan vaihtuessa.

@@ -6,6 +6,7 @@ Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytä
 ### Lisätty
 - **Sateen äänet:** tihku, sade ja rankkasade kuulostavat erilaisilta, ja ääni liukuu voimakkuuden mukana.
 - **Sadekuurot:** jokainen kuuro on erilainen, ja sen voimakkuus vaihtelee.
+- **Linnut ääntelevät:** harakka, varis, korppi ja kuukkeli. Lintuja kuuluu päivisin myös kauempaa, eniten koivulehdossa. Yöllä, rankkasateella ja aarnimetsässä on hiljaista.
 - **Marjat kasvavat takaisin:** poimiessa pensas jää paikalleen, ja uudet marjat kypsyvät 30–45 minuutissa. Myös aiemmin poimitut pensaat palaavat.
 - **Peurat ja hirvet koivulehdoissa.** Peuroja käy toisinaan myös niityillä.
 

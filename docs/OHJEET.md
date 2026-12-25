@@ -888,3 +888,5 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
 468. "lumpeenlehtiä voisi ihan pikkusen kans parannella et niissäkin olisi sitä pientä pixelartia vaikk tän hetkiset on jo aika sopivat henkeen"
 469. "ja toi on hieman epäsiisti että ku on kivi tai risu maassa ni ei oo siinä ruohoa ollenkaa, voisiko se risun ja kiven malli olla ehkäpä hieman suurempi ja jos se leijuis sillee vähäse ettei sitä leijailua yläältä katottuna huomaa mut sen sitte spottaisi sen asian paremmin. ja voisi se ruoho vähäse lyhkäsempi olla mutta ei liikaa"
 470. "tossa on nyt hankaluuksia jos on esimerkiksi työpöytä, ovi ja nuotio vieretysten että nuotioon ei saa oikee lisää puuta. Pitäskö olla nii et aina ku kahtoo jotaki käytettävää asiaa päin tai on tosi lähellä sitä ni vasta tulis se että käytä painamalla e"
+471. (viisi mp3:ta) siinä vois olla lintujen "taustaääni" nuo kaksi ekaa ja sit nuo viimeiset lyhyemmät niitä itse lintumobien ääniä (nekin kuuluu kyl satunnaisesti tuolla tautalla) esim tuo crow tms ja tuo minuutin ääni on itse asiassa kuukkeli
+472. (kaksi mp3:ta) siinä on kaksi harakkaa mut toisessa melkoisesti taustamelua joten pitänee vaimentaa
