@@ -2,7 +2,8 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
-## 2026-12-25 — Risut löytyvät (julkaisematta, ohje 458)
+## 2026-12-25 — Risut löytyvät (v0.112.3, ohjeet 458-459)
+- **Uusiutuminen:** `world.poimitut` muistaa poimitut risut ja kivet. Ne palaavat 20-30 minuutin peliajan jälkeen, kun pelaaja on yli 32 m:n päässä eikä 10 m:n säteellä ole rakennusta tai nuotiota.
 - **Vika:** niityllä oli noin yksi risu tuhannella neliöllä, ja ruoho peitti senkin. Kirves ja vasara vaativat yhteensä viisi puuta, ja 25 m:n säteellä alusta risuja oli viisi.
 - **Määrä:** puiden alle putoaa oksia (`PUUN_ALLA`), ja alle 45 m:n päässä alusta on lisää (`ALKU`). Nyt 25 m:n säteellä on 17 risua ja 13 kiveä.
 - **Näkyvyys:** `grass.js` jättää 0,8 m:n aukon poimittavan ympärille ja madaltaa ruohoa 1,7 m:iin asti.

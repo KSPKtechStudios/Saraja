@@ -2,9 +2,10 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
-## [Julkaisematon]
+## [0.112.3] — 2026-12-25
 ### Muutettu
 - **Risut:** niityllä ja lehdossa on risuja selvästi enemmän, varsinkin puiden alla. Aloituspaikan ympärillä niitä ja pikkukiviä on eniten.
+- **Uusiutuminen:** poimitut risut ja kivet palaavat maastoon runsaan vuorokauden päästä, kun olet muualla. Rakentamallesi alueelle niitä ei synny.
 - **Ruoho:** risujen ja pikkukivien kohdalla ei kasva ruohoa, joten ne näkee kauempaa.
 
 ### Korjattu

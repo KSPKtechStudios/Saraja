@@ -169,6 +169,8 @@ export function surface(T, x, z, h, ny, out) {
 }
 
 const THIN = new Set(['horsma', 'vadelma', 'ruoko', 'kataja']);   // harvennettu malli kauas, varjoon ja heijastukseen
+const UUSIUTUU = new Set(['risu', 'kelorisu', 'pikkukivi', 'irtokivi']), UUSI_AIKA = 1200;   // poimitut risut ja kivet palaavat 1-1,5 vuorokauden päästä (ohje 459)
+const UUSI_PELAAJA = 32, UUSI_RAKENNUS = 10;   // m: ei pelaajan silmien eteen eikä rakennusten tai nuotion lähelle
 const BODY = [0.6, 1.2];   // korkeudet jaloista, joilla vartalo törmää kallioon
 
 export class World {
@@ -179,7 +181,7 @@ export class World {
     this.seed = seed;
     this.gen = gen;                         // maailmangeneraattorin versio: 1 = ennen v0.100.0 tehdyt tallennukset
     this.terrain = gen === 1 ? new Terrain1(seed) : new Terrain(seed);
-    this.removed = removed;
+    this.removed = removed; this.poimitut = new Map(); this.aika = 0;   // poimitut: tunnus -> { x, z, t, it }, aika: pelattu aika (s)
     this.chunks = new Map();
     this.queue = []; this.resQueue = []; this.job = null;
     this.viewRadius = 5;
@@ -367,6 +369,7 @@ export class World {
   }
 
   update(px, pz, dt) {
+    if (dt) { this.aika += dt; if ((this.uusiT = (this.uusiT ?? 4) - dt) <= 0) { this.uusiT = 4; this.uusiudu(px, pz); } }
     const pcx = Math.floor(px / CHUNK), pcz = Math.floor(pz / CHUNK);
     const center = this.key(pcx, pcz);
     if (center !== this.lastCenter) {
@@ -634,7 +637,7 @@ export class World {
       // Puut vain joka toiseen ruutuun (shakkilauta) ja irti jättipuista -> ei päällekkäisiä runkoja
       if (def.tree && ((type !== 'ohutkoivu' && ((gx + gz) & 1) !== 0) || this.nearGiant(x, z, 3.5))) continue;   // lehdon ohuet koivut tiheästi, muut shakkilaudalle
       const id = gx + ':' + gz;
-      if (this.removed.has(id)) continue;
+      if (this.removed.has(id)) { if (UUSIUTUU.has(type)) this.muista(id, x, z); continue; }   // vanhan tallennuksen poiminnat pääsevät myös kiertoon
       let s = 0.8 + hash2(gx, gz, seed + 3) * 0.5;
       if (b === BIOME.TUNTURI && TYPES[type].birch) s *= 0.55;
       let sy = s;
@@ -1300,8 +1303,22 @@ export class World {
 
   removeItem(it) {
     it.alive = false;
+    if (UUSIUTUU.has(it.type)) it.mesh.getMatrixAt(it.index, it.paikka = new THREE.Matrix4());
     it.mesh.setMatrixAt(it.index, ZERO);
     it.mesh.instanceMatrix.needsUpdate = true;
     this.removed.add(it.id);
+    if (UUSIUTUU.has(it.type)) this.muista(it.id, it.x, it.z, it);
+  }
+  muista(id, x, z, it = null) { if (!this.poimitut.has(id)) this.poimitut.set(id, { x, z, t: this.aika, it }); }
+  // Poimitut risut ja kivet palaavat paikoilleen, kun aikaa on kulunut ja pelaaja on muualla. Pelaajan rakentamalle alueelle ei synny mitään:
+  // paikka odottaa, ja jos rakennus joskus puretaan, se täyttyy taas.
+  uusiudu(px, pz) {
+    for (const [id, q] of this.poimitut) {
+      if (this.aika - q.t < UUSI_AIKA * (1 + 0.5 * hash2(Math.round(q.x * 7), Math.round(q.z * 7), this.seed + 71))) continue;
+      if (Math.hypot(q.x - px, q.z - pz) < UUSI_PELAAJA || this.rakennettu?.(q.x, q.z, UUSI_RAKENNUS)) continue;
+      this.poimitut.delete(id); this.removed.delete(id);
+      const it = q.it, ch = it && this.chunks.get(this.key(Math.floor(it.x / CHUNK), Math.floor(it.z / CHUNK)));
+      if (ch?.items.includes(it) && it.paikka) { it.alive = true; it.mesh.setMatrixAt(it.index, it.paikka); it.mesh.instanceMatrix.needsUpdate = true; }   // lohko on yhä ladattuna
+    }
   }
 }

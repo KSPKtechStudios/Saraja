@@ -218,7 +218,7 @@ class Game {
     const p = this.player;
     const data = {
       v: 1, gen: this.world.gen, seed: this.world.seed, pos: [p.pos.x, p.pos.y, p.pos.z], hp: p.hp, inv: this.inv.toJSON(), vasen: p.left || 0,
-      removed: [...this.world.removed], cracked: [...this.world.cracked], fires: this.campfires.list.map((f) => [f.x, f.z, f.y, Math.round(f.fuel)]),
+      removed: [...this.world.removed], aika: Math.round(this.world.aika), poimitut: [...this.world.poimitut].map(([id, q]) => [id, +q.x.toFixed(1), +q.z.toFixed(1), Math.round(q.t)]), cracked: [...this.world.cracked], fires: this.campfires.list.map((f) => [f.x, f.z, f.y, Math.round(f.fuel)]),
       awake: this.world.seitas.filter((s) => s.awake).map((s) => s.god.id),
       t: this.sky.t, day: this.sky.day, respawn: this.respawn, won: this.won,
       buffs: (p.buffs || []).map((b) => [b.k, Math.round(b.t)]), markers: this.map?.markers || [], builds: this.builds?.toJSON() || [], koneet: this.builds?.koneet.toJSON(),
@@ -251,6 +251,8 @@ class Game {
     this.sky.weather = this.weather.cur;
     this.debris = new Particles(this.scene, 500, 0.17); // tuulessa lentävät lehdet ja roskat
     this.world = new World(this.scene, seed, new Set(save?.removed || []), new Set(save?.cracked || []), save ? save.gen || 1 : GEN);
+    this.world.aika = save?.aika || 0; for (const [id, x, z, t] of save?.poimitut || []) this.world.poimitut.set(id, { x, z, t, it: null });
+    this.world.rakennettu = (x, z, r) => (this.builds?.near(x, z, r).length || 0) > 0 || this.campfires.list.some((f) => Math.hypot(f.x - x, f.z - z) < r);
     this.gore?.clear(); this.gore = new Gore(this.scene, this.world.ground);
     if (this.waterfx) this.waterfx.T = this.world.terrain;
     this.player = new Player(this.scene, this.world);

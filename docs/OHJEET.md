@@ -876,3 +876,4 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
 456. "julkaise'" (0.112.2)
 457. "määs koitan eka huvikseen pelata peliä rehellsiesti läpi niin pitkölle kuin voi ja arvioin tota"
 458. "okei no eipä oikeen pääse alkuu ku jossei noita jotai havumetsiä lasketa ni puunrisujen löytäminen on aivan mahdotonmta"
+459. "joo julkase mut kato että niitä risuja & kivenmorkuloita respawnaa sinne maastoon (mikäli ne ei ole pelaajan rakentaman alueen sisällä) etei ne lopu kesken"
