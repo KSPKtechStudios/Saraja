@@ -4,6 +4,7 @@ Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytä
 
 ## [Julkaisematon]
 ### Muutettu
+- **Rakentaminen:** palat saavat mennä toistensa sisään. Paikka on varattu vain, jos siinä on jo samanlainen pala. Seinää ei voi asettaa pelaajan, otuksen, puun tai kiven kohdalle.
 - **Honkapylväs ja honkaorsi:** uudet mallit. Hirret ovat kuorittuja, pyöreitä ja suoria.
 - **Honkahirsiseinä:** seinä on nyt pinottu pyöreistä hirsistä, ja nurkassa hirsien päät menevät ristiin. Pylvään kohdalla hirret päättyvät pylvääseen.
 

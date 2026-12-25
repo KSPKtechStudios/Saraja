@@ -30,6 +30,7 @@ import { makeAita } from './riukuaita.js';
 import { makePortaat, asetaPortaat } from './portaat.js';
 import { FIRE_START } from './campfires.js';
 import { ehdota, pisteyta, kaannaPaasta, kulma, kohtisuora, ulos, sisaan } from './liitos.js';
+import { column } from './kivet.js';
 import { makeNurkkakivet } from './nurkkakivet.js';
 import { makeHonkapylvas, asetaHonkapylvas, makeHonkaorsi, asetaHonkaorsi } from './honkahirsi.js';
 import { Koneet, KONEET, onKone } from './koneet.js';
@@ -175,6 +176,8 @@ export const puolikas = (id) => BP[id].lyhyt ? 0.5 : 1, suunta = (rot) => { cons
 // Hirsien ja muurin päät jatkuvat yli ruudun nurkkia varten. Katkaistu muoto päättyy ruudun reunaan (oven tai toisenlaisen seinän vieressä).
 const katkaistut = new Map();
 // matala: yläpää on orren sisällä, joten muoto päättyy orren keskelle eikä pilkota sen päältä.
+function lajiOf(id) { return LATTIAT.has(id) ? 'lattia' : ORRET.has(id) ? 'orsi' : LAPPEET.has(id) ? 'lape' : BP[id].kind === 'wall' && PAADYT.has(id) ? 'paaty' : BP[id].kind || id; }
+const ESTEET = { pelaaja: 'Seisot tiellä', otus: 'Otus on tiellä', puu: 'Puu on tiellä', kanto: 'Kanto on tiellä', kivi: 'Kivi on tiellä' };
 function katkaise(g, E, vas, oik, matala = false) {
   if (!vas && !oik && !matala) return g;
   const k = g.uuid + E + vas + oik + matala; if (katkaistut.has(k)) return katkaistut.get(k);
@@ -501,7 +504,9 @@ export class BuildSystem {
       if (c.s > TARTTUU || nahty.has(c.k)) continue; nahty.add(c.k);
       if (id === 'aita' && c.b.id === 'aita') { const m = this.maa(id, c); if (Math.abs(m - c.y) < 0.8) c.y = m; }   // aita myötäilee maata
       if (c.k === this.kohta) c.s -= 0.06;   // valittu kohta pitää otteensa, ettei haamu väpätä kahden välillä
-      if (!this.occupied(id, c)) valmiit.push(c);
+      if (this.occupied(id, c)) continue;
+      if (this.limittain(id, c)) c.s += 0.5;   // limittäin saa rakentaa, mutta vapaata kohtaa tarjotaan ensin
+      valmiit.push(c);
     }
     if (!valmiit.length) { this.kohta = null; return A.vain ? null : this.vapaaPaikka(id, A); }
     valmiit.sort((a, b) => a.s - b.s);
@@ -581,9 +586,36 @@ export class BuildSystem {
     return !pc || Object.entries(pc.cost).every(([k, n]) => this.g.inv.count(k) >= n);
   }
   // fyysinen päällekkäisyys: yli 30 % pienemmän palan tilavuudesta (nurkkaliitokset ja pylväät seinän päässä sallitaan)
+  // Paikka on varattu vain, jos siinä on jo samanlainen pala: lattia lattian, seinä seinän tai arkku arkun kohdalla. Muuten palat saavat
+  // mennä toistensa sisään (ohje 453).
   occupied(id, S) {
     if (id === 'nuotio') return this.g.campfires.list.some((f) => Math.hypot(f.x - S.x, f.z - S.z) < 1.1);
-    if (KONEET[id]?.kiinnike) return this.list.find((b) => KONEET[b.id]?.kiinnike && Math.hypot(b.x - S.x, b.y - S.y, b.z - S.z) < 0.22) || null;
+    if (KONEET[id]?.kiinnike) return this.list.find((b) => KONEET[b.id]?.kiinnike && Math.hypot(b.x - S.x, b.y - S.y, b.z - S.z) < 0.1) || null;
+    const laji = lajiOf(id), raja = laji === 'item' ? 0.6 : 0.9;
+    return this.near(S.x, S.z, 3).find((b) => lajiOf(b.id) === laji && !KONEET[b.id]?.kiinnike && this.yhteinen({ ...S, id }, b) > raja) || null;
+  }
+  // Mikä on palan tiellä: 'pelaaja', 'otus', 'puu', 'kivi' tai null. Matala pala (lattia) nousee jalkojen alle, joten sen päällä saa seistä.
+  este(id, S) {
+    const g = this.g, L = this.boxesOf({ id, x: S.x, y: S.y, z: S.z, rot: S.rot }).length ? [...BP[id].cols, ...(BP[id].leaf || [])] : [], R = 2.5;
+    if (!L.length || KONEET[id]?.kiinnike) return null;
+    const osuu = (p, r, kork) => { if (Math.abs(p.x - S.x) > R || Math.abs(p.z - S.z) > R) return false; const [u, v] = sisaan(S, p.x, p.z), y = p.y - S.y; return L.some(([x0, y0, z0, x1, y1, z1]) => y1 > y + STEP_UP && y0 < y + kork && Math.hypot(u - Math.max(x0, Math.min(x1, u)), v - Math.max(z0, Math.min(z1, v))) < r); };
+    if (g.player.alive && osuu(g.player.pos, 0.25, 1.7)) return 'pelaaja';
+    for (const [k, r, h] of [['hiisi', 0.4, 2], ['wolves', 0.35, 0.9], ['maahiset', 0.25, 1], ['animals', 0.4, 1.5], ['hares', 0.15, 0.3]]) for (const o of g[k]?.list || []) if (!o.dead && o.pos && osuu(o.pos, r * (o.s || 1), h * (o.s || 1))) return 'otus';
+    const W = g.world, esineet = W.nearbyItems(S.x, S.z, R).filter((it) => it.r && !it.pass), kalliot = W.crags(S.x, S.z, R), kivet = esineet.filter((it) => it.s || it.cyl || it.log);
+    for (const it of esineet) if (!it.s && !it.cyl && !it.log && osuu({ x: it.x, y: it.y ?? S.y, z: it.z }, it.r * 0.6, 6)) return 'puu';
+    if (!kivet.length && !kalliot.length) return null;
+    for (const [x0, y0, z0, x1, y1, z1] of L) {   // kivi, kanto tai maapuu nousee selvästi palan sisään
+      const nx = Math.max(1, Math.round((x1 - x0) / 0.3)), nz = Math.max(1, Math.round((z1 - z0) / 0.3)), ala = S.y + Math.min(y1, y0 + 0.35), yla = S.y + y1;
+      for (let i = 0; i < nx; i++) for (let k = 0; k < nz; k++) {
+        const [x, z] = ulos(S, x0 + (i + 0.5) / nx * (x1 - x0), z0 + (k + 0.5) / nz * (z1 - z0));
+        for (const it of kivet) { const q = W.solidAt(it, x, z, 0); if (q && q.h > ala && (q.bot ?? -Infinity) < yla) return it.log ? 'puu' : it.cyl ? 'kanto' : 'kivi'; }
+        for (const C of kalliot) { const c = column(C, x, z, 0); if (c && c.h > ala && c.b < yla) return 'kivi'; }
+      }
+    }
+    return null;
+  }
+  // meneekö pala selvästi toisen sisään (liitoskohtien järjestystä varten)
+  limittain(id, S) {
     const A = this.solid(id, S.x, S.y, S.z, S.rot), vA = vol(A);
     // samalla linjalla oleva seinä ja orsi: seinän ala- tai yläpää saa upota orteen
     const upoksissa = (w, o) => { const [ux, uz] = suunta(w.rot); return (w.rot - o.rot) % 180 === 0 && Math.abs((o.x - w.x) * uz - (o.z - w.z) * ux) < 0.06 && (o.y + 0.26 < w.y + 0.3 || o.y > w.y + this.heightOf(w.id) - 0.3); };
@@ -831,10 +863,10 @@ export class BuildSystem {
       this.ghost.traverse((m) => { if (m.isMesh) { m.castShadow = false; m.receiveShadow = false; m.renderOrder = 5; } });
       this.ghost.position.set(S.x, S.y, S.z);
     }
-    const affordable = this.canAfford(id), occ = this.occupied(id, S), st = this.stabAt(id, S);
+    const affordable = this.canAfford(id), occ = this.occupied(id, S), este = this.este(id, S), st = this.stabAt(id, S);
     const water = id !== 'nuotio' ? false : this.T.height(S.x, S.z) < 0.3;
     const maa = LATTIAT.has(id) && this.maa(id, S) > S.y + 0.42;
-    const ok = affordable && !occ && st > 0.001 && !water && !maa;
+    const ok = affordable && !occ && !este && st > 0.001 && !water && !maa;
     this.asettele(id, this.ghost, S.x, S.y, S.z); if (S.tapa != null) asetaTapa(this.ghost, S.tapa); if (id === 'ovi') this.sovitaOvi(this.ghost, S); else if (AINE[id] === 'kivi') this.kavenna(this.ghost, id, this.kehys(S));
     // haamu: kantavuuden väri, hento syke; liukuu napsautuskohtaan
     this.ghostMat.color.setHex(stabColor(st)); this.ghostMat.opacity = 0.42 + 0.1 * Math.sin(this.t * 5);
@@ -844,7 +876,7 @@ export class BuildSystem {
     const ry = S.rot * Math.PI / 180; let dr = ry - this.ghost.rotation.y; dr = Math.atan2(Math.sin(dr), Math.cos(dr));
     this.ghost.rotation.y += dr * Math.min(1, dt * 22); this.ghost.visible = true;
     const pc = PIECES.find((p) => p.id === id);
-    const reason = !affordable ? 'Aineet eivät riitä' : occ ? `Paikalla on jo ${this.name(occ.id).toLowerCase()}` : water ? 'Ei veteen' : maa ? 'Maa on tiellä. Aloita rinteen yläreunasta' : st <= 0.001 ? 'Ei pysy pystyssä. Aloita maasta tai seinän vierestä' : null;
+    const reason = !affordable ? 'Aineet eivät riitä' : occ ? `Paikalla on jo ${this.name(occ.id).toLowerCase()}` : este ? ESTEET[este] : water ? 'Ei veteen' : maa ? 'Maa on tiellä. Aloita rinteen yläreunasta' : st <= 0.001 ? 'Ei pysy pystyssä. Aloita maasta tai seinän vierestä' : null;
     this.showHud({ id, S, st, reason, aimed: A.b && !A.b.fire ? A.b : null });
     if (inp.consume('Attack')) {
       if (!ok) { this.g.ui.toast(reason, 'bad'); this.g.sfx.uiSound?.('naps', 0.4); }
@@ -861,6 +893,7 @@ export class BuildSystem {
   // Vasara osui: pala paikalleen, aineet repusta. Ehdot tarkistetaan uudelleen, koska tilanne on voinut muuttua iskun aikana.
   commit(id, S) {
     if (!this.canAfford(id) || this.occupied(id, S) || this.stabAt(id, S) <= 0.001) return;
+    const este = this.este(id, S); if (este) { this.g.ui.toast(ESTEET[este], 'bad'); return; }   // joku ehti tielle lyönnin aikana
     for (const [k, n] of Object.entries(PIECES.find((p) => p.id === id).cost)) this.g.inv.remove(k, n);
     if (id === 'nuotio') { this.g.campfires.add(S.x, S.z); this.g.respawn = { x: S.x, z: S.z }; this.g.sfx.fire(); }
     else { const b = this.add(id, S.x, S.y, S.z, S.rot); if (S.tapa) this.koneet.lisatty(b, { tapa: S.tapa }); if (kivea(id)) this.g.sfx.stone(); else this.g.sfx.vasara(); }

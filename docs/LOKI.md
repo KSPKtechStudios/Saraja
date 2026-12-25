@@ -2,7 +2,8 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
-## 2026-12-25 — Honkapylvään ja honkaorren mallit (julkaisematta, ohjeet 451-452)
+## 2026-12-25 — Honkapylvään ja honkaorren mallit (julkaisematta, ohjeet 451-453)
+- **Limitys (ohje 453):** `occupied` estää vain saman lajin palan, josta yli 90 % on toisen sisällä (kalusteet 60 %). `este` tarkistaa pelaajan, otukset, puut, kivet ja kannot. Limittäinen liitoskohta saa 0,5 pistettä sakkoa, joten vapaata tarjotaan ensin.
 - **`src/honkahirsi.js`:** pyöreä, melkein suora hirsi (12 särmää), kolme muotoa kumpaakin pituutta kohti, sävyt hirsiseinästä. Päät ovat täyden kokoiset, joten hirret jatkuvat toisistaan.
 - **Hirsiseinä:** poikkileikkaus on lähes täysi ympyrä (säde 16 cm), joten saumat ovat syviä uria. Päät katkaistaan pylvään kohdalla samoin kuin kivimuurissa.
 - **Virhe:** `nurkkakivet.js` piirsi kivien kyljet nurin päin (0.112.0). Korjattu, ja pylvään kivi tulee vasta yli 13 cm:n raossa.
