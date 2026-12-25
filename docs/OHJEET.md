@@ -873,3 +873,4 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
 453. "Okei mutta huomaan että ei toimi toi rakentaminen siinä mielessä vielä ollenkaan, että joskus seiniä laittaessa tulee collisionit vastaa että ei tarvis kyllä niitä olla sillee ollenkaa kuhan edessä ei ole itse pelaaja tai jokin muu mobi tai vaikka kivi tai puu mut sillee et käytännössä noita palikoita voi laittaa siten et niitä menee toistesa sisälle vähä"
 454. "joo julkaise 0.112.1"
 455. (neljä mp3-tiedostoa) "siinä on yksi uimisääni ja liuta erilaisia puulattialla kävely äänii"
+456. "julkaise'" (0.112.2)

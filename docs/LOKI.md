@@ -2,7 +2,7 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
-## 2026-12-25 — Puuaskeleet ja uintiäänet (julkaisematta, ohje 455)
+## 2026-12-25 — Puuaskeleet ja uintiäänet (v0.112.2, ohje 455)
 - **Leikkaus:** `tools/leikkaa_puu_uinti.py` tekee tiedostot `askel_puu.mp3` ja `uinti.mp3`. Jokainen pala tasataan samaan A-painotettuun kuuluvuuteen.
 - **Pinnat:** `player.alusta` kertoo, minkä päällä seistään. Yksi nauha pintaa kohti: lankkulattia, portaat ja muu puu. Kivellä ja kivilattialla ei ole vielä ääntä.
 - **Taso:** puuaskel noin 4 dB ruohoaskelta kovempi.

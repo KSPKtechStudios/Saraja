@@ -2,7 +2,7 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
-## [Julkaisematon]
+## [0.112.2] — 2026-12-25
 ### Lisätty
 - **Askeleet puulla:** lankkulattialla, portailla ja hirren päällä on omat äänensä. Sama koskee kaatunutta puuta ja kantoa.
 - **Uinti:** käsien veto ja potku kuuluvat uinnin tahdissa. Paikallaan polkiessa vesi liikahtaa hiljaa.
