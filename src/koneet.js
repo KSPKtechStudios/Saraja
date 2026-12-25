@@ -51,7 +51,7 @@ export class Koneet {
     const juuri = new Map(), hae = (k) => { while (juuri.get(k) !== k) k = juuri.get(k); return k; }, solmu = (b, h) => { const k = KONEET[b.id].pyora ? b : `${this.B.list.indexOf(b)}/${h}/${solmu.n++}`; if (!juuri.has(k)) juuri.set(k, k); return k; }; solmu.n = 0;
     const paat = [];
     for (const k of this.koydet) { const a = solmu(k.a, k.h), b = solmu(k.b, k.j); juuri.set(hae(a), hae(b)); paat.push([a, k.a, k.h, k], [b, k.b, k.j, k]); }
-    const V = new Map(); for (const [s, b, h, k] of paat) { const r = hae(s); if (!V.has(r)) V.set(r, { laitteet: new Set(), salvat: new Set(), koydet: new Set() }); const v = V.get(r); v.koydet.add(k); if (KONEET[b.id].pyora) continue; if (b.id === 'salpa' && h === 0) v.salvat.add(b); else v.laitteet.add(b); }
+    const V = new Map(); for (const [s, b, h, k] of paat) { const r = hae(s); if (!V.has(r)) V.set(r, { laitteet: new Set(), salvat: new Set(), koydet: new Set(), pyorat: new Set() }); const v = V.get(r); v.koydet.add(k); if (KONEET[b.id].pyora) { v.pyorat.add(b); continue; } if (b.id === 'salpa' && h === 0) v.salvat.add(b); else v.laitteet.add(b); }
     this.verkot = [...V.values()]; this.vi = this.verkot.map((v) => [...v.laitteet].map(D));
     for (const v of this.verkot) for (const k of v.koydet) k.verkko = v;
   }
@@ -92,6 +92,7 @@ export class Koneet {
       if (b.id === 'salpa') { const k = b.obj.getObjectByName('kieli'), t = b.pito ? 0 : -0.5; if (k && Math.abs(k.rotation.z - t) > 0.001) k.rotation.z += (t - k.rotation.z) * Math.min(1, dt * 14); }
       b.voittaa = !!this.tav[i];
     });
+    for (const v of this.verkot) if (v.pyorat.size) { let s = 0; for (const b of v.laitteet) s = s * 2 + b.e; if (v.s != null && s !== v.s) { const b = [...v.laitteet][0], d = (b.e - (v.e0 ?? b.e)) * 12; for (const q of v.pyorat) q.obj.getObjectByName('pyora').rotation.x += d; } v.s = s; v.e0 = [...v.laitteet][0]?.e; }
     for (const k of this.koydet) this.piirraKoysi(k);
     if (this.odottaa && !this.koydet.some((k) => k.elaa)) { this.odottaa = false; this.g.save(); }
   }

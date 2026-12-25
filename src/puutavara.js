@@ -14,7 +14,7 @@ const TUOHI = [[70, 52, 40], [150, 124, 96], [186, 164, 134], [208, 192, 166], [
 export const KAISTA = { p0: [0, 14], p1: [14, 14], p2: [28, 14], p3: [42, 14], p4: [56, 14], p5: [70, 14], k0: [84, 16], k1: [100, 16], b0: [116, 16], b1: [132, 16], vitsas: [148, 16], olki: [164, 64], tuohi: [228, 28] };
 const SAVY = [3, 2, 4, 3, 2, 3];
 
-function maalaa(put) {
+export function maalaa(put) {
   const v = (x, y, k) => put(x, y, V[Math.max(0, Math.min(5, k))]);
   for (let b = 0; b < 6; b++) {   // lankut
     const ox = 20 + (b * 47) % 90, or = 4 + (b * 5) % 6, ra = (b * 61 + 30) % 80;
@@ -75,9 +75,9 @@ export function palkki(T, [x0, y0, z0], [x1, y1, z1], L, kaista, u0 = 0, muoto =
 }
 // riuku pisteiden kautta: pts [[x, y, z], säde], n särmää
 export function riuku(T, pts, n, kaista, u0 = 0, paat = true) {
-  const [k, R] = KAISTA[kaista], A = pts.map(([p]) => new THREE.Vector3(...p)), O = []; let len = 0;
+  const [k, R] = KAISTA[kaista], A = pts.map(([p]) => new THREE.Vector3(...p)), O = []; let len = 0, X0 = null;
   const ren = pts.map(([, r], i) => {
-    const D = A[Math.min(A.length - 1, i + 1)].clone().sub(A[Math.max(0, i - 1)]).normalize(), X = new THREE.Vector3(0, 1, 0).cross(D); if (X.lengthSq() < 1e-4) X.set(1, 0, 0); X.normalize();
+    const D = A[Math.min(A.length - 1, i + 1)].clone().sub(A[Math.max(0, i - 1)]).normalize(), X = X0 ? X0.clone().addScaledVector(D, -X0.dot(D)) : new THREE.Vector3(0, 1, 0).cross(D); if (X.lengthSq() < 1e-4) X.set(1, 0, 0); X.normalize(); X0 = X;   // suunta periytyy renkaasta toiseen, joten pystypuu ei kierry
     const Y = D.clone().cross(X); if (i) len += A[i].distanceTo(A[i - 1]);
     return { u: u0 + len * 50, p: Array.from({ length: n }, (_, j) => { const a = (j + 0.5) / n * Math.PI * 2; return A[i].clone().addScaledVector(Y, Math.cos(a) * r).addScaledVector(X, Math.sin(a) * r).toArray(); }) };
   });
