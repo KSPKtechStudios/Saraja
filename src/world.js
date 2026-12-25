@@ -94,14 +94,18 @@ export const TYPES = {
 const GIANT_CELL = 6.5;
 const GIANT_P = { [BIOME.AARNI]: 0.82, [BIOME.HAVU]: 0.07, [BIOME.VAARA]: 0.05 };
 
+// Risuja löytyy puiden alta (ohje 458): todennäköisyys puuta kohti
+const PUUN_ALLA = { [BIOME.NIITTY]: 0.75, [BIOME.LEHTO]: 0.07, [BIOME.RANTA]: 0.6, [BIOME.SUO]: 0.12, [BIOME.VAARA]: 0.12, [BIOME.HAVU]: 0.1 };
+const ALKU = 45;   // m aloituspaikasta: täällä on tavallista enemmän risuja ja kiviä, jotta ensimmäiset työkalut saa heti
+// Uudet rivit lisätään listan loppuun: silloin vanhojen maailmojen puut ja kivet pysyvät paikoillaan.
 const TABLE = {
-  [BIOME.NIITTY]: [['koivu', 0.035], ['kuusi', 0.012], ['kivi', 0.01], ['mustikka', 0.012], ['risu', 0.012], ['pikkukivi', 0.02]],
+  [BIOME.NIITTY]: [['koivu', 0.035], ['kuusi', 0.012], ['kivi', 0.01], ['mustikka', 0.012], ['risu', 0.012], ['pikkukivi', 0.02], ['risu', 0.014]],
   [BIOME.HAVU]: [['kuusi', 0.15], ['manty', 0.03], ['kanto', 0.012], ['sieni', 0.012], ['matas', 0.02], ['keko', 0.002], ['kelo', 0.006], ['koivu', 0.02], ['kivi', 0.018], ['mustikka', 0.06], ['kataja', 0.014], ['pensas', 0.016], ['risu', 0.03], ['pikkukivi', 0.02]],
   // Aarnimetsä: tiheä, korkea vanha metsä, kaatuneita lahopuita ja sammaleisia kiviä
-  [BIOME.AARNI]: [['kuusi', 0.012], ['taimi', 0.01], ['kelo', 0.022], ['konkelo', 0.005], ['kanto', 0.02, ['risu', 0.035], ['pikkukivi', 0.02]],
-    ['keko', 0.003], ['sieni', 0.03], ['matas', 0.05], ['koivu', 0.01], ['kivi', 0.025], ['mustikka', 0.08], ['lahopuu', 0.04], ['kataja', 0.01], ['pensas', 0.025]],
+  [BIOME.AARNI]: [['kuusi', 0.012], ['taimi', 0.01], ['kelo', 0.022], ['konkelo', 0.005], ['kanto', 0.02],
+    ['keko', 0.003], ['sieni', 0.03], ['matas', 0.05], ['koivu', 0.01], ['kivi', 0.025], ['mustikka', 0.08], ['lahopuu', 0.04], ['kataja', 0.01], ['pensas', 0.025], ['risu', 0.035], ['pikkukivi', 0.02]],
   [BIOME.SUO]: [['suomanty', 0.09], ['koivu', 0.025], ['manty', 0.02], ['lakka', 0.05], ['tupas', 0.11], ['varpu', 0.14], ['pokkelo', 0.012], ['matas', 0.02], ['osmankaami', 0.05], ['lumme', 0.05], ['risu', 0.008], ['pikkukivi', 0.004]],
-  [BIOME.RANTA]: [['manty', 0.02], ['kivi', 0.03], ['risu', 0.01], ['pikkukivi', 0.05]],
+  [BIOME.RANTA]: [['manty', 0.02], ['kivi', 0.03], ['risu', 0.01], ['pikkukivi', 0.05], ['risu', 0.02]],
   [BIOME.TUNTURI]: [['kivi', 0.05], ['koivu', 0.015], ['risu', 0.004], ['pikkukivi', 0.03]],
   // Vaara: harvahko mäntykangas kalliolla
   [BIOME.VAARA]: [['manty', 0.17], ['kivi', 0.045], ['pikkukivi', 0.035], ['kataja', 0.022], ['kelo', 0.008], ['kuusi', 0.006], ['koivu', 0.008], ['kanto', 0.006], ['mustikka', 0.025], ['varpu', 0.05], ['risu', 0.025], ['sieni', 0.006], ['keko', 0.002]],
@@ -593,6 +597,7 @@ export class World {
       if (!type) {
         if (h < 0.35 && b !== BIOME.SUO) continue;
         for (const [t, p] of TABLE[b]) { acc += p; if (r < acc) { type = t; break; } }
+        if (!type && b === BIOME.NIITTY && x * x + z * z < ALKU * ALKU) { const a = hash2(gx, gz, seed + 65); if (a < 0.075) type = a < 0.045 ? 'risu' : 'pikkukivi'; }
       }
       if (!type) continue;
       if (type === 'risu' && hash2(gx, gz, seed + 61) < 0.4) type = 'kelorisu';
@@ -683,6 +688,14 @@ export class World {
       if (type === 'suomanty' && sy < 0.45) item.pass = true;
       (lists[type] ||= []).push({ m: m4.clone(), c: tint, item });
       if (item) items.push(item);
+      if (def.tree && !item.pass && hash2(gx, gz, seed + 66) < (PUUN_ALLA[b] || 0) && !this.removed.has(id + ':r')) {   // pudonnut oksa puun alla
+        const a = hash2(gx, gz, seed + 67) * Math.PI * 2, d = item.r + 0.5 + hash2(gx, gz, seed + 68) * 1.2, rx = x + Math.cos(a) * d, rz = z + Math.sin(a) * d, rh = T.height(rx, rz);
+        if (rh > 0.35 && T.normal(rx, rz).y > 0.82) {
+          const rt = hash2(gx, gz, seed + 69) < 0.4 ? 'kelorisu' : 'risu', rs = 1.25 + hash2(gx, gz, seed + 70) * 0.45, R = { type: rt, x: rx, y: rh, z: rz, r: 0, hp: 1, id: id + ':r', alive: true };
+          m4.compose(p3.set(rx, rh - TYPES[rt].sink, rz), q.setFromAxisAngle(up, a * 3), s3.set(rs, rs, rs));
+          (lists[rt] ||= []).push({ m: m4.clone(), c: new THREE.Color(1, 1, 1), item: R }); items.push(R);
+        }
+      }
     }
     const cliff = yield* this.genCliffs(cx, cz, lists, items);
     yield;

@@ -10,6 +10,7 @@ import { wind, windState, cameraFade, grassPhase, grassTrampleGLSL, trampleMap, 
 import { surface } from './world.js';
 
 const PATCH = 16, CELL = 0.8;
+const POIMITTAVA = new Set(['risu', 'kelorisu', 'pikkukivi']);
 const smooth01 = (v, a, b) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 const DENSITY = { [BIOME.NIITTY]: 0.9, [BIOME.HAVU]: 0.13, [BIOME.SUO]: 0.9, [BIOME.RANTA]: 0.22, [BIOME.TUNTURI]: 0.25, [BIOME.MERI]: 0, [BIOME.AARNI]: 0.3, [BIOME.LEHTO]: 0.6, [BIOME.VAARA]: 0.1 };   // metsässä harvaa (ei nurmikkoa)
 const FERNS = { [BIOME.HAVU]: 0.03, [BIOME.AARNI]: 0.07, [BIOME.LEHTO]: 0.6 };   // lehdossa saniaiset tiheässä
@@ -162,6 +163,8 @@ export class Grass {
     const pos = new THREE.Vector3(), scl = new THREE.Vector3(), col = new THREE.Color();
     const mouths = this.world.caves.mouths(cx, cz, PATCH);   // luolan suulla ei ruohoa
     const fires = (this.fires?.list || []).filter((f) => Math.abs(f.x / PATCH - cx - 0.5) < 1 && Math.abs(f.z / PATCH - cz - 0.5) < 1 && Math.abs(f.y - T.height(f.x, f.z)) < 1.5);
+    // risujen ja pikkukivien kohdalla ei kasva ruohoa ja ympärillä se on matalaa, jotta ne näkee (ohje 458)
+    const maassa = this.world.nearbyItems((cx + 0.5) * PATCH, (cz + 0.5) * PATCH, PATCH * 0.75 + 2).filter((it) => POIMITTAVA.has(it.type));
     for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
       if (i === 0) yield;
       const gx = cx * n + i, gz = cz * n + j;
@@ -184,6 +187,8 @@ export class Grass {
       }
       if (hash2(gx, gz, seed) > (DENSITY[b] || 0)) continue;
       if (b === BIOME.TUNTURI && h > 42) continue;
+      let lahin = 9; for (const it of maassa) lahin = Math.min(lahin, Math.hypot(it.x - x, it.z - z));
+      if (lahin < 0.8) continue;
       surface(T, x, z, h, nrm.y, col);
       const v = 0.9 + hash2(gx, gz, seed + 3) * 0.3;
       let w = 0.9 + hash2(gx, gz, seed + 4) * 0.5, hh = 0.55 + hash2(gx, gz, seed + 5) * 0.45;
@@ -203,6 +208,7 @@ export class Grass {
       if (b === BIOME.HAVU) { hh *= 0.8; col.lerp(new THREE.Color(0x5f8a34), 0.55); }
       if (b === BIOME.LEHTO) { hh *= 1.15; col.lerp(new THREE.Color(0x7ec23a), 0.5); }   // kirkas, rehevä
       if (b === BIOME.AARNI) { hh *= 0.42; w *= 0.85; col.lerp(new THREE.Color(0x33502a), 0.75); } // mustikkavarvikko
+      if (lahin < 1.7) hh *= 0.3 + 0.7 * smooth01(lahin, 0.9, 1.7);
       col.multiplyScalar(1.25 * v);
       q.setFromAxisAngle(up, hash2(gx, gz, seed + 6) * Math.PI);
       m4.compose(pos.set(x, h - 0.05, z), q, scl.set(w, hh, w));

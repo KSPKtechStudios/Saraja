@@ -874,3 +874,5 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
 454. "joo julkaise 0.112.1"
 455. (neljä mp3-tiedostoa) "siinä on yksi uimisääni ja liuta erilaisia puulattialla kävely äänii"
 456. "julkaise'" (0.112.2)
+457. "määs koitan eka huvikseen pelata peliä rehellsiesti läpi niin pitkölle kuin voi ja arvioin tota"
+458. "okei no eipä oikeen pääse alkuu ku jossei noita jotai havumetsiä lasketa ni puunrisujen löytäminen on aivan mahdotonmta"

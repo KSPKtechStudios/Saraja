@@ -2,6 +2,14 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
+## [Julkaisematon]
+### Muutettu
+- **Risut:** niityllä ja lehdossa on risuja selvästi enemmän, varsinkin puiden alla. Aloituspaikan ympärillä niitä ja pikkukiviä on eniten.
+- **Ruoho:** risujen ja pikkukivien kohdalla ei kasva ruohoa, joten ne näkee kauempaa.
+
+### Korjattu
+- **Aarnimetsä:** risuja ja pikkukiviä ei syntynyt lainkaan. Nyt niitä löytyy.
+
 ## [0.112.2] — 2026-12-25
 ### Lisätty
 - **Askeleet puulla:** lankkulattialla, portailla ja hirren päällä on omat äänensä. Sama koskee kaatunutta puuta ja kantoa.

@@ -2,6 +2,13 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
+## 2026-12-25 — Risut löytyvät (julkaisematta, ohje 458)
+- **Vika:** niityllä oli noin yksi risu tuhannella neliöllä, ja ruoho peitti senkin. Kirves ja vasara vaativat yhteensä viisi puuta, ja 25 m:n säteellä alusta risuja oli viisi.
+- **Määrä:** puiden alle putoaa oksia (`PUUN_ALLA`), ja alle 45 m:n päässä alusta on lisää (`ALKU`). Nyt 25 m:n säteellä on 17 risua ja 13 kiveä.
+- **Näkyvyys:** `grass.js` jättää 0,8 m:n aukon poimittavan ympärille ja madaltaa ruohoa 1,7 m:iin asti.
+- **Aarnimetsä:** sulkuvirhe `TABLE`-listassa jätti risut ja kivet pois.
+- **Vanhat tallennukset:** uudet rivit ovat listojen lopussa, joten entiset puut ja kivet pysyvät paikoillaan.
+
 ## 2026-12-25 — Puuaskeleet ja uintiäänet (v0.112.2, ohje 455)
 - **Leikkaus:** `tools/leikkaa_puu_uinti.py` tekee tiedostot `askel_puu.mp3` ja `uinti.mp3`. Jokainen pala tasataan samaan A-painotettuun kuuluvuuteen.
 - **Pinnat:** `player.alusta` kertoo, minkä päällä seistään. Yksi nauha pintaa kohti: lankkulattia, portaat ja muu puu. Kivellä ja kivilattialla ei ole vielä ääntä.
