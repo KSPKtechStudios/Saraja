@@ -11,6 +11,7 @@ Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi
 - **Vika:** `findFocus` kävi kohteet kiinteässä järjestyksessä, joten rakennelma alle 2,2 m päässä voitti aina nuotion. Lisäksi raaka liha repussa esti puun lisäämisen, koska paistaminen meni aina edelle.
 - **Nyt:** poimittavat, maahan pudotetut, rakennelmat, raadot ja nuotiot pisteytetään yhdessä: etäisyys + kulma katseeseen (kameran suunta, hahmon suunta kevyemmin). Yli 1,1 m päässä olevaa pitää katsoa. Edellinen kohde saa 0,15 edun. Seidat ja kvartsisuonet menevät yhä edelle.
 - **Nuotio:** puu kädessä = lisää puu, muuten raaka liha paistetaan ensin. Täysi tuli näkyy kohteena, jottei E avaa viereistä ovea.
+- **Tuohiastia (ohje 473):** täyttö vain valittuun tyhjään astiaan (`slots[ui.sel]`), ennen riitti astia missä tahansa repussa.
 - Rakennelmissa tarkistetaan nyt myös korkeus (alle 3 m), joten toisen kerroksen ovi ei aukea alhaalta.
 
 ## 2026-12-25 — Biomirajat, saaliseläimet, marjapensaat, risut ja lumpeet (julkaisematta, ohjeet 464-469)

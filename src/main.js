@@ -840,7 +840,7 @@ class Game {
       if (h >= VEIN_HEAT && Math.random() < 0.8) this.particles.emit(x, y, z, 2, 0xffa040, { speed: 0.8, up: 1.4, life: 0.6, spread: 0.6, glow: 1 });
       if (near && fire && was < 1 && h >= 1) this.ui.toast('Kallio lämpenee.');
       if (near && was < VEIN_HEAT && h >= VEIN_HEAT) this.ui.toast('Kallio on kuuma. Kaada siihen vettä.' +
-        (this.inv.countFill('tuohiastia', 'vesi') ? '' : this.inv.countFill('tuohiastia', null) ? ' Täytä tuohiastia rannassa.' : ' Tarvitset tuohiastian (2 tuohta, 1 pihka).'), 'good');
+        (this.inv.countFill('tuohiastia', 'vesi') ? '' : this.inv.countFill('tuohiastia', null) ? ' Ota tuohiastia käteen ja täytä se rannassa.' : ' Tarvitset tuohiastian (2 tuohta, 1 pihka).'), 'good');
     }
   }
 
@@ -914,7 +914,8 @@ class Game {
     }
     this.focusEd = best?.target || null;
     if (best) return best;
-    if (this.inv.countFill('tuohiastia', null) && this.nearWater()) return { kind: 'fill' };
+    const astia = this.inv.slots[this.ui.sel];   // täytetään vain kädessä oleva tyhjä astia (ohje 473)
+    if (astia?.k === 'tuohiastia' && !astia.f && this.nearWater()) return { kind: 'fill', target: astia };
     const fx = Math.sin(p.facing), fz = Math.cos(p.facing);
     for (const it of this.world.nearbyItems(p.pos.x + fx * 1.1, p.pos.z + fz * 1.1, 0.9)) {
       const def = TYPES[it.type];
@@ -962,11 +963,11 @@ class Game {
     } else if (focus.kind === 'vein') {
       const v = focus.target, st = this.veinState(v);
       if (st === 'hot' && this.inv.countFill('tuohiastia', 'vesi')) this.douseVein(v);
-      else if (st === 'hot') this.ui.toast(this.inv.countFill('tuohiastia', null) ? 'Tuohiastia on tyhjä. Täytä se rannassa.' : 'Tarvitset vettä. Tee tuohiastia (2 tuohta, 1 pihka).', 'bad');
+      else if (st === 'hot') this.ui.toast(this.inv.countFill('tuohiastia', null) ? 'Tuohiastia on tyhjä. Ota se käteen ja täytä rannassa.' : 'Tarvitset vettä. Tee tuohiastia (2 tuohta, 1 pihka).', 'bad');
       else if (st === 'cracked') this.ui.toast('Lyö sarvihakulla.');
       else this.ui.toast(st === 'heating' ? 'Odota, että kallio on kuuma. Kaada sitten vettä.' : tayta('Tee nuotio viereen ({nuotio}). Kun kallio on kuuma, kaada siihen vettä.'));
     } else if (focus.kind === 'fill') {
-      this.inv.setFill('tuohiastia', null, 'vesi'); this.ui.inv(this.inv);
+      focus.target.f = 'vesi'; this.inv.changed(); this.ui.inv(this.inv);
       this.sfx.pour();
       const p = this.player;
       this.particles.emit(p.pos.x + Math.sin(p.facing) * 0.8, WATER_LEVEL + 0.1, p.pos.z + Math.cos(p.facing) * 0.8, 10, 0xcfe4ec, { speed: 1, up: 1.5, life: 0.5 });

@@ -890,3 +890,4 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
 470. "tossa on nyt hankaluuksia jos on esimerkiksi työpöytä, ovi ja nuotio vieretysten että nuotioon ei saa oikee lisää puuta. Pitäskö olla nii et aina ku kahtoo jotaki käytettävää asiaa päin tai on tosi lähellä sitä ni vasta tulis se että käytä painamalla e"
 471. (viisi mp3:ta) siinä vois olla lintujen "taustaääni" nuo kaksi ekaa ja sit nuo viimeiset lyhyemmät niitä itse lintumobien ääniä (nekin kuuluu kyl satunnaisesti tuolla tautalla) esim tuo crow tms ja tuo minuutin ääni on itse asiassa kuukkeli
 472. (kaksi mp3:ta) siinä on kaksi harakkaa mut toisessa melkoisesti taustamelua joten pitänee vaimentaa
+473. "ja esim tuo on tosi tyhmä että ku tuohiastia ei edes ole valittuna ni kokoaja vedessä huutaa että täytä tuohiastai vaikka olis vaa inventoryssäkin"
