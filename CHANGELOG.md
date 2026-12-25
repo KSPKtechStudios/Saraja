@@ -5,6 +5,7 @@ Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytä
 ## [Julkaisematon]
 ### Muutettu
 - **Hiidet:** iskut tekevät vähemmän vahinkoa, ja alussa kestät yhden osuman enemmän. Kantama on lyhyempi, eikä syöksy enää seuraa, kun väistät.
+- **Kuivuminen:** nuotio kuivattaa sitä nopeammin, mitä lähempänä olet. Myös kahlatessa kastuneet lahkeet kuivuvat tulella.
 
 ## [0.112.3] — 2026-12-25
 ### Muutettu

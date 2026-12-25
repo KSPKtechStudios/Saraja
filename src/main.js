@@ -1309,7 +1309,10 @@ class Game {
     const nf = this.campfires.nearest(p.pos.x, p.pos.z, p.pos.y);
     const warm = nf && nf.dist < 6;
     if (warm) p.hp = Math.min(p.maxHp, p.hp + 3 * dt);
-    if (warm && p.wetT > 0) p.wetT = Math.max(0, p.wetT - 5 * dt);   // tuli kuivattaa nopeasti
+    if (warm && !p.swimming && (p.wetT > 0 || p.legWetT > 0)) {   // tuli kuivattaa sitä nopeammin, mitä lähempänä on (ohje 461); hiipuva tuli heikommin
+      const lahi = Math.min(1, (6 - nf.dist) / 4.8), v = (1.5 + 17 * lahi * lahi) * (nf.fire.k ?? 1) * dt;
+      p.wetT = Math.max(0, (p.wetT || 0) - v); if (p.legWetT > 0) p.legWetT = Math.max(0.001, p.legWetT - v);
+    }
     this.updateFood(dt);
     this.updateVeins(dt);
     this.updateRockArt(dt);
@@ -1356,7 +1359,7 @@ class Game {
     // märästä hahmosta tippuu vettä tukasta, leuasta, sormista ja lahkeista (wet.js)
     (this.wetFx ||= new WetDrips(this.scene)).update(dt, p, this);
     const fx = [];
-    if (p.wetT > 0) fx.push({ icon: 'drop', name: 'Märkä', t: p.wetT, tip: 'Kestävyys palautuu hitaammin. Kuivu nuotiolla.' });
+    if (p.wetT > 0) fx.push({ icon: 'drop', name: 'Märkä', t: p.wetT, tip: 'Kestävyys palautuu hitaammin. Mitä lähempänä nuotiota, sitä nopeammin kuivut.' });
     if (warm) fx.push({ icon: 'fire', name: 'Tulen lämpö' });
     this.minimap?.update(dt, fx);   // minikartta ja tilavaikutukset sen kehällä
     const st = [];

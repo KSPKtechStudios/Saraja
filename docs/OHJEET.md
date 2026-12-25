@@ -878,3 +878,4 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
 458. "okei no eipä oikeen pääse alkuu ku jossei noita jotai havumetsiä lasketa ni puunrisujen löytäminen on aivan mahdotonmta"
 459. "joo julkase mut kato että niitä risuja & kivenmorkuloita respawnaa sinne maastoon (mikäli ne ei ole pelaajan rakentaman alueen sisällä) etei ne lopu kesken"
 460. "voisko hiisien tekemää damagea ihan hieman vähentää, ja niiden kantama on aika pitkä? suht haastava väistellä iskuja, ainadkin alkuopelissä?"
+461. "ja kuivuminenhan  toki kiihtyy huomattavasti mitä likempänä olet nuorion tulta!"
