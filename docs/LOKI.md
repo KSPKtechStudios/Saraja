@@ -2,6 +2,12 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
+## 2026-12-25 — Puuaskeleet ja uintiäänet (julkaisematta, ohje 455)
+- **Leikkaus:** `tools/leikkaa_puu_uinti.py` tekee tiedostot `askel_puu.mp3` ja `uinti.mp3`. Jokainen pala tasataan samaan A-painotettuun kuuluvuuteen.
+- **Pinnat:** `player.alusta` kertoo, minkä päällä seistään. Yksi nauha pintaa kohti: lankkulattia, portaat ja muu puu. Kivellä ja kivilattialla ei ole vielä ääntä.
+- **Taso:** puuaskel noin 4 dB ruohoaskelta kovempi.
+- **Uinti:** ääni alkaa kierroksen kohdissa 0,03 (veto) ja 0,56 (potku, puolet hiljaisempi). Huippu tulee 0,5 s myöhemmin.
+
 ## 2026-12-25 — Honkapylvään ja honkaorren mallit (v0.112.1, ohjeet 451-453)
 - **Limitys (ohje 453):** `occupied` estää vain saman lajin palan, josta yli 90 % on toisen sisällä (kalusteet 60 %). `este` tarkistaa pelaajan, otukset, puut, kivet ja kannot. Limittäinen liitoskohta saa 0,5 pistettä sakkoa, joten vapaata tarjotaan ensin.
 - **`src/honkahirsi.js`:** pyöreä, melkein suora hirsi (12 särmää), kolme muotoa kumpaakin pituutta kohti, sävyt hirsiseinästä. Päät ovat täyden kokoiset, joten hirret jatkuvat toisistaan.

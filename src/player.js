@@ -1039,6 +1039,8 @@ export class Player {
     const h00 = T.height(gx0, gz0), h10 = T.height(gx0 + R, gz0), h01 = T.height(gx0, gz0 + R), h11 = T.height(gx0 + R, gz0 + R);
     const btop = game.builds ? game.builds.collide(pos, Math.max(pos.y, py), 0.4) : -Infinity;   // rakennukset: lattiat, portaat, seinät
     const g2 = Math.max((h00 * (1 - tx) + h10 * tx) * (1 - tz) + (h01 * (1 - tx) + h11 * tx) * tz, rock.top, btop);
+    // mitä jalkojen alla on (askeleet.js): rakennuspala, kaatunut puu, kanto tai kivi. Muuten maasto.
+    this.alusta = btop > -Infinity && btop >= g2 - 0.001 ? game.builds.pintalaji(game.builds.alla) : rock.top > -Infinity && rock.top >= g2 - 0.001 ? (rock.alla?.log || rock.alla?.cyl ? 'hirsi' : 'kivi') : null;
     const wasGround = this.onGround;
     if (pos.y <= g2) {
       if (!wasGround && vel.y < -17) this.damage((-vel.y - 17) * 4, game);

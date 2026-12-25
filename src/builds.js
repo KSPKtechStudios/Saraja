@@ -370,7 +370,7 @@ export class BuildSystem {
 
   // ---------- törmäys pelaajalle: palauttaa korkeimman pinnan jalkojen alla, työntää seinistä ulos ----------
   collide(pos, feetY, rad = 0.4) {
-    let top = -Infinity, seina = rad;
+    let top = -Infinity, seina = rad; this.alla = null;   // alla = pala, jonka päällä seistään (askeläänet)
     // avoin tai kääntyvä ovi: hartiat kapenevat aukon kohdalla, ettei karmiin jää kiinni. Lehti työntää tieltään joka asennossa.
     for (const b of this.near(pos.x, pos.z, 1.5)) if ((b.lehti || b.tila > 0) && feetY < b.y + 1.9 && feetY + 1.7 > b.y) {
       const [ux, uz] = suunta(b.rot), dx = pos.x - b.x, dz = pos.z - b.z, w = Math.abs(dx * ux + dz * uz), n = Math.abs(dx * uz - dz * ux);
@@ -388,7 +388,7 @@ export class BuildSystem {
       if (B.l) {   // vino pala: sama lasku palan omassa suunnassa
         const o = b.siirto ? { x: b.x + b.siirto[0], z: b.z + b.siirto[1], rot: b.rot } : b, [x, z] = sisaan(o, pos.x, pos.z), [x0, z0, x1, z1] = B.l;
         if (x <= x0 - rad || x >= x1 + rad || z <= z0 - rad || z >= z1 + rad) continue;
-        if (feetY >= B.y1 - STEP_UP) { if (x > x0 - 0.15 && x < x1 + 0.15 && z > z0 - 0.15 && z < z1 + 0.15) top = Math.max(top, B.y1); continue; }
+        if (feetY >= B.y1 - STEP_UP) { if (x > x0 - 0.15 && x < x1 + 0.15 && z > z0 - 0.15 && z < z1 + 0.15 && B.y1 > top) { top = B.y1; this.alla = b; } continue; }
         if (feetY + 1.7 < B.y0 || feetY >= B.y1 - 0.02) continue;
         const ux = Math.min(x - x0, x1 - x) + rad, uz = Math.min(z - z0, z1 - z) + rad;
         const [nx, nz] = ux < uz ? ulos(o, x - x0 < x1 - x ? x0 - rad : x1 + rad, z) : ulos(o, x, z - z0 < z1 - z ? z0 - rad : z1 + rad); pos.x = nx; pos.z = nz; continue;
@@ -396,7 +396,7 @@ export class BuildSystem {
       const inX = pos.x > B.x0 - rad && pos.x < B.x1 + rad, inZ = pos.z > B.z0 - rad && pos.z < B.z1 + rad;
       if (!inX || !inZ) continue;
       const onTopZone = pos.x > B.x0 - 0.15 && pos.x < B.x1 + 0.15 && pos.z > B.z0 - 0.15 && pos.z < B.z1 + 0.15;
-      if (feetY >= B.y1 - STEP_UP) { if (onTopZone) top = Math.max(top, B.y1); continue; }   // päälle / askel ylös; matala reuna ei työnnä pois
+      if (feetY >= B.y1 - STEP_UP) { if (onTopZone && B.y1 > top) { top = B.y1; this.alla = b; } continue; }   // päälle / askel ylös; matala reuna ei työnnä pois
       if (feetY + 1.7 < B.y0 || feetY >= B.y1 - 0.02) continue;                             // alla tai yllä
       const px = Math.min(pos.x - (B.x0 - rad), (B.x1 + rad) - pos.x), pz = Math.min(pos.z - (B.z0 - rad), (B.z1 + rad) - pos.z);
       if (px < pz) pos.x = pos.x - (B.x0 - rad) < (B.x1 + rad) - pos.x ? B.x0 - rad : B.x1 + rad;
@@ -404,6 +404,9 @@ export class BuildSystem {
     }
     return top;
   }
+
+  // Palan pinta askelääniä varten: 'lattia', 'portaat', 'hirsi' (muu puu) tai 'kivi'
+  pintalaji(b) { return kivea(b.id) ? 'kivi' : b.id.startsWith('portaat') ? 'portaat' : LATTIAT.has(b.id) ? 'lattia' : 'hirsi'; }
 
   // Onko pisteiden välissä seinä, ovi tai muu pala? Iskut, puremat ja heitot eivät mene niiden läpi.
   blocks(ax, ay, az, bx, by, bz, ovet = true) {

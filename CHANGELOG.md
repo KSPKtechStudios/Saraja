@@ -2,6 +2,11 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
+## [Julkaisematon]
+### Lisätty
+- **Askeleet puulla:** lankkulattialla, portailla ja hirren päällä on omat äänensä. Sama koskee kaatunutta puuta ja kantoa.
+- **Uinti:** käsien veto ja potku kuuluvat uinnin tahdissa. Paikallaan polkiessa vesi liikahtaa hiljaa.
+
 ## [0.112.1] — 2026-12-25
 ### Muutettu
 - **Rakentaminen:** palat saavat mennä toistensa sisään. Paikka on varattu vain, jos siinä on jo samanlainen pala. Seinää ei voi asettaa pelaajan, otuksen, puun tai kiven kohdalle.

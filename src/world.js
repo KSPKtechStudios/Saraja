@@ -1234,7 +1234,7 @@ export class World {
   // Kanto on pystyseinä: päälle pääsee hyppäämällä, tai astumalla, jos se on alle 0,2 m jalkojen yläpuolella.
   // Maapuun kylki on seinä; yli hypätään tai sen päälle noustaan.
   rocksAt(x, z, feetY, step) {
-    let top = -Infinity, wall = null;
+    let top = -Infinity, wall = null, alla = null;
     for (const it of this.nearbyItems(x, z, 0.4)) {
       if (!it.s && !it.cyl && !it.log) continue;
       const S = this.solidAt(it, x, z, 0.25, feetY + 0.2);
@@ -1244,13 +1244,13 @@ export class World {
       const c = column(C, x, z, 0.25);
       if (c) test(this.solidHit(C, c, x, feetY + 0.2, z, 0.25, 9), C);
     }
-    return { top, wall };
+    return { top, wall, alla };
     function test(S, it) {
       if (S.bot > feetY + 0.3) return;   // ulkoneva kylki pään yläpuolella: vartalon törmäys hoitaa (resolveCollisions)
       const h = S.h;
       let ok = feetY >= h - 0.03;                                      // jalat pinnan tasalla tai yläpuolella (hyppy, alas)
       if (!ok && feetY >= h - step.up) ok = S.flat ? feetY >= h - STUMP.step : S.slope < step.slope || S.low < step.small;
-      if (ok) top = Math.max(top, h);
+      if (ok) { if (h > top) { top = h; alla = it; } }
       else if (!wall || h > wall.h) wall = { it, h, nx: S.nx, nz: S.nz, l: S.l, out: S.out };
     }
   }
