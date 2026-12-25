@@ -5,6 +5,9 @@ Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytä
 ## [Julkaisematon]
 ### Muutettu
 - **Hirvi ja peura** jaksavat taas juosta. Pitkässä takaa-ajossa ne hidastuvat vähitellen, mutta eivät enää kompastele tai pysähtele.
+- **Väkipyörä** kääntyy itsestään köyden suuntaan ja kannattelee pitkää linjaa myös pylvään kyljessä. Köysi kulkee nyt pyörän urassa.
+- **Rakennusvalikon 2D-kuvat** ovat myös koneilla suoraan edestä, sivulta tai ylhäältä.
+- **Virhe korjattu:** peli ei enää jäädy, kun soihdun ottaa käteen.
 - **Harakat ja varikset** kuuluvat taustalla selvemmin ja useammin.
 
 ## [0.113.0] — 2026-12-25

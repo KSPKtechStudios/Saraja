@@ -45,7 +45,7 @@ export const PIECES = [
   { id: 'vuode', cat: 1, name: 'Laveri', cost: { puu: 8 }, desc: 'Olkia lautojen päällä. Kovassa väsymyksessä melkein pehmeä.', spec: { saa: 1, luja: 2, ika: 'Kohtalainen' } },
   { id: 'nuotio', cat: 1, name: 'Nuotio', cost: { puu: 5, kivi: 3 }, desc: 'Lämmin, valoisa ja hiisien inhoama. Palaa yhden yön, jos puita riittää.', spec: { saa: 3, luja: 4, ika: 'Pitkä' } },
   { id: 'koysi', cat: 2, name: 'Köysi', cost: { tuohi: 1 }, desc: 'Tuohesta punottu. Yhdistää kaksi konetta: kun toinen vetää, toinen antaa periksi.', spec: { saa: 3, luja: 2, ika: 'Pitkä' } },
-  { id: 'vakipyora', cat: 2, name: 'Väkipyörä', cost: { puu: 2 }, desc: 'Kääntää köyden suunnan. Kiinnittyy seinään, pylvääseen tai orren alle.', spec: { saa: 3, luja: 3, ika: 'Pitkä' } },
+  { id: 'vakipyora', cat: 2, name: 'Väkipyörä', cost: { puu: 2 }, desc: 'Kääntää köyden suunnan ja kannattelee pitkää linjaa. Kiinnittyy seinään, pylvääseen tai orteen.', spec: { saa: 3, luja: 3, ika: 'Pitkä' } },
   { id: 'vipu', cat: 2, name: 'Vipu', cost: { puu: 3 }, desc: 'Vetää köyttä 50 kilon voimalla ja jää siihen asentoon, johon sen jättää.', spec: { saa: 3, luja: 3, ika: 'Pitkä' } },
   { id: 'astinlauta', cat: 2, name: 'Astinlauta', cost: { puu: 3 }, desc: 'Vetää köydestä, kun joku astuu päälle. Kivillä säädetään, kuka painaa tarpeeksi.', spec: { saa: 2, luja: 3, ika: 'Pitkä' } },
   { id: 'kivikori', cat: 2, name: 'Kivikori', cost: { puu: 3 }, desc: 'Vastapaino. Tyhjänä viisi kiloa, ja jokainen kivi tuo kymmenen lisää.', spec: { saa: 3, luja: 2, ika: 'Pitkä' } },

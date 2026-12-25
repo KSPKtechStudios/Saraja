@@ -28,6 +28,7 @@ import { Sky } from './sky.js';
 import { Particles } from './particles.js';
 import { Gore } from './gore.js';
 import { WaterFX, BogMap } from './waterfx.js';
+import { makeTorch } from './torch.js';
 import { Campfires, FIRE_WOOD, FIRE_MAX } from './campfires.js';
 import { flameTime } from './flame.js';
 import { TWO_HANDED, LEFT_ITEMS } from './kilpi.js';
@@ -288,6 +289,10 @@ class Game {
     this.minimap ||= new MiniMap(this, fxIcon);
     this.builds?.clear(); this.builds = new BuildSystem(this); this.builds.load(save?.builds); this.builds.koneet.load(save?.koneet);
     this.campfires = new Campfires(this.scene, this.world, this.particles);
+    // Soihdun valo ja liekki ovat mukana alusta asti: valojen määrän muutos kesken pelin kääntäisi kaikki varjostimet uudelleen (ohje 479)
+    if (!this.torchLight) this.torchLight = new THREE.PointLight(0xffa24a, 0, 20, 1.3);
+    this.scene.add(this.torchLight);
+    this.lammitys = { m: makeTorch(true), n: 4 }; this.lammitys.m.traverse((o) => { o.frustumCulled = false; }); this.lammitys.m.scale.setScalar(1e-4); this.scene.add(this.lammitys.m);
     this.campfires.grass = this.grass; this.grass.fires = this.campfires;
     this.inv = new Inventory();
     if (this.invOpen) this.toggleInventory(false);
@@ -1356,7 +1361,7 @@ class Game {
     }
     // soihtu kädessä: lämmin lepattava valo ja kipinöitä
     const torch = (this.torchLit() || !!this.nylky.torch) && !p.swimming && p.alive;
-    if (torch && !this.torchLight) { this.torchLight = new THREE.PointLight(0xffa24a, 0, 20, 1.3); this.scene.add(this.torchLight); }
+    if (this.lammitys && --this.lammitys.n < 0) { this.scene.remove(this.lammitys.m); this.lammitys = null; }
     if (this.torchLight) {
       const fl = 0.85 + Math.sin(this.sky.elapsed * 13) * 0.08 + Math.sin(this.sky.elapsed * 31) * 0.05;
       this.torchLight.intensity += ((torch ? 11 * fl : 0) - this.torchLight.intensity) * Math.min(1, dt * 8);

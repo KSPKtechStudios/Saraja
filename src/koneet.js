@@ -93,7 +93,7 @@ export class Koneet {
       b.voittaa = !!this.tav[i];
     });
     for (const v of this.verkot) if (v.pyorat.size) { let s = 0; for (const b of v.laitteet) s = s * 2 + b.e; if (v.s != null && s !== v.s) { const b = [...v.laitteet][0], d = (b.e - (v.e0 ?? b.e)) * 12; for (const q of v.pyorat) q.obj.getObjectByName('pyora').rotation.x += d; } v.s = s; v.e0 = [...v.laitteet][0]?.e; }
-    for (const k of this.koydet) this.piirraKoysi(k);
+    this.suuntaa(); for (const k of this.koydet) this.piirraKoysi(k);
     if (this.odottaa && !this.koydet.some((k) => k.elaa)) { this.odottaa = false; this.g.save(); }
   }
   kireys(v) { let s = 0; for (const b of v.laitteet) s += b.e; return [...v.salvat].some((q) => q.pito) ? 1 : v.laitteet.size > 1 ? s : 0; }
@@ -134,8 +134,36 @@ export class Koneet {
   // ---------- köydet ----------
   yhdista(a, h, b, j) { const m = new THREE.Mesh(new THREE.BufferGeometry(), koysiaine()); m.castShadow = true; m.frustumCulled = false; const k = { a, h, b, j, m }; this.B.scene.add(m); this.koydet.push(k); this.muuttui = true; return k; }
   piirraKoysi(k) {
-    const A = this.koukku(k.a, k.h), C = this.koukku(k.b, k.j), s = k.verkko ? this.kireys(k.verkko) : 0, avain = [A.x, A.y, A.z, C.x, C.y, C.z, s].map((v) => v.toFixed(3)).join(); if (avain === k.avain) return; k.avain = avain;
+    const A = this.koukku(k.a, k.h), C = this.koukku(k.b, k.j); if (k.pa) A.add(k.pa); if (k.pb) C.add(k.pb); const s = k.verkko ? this.kireys(k.verkko) : 0, avain = [A.x, A.y, A.z, C.x, C.y, C.z, s].map((v) => v.toFixed(3)).join(); if (avain === k.avain) return; k.avain = avain;
     const L = A.distanceTo(C); kaari(k.m.geometry, A, C, 0.015 * L + Math.max(0, Math.min(1, 1 - s)) * Math.min(0.5, 0.11 * L)); k.kirea = s > 0.96;
+  }
+  // Väkipyörän haarukka kääntyy köysien suuntaan, ja köysi kulkee pyörän urassa eikä navan läpi. Kaikki lasketaan kiinnikkeen omassa avaruudessa (z = pinnasta poispäin).
+  suuntaa() {
+    for (const k of this.koydet) k.pa = k.pb = null;
+    for (const b of this.laitteet) {
+      if (b.id !== 'vakipyora') continue;
+      const K = this.koydet.filter((k) => k.a === b || k.b === b), P = this.koukku(b, 0), suunnat = K.map((k) => this.koukku(...(k.a === b ? [k.b, k.j] : [k.a, k.h])).sub(P).normalize());
+      const avain = suunnat.map((d) => d.toArray().map((v) => v.toFixed(3))).join(), kiin = b.obj.getObjectByName('kiinnike'); if (!kiin) continue;
+      if (avain !== b.suuntaus) {
+        b.suuntaus = avain; kiin.updateWorldMatrix(true, false); const Q = kiin.getWorldQuaternion(new THREE.Quaternion()), QI = Q.clone().invert(), L = suunnat.map((d) => d.clone().applyQuaternion(QI));
+        let xx = 0, yy = 0, xy = 0; for (const d of L) { xx += d.x * d.x; yy += d.y * d.y; xy += d.x * d.y; }
+        const kulma = xx + yy < 0.02 ? 0 : 0.5 * Math.atan2(2 * xy, xx - yy) - Math.PI / 2; b.obj.getObjectByName('kaanto').rotation.z = kulma;
+        const n = new THREE.Vector3(Math.cos(kulma), Math.sin(kulma), 0), U = L.map((d) => { const u = d.clone().addScaledVector(n, -d.dot(n)); return u.lengthSq() < 1e-4 ? new THREE.Vector3(0, 0, 1) : u.normalize(); });
+        const ylos = new THREE.Vector3(0, 1, 0).applyQuaternion(QI).multiplyScalar(0.1); ylos.z += 0.03;   // suora köysi lepää pyörän päällä
+        b.siirto = []; b.kaaret ||= []; for (const m of b.kaaret) m.visible = false;
+        const poikki = (d, s) => n.clone().cross(d).multiplyScalar(s * URA);
+        for (let i = 1; i < Math.max(2, U.length) && U.length; i++) {
+          const d1 = U[0].clone().negate(), d2 = U[i] || d1, w = ylos.clone().sub(U[0]); if (U[i]) w.sub(U[i]);
+          const s = poikki(d1, 1).add(poikki(d2, 1)).dot(w) >= 0 ? 1 : -1, p1 = poikki(d1, s), p2 = poikki(d2, s);
+          if (i === 1) b.siirto[0] = p1; if (!U[i]) break; b.siirto[i] = p2;
+          let a = Math.atan2(d1.clone().cross(d2).dot(n) * -s, d1.dot(d2)); if (a < -0.01) a += Math.PI * 2; if (a < 0.02) continue;
+          const m = b.kaaret[i - 1] ||= (() => { const q = new THREE.Mesh(new THREE.BufferGeometry(), koysiaine()); q.castShadow = true; q.frustumCulled = false; q.userData.osat = []; q.name = 'koysikaari'; kiin.add(q); return q; })();
+          m.visible = true; putki(m.geometry, (t) => p1.clone().applyAxisAngle(n, -s * a * t).add(new THREE.Vector3(0, 0, 0.28)), n, a * URA);
+        }
+        b.siirto = b.siirto.map((v) => v.applyQuaternion(Q));
+      }
+      K.forEach((k, i) => { if (k.a === b) k.pa = b.siirto[i]; else k.pb = b.siirto[i]; });
+    }
   }
   // tähdätty koukku: pienin kulma katseeseen
   tahdatty(paitsi) {
@@ -219,13 +247,19 @@ export class Koneet {
 
 // köysi kolmisärmäisenä putkena, roikkuu keskeltä notkon verran
 const N = 8, S = 4;
+const URA = 0.128;   // köyden keskilinja väkipyörän urassa (m)
 function kaari(g, A, C, notko) {
+  const D = C.clone().sub(A), X = new THREE.Vector3(-D.z, 0, D.x); if (X.lengthSq() < 1e-6) X.set(1, 0, 0);
+  putki(g, (t) => { const c = A.clone().addScaledVector(D, t); c.y -= 4 * notko * t * (1 - t); return c; }, X.normalize(), D.length() || 1);
+}
+// putki käyrää pitkin: paikka(t) = keskilinja, X = kohtisuora suunta, L = pituus (m)
+function putki(g, paikka, X, L) {
   let p = g.getAttribute('position');
   if (!p) {
     g.setAttribute('position', p = new THREE.BufferAttribute(new Float32Array((N + 1) * (S + 1) * 3), 3)); g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array((N + 1) * (S + 1) * 2), 2));
     const I = []; for (let i = 0; i < N; i++) for (let j = 0; j < S; j++) { const a = i * (S + 1) + j, b = a + S + 1; I.push(a, a + 1, b, b, a + 1, b + 1); } g.setIndex(I);
   }
-  const D = C.clone().sub(A), L = D.length() || 1, X = new THREE.Vector3(-D.z, 0, D.x); if (X.lengthSq() < 1e-6) X.set(1, 0, 0); X.normalize(); const Y = X.clone().cross(D).normalize(), u = g.getAttribute('uv');
-  for (let i = 0; i <= N; i++) { const t = i / N, c = A.clone().addScaledVector(D, t); c.y -= 4 * notko * t * (1 - t); for (let j = 0; j <= S; j++) { const a = j / S * Math.PI * 2, k = i * (S + 1) + j; p.setXYZ(k, c.x + (X.x * Math.cos(a) + Y.x * Math.sin(a)) * 0.022, c.y + (X.y * Math.cos(a) + Y.y * Math.sin(a)) * 0.022, c.z + (X.z * Math.cos(a) + Y.z * Math.sin(a)) * 0.022); u.setXY(k, t * L * 6, j / S * 1); } }
+  const u = g.getAttribute('uv');
+  for (let i = 0; i <= N; i++) { const t = i / N, c = paikka(t), Y = X.clone().cross(paikka(Math.min(1, t + 0.05)).sub(paikka(Math.max(0, t - 0.05)))).normalize(); for (let j = 0; j <= S; j++) { const a = j / S * Math.PI * 2, k = i * (S + 1) + j; p.setXYZ(k, c.x + (X.x * Math.cos(a) + Y.x * Math.sin(a)) * 0.022, c.y + (X.y * Math.cos(a) + Y.y * Math.sin(a)) * 0.022, c.z + (X.z * Math.cos(a) + Y.z * Math.sin(a)) * 0.022); u.setXY(k, t * L * 6, j / S * 1); } }
   p.needsUpdate = u.needsUpdate = true; g.computeVertexNormals();
 }

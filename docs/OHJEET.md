@@ -896,3 +896,4 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
 476. "julkaise" (0.113.0)
 477. "ehkä pidetään se hirven jaksaminen entisellää, pikku twiikki voisi vaan olla että mitä pitempään sitä ajaa takaa ni se alkaa sitte pikkuhiljaa vähä väsymään että pikkasen hidastuu meno sillä"
 478. "sais kyl kuulua niitä harakan ja variksenki ääniä satunnaisesti taustalla"
+479. "soihdun ku ottaa kätee ni peli kyllä tahtoo jäätyä, ja vielö sellane nopee kyssäri että ajaako toi väkipyörä sellaisen "kannattimen" asiaa? koska eiks se vaan käännä sitä narua ni ajattelin et jos vaikka haluaa vetää hieman pidemmän narulinjan ja tahtoo sitte vaikka parrun siihe väliin joka pitelee narua siinä ni pitäskö väkipyörä saada jotenkin sivuasentoonkin vai pitäskö olla jokin kannatinkoukku pikku kannakepyörällä? ja btw noiden mekansimien 2d kuvat on useassa silti se 3d kuva..."

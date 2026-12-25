@@ -103,19 +103,23 @@ export function makeAstinlauta() {
 }
 // Väkipyörä ja salpa kiinnitetään pintaan: varsi osoittaa +z-suuntaan pinnasta poispäin, ja kiinnike kääntyy katon tai lattian mukaan (asetaTapa)
 export function makeVakipyora() {
-  const pidin = osa('pyoranpidin', (T) => {
+  const alusta = osa('pyoranalusta', (T) => {
     palkki(T, 'harmaa', [-0.095, -0.2, 0], [0.095, 0.17, 0.045], 1, 'p2', 5, (p) => p[2] > 0.02 ? [p[0] * 0.86, p[1] * 0.93, p[2]] : p);
+    for (const y of [0.14, -0.17]) riuku(T, 'vaalea', [[[0, y, 0.04], 0.018], [[0, y, 0.062], 0.014]], 6, 'k0', 0, true, false);
+  });
+  // haarukka kääntyy alustan tapin varassa köyden suuntaan (koneet.js suuntaa)
+  const pidin = osa('pyoranpidin', (T) => {
+    riuku(T, 'terva', [[[0, 0, 0.04], 0.112], [[0, 0, 0.066], 0.108]], 12, 'k1', 3);
     for (const s of [-1, 1]) {
       palkki(T, 'leppa', [s * 0.075 - 0.016, -0.04, 0.03], [s * 0.075 + 0.016, 0.04, 0.35], 2, s > 0 ? 'p1' : 'p5', s * 7 + 10, (p) => p[2] > 0.3 ? [p[0], p[1] * 0.6, p[2]] : p);
-      riuku(T, 'honka', [[[s * 0.075, -0.17, 0.03], 0.018], [[s * 0.075, -0.03, 0.17], 0.016]], 5, 'k1', 9);
-      riuku(T, 'vaalea', [[[0, s > 0 ? 0.125 : -0.155, 0.04], 0.018], [[0, s > 0 ? 0.125 : -0.155, 0.062], 0.014]], 6, 'k0', 0, true, false);
+      riuku(T, 'honka', [[[s * 0.07, -0.085, 0.055], 0.017], [[s * 0.075, -0.02, 0.17], 0.015]], 5, 'k1', 9);
     }
   });
   const pyora = osa('pyora', (T) => {
     for (const s of [-1, 1]) { levy(T, 'vaalea', s * 0.024, s * 0.046, 0.15, 12, 'k0', 11); levy(T, 'honka', s * 0.046, s * 0.052, 0.045, 8, 'k1', 4); for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + 0.4, c = Math.cos(a) * 0.092, d = Math.sin(a) * 0.092; riuku(T, 'terva', [[[s * 0.045, c, d], 0.024], [[s * 0.0475, c, d], 0.024]], 6, 'k0', 0, true, false); } }
     levy(T, 'terva', -0.024, 0.024, 0.112, 12, 'k1', 0); levy(T, 'leppa', -0.115, 0.115, 0.022, 6, 'k0', 2);
   }); pyora.position.z = 0.28;
-  return [ryhma('kiinnike', pidin, pyora)];
+  return [ryhma('kiinnike', alusta, ryhma('kaanto', pidin, pyora))];
 }
 // Salpa: punamullattu kieli erottuu harmaasta laudasta, joten asennon näkee kauempaakin
 export function makeSalpa() {

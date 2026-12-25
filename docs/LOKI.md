@@ -2,6 +2,11 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
+## 2026-12-25 — Soihdun jäätyminen, kääntyvä väkipyörä, koneiden 2D-kuvat (julkaisematta, ohje 479)
+- **Soihtu:** `torchLight` luotiin vasta ensimmäisellä käytöllä. Valojen määrän muutos käänsi kaikki varjostimet uudelleen (19 kpl, ruutu 372 -> 1107 ms testikoneella). Valo on nyt scenessä alusta asti, ja liekki piirretään pienenä neljän ensimmäisen ruudun ajan (`lammitys`), jotta sen varjostin on valmis. Nyt 1 uusi varjostin.
+- **SÄÄNTÖ:** valoja ei lisätä, poisteta eikä piiloteta kesken pelin. Himmennä voimakkuus nollaan.
+- **Väkipyörä:** malli = kiinteä `pyoranalusta` + `kaanto` (haarukka ja pyörä). `Koneet.suuntaa()` kääntää haarukan köysien pääsuuntaan, siirtää köyden päät uraan (`URA`) ja piirtää kaaren pyörän ympäri. Pelkkä ulkonäkö: laskenta (koneverkko) ei muuttunut.
+
 ## 2026-12-25 — Harakat ja varikset taustalla (julkaisematta, ohje 478)
 - `lintuaanet.js`: laululla (18-45 s) ja huudoilla (15-45 s) on omat ajastimet. Harakka ja varis kuuluvat niityllä, lehdossa, rannalla ja havumetsässä, varis myös suolla ja vaaralla. Kuuluvuus 0,42-0,75 (ennen 0,2-0,45), ja etäisyyden alipäästö alkaa 3,4 kHz:stä (ennen 1,8 kHz leikkasi harakan räkätyksen).
 
