@@ -2,6 +2,11 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
+## [Julkaisematon]
+### Muutettu
+- **Honkapylväs ja honkaorsi:** uudet mallit. Hirret on veistetty kirveellä, ja kulmissa näkyy vaaleaa pintapuuta.
+- **Pudotustukki ja astinlauta:** koivu vaihtui harmaaksi hongaksi ja lepäksi.
+
 ## [0.112.0] — 2026-12-25
 ### Lisätty
 - **Koneet:** rakennusvalikossa on uusi osasto Mekaniikka. Siinä ovat köysi, väkipyörä, vipu, astinlauta, kivikori, salpa, nostoportti ja pudotustukki.

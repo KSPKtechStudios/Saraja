@@ -9,7 +9,7 @@ import { canvasTex } from './textures.js';
 const TW = 128, TH = 256, PX = 50, R = 18, X0 = 10;   // R = hirren rivit tekstuurissa, X0 = seinän vasen reuna (px)
 const KORK = [0.35, 0.33, 0.32, 0.34, 0.33, 0.33], N = 6;   // hirret alhaalta ylös, yhteensä 2 m
 // sydänpuu: tiivistä, pihkan punaamaa honkaa. Pintapuu on vaaleampaa, ja sitä on jäljellä vain ohuelti hirren päissä.
-const V = [[54, 35, 25], [86, 56, 38], [116, 78, 52], [142, 99, 66], [166, 121, 83], [189, 146, 103]], MANTO = [[150, 116, 76], [182, 147, 101], [204, 172, 124]], PIHKA = [[112, 58, 20], [186, 112, 34], [226, 164, 66]], K = [[40, 26, 20]], SAMMAL = [[46, 50, 28], [68, 76, 38], [92, 100, 52]];
+export const V = [[54, 35, 25], [86, 56, 38], [116, 78, 52], [142, 99, 66], [166, 121, 83], [189, 146, 103]], MANTO = [[150, 116, 76], [182, 147, 101], [204, 172, 124]], PIHKA = [[112, 58, 20], [186, 112, 34], [226, 164, 66]], K = [[40, 26, 20]], SAMMAL = [[46, 50, 28], [68, 76, 38], [92, 100, 52]];
 // puolikkaan hirren poikkileikkaus alhaalta ylös: [z, osuus korkeudesta]; paksuin kohta 15 cm keskeltä
 const LEIKKAUS = [[0.112, 0], [0.142, 0.15], [0.153, 0.45], [0.145, 0.8], [0.112, 1]], KY = 4;
 const SAVY = [3, 2, 3, 3, 2, 3];   // samat joka seinässä, joten hirsi näyttää jatkuvan palasta toiseen

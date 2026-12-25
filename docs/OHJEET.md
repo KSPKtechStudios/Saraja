@@ -868,3 +868,4 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
 448. "joo sopii, aloita rakentamisen korjaamisesta ja jatka siitä koneisiin. Koneille oma kategoria,  itseasiassa ne vois järjestellä siellä rakennusvalikossa nyt sillai että rakennuspalat tsi mitkä lie, sitte olis kaikki tollaset niinku arkut, sängyt, nuotio, työstöpisteet, ja sit olis mekaniikka"
 449. "Voitko parannella noita mekaniikkaosien malleja vähä. Mää nyt haluaisin että vaikka esim tuo puumateriaalin ulkonäkö ja väri voisi vähä vaihdella ku kaikki nuo näyttää nyt keskenään aivan samalta. Ylipäätään parantele vähän malleja"
 450. "julakise"
+451. "No tuo eicoo kiva et tuo runko tuossa systeemissä on koivua. No anyways tee mallit sitten kans hirsiparruille ja orsille"

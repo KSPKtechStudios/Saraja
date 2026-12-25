@@ -590,4 +590,4 @@ Kuu on kalevalainen tulkinta: kultainen tai hopeinen, "kumottava" elävä kiekko
 
 **Voimat pelissä (kohta 1):** vipu 50 kg, pelaaja astinlaudalla 80, hiisi 110, susi 40, maahinen 30, jänis 4. Nostoportti 40 kg, kivikori 5 kg, jokainen säätökivi 10 kg. Astinlaudan kivet vähentävät sen vetoa.
 **Rakennusvalikon osastot (ohje 448):** Rakennuspalat, Kalusteet (arkut, vuoteet, nuotio, työpisteet) ja Mekaniikka (kaikki koneet).
-**Koneiden ulkonäkö (ohje 449):** koneet eivät saa näyttää keskenään samalta. Jokaisella on oma puulajien yhdistelmänsä, ja punamulta merkitsee osia, joihin koneen toiminta liittyy.
+**Koneiden ulkonäkö (ohje 449):** koneet eivät saa näyttää keskenään samalta. Jokaisella on oma puulajien yhdistelmänsä, ja punamulta merkitsee osia, joihin koneen toiminta liittyy. Koneiden rungoissa ei käytetä koivua (ohje 451).

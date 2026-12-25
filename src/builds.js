@@ -31,6 +31,7 @@ import { makePortaat, asetaPortaat } from './portaat.js';
 import { FIRE_START } from './campfires.js';
 import { ehdota, pisteyta, kaannaPaasta, kulma, kohtisuora, ulos, sisaan } from './liitos.js';
 import { makeNurkkakivet } from './nurkkakivet.js';
+import { makeHonkapylvas, asetaHonkapylvas, makeHonkaorsi, asetaHonkaorsi } from './honkahirsi.js';
 import { Koneet, KONEET, onKone } from './koneet.js';
 import { makePortti, makeKivikori, makeVipu, makeAstinlauta, makeVakipyora, makeSalpa, makeTukki, makeKoysi, asetaTapa } from './konemallit.js';
 
@@ -148,16 +149,16 @@ export const BP = {
 };
 // Puulaatuversiot (esim. Honkapylväs = Tukipylvään malli ydinpuusta) ja jokaisen palan puulaatu
 for (const p of PIECES) { if (p.base && BP[p.base]) BP[p.id] = { ...BP[p.base] }; if (BP[p.id]) BP[p.id].wood = pieceWood(p); }
-Object.assign(BP.honkapylvas, { make: (M) => [box(0.26, 2, 0.26, M.log, 0, 1)], aseta: null });   // järeä honka on oma mallinsa, ei hento tukipylväs
-Object.assign(BP.honkaorsi, { make: (M) => [box(2, 0.26, 0.26, M.log, 0, 0.13)], aseta: null });
+Object.assign(BP.honkapylvas, { make: () => [makeHonkapylvas()], aseta: asetaHonkapylvas });
+Object.assign(BP.honkaorsi, { make: () => [makeHonkaorsi()], aseta: asetaHonkaorsi });
 Object.assign(BP.honkaseina, { make: () => [makeSeina()], aseta: asetaSeina, cols: [[-1, 0, -0.15, 1, 2, 0.15]] });
 
 // 1 m:n versiot: sama rakenne, puolet mitasta. Ne asettuvat 1 m:n ruudukkoon, ja liitos vie puolet kantavuudesta, joten metreissä kantavuus on sama.
 const vaaka = (d, h) => [[-0.5, 0, -d, 0.5, h, d]], LYHYET = {
   lattia: { make: () => [makeLattia(1)], cols: vaaka(0.5, 0.2) }, kivilattia: { make: () => [makeKiveys(1)], cols: vaaka(0.5, 0.2) },
   portaat: { make: () => [makePortaat(4)], cols: [0, 1, 2, 3].map((k) => [-1, 0, -0.5 + 0.25 * k - (k === 3 ? 0.17 : 0), 1, 0.25 * (k + 1), -0.25 + 0.25 * k]) },
-  pylvas: { make: () => [makeTolppa(1)], cols: [[-0.13, 0, -0.13, 0.13, 1, 0.13]] }, honkapylvas: { make: (M) => [box(0.26, 1, 0.26, M.log, 0, 0.5)], cols: [[-0.13, 0, -0.13, 0.13, 1, 0.13]] },
-  palkki: { make: () => [makeOrsi(1)], cols: vaaka(0.13, 0.26) }, honkaorsi: { make: (M) => [box(1, 0.26, 0.26, M.log, 0, 0.13)], cols: vaaka(0.13, 0.26) },
+  pylvas: { make: () => [makeTolppa(1)], cols: [[-0.13, 0, -0.13, 0.13, 1, 0.13]] }, honkapylvas: { make: () => [makeHonkapylvas(1)], cols: [[-0.13, 0, -0.13, 0.13, 1, 0.13]] },
+  palkki: { make: () => [makeOrsi(1)], cols: vaaka(0.13, 0.26) }, honkaorsi: { make: () => [makeHonkaorsi(1)], cols: vaaka(0.13, 0.26) },
   seina: { make: () => [makePuuseina(1)], cols: vaaka(0.11, 2) }, kiviseina: { make: () => [makeMuuri(1)], cols: vaaka(0.15, 2) },
   aita: { make: () => makeAita(1), cols: vaaka(0.06, 1) },
 };

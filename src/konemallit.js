@@ -86,12 +86,12 @@ export function makeVipu() {
   });
   const v = ryhma('varsi', varsi, paino(0, -0.07, 0, 0.92, 1)); varsi.name = 'varsipuu'; v.position.y = 0.5; return [runko, v];
 }
-// Astinlauta: erisävyiset lankut, punamullatut reunat ja tuohinen köysitolppa
+// Astinlauta: erisävyiset lankut, punamullatut reunat ja leppäinen köysitolppa
 export function makeAstinlauta() {
   const runko = osa('lautarunko', (T) => {
     for (const s of [-1, 1]) palkki(T, 'terva', [s * 0.4 - 0.05, 0, -0.53], [s * 0.4 + 0.05, 0.055, 0.53], 2, 'p2', s * 12 + 20);
     palkki(T, 'harmaa', [-0.5, 0.0, -0.63], [0.5, 0.06, -0.52], 0, 'p4', 6);
-    riuku(T, 'koivu', [[[0, 0, -0.575], 0.05], [[0, 0.25, -0.575], 0.043], [[0, 0.45, -0.57], 0.038]], 8, 'k0', 10); riuku(T, 'vaalea', [[[0, 0.45, -0.57], 0.038], [[0, 0.475, -0.57], 0.02]], 8, 'k0', 0, true, false);
+    riuku(T, 'leppa', [[[0, 0, -0.575], 0.05], [[0, 0.25, -0.575], 0.043], [[0, 0.45, -0.57], 0.038]], 8, 'k0', 10); riuku(T, 'vaalea', [[[0, 0.45, -0.57], 0.038], [[0, 0.475, -0.57], 0.02]], 8, 'k0', 0, true, false);
     sidos(T, [0, 0.36, -0.572], [0, 0.42, -0.571], 0.045, 2);
     for (const s of [-1, 1]) riuku(T, 'honka', [[[s * 0.2, 0.05, -0.575], 0.024], [[s * 0.03, 0.24, -0.575], 0.02]], 5, 'k1', s * 15 + 20);
   });
@@ -128,18 +128,18 @@ export function makeSalpa() {
   const kieli = osa('kieli', (T) => { palkki(T, 'puna', [-0.2, -0.036, 0.052], [0.12, 0.036, 0.115], 0, 'p4', 6); palkki(T, 'vaalea', [-0.28, -0.036, 0.052], [-0.2, 0.036, 0.115], 0, 'p0', 2, (p) => p[0] < -0.25 ? [p[0], p[1] < 0 ? -0.012 : p[1], p[2]] : p); riuku(T, 'terva', [[[0.05, 0, 0.04], 0.024], [[0.05, 0, 0.165], 0.022]], 6, 'k0'); sidos(T, [-0.13, 0, 0.0835], [-0.09, 0, 0.0835], 0.05, 1); });
   return [ryhma('kiinnike', runko, kieli)];
 }
-// Pudotustukki: tuohiset koivutolpat, sammaloitunut tukki ja sen alla tervatut piikit
+// Pudotustukki: harmaantuneet tolpat, sammaloitunut tukki ja sen alla tervatut piikit
 export function makeTukki() {
   const runko = osa('tukkirunko', (T) => {
     for (const s of [-1, 1]) {
-      riuku(T, 'koivu', [[[s * 1.1, 0, 0], 0.1], [[s * 1.085, 1.6, 0.012], 0.088], [[s * 1.1, 3.08, 0], 0.078]], 8, s > 0 ? 'k0' : 'b0', s * 31 + 40); riuku(T, 'vaalea', [[[s * 1.1, 3.08, 0], 0.078], [[s * 1.1, 3.13, 0], 0.03]], 8, 'k0', 0, true, false);
+      riuku(T, 'harmaa', [[[s * 1.1, 0, 0], 0.1], [[s * 1.085, 1.6, 0.012], 0.088], [[s * 1.1, 3.08, 0], 0.078]], 8, s > 0 ? 'k0' : 'k1', s * 31 + 40); riuku(T, 'vaalea', [[[s * 1.1, 3.08, 0], 0.078], [[s * 1.1, 3.13, 0], 0.03]], 8, 'k0', 0, true, false);
       for (const z of [-1, 1]) riuku(T, 'leppa', [[[s * 1.1, 0.02, z * 0.56], 0.05], [[s * 1.095, 1.0, z * 0.06], 0.04]], 6, z > 0 ? 'k1' : 'k0', z * 13 + 20);
-      palkki(T, 'harmaa', [s * 1.1 - 0.05, 0, -0.62], [s * 1.1 + 0.05, 0.07, 0.62], 2, 'p3', s * 22 + 30);
+      palkki(T, 'terva', [s * 1.1 - 0.05, 0, -0.62], [s * 1.1 + 0.05, 0.07, 0.62], 2, 'p3', s * 22 + 30);
       sidos(T, [s * 1.092, 0.86, 0], [s * 1.09, 0.98, 0], 0.125, 3); sidos(T, [s * 1.098, 2.72, 0], [s * 1.1, 2.86, 0], 0.095, 3);
       riuku(T, 'honka', [[[s * 1.09, 2.5, 0.06], 0.034], [[s * 0.72, 2.93, 0.06], 0.03]], 6, 'k1', s * 8 + 20); sidos(T, [s * 0.6 - 0.04, 2.96, 0], [s * 0.6 + 0.04, 2.96, 0], 0.095, 2);
     }
     riuku(T, 'honka', [[[-1.36, 2.98, 0], 0.066], [[-1.1, 2.96, 0], 0.088], [[1.1, 2.96, 0], 0.084], [[1.36, 2.98, 0], 0.062]], 8, 'k1', 5);
-    palkki(T, 'harmaa', [1.03, 1.17, 0.075], [1.21, 1.45, 0.12], 1, 'p3', 7); riuku(T, 'puna', [[[1.17, 1.3, 0.1], 0.024], [[1.17, 1.3, 0.2], 0.03]], 6, 'k0', 4);
+    palkki(T, 'leppa', [1.03, 1.17, 0.075], [1.21, 1.45, 0.12], 1, 'p3', 7); riuku(T, 'puna', [[[1.17, 1.3, 0.1], 0.024], [[1.17, 1.3, 0.2], 0.03]], 6, 'k0', 4);
   });
   const tukki = osa('tukki', (T) => {
     riuku(T, 'sammal', [[[-0.86, 0, 0], 0.165], [[-0.3, 0.01, 0.01], 0.188], [[0.4, 0, 0], 0.182], [[0.86, 0, 0], 0.17]], 9, 'b0', 3);
