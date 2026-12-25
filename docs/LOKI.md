@@ -2,6 +2,12 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
+## 2026-12-25 — Sateen äänet (julkaisematta, ohje 463)
+- **Nauhat:** `tools/leikkaa_sade.py` tekee käyttäjän kolmesta nauhasta 20 s silmukat, jotka on tasattu samalle tasolle (A-painotus): `sade_tihku.mp3` (gentle rain), `sade.mp3` (rain sound) ja `sade_rankka.mp3` (calming rain). Korvaavat vanhan kohinan.
+- **Vaihtuminen:** `setRain` liu'uttaa tihkusta sateeseen voimakkuuksilla 0,25-0,55 ja sateesta rankkasateeseen 0,7-0,98. Mitattu taso -45 dB tihkulla ja -31 dB myrskyssä. Väylä on ympäristön äänet, ja luolassa sade vaimenee kuten ennen.
+- **Kuurot (`weather.js`):** automaattisäässä sateen voimakkuus arvotaan kuurolle ja se elää 25-60 s välein (0,18-0,8, ennen aina 0,6). Myrsky on yhä 1. Näkyvä sade, kastuminen ja nuotion kuluminen seuraavat samaa arvoa.
+- **Koko:** paketti on 29,5 MiB, artefaktin raja on 32 MiB.
+
 ## 2026-12-25 — Hiiden iskun voi väistää (julkaisematta, ohje 460)
 - **Vika:** hiisi syöksähti ennen osumaa jopa 6 m/s ja mittasi matkan koko ajan pelaajan paikasta. Ajoissa tehty sivuväistö osui silti 10-12 kertaa 12:sta.
 - **Syöksy:** matka lukitaan syöksyn alussa, enintään 1,4 m (`SYOKSY`).

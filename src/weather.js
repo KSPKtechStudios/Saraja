@@ -79,11 +79,13 @@ export class Weather {
   update(dt, sky, cam, wind) {
     if (this.mode === 'auto') {
       this.timer -= dt;
-      if (this.timer <= 0) { this.target = this.pickAuto(sky); this.timer = 150 + Math.random() * 260; }
+      if (this.timer <= 0) { this.target = this.pickAuto(sky); this.timer = 150 + Math.random() * 260; this.kuuro = 0.25 + Math.random() * 0.45; this.kuuroT = 0; }
+      // jokainen kuuro on erilainen, tihkusta kunnon sateeseen, ja voimakkuus elää kuuron aikana (ohje 463)
+      if ((this.kuuroT = (this.kuuroT ?? 0) - dt) <= 0) { this.kuuroT = 25 + Math.random() * 35; this.voima = Math.max(0.18, Math.min(0.8, (this.kuuro ?? 0.55) + (Math.random() - 0.5) * 0.3)); }
     }
     const tgt = PRESETS[this.target];
     const k = Math.min(1, dt / (this.mode === 'auto' ? 25 : 2.5));
-    for (const key of ['fog', 'mist', 'cloud', 'wind', 'gust', 'rain']) this.cur[key] += (tgt[key] - this.cur[key]) * k;
+    for (const key of ['fog', 'mist', 'cloud', 'wind', 'gust', 'rain']) this.cur[key] += ((key === 'rain' && this.mode === 'auto' && this.target === 'sade' ? this.voima : tgt[key]) - this.cur[key]) * k;
     const light = (1 - sky.night) * (1 - this.cur.cloud * 0.4);
     this.rain.update(dt, cam, this.cur.rain, light, wind);
   }

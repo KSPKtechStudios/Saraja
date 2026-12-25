@@ -24,6 +24,9 @@ import askelVesiMp3 from '../assets/audio/askel_vesi.mp3';
 import askelSuoWav from '../assets/audio/askel_suo.wav';
 import askelPuuMp3 from '../assets/audio/askel_puu.mp3';   // puuaskeleet ja uinti: tools/leikkaa_puu_uinti.py
 import uintiMp3 from '../assets/audio/uinti.mp3';
+import sadeTihkuMp3 from '../assets/audio/sade_tihku.mp3';   // sade: tools/leikkaa_sade.py
+import sadeMp3 from '../assets/audio/sade.mp3';
+import sadeRankkaMp3 from '../assets/audio/sade_rankka.mp3';
 import loiskeMp3 from '../assets/audio/loiske.mp3';           // tools/leikkaa_loiske.py
 import rapinaWav from '../assets/audio/rapina.wav';
 import haukkuWav from '../assets/audio/susi_haukku.wav';     // tools/leikkaa_haukku.py
@@ -148,16 +151,26 @@ export class Sfx {
     for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
     this.startWind();
     this.startAmbience();
-    // Sade: suodatettu kohina, voimakkuus säätilan mukaan
-    const rs = this.ctx.createBufferSource(); rs.buffer = this.noiseBuf; rs.loop = true;
-    const rf = this.ctx.createBiquadFilter(); rf.type = 'bandpass'; rf.frequency.value = 2400; rf.Q.value = 0.4;
-    this.rainGain = this.ctx.createGain(); this.rainGain.gain.value = 0;
-    rs.connect(rf); rf.connect(this.rainGain); this.rainGain.connect(this.ympV); rs.start();
   }
 
   setRain(level) {
-    if (!this.ctx || !this.rainGain) return;
-    this.rainGain.gain.setTargetAtTime(level * 0.12, this.ctx.currentTime, 1.0);
+    if (!this.ctx || !this.ympV) return;
+    if (!this.sade) { if (level < 0.02) return; this.aloitaSade(); }
+    const T = this.ctx.currentTime; if (T < this.sadeT) return; this.sadeT = T + 0.2;
+    const liuku = (a, b) => { const t = Math.min(1, Math.max(0, (level - a) / (b - a))); return t * t * (3 - 2 * t) * Math.PI / 2; }, a = liuku(0.25, 0.55), b = liuku(0.7, 0.98);
+    const v = Math.min(1, level / 0.08) * 10 ** ((17 * level - 21) / 20);   // noin -43 dB tihkulla, -35 dB sateella ja -28 dB myrskyssä
+    [Math.cos(a), Math.sin(a) * Math.cos(b), Math.sin(b)].forEach((k, i) => this.sade[i].gain.setTargetAtTime(k * v, T, 0.8));
+  }
+  // Kolme nauhaa soi yhtä aikaa: tihku, sade ja rankkasade. Voimakkuus liu'uttaa niiden välillä (ohje 463).
+  aloitaSade() {
+    this.sadeT = 0;
+    this.sade = [sadeTihkuMp3, sadeMp3, sadeRankkaMp3].map((bin) => {
+      const g = this.ctx.createGain(); g.gain.value = 0; g.connect(this.ympV);
+      this.ctx.decodeAudioData(bin.buffer.slice(bin.byteOffset, bin.byteOffset + bin.byteLength)).then((B) => {
+        const s = this.ctx.createBufferSource(); s.buffer = B; s.loop = true; s.loopStart = 0.25; s.loopEnd = 20.25; s.connect(g); s.start(0, 0.25 + Math.random() * 19);
+      }).catch(() => null);
+      return g;
+    });
   }
 
   // Metsän humina: saumaton silmukka, voimakkuutta ohjaa peli (metsän tiheys, puuskat)

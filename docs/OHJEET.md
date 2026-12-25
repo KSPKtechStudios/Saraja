@@ -879,3 +879,5 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
 459. "joo julkase mut kato että niitä risuja & kivenmorkuloita respawnaa sinne maastoon (mikäli ne ei ole pelaajan rakentaman alueen sisällä) etei ne lopu kesken"
 460. "voisko hiisien tekemää damagea ihan hieman vähentää, ja niiden kantama on aika pitkä? suht haastava väistellä iskuja, ainadkin alkuopelissä?"
 461. "ja kuivuminenhan  toki kiihtyy huomattavasti mitä likempänä olet nuorion tulta!"
+462. "eiks jalopuun valmistus ole kyllä aika överi kallista ku miettii"
+463. (kolme mp3-nauhaa) "sateen ääniä, voivat vaikka vähän muuttua sateen voimakkuuden mukaan."
