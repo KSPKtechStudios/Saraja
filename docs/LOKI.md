@@ -2,25 +2,25 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
-## 2026-12-25 — Reseptien ja rakennuspalojen avautuminen (julkaisematta, ohjeet 474 ja 475)
+## 2026-12-25 — Reseptien ja rakennuspalojen avautuminen (v0.113.0, ohjeet 474 ja 475)
 - **`src/avaus.js`:** resepti tai pala on tuttu, kun kaikki sen aineet ovat `inv.found`issa. 1,4 s sisällä avautuneet kootaan yhteen ilmoitukseen (`#uutta`), joka odottaa vuoroaan saavutusten kanssa. `inv.nahty` = tarkastellut (tallessa `inv.nahty`), merkki poistuu painamalla, valmistamalla tai osoittimen viipyessä 0,6 s. Vanhassa tallennuksessa kaikki jo tutut ovat tarkasteltuja.
 - **Rakennusvalikko:** tuntematon pala on harmaa hahmo ilman nimeä ja hintaa, eikä sitä voi valita. Vaihto + rulla ohittaa tuntemattomat.
 - **Jalopuu:** 2 puuta + 4 tuohta -> 2 (ennen 3 + 1 -> 1).
 - **Vika (0.112.3):** `occupied('nuotio')` palautti `true` eikä palaa, joten `name(occ.id).toLowerCase()` kaatui joka ruudussa, kun nuotion haamu oli olemassa olevan nuotion päällä.
 
-## 2026-12-25 — Lintujen äänet (julkaisematta, ohjeet 471 ja 472)
+## 2026-12-25 — Lintujen äänet (v0.113.0, ohjeet 471 ja 472)
 - **Leikkaus:** `tools/leikkaa_linnut.py`. Taustasilmukka 55 s (jyrinä ja kohina pois, kaksi kovinta säettä tasoitettu), yksi laulun säe, variksen 7, korpin 4, kuukkelin 14 ja harakan 11 ääntä. Harakoista kohina poistettiin taajuuskaistoittain nauhan hiljaisten kohtien profiililla (26 -> 52 dB ja 35 -> 60 dB).
 - **Tausta (`src/lintuaanet.js`):** voimakkuus biomin mukaan (lehto 1, havumetsä 0,7, niitty 0,65 ... aarnimetsä 0), kertoimina päivä, sade, luola ja hiiden läheisyys. Kaukainen ääni 14-40 s välein alueen lajeista. Mitattu lehdossa -46 dB, metsän humina -39 dB.
 - **Näkyvät linnut:** ääni Call-animaation ja säikähdyksen hetkellä, yksi kerrallaan 8-18 s välein, suunta stereossa ja etäisyys tasona ja alipäästönä. Teerellä ja rastaalla ei ole vielä omaa ääntä.
 
-## 2026-12-25 — Käytettävän kohteen valinta (julkaisematta, ohje 470)
+## 2026-12-25 — Käytettävän kohteen valinta (v0.113.0, ohje 470)
 - **Vika:** `findFocus` kävi kohteet kiinteässä järjestyksessä, joten rakennelma alle 2,2 m päässä voitti aina nuotion. Lisäksi raaka liha repussa esti puun lisäämisen, koska paistaminen meni aina edelle.
 - **Nyt:** poimittavat, maahan pudotetut, rakennelmat, raadot ja nuotiot pisteytetään yhdessä: etäisyys + kulma katseeseen (kameran suunta, hahmon suunta kevyemmin). Yli 1,1 m päässä olevaa pitää katsoa. Edellinen kohde saa 0,15 edun. Seidat ja kvartsisuonet menevät yhä edelle.
 - **Nuotio:** puu kädessä = lisää puu, muuten raaka liha paistetaan ensin. Täysi tuli näkyy kohteena, jottei E avaa viereistä ovea.
 - **Tuohiastia (ohje 473):** täyttö vain valittuun tyhjään astiaan (`slots[ui.sel]`), ennen riitti astia missä tahansa repussa.
 - Rakennelmissa tarkistetaan nyt myös korkeus (alle 3 m), joten toisen kerroksen ovi ei aukea alhaalta.
 
-## 2026-12-25 — Biomirajat, saaliseläimet, marjapensaat, risut ja lumpeet (julkaisematta, ohjeet 464-469)
+## 2026-12-25 — Biomirajat, saaliseläimet, marjapensaat, risut ja lumpeet (v0.113.0, ohjeet 464-469)
 - **Biomirajat (`src/reuna.js`):** biomi luetaan 4 m ruudukosta ja sekoitetaan naapureihin (säde 3 ruutua). `surface()` sekoittaa värit ja tekstuuripainot osuuksien mukaan, ruoho ja puut arvotaan (`arvo`). Pelin säännöt käyttävät yhä tarkkaa `terrain.biome`a. Suon puut eivät sekoitu, ja vanhan generaattorin maailmoissa puut pysyvät ennallaan. Lohkon rakennusaika ei kasvanut.
 - **Vanhat tallennukset:** `world.vanhat` = rakennusten, nuotioiden ja pelaajan paikat ensimmäisellä latauksella, 16 m säteellä puut kasvavat vanhalla säännöllä (tallessa avaimessa `vanhat`). Testissä 0 muutosta 14 m säteellä.
 - **Paikan nimi (`ui.info`):** vaihtuu, kun uudessa paikassa on oltu 0,7 s, ja häipyy 0,5 s. Rajalla nimi ei välky.
@@ -31,13 +31,13 @@ Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi
 - **Lumpeet:** `makeLumme`, sama muoto kuin ennen, pikselipinta 50 px/m.
 - **Risut ja kivet:** mallit noin 25-40 % isompia ja 10-16 cm koholla (`sink` < 0), ruoho lähimpänä 38 % korkeudesta.
 
-## 2026-12-25 — Sateen äänet (julkaisematta, ohje 463)
+## 2026-12-25 — Sateen äänet (v0.113.0, ohje 463)
 - **Nauhat:** `tools/leikkaa_sade.py` tekee käyttäjän kolmesta nauhasta 20 s silmukat, jotka on tasattu samalle tasolle (A-painotus): `sade_tihku.mp3` (gentle rain), `sade.mp3` (rain sound) ja `sade_rankka.mp3` (calming rain). Korvaavat vanhan kohinan.
 - **Vaihtuminen:** `setRain` liu'uttaa tihkusta sateeseen voimakkuuksilla 0,25-0,55 ja sateesta rankkasateeseen 0,7-0,98. Mitattu taso -45 dB tihkulla ja -31 dB myrskyssä. Väylä on ympäristön äänet, ja luolassa sade vaimenee kuten ennen.
 - **Kuurot (`weather.js`):** automaattisäässä sateen voimakkuus arvotaan kuurolle ja se elää 25-60 s välein (0,18-0,8, ennen aina 0,6). Myrsky on yhä 1. Näkyvä sade, kastuminen ja nuotion kuluminen seuraavat samaa arvoa.
 - **Koko:** paketti on 29,5 MiB, artefaktin raja on 32 MiB.
 
-## 2026-12-25 — Hiiden iskun voi väistää (julkaisematta, ohje 460)
+## 2026-12-25 — Hiiden iskun voi väistää (v0.113.0, ohje 460)
 - **Vika:** hiisi syöksähti ennen osumaa jopa 6 m/s ja mittasi matkan koko ajan pelaajan paikasta. Ajoissa tehty sivuväistö osui silti 10-12 kertaa 12:sta.
 - **Syöksy:** matka lukitaan syöksyn alussa, enintään 1,4 m (`SYOKSY`).
 - **Arvot:** ulottuvuus 2,5/2,4 -> 2,25 m, lähtö iskuun 3,1 -> 2,8 m, osumakeila 73/63 -> 60/53 astetta sivulle, vahinko 15/22 -> 12/16. Alussa elinvoimaa on 50, joten kynsi tappaa viidellä osumalla (ennen neljä) ja jysäytys neljällä (ennen kolme).

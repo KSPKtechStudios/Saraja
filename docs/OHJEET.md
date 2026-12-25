@@ -893,3 +893,4 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
 473. "ja esim tuo on tosi tyhmä että ku tuohiastia ei edes ole valittuna ni kokoaja vedessä huutaa että täytä tuohiastai vaikka olis vaa inventoryssäkin"
 474. "4 tuohta + 2 puuta = 2 jalopuuta. niitä tehää tollee 2 erissä. ja voisko tehdä niin, että reseptit & rakennuspalikat avautuu sit' myöten kun materiaalit löytyy? muuten jotenki lukittuna rakennusmenustaki kaikki ja mysteerinä ennenkun löytyy, ja craftausmenuhan on tyhjä siihen asti kunnes poimii ekan kiven tai risun. Vois vaikka tulla jokin ilmoitus, että uusia reseptejä löydetty... sitte craftausmenussa ja rakennusmenussa niissä vois olla joku vihree täppä, huutomerkki tms niin kauan että niitä on kerran paineltu / "tarkasteltu""
 475. "(kuva virheestä: Cannot read properties of undefined, toLowerCase) näin tuli ku otti vasaran yhesssä vaihessa"
+476. "julkaise" (0.113.0)

@@ -2,7 +2,7 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
-## [Julkaisematon]
+## [0.113.0] — 2026-12-25
 ### Lisätty
 - **Sateen äänet:** tihku, sade ja rankkasade kuulostavat erilaisilta, ja ääni liukuu voimakkuuden mukana.
 - **Sadekuurot:** jokainen kuuro on erilainen, ja sen voimakkuus vaihtelee.
@@ -19,7 +19,7 @@ Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytä
 - **Paikan nimi** kartan alla häipyy ja vaihtuu pehmeästi.
 - **Käyttäminen:** käytettäväksi tulee se, mitä kohti katsot tai minkä vieressä seisot. Nuotioon saa taas lisättyä puuta, vaikka vieressä olisi työpöytä ja ovi.
 - **Jalopuu:** 2 puuta ja 4 tuohta antavat 2 jalopuuta.
-- **Virhe korjattu:** vasaralla ei enää tule virheilmoitusta, kun tähtää nuotiolla olemassa olevaan nuotioon.
+- **Virhe korjattu:** vasaralla ei enää tule virheilmoitusta, kun nuotio on valittuna ja tähtäät valmiiseen nuotioon.
 - **Tuohiastian täyttöä** tarjotaan rannassa vain, kun tyhjä astia on valittuna kädessä.
 - **Puu kädessä** lisätään tuleen, vaikka repussa olisi raakaa lihaa.
 - **Saalis väsyy:** pakeneva hirvi ja peura hidastuvat, kompastuvat ja pysähtyvät joskus liian aikaisin.
