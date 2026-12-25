@@ -2,6 +2,10 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
+## 2026-12-25 — Hirven jaksaminen (julkaisematta, ohje 477)
+- Kompastelut ja pysähtelyt pois (hirvi ja peura). Vauhti laskee tasaisesti enintään 25 %: hirvellä 100 s, peuralla 120 s pakoa. Lepo palauttaa 60 s:ssa.
+- Mitattu metsästys kaatoon (8 paikkaa, mediaani): hirvi 0.112.3 140 s, 0.113.0 34 s, nyt 96 s. Peura 137 s, 46 s, 104 s.
+
 ## 2026-12-25 — Reseptien ja rakennuspalojen avautuminen (v0.113.0, ohjeet 474 ja 475)
 - **`src/avaus.js`:** resepti tai pala on tuttu, kun kaikki sen aineet ovat `inv.found`issa. 1,4 s sisällä avautuneet kootaan yhteen ilmoitukseen (`#uutta`), joka odottaa vuoroaan saavutusten kanssa. `inv.nahty` = tarkastellut (tallessa `inv.nahty`), merkki poistuu painamalla, valmistamalla tai osoittimen viipyessä 0,6 s. Vanhassa tallennuksessa kaikki jo tutut ovat tarkasteltuja.
 - **Rakennusvalikko:** tuntematon pala on harmaa hahmo ilman nimeä ja hintaa, eikä sitä voi valita. Vaihto + rulla ohittaa tuntemattomat.

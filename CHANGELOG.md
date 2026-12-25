@@ -2,6 +2,10 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
+## [Julkaisematon]
+### Muutettu
+- **Hirvi ja peura** jaksavat taas juosta. Pitkässä takaa-ajossa ne hidastuvat vähitellen, mutta eivät enää kompastele tai pysähtele.
+
 ## [0.113.0] — 2026-12-25
 ### Lisätty
 - **Sateen äänet:** tihku, sade ja rankkasade kuulostavat erilaisilta, ja ääni liukuu voimakkuuden mukana.
