@@ -2,6 +2,13 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
+## 2026-12-25 — Hiiden iskun voi väistää (julkaisematta, ohje 460)
+- **Vika:** hiisi syöksähti ennen osumaa jopa 6 m/s ja mittasi matkan koko ajan pelaajan paikasta. Ajoissa tehty sivuväistö osui silti 10-12 kertaa 12:sta.
+- **Syöksy:** matka lukitaan syöksyn alussa, enintään 1,4 m (`SYOKSY`).
+- **Arvot:** ulottuvuus 2,5/2,4 -> 2,25 m, lähtö iskuun 3,1 -> 2,8 m, osumakeila 73/63 -> 60/53 astetta sivulle, vahinko 15/22 -> 12/16. Alussa elinvoimaa on 50, joten kynsi tappaa viidellä osumalla (ennen neljä) ja jysäytys neljällä (ennen kolme).
+- **Väistötesti:** väistöliike kynsiä vastaan onnistuu nyt aina reaktioajoilla 0,25-0,45 s. Hidas jysäytys osuu sivulle väistäneeseen noin 5 kertaa 36:sta, jos väistää liian aikaisin. Kävely taakse riittää, jos reagoi 0,35 sekunnissa. Kävely sivulle ei auta.
+- **Ottelut:** nappi pohjassa 80 ottelusta 3 voittoa. Torjuva botti ei kuollut kertaakaan (40 ottelua).
+
 ## 2026-12-25 — Risut löytyvät (v0.112.3, ohjeet 458-459)
 - **Uusiutuminen:** `world.poimitut` muistaa poimitut risut ja kivet. Ne palaavat 20-30 minuutin peliajan jälkeen, kun pelaaja on yli 32 m:n päässä eikä 10 m:n säteellä ole rakennusta tai nuotiota.
 - **Vika:** niityllä oli noin yksi risu tuhannella neliöllä, ja ruoho peitti senkin. Kirves ja vasara vaativat yhteensä viisi puuta, ja 25 m:n säteellä alusta risuja oli viisi.

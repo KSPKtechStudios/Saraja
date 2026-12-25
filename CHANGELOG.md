@@ -2,6 +2,10 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
+## [Julkaisematon]
+### Muutettu
+- **Hiidet:** iskut tekevät vähemmän vahinkoa, ja alussa kestät yhden osuman enemmän. Kantama on lyhyempi, eikä syöksy enää seuraa, kun väistät.
+
 ## [0.112.3] — 2026-12-25
 ### Muutettu
 - **Risut:** niityllä ja lehdossa on risuja selvästi enemmän, varsinkin puiden alla. Aloituspaikan ympärillä niitä ja pikkukiviä on eniten.

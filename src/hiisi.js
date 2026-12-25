@@ -23,10 +23,10 @@ const TURN = 2.6, TURN_ATK = 2.4, TURN_PANIC = 4.5;
 // hit = osumahetki (s mallin omaa aikaa, mitattu kynsien radasta), reach = ulottuvuus, arc = osumakeilan kosini
 const HP = 120;   // noin viisi nuijan tai kirveen osumaa (ohje 325)
 const ATTACKS = {
-  Attack_Swipe: { hit: 0.58, reach: 2.5, arc: 0.3, dmg: 15, aukko: 0.95, pause: 0.35, rate: 0.8 },
-  Attack_Slam: { hit: 0.86, reach: 2.4, arc: 0.45, dmg: 22, aukko: 1.4, pause: 0.5, rate: 0.82 },
+  Attack_Swipe: { hit: 0.58, reach: 2.25, arc: 0.5, dmg: 12, aukko: 0.95, pause: 0.35, rate: 0.8 },
+  Attack_Slam: { hit: 0.86, reach: 2.25, arc: 0.6, dmg: 16, aukko: 1.4, pause: 0.5, rate: 0.82 },
 };
-const RAJA = 105, RYNNISTYS = 3.1;   // horjahdusmittari (horjahdus.js); RYNNISTYS = mistä asti hiisi lähtee iskuun (m); aukko = kuinka kauan hiisi on avoin osumahetken jälkeen (s)
+const RAJA = 105, RYNNISTYS = 2.8, SYOKSY = 1.4;   // horjahdusmittari (horjahdus.js); RYNNISTYS = mistä asti hiisi lähtee iskuun (m); SYOKSY = pisin syöksähdys (m), matka lukitaan syöksyn alussa eikä seuraa väistäjää (ohje 460); aukko = kuinka kauan hiisi on avoin osumahetken jälkeen (s)
 const DEATH_T = 1.87, SMOKE_T = 0.9;
 
 const _v = new THREE.Vector3(), _qy = new THREE.Quaternion(), _up = new THREE.Vector3(0, 1, 0);
@@ -423,7 +423,7 @@ export class HiisiManager {
       }
       const dirX = Math.sin(h.mvA || 0), dirZ = Math.cos(h.mvA || 0);
       let vx = dirX * h.speed, vz = dirZ * h.speed;
-      if (h.atk && d > 1.5) { const u = h.atk.A.hit - h.atk.t; if (u > 0 && u < 0.3) { const v = Math.max(2.2, Math.min(6, (d - 1.5) / Math.max(0.06, u / h.atk.A.rate))); vx = Math.sin(h.facing) * v; vz = Math.cos(h.facing) * v; } }   // syöksähdys iskuun
+      if (h.atk) { const K = h.atk, u = K.A.hit - K.t; if (u > 0 && u < 0.3) { K.syoksy ??= Math.max(0, Math.min(SYOKSY, d - 1.6)); const v = d > 1.4 ? K.syoksy / (0.3 / K.A.rate) : 0; vx = Math.sin(h.facing) * v; vz = Math.cos(h.facing) * v; } }   // syöksähdys iskuun
       for (const o of this.list) {   // hiidet eivät kulje toistensa sisällä
         if (o === h || o.dead) continue;
         const ox = h.pos.x - o.pos.x, oz = h.pos.z - o.pos.z, od = Math.hypot(ox, oz) || 0.01;
