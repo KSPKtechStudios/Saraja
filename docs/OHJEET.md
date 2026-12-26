@@ -463,3 +463,6 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
 200. Ukon rinta oli outo ja aivan liian pitkällä edessä, ja tukkatyyli eriskummallinen: tee kunnolla.
 201. Ukon pää on eriskummallisen leveä, nännit saisivat olla hieman ylempänä ja pohkeiden lihakset ovat aivan liian isot.
 202. Tukassa pitää olla feidi, ei kypärää päässä.
+203. Ukko ei saa olla liian ohut: erämaassa asuva Kalevalan aikojen ukko.
+204. Perustukka on sellainen, joka sopii maailmaan ilman parturia: tavallinen, ei hienosti feidattu eikä erikoinen (kumoaa kohdan 202).
+205. Bokserit ovat muinaiset rievut: tosi simppeli kuosi, ei hannunvaakunaa, eikä helma saa repeillä haarojen välistä.

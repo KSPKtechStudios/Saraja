@@ -65,7 +65,7 @@ AO,CU,NX,NY,NZ=hi.T; X,Y,Z=p.T; AX=np.abs(X); SG=np.where(X>0,1,-1)
 noise=rng.uniform(-1,1,(S,S))[ys,xs]; blk=rng.uniform(-1,1,(S//2+1,S//2+1))[ys//2,xs//2]; big=np.asarray(Image.fromarray(rng.uniform(0,255,(S//12+1,S//12+1)).astype('u1')).resize((S,S),Image.BICUBIC)).astype(float)[ys,xs]/127.5-1
 bay=np.array([[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]])[ys%4,xs%4]/16-.47
 head=np.isin(L,['pää','kaula','korva_l','korva_r','korvatausta_l','korvatausta_r'])
-fr_=np.isin(L,['rinta','selkä','kaula']); hd_=head&(L!='kaula'); t=4.25+np.where(hd_,1.3,.8)*(np.clip(AO,.35,1)-.82)+CU*np.where(hd_,.58,np.where(fr_,.24,.36))+.22*NY+np.where(fr_,.05,.10)*big+.07*blk+.04*noise
+fr_=np.isin(L,['rinta','selkä','kaula']); hd_=head&(L!='kaula'); t=4.25+np.where(hd_,1.3,.8)*(np.clip(AO,.35,1)-.82)+CU*np.where(hd_,.58,np.where(fr_,.17,.34))+.22*NY+np.where(fr_,.02,.09)*big+.07*blk+.04*noise
 g=lambda *a: np.exp(-sum((q/w)**2 for q,w in a))
 ey=(LE[1]+RE[1])/2; ex=(LE[0]-RE[0])/2; fr=NZ>.05
 # punakkuus: posket, nenä, korvat, kyynärpäät, rystyset, polvet, varpaat, kantapäät
@@ -132,8 +132,8 @@ eh=ey1-ey0; kor=np.char.startswith(L,'korva')&(EO>.10)
 q_=HP[(ed>.16)&(HP[:,0]>0)][:,[2,1]]; a_=np.linspace(0,2*np.pi,24,endpoint=False); d_=np.c_[np.cos(a_),np.sin(a_)]; ins=(np.c_[Z,Y]@d_.T<(q_@d_.T).max(0)-.001).all(1); kor|=ins&(np.char.startswith(L,'korva')|(L=='pää'))&(AX>.05)
 hl=np.interp(Z,[-.12,-.09,ez0-.006,ez0+.004,ez0+.012,ez1+.0239,ez1+.024,ez1+.030,ez1+.040,.088,.105,.2],[ey0-.020,ey0-.016,ey0+.004,ey0+.012,ey0+eh*.52,ey0+eh*.52,ey+.034,ey+.046,ey+.060,ey+.073,ey+.077,ey+.073])
 hn=rng.random((S,S))[ys,xs]; sc=(np.isin(L,['pää','kaula'])|np.char.startswith(L,'korva'))&~kor; dy=Y-hl
-# feidi: hiusrajalta ylös portaittain ihosta täyteen tukkaan (niska, korvan ympäristö, pulisonki), otsalla vain pehmeä reuna
-yt=np.interp(Z,[-.12,-.07,ez0,ez1+.024,ez1+.040,.080,.2],[ey+.040,ey+.050,ey+.064,ey+.070,ey+.076,ey+.083,ey+.083]); fa=np.clip(dy/np.maximum(yt-hl,.008),0,1)
+# aluspinta tukan alla: sänki, jonka raja häipyy ihoon parin sentin matkalla
+yt=hl+np.interp(Z,[-.12,ez1,.080],[.024,.018,.010]); fa=np.clip(dy/np.maximum(yt-hl,.008),0,1)
 hm=sc&(dy>0); ht=1.35+.8*NY+1.2*(np.clip(AO,.3,1)-.85)+.55*blk+.65*noise+.25*bay
 hc=HAIR[np.clip(np.floor(ht+.5),0,4).astype(int)]; FA=np.array([.16,.34,.52,.70,.86,1.]); al=FA[np.clip(np.floor(fa*5.4+.75*bay+.35*(hn-.5)),0,5).astype(int)][:,None]
 sv=np.where(al[:,0]<1,1.45,np.clip(np.floor(ht+.5),0,4)); hc=np.where(al<1,HAIR[1]*.55+HAIR[2]*.45,hc); col[hm]=(hc*al+col*(1-al))[hm]
@@ -184,30 +184,14 @@ hem=np.full(n,9.);
 for l in('lahje_l','lahje_r'):
     m=L==l; bot=np.array([puv[isl==l].reshape(-1,2)[:,1].max()])[0]; hem[m]=(bot-1.8-ys[m])
 an=np.arctan2(X,Z+.012); fold=np.sin(an*9+Y*22)*.35+np.sin(an*17-Y*31)*.2
-t=3.35+.5*fold+.45*big+.24*(((xs+ys)%2)*2-1)*.55+.28*noise+.5*nn[:,1]-1.5*ss(.93,.85,Y)*g((AX,.05))-1.1*ss(.955,.975,Y)-.5*ss(5,0,hem)
-r2=rng.random((H2,H2)); slub=(r2[ys,xs//4]<.10); t=np.where(slub,t+.7,t); t=np.where((r2[ys//4,xs+0]>.95),t-.7,t)
+t=3.1+.55*fold+.32*big+.24*noise+.5*nn[:,1]-1.5*ss(.93,.85,Y)*g((AX,.05))-1.1*ss(.955,.975,Y)-.5*ss(5,0,hem)
+r2=rng.random((H2,H2)); slub=(r2[ys,xs//4]<.06); t=np.where(slub,t+.7,t); t=np.where((r2[ys//4,xs+0]>.95),t-.7,t)
 idx=np.clip(np.floor(t+.5),0,5).astype(int); col=CL[idx].copy()
-# taitettu vyötärökaitale nahkaa
-wb=(L=='lantio')&(Y>.972); col[wb]=LEA[np.clip(np.floor(1.9+.7*noise[wb]+.5*nn[wb,1]),0,3).astype(int)]
-st=(L=='lantio')&(Y<=.972)&(Y>.963)&(xs%3==0); put(st,ROPE[3])
-# lahkeen suu: punamullalla kirjottu siksak-nauha + rispaantunut reuna
-le=np.char.startswith(L,'lahje'); x=xs; h=np.floor(hem).astype(int); a=[(h==2),(h==3),(h==4),(h==5),(h==6)]
-put(le&((h==2)|(h==8)),RED[0]); z=x%6; zz=np.array([3,4,5,6,5,4])[z]; put(le&(h==zz),RED[2]); put(le&(h==zz-1)&(h>2),RED[1]); put(le&(h==6)&(z==0),RED[1])
-put(le&(h<=0)&(x%2==0),CL[5]); put(le&(h<=0)&(x%2==1),CL[1])
-# sivusauman nahkanyöritys (vasen ja oikea kylki)
-sd=np.abs(np.abs(an)-np.pi/2)*np.hypot(X,Z)*sc_; row=(ys+ (L=='lantio')*1)
-cl=np.isin(L,['lantio','lahje_l','lahje_r'])&(Y<.962)&(hem>8.5); out=np.where(L=='lantio',True,X*np.where(L=='lahje_l',1,-1)>.106)
-sd=np.abs(Z+.012)*sc_; put(cl&out&(sd<.6),CL[0]); v_=(ys%6); put(cl&out&(np.abs(sd-np.abs(v_-2.5)*.9)<.55),LEA[0]); put(cl&out&(sd>2.4)&(sd<3.4)&((v_==0)|(v_==5)),LEA[2])
-# paikka takapuolella: nahkatilkku tikkeineen
-pa=(L=='lantio')&(Z<-.05)&(X>.03)&(X<.112)&(Y<.945)&(Y>.888); pe=pa&((X<.0385)|(X>.1035)|(Y>.9365)|(Y<.8965)); put(pa,LEA[2]); m=pa&(noise>.45); put(m,LEA[3]); m=pa&(noise<-.55); put(m,LEA[1]); put(pe&((xs+ys)%2==0),ROPE[3])
-# hannunvaakuna vasempaan lahkeeseen eteen-sivulle
-HV=['.##...##.','#..#.#..#','#..#.#..#','.#######.','...#.#...','.#######.','#..#.#..#','#..#.#..#','.##...##.']
-m=(L=='lahje_l'); q=np.where(m&(np.abs(X-.150)<.05)&(Z>.02))[0]; cx=int(np.median(xs[q])); bot=puv[isl=='lahje_l'].reshape(-1,2)[:,1].max(); cy=int(bot-1.8-9-9)
-for i in range(9):
-    for j in range(9):
-        if HV[i][j]=='#': w=m&(xs==cx-4+j)&(ys==cy+i); put(w,RED[2] if (i+j)%4 else RED[1])
-# köysi
-m=L=='köysi'; kk=(xs+ys)%4; c_=ROPE[np.array([0,2,3,2])[kk]]; col[m]=c_[m]
+# karkea riepu: taitettu vyötärö, yksi harsinpisto lahkeensuussa ja rispaantunut reuna, ei koristeita
+put((L=='lantio')&(Y>.972),CL[1]); put((L=='lantio')&(Y>.972)&(noise>.3),CL[2]); put((L=='lantio')&(Y<=.972)&(Y>.963)&(xs%4<2),CL[1])
+le=np.char.startswith(L,'lahje'); h=np.floor(hem).astype(int); put(le&(h==4)&(xs%4<2),CL[1]); r3=rng.random(H2)
+put(le&(h<=1),CL[2]); put(le&(h<=1)&(r3[xs]>.55),CL[4]); put(le&(h<=0)&(r3[xs]<.3),CL[0])
+m=L=='köysi'; put(m,ROPE[1]); put(m&((xs+ys)%4<2),ROPE[2]); put(m&((xs+ys)%4==3),ROPE[0])
 img=np.zeros((H2,H2,3)); ok=np.zeros((H2,H2),bool); img[ys,xs]=col; ok[ys,xs]=True; img,ok=fill(img,ok,6); img[~ok]=CL[2]
 Image.fromarray(img.clip(0,255).astype('u1')).save(TYO+'/alushousut.png')
 # ================= GLB =================
@@ -215,9 +199,6 @@ def facet(P,T,N,uv,W,J,size,k=.34):
     """Särmikäs varjostus: jokaisella kolmiolla omat pisteet, normaali = sileän ja tahkon normaalin sekoitus."""
     fn=np.cross(P[T[:,1]]-P[T[:,0]],P[T[:,2]]-P[T[:,0]]); fn/=np.maximum(np.linalg.norm(fn,axis=1,keepdims=True),1e-12); kk=np.broadcast_to(np.asarray(k,float),(len(T),))[:,None,None]
     nn=N[T]*(1-kk)+fn[:,None]*kk; nn/=np.linalg.norm(nn,axis=2,keepdims=True); return dict(P=P[T].reshape(-1,3),N=nn.reshape(-1,3),UV=(uv/size).reshape(-1,2),T=np.arange(len(T)*3).reshape(-1,3),W=W[T].reshape(-1,4),J=J[T].reshape(-1,4))
-# päällä pidempi tukka: pinta nousee feidin yläpuolella
-hv=np.zeros(len(P)); u_=np.unique(T[np.isin(lab,['pää'])]); hlv=np.interp(P[u_,2],[ez1+.024,ez1+.040,.088,.105,.2],[ey+.052,ey+.064,ey+.073,ey+.077,ey+.073]); hv[u_]=ss(.0,.022,P[u_,1]-np.maximum(hlv,ey+.052))
-P=P+(N*.6+np.array([0,.5,.12]))*(.012*hv)[:,None]
 import weights; full=weights.finish(P,full,names,Nn,LE,RE,ER,lab,T)
 # kulmakarvat: matalat särmikkäät palat otsan pinnassa, väri siilin tekseleistä
 bl=BVHTree.FromPolygons([tuple(q) for q in P],T[lab=='pää'].tolist()); kp=[];kt=[];ku=[]
@@ -239,5 +220,15 @@ j1,w1=top4(full); PW=np.zeros((len(PP),88))
 for i,k in enumerate(B['keys']): PW[:,names.index(MAP[k])]+=pt['W'][:,i]
 PW=weights.twist(PP,PW,names,Nn); j2,w2=top4(PW)
 kf=np.where(lab=='silmä',0.,.34)
-write(LUURANKO,MALLI,[dict(name='vartalo',png=TYO+'/iho.png',**facet(P,T,N,uv,w1,j1,S,kf)),dict(name='alushousut',png=TYO+'/alushousut.png',**facet(PP,PT,PN,puv,w2,j2,H2))])
-print('KOLMIOT',len(T),len(PT))
+# perustukka omana meshinään (vaihdettavissa pelissä)
+import tukka; paa=HP[(HP[:,1]>ey-.05)&(np.abs(HP[:,0])<.09)&(HP[:,1]<ey+.2)]; zk=(np.percentile(paa[:,2],1)+LE[2])/2
+ht_=HT[HP[HT][:,:,1].min(1)>ey-.20]; ht_=ht_[np.abs(HP[ht_][:,:,0]).max(1)<.13]; kv=np.where(ed>.03)[0]; HQ=HP.copy()      # korvat litistetään päätä vasten kalvoksi
+ek=E[np.isin(E,kv).any(1)]
+for _ in range(400):
+    a_=np.zeros_like(HQ); c_=np.zeros(len(HQ))
+    for u,v in((0,1),(1,0)): np.add.at(a_,ek[:,u],HQ[ek[:,v]]); np.add.at(c_,ek[:,u],1)
+    HQ[kv]=a_[kv]/c_[kv,None]
+HK=tukka.make(BVHTree.FromPolygons([tuple(q) for q in HQ],ht_.tolist()),ey,ey0,ey1,zk,HAIR)
+Image.fromarray(HK['img'].astype('u1')).save(TYO+'/tukka_kuva.png'); hw_=np.zeros((len(HK['P']),88)); hw_[:,names.index('head')]=1; j3,w3=top4(hw_)
+write(LUURANKO,MALLI,[dict(name='vartalo',png=TYO+'/iho.png',**facet(P,T,N,uv,w1,j1,S,kf)),dict(name='alushousut',png=TYO+'/alushousut.png',**facet(PP,PT,PN,puv,w2,j2,H2)),dict(name='tukka',png=TYO+'/tukka_kuva.png',**facet(HK['P'],HK['T'],vnormals(HK['P'],HK['T']),HK['UV'],w3,j3,np.array([tukka.TW,tukka.TH]),.55))])
+print('KOLMIOT',len(T),len(PT),len(HK['T']))

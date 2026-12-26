@@ -2308,3 +2308,9 @@ Käyttäjän palaute v0.30.9:stä (ohje 81):
 - `low.py` nostaa huulten välisen poimun 3 mm:n päähän huulten pinnasta. Syvä poimu varjostui mustaksi ja näytti avoimelta suulta.
 - Korvan ääriviivan sisäpuoli on aina ihoa: korvakäytävän seutu ei liiku korvatargetin mukana, joten se maalautui tukaksi.
 - **Feidi**: `paint.py` sekoittaa tukan ihoon kuudessa portaassa hiusrajasta (`hl`) täyden tukan rajaan (`yt`), ja portaiden välissä on pikselirasteri. Päällä pintaa on nostettu enintään noin 1,2 cm, joten ääriviiva ei ole enää kypärä. `tools/pelaaja/tukka.png` on värimaski (punainen = tukan osuus, vihreä = sävy): sillä tukan värin voi vaihtaa myöhemmin pelissä niin, että feidikin vaihtuu.
+
+## v0.59.0 — tukevampi ukko, puukolla leikattu tukka ja yksinkertaiset bokserit
+- **Vartalo** (`shape.py`): averageweight/maxweight 0,72/0,28, `TOR` rinnan kohdalla 0,86–1,0, reisi 1,09 ja pohje 1,0. Mitattu: rinnan syvyys 25–26 cm (ennen noin 23), pohje noin 42 cm (ennen 37), reisi noin 56 cm (ennen 53). Rinta ei työnny vatsan etupuolelle.
+- **Tukka** (`tukka.py`): kolmas mesh `tukka` (648 kolmiota, oma 128 x 64 -tekstuuri `tukka_kuva.png`), kaksi suortuvakerrosta päälaen pyörteestä epätasaiseen helmaan, painot kokonaan pään luussa. Kallon pinta haetaan säteillä. Korvat litistetään sitä varten päätä vasten: ilman sitä säteet menivät korvan aukosta läpi ja tukkaan tuli pitkiä piikkejä. Ihotekstuurissa tukan alla on lyhyt sänki, jonka värimaski on `tukka.png`.
+- **Bokserit** (`pants.py`, `layout.py`): helman satunnainen porrastus 11 -> 4 mm, ja lahje seuraa vain omaa reittään, jolloin helma liikkuu yhtenä renkaana. Ennen sisäreunan painot jakautuivat kummallekin reidelle ja helma repesi. Reittä on kavennettu lahkeen sisällä.
+- Tarkistettu pelissä: kävely, juoksu, hiipiminen, hyppy, nyrkit, kirves, uinti, ragdoll ja irtopää (tukka irtoaa pään mukana).

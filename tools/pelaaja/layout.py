@@ -3,8 +3,8 @@ import bpy; from shape import *; import uvs,pants; from collections import Count
 B=build(); names=B['names']; d=np.load(TYO+'/low.npz'); P,T,N,full,W=d['P'].copy(),d['T'],d['N'],d['full'],d['W']; C=B['C']
 eye=B['W'][C['joint-l-eye']].mean(0); pt=pants.make(B)
 for s_ in(1,-1):                                            # reiden iho irti lahkeesta, ettei se puske kankaan läpi
-    m_=(P[:,0]*s_>-1e-6)&(P[:,1]>.60)&(P[:,1]<.90)&(np.abs(P[:,0])<.25); k_=.05*ss(.60,.70,P[m_,1]); P[m_,0]+=(.106*s_-P[m_,0])*k_; P[m_,2]+=(-.005-P[m_,2])*k_
-    x_=.014*ss(.60,.70,P[m_,1]); P[m_,0]=s_*np.maximum(P[m_,0]*s_,x_)
+    m_=(P[:,0]*s_>-1e-6)&(P[:,1]>.60)&(P[:,1]<.90)&(np.abs(P[:,0])<.25); k_=.13*ss(.62,.705,P[m_,1])+.27*ss(.712,.745,P[m_,1]); P[m_,0]+=(.106*s_-P[m_,0])*k_; P[m_,2]+=(-.005-P[m_,2])*k_
+    x_=.020*ss(.60,.70,P[m_,1])+.012*ss(.712,.745,P[m_,1]); P[m_,0]=s_*np.maximum(P[m_,0]*s_,x_)
 # alaselän keskivako tasaiseksi vyön yläpuolelta
 m_=(P[:,2]<0)&(P[:,1]>.95)&(P[:,1]<1.09)&(np.abs(P[:,0])<.032); r_=(P[:,2]<0)&(P[:,1]>.93)&(P[:,1]<1.12)&(np.abs(P[:,0])>.028)&(np.abs(P[:,0])<.065); o_=np.argsort(P[r_,1])
 P[m_,2]=np.minimum(P[m_,2],np.interp(P[m_,1],P[r_,1][o_],P[r_,2][o_]))

@@ -45,7 +45,7 @@ def make(B):
     # haarakiila: 3 pistettä etukeskeltä taakse
     zf,zb=V[fc][2],V[bc][2]; cr=[]
     for t,y in((.22,.862),(.5,.846),(.78,.858)): cr.append(v((0,y,zf+(zb-zf)*t)))
-    legy=[(.838,.012,0),(.775,.013,0),(.712,.017,.011)]
+    legy=[(.838,.012,0),(.775,.014,0),(.708,.018,.004)]; legr={1:[],-1:[]}
     for s,name in((1,'lahje_l'),(-1,'lahje_r')):
         up=[last[(k if s>0 else (n2-k)%n2)] for k in range(NS+1)]+cr[::-1]        # etukeskeltä sivun kautta taakse, haaran kautta eteen
         cx=.106*s; prev=up; vv=0
@@ -53,14 +53,14 @@ def make(B):
         for y,off,jag in legy:
             r=[]
             for q in up:
-                p=V[q]; d=np.array([p[0]-cx,0,p[2]+.005]); d/=np.linalg.norm(d); yy=y+(rng.uniform(-1,1)*jag if jag else 0)
+                p=V[q]; d=np.array([p[0]-cx,0,p[2]+.005]); d/=np.linalg.norm(d); yy=y+(rng.uniform(-1,1)*jag+.010*np.clip(1-abs(p[0])/.05,0,1) if jag else 0)
                 h=cast(side[s],(cx,yy,-.005),d,off)
                 if h is None: h=np.array([p[0],yy,p[2]])
                 h[0]=max(h[0]*s,.004)*s; r.append(v(h))
-            prs.append(r)
+            prs.append(r); legr[s].append(r)
         r=[]                                                                                 # helman taite sisään
         for q in prs[-1]: p=V[q].copy(); d=np.array([p[0]-cx,0,p[2]+.005]); L=np.linalg.norm(d); p-=d/L*.014; p[1]+=.006; r.append(v(p))
-        prs.append(r)
+        prs.append(r); legr[s].append(r)
         AL=arc(prs[2]); m=len(up); ys=[0.]
         for a,b in zip(prs,prs[1:]): ys.append(ys[-1]+np.mean([np.linalg.norm(V[i]-V[j]) for i,j in zip(a,b)]))
         # ylärengas (haarojen kaari) saa v-arvon oman korkeutensa mukaan
@@ -108,4 +108,8 @@ def make(B):
     # keskilinja symmetriseksi: vasen ja oikea reisi yhtä paljon
     kl,kr=B['keys'].index('thigh_l'),B['keys'].index('thigh_r')
     m=np.abs(V[:,0])<.002; s_=(W[m][:,kl]+W[m][:,kr])/2; W[np.where(m)[0],kl]=s_; W[np.where(m)[0],kr]=s_
+    # lahje seuraa vain omaa reittään, ja helma liikkuu yhtenä renkaana (muuten sisäreuna taittuu ja reisi tulee läpi)
+    for s,oma,muu in((1,kl,kr),(-1,kr,kl)):
+        for r,t in zip(legr[s],(.45,.85,1.,1.)):
+            W[r,oma]+=W[r,muu]*t; W[r,muu]*=1-t; k=.75*t; W[r]=W[r]*(1-k)+W[r].mean(0)*k
     return dict(P=V,T=T,UT=UT,isl=isl,W=W,nb=nb,top=top)

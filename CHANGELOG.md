@@ -2,6 +2,14 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
+## [0.59.0] — 2026-12-26
+### Muutettu
+- Ukko on hieman tukevampi: lisää massaa rintaan, selkään, reisiin, pohkeisiin ja kaulaan.
+- Feidin tilalla on puukolla itse leikattu, epätasainen pörrötukka, joka ulottuu korvien yläreunaan ja niskaan. Tukka on oma irrallinen kappaleensa, joten sen voi myöhemmin vaihtaa.
+- Bokserit ovat pelkkää karkeaa pellavaa: hannunvaakuna, punainen kirjonta, nahkapaikka ja sivunyöritys ovat poissa. Jäljellä ovat köysivyö, harsinpisto ja rispaantunut helma.
+### Korjattu
+- Boksereiden takahelma ei enää repeä eikä porrastu haarojen välistä.
+
 ## [0.58.0] — 2026-12-26
 ### Muutettu
 - Pää on kapeampi ja hieman pienempi, ja leuka kapenee alaspäin (ennen lähes kallon levyinen).
