@@ -2,6 +2,12 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
+## [Julkaisematon]
+### Muutettu
+- **Hahmo-näkymä:** ukko niiskuttaa rauhallisemmin, ja vain nenä liikkuu. Kursoria se seuraa pidempään ja jatkaa sen jälkeen katselua eikä jää tuijottamaan eteensä.
+### Korjattu
+- Ukon reidet eivät mene toistensa sisään, eikä boksereiden lahkeesta näe tyhjään.
+
 ## [0.116.0] — 2026-12-26
 ### Muutettu
 - **Uusi pelaajahahmo:** tukevampi, ryhdikkäämpi ukko, jolla on puukolla leikattu tukka, pellavabokserit ja paljaat jalat. Liikkeet, iskut ja otteet ovat ennallaan.

@@ -2,6 +2,11 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
+## 2026-12-26 — Reidet ja eleet (julkaisematta, ohje 503 ja 504)
+- **Reidet** (`tools/pelaaja/reidet.py`, tee.py ajaa sen viimeisenä): sisäreidet ulottuivat 5 cm keskiviivan yli toistensa sisään, ja boksereiden alta poistettu iho jätti reiden auki. Sisäsivu siirretään omalle puolelleen, ja reisi jatkuu umpinaisena boksereiden sisälle. Myös vartalon alapää suljettiin. Uudet pisteet saavat boksereiden painot, joten ne eivät tule kankaan läpi.
+- **Eleet** (`ilme.js`): katseella on yksi kohde, johon silmät kääntyvät heti ja pää perässä. Vapaa katselu lähtee edellisestä kohteesta. Seuraaminen kestää 6-14 s ja ihmettely 4-8 s. Niiskutus on yksi tai kaksi 0,55 s:n nyrpistystä ilman pään, kulmien tai luomien liikettä.
+- **Koko:** `dist/saraja.html` on 31,1 MiB, ja artefaktin raja on 32 MiB.
+
 ## 2026-12-26 — Uusi pelaajamalli (v0.116.0, ohje 499)
 - **Malli** `assets/models/pelaaja_rp.glb` ja sen skriptit `tools/pelaaja/` tulivat haarasta `claude/gifted-archimedes-73i0tf` (v0.59.0). Verkot `vartalo`, `alushousut` ja `tukka`. Luuranko on sama kuin ennen, lisänä apuluut `_olka_l` ja `_olka_r`, joita `olkaApu` (player.js) kääntää. `smoothShoulderWeights` poistui.
 - **Oma pää pois:** `paa.js`, `hiukset.js` ja `parrat.js` poistettiin, koska tukat ja parrat oli muotoiltu poistuneen pään pintaan. Ne löytyvät versiosta 0.115.0.

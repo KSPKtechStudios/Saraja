@@ -11,6 +11,7 @@ Vaiheet:
   mirror.py  peilaus ja sovitus pelin luurankoon (fit.py, skel.py)
   layout.py  UV-saarekkeet (uvs.py), piilopinnat pois, silmät
   paint.py   ihon ja alushousujen (pants.py) pikselimaalaus, perustukka (tukka.py), painot (weights.py), särmikäs varjostus, GLB (glbout.py)
+  reidet.py  sisäreidet erilleen ja reisien yläpää umpeen boksereiden sisälle
 Tekstuurit tallentuvat myös PNG-kuvina tähän kansioon (iho.png, alushousut.png, tukka_kuva.png) ja sängen värimaski (tukka.png).
 """
 import os, shutil, subprocess, sys
@@ -20,3 +21,4 @@ K=os.path.dirname(os.path.abspath(__file__)); kopio=TYO+'/luuranko.glb'; oikaise
 env={**os.environ,'LUURANKO':kopio,'MPFB':os.path.abspath(MPFB),'TYO':TYO,'PYTHONDONTWRITEBYTECODE':'1'}
 for v in('low.py','mirror.py','layout.py','paint.py'): print('==',v,flush=True); subprocess.run([sys.executable,v],cwd=K,env=env,check=True)
 for n in('iho.png','alushousut.png','tukka.png','tukka_kuva.png'): shutil.copy(f'{TYO}/{n}',K)
+subprocess.run([sys.executable,'reidet.py'],cwd=K,check=True)
