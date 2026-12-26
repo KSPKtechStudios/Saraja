@@ -2302,3 +2302,9 @@ Käyttäjän palaute v0.30.9:stä (ohje 81):
 - **Kulmakarvat**: tekselit ovat kasvoissa vinossa, joten ohut maalattu viiva sahaa aina. Karvat ovat nyt 44 kolmion palat, jotka projisoidaan otsan pintaan ja väritetään siilin tekseleillä.
 - **Suu**: `low.py` vetää suuaukon ylä- ja alareunan samalle viivalle ennen täyttöä.
 - **Iho**: paletissa on puolisävyt (`SKF`), ja kaula, rinta ja selkä käyttävät samaa kaavaa.
+
+## v0.58.0 — pään leveys, pohkeet ja nännit
+- Mitat verrattiin ihmisen mittoihin ennen säätöä: pää 17,6 -> 15,5 cm leveä (10 cm päälaelta), pohkeen ympärys 49 -> 37 cm. Säädöt ovat `shape.py`:ssä: `head-scale-horiz-decr`, leuan targetit, `PAA` 1,06 (pään koko) ja `RAD['calf']` 0,95.
+- `low.py` nostaa huulten välisen poimun 3 mm:n päähän huulten pinnasta. Syvä poimu varjostui mustaksi ja näytti avoimelta suulta.
+- Korvan ääriviivan sisäpuoli on aina ihoa: korvakäytävän seutu ei liiku korvatargetin mukana, joten se maalautui tukaksi.
+- **Feidi**: `paint.py` sekoittaa tukan ihoon kuudessa portaassa hiusrajasta (`hl`) täyden tukan rajaan (`yt`), ja portaiden välissä on pikselirasteri. Päällä pintaa on nostettu enintään noin 1,2 cm, joten ääriviiva ei ole enää kypärä. `tools/pelaaja/tukka.png` on värimaski (punainen = tukan osuus, vihreä = sävy): sillä tukan värin voi vaihtaa myöhemmin pelissä niin, että feidikin vaihtuu.

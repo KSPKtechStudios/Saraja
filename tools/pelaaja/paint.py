@@ -115,7 +115,7 @@ for a_,b_ in zip(B['F'],B['FT']):
 near=lambda u: HP[VTi[int(np.argmin(np.linalg.norm(B['VT']-np.array(u),axis=1)+1e3*np.array([i not in VTi or VTi[i]>=13380 for i in range(len(B['VT']))])))]]
 nv=near((.380,1-.437)); 
 for u in((.326,1-.303),(.436,1-.303)):
-    q=near(u); d=np.hypot(X-q[0],Y-q[1]); put((L=='rinta')&(d<.0125),(172,98,80)); put((L=='rinta')&(d<.0055),(140,74,62))
+    q=near(u); q=np.array(bvh.ray_cast(Vector((q[0]*.96,q[1]+.036,.5)),Vector((0,0,-1)))[0]); d=np.hypot(X-q[0],Y-q[1]); put((L=='rinta')&(d<.0115),(184,112,92)); put((L=='rinta')&(d<.0062),(156,86,72))
 print('nänni',near((.326,1-.303)),'napa',nv); put((L=='rinta')&(np.hypot(X-nv[0],(Y-nv[1])*.8)<.0075),(120,68,52))
 # kynnet
 for s,e in(('l',1),('r',-1)):
@@ -128,23 +128,27 @@ ear=np.array([p_ for p_,l_ in zip(p,L) if l_=='korva_l']); print('korva',ear.min
 ez0,ez1,ey0,ey1=ear[:,2].min(),ear[:,2].max(),ear[:,1].min(),ear[:,1].max()
 # hiusraja sivuprofiilina (syvyys -> korkeus): niska, korvan takaa korvan yli, suora pulisonki, ohimo ja otsa
 eh=ey1-ey0; kor=np.char.startswith(L,'korva')&(EO>.10)
+# korvan ääriviivan sisäpuoli on aina ihoa (korvakäytävän seutu ei liiku targetin mukana)
+q_=HP[(ed>.16)&(HP[:,0]>0)][:,[2,1]]; a_=np.linspace(0,2*np.pi,24,endpoint=False); d_=np.c_[np.cos(a_),np.sin(a_)]; ins=(np.c_[Z,Y]@d_.T<(q_@d_.T).max(0)-.001).all(1); kor|=ins&(np.char.startswith(L,'korva')|(L=='pää'))&(AX>.05)
 hl=np.interp(Z,[-.12,-.09,ez0-.006,ez0+.004,ez0+.012,ez1+.0239,ez1+.024,ez1+.030,ez1+.040,.088,.105,.2],[ey0-.020,ey0-.016,ey0+.004,ey0+.012,ey0+eh*.52,ey0+eh*.52,ey+.034,ey+.046,ey+.060,ey+.073,ey+.077,ey+.073])
 hn=rng.random((S,S))[ys,xs]; sc=(np.isin(L,['pää','kaula'])|np.char.startswith(L,'korva'))&~kor; dy=Y-hl
-hm=sc&(dy>0); ht=2.05+.9*NY+1.4*(np.clip(AO,.3,1)-.85)+.40*blk+.55*noise+.2*bay
-hc=HAIR[np.clip(np.floor(ht+.5),0,4).astype(int)]; fade=(ss(.075,.0,Y-ey0)*ss(35,60,th)*.30)[:,None]                      # sivut lyhyemmät: iho kuultaa läpi
-col[hm]=(hc*(1-fade)+col*fade)[hm]
+# feidi: hiusrajalta ylös portaittain ihosta täyteen tukkaan (niska, korvan ympäristö, pulisonki), otsalla vain pehmeä reuna
+yt=np.interp(Z,[-.12,-.07,ez0,ez1+.024,ez1+.040,.080,.2],[ey+.040,ey+.050,ey+.064,ey+.070,ey+.076,ey+.083,ey+.083]); fa=np.clip(dy/np.maximum(yt-hl,.008),0,1)
+hm=sc&(dy>0); ht=1.35+.8*NY+1.2*(np.clip(AO,.3,1)-.85)+.55*blk+.65*noise+.25*bay
+hc=HAIR[np.clip(np.floor(ht+.5),0,4).astype(int)]; FA=np.array([.16,.34,.52,.70,.86,1.]); al=FA[np.clip(np.floor(fa*5.4+.75*bay+.35*(hn-.5)),0,5).astype(int)][:,None]
+sv=np.where(al[:,0]<1,1.45,np.clip(np.floor(ht+.5),0,4)); hc=np.where(al<1,HAIR[1]*.55+HAIR[2]*.45,hc); col[hm]=(hc*al+col*(1-al))[hm]
 # parran varjo (sileäksi ajettu)
 jaw=np.isin(L,['pää','kaula'])*ss(ey-.052,ey-.066,Y)*ss(ey-.135,ey-.118,Y)*ss(82,66,th)*(1-g((AX,.030),(Y-(ey-.083),.010))); mo=ey-.0865
 k=(np.floor(jaw*2.2+.5*bay+.25)/2*.09).clip(0,.10)[:,None]; col[:]=col*(1-k)+rgb(112,92,86)*k
 # huulet: rako haetaan suun sisäreunasta
-W_=B['W']; C=B['C']; eM=(W_[C['joint-l-eye']].mean(0)+W_[C['joint-r-eye']].mean(0))/2; mo=(LE[1]+RE[1])/2+(float(np.load(TYO+'/half.npz')['suu'])-eM[1])*1.09; print('suu y',mo)
+W_=B['W']; C=B['C']; eM=(W_[C['joint-l-eye']].mean(0)+W_[C['joint-r-eye']].mean(0))/2; mo=(LE[1]+RE[1])/2+(float(np.load(TYO+'/half.npz')['suu'])-eM[1])*PAA; print('suu y',mo)
 f_=(L=='pää')&(NZ>.0)&(Z>LE[2]); wm=.0235; q=AX/wm; ml=mo+.0014*q**2
 hl_=np.clip(1-q**2,0,1)**.6
-fl_=(L=='pää')&(Z>LE[2]); put(fl_&(q<.97)&(Y<ml)&(Y>ml-.0112*hl_),(190,130,105)); put(fl_&(q<.45)&(Y<ml-.002)&(Y>ml-.0070),(202,143,116)); put(fl_&(q<1)&(Y>ml)&(Y<ml+.0082*hl_),(168,110,87)); put(fl_&(q<1.02)&(np.abs(Y-ml)<.0022),(126,78,62))
+fl_=(L=='pää')&(Z>LE[2]); put(fl_&(q<.97)&(Y<ml)&(Y>ml-.0088*hl_),(192,136,109)); put(fl_&(q<.45)&(Y<ml-.002)&(Y>ml-.0060),(202,143,116)); put(fl_&(q<1)&(Y>ml)&(Y<ml+.0060*hl_),(180,123,98)); put(fl_&(q<1.05)&(np.abs(Y-ml)<.0022),(138,88,70))
 # sieraimet ja nenän reunat
 nb=ey-.0545; put(f_&(np.abs(AX-.0085)<.0036)&(np.abs(Y-nb)<.0028),(104,56,46))
 # kulmakarvat ovat omia kappaleita (alla), eivät maalausta
-hx_=np.where(hm)[0]; hs=set(zip(ys[hx_],xs[hx_])); hx_=[i for i in hx_ if P[:,1].max()-Y[i]<.06 and all((ys[i]+q,xs[i]+w) in hs for q in range(-1,4) for w in range(-1,7))]; KT=(xs[hx_[len(hx_)//2]],ys[hx_[len(hx_)//2]])
+hx_=np.where(hm)[0]; hs=set(zip(ys[hx_],xs[hx_])); hx_=[i for i in hx_ if P[:,1].max()-Y[i]<.05 and all((ys[i]+q,xs[i]+w) in hs for q in range(-1,4) for w in range(-1,7))]; KT=(xs[hx_[len(hx_)//2]],ys[hx_[len(hx_)//2]])
 # luomet: aukon reuna verkosta
 em={}
 for tt,l_ in zip(T,lab):
@@ -164,6 +168,8 @@ put(m,(224,214,198)); put(m&(rr>R*.72),(186,160,144)); ir=R*.43
 put(m&(rr<ir),(96,132,152)); put(m&(rr<ir)&(dyy<-ir*.25),(66,96,116)); put(m&(rr<ir)&(rr>ir*.78),(48,66,82)); put(m&(rr<ir*.42),(20,20,24)); hx=np.argmin(np.where(m,np.hypot(dx+ir*.35,dyy+ir*.45),99)); col[hx]=(238,240,240)
 img=np.zeros((S,S,3)); ok=np.zeros((S,S),bool); img[ys,xs]=col; ok[ys,xs]=True; img,ok=fill(img,ok,8); img[~ok]=SK[3]
 Image.fromarray(img.clip(0,255).astype('u1')).save(TYO+'/iho.png')
+# tukan maski värin vaihtoon: punainen = tukan osuus, vihreä = sävy (0 tummin, 1 vaalein)
+mk=np.zeros((S,S,3)); mk[ys[hm],xs[hm]]=np.stack([al[hm,0]*255,sv[hm]/4*255,0*sv[hm]],1); mo_=np.zeros((S,S),bool); mo_[ys,xs]=True; mk,_=fill(mk,mo_,8); Image.fromarray(mk.round().astype('u1')).save(TYO+'/tukka.png')
 # ================= alushousut =================
 pt=pants.make(B); H2=128; sc_=115.; PT,PP=pt['T'],pt['P']; pv=pt['UT'].copy(); isl=pt['isl']; off={}; y0=1.
 puv=np.zeros_like(pv); print({l:(np.ptp(pv[isl==l].reshape(-1,2),axis=0)*sc_).round(1) for l in np.unique(isl)})
@@ -209,17 +215,20 @@ def facet(P,T,N,uv,W,J,size,k=.34):
     """Särmikäs varjostus: jokaisella kolmiolla omat pisteet, normaali = sileän ja tahkon normaalin sekoitus."""
     fn=np.cross(P[T[:,1]]-P[T[:,0]],P[T[:,2]]-P[T[:,0]]); fn/=np.maximum(np.linalg.norm(fn,axis=1,keepdims=True),1e-12); kk=np.broadcast_to(np.asarray(k,float),(len(T),))[:,None,None]
     nn=N[T]*(1-kk)+fn[:,None]*kk; nn/=np.linalg.norm(nn,axis=2,keepdims=True); return dict(P=P[T].reshape(-1,3),N=nn.reshape(-1,3),UV=(uv/size).reshape(-1,2),T=np.arange(len(T)*3).reshape(-1,3),W=W[T].reshape(-1,4),J=J[T].reshape(-1,4))
+# päällä pidempi tukka: pinta nousee feidin yläpuolella
+hv=np.zeros(len(P)); u_=np.unique(T[np.isin(lab,['pää'])]); hlv=np.interp(P[u_,2],[ez1+.024,ez1+.040,.088,.105,.2],[ey+.052,ey+.064,ey+.073,ey+.077,ey+.073]); hv[u_]=ss(.0,.022,P[u_,1]-np.maximum(hlv,ey+.052))
+P=P+(N*.6+np.array([0,.5,.12]))*(.012*hv)[:,None]
 import weights; full=weights.finish(P,full,names,Nn,LE,RE,ER,lab,T)
 # kulmakarvat: matalat särmikkäät palat otsan pinnassa, väri siilin tekseleistä
 bl=BVHTree.FromPolygons([tuple(q) for q in P],T[lab=='pää'].tolist()); kp=[];kt=[];ku=[]
 for s in(1,-1):
-    asemat=((.0125,.0128,.0052),(.0270,.0158,.0056),(.0430,.0182,.0048),(.0555,.0140,.0022)); o0=len(P)+len(kp)
+    asemat=[(x_,float(np.interp(x_,(.0125,.027,.042,.053),(.0128,.0158,.0180,.0148))),float(np.interp(x_,(.0125,.027,.042,.053),(.0052,.0056,.0046,.0024)))) for x_ in(.0125,.021,.029,.037,.045,.053)]; o0=len(P)+len(kp)
     for x_,dy_,h_ in asemat:                                                             # pisteet: etu ylä, etu ala, taka ylä, taka ala
-        q=[bl.ray_cast(Vector((s*x_,ey+dy_+k*h_,.4)),Vector((0,0,-1))) for k in(1,-1)]; e_=[np.array(c[0]) for c in q]; n_=np.array(q[0][1])+np.array(q[1][1]); n_/=np.linalg.norm(n_); pk=.0030 if x_<.05 else .0018
+        q=[bl.ray_cast(Vector((s*x_,ey+dy_+k*h_,.4)),Vector((0,0,-1))) for k in(1,-1)]; e_=[np.array(c[0]) for c in q]; n_=np.array(q[0][1])+np.array(q[1][1]); n_/=np.linalg.norm(n_); pk=.0040 if x_<.05 else .0030
         kp+=[e_[0]*.85+e_[1]*.15+n_*pk,e_[0]*.1+e_[1]*.9+n_*pk,e_[0]-n_*.002,e_[1]-n_*.002]
-    F_=[(o0+4*i+a_,o0+4*i+b_,o0+4*i+4+b_,o0+4*i+4+a_,i) for i in range(3) for a_,b_ in((0,1),(2,0),(1,3))]+[(o0+0,o0+2,o0+3,o0+1,0),(o0+12,o0+13,o0+15,o0+14,2)]
+    F_=[(o0+4*i+a_,o0+4*i+b_,o0+4*i+4+b_,o0+4*i+4+a_,i) for i in range(5) for a_,b_ in((0,1),(2,0),(1,3))]+[(o0+0,o0+2,o0+3,o0+1,0),(o0+20,o0+21,o0+23,o0+22,4)]
     for a_,b_,c_,d_,i in F_:
-        u0,v0=KT[0]+i*2,KT[1]; q=[(u0,v0),(u0,v0+2),(u0+2,v0+2),(u0+2,v0)]
+        u0,v0=KT[0]+i,KT[1]; q=[(u0,v0),(u0,v0+2),(u0+1,v0+2),(u0+1,v0)]
         for k in((0,1,2),(0,2,3)):
             f3=[(a_,b_,c_,d_)[z] for z in k]; u3=[q[z] for z in k]
             if s<0: f3=f3[::-1]; u3=u3[::-1]

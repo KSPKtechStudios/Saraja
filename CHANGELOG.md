@@ -2,6 +2,15 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
+## [0.58.0] — 2026-12-26
+### Muutettu
+- Pää on kapeampi ja hieman pienempi, ja leuka kapenee alaspäin (ennen lähes kallon levyinen).
+- Pohkeet ovat normaalit: ympärys noin 37 cm (ennen 49 cm). Reidet ovat hiukan hoikemmat.
+- Tukassa on kunnon feidi: niska, korvan seutu ja pulisongit häipyvät portaittain ihoon, ja päällä on pidempi tukka.
+- Nännit ovat 3,6 cm ylempänä.
+### Korjattu
+- Huulet ovat kunnolla yhdessä eikä suu näytä raollaan olevalta.
+
 ## [0.57.0] — 2026-12-26
 ### Muutettu
 - Siilitukka on tehty uudelleen: siisti hiusraja, suora pulisonki, hiukset kiertävät korvan tiiviisti ja niska on tasainen.

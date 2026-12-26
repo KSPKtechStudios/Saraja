@@ -47,4 +47,11 @@ for _ in range(8):
     for a,b in((0,1),(1,0)): np.add.at(acc_,E_[:,a],V[E_[:,b]]); np.add.at(n_,E_[:,a],1)
     V2=V+(acc_/n_[:,None]-V)*(.45*sw)[:,None]; V2[cx,0]=0; V=V2
 LV,LT,c=decimate(V,T,hh*SC,cx,minq=.13); LV[c,0]=0
+# huulten välinen poimu lähes huulten tasoon: syvä poimu näyttää avoimelta suulta
+b_=(np.abs(LV[:,1]-SUU)<.012)&(LV[:,0]<.036)&(LV[:,2]>mo[2]-.03)&(LV[:,2]>.11); q_=LV[b_][:,[0,2]]; q_=q_[np.argsort(q_[:,0])]; hu=[]
+for p_ in q_:
+    while len(hu) and hu[-1][0]>=p_[0]-1e-6 and hu[-1][1]<=p_[1]: hu.pop()
+    while len(hu)>1 and (hu[-1][0]-hu[-2][0])*(p_[1]-hu[-2][1])-(hu[-1][1]-hu[-2][1])*(p_[0]-hu[-2][0])>=0: hu.pop()
+    if not len(hu) or p_[0]>hu[-1][0]+1e-6: hu.append(p_)
+hu=np.array(hu); print('huulikaari',(hu*1000).round(1).tolist()); m_=b_&(np.abs(LV[:,1]-SUU)<.0045)&(LV[:,0]<.0275); LV[m_,2]=np.maximum(LV[m_,2],np.interp(LV[m_,0],hu[:,0],hu[:,1])-.0032); LV[m_,1]=SUU+(LV[m_,1]-SUU)*.5
 print('puolikas',len(LV),len(LT),'keski',c.sum()); np.savez(TYO+'/half.npz',LV=LV,LT=LT,ctr=c,suu=SUU)

@@ -11,7 +11,7 @@ Vaiheet:
   mirror.py  peilaus ja sovitus pelin luurankoon (fit.py, skel.py)
   layout.py  UV-saarekkeet (uvs.py), piilopinnat pois, silmät
   paint.py   ihon ja alushousujen (pants.py) pikselimaalaus, painot (weights.py), särmikäs varjostus, GLB (glbout.py)
-Tekstuurit tallentuvat myös PNG-kuvina tähän kansioon (iho.png, alushousut.png).
+Tekstuurit tallentuvat myös PNG-kuvina tähän kansioon (iho.png, alushousut.png) ja tukan värimaski (tukka.png).
 """
 import os, shutil, subprocess, sys
 from polut import *; from ryhti import oikaise
@@ -19,4 +19,4 @@ if not os.path.isdir(MPFB+'/targets'): sys.exit('Aseta MPFB osoittamaan MPFB2:n 
 K=os.path.dirname(os.path.abspath(__file__)); kopio=TYO+'/luuranko.glb'; oikaise(LUURANKO,kopio)
 env={**os.environ,'LUURANKO':kopio,'MPFB':os.path.abspath(MPFB),'TYO':TYO,'PYTHONDONTWRITEBYTECODE':'1'}
 for v in('low.py','mirror.py','layout.py','paint.py'): print('==',v,flush=True); subprocess.run([sys.executable,v],cwd=K,env=env,check=True)
-for n in('iho.png','alushousut.png'): shutil.copy(f'{TYO}/{n}',K)
+for n in('iho.png','alushousut.png','tukka.png'): shutil.copy(f'{TYO}/{n}',K)
