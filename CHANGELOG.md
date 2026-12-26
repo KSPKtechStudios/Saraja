@@ -2,7 +2,7 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
-## [Julkaisematon]
+## [0.115.0] — 2026-12-26
 ### Lisätty
 - **Hahmo:** päävalikossa ja tauolla on uusi kohta, josta hahmon ulkonäön voi vaihtaa milloin vain. Valittavana on 12 tukkaa, 12 partaa, 9 hiusten väriä, 5 ihonsävyä ja 5 silmien väriä. Hahmoa voi pyörittää ja katsoa läheltä tai kokonaan, ja sen voi myös arpoa. Valinta näkyy heti pelissä ja säilyy.
 ### Muutettu
