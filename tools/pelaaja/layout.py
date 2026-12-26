@@ -2,6 +2,12 @@
 import bpy; from shape import *; import uvs,pants; from collections import Counter
 B=build(); names=B['names']; d=np.load(TYO+'/low.npz'); P,T,N,full,W=d['P'].copy(),d['T'],d['N'],d['full'],d['W']; C=B['C']
 eye=B['W'][C['joint-l-eye']].mean(0); pt=pants.make(B)
+for s_ in(1,-1):                                            # reiden iho irti lahkeesta, ettei se puske kankaan läpi
+    m_=(P[:,0]*s_>-1e-6)&(P[:,1]>.60)&(P[:,1]<.90)&(np.abs(P[:,0])<.25); k_=.05*ss(.60,.70,P[m_,1]); P[m_,0]+=(.106*s_-P[m_,0])*k_; P[m_,2]+=(-.005-P[m_,2])*k_
+    x_=.014*ss(.60,.70,P[m_,1]); P[m_,0]=s_*np.maximum(P[m_,0]*s_,x_)
+# alaselän keskivako tasaiseksi vyön yläpuolelta
+m_=(P[:,2]<0)&(P[:,1]>.95)&(P[:,1]<1.09)&(np.abs(P[:,0])<.032); r_=(P[:,2]<0)&(P[:,1]>.93)&(P[:,1]<1.12)&(np.abs(P[:,0])>.028)&(np.abs(P[:,0])<.065); o_=np.argsort(P[r_,1])
+P[m_,2]=np.minimum(P[m_,2],np.interp(P[m_,1],P[r_,1][o_],P[r_,2][o_]))
 c=P[T].mean(1); legs=full[:,[names.index(x) for x in names if 'upperleg' in x or x in('hip','spine_01')]].sum(1)
 hide=(P[T][:,:,1].max(1)<pt['top']-.004)&(P[T][:,:,1].min(1)>.715)&(legs[T].min(1)>.5)
 # silmäkuopan ja suun sisäpinnat, joita ei koskaan näy? (jätetään)
@@ -28,7 +34,7 @@ for ce in(LE,RE):                                          # vain pinnat, joita 
 print('silmäkuoppa',sock.sum()); T=T[~sock]; ear=ear[~sock]
 used=np.unique(T); re=-np.ones(len(P),int); re[used]=np.arange(len(used)); T=re[T]; P,N,full,W=P[used],N[used],full[used],W[used]
 lab,seams,fn=uvs.islands(P,T,N,full,names,ear); print(Counter(lab)); uv=uvs.unwrap(P,T,seams); comp=uvs.comps(T,seams)
-HEADD=float(sys.argv[1]) if len(sys.argv)>1 else 1.8
+HEADD=float(sys.argv[1]) if len(sys.argv)>1 else 1.9
 dens=lambda l: HEADD if l=='pää' else 1.25 if l=='kaula' else 1.9 if l=='korva_l' or l=='korva_r' else .9 if l.startswith('korvatausta') else 1.35 if l.startswith(('kämmenselkä','jalkaterä')) else 1.0 if l.startswith('kämmen') else .7 if l.startswith('jalkapohja') else 1.0
 a,info=uvs.align(uv,P,T,comp,lab,dens); print(info)
 # silmämunat: kahdeksankulmainen kupu, yhteinen UV-saareke

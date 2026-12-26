@@ -14,13 +14,13 @@ def retarget(W,C,r,M,keys,N,radial,TOR,head_k=1.03):
     """W: MH-pisteet metreinä; M: painot. Palauttaa pisteet Nathanin luurangon lepoasennossa."""
     H={k:W[C[r[k]['head']['cube_name']]].mean(0) for k in keys}; Tl={k:W[C[r[k]['tail']['cube_name']]].mean(0) for k in keys}
     P=W[:M.shape[0]]; out=np.zeros_like(P)
-    eyeM=(W[C['joint-l-eye']].mean(0)+W[C['joint-r-eye']].mean(0))/2; eyeN=np.array([0,1.7195,.0875])
+    eyeM=(W[C['joint-l-eye']].mean(0)+W[C['joint-r-eye']].mean(0))/2; eyeN=np.array([0,(N['eye_l'][1]+N['eye_r'][1])/2-.0001,(N['eye_l'][2]+N['eye_r'][2])/2-.0004])
     # vartalo: pystykartta + syvyyssiirto
-    ky,kn,kz,kx=TOR
+    ky,kn,kz,kx,kd=TOR
     from numpy import interp
     def torso(p):
         q=p.copy(); y=p[:,1]
-        q[:,1]=interp(y,ky,kn); q[:,2]=p[:,2]+interp(y,ky,kz); q[:,0]=p[:,0]*interp(y,ky,kx); return q
+        q[:,1]=interp(y,ky,kn); zc=-.01; q[:,2]=zc+(p[:,2]-zc)*interp(y,ky,kd)+interp(y,ky,kz); q[:,0]=p[:,0]*interp(y,ky,kx); return q
     def head(p): return eyeN+(p-eyeM)*np.array([head_k*1.0,head_k,head_k])
     TT=torso(P); HH=head(P)
     nb={}  # Nathanin luun häntä

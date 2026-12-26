@@ -2,6 +2,14 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
+## [0.56.0] — 2026-12-26
+### Muutettu
+- Perusukko on nyt roteva ja ryhdikäs: leveämpi rinta ja selkä, vahvemmat käsivarret, reidet ja niska.
+- Pään muoto on tehty uudelleen: matalampi otsa, leveä leuka ja poskipäät. Siili, kulmakarvat ja suu on maalattu uudelleen.
+- Mallissa on enemmän kolmioita (5 794, ennen 3 300) ja särmät ovat pehmeämmät. Tyyli on edelleen low poly ja pikselitaide.
+### Korjattu
+- Ukko ei enää seiso eikä kävele kyyryssä: selkä on suora, olkapäät ovat takana ja kaula ei työnny eteen.
+
 ## [0.55.0] — 2026-12-26
 ### Muutettu
 - Pelaajahahmo on tehty kokonaan uudelleen: paljas perusukko, jota voi myöhemmin pukea ja muokata pelissä.

@@ -1,6 +1,6 @@
 import bpy,bmesh
 from shape import *; from decim import decimate
-B=build(); W,P,F,G,FT,VT=B['W'],B['P'],B['F'],B['G'],B['FT'],B['VT']; SC=float(sys.argv[1]) if len(sys.argv)>1 else 1.
+B=build(); W,P,F,G,FT,VT=B['W'],B['P'],B['F'],B['G'],B['FT'],B['VT']; SC=float(sys.argv[1]) if len(sys.argv)>1 else .58
 body=[f for f,g in zip(F,G) if g=='body']; bft=[f for f,g in zip(FT,G) if g=='body']
 uc=np.array([VT[f].mean(0) for f in bft]); mouth=(uc[:,0]>.745)&(uc[:,0]<.935)&(uc[:,1]<.145)
 body=[f for f,m in zip(body,mouth) if not m]
@@ -10,7 +10,7 @@ bm=bmesh.new(); vs=[bm.verts.new(p) for p in V]; [bm.faces.new([vs[re[i]] for i 
 # suun aukko umpeen
 be=[e for e in bm.edges if e.is_boundary and not(abs(e.verts[0].co.x)<1e-5 and abs(e.verts[1].co.x)<1e-5)]
 ends=[v for v in {v for e in be for v in e.verts} if abs(v.co.x)<1e-5]; print('suun reuna',len(be),'päät',len(ends),[tuple(round(c,3) for c in v.co) for v in ends])
-e=bm.edges.get(ends) or bm.edges.new(ends); r=bmesh.ops.triangle_fill(bm,edges=list(dict.fromkeys(be+[e])),use_beauty=True); print('täyttö',sum(isinstance(g,bmesh.types.BMFace) for g in r['geom']))
+SUU=np.mean([v.co.y for v in ends]); e=bm.edges.get(ends) or bm.edges.new(ends); r=bmesh.ops.triangle_fill(bm,edges=list(dict.fromkeys(be+[e])),use_beauty=True); print('täyttö',sum(isinstance(g,bmesh.types.BMFace) for g in r['geom']))
 bmesh.ops.triangulate(bm,faces=bm.faces); bm.faces.ensure_lookup_table()
 T=np.array([[v.index for v in f.verts] for f in bm.faces])
 keys=B['keys']; M=B['M'][idx]; ws=lambda *p: sum(M[:,i] for i,k in enumerate(keys) if k.startswith(p))
@@ -41,4 +41,4 @@ for _ in range(8):
     for a,b in((0,1),(1,0)): np.add.at(acc_,E_[:,a],V[E_[:,b]]); np.add.at(n_,E_[:,a],1)
     V2=V+(acc_/n_[:,None]-V)*(.45*sw)[:,None]; V2[cx,0]=0; V=V2
 LV,LT,c=decimate(V,T,hh*SC,cx,minq=.13); LV[c,0]=0
-print('puolikas',len(LV),len(LT),'keski',c.sum()); np.savez(TYO+'/half.npz',LV=LV,LT=LT,ctr=c)
+print('puolikas',len(LV),len(LT),'keski',c.sum()); np.savez(TYO+'/half.npz',LV=LV,LT=LT,ctr=c,suu=SUU)

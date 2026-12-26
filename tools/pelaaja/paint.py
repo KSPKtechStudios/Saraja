@@ -25,7 +25,7 @@ def lap(x,it):
         for u,v in((0,1),(1,0)): np.add.at(a,E[:,u],x[E[:,v]]); np.add.at(c,E[:,u],1)
         x=.5*x+.5*a/np.maximum(c,1).reshape((-1,)+(1,)*(x.ndim-1))
     return x
-cur1=((HP-lap(HP,6))*HN).sum(1); cur2=((HP-lap(HP,40))*HN).sum(1); cur=np.clip(cur1/.0012,-1.5,1.5)*.45+np.clip(cur2/.005,-1.5,1.5)*.75*(1-.85*ss(1.735,1.752,HP[:,1])*(HP[:,2]>.0))
+cur1=((HP-lap(HP,6))*HN).sum(1); cur2=((HP-lap(HP,40))*HN).sum(1); cur=np.clip(cur1/.0012,-1.5,1.5)*.45+np.clip(cur2/.005,-1.5,1.5)*.75*(1-.85*ss(LE[1]+.0155,LE[1]+.0325,HP[:,1])*(HP[:,2]>.0))
 # --- tekselit ---
 def texels(uv,T,P,W,H,extra=()):
     fid=-np.ones((H,W),int); best=np.full((H,W),-1e9); bc=np.zeros((H,W,3))
@@ -123,7 +123,7 @@ put(np.char.startswith(L,'jalkaterä')&(NY>.35)&(Z>.178)&(Y<.03),(236,190,162),.
 th=np.degrees(np.arctan2(AX,Z-.0))                       # 0 = edessä, 180 = takana
 ear=np.array([p_ for p_,l_ in zip(p,L) if l_=='korva_l']); print('korva',ear.min(0),ear.max(0),'silmä y',ey,'päälaki',P[:,1].max())
 ez0,ez1,ey0,ey1=ear[:,2].min(),ear[:,2].max(),ear[:,1].min(),ear[:,1].max()
-hl=np.interp(Z,[-.12,ez0-.012,ez0-.002,ez0+.004,ez1-.004,ez1+.002,ez1+.006,ez1+.019,ez1+.024,ez1+.040,.085,.105,.2],[ey0-.018,ey0-.006,ey1-.012,ey1+.004,ey1+.005,ey1-.004,ey0+.022,ey0+.026,ey1+.006,ey1+.030,ey+.078,ey+.086,ey+.079])
+hl=np.interp(Z,[-.12,ez0-.012,ez0-.002,ez0+.004,ez1-.004,ez1+.002,ez1+.006,ez1+.019,ez1+.024,ez1+.040,.085,.105,.2],[ey0-.018,ey0-.006,ey1-.012,ey1+.004,ey1+.005,ey1-.004,ey0+.036,ey0+.040,ey1+.002,ey1+.028,ey+.078,ey+.086,ey+.079])
 hn=rng.random((S,S))[ys,xs]; sc=np.isin(L,['pää','kaula'])|np.char.startswith(L,'korvataus'); dy=Y-hl
 hm=sc&(dy>(hn-.5)*.007); ht=2.05+1.0*NY+1.6*(np.clip(AO,.3,1)-.85)+.5*blk+.75*noise+.25*bay-.4*ss(.02,.0,dy)
 hc=HAIR[np.clip(np.floor(ht+.5),0,4).astype(int)]; fade=np.where(ss(.026,.0,dy)*ss(35,55,th)*.75>hn,.38,0)[:,None]           # sivuilla häivytys ihoon
@@ -131,17 +131,17 @@ col[hm]=(hc*(1-fade)+col*fade)[hm]
 put(sc&~hm&(dy>-.006)&(hn>.72)&(th<125),SK[2],.7)
 # parran varjo (sileäksi ajettu)
 jaw=np.isin(L,['pää','kaula'])*ss(ey-.052,ey-.066,Y)*ss(ey-.135,ey-.118,Y)*ss(82,66,th)*(1-g((AX,.030),(Y-(ey-.083),.010))); mo=ey-.0865
-k=(np.floor(jaw*2.2+.5*bay+.25)/2*.20).clip(0,.24)[:,None]; col[:]=col*(1-k)+rgb(112,92,86)*k
+k=(np.floor(jaw*2.2+.5*bay+.25)/2*.09).clip(0,.10)[:,None]; col[:]=col*(1-k)+rgb(112,92,86)*k
 # huulet: rako haetaan suun sisäreunasta
-W_=B['W']; C=B['C']; eM=(W_[C['joint-l-eye']].mean(0)+W_[C['joint-r-eye']].mean(0))/2; mo=1.7195+(1.659-eM[1])*1.07; print('suu y',mo)
-f_=(L=='pää')&(NZ>.0)&(Z>LE[2]); wm=.0265; q=AX/wm; ml=mo+.0014*q**2
+W_=B['W']; C=B['C']; eM=(W_[C['joint-l-eye']].mean(0)+W_[C['joint-r-eye']].mean(0))/2; mo=(LE[1]+RE[1])/2+(float(np.load(TYO+'/half.npz')['suu'])-eM[1])*1.09; print('suu y',mo)
+f_=(L=='pää')&(NZ>.0)&(Z>LE[2]); wm=.0235; q=AX/wm; ml=mo+.0014*q**2
 hl_=np.clip(1-q**2,0,1)**.6
-put(f_&(q<.97)&(Y<ml)&(Y>ml-.0112*hl_),(190,122,101)); put(f_&(q<.45)&(Y<ml-.002)&(Y>ml-.0070),(203,139,115)); put(f_&(q<1)&(Y>ml)&(Y<ml+.0082*hl_),(166,104,85)); put(f_&(q<1.02)&(np.abs(Y-ml)<.0024),(98,56,46))
+put(f_&(q<.97)&(Y<ml)&(Y>ml-.0112*hl_),(190,122,101)); put(f_&(q<.45)&(Y<ml-.002)&(Y>ml-.0070),(203,139,115)); put(f_&(q<1)&(Y>ml)&(Y<ml+.0082*hl_),(166,104,85)); put(f_&(q<1.02)&(np.abs(Y-ml)<.0022),(140,86,70))
 # sieraimet ja nenän reunat
 nb=ey-.0545; put(f_&(np.abs(AX-.0085)<.0036)&(np.abs(Y-nb)<.0028),(104,56,46))
 # kulmakarvat
-tb=np.clip((AX-.011)/.046,0,1); arc=ey+.0150+.0085*np.minimum(tb/.68,1)-.0050*np.clip((tb-.68)/.32,0,1); tk=.0100-.0030*tb; br=f_&(AX>.0105)&(AX<.058)&(np.abs(Y-arc)<tk/2)
-put(br,HAIR[2]); put(br&(Y<arc),HAIR[1]); put(br&(hn>.72),HAIR[3])
+tb=np.clip((AX-.011)/.046,0,1); arc=ey+.0128+.0098*np.minimum(tb/.75,1)-.0030*np.clip((tb-.75)/.25,0,1); tk=.0118-.0040*tb; br=f_&(AX>.0105)&(AX<.058)&(np.abs(Y-arc)<tk/2)
+put(br,HAIR[2]); put(br&(hn>.6),HAIR[3])
 # luomet: aukon reuna verkosta
 em={}
 for tt,l_ in zip(T,lab):
@@ -202,7 +202,7 @@ m=L=='köysi'; kk=(xs+ys)%4; c_=ROPE[np.array([0,2,3,2])[kk]]; col[m]=c_[m]
 img=np.zeros((H2,H2,3)); ok=np.zeros((H2,H2),bool); img[ys,xs]=col; ok[ys,xs]=True; img,ok=fill(img,ok,6); img[~ok]=CL[2]
 Image.fromarray(img.clip(0,255).astype('u1')).save(TYO+'/alushousut.png')
 # ================= GLB =================
-def facet(P,T,N,uv,W,J,size,k=.55):
+def facet(P,T,N,uv,W,J,size,k=.34):
     """Särmikäs varjostus: jokaisella kolmiolla omat pisteet, normaali = sileän ja tahkon normaalin sekoitus."""
     fn=np.cross(P[T[:,1]]-P[T[:,0]],P[T[:,2]]-P[T[:,0]]); fn/=np.maximum(np.linalg.norm(fn,axis=1,keepdims=True),1e-12); kk=np.broadcast_to(np.asarray(k,float),(len(T),))[:,None,None]
     nn=N[T]*(1-kk)+fn[:,None]*kk; nn/=np.linalg.norm(nn,axis=2,keepdims=True); return dict(P=P[T].reshape(-1,3),N=nn.reshape(-1,3),UV=(uv/size).reshape(-1,2),T=np.arange(len(T)*3).reshape(-1,3),W=W[T].reshape(-1,4),J=J[T].reshape(-1,4))
@@ -210,6 +210,6 @@ import weights; full=weights.finish(P,full,names,Nn,LE,RE,ER,lab,T)
 j1,w1=top4(full); PW=np.zeros((len(PP),88))
 for i,k in enumerate(B['keys']): PW[:,names.index(MAP[k])]+=pt['W'][:,i]
 PW=weights.twist(PP,PW,names,Nn); j2,w2=top4(PW)
-kf=np.where(lab=='silmä',0.,.55)
+kf=np.where(lab=='silmä',0.,.34)
 write(LUURANKO,MALLI,[dict(name='vartalo',png=TYO+'/iho.png',**facet(P,T,N,uv,w1,j1,S,kf)),dict(name='alushousut',png=TYO+'/alushousut.png',**facet(PP,PT,PN,puv,w2,j2,H2))])
 print('KOLMIOT',len(T),len(PT))
