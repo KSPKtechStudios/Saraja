@@ -2,23 +2,23 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
-## 2026-12-26 — Nukkuminen makuulla (julkaisematta, ohje 491)
+## 2026-12-26 — Nukkuminen makuulla (v0.114.1, ohje 491)
 - `uni.js`: vaiheet mene, laske, uni, heraa, nouse. `lepoAsento` rakentaa asennon laverin omassa suunnassa (s = 0 seisoo, 1 istuu, 2 makaa), player.js `lepoTick` vie sen luihin. Muu animaatio seisoo sen ajan, ja ylös noustessa siihen palataan `getup`-sekoituksella.
 - Pimeä kestää 7 s (`PIMEA`, ohje 492). Latausruudun hannunvaakuna on nyt `vaakuna.js`:ssä, jota latausruutu ja uni käyttävät.
 - Pimeän keskellä on satunnainen teksti (`TEKSTIT`, sateella myös `SATEELLA`), ei samaa kahdesti peräkkäin (ohje 493).
 - Vapaa laita valitaan rakennusten törmäyksestä. `#luomet` sai mustan pohjan häivytystä varten.
 - `body.inv-open` siirtää saavutuksen ja uuden reseptin ilmoituksen välilehtien alle.
 
-## 2026-12-26 — Lattian tuki ja esineen nimi (julkaisematta, ohje 489)
+## 2026-12-26 — Lattian tuki ja esineen nimi (v0.114.1, ohje 489)
 - `kivijalat()` poistettu; `nurkkakivet.js` jäi nostoportin kiville. `grounded`: lattian 9 pistettä tai pylvään tyvi enintään 15 cm maasta. Tallennuksen versio 3; versio 2:n palat, jotka lepäsivät kivillä, saavat `maatuki`-merkin.
 - `#hb-name` seuraa pikavalikon todellista korkeutta (`--hbk`, hud.js): yli 2200 px:n ikkunassa mittakaava on 3 eikä 2.
 
-## 2026-12-26 — Kvartsisuonet näkyviin ja uudet mallit (julkaisematta, ohje 488)
+## 2026-12-26 — Kvartsisuonet näkyviin ja uudet mallit (v0.114.1, ohje 488)
 - **Vika:** suoni sijoitettiin kevyen lohkaremuodon pintaan, mutta lähellä piirrettävä kuhmurainen muoto peitti sen. `genCliffs` nostaa ja kääntää juonen nyt lähimuodon pintaan (`lahi`). Paikka ja tunniste eivät muuttuneet.
 - **Määrä:** todennäköisyys 0,12 -> 0,2. Mitattu ennen kolmesta maailmasta: 4-7 suonta alle 600 m aloituksesta, lähin 380-440 m.
 - **`src/kvartsi.js`:** kide (kuusitahkoinen, pikselitahkot), sirpale ja suonen kideryppäät. Vanhat mallit ja tekstuurit poistettu.
 
-## 2026-12-26 — Puiden kesto (julkaisematta, ohje 487)
+## 2026-12-26 — Puiden kesto (v0.114.1, ohje 487)
 - Pystypuiden `hp` noin +40 % (`world.js TYPES`), rungon pätkä 5/3 -> 7/4, kanto 3 -> 5-10 paksuuden mukaan. Vanhojen tallennusten kannot saavat uuden keston (`u`-merkki tallennuksessa).
 
 ## 2026-12-26 — Esineen tarkastelu (v0.114.0, ohje 484)

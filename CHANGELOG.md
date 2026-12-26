@@ -2,7 +2,7 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
-## [Julkaisematon]
+## [0.114.1] — 2026-12-26
 ### Muutettu
 - **Puut, rungot ja kannot** kestävät enemmän iskuja. Kannon kesto riippuu sen paksuudesta, eikä kvartsikirves enää hajota sitä yhdellä iskulla.
 - **Kvartsi** on katkennut kide, ja kallion suonessa kasvaa kideryppäitä.

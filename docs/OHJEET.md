@@ -911,3 +911,4 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
 491. "Tehää toi pia fiksaa vaa nukkuminen että ukko oikeesti pistää maata ja sit feidaa ja silmät aukee"
 492. "Voisko kestää vaikka se itse nukkuminen vaikka 7sel ja olis se latausruudun pyörivä hannunvaakuna lataamassa siellä nurkassa, myöhemmin siihen voisi implementata jotaki unia"
 493. "Keskellä voi vaikka lukea jotaki että "nukutaan yön yli..." ja vois olla useampia variantteja et mitä voi lukia"
+494. "joo julkaise 0.114.1" = versio 0.114.1
