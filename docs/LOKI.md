@@ -2,21 +2,21 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
-## 2026-12-26 — Tukan ja parran liike, taimet (julkaisematta, ohje 509 ja 510)
+## 2026-12-26 — Tukan ja parran liike, taimet (v0.116.1, ohje 509 ja 510)
 - **Tukan ja parran liike** (`src/karvat.js`): suortuvat seuraavat 1-5 ketjua, joiden luut ovat pään lapsia. Lepomuoto oikaistaan maata kohti, kun pää kallistuu. Latva poikkeaa lepopaikastaan enintään 55 % ketjun pituudesta, joten tukka ei nouse vaakaan. Vartalo on jana rinnasta kaulaan ja pää pallo. Laskenta vie noin 0,02 ms ruudulta. Lyhyillä malleilla ketjuja ei ole.
 - **Taimet**: `kaatuu('taimi')` on nyt epätosi, joten taimi katoaa viimeisestä iskusta ja saalis menee reppuun. Nuoret ja isot puut kaatuvat kuten ennen.
 
-## 2026-12-26 — Tukat, parrat ja kasvojen pyyhintä (julkaisematta, ohje 507 ja 508)
+## 2026-12-26 — Tukat, parrat ja kasvojen pyyhintä (v0.116.1, ohje 507 ja 508)
 - **Tukat ja parrat** (`src/hiukset.js`): samat suortuvasarakkeet kuin mallin omassa tukassa, laskettuna pelissä pään ja hartioiden pinnasta. Tiedostoon ei siis tullut uusia malleja. Tukka ja parta ovat yksi verkko, joka vaihdetaan mallin tukan paikalle, joten peli, reppu, irtopää ja Hahmo-näkymä muuttuvat yhdessä. Pään alapuolella painot siirtyvät heiluville ketjuille.
 - **Värit** (`ulkonako.js`): hiukset 9 -> 4, iho 5 -> 3, silmät 5 -> 3. Poistettu tallennettu väri vaihtuu lähimpään jäljellä olevaan, punainen oletukseen.
 - **Kilpi selässä** siirtyy 3,4 cm ulommas, kun tukka ulottuu selkään.
 - **Kasvojen pyyhintä**: jäi aina pois, kun kädessä oli työkalu tai ase. Nyt vapaa käsi pyyhkii. Jos molemmat kädet ovat varatut, pyyhintää ei ole.
 
-## 2026-12-26 — Juoksun ryhti ja kilpi selässä (julkaisematta, ohje 505 ja 506)
+## 2026-12-26 — Juoksun ryhti ja kilpi selässä (v0.116.1, ohje 505 ja 506)
 - **Juoksu** (`player.js`): yläselkä nojasi 30-36° ja alaselkä 11-14°, joten selkä kaareutui. Nyt luvut ovat 8-14° ja 5-8°, ja nojaus tulee koko vartalosta. Pää ja kyynärpäät säädettiin samaan ryhtiin.
 - **Kilpi selässä** (`selkaan`): vanha paikka oli mitattu edellisen ukon päästä, joten kilpi jäi uuden selän sisään. Nyt paikka lasketaan mallin selän pinnasta ja kaltevuudesta, joten se täsmää myös, jos malli vaihtuu.
 
-## 2026-12-26 — Reidet ja eleet (julkaisematta, ohje 503 ja 504)
+## 2026-12-26 — Reidet ja eleet (v0.116.1, ohje 503 ja 504)
 - **Reidet** (`tools/pelaaja/reidet.py`, tee.py ajaa sen viimeisenä): sisäreidet ulottuivat 5 cm keskiviivan yli toistensa sisään, ja boksereiden alta poistettu iho jätti reiden auki. Sisäsivu siirretään omalle puolelleen, ja reisi jatkuu umpinaisena boksereiden sisälle. Myös vartalon alapää suljettiin. Uudet pisteet saavat boksereiden painot, joten ne eivät tule kankaan läpi.
 - **Eleet** (`ilme.js`): katseella on yksi kohde, johon silmät kääntyvät heti ja pää perässä. Vapaa katselu lähtee edellisestä kohteesta. Seuraaminen kestää 6-14 s ja ihmettely 4-8 s. Niiskutus on yksi tai kaksi 0,55 s:n nyrpistystä ilman pään, kulmien tai luomien liikettä.
 - **Koko:** `dist/saraja.html` on 31,1 MiB, ja artefaktin raja on 32 MiB.

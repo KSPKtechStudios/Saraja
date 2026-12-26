@@ -928,3 +928,4 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
 508. "ja btw näkeeks mun vanhat silmäni oikeen että se pelaaja ei enää putsaa kädelläsä sitä naamaa vedestä kun tulee sieltä uimasta"
 509. "noitten pienien puuntaimien ei tarvi edes kaatua hakatessa, ne voi vaan kadota"
 510. "btw nuo pitkät tukat ja parrathan tarvihtoo fysikkat!"
+511. "päivitä ja sitten voimme mietiskellä seitakivia"
