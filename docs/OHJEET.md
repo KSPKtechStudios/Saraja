@@ -916,3 +916,4 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
 496. "Toi pää on suht ruma ni pystytkö antaa mulle sen alkuperäse characterin mallin ni aloitan kokonaan uudes chätis sen muokkaamisen"
 497. "julkaise niin testailen" = versio 0.115.0
 498. "Voisiko ku puuta kaadetaan ni ku näkyy sinne puun sisälle ni se vois olla kyl vähäse laadukkaamman näköistä"
+499. "uusi pelaajamalli, kato vaan et animaatiot ei mene pilalle" (liitteenä `pelaaja_rp.glb`, tehty toisessa chätissä haarassa `claude/gifted-archimedes-73i0tf`)

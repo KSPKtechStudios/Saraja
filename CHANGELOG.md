@@ -4,7 +4,11 @@ Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytä
 
 ## [Julkaisematon]
 ### Muutettu
+- **Uusi pelaajahahmo:** tukevampi, ryhdikkäämpi ukko, jolla on puukolla leikattu tukka, pellavabokserit ja paljaat jalat. Liikkeet, iskut ja otteet ovat ennallaan.
+- **Hahmo-näkymä:** hiusten väri, ihonsävy ja silmät vaihtuvat uudessakin hahmossa. Edellisen pään tukat ja parrat ovat poissa.
 - **Puun sisus:** lovessa, kannossa ja rungon päässä näkyvät vuosirenkaat, sydänpuu ja kuoren reuna. Havupuulla, koivulla, lepällä ja kelolla on omat värinsä. Kirves lohkoo loven epätasaiseksi, ja kaatuneen puun murtumakohtaan jää sälöjä.
+### Korjattu
+- Olkapää ja kainalo eivät litisty, kun käsi nousee ylös tai kääntyy eteen.
 
 ## [0.115.0] — 2026-12-26
 ### Lisätty

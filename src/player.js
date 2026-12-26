@@ -5,7 +5,6 @@ import * as THREE from 'three';
 import { WATER_LEVEL, WORLD_RADIUS, smooth } from './terrain.js';
 import { PLAYER_TEX } from './textures.js';
 import { playerModel, playerRP } from './models.js';
-import { pueHahmo, paaIrti, irtoPaa } from './ulkonako.js';
 import { wetU, wetify } from './wet.js';
 import { HP_REGEN } from './food.js';
 import { swimBody, swimLimbs, swimSurge, swimDepth, wipeFace } from './swim.js';
@@ -132,12 +131,37 @@ function buildBlenderModel() {
   };
 }
 
-// Fotoskannattu hahmo: luurankoanimaatio (kävely) + proseduraalinen kirveen isku luiden päälle
-export function buildRPModel(mats) {
-  const model = SkeletonUtils.clone(playerRP.scene), ulko = pueHahmo(model, mats);
+// Olkapään apuluut (_olka_l/_r, tools/pelaaja/glbout.py) kääntyvät puolet olkavarren liikkeestä. Vartalon ja käsivarren
+// välinen iho kulkee niiden kautta, joten olkapää säilyttää paksuutensa, kun käsi nousee ylös tai kääntyy eteen.
+// Käsi kääntyy lepoasennosta (T-asento) jopa 234° (kirveen ja keihään isku), joten lyhin kierto menisi väärää kautta.
+// Suunta valitaan viitekierrosta, joka on maalla tehtyjen liikkeiden keskellä (mitattu; pistetulo aina yli 0,5).
+// Uidessa käsi pyörii täyden kierroksen: rajan lähellä (pistetulo alle 0,4) apuluu liukuu puolikkaasta kohti olkavarren
+// omaa asentoa, joka on sama kummastakin suunnasta, joten olkapää ei hypähdä.
+const OLKA_VIITE = { l: new THREE.Quaternion(-0.088, 0.849, -0.282, 0.437), r: new THREE.Quaternion(-0.344, 0.58, -0.539, 0.504) };
+const _oq = new THREE.Quaternion();
+function olkaApu(apu, up, viite) {
+  if (!apu || !up) return;
+  const q0 = apu.quaternion.clone(), q0i = q0.clone().invert();
+  apu.updateMatrixWorld = function (force) {
+    const q = _oq.multiplyQuaternions(q0i, up.quaternion), d = q.dot(viite), s = d < 0 ? -1 : 1;
+    const half = Math.acos(Math.max(-1, Math.min(1, q.w * s))), sn = Math.sin(half);   // kierron puolikas kulma
+    if (sn > 1e-4) {
+      const osa = 1 - 0.5 * THREE.MathUtils.smoothstep(Math.abs(d), 0, 0.4), k = s * Math.sin(half * osa) / sn;
+      q.set(q.x * k, q.y * k, q.z * k, Math.cos(half * osa));
+    }
+    this.quaternion.multiplyQuaternions(q0, q);
+    this.position.copy(up.position);
+    THREE.Bone.prototype.updateMatrixWorld.call(this, force);
+  };
+}
+
+// Pelaajahahmo: luurankoanimaatio (kävely) + proseduraalinen kirveen isku luiden päälle
+export function buildRPModel() {
+  const model = SkeletonUtils.clone(playerRP.scene);
   model.scale.setScalar(1.07);   // pidempi, noin 1,98 m
   model.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; } });
   const bone = (suffix) => { let f = null; model.traverse((o) => { if (o.isBone && o.name.endsWith(suffix)) f = o; }); return f; };
+  olkaApu(bone('_olka_l'), bone('_upperarm_l'), OLKA_VIITE.l); olkaApu(bone('_olka_r'), bone('_upperarm_r'), OLKA_VIITE.r);
   // Jalkojen luut: lepoasennossa (riggauksen perusasento) jalat ovat suorina lantion levyisessä haara-asennossa
   const legNames = ['_upperleg_l', '_lowerleg_l', '_foot_l', '_ball_l', '_upperleg_r', '_lowerleg_r', '_foot_r', '_ball_r',
     '_upperleg_twist_l', '_lowerleg_twist_l', '_upperleg_twist_r', '_lowerleg_twist_r'];
@@ -238,7 +262,7 @@ export function buildRPModel(mats) {
   model.position.y = -0.9;
   inner.add(model);
   root.add(inner);
-  return { root, inner, rp: { model, ulko, swRig, mixer, action, dur, idleT, upR: bone('_upperarm_r'), loR: bone('_lowerarm_r'), head: bone('_head'),
+  return { root, inner, rp: { model, swRig, mixer, action, dur, idleT, upR: bone('_upperarm_r'), loR: bone('_lowerarm_r'), head: bone('_head'),
     upL: bone('_upperarm_l'), sp2: bone('_spine_02'), sp3: bone('_spine_03'), neck: bone('_neck'),
     shL: bone('_shoulder_l'), shR: bone('_shoulder_r'), eyeL: bone('_eye_l'), eyeR: bone('_eye_r'), lidL: bone('_eyelid_l'), lidR: bone('_eyelid_r'), loL: bone('_lowerarm_l'), footR: bone('_foot_r'), legs, legBind, legMean, legKind, arms, armMean,
     hip, hipMean, leg: legDims, idleW: 1, runW: 0, all, idleQ, idleHip, runBones, runBase, runPhase: 0, walkRate: 0, bounce: 0, look: { yaw: 0, pitch: 0, ty: 0, tp: 0, next: 0 } } };
@@ -550,7 +574,7 @@ export class Player {
     const R = this.rag, m = this.model;
     R.detachHead();
     // irtopää: kopio hahmosta, josta näkyy vain pää (muut luut kutistettu pisteeksi), pään luu suoraan kopion juureen
-    const c = SkeletonUtils.clone(m.rp.model); irtoPaa(c); paaIrti(m.rp.ulko, true);
+    const c = SkeletonUtils.clone(m.rp.model);
     let head = null, top = null;
     c.traverse((o) => { if (o.isBone && /_head$/.test(o.name)) head = o; if (o.isBone && !top) top = o; });
     if (!head || !top) return;
@@ -572,7 +596,7 @@ export class Player {
     this.fallMode = 0; this.jumped = false; this.vel.set(0, 0, 0);
     m.inner.rotation.set(0, 0, 0); m.inner.position.y = 0.9;
     if (this.tinted) { for (const [mt, col] of this.tinted) mt.color.copy(col); this.tinted = null; }
-    this.headObj = null; this.splatted = false; paaIrti(rp.ulko, false);
+    this.headObj = null; this.splatted = false;
     if (!getUp) { R.restore(); this.getup = null; return; }
     // Ylösnousu: hahmo kääntyy niin, että nousu on lyhin kierto makuuasennosta pystyyn (selältä noustaan jalkojen
     // suuntaan, mahalta pään suuntaan); asento liukuu ragdollin asennosta kyykyn kautta seisomaan.

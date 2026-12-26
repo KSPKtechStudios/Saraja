@@ -5,7 +5,7 @@ import { lueUutiset } from './tools/lue-uutiset.mjs';
 
 const r = await build({
   entryPoints: ['src/main.js'], define: { __UUTISET__: JSON.stringify(lueUutiset()) }, bundle: true, minify: true, format: 'iife',
-  write: false, target: 'es2020', legalComments: 'none', loader: { '.glb': 'binary', '.mp3': 'binary', '.webp': 'dataurl', '.woff2': 'dataurl', '.wav': 'binary', '.mp4': 'binary' },
+  write: false, target: 'es2020', legalComments: 'none', loader: { '.glb': 'binary', '.mp3': 'binary', '.webp': 'dataurl', '.png': 'dataurl', '.woff2': 'dataurl', '.wav': 'binary', '.mp4': 'binary' },
 });
 // Käynnistysruutu omana pienenä nippunaan sivun alkuun, jotta se näkyy, kun varsinainen peli vielä latautuu
 const sp = await build({
