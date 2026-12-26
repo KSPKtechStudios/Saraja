@@ -6,13 +6,14 @@
 // Tuohi: kevyesti kaartuva tuohikappale, jonka reunat ovat repaleiset ja päät hieman käpristyneet. Ulkopinta
 //   valkoinen tummin vaakasuorin huokosviiruin, sisäpinta oranssinruskea.
 // Pihka: kiiltävä meripihkanvärinen möykky pyöreistä, toisiinsa valuneista pisaroista; sisällä roskia ja ilmakupla.
-// Kvartsi: yksi särmikäs maitokvartsin sirpale; tuoreet murtopinnat kirkkaat, alapinnassa ruostetahra.
+// Kvartsi: yksi katkennut kide (kvartsi.js); murtopinnassa ruostetta.
 // Tuohiastia: tuohirove. Pyöreähkö, ylöspäin levenevä astia, suulla vitsavanne, joka on sidottu juurella;
 //   ulkona valkoinen tuohi, sisällä oranssinruskea. Vesiastiassa pinnalla vesi, jossa heijastuu valoa.
 import * as THREE from 'three';
 import { ConvexGeometry } from 'three/examples/jsm/geometries/ConvexGeometry.js';
 import { canvasTex } from './textures.js';
 import { flatGeo, xf, hash } from './axe.js';
+import { sirpaleGeo, sirpaleTex } from './kvartsi.js';
 
 // ---------- apufunktiot ----------
 function pixTex(draw) {
@@ -179,39 +180,8 @@ const pihka = once('pihka', () => {
   return grp(new THREE.Mesh(flatGeo(tris), mat(tex, { sh: 110, sp: 0xc89650, extra: { emissive: 0x3a1c00 } })));
 });
 
-// ---------- Kvartsi: sirpale ----------
-const QP = { q: [[150, 156, 164], [186, 192, 198], [214, 218, 222], [236, 238, 240], [252, 252, 252]], r: [[150, 82, 40], [190, 120, 66]] };
-function quartzTex() {
-  return pixTex((put) => {
-    // x 0-63 / y 0-31 vanha (rapautunut) pinta: maitomainen, rautaläikkä; y 32-63 murtopinta: kirkkaampi, kiiltävät harjat
-    for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) {
-      const fr = y >= 32, ly = y % 32;
-      let k = fr ? (ly < 10 ? 4 : ly < 22 ? 3 : 2) : (ly < 12 ? 2 : ly < 24 ? 1 : 0) + ((x + y) % 7 === 0 ? 1 : 0);
-      let c = QP.q[Math.min(4, k)];
-      if (!fr && Math.hypot((x - 20) / 4, (ly - 18) / 2.5) < 1) c = QP.r[(x + ly) % 3 === 0 ? 1 : 0];   // rautaläikkä
-      if (!fr && Math.hypot((x - 50) / 3, (ly - 8) / 2) < 1) c = QP.r[1];
-      if (fr && Math.abs(Math.hypot(x - 6, ly - 40) - 30) < 0.7) c = QP.q[2];                          // simpukkamainen harja
-      put(x, y, c);
-    }
-  });
-}
-const kvartsi = once('kvartsi', () => {
-  // yksi särmikäs sirpale: kourallinen käsin asetettuja pisteitä, joista kupera kuori; litteähkö, pitkä ja terävä.
-  // Alaspäin katsovat tahot ovat vanhaa, rapautunutta pintaa (ruostetahra), muut tuoreita murtopintoja.
-  const pts = [[-0.11, 0.0, 0.0], [0.1, 0.012, -0.01], [0.085, -0.008, 0.02], [-0.02, 0.045, 0.012], [0.03, 0.038, -0.018],
-    [-0.05, -0.022, 0.034], [0.02, -0.025, 0.03], [-0.04, -0.018, -0.03], [0.04, -0.02, -0.026], [-0.075, 0.026, -0.006], [0.06, 0.03, 0.01]]
-    .map((q) => new THREE.Vector3(...q));
-  const geo = new ConvexGeometry(pts).toNonIndexed(), P = geo.attributes.position, tris = [];
-  const A = new THREE.Vector3(), B = new THREE.Vector3(), C = new THREE.Vector3(), n = new THREE.Vector3();
-  for (let t = 0; t < P.count; t += 3) {
-    A.fromBufferAttribute(P, t); B.fromBufferAttribute(P, t + 1); C.fromBufferAttribute(P, t + 2);
-    n.subVectors(C, B).cross(new THREE.Vector3().subVectors(A, B)).normalize();
-    const old = n.y < -0.5, ax = Math.abs(n.x) > Math.abs(n.z) ? 'z' : 'x';
-    tris.push([A, B, C].map((v) => ({ p: [v.x, v.y, v.z], uv: UV(32 + v[ax] * 250, (old ? 16 : 48) + v.y * 250) })));
-  }
-  return grp(new THREE.Mesh(flatGeo(tris), mat(tex(), { sh: 70, sp: 0x666666 })));
-  function tex() { return quartzTex(); }
-});
+// ---------- Kvartsi: sirpale (kvartsi.js) ----------
+const kvartsi = once('kvartsi', () => grp(new THREE.Mesh(sirpaleGeo(), mat(sirpaleTex(), { sh: 60, sp: 0x555a60 }))));
 
 // ---------- Tuohiastia ----------
 const VP = { v: [[70, 40, 28], [104, 64, 42], [140, 92, 62]], j: [[96, 70, 44], [136, 104, 68]], w: [[40, 70, 96], [62, 104, 136], [110, 160, 190], [200, 230, 240]] };

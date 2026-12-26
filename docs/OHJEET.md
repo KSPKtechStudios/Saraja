@@ -904,3 +904,5 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
 484. "Mitäs muuta peliin... olisko niin että jos olis cragtausmenussq, inventoryssä, arkussa... iha misdä vaan ikkunassa jokin löydetty esine ni ku painais jotakin näppäintä tai näppäinyhdistelmää (mikä se olis?) Ni pääsisi valikkoon missä olisi kaikkia toimintoja kuten vaikka joku inspectaamis toiminto. Että avautuisi oma ikkuna mistä voisi oikeen pyöritellä ja tarkastella niinku jossaki ammuskelupelissä nii asetta ja olis oikee sillee tuffisti joku sellane että näkyisi kaikki speksit ja bonukset siinä"
 485. "Öö tuota niinnii nuo speksit on musta ehkä hieman hölmöt koska ne antaa ns. Liikaa tietoa ku kaikki nuo torjunta-ajat, otteet ja muut. Katsopas netistä mallia, miten yleensä peleissä nämä ratkaistaan, että mikä olisi hyvä määrä noita ti3toja ettei aivan kaikkea. Että mitä siinä annettaidi"
 486. "okei julkaise ni testailen" (0.114.0)
+487. "puille hieman enemmän kestävyyttä, esim kvartsikirveel menee kanto yhdellä klikillä paskaksi ni liian noea"
+488. "ja paljonko kvartsia esiintyy tällä hetkellä, ettei se ole liian rarea? ja kvartsin ulkonäkö voisi olla parempi"

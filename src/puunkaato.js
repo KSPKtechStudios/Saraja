@@ -79,11 +79,11 @@ export class Puunkaato {
     const D = new THREE.Vector3(h.sx / hl + Math.cos(ka) * km + rx * 1.8 + w.x * w.z * 0.7, 0, h.sz / hl + Math.sin(ka) * km + rz * 1.8 + w.y * w.z * 0.7); if (D.lengthSq() < 0.01) D.set(1, 0, 0); D.normalize();
     // pätkät ja niiden osuus saaliista: tyvestä eniten
     const H = M.ylin - y, pehmea = !!def.soft || H < 3.4, K = pehmea ? 1 : H < 8.5 || M.siivu(y).r < 0.2 ? 2 : H < 15 ? 3 : 4, segs = [];
-    for (let i = 0; i < K; i++) segs.push({ y0: p3(y + H * i / K), y1: p3(i === K - 1 ? M.ylin + 0.5 : y + H * (i + 1) / K), hp: pehmea ? 0.5 : (it.tier ?? def.tier ?? 1) > 1 ? 5 : 3, saalis: {} });
+    for (let i = 0; i < K; i++) segs.push({ y0: p3(y + H * i / K), y1: p3(i === K - 1 ? M.ylin + 0.5 : y + H * (i + 1) / K), hp: pehmea ? 0.5 : (it.tier ?? def.tier ?? 1) > 1 ? 7 : 4, saalis: {} });
     for (const k in saalis) for (let n = 0; n < saalis[k]; n++) { const q = segs[n % K].saalis; q[k] = (q[k] || 0) + 1; }
     const lovet = h.L.map((n) => [...n]), kanta = { type, s: p3(h.s), sy: p3(h.sy), c: h.c, tier: it.tier ?? def.tier ?? 1, pehmea, lovet };
     this.W.removeItem(it); this.pois(h.im); this.lovet.delete(it.id);
-    if (it.r > 0.05 && type !== 'suomanty') this.kanto({ ...kanta, p: h.p, q: h.q, y, r: Math.max(it.r * 0.8, M.siivu(y).r), hp: 3 });
+    if (it.r > 0.05 && type !== 'suomanty') this.kanto({ ...kanta, p: h.p, q: h.q, y, r: Math.max(it.r * 0.8, M.siivu(y).r) });
     const b = this.runko({ ...kanta, M, segs, q: h.q.clone().multiply(PYSTY), p: new THREE.Vector3(0, y + (Math.min(segs[K - 1].y1, M.ylin) - y) / 2, 0).applyQuaternion(h.q).add(h.p), murtunut: true });
     b.sarana = b.P[0].clone(); b.saranaT = 0; b.suunta = D; b.kaatuu = true;
     for (const [i, q] of b.P.entries()) b.V[i].copy(q).addScaledVector(D, -(b.S[i] - b.S[0]) / (b.S[b.S.length - 1] - b.S[0]) * 0.4 * Math.sqrt(H / 9) * DT * 2.2);
@@ -179,7 +179,7 @@ export class Puunkaato {
     const t = Math.max(0.04, Math.min(0.96, ((fx - L.ax) * dx + (fz - L.az) * dz) / (dx * dx + dz * dz || 1))), y = b.y0 + b.L * t, i = Math.max(0, b.segs.findIndex((s) => y < s.y1)), S = b.segs[i], w = new THREE.Vector3(L.ax + dx * t, L.ay + (L.by - L.ay) * t, L.az + dz * t);
     if (!S.karsittu) { S.karsittu = 1; for (let k = 0; k < 5; k++) { const u = (S.y0 + (S.y1 - S.y0) * (k + 0.5) / 5 - b.y0) / b.L; if (b.lehtia && u < 1) this.g.particles.emit(L.ax + dx * u, L.ay + (L.by - L.ay) * u + 0.5, L.az + dz * u, 7, TYPES[b.type].birch ? 0x74a03c : 0x24452a, { speed: 2, up: 1.8, spread: 1.2, life: 1.2, grav: -4 }); } this.heraa(b); }   // ensimmäinen isku karsii oksat pätkästä
     S.hp -= teho; const n = _v.set(p.x - w.x, 1.1, p.z - w.z).applyQuaternion(_q.copy(b.q).multiply(PYSTY.clone().invert()).invert()), a = Math.atan2(n.z, n.x);
-    if (S.hp > 0) { this.lovi(b.M, b.lovet, a, y, 0.5, 1.3); this.muotoile(b); return w; }
+    if (S.hp > 0) { this.lovi(b.M, b.lovet, a, y, 0.35, 1.3); this.muotoile(b); return w; }
     // pätkä irtoaa: loput palat jäävät omiksi rungoikseen ja asettuvat uudelleen
     const g = this.g; g.sfx.hajoaa(0.55); for (const k in S.saalis) g.gain(k, S.saalis[k]);
     const ka = X.clone().applyQuaternion(b.q); for (let k = 0; k < 6; k++) { const q = b.p.clone().addScaledVector(ka, S.y0 - b.keski + (Math.min(S.y1, b.M.ylin) - S.y0) * (k + 0.5) / 6); g.particles.emit(q.x, q.y + 0.1, q.z, 6, 0xc9a26b, { speed: 2.6, up: 2.4, spread: 0.4, life: 0.8 }); if (b.lehtia) g.particles.emit(q.x, q.y + 0.4, q.z, 5, TYPES[b.type].birch ? 0x74a03c : 0x24452a, { speed: 2, up: 1.6, spread: 1, life: 1.2, grav: -4 }); }
@@ -190,8 +190,9 @@ export class Puunkaato {
   }
 
   // ---------- kannot ----------
+  // Kannon kesto paksuuden mukaan: ohut 5, tavallinen 8-9, aarnipuu 10
   kanto(o) {
-    const k = { ...o }; k.it = { type: 'kaatokanto', kanto: k, x: k.p.x, y: this.W.terrain.height(k.p.x, k.p.z), z: k.p.z, r: k.r, hp: k.hp, tier: k.tier, soft: k.pehmea, id: 'kanto', alive: true, cyl: { R: k.r, top: k.p.y + k.y - 0.03 } };
+    const k = { ...o }; k.hp ??= k.pehmea ? 2 : k.r < 0.18 ? 5 : Math.min(10, Math.round(6 + k.r * 6)); k.it = { type: 'kaatokanto', kanto: k, x: k.p.x, y: this.W.terrain.height(k.p.x, k.p.z), z: k.p.z, r: k.r, hp: k.hp, tier: k.tier, soft: k.pehmea, id: 'kanto', alive: true, cyl: { R: k.r, top: k.p.y + k.y - 0.03 } };
     this.kannot.push(k); this.W.lisat.push(k.it); this.piirraKanto(k); if (this.kannot.length > KANTOJA) this.poistaKanto(this.kannot[0]); return k;
   }
   piirraKanto(k) {
@@ -210,11 +211,11 @@ export class Puunkaato {
   // ---------- tallennus ----------
   toJSON() {
     const c = (c) => [p2(c.r), p2(c.g), p2(c.b)], v = (v) => v.toArray().map(p3), pohja = (o) => ({ t: o.type, s: o.s, h: o.sy, c: c(o.c), a: o.tier, e: +!!o.pehmea, l: o.lovet, p: v(o.p), q: v(o.q) });
-    return { r: this.rungot.map((b) => ({ ...pohja(b), g: b.segs.map((s) => [s.y0, s.y1, +s.hp.toFixed(1), s.saalis, s.karsittu || 0]), m: +!!b.murtunut })), k: this.kannot.map((k) => ({ ...pohja(k), y: p3(k.y), r: p3(k.r), n: k.hp })), l: [...this.lovet].map(([id, h]) => [id, +h.hp.toFixed(2), h.max, h.L, h.y && p3(h.y), p2(h.sx), p2(h.sz)]) };
+    return { r: this.rungot.map((b) => ({ ...pohja(b), g: b.segs.map((s) => [s.y0, s.y1, +s.hp.toFixed(1), s.saalis, s.karsittu || 0]), m: +!!b.murtunut })), k: this.kannot.map((k) => ({ ...pohja(k), y: p3(k.y), r: p3(k.r), n: k.hp, u: 1 })), l: [...this.lovet].map(([id, h]) => [id, +h.hp.toFixed(2), h.max, h.L, h.y && p3(h.y), p2(h.sx), p2(h.sz)]) };
   }
   load(o) {
     const pohja = (d) => ({ type: d.t, s: d.s, sy: d.h, c: new THREE.Color(...d.c), tier: d.a, pehmea: !!d.e, lovet: d.l, p: new THREE.Vector3(...d.p), q: new THREE.Quaternion(...d.q) });
-    for (const d of o?.k || []) if (TYPES[d.t]) { const k = this.kanto({ ...pohja(d), y: d.y, r: d.r, hp: d.n }); this.pois(k.im); k.im = null; }
+    for (const d of o?.k || []) if (TYPES[d.t]) { const k = this.kanto({ ...pohja(d), y: d.y, r: d.r, hp: d.u ? d.n : undefined }); this.pois(k.im); k.im = null; }
     for (const d of o?.r || []) if (TYPES[d.t]) this.runko({ ...pohja(d), segs: d.g.map(([y0, y1, hp, saalis, karsittu]) => ({ y0, y1, hp, saalis, karsittu })), murtunut: !!d.m }).jysahti = true;
     for (const [id, hp, max, L, y, sx, sz] of o?.l || []) this.lovet.set(id, { hp, max, L, y: y ?? undefined, sx, sz, it: null });
   }

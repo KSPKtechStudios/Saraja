@@ -2,6 +2,14 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
+## 2026-12-26 — Kvartsisuonet näkyviin ja uudet mallit (julkaisematta, ohje 488)
+- **Vika:** suoni sijoitettiin kevyen lohkaremuodon pintaan, mutta lähellä piirrettävä kuhmurainen muoto peitti sen. `genCliffs` nostaa ja kääntää juonen nyt lähimuodon pintaan (`lahi`). Paikka ja tunniste eivät muuttuneet.
+- **Määrä:** todennäköisyys 0,12 -> 0,2. Mitattu ennen kolmesta maailmasta: 4-7 suonta alle 600 m aloituksesta, lähin 380-440 m.
+- **`src/kvartsi.js`:** kide (kuusitahkoinen, pikselitahkot), sirpale ja suonen kideryppäät. Vanhat mallit ja tekstuurit poistettu.
+
+## 2026-12-26 — Puiden kesto (julkaisematta, ohje 487)
+- Pystypuiden `hp` noin +40 % (`world.js TYPES`), rungon pätkä 5/3 -> 7/4, kanto 3 -> 5-10 paksuuden mukaan. Vanhojen tallennusten kannot saavat uuden keston (`u`-merkki tallennuksessa).
+
 ## 2026-12-26 — Esineen tarkastelu (v0.114.0, ohje 484)
 - **`src/tutki.js`:** ikkuna muiden päälle. `uiskin.tarkasteltava(el, f)` merkitsee elementin, ja `osoitettu()` lukee hiiren alla olevan viitteen: `{ i }` ruutu, `{ r }` resepti, `{ k, f }` esine, `{ pala }` rakennuspala. Uusi valikko saa tarkastelun merkitsemällä elementtinsä.
 - **Näppäin T:** vasen käsi yltää siihen hiiren ollessa esineen päällä. Laulu on samassa näppäimessä, mutta sitä ei käytetä ikkunoissa. Vaihdettavissa asetuksista.
