@@ -5,8 +5,8 @@ from glbio import *
 PRE='rp_nathan_animated_003_walking_'
 KAULA,HARTIA=-.9,.8                     # cm: pää alemmas (miinus = ylemmäs), olkanivelet ulommas
 # selän ja kaulan oikaisu asteina hahmon omassa suunnassa (miinus = taaksepäin); muut luut säilyttävät suuntansa
-SELKA={'spine_01':-1.,'spine_02':-5.,'spine_03':-8.,'neck':-5.,'head':-1.}
-NOSTO,TAAKSE=1.5,9.                      # solisluut ylös ja taakse
+SELKA={'spine_01':-1.,'spine_02':-4.,'spine_03':-5.,'neck':-6.,'head':-1.}
+NOSTO,TAAKSE=1.,5.                      # solisluut ylös ja taakse
 def qm(a,b): ax,ay,az,aw=np.moveaxis(a,-1,0); bx,by,bz,bw=np.moveaxis(b,-1,0); return np.stack([aw*bx+ax*bw+ay*bz-az*by,aw*by-ax*bz+ay*bw+az*bx,aw*bz+ax*by-ay*bx+az*bw,aw*bw-ax*bx-ay*by-az*bz],-1)
 qi=lambda q: q*np.array([-1,-1,-1,1.])
 def ax(v,deg): v=np.array(v,float); a=np.radians(deg)/2; return np.array([*(v/np.linalg.norm(v)*np.sin(a)),np.cos(a)])

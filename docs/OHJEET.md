@@ -460,3 +460,4 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
 197. Pelaajan kuvake kartalla ei saa olla tuollainen pikselikasa: keksi siihen jotain fiksua.
 198. Pelaajan 3D-mallista parta pois ja tukka siiliksi, housut pois niin, että jäljellä on vain alkukantaiset bokserit: ihan paljas ukko, jota voi pelissä kustomoida. Teemana suomalainen muinaisusko, taidetyyli Valheim-tyyppinen: hyvä malli mutta pikselitaidetta. Mallia saa muutenkin parannella (esimerkiksi korvat olivat uponneet päähän). Ei liian realistinen, koska low poly on pelin teema.
 199. Perusukko oli jo hieman liian low poly, pään muoto erikoinen, rakenne heppoinen ja asento aivan kyyryssä: tee parempi. Pää ei saa myöskään jäädä liian taakse.
+200. Ukon rinta oli outo ja aivan liian pitkällä edessä, ja tukkatyyli eriskummallinen: tee kunnolla.

@@ -2,6 +2,15 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
+## [0.57.0] — 2026-12-26
+### Muutettu
+- Siilitukka on tehty uudelleen: siisti hiusraja, suora pulisonki, hiukset kiertävät korvan tiiviisti ja niska on tasainen.
+- Kulmakarvat ovat nyt omia low poly -paloja eivätkä sahalaitaista maalausta.
+- Ihon sävyrajat ovat loivemmat, joten rinnassa ja selässä ei ole enää tummia läiskiä.
+### Korjattu
+- Rinta ei enää työnny eteen: rintakehän syvyys on 23 cm (ennen 31 cm), ja se laskee luontevasti kaulaan.
+- Suu on kiinni. Huulten välissä oli reikä, josta näkyi tausta läpi.
+
 ## [0.56.0] — 2026-12-26
 ### Muutettu
 - Perusukko on nyt roteva ja ryhdikäs: leveämpi rinta ja selkä, vahvemmat käsivarret, reidet ja niska.

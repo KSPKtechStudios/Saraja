@@ -10,7 +10,13 @@ bm=bmesh.new(); vs=[bm.verts.new(p) for p in V]; [bm.faces.new([vs[re[i]] for i 
 # suun aukko umpeen
 be=[e for e in bm.edges if e.is_boundary and not(abs(e.verts[0].co.x)<1e-5 and abs(e.verts[1].co.x)<1e-5)]
 ends=[v for v in {v for e in be for v in e.verts} if abs(v.co.x)<1e-5]; print('suun reuna',len(be),'päät',len(ends),[tuple(round(c,3) for c in v.co) for v in ends])
-SUU=np.mean([v.co.y for v in ends]); e=bm.edges.get(ends) or bm.edges.new(ends); r=bmesh.ops.triangle_fill(bm,edges=list(dict.fromkeys(be+[e])),use_beauty=True); print('täyttö',sum(isinstance(g,bmesh.types.BMFace) for g in r['geom']))
+SUU=np.mean([v.co.y for v in ends])
+# huulet yhteen: ylä- ja alareuna samalle viivalle, ettei suu jää raolleen
+bv=[v for v in {v for e in be for v in e.verts}]; xm=max(v.co.x for v in bv); yk=[v for v in bv if v.co.x>xm-1e-6][0].co.y; oa=sorted((v.co.x,v.co.y,v.co.z) for v in bv if v.co.y>=yk+(SUU-yk)*(1-v.co.x/xm)); ob_=sorted((v.co.x,v.co.y,v.co.z) for v in bv if v.co.y<yk+(SUU-yk)*(1-v.co.x/xm)); oa,ob_=np.array(oa),np.array(ob_)
+uus={v:[np.interp(v.co.x,oa[:,0],oa[:,k])*.5+np.interp(v.co.x,ob_[:,0],ob_[:,k])*.5 for k in(1,2)] for v in bv if v.co.x<xm-1e-6}
+print('suun rako mm',1000*max(abs(v.co.y-q[0])*2 for v,q in uus.items()))
+for v,(y_,z_) in uus.items(): v.co.y,v.co.z=y_+(2e-4 if v.co.y>y_ else -2e-4),z_
+e=bm.edges.get(ends) or bm.edges.new(ends); r=bmesh.ops.triangle_fill(bm,edges=list(dict.fromkeys(be+[e])),use_beauty=True); [f_.normal_flip() for f_ in r['geom'] if isinstance(f_,bmesh.types.BMFace) and (f_.normal_update() or f_.normal.z)<0]; print('täyttö',sum(isinstance(g,bmesh.types.BMFace) for g in r['geom']))
 bmesh.ops.triangulate(bm,faces=bm.faces); bm.faces.ensure_lookup_table()
 T=np.array([[v.index for v in f.verts] for f in bm.faces])
 keys=B['keys']; M=B['M'][idx]; ws=lambda *p: sum(M[:,i] for i,k in enumerate(keys) if k.startswith(p))

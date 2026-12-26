@@ -2295,3 +2295,10 @@ Käyttäjän palaute v0.30.9:stä (ohje 81):
   - Ensimmäinen kokeilu käänsi kaulaa 21°, jolloin pää jäi hartioiden taakse. Hyvä mitta: korva noin 4 cm olkanivelen etupuolella sivulta katsoen.
   - Olkanivelet siirtyivät 0,8 cm ulommas ja pää 0,9 cm ylemmäs. Tulos merkitään malliin (`asset.extras.ryhti`), joten oikaisua ei tehdä toiseen kertaan.
 - Vartalon ja pään muoto: `shape.py` (lihas- ja kasvotargetit, `TOR` ja `RAD`). Karsinta on kevyempi (`low.py`, kerroin 0,58): vartalo 5 254 + alushousut 540 kolmiota. Normaali on 66 % sileää ja 34 % tahkon normaalia.
+
+## v0.57.0 — rinta, tukka ja kasvot kuntoon
+- **Rinta**: v0.56.0:n rintakehä oli 1,44 m korkeudella 31 cm syvä ja 12 cm kaulan etupuolella. `shape.py`: syvyyskerroin `TOR` 0,80–0,86 rinnan yläosassa, pectoral 0,35 ja torso-depth 0. `ryhti.py`: yläselkä 5° ja solisluut 5° taakse (ennen 8° ja 9°). Mitattu sivuprofiili: syvyys 21–23,5 cm, rinta samassa linjassa vatsan kanssa.
+- **Tukka**: hiusraja on profiilikäyrä (syvyys -> korkeus). Korva erotetaan päästä muototargetin siirtymällä (`EO`), ei saarekkeen nimellä: korvasaarekkeessa on mukana päälakea, ja siitä tuli ennen kulmikas kalju aukko korvan ympärille.
+- **Kulmakarvat**: tekselit ovat kasvoissa vinossa, joten ohut maalattu viiva sahaa aina. Karvat ovat nyt 44 kolmion palat, jotka projisoidaan otsan pintaan ja väritetään siilin tekseleillä.
+- **Suu**: `low.py` vetää suuaukon ylä- ja alareunan samalle viivalle ennen täyttöä.
+- **Iho**: paletissa on puolisävyt (`SKF`), ja kaula, rinta ja selkä käyttävät samaa kaavaa.
