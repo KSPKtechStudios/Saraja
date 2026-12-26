@@ -4,6 +4,7 @@ Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi
 
 ## 2026-12-26 — Nukkuminen makuulla (julkaisematta, ohje 491)
 - `uni.js`: vaiheet mene, laske, uni, heraa, nouse. `lepoAsento` rakentaa asennon laverin omassa suunnassa (s = 0 seisoo, 1 istuu, 2 makaa), player.js `lepoTick` vie sen luihin. Muu animaatio seisoo sen ajan, ja ylös noustessa siihen palataan `getup`-sekoituksella.
+- Pimeä kestää 7 s (`PIMEA`, ohje 492). Latausruudun hannunvaakuna on nyt `vaakuna.js`:ssä, jota latausruutu ja uni käyttävät.
 - Vapaa laita valitaan rakennusten törmäyksestä. `#luomet` sai mustan pohjan häivytystä varten.
 - `body.inv-open` siirtää saavutuksen ja uuden reseptin ilmoituksen välilehtien alle.
 

@@ -610,3 +610,6 @@ Kuu on kalevalainen tulkinta: kultainen tai hopeinen, "kumottava" elävä kiekko
 **Ehto:** voimat eivät tule pomoilta, eikä kiviin ripusteta palkintoja tai kutsuta niillä pomoa (liian lähellä Valheimia).
 **Suositus, "Valkoinen poro":** harvinainen valkoinen poro johdattaa nukkuvalle seidalle. Sitä ei saa säikyttää eikä metsästää. Seidan alla on luola, joka aukeaa vain poron perässä. Jokaisen haltijan luola on oma koettelemuksensa ilman pomoa: Ahti vesi ja hengen pidätys, Tapio hiipiminen pimeässä, Ukko ukkonen ja korkeat paikat, Mielikki eläimen auttaminen, Väinämöinen sävelmän toistaminen. Lopussa voima.
 **Muut vaihtoehdot:** porotokka oman seidan hoidettavana; lovi (matka eläimen hahmossa); pelkkä harvinainen luola ilman poroa.
+
+## Unet (ohje 492, MYÖHEMMIN)
+Nukkuessa on 7 sekuntia pimeää, jonka aikana nurkassa pyörii hannunvaakuna. Siihen voi myöhemmin tulla unia: esimerkiksi vilaus valkoisesta porosta ja suunnasta, josta sen löytää.

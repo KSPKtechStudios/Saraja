@@ -2,9 +2,10 @@
 // mustaan ja aika hyppää aamuun. Aamulla luomet aukeavat hahmon omista silmistä katsottuna, kamera irtoaa taakse ja hahmo nousee.
 // Kaikki, mikä yössä kuluu (nuotiot, lahoaminen, ruokien vaikutukset), kuluu myös nukkuessa. Samat luomet räpsähtävät valvottajan haukotuksesta.
 import * as THREE from 'three';
+import { piirraVaakuna, vaakunaKuvat, VAAKUNA_TAHTI } from './vaakuna.js';
 const RAPAYS = 1.7;                // s
 const AAMU = 0.249;                // juuri ennen auringonnousua: päivä vaihtuu itse (sky.js)
-const ISTU = 0.95, MAATE = 1.45, HAIVE = 1.3, PIMEA = 1, HERAA = 2.5, SEIS = 0.94;   // s, m laverin keskeltä
+const ISTU = 0.95, MAATE = 1.45, HAIVE = 1.3, PIMEA = 7, HERAA = 2.5, SEIS = 0.94;   // s, m laverin keskeltä
 const pehmea = (k) => { k = Math.max(0, Math.min(1, k)); return k * k * (3 - 2 * k); }, kulma = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 const V = () => new THREE.Vector3(), _a = V(), _b = V(), _m = new THREE.Matrix4(), _q = new THREE.Quaternion();
 const LIIKE = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'Space'];
@@ -33,15 +34,20 @@ const mix2 = (a, b, t) => Object.fromEntries(Object.keys(a).map((k) => [k, mix(a
 export class Uni {
   constructor(game) {
     this.g = game; this.t = -1; this.r = -1;
-    this.el = document.createElement('div'); this.el.id = 'luomet'; this.el.innerHTML = '<b></b><i></i><i></i>'; document.body.appendChild(this.el);
+    this.el = document.createElement('div'); this.el.id = 'luomet'; this.el.innerHTML = '<b></b><i></i><i></i><canvas width="34" height="34"></canvas>'; this.merkki = this.el.lastChild; vaakunaKuvat().then((K) => { this.kuvat = K; }); document.body.appendChild(this.el);
   }
-  alku(paiva) { this.t = this.r = -1; this.nukuttu = false; this.paiva = paiva; this.vaihe = ''; if (this.g.player) this.g.player.lepo = null; this.luomet(0); }
+  alku(paiva) { this.t = this.r = -1; this.nukuttu = false; this.paiva = paiva; this.vaihe = ''; if (this.g.player) this.g.player.lepo = null; this.luomet(0); this.pyorita(null); }
 
   get vasynyt() { const t = this.g.sky.t; return t > 0.74 || t < 0.21; }
   luomet(k, musta = 0) {
-    const [b, ...L] = this.el.children;
+    const [b, ...L] = [...this.el.children].slice(0, 3);
     this.el.style.visibility = k > 0.001 || musta > 0.001 ? 'visible' : 'hidden'; b.style.opacity = musta;
     for (const [i, e] of L.entries()) e.style.transform = `translateY(${(i ? -1 : 1) * k * 100}%)`;
+  }
+  // pimeän aikana nurkassa pyörii latausruudun hannunvaakuna; v = s pimeän alusta (null = piilossa)
+  pyorita(v) {
+    this.merkki.style.opacity = v === null ? 0 : pehmea(v / 0.8) * (1 - pehmea((v - PIMEA + 0.8) / 0.7));
+    const i = Math.floor((v || 0) / VAAKUNA_TAHTI); if (v !== null && this.kuvat && i !== this.kuva) { this.kuva = i; piirraVaakuna(this.merkki, this.kuvat, Math.max(0, i)); }
   }
   rapayta() { if (this.t < 0) this.r = 0; }
   kohta(u, v) { const S = this.S, c = Math.cos(S.r), s = Math.sin(S.r); return [S.x + u * c + v * s, S.z - u * s + v * c]; }
@@ -80,7 +86,7 @@ export class Uni {
   }
 
   // kesken jäävä nukahtaminen: hahmo nousee siitä asennosta, johon ehti
-  keskeyta() { const L = this.g.player.lepo; this.luomet(0); if (!L) { this.loppu(); return; } this.s0 = L.s; this.oma = false; this.uusi('nouse'); }
+  keskeyta() { const L = this.g.player.lepo; this.luomet(0); this.pyorita(null); if (!L) { this.loppu(); return; } this.s0 = L.s; this.oma = false; this.uusi('nouse'); }
   loppu() { this.t = -1; this.vaihe = ''; this.luomet(0); this.g.player.lepoLoppu(); }
 
   update(dt) {
@@ -88,7 +94,7 @@ export class Uni {
     if (g.sky.day !== this.paiva) { this.paiva = g.sky.day; g.valvottaja.aamu(this.nukuttu, g); this.nukuttu = false; g.save(); }
     if (this.t >= 0) {
       this.t += dt; this.vt += dt;
-      if (!p.alive || p.rag) { p.lepo = null; this.t = -1; this.vaihe = ''; this.luomet(0); return; }
+      if (!p.alive || p.rag) { p.lepo = null; this.t = -1; this.vaihe = ''; this.luomet(0); this.pyorita(null); return; }
       const paina = LIIKE.some((k) => g.input.down(k)) || g.input.moveMag > 0; if (!paina) this.vapaa = true;
       if ((this.vaihe === 'mene' || this.vaihe === 'laske' || this.vaihe === 'uni' && !this.nukkui) && (p.hp < this.hp || this.vapaa && paina)) { this.keskeyta(); return; }   // osuma tai liikkeelle lähtö keskeyttää
       const v = this.vt, L = p.lepo;
@@ -100,9 +106,9 @@ export class Uni {
         if (!this.olki && v > ISTU + 0.5) { this.olki = true; g.sfx?.rapina?.(0.6); }
         if (v > ISTU + MAATE + 0.55) { this.olki = false; this.uusi('uni'); }
       } else if (this.vaihe === 'uni') {
-        L.s = 2; L.silma = 1; this.luomet(0, pehmea(v / HAIVE));
-        if (!this.nukkui && v > HAIVE + PIMEA * 0.4) { this.nukkui = true; this.yli(); }
-        if (v > HAIVE + PIMEA) { L.silma = 0; this.oma = true; g.camYaw = Math.atan2(-Math.cos(this.S.r), Math.sin(this.S.r)); g.camPitch = 0.3; this.uusi('heraa'); this.luomet(1); }
+        L.s = 2; L.silma = 1; this.luomet(0, pehmea(v / HAIVE)); this.pyorita(v > HAIVE ? v - HAIVE : null);
+        if (!this.nukkui && v > HAIVE + PIMEA * 0.55) { this.nukkui = true; this.yli(); }
+        if (v > HAIVE + PIMEA) { L.silma = 0; this.oma = true; g.camYaw = Math.atan2(-Math.cos(this.S.r), Math.sin(this.S.r)); g.camPitch = 0.3; this.uusi('heraa'); this.luomet(1); this.pyorita(null); }
       } else if (this.vaihe === 'heraa') {   // luomet raolleen, takaisin kiinni ja hitaasti auki
         const q = v / HERAA; this.luomet(q < 0.24 ? 1 - 0.34 * pehmea(q / 0.24) : q < 0.4 ? 0.66 + 0.34 * pehmea((q - 0.24) / 0.16) : 1 - pehmea((q - 0.44) / 0.5));
         if (q >= 1) { this.s0 = 2; this.luomet(0); this.uusi('nouse'); }

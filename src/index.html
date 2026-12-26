@@ -106,6 +106,7 @@
   /* vahinkoluvut: hento, läpikuultava luku nousee iskusta ja häipyy */
   #luomet { position:fixed; inset:0; pointer-events:none; z-index:24; visibility:hidden; }
   #luomet b { position:absolute; inset:0; background:#000; opacity:0; }
+  #luomet canvas { position:absolute; right:3.2vw; bottom:5.5vh; width:clamp(44px, 8.5vh, 80px); height:clamp(44px, 8.5vh, 80px); image-rendering:pixelated; opacity:0; }   /* sama paikka ja koko kuin latausruudussa */
   #luomet i { position:absolute; left:-10%; right:-10%; height:62%; background:#000; } #luomet b + i { bottom:100%; border-radius:0 0 50% 50% / 0 0 18% 18%; } #luomet i:last-child { top:100%; border-radius:50% 50% 0 0 / 18% 18% 0 0; }
   #dmg-layer { position:absolute; inset:0; pointer-events:none; overflow:hidden; }
   #dmg-layer .dmg-num { position:absolute; left:0; top:0; opacity:0; font:700 20px/1.2 var(--kivi); color:#fff3dc;
