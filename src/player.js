@@ -131,6 +131,22 @@ function buildBlenderModel() {
   };
 }
 
+// Kilpi selkään: paikka lasketaan mallin lepoasennosta. Kilpi kallistuu selän mukaan ja nojaa lapaluihin, etupuoli taaksepäin.
+// Kahva saa jäädä selän ihon alle, laudat eivät.
+function selkaan(rp, kilpi, vino) {
+  let mesh = null; rp.model.traverse((o) => { if (o.isSkinnedMesh && o.name === 'vartalo') mesh = o; });
+  const P = mesh.geometry.attributes.position, sk = mesh.skeleton, v = new THREE.Vector3(), Y = 1.325, K = 1 / 1.07, S = [];
+  for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i); if (v.z < 0.02 && v.y > 1.08 && v.y < 1.58 && Math.abs(v.x) < 0.23) S.push(v.clone()); }
+  let n = 0, a = 0, b = 0, c = 0, d = 0; for (const p of S) if (Math.abs(p.x) < 0.13 && p.z < -0.02 && p.y > 1.2 && p.y < 1.46) { n++; a += p.y; b += p.z; c += p.y * p.y; d += p.y * p.z; }   // selän kaltevuus
+  const k = Math.max(-0.3, Math.min(0.3, (n * d - a * b) / (n * c - a * a))), q = new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.atan(k), Math.PI, 0, 'YXZ')).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), vino)), qi = q.clone().invert();
+  // laudan takapinta: reunan ja keskiosan väliltä, jolloin kahva jää laskusta pois
+  kilpi.updateMatrixWorld(true); const V = [], inv = kilpi.matrixWorld.clone().invert(); kilpi.traverse((o) => { if (o.isMesh) { const g = o.geometry.attributes.position; for (let i = 0; i < g.count; i++) V.push(new THREE.Vector3().fromBufferAttribute(g, i).applyMatrix4(o.matrixWorld).applyMatrix4(inv)); } });
+  const R = Math.max(...V.map((p) => Math.hypot(p.x, p.y))), taka = Math.min(...V.filter((p) => Math.hypot(p.x, p.y) > R * 0.7).map((p) => p.z)) * K, o = new THREE.Vector3(0, Y, 0); let z = -1;
+  for (const p of S) { v.copy(p).sub(o).applyQuaternion(qi); if (Math.hypot(v.x, v.y) < R * K) z = Math.max(z, v.z); }
+  const bone = rp.sp3, M = new THREE.Matrix4().compose(o.add(new THREE.Vector3(0, 0, z - taka + 0.006).applyQuaternion(q)), q, new THREE.Vector3(K, K, K));
+  M.premultiply(mesh.bindMatrix).premultiply(sk.boneInverses[sk.bones.indexOf(bone)]).decompose(kilpi.position, kilpi.quaternion, kilpi.scale); bone.add(kilpi); return kilpi;
+}
+
 // Olkapään apuluut (_olka_l/_r, tools/pelaaja/glbout.py) kääntyvät puolet olkavarren liikkeestä. Vartalon ja käsivarren
 // välinen iho kulkee niiden kautta, joten olkapää säilyttää paksuutensa, kun käsi nousee ylös tai kääntyy eteen.
 // Käsi kääntyy lepoasennosta (T-asento) jopa 234° (kirveen ja keihään isku), joten lyhin kierto menisi väärää kautta.
@@ -325,7 +341,7 @@ function applyRun(rp, root, w, ph) {
     const c = Math.cos(2 * Math.PI * (ph + side * 0.5 - 0.85));
     const arm = 0.85 * Math.sign(c) * Math.pow(Math.abs(c), 0.6);         // + = taakse; terävä, nopea heilahdus ääripäiden välillä
     const fwd = Math.pow(Math.max(0, -Math.cos(2 * Math.PI * (ph + side * 0.5 - 0.895))), 1.3);   // kyynärvarsi seuraa olkavartta pienellä viiveellä
-    reset(o); rot(o, (0.1 - 0.12 * fwd) * sg, 0, 0, 1); rot(o, arm - 0.1);   // lähellä kylkiä, eteen tullessa kohti keskilinjaa
+    reset(o); rot(o, (0.1 - 0.12 * fwd) * sg, 0, 0, 1); rot(o, arm + 0.12);   // lähellä kylkiä, eteen tullessa kohti keskilinjaa
     reset(o + 1); rot(o + 1, -1.35 - 0.4 * fwd);
   }
   if (B[10]) { B[10].quaternion.copy(walkQ[10]); rot(10, 0.18 * Math.cos(2 * Math.PI * (ph - 0.86)), 0, 1, 0); }   // hartiat kiertyvät lantiota vastaan
@@ -1277,7 +1293,7 @@ export class Player {
     rp.skP = Math.min(1, Math.max(0, (rp.skP || 0) + (this.nyl?.job?.phase === 'work' ? dt / 0.85 : -dt / 0.7)));
     rp.skW = rp.skP * rp.skP * (3 - 2 * rp.skP);
     const skn = rp.skW > 0.001 && this.nyl?.last ? this.nyl.dims(this) : null;
-    const lean = 0.05 * run + (skn ? skn.lean * rp.skW : 0) + sLean * (rp.sneakW || 0) + (rp.accL || 0) * 0.45 + THREE.MathUtils.clamp(-this.vel.y * 0.012, -0.07, 0.07) * (this.swimming || this.fallMode ? 0 : rp.airW || 0);
+    const lean = 0.075 * run + (skn ? skn.lean * rp.skW : 0) + sLean * (rp.sneakW || 0) + (rp.accL || 0) * 0.45 + THREE.MathUtils.clamp(-this.vel.y * 0.012, -0.07, 0.07) * (this.swimming || this.fallMode ? 0 : rp.airW || 0);
     const dryPitch = m.inner.rotation.x + (lean - m.inner.rotation.x) * Math.min(1, dt * 8);
     m.inner.rotation.x = SB ? THREE.MathUtils.lerp(dryPitch, SB.pitch, rp.swimW) : dryPitch;
     rp.sneakW = (rp.sneakW || 0) + ((this.sneak && !this.swimming ? 1 : 0) - (rp.sneakW || 0)) * Math.min(1, dt * 7);
@@ -1516,11 +1532,12 @@ export class Player {
     // Raatajan asento: selkä kumarassa eteenpäin, kaula ja pää kompensoivat (katse eteen)
     m.root.updateMatrixWorld(true);
     if (rp.sp2) {
-      rotateBoneAboutSide(rp.sp2, m.root, 0.09 + 0.24 * rw + 0.14 * (rp.sneakW || 0) + (rp.accL || 0) * 0.55);   // hiipiessä vyötäröltä eteen
+      rotateBoneAboutSide(rp.sp2, m.root, 0.09 - 0.02 * rw + 0.14 * (rp.sneakW || 0) + (rp.accL || 0) * 0.55);   // hiipiessä vyötäröltä eteen
       rotateBoneAboutSide(rp.sp2, m.root, 0.045 * sway * walkW * (1 - 0.6 * run) + (rp.turnL || 0) * 0.6, 0, 0, 1); rp.sp2.updateMatrixWorld(true);
     }
     // askeleen isku tuntuu ylävartalossa hieman jäljessä
-    if (rp.sp3) { rotateBoneAboutSide(rp.sp3, m.root, 0.07 + 0.1 * rw - 0.022 * breath * idle - 0.028 * Math.cos(4 * Math.PI * (rp.runPhase - 0.49)) * rk); rp.sp3.updateMatrixWorld(true); }
+    if (rp.sp3) { rotateBoneAboutSide(rp.sp3, m.root, 0.07 - 0.05 * rw - 0.022 * breath * idle - 0.028 * Math.cos(4 * Math.PI * (rp.runPhase - 0.49)) * rk); rp.sp3.updateMatrixWorld(true); }
+    if (rp.head && rw > 0.01) { rotateBoneAboutSide(rp.neck, m.root, 0.06 * rw); rp.neck.updateMatrixWorld(true); rotateBoneAboutSide(rp.head, m.root, 0.11 * rw); rp.head.updateMatrixWorld(true); }   // katse eteen, kun selkä on suorana
     if (rp.shL) { rotateBoneAboutSide(rp.shL, m.root, 0.03 * breath * idle, 0, 0, 1); rp.shL.updateMatrixWorld(true); }
     if (rp.shR) { rotateBoneAboutSide(rp.shR, m.root, -0.03 * breath * idle, 0, 0, 1); rp.shR.updateMatrixWorld(true); }
     // Joutilaana: katse harhailee (pienet nopeat siirtymät ja hento pään keinunta), välillä hahmo vilkuilee
@@ -1841,11 +1858,7 @@ export class Player {
     if (rp.tools) for (const k in rp.tools) rp.tools[k].visible = k === held && !this.swimming;
     // kilpi kädessä tai selässä
     if (this.shieldBack && !rp.shieldB?.[this.shieldK] && bones(rp)) {
-      const back = rp.sp3 || rp.sp2, b = SHIELD_MODELS[this.shieldK](), puu = this.shieldK === 'puukilpi'; m.root.updateMatrixWorld(true);   // selässä: etupuoli taaksepäin, hieman vinossa
-      const q = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), this.facing + Math.PI), s = back.getWorldScale(new THREE.Vector3()).x;
-      b.quaternion.copy(back.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(q)).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.1, 0, puu ? 0.35 : 0.1)));
-      const g = rp.fHead.getWorldPosition(new THREE.Vector3()); g.y -= 0.36; const gd = puu ? 0.181 : 0.174; g.x -= Math.sin(this.facing) * gd; g.z -= Math.cos(this.facing) * gd;
-      b.scale.setScalar(1 / s); b.position.copy(back.worldToLocal(g)); back.add(b); (rp.shieldB ||= {})[this.shieldK] = b;
+      (rp.shieldB ||= {})[this.shieldK] = selkaan(rp, SHIELD_MODELS[this.shieldK](), this.shieldK === 'puukilpi' ? 0.35 : 0.1);
     }
     // kilpi kummallekin kädelle erikseen
     const kds = [this.shieldUp && this.shieldK + this.shieldSd, this.shield2 && this.shield2 + 1];

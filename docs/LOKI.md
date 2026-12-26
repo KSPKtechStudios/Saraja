@@ -2,6 +2,10 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
+## 2026-12-26 — Juoksun ryhti ja kilpi selässä (julkaisematta, ohje 505 ja 506)
+- **Juoksu** (`player.js`): yläselkä nojasi 30-36° ja alaselkä 11-14°, joten selkä kaareutui. Nyt luvut ovat 8-14° ja 5-8°, ja nojaus tulee koko vartalosta. Pää ja kyynärpäät säädettiin samaan ryhtiin.
+- **Kilpi selässä** (`selkaan`): vanha paikka oli mitattu edellisen ukon päästä, joten kilpi jäi uuden selän sisään. Nyt paikka lasketaan mallin selän pinnasta ja kaltevuudesta, joten se täsmää myös, jos malli vaihtuu.
+
 ## 2026-12-26 — Reidet ja eleet (julkaisematta, ohje 503 ja 504)
 - **Reidet** (`tools/pelaaja/reidet.py`, tee.py ajaa sen viimeisenä): sisäreidet ulottuivat 5 cm keskiviivan yli toistensa sisään, ja boksereiden alta poistettu iho jätti reiden auki. Sisäsivu siirretään omalle puolelleen, ja reisi jatkuu umpinaisena boksereiden sisälle. Myös vartalon alapää suljettiin. Uudet pisteet saavat boksereiden painot, joten ne eivät tule kankaan läpi.
 - **Eleet** (`ilme.js`): katseella on yksi kohde, johon silmät kääntyvät heti ja pää perässä. Vapaa katselu lähtee edellisestä kohteesta. Seuraaminen kestää 6-14 s ja ihmettely 4-8 s. Niiskutus on yksi tai kaksi 0,55 s:n nyrpistystä ilman pään, kulmien tai luomien liikettä.

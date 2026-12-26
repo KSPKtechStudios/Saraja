@@ -5,8 +5,10 @@ Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytä
 ## [Julkaisematon]
 ### Muutettu
 - **Hahmo-näkymä:** ukko niiskuttaa rauhallisemmin, ja vain nenä liikkuu. Kursoria se seuraa pidempään ja jatkaa sen jälkeen katselua eikä jää tuijottamaan eteensä.
+- **Juoksu:** selkä pysyy suorempana ja ukko nojaa vain vähän eteenpäin.
 ### Korjattu
 - Ukon reidet eivät mene toistensa sisään, eikä boksereiden lahkeesta näe tyhjään.
+- Selässä kannettu kilpi ei uppoa selän sisään.
 
 ## [0.116.0] — 2026-12-26
 ### Muutettu
