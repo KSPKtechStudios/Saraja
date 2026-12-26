@@ -6,6 +6,7 @@ import { Lista } from './valikko/lista.js';
 import { PixelHud, HOTBAR_N } from './hud.js';
 import { InvUI } from './invui.js';
 import { AsetusUI } from './asetusui.js';
+import { UlkoUI } from './ulkoui.js';
 import { onAsetus } from './asetukset.js';
 import { tayta } from './nappaimet.js';
 import { linjaan } from './menu.js';
@@ -25,7 +26,7 @@ export class UI {
     this.lastT = performance.now();
     this.$('pause').onclick = (e) => { if (!e.target.closest('.palsta')) game.resume(); };   // napsautus pelin päälle jatkaa
     this.runeTimer = null;
-    this.asetukset = new AsetusUI(game);
+    this.asetukset = new AsetusUI(game); this.hahmo = new UlkoUI(game);
     onAsetus((k) => { if (!k || k === 'napit') this.hintKey = null; });   // vihjeet uusilla näppäimillä
   }
 
@@ -53,8 +54,8 @@ export class UI {
   showPause(v) {
     const p = this.$('pause'), g = this.g; if (v === !p.classList.contains('hidden')) return;
     p.classList.toggle('hidden', !v); this.tauko?.pois(); this.tauko = null; if (!v) return;
-    this.tauko = new Lista({ nimi: 'Tauko', alku: 'jatka', esc: null, aani: g.menu.aani, paalla: () => g.state === 'play' && !this.asetukset.auki, kohdat: [
-      { id: 'jatka', nimi: 'Jatka', aja: () => g.resume() }, { id: 'asetukset', nimi: 'Asetukset', aja: () => this.toggleSettings(true) },
+    this.tauko = new Lista({ nimi: 'Tauko', alku: 'jatka', esc: null, aani: g.menu.aani, paalla: () => g.state === 'play' && !this.asetukset.auki && !this.hahmo.auki, kohdat: [
+      { id: 'jatka', nimi: 'Jatka', aja: () => g.resume() }, { id: 'hahmo', nimi: 'Hahmo', aja: () => this.hahmo.avaa() }, { id: 'asetukset', nimi: 'Asetukset', aja: () => this.toggleSettings(true) },
       { id: 'valikko', nimi: 'Päävalikkoon', aja: () => g.valikkoon() } ] });
     linjaan(p.querySelector('h2')); p.querySelector('.sisus').append(this.tauko.el); this.tauko.kohdista();
   }

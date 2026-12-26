@@ -259,6 +259,16 @@
   #map .macts { display:flex; gap:calc(var(--v) * 12); padding-bottom:calc(var(--v) * 12); } #map .macts .rivi:first-child { margin-right:auto; }
   body.touch #map .keys { display:none; }
 
+  /* Hahmo-näkymä (ulkoui.js): hahmo keskellä, tukat vasemmalla ja parrat oikealla */
+  #hahmo { z-index:34; background:radial-gradient(56% 78% at 50% 53%, #4a3e34, #2a231e 42%, #110e0d 90%); } #hahmo.esiin { animation:mapIn .16s ease-out; }
+  #hahmo .nayttamo { position:absolute; inset:0; width:100%; height:100%; image-rendering:auto; cursor:grab; } #hahmo.grab .nayttamo { cursor:grabbing; }
+  #hahmo .otsake { position:absolute; left:0; right:0; top:calc(var(--v) * 44); text-align:center; pointer-events:none; } #hahmo h2 { font-size:calc(var(--v) * 58); line-height:1.1; }
+  #hahmo > .ali { gap:calc(var(--v) * 44); } #hahmo .osa { box-sizing:border-box; isolation:isolate; } #hahmo .kuvat { display:grid; grid-template-columns:repeat(4, 1fr); gap:calc(var(--u) * 1); }
+  #hahmo .kolo { width:auto; height:auto; aspect-ratio:1; cursor:pointer; } #hahmo .kolo canvas { width:100%; height:100%; display:block; }
+  #hahmo .ots ~ .ots, #hahmo .kaksi { margin-top:calc(var(--v) * 26); } #hahmo .kaksi { display:grid; grid-template-columns:1fr 1fr; gap:calc(var(--u) * 7); } #hahmo .kaksi .ots { margin-top:0; }
+  #hahmo .savyt { display:flex; gap:calc(var(--u) * 1); } #hahmo .savy { flex:1; height:calc(var(--u) * 11.6); cursor:pointer; background:linear-gradient(90deg, var(--s0) 33%, var(--s) 0 66%, var(--s2) 0); box-shadow:inset 0 0 0 var(--px) rgba(0,0,0,.45); position:relative; }
+  #hahmo .savy:hover { box-shadow:inset 0 0 0 var(--px) rgba(241,234,221,.55); } #hahmo .savy.on { box-shadow:inset 0 0 0 calc(var(--px) * 2) var(--hiillos), inset 0 0 0 calc(var(--px) * 3) rgba(12,9,8,.8); }
+  #hahmo :is(.kolo, .savy):focus-visible { outline:var(--px) solid var(--luu); outline-offset:0; }
   /* Esineen tarkastelu (tutki.js): malli keskellä koko ruudulla, paneelit sivuilla sisältönsä korkuisina */
   #tutki { z-index:34; background:radial-gradient(56% 78% at 50% 53%, #4a3e34, #2a231e 42%, #110e0d 90%); } #tutki.esiin { animation:mapIn .16s ease-out; }
   #tutki .nayttamo { position:absolute; inset:0; width:100%; height:100%; image-rendering:auto; cursor:grab; } #tutki.grab .nayttamo { cursor:grabbing; }

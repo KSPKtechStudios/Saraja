@@ -1,6 +1,7 @@
 // Kasvillisuuden ja kivien mallit. Mallit ovat low-poly-geometriaa, jossa on pikseliset tekstuurit,
 // pehmeät (lehvästöillä pallomaiset) normaalit sekä verteksiväri sävyvaihtelua varten.
 // Puut koostuvat kahdesta ryhmästä: 0 = runko, 1 = lehvästö (eri materiaalit).
+import { alustaHahmo } from './ulkonako.js';
 import * as THREE from 'three';
 import { mergeVertices, mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { hash2, makeRng } from './noise.js';
@@ -230,6 +231,7 @@ export async function loadTreeModels() {
       o.material = new THREE.MeshPhongMaterial({ map, specular: 0x000000, shininess: 38 });
       mats.push(o.material);
       if (o.isSkinnedMesh) smoothShoulderWeights(o);
+      alustaHahmo(o, mats);   // vanha pää pois, tilalle vaihdettava pää, tukka ja parta (ulkonako.js)
     });
     // Animaation ensimmäinen ruutu on riggauksen T-asento (ei kävelyä): leikataan pois, muuten hahmo välähtää T-asennossa
     const full = g.animations[0];

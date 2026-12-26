@@ -613,3 +613,9 @@ Kuu on kalevalainen tulkinta: kultainen tai hopeinen, "kumottava" elävä kiekko
 
 ## Unet (ohje 492, MYÖHEMMIN)
 Nukkuessa on 7 sekuntia pimeää, jonka aikana nurkassa pyörii hannunvaakuna. Siihen voi myöhemmin tulla unia: esimerkiksi vilaus valkoisesta porosta ja suunnasta, josta sen löytää.
+
+## Hahmon ulkonäkö (ohje 495)
+- Ulkonäkö vaihdetaan päävalikosta tai tauolta milloin vain, eikä se maksa mitään tai vaikuta peliin. Valinta on pelaajan, ei tarinan.
+- Ihonsävyt ovat vaalean eri sävyjä, kuten käyttäjä toivoi. Oletus on lähellä entistä hahmoa: taakse kammattu ruskea tukka ja täysparta.
+- Tukka, parta ja pää ovat erillisiä malleja samassa luurangossa. Uusi malli lisätään `hiukset.js`:n tai `parrat.js`:n `MALLIT`-listaan ja `ulkonako.js`:n valintoihin; näkymä piirtää pikkukuvan itse.
+- Sama rakenne sopii myöhemmin vaatteille (oma verkko samaan luurankoon).

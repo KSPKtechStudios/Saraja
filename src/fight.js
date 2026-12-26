@@ -277,7 +277,7 @@ function shoulderSkin(rp) {
   if (rp.olka) return rp.olka;
   const out = [], v = new THREE.Vector3(), S = rp.runBones[8].getWorldPosition(new THREE.Vector3());
   rp.model.traverse((m) => {
-    if (!m.isSkinnedMesh) return;
+    if (!m.isSkinnedMesh || m.name === 'tukka' || m.name === 'parta') return;
     const { skinIndex: SI, skinWeight: SW, position } = m.geometry.attributes;
     for (let i = 0; i < position.count; i++) {
       m.getVertexPosition(i, v).applyMatrix4(m.matrixWorld);

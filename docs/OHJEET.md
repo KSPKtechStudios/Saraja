@@ -912,3 +912,4 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
 492. "Voisko kestää vaikka se itse nukkuminen vaikka 7sel ja olis se latausruudun pyörivä hannunvaakuna lataamassa siellä nurkassa, myöhemmin siihen voisi implementata jotaki unia"
 493. "Keskellä voi vaikka lukea jotaki että "nukutaan yön yli..." ja vois olla useampia variantteja et mitä voi lukia"
 494. "joo julkaise 0.114.1" = versio 0.114.1
+495. "Olisko sitkuule vaa semmonen homma, että tuota niinni hahmon kustomointi. Miten se sit on, et onko se kustomoitavissa valikosta vaikka koko ajan. Eli eri tukat, parrat, ihonväriä tms (jotka toki on luonnollisesti suomessa vaan vaalean eri sävyjä koska emme ole woke) mutta tosiaan joo täähän on siinä mielessä vähä kovempi savotta et sun pitää tehä tukka -ja parta mallit erikseen ja ottaa tolta nykyiseltä hahmolta se pois ja tehä sille sellane kalju naama jossa vaan siiliksi leikattu tukka"

@@ -114,6 +114,7 @@ export class Menu {
     return { nimi: 'Päävalikko', alku: this.muisti || (t ? 'jatka' : 'uusi'), pieni: this.versio, lista: [
       ...(t ? [{ id: 'jatka', nimi: 'Jatka matkaa', ala: t, aja: () => this.lahde(true) }] : []),
       { id: 'uusi', nimi: 'Uusi tarina', aja: M('uusi') },
+      { id: 'hahmo', nimi: 'Hahmo', aja: () => this.g.ui.hahmo.avaa() },
       { id: 'saavutukset', nimi: 'Saavutukset', aja: M('saavutukset') },
       { id: 'uutiset', nimi: 'Uutiset', aja: () => { this.sivulla = 0; this.avaa('uutiset'); } },
       { id: 'asetukset', nimi: 'Asetukset', aja: () => this.g.ui.toggleSettings(true) },

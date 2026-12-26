@@ -2,6 +2,13 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
+## [Julkaisematon]
+### Lisätty
+- **Hahmo:** päävalikossa ja tauolla on uusi kohta, josta hahmon ulkonäön voi vaihtaa milloin vain. Valittavana on 12 tukkaa, 12 partaa, 9 hiusten väriä, 5 ihonsävyä ja 5 silmien väriä. Hahmoa voi pyörittää ja katsoa läheltä tai kokonaan, ja sen voi myös arpoa. Valinta näkyy heti pelissä ja säilyy.
+### Muutettu
+- **Pelaajan pää** on tehty uudestaan. Tukka ja parta ovat omia mallejaan, ja alla on oikea leuka, suu ja silmät.
+- **Virhe korjattu:** hahmon kengissä ei ole enää paljasta kantapäätä, ja kaulan ja hartioiden iho on tasavärinen.
+
 ## [0.114.1] — 2026-12-26
 ### Muutettu
 - **Puut, rungot ja kannot** kestävät enemmän iskuja. Kannon kesto riippuu sen paksuudesta, eikä kvartsikirves enää hajota sitä yhdellä iskulla.

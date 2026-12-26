@@ -2,6 +2,14 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
+## 2026-12-26 — Hahmon ulkonäkö (julkaisematta, ohje 495)
+- **Pää (`src/paa.js`):** skannatun mallin parran alla ei ollut käyttökelpoisia kasvoja, joten pää on kokonaan uusi, koodilla veistetty (noin 2400 kolmiota). `leikkaaPaa` poistaa vanhan pään vartalosta, ja uusi pää ommellaan kaula-aukon reunaan. Silmämunat ja luomet ovat samoissa luissa kuin ennen, joten räpäytys ja uni toimivat. `maalaa` piirtää 256 x 256 kuvan (iho, kulmakarvat, siili, sänki, hiuspohja, silmät).
+- **Iho:** `siistiIho` tasoittaa skannatun vartalon ihosävyt ja kerää ihopikselit maskiin, joten sävy vaihtuu housuihin ja kenkiin koskematta. Kengän paljas kantapää on nyt nahkaa.
+- **Tukat ja parrat:** `src/hiukset.js` ja `src/parrat.js`. Kiehkurat ovat limittäisiä suikaleita, joiden reunat uppoavat pinnan alle. Yhteinen 64 x 64 kuva viidestä sävystä, verteksiväri tummentaa tyven. Pitkien hiusten alaosa painottuu kaulaan ja selkärankaan.
+- **`src/ulkonako.js`:** valinnat (`saraja-hahmo`, yhteinen kaikille tarinoille), tekstuurit ja `pueHahmo`, joka lisää pään, tukan ja parran samaan luurankoon. `valitse` vaihtaa kaiken heti. Irtopää (`cutHead`) saa hiuksensa mukaan, ja ruumiilta ne piilotetaan.
+- **`src/ulkoui.js`:** näkymä avataan päävalikosta ja tauolta. Oma piirtäjä, pikkukuvat oikeista malleista valitulla värillä, nuolinäppäimet ja Esc. Peliä ei piirretä sen takana.
+- `shoulderSkin` (fight.js) ohittaa tukan ja parran, etteivät ne vaikuta olalla kannettavan nuijan asentoon.
+
 ## 2026-12-26 — Nukkuminen makuulla (v0.114.1, ohje 491)
 - `uni.js`: vaiheet mene, laske, uni, heraa, nouse. `lepoAsento` rakentaa asennon laverin omassa suunnassa (s = 0 seisoo, 1 istuu, 2 makaa), player.js `lepoTick` vie sen luihin. Muu animaatio seisoo sen ajan, ja ylös noustessa siihen palataan `getup`-sekoituksella.
 - Pimeä kestää 7 s (`PIMEA`, ohje 492). Latausruudun hannunvaakuna on nyt `vaakuna.js`:ssä, jota latausruutu ja uni käyttävät.

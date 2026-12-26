@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { WATER_LEVEL, WORLD_RADIUS, smooth } from './terrain.js';
 import { PLAYER_TEX } from './textures.js';
 import { playerModel, playerRP } from './models.js';
+import { pueHahmo, paaIrti, irtoPaa } from './ulkonako.js';
 import { wetU, wetify } from './wet.js';
 import { HP_REGEN } from './food.js';
 import { swimBody, swimLimbs, swimSurge, swimDepth, wipeFace } from './swim.js';
@@ -132,8 +133,8 @@ function buildBlenderModel() {
 }
 
 // Fotoskannattu hahmo: luurankoanimaatio (kävely) + proseduraalinen kirveen isku luiden päälle
-function buildRPModel() {
-  const model = SkeletonUtils.clone(playerRP.scene);
+export function buildRPModel(mats) {
+  const model = SkeletonUtils.clone(playerRP.scene), ulko = pueHahmo(model, mats);
   model.scale.setScalar(1.07);   // pidempi, noin 1,98 m
   model.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; } });
   const bone = (suffix) => { let f = null; model.traverse((o) => { if (o.isBone && o.name.endsWith(suffix)) f = o; }); return f; };
@@ -237,7 +238,7 @@ function buildRPModel() {
   model.position.y = -0.9;
   inner.add(model);
   root.add(inner);
-  return { root, inner, rp: { model, swRig, mixer, action, dur, idleT, upR: bone('_upperarm_r'), loR: bone('_lowerarm_r'), head: bone('_head'),
+  return { root, inner, rp: { model, ulko, swRig, mixer, action, dur, idleT, upR: bone('_upperarm_r'), loR: bone('_lowerarm_r'), head: bone('_head'),
     upL: bone('_upperarm_l'), sp2: bone('_spine_02'), sp3: bone('_spine_03'), neck: bone('_neck'),
     shL: bone('_shoulder_l'), shR: bone('_shoulder_r'), eyeL: bone('_eye_l'), eyeR: bone('_eye_r'), lidL: bone('_eyelid_l'), lidR: bone('_eyelid_r'), loL: bone('_lowerarm_l'), footR: bone('_foot_r'), legs, legBind, legMean, legKind, arms, armMean,
     hip, hipMean, leg: legDims, idleW: 1, runW: 0, all, idleQ, idleHip, runBones, runBase, runPhase: 0, walkRate: 0, bounce: 0, look: { yaw: 0, pitch: 0, ty: 0, tp: 0, next: 0 } } };
@@ -549,7 +550,7 @@ export class Player {
     const R = this.rag, m = this.model;
     R.detachHead();
     // irtopää: kopio hahmosta, josta näkyy vain pää (muut luut kutistettu pisteeksi), pään luu suoraan kopion juureen
-    const c = SkeletonUtils.clone(m.rp.model);
+    const c = SkeletonUtils.clone(m.rp.model); irtoPaa(c); paaIrti(m.rp.ulko, true);
     let head = null, top = null;
     c.traverse((o) => { if (o.isBone && /_head$/.test(o.name)) head = o; if (o.isBone && !top) top = o; });
     if (!head || !top) return;
@@ -571,7 +572,7 @@ export class Player {
     this.fallMode = 0; this.jumped = false; this.vel.set(0, 0, 0);
     m.inner.rotation.set(0, 0, 0); m.inner.position.y = 0.9;
     if (this.tinted) { for (const [mt, col] of this.tinted) mt.color.copy(col); this.tinted = null; }
-    this.headObj = null; this.splatted = false;
+    this.headObj = null; this.splatted = false; paaIrti(rp.ulko, false);
     if (!getUp) { R.restore(); this.getup = null; return; }
     // Ylösnousu: hahmo kääntyy niin, että nousu on lyhin kierto makuuasennosta pystyyn (selältä noustaan jalkojen
     // suuntaan, mahalta pään suuntaan); asento liukuu ragdollin asennosta kyykyn kautta seisomaan.

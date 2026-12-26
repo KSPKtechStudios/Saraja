@@ -1609,6 +1609,7 @@ class Game {
       if (e.t <= 0) { this.scene.remove(e.obj); e.obj.geometry.dispose(); this.effects.splice(i, 1); }
     }
     this.post.focus = this.curDist;
+    if (this.ui.hahmo?.auki && this.ui.hahmo.t > 0.25) { if (this.state !== 'menu') this.sfx.setMuffle(true); inp.endFrame(); return; }   // Hahmo-näkymä peittää koko ruudun
     // päävalikko: maailma latautuu taustalla, ja ruudulle piirtyy valikon elävä kuva
     if (this.valikossa || (this.state === 'menu' && this.bootFrames > 4)) { if (this.valikossa && !(this.bootFrames === -1 && window.sarajaSplash?.soi)) this.menu.piirra(dt, rawDt); inp.endFrame(); return; }
     if (this.state === 'intro' && this.introCover) { inp.endFrame(); return; }   // video peittää: ei piirretä
