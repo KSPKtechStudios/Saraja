@@ -915,3 +915,4 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
 495. "Olisko sitkuule vaa semmonen homma, että tuota niinni hahmon kustomointi. Miten se sit on, et onko se kustomoitavissa valikosta vaikka koko ajan. Eli eri tukat, parrat, ihonväriä tms (jotka toki on luonnollisesti suomessa vaan vaalean eri sävyjä koska emme ole woke) mutta tosiaan joo täähän on siinä mielessä vähä kovempi savotta et sun pitää tehä tukka -ja parta mallit erikseen ja ottaa tolta nykyiseltä hahmolta se pois ja tehä sille sellane kalju naama jossa vaan siiliksi leikattu tukka"
 496. "Toi pää on suht ruma ni pystytkö antaa mulle sen alkuperäse characterin mallin ni aloitan kokonaan uudes chätis sen muokkaamisen"
 497. "julkaise niin testailen" = versio 0.115.0
+498. "Voisiko ku puuta kaadetaan ni ku näkyy sinne puun sisälle ni se vois olla kyl vähäse laadukkaamman näköistä"

@@ -2,6 +2,11 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
+## 2026-12-26 — Puun sisus (julkaisematta, ohje 498)
+- **`src/sisapuu.js`:** poikkileikkaus lajeittain (havu, koivu, leppä, kelo) ja pitkittäiset syyt. Kuvan koko tulee rungon paksuudesta (84 px/m). Poikkileikkaus heijastetaan rungon suunnassa, joten renkaat osuvat kohdakkain kaikilla pinnoilla.
+- **`puumalli.js`:** varsinainen lovi on viisi kiilaa (`kiilat`). Leikkauspinnat lasketaan ehjästä rungosta ja muut kiilat leikkaavat ne (`lohko`), joten kannen pinta ei enää peitä loven aukkoa. Sälöt vain murtuneelle puolelle.
+- Tallennuksen muoto ei muuttunut. Isku noin 6-20 ms testikoneella.
+
 ## 2026-12-26 — Hahmon ulkonäkö (v0.115.0, ohje 495)
 - **Pää (`src/paa.js`):** skannatun mallin parran alla ei ollut käyttökelpoisia kasvoja, joten pää on kokonaan uusi, koodilla veistetty (noin 2400 kolmiota). `leikkaaPaa` poistaa vanhan pään vartalosta, ja uusi pää ommellaan kaula-aukon reunaan. Silmämunat ja luomet ovat samoissa luissa kuin ennen, joten räpäytys ja uni toimivat. `maalaa` piirtää 256 x 256 kuvan (iho, kulmakarvat, siili, sänki, hiuspohja, silmät).
 - **Iho:** `siistiIho` tasoittaa skannatun vartalon ihosävyt ja kerää ihopikselit maskiin, joten sävy vaihtuu housuihin ja kenkiin koskematta. Kengän paljas kantapää on nyt nahkaa.

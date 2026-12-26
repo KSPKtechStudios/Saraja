@@ -5,7 +5,7 @@ import { TYPES, CHUNK } from './world.js';
 import { Puumalli } from './puumalli.js';
 import { hash2 } from './noise.js';
 import { windState } from './materials.js';
-import { kartta } from './puutavara.js';
+import { sisapuu } from './sisapuu.js';
 
 const G = 9.8, DT = 1 / 120, RUNKOJA = 30, KANTOJA = 150, NAKYY = 170, NAKYY_KANTO = 80;
 const YLOS = new THREE.Vector3(0, 1, 0), X = new THREE.Vector3(1, 0, 0), PYSTY = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), Math.PI / 2);   // rungon oma x-akseli = puun y
@@ -13,23 +13,19 @@ const ZERO = new THREE.Matrix4().makeScale(0, 0, 0), _m = new THREE.Matrix4(), _
 const rnd = (a, b) => a + Math.random() * (b - a), p2 = (v) => +v.toFixed(2), p3 = (v) => +v.toFixed(3);
 export const kaatuu = (type) => { const d = TYPES[type]; return !!d && (!!d.tree || type === 'taimi' || type === 'pokkelo' || type === 'konkelo'); };
 
-// Tuore hakkuupinta: vaalea puu, jossa näkyvät syyt ja terän porrastama jälki
-let _lastu = null;
-const lastuaine = () => { if (!_lastu) { const C = [[150, 104, 60], [186, 138, 84], [212, 168, 108], [230, 194, 136]]; const t = kartta(32, 32, (put) => { for (let y = 0; y < 32; y++) for (let x = 0; x < 32; x++) { const j = (y + ((x >> 3) % 2) * 3) % 8, k = j === 0 ? 0 : j === 1 ? 3 : (x * 5 + (y >> 3) * 7) % 11 === 0 ? 1 : 2; put(x, y, C[k]); } }).map; t.wrapS = t.wrapT = THREE.RepeatWrapping; _lastu = new THREE.MeshLambertMaterial({ map: t, vertexColors: true }); } return _lastu; };
-
 export class Puunkaato {
   constructor(g) { this.g = g; this.W = g.world; this.scene = g.scene; this.rungot = []; this.kannot = []; this.lovet = new Map(); this.W.lisat = []; this.W.haavat = this.lovet; this.W.kaato = this; this.kuoret = {}; this.t = 0; }
   // ---------- mallit ----------
-  aineet(type, runko) {
+  aineet(type, runko, r) {
     const M = this.W.mats, L = TYPES[type].mats.map((m, i) => (runko && !i ? this.kuoret[m] ||= new THREE.MeshLambertMaterial({ map: M[m].map, vertexColors: true }) : M[m]));   // kaatuneella ilman tyvisammalta, joka seuraisi puun paikkaa
-    return [...L, lastuaine(), M.stumpTop];
+    return [...L, ...sisapuu(type, r)];
   }
   malli(type, s, sy) { return new Puumalli(this.W.geos[TYPES[type].geo], s, sy); }
   verkko(geo, aineet, savy) { const im = new THREE.InstancedMesh(geo, aineet, 1); im.setColorAt(0, savy); im.castShadow = im.receiveShadow = true; this.scene.add(im); return im; }
   pois(im) { this.scene.remove(im); im.geometry.dispose(); im.dispose(); }
 
   // Pieni malliverkko, jolla kaatuneen rungon varjostin valmistuu jo pelin alussa (main.js lammitys)
-  lammitin() { const m = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), lastuaine(), 1); m.geometry.setAttribute('color', new THREE.BufferAttribute(new Float32Array(72).fill(1), 3)); m.setMatrixAt(0, new THREE.Matrix4()); m.setColorAt(0, new THREE.Color(1, 1, 1)); m.castShadow = m.receiveShadow = true; return m; }
+  lammitin() { const m = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), sisapuu('kuusi', 0.2)[1], 1); m.geometry.setAttribute('color', new THREE.BufferAttribute(new Float32Array(72).fill(1), 3)); m.setMatrixAt(0, new THREE.Matrix4()); m.setColorAt(0, new THREE.Color(1, 1, 1)); m.castShadow = m.receiveShadow = true; return m; }
 
   // ---------- pystypuun lovet ----------
   // Puun lohko on (uudelleen) rakennettu: piirretään lovettu puu oman verkkonsa kautta (world.js genChunk)
@@ -42,9 +38,9 @@ export class Puunkaato {
     const it = h.it;
     if (!h.im) {
       const q = new THREE.Quaternion(), p = new THREE.Vector3(), s = new THREE.Vector3(), c = new THREE.Color(1, 1, 1); it.mesh.getMatrixAt(it.index, _m); _m.decompose(p, q, s); if (it.mesh.instanceColor) it.mesh.getColorAt(it.index, c);
-      h.p = p; h.q = q; h.s = s.x; h.sy = s.y; h.c = c; h.M = this.malli(it.type, s.x, s.y); h.mat = _m.clone();
+      h.y ??= it.y - p.y + (it.r < 0.2 ? 0.55 : 0.72); h.p = p; h.q = q; h.s = s.x; h.sy = s.y; h.c = c; h.M = this.malli(it.type, s.x, s.y); h.mat = _m.clone();
       it.mesh.setMatrixAt(it.index, ZERO); it.mesh.instanceMatrix.needsUpdate = true;
-      h.im = this.verkko(new THREE.BufferGeometry(), this.aineet(it.type, false), c); h.im.setMatrixAt(0, h.mat); it.mesh = h.im; it.index = 0;
+      h.im = this.verkko(new THREE.BufferGeometry(), this.aineet(it.type, false, h.M.siivu(h.y).r), c); h.im.setMatrixAt(0, h.mat); it.mesh = h.im; it.index = 0;
     }
     const vanha = h.im.geometry; h.im.geometry = h.M.rakenna({ lovet: h.L, karsi: h.L.length ? [[0, h.y + 1.1]] : [] }); vanha.dispose(); h.im.boundingSphere = null;
   }
@@ -56,7 +52,7 @@ export class Puunkaato {
     if (it.type === 'kaatokanto') return this.iskuKantoon(it, teho, p);
     const h = this.avaa(it), eka = !h.L.length; if (!h.im) this.piirra(h);
     const dx = p.x - it.x, dz = p.z - it.z, l = Math.hypot(dx, dz) || 1, a = this.kulma(h.q, dx / l, dz / l);
-    h.y ??= (it.y - h.p.y + (it.r < 0.2 ? 0.55 : 0.72)) / 1; h.hp = it.hp; h.sx -= dx / l * teho; h.sz -= dz / l * teho;
+    h.hp = it.hp; h.sx -= dx / l * teho; h.sz -= dz / l * teho;
     this.lovi(h.M, h.L, a, h.y, teho / h.max, 1.45); this.piirra(h);
     if (eka && ['kuusi', 'aarnikuusi', 'taimi'].includes(it.type)) this.g.particles.emit(it.x, it.y + 1.2, it.z, 14, 0x24452a, { speed: 2, up: 1, spread: 1.2, life: 1, grav: -4 });   // alaoksat putoavat
     return _v.set(it.x + dx / l * it.r, h.p.y + h.y, it.z + dz / l * it.r).clone();
@@ -71,7 +67,7 @@ export class Puunkaato {
 
   // ---------- kaatuminen ----------
   kaada(it, saalis, W) {
-    const g = this.g, h = this.avaa(it); if (!h.im) this.piirra(h); h.y ??= it.y - h.p.y + 0.6;
+    const g = this.g, h = this.avaa(it); if (!h.im) this.piirra(h);
     const { type, small } = it, def = TYPES[type], M = h.M, y = h.y, T = this.W.terrain, S = Math.sign;
     // Suunta: iskut työntävät poispäin, mutta puun oma kallistus, rinne ja tuuli ratkaisevat loput
     const ka = hash2(Math.round(it.x * 9), Math.round(it.z * 9), 480) * 6.283, km = hash2(Math.round(it.x * 9), Math.round(it.z * 9), 481) * 1.25, hl = Math.hypot(h.sx, h.sz) || 1, e = 1.5, w = windState.value;
@@ -92,7 +88,7 @@ export class Puunkaato {
   runko(o) {
     const b = { ...o, hereilla: true, lepo: 0, t: 0, osuneet: new Set(), nopeus: 0 }; b.M ||= this.malli(o.type, o.s, o.sy);
     const y0 = b.segs[0].y0, y1 = Math.min(b.segs[b.segs.length - 1].y1, b.M.ylin); b.y0 = y0; b.y1 = y1; b.keski = (y0 + y1) / 2; b.L = y1 - y0;
-    b.im = this.verkko(new THREE.BufferGeometry(), this.aineet(b.type, true), b.c); this.muotoile(b);
+    b.im = this.verkko(new THREE.BufferGeometry(), this.aineet(b.type, true, b.M.siivu(y0 + 0.05).r), b.c); this.muotoile(b);
     const n = Math.max(3, Math.min(9, Math.round(b.L / 1.1) + 1)); b.S = []; b.R = []; b.m = []; b.P = []; b.V = [];
     const a = X.clone().applyQuaternion(b.q); let mm = 0, ms = 0;
     for (let i = 0; i < n; i++) { const y = y0 + b.L * (i + 0.02) / (n - 0.96), r = b.M.siivu(Math.min(y, y1 - 0.05)).r, m = r * r + 0.004; b.S.push(y - b.keski); b.R.push(r + (b.lehtia && i > n * 0.3 ? 0.06 + r * 0.7 : 0)); b.m.push(m); mm += m; ms += m * (y - b.keski); }
@@ -197,7 +193,7 @@ export class Puunkaato {
   }
   piirraKanto(k) {
     const M = this.malli(k.type, k.s, k.sy), geo = M.rakenna({ lovet: k.lovet, y1: k.y, salot1: true, karsi: [[0, 1e9]] }); if (k.im) this.pois(k.im);
-    k.im = this.verkko(geo, this.aineet(k.type, false), k.c); k.im.setMatrixAt(0, _m.compose(k.p, k.q, _s.set(k.s, k.sy, k.s)));
+    k.im = this.verkko(geo, this.aineet(k.type, false, M.siivu(k.y).r), k.c); k.im.setMatrixAt(0, _m.compose(k.p, k.q, _s.set(k.s, k.sy, k.s)));
   }
   poistaKanto(k) { if (k.im) this.pois(k.im); k.it.alive = false; this.kannot = this.kannot.filter((q) => q !== k); this.W.lisat = this.W.lisat.filter((q) => q !== k.it); }
   iskuKantoon(it, teho, p) {
