@@ -1,6 +1,7 @@
 // Pelaajahahmo: palikkamalli, animaatiot ja liikkumisen fysiikka.
-import { paaPaino, SELKATUKAT } from './hiukset.js';
-import { U } from './ulkonako.js';
+import { SELKATUKAT } from './hiukset.js';
+import { U, ketjut } from './ulkonako.js';
+import { Karvat } from './karvat.js';
 import { A } from './asetukset.js';
 import { ITEM_MODELS } from './itemmodels.js';
 import * as THREE from 'three';
@@ -601,7 +602,7 @@ export class Player {
     c.position.set(0, 0, 0); c.updateMatrixWorld(true);
     c.add(head);   // irti kaulasta
     top.scale.setScalar(1e-4);
-    c.traverse((o) => { if (o.isMesh) { o.frustumCulled = false; o.castShadow = true; if (o.name === 'tukka') paaPaino(o); } });
+    c.traverse((o) => { if (o.isMesh) { o.frustumCulled = false; o.castShadow = true; } });
     // luun todellinen maailmamittakaava (riggauksen armatuurilla on oma mittakaavansa)
     const ws = R.byName.head.bone.getWorldScale(new THREE.Vector3()).x;
     this.headObj = { root: c, bone: head, top, s: ws, t0: R.t };
@@ -792,6 +793,8 @@ export class Player {
   // suunta kameran suhteen: [oikealle, eteen]
   sivu(x, z, game) { const s = Math.sin(game.camYaw || 0), c = Math.cos(game.camYaw || 0); return [x * c - z * s, -x * s - z * c]; }
 
+  // Tukan ja parran liike, kun koko vartalon asento on valmis. Irti lyödyn pään hiukset jäävät siihen asentoon, jossa ne olivat.
+  karvat(dt) { const m = this.model; if (!m.rp || this.headObj) return; (m.karvat ||= new Karvat(m.rp.model)).askel(dt, ketjut); }
   update(dt, input, camYaw, game) {
     const T = this.world.ground;
     const pos = this.pos, vel = this.vel;

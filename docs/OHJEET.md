@@ -926,3 +926,5 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
 506. (kuva kilvestä, josta näkyy vain reuna) "ei onneks kauheesti bugeja nyt löydy, hyvää työtä oot tehny. Kilpi tosin nyt ei asetu oikeen seilkää"
 507. "nyt kustomointi; värejä on ensinn'kin liikaa, mietis nyt. ei punapäitä ole suomessa. Sitte teet nii et ne parrat j aeri tukkatyylit, pääasiassa pitkiä tai jos lyhyempiä ni huonosti puukolla trimmattujahan ne ovat tuohon aikoihin olleet"
 508. "ja btw näkeeks mun vanhat silmäni oikeen että se pelaaja ei enää putsaa kädelläsä sitä naamaa vedestä kun tulee sieltä uimasta"
+509. "noitten pienien puuntaimien ei tarvi edes kaatua hakatessa, ne voi vaan kadota"
+510. "btw nuo pitkät tukat ja parrathan tarvihtoo fysikkat!"

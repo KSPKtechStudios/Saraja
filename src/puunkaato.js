@@ -11,7 +11,7 @@ const G = 9.8, DT = 1 / 120, RUNKOJA = 30, KANTOJA = 150, NAKYY = 170, NAKYY_KAN
 const YLOS = new THREE.Vector3(0, 1, 0), X = new THREE.Vector3(1, 0, 0), PYSTY = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), Math.PI / 2);   // rungon oma x-akseli = puun y
 const ZERO = new THREE.Matrix4().makeScale(0, 0, 0), _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _s = new THREE.Vector3(), _v = new THREE.Vector3(), YKSI = new THREE.Vector3(1, 1, 1);
 const rnd = (a, b) => a + Math.random() * (b - a), p2 = (v) => +v.toFixed(2), p3 = (v) => +v.toFixed(3);
-export const kaatuu = (type) => { const d = TYPES[type]; return !!d && (!!d.tree || type === 'taimi' || type === 'pokkelo' || type === 'konkelo'); };
+export const kaatuu = (type) => { const d = TYPES[type]; return !!d && (!!d.tree || type === 'pokkelo' || type === 'konkelo'); };
 
 export class Puunkaato {
   constructor(g) { this.g = g; this.W = g.world; this.scene = g.scene; this.rungot = []; this.kannot = []; this.lovet = new Map(); this.W.lisat = []; this.W.haavat = this.lovet; this.W.kaato = this; this.kuoret = {}; this.t = 0; }
@@ -44,6 +44,8 @@ export class Puunkaato {
     }
     const vanha = h.im.geometry; h.im.geometry = h.M.rakenna({ lovet: h.L, karsi: h.L.length ? [[0, h.y + 1.1]] : [] }); vanha.dispose(); h.im.boundingSphere = null;
   }
+  // lovettu puu poistettiin kaatumatta
+  unohda(it) { const h = this.lovet.get(it.id); if (!h) return; if (h.im) this.pois(h.im); this.lovet.delete(it.id); }
   // suunta puun omassa avaruudessa (rad) maailman suunnasta (x, z)
   kulma(q, x, z) { _v.set(x, 0, z).applyQuaternion(_q.copy(q).invert()); return Math.atan2(_v.z, _v.x); }
   // Kirveen osuma: teho = iskun osuus, p = lyöjän paikka

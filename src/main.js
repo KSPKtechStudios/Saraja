@@ -741,6 +741,7 @@ class Game {
       if (def.birch) saa('tuohi', 1 + (Math.random() < 0.5 ? 1 : 0));
       else if (def.tree && ['kuusi', 'manty', 'honka', 'aarnikuusi', 'suomanty'].includes(best.type) && Math.random() < 0.55) saa('pihka', 1);
       if (kaato) { this.kaato.kaada(best, got, W); return; }
+      if (best.type === 'taimi') { this.kaato.unohda(best); this.particles.emit(best.x, best.y + 0.9, best.z, 26, 0x24452a, { speed: 2.4, up: 1.6, spread: 0.9, life: 0.9, grav: -5 }); this.particles.emit(best.x, best.y + 0.3, best.z, 6, 0xc9a26b, { speed: 2, up: 2 }); return; }   // taimi katoaa kaatumatta (ohje 509)
       if (def.tree) {
         this.sfx.fell();
         this.particles.emit(best.x, best.y + 4, best.z, 40, TYPES[best.type]?.birch ? 0x74a03c : 0x24452a, { speed: 3, up: 2, spread: 3, life: 1.4, grav: -4 });
@@ -1233,7 +1234,7 @@ class Game {
     document.body.classList.toggle('building', !!hammer);
     document.body.classList.toggle('bow', this.ui.selectedItem() === 'jousi' && !this.invOpen && !this.buildOpen && !this.mapOpen);
     const open = this.invOpen || this.buildOpen || this.mapOpen, ci = open || this.uni.t >= 0 ? NULL_INPUT : inp;
-    p.update(dt, ci, this.camYaw, this);
+    p.update(dt, ci, this.camYaw, this); p.karvat(dt);
     (this.askeleet ||= new Askeleet(this.sfx)).update(dt, p, this.world);
     if (this.dev?.noFoes) { this.hiisi.clearAll(); this.hiisi.spawnT = 1e9; }   // kehittäjätyökalut: ei vihollisia
     else if (this.hiisi.spawnT > 1e8) this.hiisi.spawnT = 3;

@@ -2,8 +2,12 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
+## 2026-12-26 — Tukan ja parran liike, taimet (julkaisematta, ohje 509 ja 510)
+- **Tukan ja parran liike** (`src/karvat.js`): suortuvat seuraavat 1-5 ketjua, joiden luut ovat pään lapsia. Lepomuoto oikaistaan maata kohti, kun pää kallistuu. Latva poikkeaa lepopaikastaan enintään 55 % ketjun pituudesta, joten tukka ei nouse vaakaan. Vartalo on jana rinnasta kaulaan ja pää pallo. Laskenta vie noin 0,02 ms ruudulta. Lyhyillä malleilla ketjuja ei ole.
+- **Taimet**: `kaatuu('taimi')` on nyt epätosi, joten taimi katoaa viimeisestä iskusta ja saalis menee reppuun. Nuoret ja isot puut kaatuvat kuten ennen.
+
 ## 2026-12-26 — Tukat, parrat ja kasvojen pyyhintä (julkaisematta, ohje 507 ja 508)
-- **Tukat ja parrat** (`src/hiukset.js`): samat suortuvasarakkeet kuin mallin omassa tukassa, laskettuna pelissä pään ja hartioiden pinnasta. Tiedostoon ei siis tullut uusia malleja. Tukka ja parta ovat yksi verkko, joka vaihdetaan mallin tukan paikalle, joten peli, reppu, irtopää ja Hahmo-näkymä muuttuvat yhdessä. Pään alapuolella painot siirtyvät kaulaan ja rintakehään.
+- **Tukat ja parrat** (`src/hiukset.js`): samat suortuvasarakkeet kuin mallin omassa tukassa, laskettuna pelissä pään ja hartioiden pinnasta. Tiedostoon ei siis tullut uusia malleja. Tukka ja parta ovat yksi verkko, joka vaihdetaan mallin tukan paikalle, joten peli, reppu, irtopää ja Hahmo-näkymä muuttuvat yhdessä. Pään alapuolella painot siirtyvät heiluville ketjuille.
 - **Värit** (`ulkonako.js`): hiukset 9 -> 4, iho 5 -> 3, silmät 5 -> 3. Poistettu tallennettu väri vaihtuu lähimpään jäljellä olevaan, punainen oletukseen.
 - **Kilpi selässä** siirtyy 3,4 cm ulommas, kun tukka ulottuu selkään.
 - **Kasvojen pyyhintä**: jäi aina pois, kun kädessä oli työkalu tai ase. Nyt vapaa käsi pyyhkii. Jos molemmat kädet ovat varatut, pyyhintää ei ole.

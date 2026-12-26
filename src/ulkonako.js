@@ -3,6 +3,7 @@
 // vaihtoehto on aina mallin oma. Kaikilla hahmoilla (peli, reppu, irtopää, näkymä) on samat tekstuurit, joten väri vaihtuu kerralla kaikkialla.
 import * as THREE from 'three';
 import { TUKAT, PARRAT, KUVA_W, KUVA_H, NAHKA, maalaaKuva, teeKarvat } from './hiukset.js';
+import { lisaaLuut, asetaKetjut } from './karvat.js';
 import maskiKuva from '../tools/pelaaja/tukka.png';   // punainen = hiusten osuus ihon päällä, vihreä = hiusten sävy
 
 const V = (h) => [h >> 16 & 255, h >> 8 & 255, h & 255];
@@ -20,10 +21,11 @@ try { const d = JSON.parse(localStorage.getItem(AVAIN)); for (const k in PERUS) 
 
 const kuulijat = [], T = {};   // T.vartalo ja T.tukka: { g, alku, tex }
 export const onUlkonako = (f) => kuulijat.push(f);
-let maski = null, tukka = null, vartalo = null, luut = null, oma = null;
-export const karvat = (t, p) => teeKarvat(t, p, vartalo, luut, oma);
+let maski = null, tukka = null, vartalo = null, oma = null;
+export const karvat = (t, p) => teeKarvat(t, p, vartalo, oma);
 // Kaikilla hahmoilla on sama tukan geometria, joten sen taulukot vaihdetaan paikallaan
-function muotoile() { const g = tukka.geometry, u = karvat(U.tukka, U.parta); g.dispose(); g.setIndex(null); for (const k in u.attributes) g.setAttribute(k, u.attributes[k]); for (const k in g.attributes) if (!u.attributes[k]) g.deleteAttribute(k); g.boundingSphere = g.boundingBox = null; }
+function muotoile() { const g = tukka.geometry, u = karvat(U.tukka, U.parta); g.dispose(); g.setIndex(null); for (const k in u.attributes) g.setAttribute(k, u.attributes[k]); for (const k in g.attributes) if (!u.attributes[k]) g.deleteAttribute(k); g.boundingSphere = g.boundingBox = null; asetaKetjut(tukka, ketjut = u.userData.ketjut); }
+export let ketjut = [];   // nykyisen tukan ja parran ketjut (karvat.js)
 const pinta = (kuva) => { const cv = Object.assign(document.createElement('canvas'), { width: kuva.width, height: kuva.height }), g = cv.getContext('2d', { willReadFrequently: true }); g.drawImage(kuva, 0, 0); return { cv, g, alku: g.getImageData(0, 0, cv.width, cv.height) }; };
 
 /** Kutsutaan kerran, kun hahmo on ladattu (models.js): ihon ja tukan kuvat vaihdettaviksi. */
@@ -38,8 +40,8 @@ export async function alustaHahmo(scene) {
     o.material.map = t; T[o.name] = { ...p, tex: t };
   });
   // mallin oma tukka talteen: kuva jatkui alaspäin, joten v skaalataan
-  const luu = (n) => tukka.skeleton.bones.findIndex((b) => b.name.endsWith(n)), a = (n, T, c) => { const A = tukka.geometry.attributes[n], I = tukka.geometry.index, m = I ? I.count : A.count, o = new T(m * c); for (let i = 0; i < m; i++) for (let k = 0; k < c; k++) o[i * c + k] = A.getComponent(I ? I.getX(i) : i, k); return o; };
-  luut = { head: luu('_head'), neck: luu('_neck'), spine: luu('_spine_03') }; oma = { P: a('position', Float32Array, 3), N: a('normal', Float32Array, 3), U: a('uv', Float32Array, 2), J: a('skinIndex', Uint16Array, 4), W: a('skinWeight', Float32Array, 4) };
+  const a = (n, T, c) => { const A = tukka.geometry.attributes[n], I = tukka.geometry.index, m = I ? I.count : A.count, o = new T(m * c); for (let i = 0; i < m; i++) for (let k = 0; k < c; k++) o[i * c + k] = A.getComponent(I ? I.getX(i) : i, k); return o; };
+  oma = { P: a('position', Float32Array, 3), N: a('normal', Float32Array, 3), U: a('uv', Float32Array, 2)}; { const n = oma.P.length / 3; oma.J = new Uint16Array(n * 4); oma.W = new Float32Array(n * 4); for (let i = 0; i < n; i++) oma.W[i * 4] = 1; } lisaaLuut(tukka);
   for (let i = 1; i < oma.U.length; i += 2) oma.U[i] *= 64 / KUVA_H;
   muotoile();
   if (U.vari !== PERUS.vari || U.iho !== PERUS.iho || U.silmat !== PERUS.silmat) varita();

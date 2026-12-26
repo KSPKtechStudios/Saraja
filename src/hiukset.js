@@ -50,7 +50,7 @@ class Pinta {
 }
 
 class Verkko {
-  constructor(pinta, luut) { this.S = pinta; this.L = luut; this.P = []; this.N = []; this.U = []; }
+  constructor(pinta) { this.S = pinta; this.P = []; this.N = []; this.U = []; }
   kolmio(p, u, vihje) { let [a, b, c] = p, [x, y, z] = u; if (pis(ris(ero(b, a), ero(c, a)), vihje) < 0) { [b, c] = [c, b]; [y, z] = [z, y]; } this.P.push(...a, ...b, ...c); this.U.push(...x, ...y, ...z); }
   nelio(a, b, c, d, u, n) { this.kolmio([a, b, c], [u[0], u[1], u[2]], n); this.kolmio([a, c, d], [u[0], u[2], u[3]], n); }
   /** Lakana vierekkäisistä suortuvista. K = sarakkeet, joissa yhtä monta solmua { p, n }; v kulkee pituuden mukaan. */
@@ -72,15 +72,20 @@ class Verkko {
       for (let c = 0; c < 5; c++) { const e = (c + 1) % 5, ul = [lisaa(a.n, a.s, -1.6), a.n, lisaa(a.n, a.s, 1.6), lisaa(lisaa([0, 0, 0], a.n, -1), a.s, 0.6), lisaa(lisaa([0, 0, 0], a.n, -1), a.s, -0.6)][c]; this.nelio(a.k[c], b.k[c], b.k[e], a.k[e], [[u + du[c], va], [u + du[c], vb], [u + du[c + 1], vb], [u + du[c + 1], va]], ul); } }
     for (const [r, k] of [[R[0], -1], [R[m - 1], 1]]) { const t = lisaa([0, 0, 0], nor(ero(R[m > 1 ? (k < 0 ? 1 : m - 1) : 0].k[4], R[k < 0 ? 0 : m - 2].k[4])), k), w = [[u, r.v], [u + 3, r.v], [u + 5, r.v], [u + 8, r.v], [u + 4, r.v]].map(([x, y]) => [x, o.nahka ? NAHKA + 1 : LANKA + ((y - LANKA) % LANKA_H)]); for (const [a, b, c] of [[0, 1, 2], [0, 2, 3], [0, 3, 4]]) this.kolmio([r.k[a], r.k[b], r.k[c]], [w[a], w[b], w[c]], t); }
   }
-  // Mallin tapaan 66 % sileää ja 34 % tahkon omaa normaalia. Pään alapuolella painot siirtyvät kaulaan ja rintakehään (lasku).
-  valmis(lasku) {
+  // Mallin tapaan 66 % sileää ja 34 % tahkon omaa normaalia. Ketjujen kohdalla paino siirtyy päästä ketjun luille (karvat.js):
+  // jokainen piste saa kaksi lähintä ketjua ja kummastakin kaksi peräkkäistä luuta.
+  valmis(ketjut) {
     const n = this.P.length / 3, P = this.P, k = new Map(), av = (i) => round(P[i * 3] * 2e4) + ',' + round(P[i * 3 + 1] * 2e4) + ',' + round(P[i * 3 + 2] * 2e4), F = [], N = new Float32Array(n * 3), W = new Float32Array(n * 4), J = new Uint16Array(n * 4), A = Array.from({ length: n }, (_, i) => av(i));
     for (let i = 0; i < n; i += 3) { const p = (q) => [P[q * 3], P[q * 3 + 1], P[q * 3 + 2]], f = ris(ero(p(i + 1), p(i)), ero(p(i + 2), p(i))); F.push(nor(f)); for (let c = 0; c < 3; c++) k.set(A[i + c], lisaa(k.get(A[i + c]) || [0, 0, 0], f)); }
     for (let i = 0; i < n; i++) {
       const f = F[floor(i / 3)], s = nor(k.get(A[i])), q = pis(s, f) > 0 ? nor(lisaa([s[0] * 0.66, s[1] * 0.66, s[2] * 0.66], f, 0.34)) : f; N.set(q, i * 3);
-      const y = P[i * 3 + 1], a = ss(1.65, 1.53, y) * lasku, b = a * ss(1.58, 1.46, y) * 0.85; J.set([this.L.head, this.L.neck, this.L.spine, 0], i * 4); W.set([1 - a, a - b, b, 0], i * 4);
+      const x = P[i * 3], y = P[i * 3 + 1], z = P[i * 3 + 2], E = [];
+      for (const K of ketjut) { const S = K.S; let k = 0; while (k < S.length - 2 && y < S[k + 1][1]) k++; const t = clamp((S[k][1] - y) / (S[k][1] - S[k + 1][1]), 0, 1), q = lerp3(S[k], S[k + 1], t); E.push([1 / ((x - q[0]) ** 2 + (z - q[2]) ** 2 + 2e-5) ** 2, K]); }
+      E.sort((a, b) => b[0] - a[0]); const sum = (E[0]?.[0] || 1) + (E[1]?.[0] || 0), j4 = [0, 0, 0, 0], w4 = [E.length ? 0 : 1, 0, 0, 0];
+      E.slice(0, 2).forEach(([w, K], e) => { const S = K.S, m = [S[0][1] + 0.022]; for (let k = 0; k + 1 < S.length; k++) m.push((S[k][1] + S[k + 1][1]) / 2); let k = 0; while (k < m.length - 2 && y < m[k + 1]) k++; const t = clamp((m[k] - y) / (m[k] - m[k + 1]), 0, 1), f = t * t * (3 - 2 * t), id = (q) => (q ? K.b0 + q : 0); j4[e * 2] = id(k); j4[e * 2 + 1] = id(k + 1); w4[e * 2] = w / sum * (1 - f); w4[e * 2 + 1] = w / sum * f; });
+      J.set(j4, i * 4); W.set(w4, i * 4);
     }
-    return { P: new Float32Array(P), N, U: new Float32Array(this.U.map((x, i) => x / (i % 2 ? KUVA_H : KUVA_W))), J, W };
+    return { ketjut, P: new Float32Array(P), N, U: new Float32Array(this.U.map((x, i) => x / (i % 2 ? KUVA_H : KUVA_W))), J, W };
   }
 }
 
@@ -182,13 +187,26 @@ const PARTA = {
   palmikko(V) { lehto(V, (A) => mix(0.036, 0.016, ss(18, 80, A)), { irti: 0.014, kaven: 0.55, jag: 0.006 }); const z = C[2] + V.S.vaaka(0, 1.612); palmikko(V, [[0, 1.590, z + 0.010], [0, 1.555, z + 0.014], [0, 1.515, z + 0.016], [0, 1.480, z + 0.017]], 0.017, 8, [0, 0.1, 1], 0.032); viikset(V, 1.600, 1.05); },
 };
 
+// ---------- Heiluvat ketjut (karvat.js) ----------
+// S = solmut tyvestä latvaan, j = kuinka voimakkaasti ketju palaa muotoonsa (1/s²)
+const kulma = (V, a, Y, irti) => { let R = 0; return Y.map((y, i) => { const s = V.S.vaaka(a, y) + irti; R = i ? clamp(s, R - 0.012, R + 0.022) : max(s, 0.088); return [sin(a * D) * R, y, C[2] + cos(a * D) * R]; }); };
+const KETJUT = {
+  thartia: (V) => [180, 128, -128, 66, -66].map((a) => ({ j: 190, S: kulma(V, a, abs(a) > 170 ? [1.640, 1.590, 1.545] : [1.640, 1.605, 1.572], 0.024) })),
+  tpitka: (V) => [180, 143, -143, 52, -52].map((a) => ({ j: abs(a) > 60 ? 105 : 130, S: kulma(V, a, abs(a) > 60 ? [1.635, 1.560, 1.485, 1.405] : [1.635, 1.585, 1.535, 1.485], 0.026) })),
+  tsidottu: (V) => { const z = solmu(V)[2]; return [{ j: 95, S: [[0, 1.678, z - 0.008], [0, 1.615, z - 0.020], [0, 1.545, z - 0.025], [0, 1.465, z - 0.026]] }]; },
+  tpalmikko: (V) => { const z = solmu(V)[2]; return [{ j: 85, S: [[0, 1.670, z - 0.012], [0, 1.605, z - 0.018], [0, 1.535, z - 0.021], [0, 1.465, z - 0.025], [0, 1.395, z - 0.027]] }]; },
+  ptaysi: (V) => [{ j: 420, S: leuka(V, 0, [1.600, 1.570, 1.540]) }],
+  ppitka: (V) => [{ j: 210, S: leuka(V, 0, [1.600, 1.553, 1.505, 1.452]) }],
+  phaara: (V) => [1, -1].map((s) => ({ j: 240, S: leuka(V, 0.026 * s, [1.600, 1.550, 1.495]) })),
+  ppalmikko: (V) => [{ j: 150, S: leuka(V, 0, [1.592, 1.550, 1.505, 1.448]) }],
+};
+const solmu = (V) => lisaa(C, SOLMU, V.S.paa(SOLMU) + 0.010), leuka = (V, x, Y) => { const z = C[2] + V.S.vaaka(0, 1.612) + 0.010; return Y.map((y, i) => [x, y, z + 0.004 * i - (x ? 0.006 : 0)]); };
+
 let pinta = null; const muisti = {};
-const osa = (laji, id, vartalo, luut) => { const L = laji === 't' ? TUKKA : PARTA; if (!L[id]) return null; return muisti[laji + id] ||= (() => { const V = new Verkko(pinta ||= new Pinta(vartalo.geometry), luut); L[id](V); return V.valmis(laji === 't' ? 0.85 : 0.35); })(); };
+const osa = (laji, id, vartalo) => { const L = laji === 't' ? TUKKA : PARTA; if (!L[id]) return null; return muisti[laji + id] ||= (() => { const V = new Verkko(pinta ||= new Pinta(vartalo.geometry)), K = KETJUT[laji + id]?.(V) || []; let b = laji === 't' ? 0 : 15; for (const k of K) { k.r = k.S.map(([x, y, z]) => V.S.vaaka(atan2(x, z - C[2]) / D, y) + 0.020); k.b0 = b; b += k.S.length - 1; } L[id](V); return V.valmis(K); })(); };
 /** Tukka ja parta yhtenä geometriana. oma = mallin tukan taulukot (lyhyt). */
-export function teeKarvat(tukka, parta, vartalo, luut, oma) {
-  const A = [osa('t', tukka, vartalo, luut) || oma, osa('p', parta, vartalo, luut)].filter(Boolean), g = new THREE.BufferGeometry(), yhd = (k, T) => { const o = new T(A.reduce((s, a) => s + a[k].length, 0)); let i = 0; for (const a of A) { o.set(a[k], i); i += a[k].length; } return o; };
+export function teeKarvat(tukka, parta, vartalo, oma) {
+  const A = [osa('t', tukka, vartalo) || oma, osa('p', parta, vartalo)].filter(Boolean), g = new THREE.BufferGeometry(), yhd = (k, T) => { const o = new T(A.reduce((s, a) => s + a[k].length, 0)); let i = 0; for (const a of A) { o.set(a[k], i); i += a[k].length; } return o; };
   for (const [n, k, T, c] of [['position', 'P', Float32Array, 3], ['normal', 'N', Float32Array, 3], ['uv', 'U', Float32Array, 2], ['skinIndex', 'J', Uint16Array, 4], ['skinWeight', 'W', Float32Array, 4]]) g.setAttribute(n, new THREE.BufferAttribute(yhd(k, T), c));
-  return g;
+  g.userData.ketjut = A.flatMap((a) => a.ketjut || []); return g;
 }
-/** Irti lyödyssä päässä koko tukka ja parta seuraavat päätä (muut luut on kutistettu pisteeksi). */
-export function paaPaino(mesh) { const g = mesh.geometry.clone(), W = g.attributes.skinWeight, J = g.attributes.skinIndex, h = mesh.skeleton.bones.findIndex((b) => /_head$/.test(b.name)); for (let i = 0; i < W.count; i++) { J.setXYZW(i, h, 0, 0, 0); W.setXYZW(i, 1, 0, 0, 0); } mesh.geometry = g; }

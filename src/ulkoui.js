@@ -3,9 +3,10 @@
 // Valinnat ja niiden vaikutus peliin ovat ulkonako.js:ssä. Oma piirtäjä luodaan ensimmäisellä avauksella, kuten tarkasteluikkunassa (tutki.js).
 import * as THREE from 'three';
 import { TUKAT, PARRAT } from './hiukset.js';
-import { VARIT, IHOT, SILMAT, OSAT, U, rivi as arvo, valitse, onUlkonako, karvat } from './ulkonako.js';
+import { VARIT, IHOT, SILMAT, OSAT, U, rivi as arvo, valitse, onUlkonako, karvat, ketjut } from './ulkonako.js';
 import { buildRPModel } from './player.js';
 import { playerRP } from './models.js';
+import { Karvat, asetaKetjut } from './karvat.js';
 import { Ilme } from './ilme.js';
 import { installSkin, onSkin, fitUnit, skinVars, dprOf, paneeli, keyRow, keyCap, LINJA, REUNUS } from './uiskin.js';
 import { linjaan } from './menu.js';
@@ -108,7 +109,7 @@ export class UlkoUI {
     const H = this.H = buildRPModel(), rp = H.rp;
     rp.model.traverse((o) => { if (o.isSkinnedMesh) { o.material = new THREE.MeshPhongMaterial({ map: o.material.map, specular: 0, side: o.material.side }); o.receiveShadow = true; } });
     rp.all.forEach((b, i) => b.quaternion.copy(rp.idleQ[i])); if (rp.idleHip) rp.hip.position.copy(rp.idleHip); H.inner.position.y = 0.9;
-    this.ilme = new Ilme(rp, rp.model.getObjectByName('vartalo')); this.scene.add(H.root);
+    this.ilme = new Ilme(rp, rp.model.getObjectByName('vartalo')); this.scene.add(H.root); this.karvat = new Karvat(rp.model);
     const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), gr = g.createRadialGradient(32, 32, 4, 32, 32, 32); gr.addColorStop(0, 'rgba(0,0,0,.62)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
     const varjo = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 0.9), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false })); varjo.rotation.x = -Math.PI / 2; varjo.position.y = 0.012; this.scene.add(varjo);
   }
@@ -121,10 +122,10 @@ export class UlkoUI {
   pikkukuva(b) {
     const o = b.dataset.o, S = 128, G = this.karvaG ||= {}, t = o === 'tukka' ? b.dataset.id : U.tukka, p = o === 'parta' ? b.dataset.id : 'ei', g = G[t + p] ||= karvat(t, p), T = this.H.rp.model.getObjectByName('tukka'), vanha = T.geometry, R = this.R, root = this.H.root, ry = root.rotation.y, px = root.position.x;
     this.kc ||= new THREE.PerspectiveCamera(20, 1, 0.05, 20); const C = this.kc, tausta = o === 'tukka', y = tausta ? 1.765 : 1.735, d = tausta ? 1.56 : 1.40;
-    T.geometry = g; root.rotation.y = !tausta ? 0.45 : t === 'sidottu' || t === 'palmikko' ? 2.15 : 0.9; root.position.x = 0; C.position.set(0, y + 0.05, d); C.lookAt(0, y, 0); R.setClearColor(0, 0); R.toneMappingExposure = 1.05;
+    T.geometry = g; asetaKetjut(T, g.userData.ketjut); this.karvat.lepo(g.userData.ketjut); root.rotation.y = !tausta ? 0.45 : t === 'sidottu' || t === 'palmikko' ? 2.15 : 0.9; root.position.x = 0; C.position.set(0, y + 0.05, d); C.lookAt(0, y, 0); R.setClearColor(0, 0); R.toneMappingExposure = 1.05;
     R.setViewport(0, 0, S, S); R.setScissor(0, 0, S, S); R.setScissorTest(true); R.clear(); R.render(this.scene, C);
     const c = b.firstElementChild; c.width = c.height = S; c.getContext('2d').drawImage(this.cv, 0, this.cv.height - S, S, S, 0, 0, S, S);
-    R.setScissorTest(false); R.setViewport(0, 0, this.cv.width, this.cv.height); T.geometry = vanha; root.rotation.y = ry; root.position.x = px;
+    R.setScissorTest(false); R.setViewport(0, 0, this.cv.width, this.cv.height); T.geometry = vanha; asetaKetjut(T, ketjut); this.karvat.lepo(ketjut); root.rotation.y = ry; root.position.x = px;
   }
   // Kursorin paikka hahmon kasvoista katsottuna: noin puoli metriä kasvojen edessä olevalla tasolla
   kursori(dt) {
@@ -141,6 +142,7 @@ export class UlkoUI {
     if (this.jono?.length) this.pikkukuva(this.jono.shift());
     const root = this.H.root; root.rotation.y = 0; root.updateMatrixWorld(true); this.ilme.askel(dt, this.kursori(dt));
     root.rotation.y = this.kulmaA; root.position.x = 0.085 * (1 - this.zoom);
+    root.updateMatrixWorld(true); this.karvat.askel(dt, ketjut);
     const w = innerWidth, hh = innerHeight, z = this.zoom, e = 1 - (1 - Math.min(1, this.t / 0.45)) ** 3, nak = mix(1.12, 2.72, z) * (1.06 - 0.06 * e), y = mix(1.70, 1.03, z), d = nak / 2 / Math.tan(FOV / 2 * Math.PI / 180), C = this.cam;
     C.aspect = w / hh; C.setViewOffset(w, hh, 0, -hh * 0.03, w, hh); C.position.set(0, y + d * 0.055, d); C.lookAt(0, y, 0); C.updateProjectionMatrix();
     this.R.toneMappingExposure = 0.55 + 0.5 * e; this.R.setClearColor(0, 0); this.R.render(this.scene, C); this.paikka = this.ilme.luut[4][0].getWorldPosition(this.paikka || new THREE.Vector3());
