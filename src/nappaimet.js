@@ -27,7 +27,8 @@ export const RYHMAT = [
   ['Rakentaminen', [
     ['kierra', 'Käännä palaa', 'KeyR', ['KeyR'], 'Myös hiiren rulla kääntää palaa.'],
     ['mitta', 'Vaihda palan pituus', 'Mitta', ['KeyV'], 'Vaihtaa 2 metrin ja 1 metrin version väliltä.'],
-    ['pura', 'Pura pala', 'KeyX', ['KeyX']],
+    ['pura', 'Pura pala', 'KeyX', ['KeyX'], 'Purkaa sen palan, johon katsot. Palaa ei tarvitse olla valittuna.'],
+    ['irrota', 'Laske pala kädestä', 'Irrota', ['KeyL'], 'Poistaa valinnan, ja vasara jää käteen purkamista ja korjaamista varten.'],
     ['korjaa', 'Korjaa laho pala', 'Korjaa', ['KeyH']],
     ['kohta', 'Seuraava liitoskohta', 'Kohta', ['KeyZ'], 'Kun pala sopii useaan kohtaan, tämä vaihtaa seuraavaan.'],
     ['vapaa', 'Sijoita vapaasti', 'Vapaa', ['ControlLeft'], 'Pala seuraa tähtäystä tarttumatta muihin paloihin niin kauan kuin näppäin on pohjassa.'],

@@ -2,6 +2,10 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
+## 2026-12-26 — Rakentaminen: kamera sivulle, purku ilman palaa (julkaisematta, ohje 482)
+- `main.js updateCamera`: vasara kädessä kameran kohde siirtyy sivulle 0,85 + 0,07 x etäisyys (m) ja hieman ylös, liuku noin 0,4 s. Katseen suunta ei muutu. Asetus `rakkamera` (vasen / keski / oikea). Rinne sivulla lyhentää siirtoa.
+- `builds.js`: `vainVasara` (ei valittua palaa: kohde punertaa, purku ja korjaus), `Irrota`-toiminto (L). `aim()` aloittaa säteen pelaajan kohdalta ja palauttaa alkupisteen `o`. Tähtäyspiste näkyy vasara kädessä.
+
 ## 2026-12-26 — Puunkaato: lovet, fysiikka ja pilkkominen (julkaisematta, ohje 481)
 - **`src/puumalli.js`:** leikkaa puun omaa mallia prosessorilla (lovet, katkaisupinnat, rungon välit). Ei uusia varjostimia, ja varjot seuraavat mukana. Varsi tunnistetaan mallin korkeimmaksi yhtenäiseksi osaksi; oksat ja niiden lehvät kuuluvat siihen kohtaan, josta ne lähtevät. Yksi isku 5-15 ms, lajin ensimmäinen 20-45 ms.
 - **`src/puunkaato.js`:** lovettu puu irrotetaan lohkon instansseista omaksi verkokseen (`lovet`, `kiinni` lohkon rakentuessa). Kaatuva runko on jäykkä sauva (3-9 pistettä, 120 askelta/s): sarana kannossa noin 66 asteen kallistukseen asti, sitten vapaa. Törmää maahan, kiviin, kantoihin, toisiin runkoihin, pystypuihin ja rakennuksiin; kelluu vedessä. Lepäävä runko ei kuluta tehoa.

@@ -63,6 +63,9 @@ const SIVUT = [
         liuku('napnak', 'Painikkeiden näkyvyys', [30, 100, 5], ' %', 'Himmeämmät painikkeet peittävät maisemaa vähemmän.'),
       ] : [valinta('rulla', 'Hiiren rulla', [['kamera', 'Kameran etäisyys'], ['pikavalikko', 'Pikavalikko']], 'Kameran etäisyyttä voi muuttaa myös näppäimillä. Rakentaessa rulla kääntää palaa.')]),
     ]],
+    ['Rakentaminen', [
+      valinta('rakkamera', 'Kamera rakentaessa', [['vasen', 'Vasemmalla'], ['keski', 'Takana'], ['oikea', 'Oikealla']], 'Vasara kädessä kamera siirtyy hahmon sivulle, joten eteen asetettava pala näkyy.'),
+    ]],
     ['Taistelu', [
       kytkin('tahtaysapu', 'Tähtäysapu', 'Lyönti kääntyy lähellä olevaan viholliseen, vaikka katsoisit hieman sen ohi.'),
     ]],

@@ -9,6 +9,9 @@ Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytä
 - **Kaatuva puu** satuttaa alle jääviä, myös sinua.
 
 ### Muutettu
+- **Rakentaminen:** vasara kädessä kamera siirtyy hahmon sivulle, joten eteen asetettava pala näkyy. Puolen voi vaihtaa tai siirron ottaa pois asetuksista.
+- **Purkaminen** onnistuu ilman valittua rakennuspalaa. Pala, johon katsot, punertaa. Valitun palan saa pois kädestä L-näppäimellä.
+- Tähtäys ei enää osu seinään, joka on kameran ja hahmon välissä.
 - **Hirvi ja peura** jaksavat taas juosta. Pitkässä takaa-ajossa ne hidastuvat vähitellen, mutta eivät enää kompastele tai pysähtele.
 - **Väkipyörä** kääntyy itsestään köyden suuntaan ja kannattelee pitkää linjaa myös pylvään kyljessä. Köysi kulkee nyt pyörän urassa.
 - **Rakennusvalikon 2D-kuvat** ovat myös koneilla suoraan edestä, sivulta tai ylhäältä.

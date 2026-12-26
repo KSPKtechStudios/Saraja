@@ -461,6 +461,8 @@ export class BuildSystem {
   aim(kauas = false) {
     const cam = this.g.camera, o = cam.position.clone(), d = new THREE.Vector3(); cam.getWorldDirection(d);
     const p = this.g.player.pos;
+    // säde alkaa vasta pelaajan kohdalta: kameran ja pelaajan väliin jäävä seinä ei varasta tähtäystä
+    o.addScaledVector(d, Math.max(0, (p.x - o.x) * d.x + (p.y + 1.3 - o.y) * d.y + (p.z - o.z) * d.z - 0.3));
     let best = Infinity, hitB = null, nrm = null;
     for (const b of this.near(p.x, p.z, REACH + 6)) for (const B of b.boxes.length ? b.boxes : [this.extentBox(b)]) {
       const t = rayBox(o, d, B);
@@ -483,9 +485,9 @@ export class BuildSystem {
     }
     const t = Math.min(best, tT);
     const P = o.clone().addScaledVector(d, Math.min(t, 40));
-    if (!isFinite(t) || Math.hypot(P.x - p.x, P.z - p.z) > REACH) return kauas ? { P, d, b: null, n: null, vain: true } : null;
+    if (!isFinite(t) || Math.hypot(P.x - p.x, P.z - p.z) > REACH) return kauas ? { P, d, o, b: null, n: null, vain: true } : null;
     const onB = t === best;
-    return { P, d, b: onB ? hitB : null, n: onB ? nrm : null, fire: onB && hitFire };
+    return { P, d, o, b: onB ? hitB : null, n: onB ? nrm : null, fire: onB && hitFire };
   }
   extentBox(b) { const E = this.extent(b.id, b.x, b.y, b.z, b.rot); return { x0: E.x0, x1: E.x1, z0: E.z0, z1: E.z1, y0: b.y, y1: E.top }; }
 
@@ -495,7 +497,7 @@ export class BuildSystem {
     if (KONEET[id]?.kiinnike) return this.koneet.kiinnitys(id, A, this.rot);
     if (BP[id].kind === 'item') return A.vain ? null : this.kaluste(id, A);
     if (vapaa) return A.vain ? null : this.vapaaPaikka(id, A);
-    const p = this.g.player.pos, o = this.g.camera.position, H = this.heightOf(id), h = puolikas(id), lista = this.near(p.x, p.z, REACH), seinaa = BP[id].kind === 'wall';
+    const p = this.g.player.pos, o = A.o, H = this.heightOf(id), h = puolikas(id), lista = this.near(p.x, p.z, REACH), seinaa = BP[id].kind === 'wall';
     const paasta = seinaa && !['ovi', 'paaty', 'harjapaaty'].includes(id);   // rulla kääntää seinän päänsä ympäri, oven paikallaan
     const osat = lista.filter((b) => BP[b.id].kind === 'post' || ORRET.has(b.id) || LATTIAT.has(b.id));
     if (this.kaantoId !== id) { this.kaantoId = id; this.kaanto = 0; this.vuoro = 0; }
@@ -813,7 +815,7 @@ export class BuildSystem {
     on = on && this.showStab;
     this.tinted = on;
     for (const b of this.list) {
-      const col = on && STRUCTURAL.has(b.id) ? stabColor(this.stabOf(b)) : null;
+      const col = b === this.purku ? 0xd0402c : on && STRUCTURAL.has(b.id) ? stabColor(this.stabOf(b)) : null;
       if (b.tint === col) continue;
       b.tint = col;
       b.obj.traverse((m) => { if (m.isMesh && m.userData.base) m.material = col == null ? m.userData.base : this.tintMat(m.userData.base, col); });
@@ -853,7 +855,10 @@ export class BuildSystem {
     const hammer = active || this.g.ui.selectedItem?.() === 'vasara';
     this.applyTint(hammer && !this.g.invOpen); this.koneet.korosta(active && hammer);
     let id = this.g.buildSel;
-    if (!active || !id) { this.hideGhost(); this.showHud(null); return false; }
+    if (id && active && inp.consume('Irrota')) { id = this.g.buildSel = null; this.g.sfx.uiSound?.('naps', 0.3); }
+    this.purku = null;
+    if (!active) { this.hideGhost(); this.showHud(null); return false; }
+    if (!id) return this.vainVasara(inp);
     this.g.ui.prompt('');
     if (inp.consume('Mitta') && toinenPituus(id)) { this.g.buildSel = toinenPituus(id); this.g.sfx.uiSound?.('naps', 0.3); return true; }
     if (inp.consume('Kohta')) { this.vuoro++; this.g.sfx.uiSound?.('naps', 0.3); }
@@ -895,6 +900,15 @@ export class BuildSystem {
     return true;
   }
 
+  // Vasara ilman valittua palaa: katseen kohdalla oleva pala punertaa, ja sen voi purkaa tai korjata
+  vainVasara(inp) {
+    this.hideGhost(); this.koneet.peru(); this.asetusnapit(inp);
+    const b = this.aim()?.b || null; this.purku = b;
+    this.showHud({ purku: b });
+    if (inp.consume('KeyX')) this.removeAimed(); if (inp.consume('Korjaa')) this.repairAimed();
+    return false;
+  }
+
   // Vasara osui: pala paikalleen, aineet repusta. Ehdot tarkistetaan uudelleen, koska tilanne on voinut muuttua iskun aikana.
   commit(id, S) {
     if (!this.canAfford(id) || this.occupied(id, S) || this.stabAt(id, S) <= 0.001) return;
@@ -924,18 +938,24 @@ export class BuildSystem {
   showHud(o) {
     const el = this.hud; if (!el) return;
     if (!o) { if (!el.classList.contains('hidden')) el.classList.add('hidden'); this.hudKey = ''; if (this.ikkuna) this.naytaAsetukset(false); return; }
+    if ('purku' in o) {
+      const b = o.purku, key = ['purku', b?.id, b?.vaihe, ...['lyo', 'pura', 'korjaa', 'suojaa', 'rakas'].map(vihjeSana)].join('|'); if (key === this.hudKey) return;
+      this.hudKey = key; el.classList.remove('hidden');
+      el.innerHTML = `<b>${b ? this.name(b.id) : 'Vasara'}</b><div class="vali"></div>` + keyRow([...(b ? [['Pura', vihje('pura')]] : []), ...(b?.vaihe && !b.fire ? [[`Korjaa (${this.hinta(b)})`, vihje('korjaa')]] : []), ['Valitse rakennusosa', vihje('lyo')], ['Asetukset', vihje('rakas')]]);
+      return;
+    }
     const pc = PIECES.find((p) => p.id === o.id), inv = this.g.inv;
     const free = !this.snapEnabled || this.g.input?.down('Vapaa');
     const pct = o.st != null ? Math.round(o.st * 100) : null;
     const cost = Object.entries(pc.cost).map(([k, n]) => { const h = inv.count(k); return `<span class="${h >= n ? 'ok' : 'no'}">${ITEMS[k]?.name || k} ${Math.min(h, 999)} / ${n}</span>`; }).join('');
     const status = o.reason || o.msg, koysi = o.id === 'koysi', kone = o.aimed?.kone ? this.koneet.tila(o.aimed) : null;
-    const key = [o.ohje, kone, o.id, o.S?.rot ?? this.rot, free, this.kiinni, this.vaihtoja, this.vuoro, pct, status, cost, o.aimed?.id, o.aimed?.vaihe, ...['lyo', 'vapaa', 'pura', 'suojaa', 'mitta', 'korjaa', 'kohta', 'rakas'].map(vihjeSana)].join('|');
+    const key = [o.ohje, kone, o.id, o.S?.rot ?? this.rot, free, this.kiinni, this.vaihtoja, this.vuoro, pct, status, cost, o.aimed?.id, o.aimed?.vaihe, ...['lyo', 'vapaa', 'pura', 'suojaa', 'mitta', 'korjaa', 'kohta', 'irrota', 'rakas'].map(vihjeSana)].join('|');
     if (key === this.hudKey) return;
     this.hudKey = key; el.classList.remove('hidden');
     const kanto = pct != null && STRUCTURAL.has(o.id) ? `<div class="kh${pct <= 0 ? ' no' : ''}"><span>Kantavuus ${Math.max(0, pct)} %</span><div class="palkki" style="--p:${Math.max(0, pct)}%"><i style="background:#${stabColor(o.st).toString(16).padStart(6, '0')}"></i></div></div>` : '';
     el.innerHTML = `<b>${pc.name}</b>${koysi ? (o.ohje ? `<div class="kh"><span>${o.ohje}</span></div>` : '') : `<div class="kh"><span>${Math.round(o.S?.rot ?? this.rot)}°, ${free ? 'vapaa sijoitus' : this.kiinni ? `kiinni${this.vaihtoja > 1 ? `, kohta ${this.vuoro % this.vaihtoja + 1} / ${this.vaihtoja}` : ''}` : 'uusi rakennelma'}</span></div>`}${kanto}<div class="kh">${cost}</div>${status ? `<div class="kh no">${status}</div>` : ''}${o.aimed?.vaihe ? `<div class="kh"><span>${this.name(o.aimed.id)}: ${VAIHEET[o.aimed.vaihe].toLowerCase()}</span></div>` : ''}`
       + (kone ? `<div class="kh"><span>${this.name(o.aimed.id)}: ${kone}</span></div>` : '')
-      + '<div class="vali"></div>' + keyRow(koysi ? [['Valitse koukku', vihje('lyo')], ['Vaihda pala', 'Shift+WHEEL'], [this.koneet.alku ? 'Peru' : 'Poista köysi', vihje('pura')], ['Valikko', vihje('suojaa')]] : [['Aseta', vihje('lyo')], ['Kierrä', 'WHEEL'], ['Vaihda pala', 'Shift+WHEEL'], ...(toinenPituus(o.id) ? [[`Pituus ${pc.lyhyt ? '2 m' : '1 m'}`, vihje('mitta')]] : []), ...(this.kiinni && this.vaihtoja > 1 ? [['Seuraava kohta', vihje('kohta')]] : []), ['Vapaa sijoitus', vihje('vapaa')], [`Pura${o.aimed ? ' ' + this.name(o.aimed.id).toLowerCase() : ''}`, vihje('pura')], ...(o.aimed?.vaihe ? [[`Korjaa (${this.hinta(o.aimed)})`, vihje('korjaa')]] : []), ['Asetukset', vihje('rakas')], ['Valikko', vihje('suojaa')]]);
+      + '<div class="vali"></div>' + keyRow(koysi ? [['Valitse koukku', vihje('lyo')], ['Vaihda pala', 'Shift+WHEEL'], [this.koneet.alku ? 'Peru' : 'Poista köysi', vihje('pura')], ['Valikko', vihje('suojaa')]] : [['Aseta', vihje('lyo')], ['Kierrä', 'WHEEL'], ['Vaihda pala', 'Shift+WHEEL'], ...(toinenPituus(o.id) ? [[`Pituus ${pc.lyhyt ? '2 m' : '1 m'}`, vihje('mitta')]] : []), ...(this.kiinni && this.vaihtoja > 1 ? [['Seuraava kohta', vihje('kohta')]] : []), ['Vapaa sijoitus', vihje('vapaa')], [`Pura${o.aimed ? ' ' + this.name(o.aimed.id).toLowerCase() : ''}`, vihje('pura')], ...(o.aimed?.vaihe ? [[`Korjaa (${this.hinta(o.aimed)})`, vihje('korjaa')]] : []), ['Laske pala', vihje('irrota')], ['Asetukset', vihje('rakas')], ['Valikko', vihje('suojaa')]]);
   }
 
   // kiinnike, jonka alta seinä purettiin: putoaa, ja aineet tulevat takaisin

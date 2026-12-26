@@ -1403,7 +1403,6 @@ class Game {
     const buildTool = !this.invOpen && !this.buildOpen && !this.mapOpen && this.ui.selectedItem() === 'vasara';
     if (buildTool) {
       // valitun palan ohjeet näkyvät rakennus-HUDissa (builds.showHud)
-      if (!this.buildSel) { K.push(['Valitse rakennusosa', vihje('lyo')]); K.push(['Rakennusvalikko', vihje('suojaa')]); }
     } else {
       K.push([this.ui.selectedItem() === 'jousi' ? 'Jännitä ja ammu' : focus?.kind === 'chop' ? (focus.target.type === 'runko' ? 'Pilko' : 'Kaada') : focus?.kind === 'mine' ? 'Louhi' : 'Lyö', vihje('lyo')]);
       if (!p.swimming) K.push(['Suojaa', vihje('suojaa')]);
@@ -1514,7 +1513,13 @@ class Game {
       if (inp.down('ArrowDown')) this.camPitch = clamp(this.camPitch - dt, -1.75, 1.25);
     }
     const p = this.player.pos, T = this.world.terrain;
-    const tx = p.x, ty = p.y + 1.6, tz = p.z;
+    // Vasara kädessä kamera siirtyy hahmon sivulle ja hieman ylemmäs, jotta eteen asetettava pala näkyy hahmon ohi
+    const rak = this.state === 'play' && this.ui.selectedItem() === 'vasara' && !this.player.swimming && !this.world.caves.inside && AS.rakkamera !== 'keski';
+    const sivuun = rak ? (AS.rakkamera === 'vasen' ? -1 : 1) * (0.85 + this.camDist * 0.07) : 0;
+    this.sivu = (this.sivu || 0) + (sivuun - (this.sivu || 0)) * Math.min(1, dt * 7); if (Math.abs(this.sivu) < 0.002) this.sivu = 0;
+    let sv = this.sivu; const sx = Math.cos(this.camYaw), sz = -Math.sin(this.camYaw);
+    for (let i = 0; i < 4 && sv && T.height(p.x + sx * sv, p.z + sz * sv) > p.y + 1.3; i++) sv *= 0.6;   // jyrkkä rinne sivulla
+    const tx = p.x + sx * sv, ty = p.y + 1.6 + Math.abs(sv) * 0.25, tz = p.z + sz * sv;
     // Taivaan katselu: kun katse käännetään matalan rajan (-0,25) ohi, kamera pysyy radallaan maanpinnan yläpuolella
     // (liukuu hieman lähemmäs), mutta katse kääntyy ylöspäin aina suoraan yläpuolelle asti
     const skyLook = Math.max(0, -0.25 - this.camPitch);
