@@ -1,4 +1,4 @@
-// Puun leikkaaminen (ohje 480): kirveen lovet, katkaisupinnat ja rungon pätkät leikataan oikeasti puun omasta mallista.
+// Puun leikkaaminen (ohje 481): kirveen lovet, katkaisupinnat ja rungon pätkät leikataan oikeasti puun omasta mallista.
 // Kaikki mitat ovat metrejä puun omassa avaruudessa (y = runkoa pitkin tyvestä, mittakaava s/sy jo mukana).
 import * as THREE from 'three';
 import { hash2 } from './noise.js';

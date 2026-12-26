@@ -1,4 +1,4 @@
-// Puunkaato (ohje 480): kirves tekee runkoon oikean loven siihen, mihin osuu. Kun runko antaa periksi, puu kaatuu fysiikalla
+// Puunkaato (ohje 481): kirves tekee runkoon oikean loven siihen, mihin osuu. Kun runko antaa periksi, puu kaatuu fysiikalla
 // ja jää maahan pilkottavaksi. Mallin leikkaaminen on puumalli.js:ssä. Kannot, rungot ja kesken jääneet lovet tallentuvat.
 import * as THREE from 'three';
 import { TYPES, CHUNK } from './world.js';
@@ -27,6 +27,9 @@ export class Puunkaato {
   malli(type, s, sy) { return new Puumalli(this.W.geos[TYPES[type].geo], s, sy); }
   verkko(geo, aineet, savy) { const im = new THREE.InstancedMesh(geo, aineet, 1); im.setColorAt(0, savy); im.castShadow = im.receiveShadow = true; this.scene.add(im); return im; }
   pois(im) { this.scene.remove(im); im.geometry.dispose(); im.dispose(); }
+
+  // Pieni malliverkko, jolla kaatuneen rungon varjostin valmistuu jo pelin alussa (main.js lammitys)
+  lammitin() { const m = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), lastuaine(), 1); m.geometry.setAttribute('color', new THREE.BufferAttribute(new Float32Array(72).fill(1), 3)); m.setMatrixAt(0, new THREE.Matrix4()); m.setColorAt(0, new THREE.Color(1, 1, 1)); m.castShadow = m.receiveShadow = true; return m; }
 
   // ---------- pystypuun lovet ----------
   // Puun lohko on (uudelleen) rakennettu: piirretään lovettu puu oman verkkonsa kautta (world.js genChunk)

@@ -2,7 +2,7 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
-## 2026-12-26 — Puunkaato: lovet, fysiikka ja pilkkominen (julkaisematta, ohje 480)
+## 2026-12-26 — Puunkaato: lovet, fysiikka ja pilkkominen (julkaisematta, ohje 481)
 - **`src/puumalli.js`:** leikkaa puun omaa mallia prosessorilla (lovet, katkaisupinnat, rungon välit). Ei uusia varjostimia, ja varjot seuraavat mukana. Varsi tunnistetaan mallin korkeimmaksi yhtenäiseksi osaksi; oksat ja niiden lehvät kuuluvat siihen kohtaan, josta ne lähtevät. Yksi isku 5-15 ms, lajin ensimmäinen 20-45 ms.
 - **`src/puunkaato.js`:** lovettu puu irrotetaan lohkon instansseista omaksi verkokseen (`lovet`, `kiinni` lohkon rakentuessa). Kaatuva runko on jäykkä sauva (3-9 pistettä, 120 askelta/s): sarana kannossa noin 66 asteen kallistukseen asti, sitten vapaa. Törmää maahan, kiviin, kantoihin, toisiin runkoihin, pystypuihin ja rakennuksiin; kelluu vedessä. Lepäävä runko ei kuluta tehoa.
 - Kaadetut rungot (enintään 30) ja kannot (150) ovat `world.lisat`-listassa, joten `nearbyItems` löytää ne. Tallennus: `kaato: { r, k, l }`.
