@@ -8,6 +8,8 @@ Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytä
 - **Kvartsi** on katkennut kide, ja kallion suonessa kasvaa kideryppäitä.
 - **Kvartsisuonia** on enemmän.
 - **Virhe korjattu:** kvartsisuoni jäi usein kokonaan kallion pinnan alle eikä näkynyt.
+- **Lattia ja pylväs** eivät enää saa alleen kivipinoja itsestään. Ne kantavat, kun jokin kohta koskettaa maata tai toinen pala tukee niitä. Vanhat rakennukset pysyvät pystyssä.
+- **Virhe korjattu:** esineen nimi ei enää mene pikavalikon päälle leveällä näytöllä.
 
 ## [0.114.0] — 2026-12-26
 ### Lisätty

@@ -543,7 +543,7 @@ Kuu on kalevalainen tulkinta: kultainen tai hopeinen, "kumottava" elävä kiekko
 **Vaihe 1: kiinnittyminen ja kierto**
 - Jokaisella rakennuksella on oma runko (paikka, suunta, korkeus). Ensimmäinen pala asetetaan vapaasti mihin suuntaan tahansa, ja muut palat jatkavat sen tasoa ja suuntaa.
 - Haamu valitsee tähtäintä lähimmän vapaan liitoskohdan. Lattia jatkuu samassa tasossa, vaikka tähtäisi vanhan lattian päälle tai maahan sen vieressä. Näppäin vaihtaa seuraavaan mahdolliseen kohtaan.
-- Rinteessä tason alle tulevat nurkkakivet itsestään, kohtuulliseen korkeuteen asti.
+- Lattia ei tee itselleen tukia (ohje 489). Se kantaa, jos jokin kohta koskettaa maata tai sitä tukee toinen pala. Muuten pelaaja rakentaa pylväät itse.
 - Rulla kääntää aina sitä, mitä näkee, myös seinää.
 - Törmäykset, tähtäys ja kantavuus lasketaan rakennuksen omassa suunnassa (nyt laatikot ovat ilmansuuntien mukaisia). Vanhat tallennukset saavat rungon, jonka suunta on 0 astetta.
 - Asetukset pois rakennusvalikosta. Pikanäppäimet rakentaessa ja pieni oma ikkuna, joka aukeaa näppäimestä.
@@ -605,3 +605,8 @@ Kuu on kalevalainen tulkinta: kultainen tai hopeinen, "kumottava" elävä kiekko
 - Työkalu: tehokkuus, työtahti, kestävyys, mihin pystyy + valtti.
 - Rakennuspala: koko, kantokyky, kestävyys ulkona, lujuus.
 - Aine: ei lukupaneelia, ellei aineella ole omaa ominaisuutta.
+
+## Seitakivet (ohjeet 489 ja 490, EHDOTUS, ei päätetty)
+**Ehto:** voimat eivät tule pomoilta, eikä kiviin ripusteta palkintoja tai kutsuta niillä pomoa (liian lähellä Valheimia).
+**Suositus, "Valkoinen poro":** harvinainen valkoinen poro johdattaa nukkuvalle seidalle. Sitä ei saa säikyttää eikä metsästää. Seidan alla on luola, joka aukeaa vain poron perässä. Jokaisen haltijan luola on oma koettelemuksensa ilman pomoa: Ahti vesi ja hengen pidätys, Tapio hiipiminen pimeässä, Ukko ukkonen ja korkeat paikat, Mielikki eläimen auttaminen, Väinämöinen sävelmän toistaminen. Lopussa voima.
+**Muut vaihtoehdot:** porotokka oman seidan hoidettavana; lovi (matka eläimen hahmossa); pelkkä harvinainen luola ilman poroa.

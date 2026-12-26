@@ -1,4 +1,4 @@
-// Nurkkakivet: rinteessä lattian kulmat ja pylväät lepäävät ladotuilla luonnonkivillä (builds.js kivijalat).
+// Ladotut luonnonkivet: nostoportin kivet (konemallit.js). Rakennuspalat eivät enää käytä näitä (ohje 489).
 import { flatGeo, hash } from './axe.js';
 import { kartta, verkko } from './puutavara.js';
 import { KIVI, SAMMAL } from './kiveys.js';

@@ -116,7 +116,7 @@
   #vitals .hpnum { position:absolute; transform:translateY(-50%); font-family:'Cinzel','Trajan Pro',Georgia,serif; font-weight:700; color:#f6e9cf; line-height:1; pointer-events:none;
     text-shadow:-1px 0 1px rgba(20,8,4,.9), 1px 0 1px rgba(20,8,4,.9), 0 -1px 1px rgba(20,8,4,.9), 0 1px 1px rgba(20,8,4,.9); }
   #vitals canvas, #hotbar canvas { display:block; image-rendering:pixelated; image-rendering:crisp-edges; }
-  #hb-name { position:absolute; left:50%; bottom:calc(22px + 54px * var(--hud, 1)); transform:translateX(-50%); font:600 calc(var(--hv) * 20)/1.2 var(--kivi); color:var(--luu); text-shadow:var(--hvarjo); transition:opacity .5s; }
+  #hb-name { position:absolute; left:50%; bottom:calc(20px + var(--hbk, 54px)); white-space:nowrap; transform:translateX(-50%); font:600 calc(var(--hv) * 20)/1.2 var(--kivi); color:var(--luu); text-shadow:var(--hvarjo); transition:opacity .5s; }
   #hb-name.fade { opacity:0; }
   /* biomi, päivä ja siunaukset keskitettynä minikartan alle (minimap.js antaa kohdan) */
   #info { position:absolute; right:14px; top:var(--mm-ala, 16px); width:var(--mm-lev, 160px); display:flex; flex-direction:column; align-items:center; color:var(--luu); text-shadow:var(--hvarjo); white-space:nowrap; }
@@ -351,7 +351,7 @@
   body.aset-auki #hud { left:var(--aset); right:0; width:auto; }
   body.aset-auki #hud > :not(#fps) { visibility:hidden; }
   body.aset-mittarit #hud > :is(#vitals, #hotbar, #help, #minimap) { visibility:visible; }
-  body.aset-auki #vitals, body.aset-auki #help { bottom:calc(30px + 60px * var(--hud, 1)); }
+  body.aset-auki #vitals, body.aset-auki #help { bottom:calc(30px + var(--hbk, 54px)); }
   #aset .ap > :not(.lista) { margin-left:var(--L); }
   .nav { display:flex; gap:calc(var(--v) * 42); margin-top:calc(var(--v) * 40); }
   .vp .nav button { position:relative; padding:calc(var(--v) * 6) 0 calc(var(--v) * 10); font:600 calc(var(--v) * 26)/1 var(--kivi); color:var(--hilja); opacity:.75; }

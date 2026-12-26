@@ -2,6 +2,10 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
+## 2026-12-26 — Lattian tuki ja esineen nimi (julkaisematta, ohje 489)
+- `kivijalat()` poistettu; `nurkkakivet.js` jäi nostoportin kiville. `grounded`: lattian 9 pistettä tai pylvään tyvi enintään 15 cm maasta. Tallennuksen versio 3; versio 2:n palat, jotka lepäsivät kivillä, saavat `maatuki`-merkin.
+- `#hb-name` seuraa pikavalikon todellista korkeutta (`--hbk`, hud.js): yli 2200 px:n ikkunassa mittakaava on 3 eikä 2.
+
 ## 2026-12-26 — Kvartsisuonet näkyviin ja uudet mallit (julkaisematta, ohje 488)
 - **Vika:** suoni sijoitettiin kevyen lohkaremuodon pintaan, mutta lähellä piirrettävä kuhmurainen muoto peitti sen. `genCliffs` nostaa ja kääntää juonen nyt lähimuodon pintaan (`lahi`). Paikka ja tunniste eivät muuttuneet.
 - **Määrä:** todennäköisyys 0,12 -> 0,2. Mitattu ennen kolmesta maailmasta: 4-7 suonta alle 600 m aloituksesta, lähin 380-440 m.

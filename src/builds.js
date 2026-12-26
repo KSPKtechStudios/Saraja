@@ -32,7 +32,6 @@ import { makePortaat, asetaPortaat } from './portaat.js';
 import { FIRE_START } from './campfires.js';
 import { ehdota, pisteyta, kaannaPaasta, kulma, kohtisuora, ulos, sisaan } from './liitos.js';
 import { column } from './kivet.js';
-import { makeNurkkakivet } from './nurkkakivet.js';
 import { makeHonkapylvas, asetaHonkapylvas, makeHonkaorsi, asetaHonkaorsi } from './honkahirsi.js';
 import { Koneet, KONEET, onKone } from './koneet.js';
 import { makePortti, makeKivikori, makeVipu, makeAstinlauta, makeVakipyora, makeSalpa, makeTukki, makeKoysi, asetaTapa } from './konemallit.js';
@@ -46,7 +45,6 @@ const STRUCTURAL = new Set(['lattia', 'kivilattia', 'portaat', 'pylvas', 'palkki
 // pystyyn pitkälle mutta huonosti ulokkeena.
 const ROT_STEPS = [15, 45, 90];
 const TARTTUU = 1.05;        // kuinka kaukaa tähtäimestä liitoskohta vielä vetää palan puoleensa (m)
-const KIVIJALKA = 1.2;       // nurkkakivien suurin korkeus (m): rinteessä lattia ja pylväs lepäävät niiden päällä
 // kantavuuden värit: sininen (vahva) -> vihreä -> keltainen -> punainen (heikko)
 const STAB_COL = [[0.75, 0x6ab4ff], [0.5, 0x86d860], [0.25, 0xe8c64a], [0, 0xe0703a]];
 export const stabColor = (s) => (STAB_COL.find(([t]) => s >= t) || STAB_COL[3])[1];
@@ -224,11 +222,12 @@ export class BuildSystem {
   // ---------- tallennus: 7. kenttä 1 = kierto asteina (vanhemmissa 90°:n askelina), 2 = lisäksi ovi ja akkuna ovat 1 m leveitä ----------
   // 6. kenttä: ovi 0 = kiinni, 1 = auki etupuolelle, 2 = auki takapuolelle (b.sisaan)
   // 8. kenttä: kirstun sisältö [[esine, määrä] | 0, ...] tai 0, 9. kenttä: lahoaminen 0-1
-  toJSON() { return this.list.map((b) => { const a = [b.id, +b.x.toFixed(3), +b.y.toFixed(3), +b.z.toFixed(3), b.rot, b.open ? (b.sisaan ? 2 : 1) : 0, 2]; if (b.items || b.laho > 0) a.push(b.items ? b.items.map(writeCell) : 0); if (b.laho > 0) a.push(+b.laho.toFixed(4)); return a; }); }
+  toJSON() { return this.list.map((b) => { const a = [b.id, +b.x.toFixed(3), +b.y.toFixed(3), +b.z.toFixed(3), b.rot, b.open ? (b.sisaan ? 2 : 1) : 0, b.maatuki ? 2 : 3]; if (b.items || b.laho > 0) a.push(b.items ? b.items.map(writeCell) : 0); if (b.laho > 0) a.push(+b.laho.toFixed(4)); return a; }); }
   load(arr) {
     this.clear();
     for (const a of this.muunna(arr || [])) if (BP[a[0]]) {
       const b = this.add(a[0], a[1], a[2], a[3], a[6] ? a[4] : a[4] * 90, !!a[5], false); if (a[5] === 2) { b.sisaan = true; this.asetaOvi(b); }
+      if (!(a[6] >= 3)) b.maatuki = this.vanhaTuki(b);
       if (b.items && Array.isArray(a[7])) a[7].slice(0, CHEST_N).forEach((s, i) => { const c = readCell(s); if (c) b.items[i] = c; });
       if (a[8] > 0 && kesto(a[0])) { b.laho = Math.min(1, a[8]); if (vaihe(b)) naytaLaho(b); }
     }
@@ -677,29 +676,18 @@ export class BuildSystem {
 
   // ---------- kantavuus ----------
   mat(id) { const w = WOOD[BP[id]?.wood] || WOOD.puu; return BP[id]?.lyhyt ? { v: w.v / 2, h: w.h / 2 } : w; }
-  // Maassa: jokin kulma on maan tasalla. Lattia ja pylväs saavat tarvittaessa alleen nurkkakivet.
+  // Maassa: jokin kohta palasta koskettaa maata. Lattia ja pylväs eivät saa tukea ilman kosketusta (ohje 489).
   grounded(id, x, y, z, rot) {
-    const L = this.reunat(id), S = { x, z, rot }, e = 0.1, H = (u, v) => this.T.height(...ulos(S, u, v));
-    const k = BP[id].kind === 'post' ? [H(0, 0)] : [H(L[0] + e, L[1] + e), H(L[2] - e, L[1] + e), H(L[0] + e, L[3] - e), H(L[2] - e, L[3] - e), this.T.height(x, z)];
-    if (k.some((q) => q >= y - 0.35)) return true;
-    return (LATTIAT.has(id) || BP[id].kind === 'post') && k.every((q) => q >= y - KIVIJALKA);
+    const L = this.reunat(id), S = { x, z, rot }, e = 0.1, H = (u, v) => this.T.height(...ulos(S, u, v)), post = BP[id].kind === 'post', tarkka = post || LATTIAT.has(id);
+    const U = [L[0] + e, (L[0] + L[2]) / 2, L[2] - e], V = [L[1] + e, (L[1] + L[3]) / 2, L[3] - e];
+    const k = post ? [H(0, 0)] : U.flatMap((u) => V.map((v) => H(u, v)));
+    return k.some((q) => q >= y - (tarkka ? 0.15 : 0.35));
   }
-  // Nurkkakivet rinteessä: jokaiseen lattian kulmaan yksi pino, vaikka siinä kohtaavat neljä lattiaa
-  kivijalat() {
-    const varattu = new Set();
-    for (const b of this.list) {
-      const post = BP[b.id].kind === 'post'; if (!post && !LATTIAT.has(b.id)) continue;
-      const h = puolikas(b.id), pinot = [];
-      // pylvään tyvi jatkuu 12 cm maahan, joten pieni kuoppa ei tarvitse kiveä
-      for (const [u, v] of post ? [[0, 0]] : [[-h, -h], [h, -h], [-h, h], [h, h]]) {
-        const [x, z] = ulos(b, u, v), k = x.toFixed(1) + ',' + z.toFixed(1) + ',' + b.y.toFixed(1); if (varattu.has(k)) continue; varattu.add(k);
-        const vali = b.y - this.T.height(x, z); if (vali > (post ? 0.13 : 0.06) && vali < KIVIJALKA + 0.4) pinot.push([u * (1 - 0.12 / h), v * (1 - 0.12 / h), vali]);
-      }
-      const maassa = pinot.length && this.grounded(b.id, b.x, b.y, b.z, b.rot), k = maassa ? pinot.map((q) => q.map((w) => w.toFixed(2))).join('|') : '';
-      if (k === (b.kivet || '')) continue; b.kivet = k;
-      const vanha = b.obj.getObjectByName('nurkkakivet'); if (vanha) { b.obj.remove(vanha); vanha.geometry.dispose(); }
-      if (k) { const m = makeNurkkakivet(pinot, b.x * 13.7 + b.z * 7.3); m.userData.base = m.material; b.obj.add(m); }
-    }
+  // Ennen ohjetta 489 rakennettu lattia tai pylväs lepäsi enintään 1,2 m korkeilla nurkkakivillä: se pitää tukensa, ettei talo sorru
+  vanhaTuki(b) {
+    if (!(LATTIAT.has(b.id) || BP[b.id].kind === 'post') || this.grounded(b.id, b.x, b.y, b.z, b.rot)) return false;
+    const L = this.reunat(b.id), e = 0.1, k = BP[b.id].kind === 'post' ? [[0, 0]] : [[L[0] + e, L[1] + e], [L[2] - e, L[1] + e], [L[0] + e, L[3] - e], [L[2] - e, L[3] - e]].concat([[0, 0]]);
+    const h = k.map(([u, v]) => this.T.height(...ulos(b, u, v))); return h.every((q) => q >= b.y - 1.2) || h.some((q) => q >= b.y - 0.35);
   }
   // liitos: null (ei kosketa), 'v' (tuki suoraan alla) tai 'h' (sivuliitos / riippuva)
   link(child, parent) {
@@ -720,7 +708,7 @@ export class BuildSystem {
     this.dirty = false; this.stab.clear();
     const nodes = this.list.filter((b) => STRUCTURAL.has(b.id)), E = new Map(nodes.map((b) => [b, this.ext(b)]));
     const open = [];
-    for (const b of nodes) if (this.grounded(b.id, b.x, b.y, b.z, b.rot)) { this.stab.set(b, JUURI[b.vaihe || 0]); open.push(b); }
+    for (const b of nodes) if (b.maatuki || this.grounded(b.id, b.x, b.y, b.z, b.rot)) { this.stab.set(b, JUURI[b.vaihe || 0]); open.push(b); }
     while (open.length) {
       let bi = 0; for (let i = 1; i < open.length; i++) if (this.stab.get(open[i]) > this.stab.get(open[bi])) bi = i;
       const p = open.splice(bi, 1)[0], sp = this.stab.get(p), Ep = E.get(p);
@@ -777,7 +765,7 @@ export class BuildSystem {
       const b = this.list[this.lahoI = (this.lahoI + 1) % this.list.length], pv = this.pv - b.pv, s = this.sade - b.sade;
       b.pv = this.pv; b.sade = this.sade;
       if (!kesto(b.id)) continue;
-      lahoaa(b, pv, s, this.suojassa(b), STRUCTURAL.has(b.id) && (b.maassa ??= this.grounded(b.id, b.x, b.y, b.z, b.rot)));
+      lahoaa(b, pv, s, this.suojassa(b), STRUCTURAL.has(b.id) && (b.maassa ??= b.maatuki || this.grounded(b.id, b.x, b.y, b.z, b.rot)));
       if (vaihe(b) !== (b.vaihe || 0)) {
         naytaLaho(b); muuttui = true;
         if (b.vaihe === 3 && Math.hypot(b.x - this.g.player.pos.x, b.z - this.g.player.pos.z) < 40) this.g.ui.toast(`${this.name(b.id)} on laho.`, 'bad');
@@ -827,7 +815,7 @@ export class BuildSystem {
     this.t += dt; this.koneet.tick(dt);
     for (const a of this.anims) { a.t += dt; const u = Math.min(1, a.t / 0.2), k = 1 + 2.2 * Math.pow(u - 1, 3) + 1.2 * Math.pow(u - 1, 2); a.b.obj.scale.setScalar(0.86 + 0.14 * k); }
     this.anims = this.anims.filter((a) => a.t < 0.2 || (a.b.obj.scale.setScalar(1), false));
-    if (this.sovittu !== this.list || this.sovittuja !== this.list.length) { this.sovittu = this.list; this.sovittuja = this.list.length; this.sovita(); this.kivijalat(); }
+    if (this.sovittu !== this.list || this.sovittuja !== this.list.length) { this.sovittu = this.list; this.sovittuja = this.list.length; this.sovita(); }
     for (const b of this.ovet) {
       b.kaanto = Math.max(0, Math.min(1, b.kaanto + (b.open ? dt : -dt) / 0.55)); if (b.kaanto || b.lehti) this.asetaOvi(b);
       b.tila = b.kaanto ? 1 : Math.max(0, b.tila - dt / 0.35); if (b.open ? b.kaanto === 1 : !b.tila) this.ovet.delete(b);   // tila: collide
