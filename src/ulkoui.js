@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { VARIT, IHOT, SILMAT, OSAT, U, rivi as arvo, valitse, onUlkonako } from './ulkonako.js';
 import { buildRPModel } from './player.js';
 import { playerRP } from './models.js';
+import { Ilme } from './ilme.js';
 import { installSkin, onSkin, fitUnit, skinVars, dprOf, paneeli, keyRow, keyCap, LINJA, REUNUS } from './uiskin.js';
 import { linjaan } from './menu.js';
 import { rivi } from './valikko/rivi.js';
@@ -12,6 +13,8 @@ import { MENU_VOL } from './audio.js';
 
 const PW = 113, YLA = 32 + REUNUS, ALA = 14 + REUNUS, FOV = 24;
 const mix = (a, b, t) => a + (b - a) * t, hex = (h) => '#' + h.toString(16).padStart(6, '0');
+
+const _v = new THREE.Vector3(), _s = new THREE.Vector3();
 
 export class UlkoUI {
   constructor(game) {
@@ -38,6 +41,7 @@ export class UlkoUI {
     root.addEventListener('focusin', (e) => { const b = e.target.closest('button[data-o]'); if (b?.matches(':focus-visible')) { this.oso = b; this.nimeksi(); } });
     this.cv.addEventListener('pointerdown', (e) => { if (e.button) return; e.preventDefault(); this.ote = { x: e.clientX, id: e.pointerId, t: performance.now() }; this.v = 0; root.classList.add('grab'); });
     addEventListener('pointermove', (e) => { const O = this.ote; if (!O || e.pointerId !== O.id) return; const t = performance.now(), dx = (e.clientX - O.x) * 0.0085, dt = Math.max(0.004, (t - O.t) / 1000); O.x = e.clientX; O.t = t; this.kulma += dx; this.v += (dx / dt - this.v) * Math.min(1, dt * 24); });
+    root.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse') return; const m = this.hiiri ||= { px: e.clientX, py: e.clientY }; m.x = e.clientX; m.y = e.clientY; m.paneeli = !!e.target.closest?.('.osa, .ali'); });
     for (const t of ['pointerup', 'pointercancel']) addEventListener(t, () => { this.ote = null; root.classList.remove('grab'); });
     root.addEventListener('wheel', (e) => { e.preventDefault(); this.zoomT = Math.max(0, Math.min(1, this.zoomT + Math.sign(e.deltaY) * 0.12)); }, { passive: false });
     root.addEventListener('contextmenu', (e) => e.preventDefault());
@@ -53,7 +57,7 @@ export class UlkoUI {
   avaa() {
     if (this.auki || !playerRP) return;
     this.auki = true; this.root.classList.remove('hidden'); this.g.openUis.add('hahmo');
-    this.kulma = this.kulmaA = 0.34; this.v = 0; this.zoom = this.zoomT = 0; this.t = 0; this.ote = null; this.oso = null; this.rapays = 1.5;
+    this.kulma = this.kulmaA = 0.34; this.v = 0; this.zoom = this.zoomT = 0; this.t = 0; this.ote = null; this.oso = null; this.hiiri = null; this.ilme?.alusta();
     this.piirtaja(); this.asettele(); this.merkit();
     this.root.classList.remove('esiin'); void this.root.offsetWidth; this.root.classList.add('esiin');
     this.napit.find((b) => b.dataset.id === U.vari).focus({ preventScroll: true, focusVisible: false });
@@ -101,24 +105,26 @@ export class UlkoUI {
     const H = this.H = buildRPModel(), rp = H.rp;
     rp.model.traverse((o) => { if (o.isSkinnedMesh) { o.material = new THREE.MeshPhongMaterial({ map: o.material.map, specular: 0, side: o.material.side }); o.receiveShadow = true; } });
     rp.all.forEach((b, i) => b.quaternion.copy(rp.idleQ[i])); if (rp.idleHip) rp.hip.position.copy(rp.idleHip); H.inner.position.y = 0.9;
-    this.lepo = [rp.sp2, rp.sp3, rp.neck, rp.head, rp.lidL, rp.lidR].map((b) => [b, b.quaternion.clone()]); this.scene.add(H.root);
+    this.ilme = new Ilme(rp, rp.model.getObjectByName('vartalo')); this.scene.add(H.root);
     const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), gr = g.createRadialGradient(32, 32, 4, 32, 32, 32); gr.addColorStop(0, 'rgba(0,0,0,.62)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
     const varjo = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 0.9), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false })); varjo.rotation.x = -Math.PI / 2; varjo.position.y = 0.012; this.scene.add(varjo);
+  }
+  // Kursorin paikka hahmon kasvoista katsottuna: noin puoli metriä kasvojen edessä olevalla tasolla
+  kursori(dt) {
+    const m = this.hiiri, C = this.cam; if (!m || this.ote || !this.paikka) return null;
+    const w = innerWidth, h = innerHeight, v = Math.min(9, Math.hypot(m.x - m.px, m.y - m.py) / h / Math.max(dt, 0.001)); m.px = m.x; m.py = m.y; m.v = (m.v || 0) + (v - (m.v || 0)) * 0.3;
+    const p = this.paikka, s = _v.copy(p).project(C), lx = (s.x + 1) / 2 * w, ly = (1 - s.y) / 2 * h, lahi = m.paneeli ? 0 : 1 - Math.hypot(m.x - lx, m.y - ly) / (h * 0.42);
+    _s.set(m.x / w * 2 - 1, 1 - m.y / h * 2, 0.5).unproject(C).sub(C.position).normalize(); const t = (p.z + 0.5 - C.position.z) / _s.z; _s.multiplyScalar(t).add(C.position).sub(p);
+    let y = Math.atan2(_s.x, _s.z) - this.kulmaA; y = Math.atan2(Math.sin(y), Math.cos(y)); return { y, p: -Math.atan2(_s.y, Math.hypot(_s.x, _s.z)), lahi, liike: m.v };
   }
   askel(dt) {
     this.t += dt;
     if (this.ote) { if (performance.now() - this.ote.t > 90) this.v = 0; } else { this.kulma += this.v * dt; this.v *= Math.exp(-dt * 3); }
     this.zoom += (this.zoomT - this.zoom) * (1 - Math.exp(-dt * 9)); this.kulmaA += (this.kulma - this.kulmaA) * (1 - Math.exp(-dt * 22));
-    // hengitys ja räpäytys
-    const h = Math.sin(this.t * 1.5), root = this.H.root, L = this.lepo; root.rotation.y = 0; root.updateMatrixWorld(true); for (const [b, q] of L) b.quaternion.copy(q);
-    this.rapays -= dt; const lk = this.rapays < 0.16 ? Math.sin(Math.PI * Math.max(0, this.rapays) / 0.16) : 0; if (this.rapays <= 0) this.rapays = 2 + Math.random() * 4;
-    for (const [i, k] of [[0, 0.007 * h], [1, 0.009 * h], [2, -0.006 * h], [3, -0.05 - 0.008 * h], [4, lk * 1.0], [5, lk * 1.0]]) kierra(L[i][0], k);
+    const root = this.H.root; root.rotation.y = 0; root.updateMatrixWorld(true); this.ilme.askel(dt, this.kursori(dt));
     root.rotation.y = this.kulmaA; root.position.x = 0.085 * (1 - this.zoom);
     const w = innerWidth, hh = innerHeight, z = this.zoom, e = 1 - (1 - Math.min(1, this.t / 0.45)) ** 3, nak = mix(1.12, 2.72, z) * (1.06 - 0.06 * e), y = mix(1.70, 1.03, z), d = nak / 2 / Math.tan(FOV / 2 * Math.PI / 180), C = this.cam;
     C.aspect = w / hh; C.setViewOffset(w, hh, 0, -hh * 0.03, w, hh); C.position.set(0, y + d * 0.055, d); C.lookAt(0, y, 0); C.updateProjectionMatrix();
-    this.R.toneMappingExposure = 0.55 + 0.5 * e; this.R.setClearColor(0, 0); this.R.render(this.scene, C);
+    this.R.toneMappingExposure = 0.55 + 0.5 * e; this.R.setClearColor(0, 0); this.R.render(this.scene, C); this.paikka = this.ilme.luut[4][0].getWorldPosition(this.paikka || new THREE.Vector3());
   }
 }
-const _q = new THREE.Quaternion(), _p = new THREE.Quaternion(), X = new THREE.Vector3(1, 0, 0);
-// luu kiertyy hahmon sivuttaisakselin ympäri
-function kierra(b, k) { if (!k) return; b.parent.updateWorldMatrix(true, false); b.parent.getWorldQuaternion(_p); _q.setFromAxisAngle(X, k); b.quaternion.premultiply(_p.clone().invert().multiply(_q).multiply(_p)); }
