@@ -10,6 +10,7 @@ import { HiisiManager, loadHiisiModel } from './hiisi.js';
 import { SkyBirds } from './birds.js';
 import { LintuAanet } from './lintuaanet.js';
 import { Avaus } from './avaus.js';
+import { Tutki } from './tutki.js';
 import { WildBirds, loadBirdModel } from './wildbirds.js';
 import { Drops, REACH } from './drops.js';
 import { Maahiset, loadMaahinenModel } from './maahinen.js';
@@ -277,7 +278,7 @@ class Game {
     this.birds = new SkyBirds(this.scene, this.world);
     this.wild = new WildBirds(this.scene, this.world, this.particles, this.sfx);
     this.lintuaanet = new LintuAanet(this.sfx);
-    this.avaus = new Avaus(this);
+    this.avaus = new Avaus(this); this.tutki = new Tutki(this);
     this.drops = new Drops(this.scene, this.world, this.particles); this.drops.load(save?.drops);
     this.maahiset = new Maahiset(this.scene, this.world, this.particles, this.sfx, this.drops, this.grass);
     this.maahiset.stash = (Array.isArray(save?.stash) ? save.stash : []).filter((s) => ITEMS[s[0]] && s[1] > 0);
@@ -486,7 +487,7 @@ class Game {
     if (open && (this.state !== 'play' || this.paused || this.invOpen)) return;
     this.buildUI ||= new BuildUI(this);
     if (open !== this.buildOpen) this.sfx.uiSound(open ? 'reppuAuki' : 'reppuKiinni', (open ? MENU_VOL.bagOpen : MENU_VOL.bagClose) * 0.6);
-    this.buildOpen = open;
+    this.buildOpen = open; if (!open) this.tutki.sulje();
     this.buildUI.show(open);
     document.body.classList.toggle('inv-open', open);
     document.body.classList.toggle('bld-open', open);
@@ -514,7 +515,7 @@ class Game {
     if (open !== this.invOpen && arkku) this.sfx.arkku(open);
     else if (open !== this.invOpen) this.sfx.uiSound(open ? 'reppuAuki' : 'reppuKiinni', open ? MENU_VOL.bagOpen : MENU_VOL.bagClose);
     if (!open) this.ui.invui.setBench(null);
-    this.invOpen = open;
+    this.invOpen = open; if (!open) this.tutki.sulje();
     this.ui.invui.show(open);
     document.body.classList.toggle('inv-open', open);
     if (open) { if (document.pointerLockElement) document.exitPointerLock(); }
@@ -1247,6 +1248,8 @@ class Game {
   updateGame(dt) {
     dt = this.tuntuma.aika(dt);   // osumapysäys
     const p = this.player, inp = this.input, T = this.world.ground, cave = this.world.caves, deep = cave.inside && cave.k > 0.35;
+    if (this.tutki.auki) this.tutki.nappaimet(inp);   // tarkasteluikkuna on muiden päällä: sen näppäimet ensin
+    else if ((this.invOpen || this.buildOpen) && inp.consume('Tutki')) this.tutki.avaaOsoitettu();
     if (this.mapOpen && (inp.consume('Escape') || inp.consume('KeyM'))) this.toggleMap(false);
     else if (!this.mapOpen && !this.invOpen && !this.buildOpen && inp.consume('KeyM')) this.toggleMap(true);
     else if (this.buildOpen && (inp.consume('Escape') || inp.consume('Tab'))) this.toggleBuild(false);
@@ -1642,6 +1645,7 @@ class Game {
     if (this.valikossa || (this.state === 'menu' && this.bootFrames > 4)) { if (this.valikossa && !(this.bootFrames === -1 && window.sarajaSplash?.soi)) this.menu.piirra(dt, rawDt); inp.endFrame(); return; }
     if (this.state === 'intro' && this.introCover) { inp.endFrame(); return; }   // video peittää: ei piirretä
     this.renderer.toneMappingExposure = this.exposure * AS.kirkkaus / 100;
+    if (this.tutki.auki && this.tutki.t > 0.25) { this.sfx.setMuffle(true); inp.endFrame(); return; }   // tarkasteluikkuna peittää koko ruudun: maailmaa ei piirretä turhaan
     // repussa hahmo piirretään erikseen (renderPreview), joten maailmasta sen pinnat ovat sillä aikaa piilossa
     const oma = [];
     if (this.invOpen && this.ui.invui.page === 0) this.player?.model?.root.traverse((o) => { if (!o.isLight && o.layers.isEnabled(0)) { o.layers.disable(0); oma.push(o); } });
@@ -1656,7 +1660,7 @@ class Game {
     for (const o of oma) o.layers.enable(0);
     this.sfx.setMuffle(this.isUiOpen());
     if (this.invOpen) { this.ui.invui.frame(dt); this.renderPreview(); }
-    else if (this.state === 'play' && !this.invWarm) { this.invWarm = true; setTimeout(() => this.ui.invui.warm(), 1200); }
+    else if (this.state === 'play' && !this.invWarm) { this.invWarm = true; setTimeout(() => this.ui.invui.warm(), 1200); setTimeout(() => this.tutki.lammita(), 5000); }
     inp.endFrame();
   }
 }

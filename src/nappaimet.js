@@ -37,6 +37,7 @@ export const RYHMAT = [
   ['Näkymät', [
     ['reppu', 'Reppu', 'Tab', ['Tab']],
     ['kartta', 'Kartta', 'KeyM', ['KeyM']],
+    ['tutki', 'Tarkastele esinettä', 'Tutki', ['KeyT'], 'Osoita esinettä repussa, arkussa, valmistuksessa tai rakennusvalikossa.'],
     ['asetukset', 'Asetukset', 'KeyO', ['KeyO']],
     ['aanet', 'Äänet pois ja päälle', 'KeyN', ['KeyN']],
     ['kevyt', 'Kevyt grafiikka', 'KeyG', ['KeyG'], 'Vaihtaa kevyeen tasoon. Toinen painallus palauttaa omat asetukset.'],
@@ -60,7 +61,7 @@ export const TOIMINNOT = {};
 for (const [, l] of RYHMAT) for (const [id, nimi, koodi, oletus, selite] of l) TOIMINNOT[id] = { id, nimi, koodi, oletus, selite };
 const KOODIT = new Set(Object.values(TOIMINNOT).map((t) => t.koodi));
 // parit, joilla saa olla sama näppäin: ne eivät ole käytössä samassa tilanteessa
-const YHTEISET = [['hyppy', 'vaisto'], ['hiivi', 'vapaa']];
+const YHTEISET = [['hyppy', 'vaisto'], ['hiivi', 'vapaa'], ['laulu', 'tutki']];
 const yhteinen = (a, b) => YHTEISET.some((p) => p.includes(a) && p.includes(b));
 // selaimen ja pelin omat näppäimet, joita ei voi ottaa käyttöön
 export const VARATUT = new Set(['Escape', 'F5', 'F11', 'F12', 'MetaLeft', 'MetaRight', 'ContextMenu', 'PrintScreen']);

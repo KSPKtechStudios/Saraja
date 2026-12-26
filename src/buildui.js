@@ -10,10 +10,11 @@ import { BP } from './builds.js';
 import { palaTuttu, tarkastelu } from './avaus.js';
 import { ITEMS } from './inventory.js';
 import { itemIcon, renderIcon } from './itemicons.js';
-import { installSkin, onSkin, fitUnit, skinVars, panelSkin, pixIcon, blit, dprOf, K, keyRow, keyCap, nappi, paneeli, REUNUS } from './uiskin.js';
+import { installSkin, onSkin, fitUnit, skinVars, panelSkin, pixIcon, blit, dprOf, K, keyRow, keyCap, nappi, paneeli, REUNUS, tarkasteltava } from './uiskin.js';
 import { linjaan } from './menu.js';
 import { rivi } from './valikko/rivi.js';
 import { MENU_VOL } from './audio.js';
+import { vihje } from './nappaimet.js';
 
 const PLAN = { w: 130, h: 62 };
 const PALA = 264, VALI = REUNUS * 2 + 6;                    // palojen osion leveys ja osioiden väli
@@ -24,6 +25,16 @@ const NON_STRUCT = PIECES.filter((p) => p.cat && p.id !== 'portti').map((p) => p
 // kantavuus kerroksina / ulokepaloina puulaadun menetyksistä (builds.js computeStab)
 const stabOf = (p) => { const w = WOOD[pieceWood(p)], k = p.lyhyt || p.metri ? 2 : 1; return { up: Math.floor(k / w.v + 1e-6), out: Math.floor(k / w.h + 1e-6), m: 2 / k, mat: w.name }; };
 const fmt = (v) => v.toFixed(1).replace('.', ',');
+// Palan luvut kortille ja tarkasteluikkunaan: [nimi, arvo] tai [nimi, null, pisteet 0-5]
+export function palanSpeksit(p) {
+  const sp = p.spec || {}, S = stabOf(p), kg = (v) => v >= 1000 ? `${fmt(v / 1000)} t` : `${v} kg`;
+  return [...(!NON_STRUCT.includes(p.id) && sp.kanto ? [['Kantokyky', kg(sp.kanto)], ['Kantaa ylös', `${S.up} kerrosta, ${S.up * S.m} m`], ['Kantaa ulos', `${S.out} palaa, ${S.out * S.m} m`]] : [['Kantavuus', 'Ei kantava osa']]),
+    ...(kesto(p.id) ? [['Kestää ulkona', `enintään ${kesto(p.id)} päivää`], ['Katon alla', `enintään ${kestoSuojassa(p.id)} päivää`]] : [['Käyttöikä', p.id === 'nuotio' ? sp.ika : 'Ei lahoa']]),
+    ['Sään kesto', null, sp.saa || 0], ['Lujuus', null, sp.luja || 0]];
+}
+// Mitat metreinä [leveys, syvyys, korkeus]
+export function palanMitat(id) { const P = planOf(id); return ['x', 'z', 'y'].map((a) => P.hi[a] - P.lo[a]); }
+export function palanLaji(p) { const S = stabOf(p); return NON_STRUCT.includes(p.id) ? (p.cat === 2 ? 'Kone, ' : 'Kaluste, ') + S.mat.toLowerCase() : S.mat; }
 
 // Palan mittapiirros: mallin laatikoiden särmät ortografisesti (edestä x–y, ylhäältä x–z)
 const DUMMY = new Proxy({}, { get: () => new THREE.MeshBasicMaterial() });
@@ -61,13 +72,14 @@ export class BuildUI {
         <div class="mitta"><span>Pituus</span><div class="vtog"><button data-p="0">2 m</button><button data-p="1">1 m</button></div></div>
         <p class="ds"></p><div class="kd"></div><div class="spec"></div><div class="need"></div></div>
       <div class="ali"></div>
-      <div class="keys">${keyRow([['Valitse pala', 'LMB'], ['Rakenna heti', '2×+LMB']])}</div>`;
+      <div class="keys"></div>`;
     document.body.appendChild(root);
     const $ = (q) => root.querySelector(q);
     this.pieces = $('.pieces'); this.tabEls = [...root.querySelectorAll('.tab')];
-    this.pal = $('.pal'); this.detEl = $('.det');
+    this.pal = $('.pal'); this.detEl = $('.det'); this.keys = $('.keys');
     this.det = { nm: $('.det .ots span'), sub: $('.det .kd'), plan: $('.det .plan'), v3d: $('.det .v3d'), pv: $('.det .pv'), ds: $('.det .ds'), spec: $('.det .spec'), need: $('.det .need') };
     this.btn = rivi('Rakenna', { luokka: 'mk', aja: () => this.choose(), vaihtui: (v) => v && this.snd('naps') }); $('.det').append(this.btn);
+    tarkasteltava(this.detEl, () => (palaTuttu(this.g.inv, PIECES[this.sel]) ? { pala: PIECES[this.sel].id } : null));
     this.hint = document.createElement('p'); this.hint.className = 'lore';
     this.sulje = rivi('Sulje', { aja: () => this.g.toggleBuild(false), vaihtui: (v) => v && this.snd('naps') }); $('.ali').append(this.sulje); this.sulje.insertAdjacentHTML('beforeend', `<span class="nappain">${keyCap('Esc')}</span>`); root.append(this.hint);
     linjaan($('.pal .ots span')); this.tabEls.forEach((el) => linjaan(el.firstChild));
@@ -95,6 +107,7 @@ export class BuildUI {
       el.addEventListener('click', () => { const q = PIECES[this.sel]; if (this.sel !== i && q.lyhyt !== p.id) this.valitse((q.lyhyt && toinenPituus(p.id)) || p.id); });
       el.addEventListener('dblclick', () => { if (PIECES[this.sel].lyhyt !== p.id) this.sel = i; this.choose(); });
       tarkastelu(el, 'p:' + p.id, () => (palaTuttu(this.g.inv, p) ? this.g.avaus : null), () => this.merkit());
+      tarkasteltava(el, () => (palaTuttu(this.g.inv, p) ? { pala: p.id } : null)); el.querySelectorAll('.cost > span').forEach((c) => tarkasteltava(c, () => ({ k: c.dataset.k })));
       this.pieces.appendChild(el); return el;
     });
     root.querySelectorAll('button:not(.rivi)').forEach((el) => el.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') this.snd('naps'); }));
@@ -224,26 +237,24 @@ export class BuildUI {
     this.merkit();
     // tekninen kortti
     const lukko = !palaTuttu(inv, p); cls(this.detEl, 'lukko', lukko); this.btn.disabled = lukko; if (lukko) { this.lukittu(p); return; }
-    const D = this.det, struct = !NON_STRUCT.includes(p.id), S = stabOf(p), P = planOf(p.id);
+    const D = this.det, P = planOf(p.id);
     D.nm.textContent = p.name; linjaan(D.nm);
-    D.sub.textContent = `${struct ? S.mat : (p.cat === 2 ? 'Kone, ' : 'Kaluste, ') + S.mat.toLowerCase()}. Koko ${fmt(P.hi.x - P.lo.x)} × ${fmt(P.hi.z - P.lo.z)} × ${fmt(P.hi.y - P.lo.y)} m.`;
+    D.sub.textContent = `${palanLaji(p)}. Koko ${fmt(P.hi.x - P.lo.x)} × ${fmt(P.hi.z - P.lo.z)} × ${fmt(P.hi.y - P.lo.y)} m.`;
     this.drawPlan(p.id);
     this.mitta.style.display = toinenPituus(p.id) ? '' : 'none'; this.mitat2.forEach((b) => cls(b, 'on', !!p.lyhyt === (b.dataset.p === '1')));
     cls(D.pv, 'm3d', this.view);
     this.togs.forEach((b) => cls(b, 'on', +b.dataset.m === this.view));
     if (this.view) this.start3d(p.id);
     D.ds.textContent = p.desc;
-    const sp = p.spec || {}, kg = (v) => v >= 1000 ? `${fmt(v / 1000)} t` : `${v} kg`;
-    const row = (a, b) => `<div><span>${a}</span><b>${b}</b></div>`;
     const pips = (v) => `<i class="niitit">${[0, 1, 2, 3, 4].map((j) => `<u class="${j < v ? 'on' : ''}"></u>`).join('')}</i>`;
-    D.spec.innerHTML = (struct && sp.kanto ? row('Kantokyky', kg(sp.kanto)) + row('Kantaa ylös', `${S.up} kerrosta, ${S.up * S.m} m`) + row('Kantaa ulos', `${S.out} palaa, ${S.out * S.m} m`) : row('Kantavuus', 'Ei kantava osa'))
-      + (kesto(p.id) ? row('Kestää ulkona', `enintään ${kesto(p.id)} päivää`) + row('Katon alla', `enintään ${kestoSuojassa(p.id)} päivää`) : row('Käyttöikä', p.id === 'nuotio' ? sp.ika : 'Ei lahoa')) + row('Sään kesto', pips(sp.saa || 0)) + row('Lujuus', pips(sp.luja || 0));
+    D.spec.innerHTML = palanSpeksit(p).map(([a, b, n]) => `<div><span>${a}</span><b>${n == null ? b : pips(n)}</b></div>`).join('');
     D.need.innerHTML = Object.entries(p.cost).map(([k, n]) => {
       const have = inv.count(k);
       return `<div class="nd ${have >= n ? 'ok' : 'no'}"><span class="a"><canvas class="ic"></canvas>${ITEMS[k]?.name || k}</span><span class="b">${Math.min(have, 999)} / ${n}</span></div>`;
     }).join('');
-    Object.keys(p.cost).forEach((k, i) => { const cv = D.need.children[i].querySelector('canvas'); this.iconCv(cv, 8); this.drawItem(cv, k); });
+    Object.keys(p.cost).forEach((k, i) => { const cv = D.need.children[i].querySelector('canvas'); this.iconCv(cv, 8); this.drawItem(cv, k); tarkasteltava(D.need.children[i], () => ({ k })); });
     // asetukset
+    this.keys.innerHTML = keyRow([['Valitse pala', 'LMB'], ['Rakenna heti', '2×+LMB'], ['Tarkastele', vihje('tutki')]]);
     this.setBtns[0].setAttribute('aria-checked', this.k3d);
     nappi(this.btn);
     this.hint.textContent = BUILD_LORE[this.lore % BUILD_LORE.length];

@@ -15,7 +15,7 @@ import { ITEMS, RECIPES, HOTBAR_N, INV_N, CHEST_N, itemStats, cellOf, vkey, item
 import { TYOKALUT } from './tyokalut.js';
 import { LEFT_ITEMS } from './kilpi.js';
 import { Canvas, pixelize, iconPainter } from './hud.js';
-import { installSkin, onSkin, fitUnit, skinVars, pixIcon, blit, dprOf, IMG, keyRow, keyCap, LINJA, paneeli, REUNUS, nappi } from './uiskin.js';
+import { installSkin, onSkin, fitUnit, skinVars, pixIcon, blit, dprOf, IMG, keyRow, keyCap, LINJA, paneeli, REUNUS, nappi, tarkasteltava } from './uiskin.js';
 import { linjaan } from './menu.js';
 import { rivi } from './valikko/rivi.js';
 import { GODS } from './lore.js';
@@ -75,6 +75,7 @@ export class InvUI {
     this.view = $('.view');
     this.ghost = $('.ghost');
     this.slots = [...root.querySelectorAll('.slot')].map((el) => ({ el, cv: el.querySelector('canvas'), n: el.querySelector('.n'), hk: el.querySelector('.hk'), key: '' }));
+    this.slots.forEach((s, i) => tarkasteltava(s.el, () => (this.inv.at(i) ? { i } : null)));
     root.querySelectorAll('.nav span, .ots span').forEach((e) => linjaan(e));
     this.vit = { el: $('.vit'), n: [...root.querySelectorAll('.vit .luku')], i: [...root.querySelectorAll('.vit i')] };
     this.bag = $('.bag'); this.bagN = $('.bag .ots i'); this.keys = $('.keys');
@@ -201,7 +202,7 @@ export class InvUI {
       this.iconCv(cv, 10);
       el.addEventListener('pointerdown', (e) => { e.preventDefault(); this.recipe = i; this.recInfo = r.out; this.render(true); this.snd('klikkaus'); });
       el.addEventListener('pointerenter', () => { this.hover = null; this.recInfo = r.out; this.renderInfo(); });   // hover nollataan heti: pointermove tulee vasta tämän jälkeen
-      this.hoverSnd(el); tarkastelu(el, 'r:' + r.out, () => this.g.avaus, () => this.merkit());
+      tarkasteltava(el, () => ({ r })); this.hoverSnd(el); tarkastelu(el, 'r:' + r.out, () => this.g.avaus, () => this.merkit());
       if (r.penkki) el.style.order = -1;   // työpöydällä sen omat reseptit ovat listassa ensin
       this.cr.recs.appendChild(el);
       return { el, cv, nm: el.querySelector('.t'), kpl: el.querySelector('.kpl'), r };
@@ -218,7 +219,7 @@ export class InvUI {
     this.findEls = Object.keys(ITEMS).map((k) => {
       const el = document.createElement('div'); el.className = 'kolo slot find'; el.dataset.f = k; el.innerHTML = '<canvas class="ic"></canvas>';
       fd.querySelector('.finds').appendChild(el);
-      this.iconCv(el.firstChild, 15);
+      this.iconCv(el.firstChild, 15); tarkasteltava(el, () => (this.inv.found.has(k) ? { k } : null));
       return { k, el, cv: el.firstChild };
     });
     this.find = { n: fd.querySelector('.ots i'), rn: fd.querySelectorAll('.ots i')[1], nm: fd.querySelector('.fi .nm'), kd: fd.querySelector('.fi .kd'), p: fd.querySelector('.fi p') };
@@ -226,7 +227,7 @@ export class InvUI {
       const row = document.createElement('div'); row.className = 'row';
       row.innerHTML = '<canvas class="ic"></canvas><div><div class="a"></div><div class="b"></div></div>';
       fd.querySelector('.rows').appendChild(row);
-      const cv = row.querySelector('canvas'); this.iconCv(cv, 13);
+      const cv = row.querySelector('canvas'); this.iconCv(cv, 13); tarkasteltava(row, () => (this.inv.knows(r) ? { k: r.out } : null));
       return { r, row, cv, a: row.querySelector('.a'), b: row.querySelector('.b') };
     });
     sd.innerHTML = ots('Herätetyt seidat') + '<div class="gods"></div>';
@@ -250,7 +251,7 @@ export class InvUI {
   // ---------- sisältö ----------
   render(force = false) {
     if (!this.open) return;
-    this.layout(); this.keys.style.display = this.page || this.touch ? 'none' : '';
+    this.layout(); this.keys.style.display = this.touch || this.page % 2 ? 'none' : '';
     if (!this.sulje.contains(this.napit)) this.sulje.append(this.napit);
     const nappi = vihje('reppu'); if (this.napit._k !== nappi) { this.napit._k = nappi; this.napit.innerHTML = keyCap(nappi); }
     this.merkit();
@@ -298,8 +299,8 @@ export class InvUI {
       this.btn.disabled = !can; this.btn.classList.toggle('teko', !!this.making);
       this.btn.nimea(this.making ? 'Valmistetaan…' : 'Valmista'); if (this.btn.disabled) this.btn.sammu(); nappi(this.btn); nappi(this.ch.btn);
       this.keys.innerHTML = this.touch ? '' : keyRow(chest
-        ? [['Pikasiirto', 'Shift+LMB'], ['Puolet käteen', 'RMB'], ['Valitse määrä', 'Ctrl+LMB']]
-        : [['Pikasiirto', 'Shift+LMB'], ['Käytä tai puolita', 'RMB'], ['Syö tai vasen käsi', vihje('vasenkasi')], ['Pikavalikkoon', '1–8'], ['Pudota maahan', vihje('pudota')]]);
+        ? [['Pikasiirto', 'Shift+LMB'], ['Puolet käteen', 'RMB'], ['Valitse määrä', 'Ctrl+LMB'], ['Tarkastele', vihje('tutki')]]
+        : [['Pikasiirto', 'Shift+LMB'], ['Käytä tai puolita', 'RMB'], ['Syö tai vasen käsi', vihje('vasenkasi')], ['Pikavalikkoon', '1–8'], ['Pudota maahan', vihje('pudota')], ['Tarkastele', vihje('tutki')]]);
       this.updStats();
     }
     const ls = this.g.leftSlot();
@@ -324,7 +325,7 @@ export class InvUI {
       row.className = 'nd ' + (have >= n ? 'ok' : 'no');
       row.innerHTML = '<canvas class="ic"></canvas><span class="a"></span><span class="b"></span>';
       const cv = row.querySelector('canvas'); this.iconCv(cv, 8);
-      this.drawIcon(cv, k);
+      this.drawIcon(cv, k); tarkasteltava(row, () => ({ k }));
       this.txt(row.querySelector('.a'), ITEMS[k].name);
       this.txt(row.querySelector('.b'), `${Math.min(have, 999)} / ${n}`);
       el.appendChild(row);
@@ -355,7 +356,8 @@ export class InvUI {
   }
 
   renderFinds() {
-    const inv = this.inv, F = this.find;
+    const inv = this.inv, F = this.find; this.ver = -1;
+    this.keys.innerHTML = this.touch ? '' : keyRow([['Tarkastele', vihje('tutki')]]);
     this.findEls.forEach((f) => this.drawIcon(f.cv, f.k, !inv.found.has(f.k)));
     const h = typeof this.hover === 'string' && this.hover[0] === 'f' ? this.hover.slice(1) : null, known = h && inv.found.has(h);
     this.txt(F.n, `${Object.keys(ITEMS).filter((k) => inv.found.has(k)).length} / ${Object.keys(ITEMS).length}`);

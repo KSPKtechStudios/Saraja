@@ -247,7 +247,7 @@ Object.assign(MODELS, { puumiekka: makeSword, puukilpi: makeShield, sarvikilpi: 
 // v0.91.7: kivi omana mallinaan (stone.js, ITEM_MODELS.kivi)
 
 // kuvakkeen asento: pitkät esineet vinottain (varsi vasemmalta alhaalta oikealle ylös)
-const POSE = {
+export const ASENTO = {
   kivipuukko: [0, 0.45, -0.75], kivikirves: [0, 0.5, -0.75], hiottukirves: [0, 0.5, -0.75], sarvikuokka: [0, 0.5, -0.75], nuija: [0, 0.5, -0.75], vasara: [0, 0.5, -0.75], soihtu: [0, 0.4, -0.6], sammunutsoihtu: [0, 0.4, -0.6],
   sarvi: [0, 0.6, -0.35], kivi: [0.2, -0.35, 0], raakaliha: [0.6, 2.2, 0], paisti: [0.6, 2.2, 0], liha: [0.75, 0.5, 0], paistettuliha: [0.75, 0.5, 0], nahka: [0.75, 0.3, 0], hoyhen: [0, 0.25, -0.75], luu: [0, 0.4, -0.85], tuohi: [0.95, 0.35, 0], kvartsi: [0.55, 0.7, 0.35], pihka: [0.3, 0.5, 0],
   puu: [0.55, 0.3, -1.05], ydinpuu: [0.5, 0.45, -1.1], jalopuu: [0.45, -1.2, -1.0],
@@ -283,7 +283,7 @@ export function itemIcon(k, n) {
   if (cache.has(id)) return cache.get(id);
   const obj = MODELS[k]();
   if (THICK[k]) obj.scale.set(THICK[k], 1, THICK[k]);
-  const c = renderIcon(obj, n, POSE[k] || [0.35, 0.6, 0]);
+  const c = renderIcon(obj, n, ASENTO[k] || [0.35, 0.6, 0]);
   cache.set(id, c);
   return c;
 }

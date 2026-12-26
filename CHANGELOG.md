@@ -4,6 +4,7 @@ Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytä
 
 ## [Julkaisematon]
 ### Lisätty
+- **Esineen tarkastelu (T):** osoita esinettä repussa, arkussa, valmistuksessa, löydöissä tai rakennusvalikossa. Oma ikkuna näyttää mallin, jota voi pyörittää ja lähentää, sekä kaikki luvut, valtin ja vertailun kädessä olevaan. Samasta ikkunasta esineen voi ottaa käteen, syödä, teroittaa, siirtää, pudottaa tai valmistaa.
 - **Puunkaato:** kirves tekee runkoon loven siihen, mihin osuu, ja lovi syvenee joka iskulla. Lopulta puu kaatuu fysiikalla. Suuntaan vaikuttavat iskut, puun oma kallistus, rinne ja tuuli.
 - **Pilkkominen:** kaatunut runko hakataan maassa pätkiin, ja puut saa vasta silloin. Ensimmäinen isku karsii oksat. Maahan jää kanto, jonka voi hakata pois.
 - **Kaatuva puu** satuttaa alle jääviä, myös sinua.

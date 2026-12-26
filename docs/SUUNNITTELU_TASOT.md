@@ -597,3 +597,7 @@ Kuu on kalevalainen tulkinta: kultainen tai hopeinen, "kumottava" elävä kiekko
 ## Puunkaato (ohje 481)
 **[TEHTY]** Lovi syntyy osumakohtaan, puu kaatuu fysiikalla ja runko pilkotaan maassa. Suunta = iskut + puun oma kallistus + rinne + tuuli, joten kaatosuuntaan voi vaikuttaa mutta siihen ei voi täysin luottaa.
 **Jatkoideoita:** kaatuva puu kaataa pienempiä puita ja rikkoo rakennuksia, rungon vetäminen köydellä, tukkiränni, uitto (rungot kelluvat jo), oma kaatoääni ja narina.
+
+## Esineen tarkastelu (ohje 484)
+**[TEHTY]** Jokainen löydetty esine avautuu omaan ikkunaansa samalla näppäimellä kaikissa valikoissa. Ikkuna on sekä toimintovalikko että tarkastelu: malli keskellä, kuvaus ja toiminnot vasemmalla, luvut oikealla. Tuntematonta esinettä ei voi tarkastella, eikä ikkuna paljasta avaamattomia reseptejä.
+**Sääntö:** uuden esineen tai rakennuspalan kaikki luvut näkyvät täällä. Repun oma tietoruutu pysyy lyhyenä.

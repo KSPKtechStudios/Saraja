@@ -28,6 +28,9 @@ export const onSkin = (f) => (ready ? f() : waiting.push(f));
 const cvs = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 export const dprOf = () => Math.min(3, devicePixelRatio || 1);
 
+// Merkitsee elementin tarkasteltavaksi (tutki.js): f() palauttaa viitteen esineeseen tai null, kun sitä ei ole löydetty
+export const tarkasteltava = (el, f) => { el._esine = f; return el; };
+
 // Yksikön koko CSS-pikseleinä: 4 x --v (index.html), joten paikat osuvat samoille linjoille kuin valikoissa. LINJA = --L yksikköinä.
 export const LINJA = 31;
 export const fitUnit = () => 4 * Math.max(0.66, Math.min(innerHeight / 1080, innerWidth / 1920));

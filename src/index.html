@@ -255,6 +255,24 @@
   #map .macts { display:flex; gap:calc(var(--v) * 12); padding-bottom:calc(var(--v) * 12); } #map .macts .rivi:first-child { margin-right:auto; }
   body.touch #map .keys { display:none; }
 
+  /* Esineen tarkastelu (tutki.js): malli keskellä koko ruudulla, paneelit sivuilla sisältönsä korkuisina */
+  #tutki { z-index:34; background:radial-gradient(56% 78% at 50% 53%, #4a3e34, #2a231e 42%, #110e0d 90%); } #tutki.esiin { animation:mapIn .16s ease-out; }
+  #tutki .nayttamo { position:absolute; inset:0; width:100%; height:100%; image-rendering:auto; cursor:grab; } #tutki.grab .nayttamo { cursor:grabbing; }
+  #tutki .otsake { position:absolute; left:0; right:0; top:calc(var(--v) * 52); text-align:center; pointer-events:none; } #tutki h2 { font-size:calc(var(--v) * 58); line-height:1.1; } #tutki .otsake .kd { margin-top:calc(var(--v) * 4); font-size:calc(var(--v) * 25); }
+  #tutki .osa { box-sizing:border-box; } #tutki .runko { flex:1 1 auto; min-height:0; -webkit-mask:none; mask:none; }
+  #tutki .ots { margin-top:calc(var(--v) * 22); height:calc(var(--v) * 36); } #tutki .runko > .ots:first-child { margin-top:0; }
+  #tutki .ds { font-size:calc(var(--v) * 24); line-height:1.3; }
+  #tutki .sr { display:grid; grid-template-columns:auto 1fr; column-gap:calc(var(--v) * 16); align-items:baseline; padding:calc(var(--v) * 3.5) 0; line-height:1.12; } #tutki .sr span { color:var(--hilja); } #tutki .sr b { font-weight:400; text-align:right; } #tutki .sr .palkki { grid-column:1 / -1; margin:calc(var(--v) * 6) 0 calc(var(--v) * 5); }
+  #tutki .palkki u { position:absolute; top:calc(var(--px) * -3); bottom:calc(var(--px) * -3); width:calc(var(--px) * 2); margin-left:calc(var(--px) * -1); background:var(--hiillos); }
+  #tutki .kasva .palkki i { animation:palkkiin .55s cubic-bezier(.2,.7,.2,1) both; transform-origin:0 0; } @keyframes palkkiin { from { transform:scaleX(0); } }
+  #tutki .vrt { display:flex; align-items:center; gap:calc(var(--v) * 12); margin-top:calc(var(--v) * 14); color:var(--hilja); font-size:calc(var(--v) * 21); } #tutki .vrt u { flex:none; width:calc(var(--px) * 2); height:calc(var(--v) * 18); background:var(--hiillos); }
+  #tutki .vlt { display:grid; grid-template-columns:1fr auto; column-gap:calc(var(--v) * 16); margin-top:calc(var(--v) * 20); } #tutki .vlt b { font:600 calc(var(--v) * 26)/1.25 var(--kivi); color:var(--tuli); } #tutki .vlt span { grid-column:1 / -1; color:#e2dacd; line-height:1.24; }
+  #tutki .nd { display:grid; grid-template-columns:calc(var(--v) * 50) 1fr auto; align-items:center; height:calc(var(--v) * 42); line-height:1; white-space:nowrap; } #tutki .nd.no .b { color:var(--huono); }
+  #tutki .linkki { cursor:pointer; } #tutki .nd.linkki:hover .a { color:var(--tuli); } #tutki .ruudut { display:grid; grid-template-columns:repeat(6, calc(var(--u) * 18)); gap:calc(var(--u) * 1); }
+  #tutki .huom { margin-top:calc(var(--v) * 8); color:var(--hilja); }
+  #tutki .toimet { flex:none; display:flex; flex-direction:column; gap:calc(var(--v) * 8); padding-top:calc(var(--u) * 12); } #tutki .toimet:empty { display:none; } #tutki .toimet .toim { width:100%; font-size:calc(var(--v) * 24); height:calc(var(--v) * 50); }
+  #tutki .toim .nappain kbd { margin-left:calc(var(--v) * 4); } #tutki .toim.teko::after { content:''; position:absolute; inset:0; background:var(--n1) 0 0 / 100% 100%; clip-path:inset(0 calc(100% - var(--p, 0) * 100%) 0 0); } #tutki .toim .t { position:relative; z-index:1; } #tutki .toim.teko.lauta { color:#fff6e4; background-image:var(--n0); }
+
   /* Rakennusvalikko */
   #bld { background:linear-gradient(0deg, rgba(8,8,9,.6) 3%, rgba(8,8,9,0) 8%, rgba(8,8,9,0) 82%, rgba(8,8,9,.4)), rgba(8,8,9,.26); }
   #bld .pieces { display:grid; grid-template-columns:repeat(6, calc(var(--u) * 44)); }
