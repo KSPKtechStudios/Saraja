@@ -10,6 +10,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import * as SkeletonUtils from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { BIOME } from './terrain.js';
 import { pressGrass } from './materials.js';
+import { korjaaTekstuuri, lisaaSilmat } from './janissilmat.js';
 import janisGlb from '../assets/models/janis.glb';
 
 let model = null;
@@ -18,6 +19,8 @@ export async function loadHareModel() {
   const g = await new GLTFLoader().parseAsync(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength), '');
   let map = null;
   g.scene.traverse((o) => { if (o.isMesh && o.material.map) map = o.material.map; });
+  if (map) korjaaTekstuuri(map);
+  g.scene.traverse((o) => { if (o.isSkinnedMesh) lisaaSilmat(o); });
   if (map) { map.magFilter = THREE.NearestFilter; map.minFilter = THREE.NearestFilter; map.generateMipmaps = false; map.needsUpdate = true; }
   const box = new THREE.Box3().setFromObject(g.scene, true);
   model = { scene: g.scene, clip: g.animations[0], mat: new THREE.MeshLambertMaterial({ map }), h: box.max.y - box.min.y, y0: box.min.y };

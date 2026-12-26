@@ -9,6 +9,7 @@ Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytä
 - **Kaatuva puu** satuttaa alle jääviä, myös sinua.
 
 ### Muutettu
+- **Jäniksen silmät:** mustien neliöiden tilalla on kuperat silmät, joissa on luomi, ruskea iiris, pupilli ja valopilkku.
 - **Rakentaminen:** vasara kädessä kamera siirtyy hahmon sivulle, joten eteen asetettava pala näkyy. Puolen voi vaihtaa tai siirron ottaa pois asetuksista.
 - **Purkaminen** onnistuu ilman valittua rakennuspalaa. Pala, johon katsot, punertaa. Valitun palan saa pois kädestä L-näppäimellä.
 - Tähtäys ei enää osu seinään, joka on kameran ja hahmon välissä.

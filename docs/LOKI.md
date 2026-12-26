@@ -2,6 +2,9 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
+## 2026-12-26 — Jäniksen silmät (julkaisematta, ohje 483)
+- `src/janissilmat.js`: vanha silmä oli 3 x 3 mustaa pikseliä tekstuurissa. Se maalataan latauksessa turkin väriseksi, ja tilalle liitetään samaan verkkoon kupera silmä (päähän sidottu, värit tekstuurin tyhjästä kulmasta). Ei lisäpiirtoja eikä varjostimia. GLB-tiedostoa ei muutettu.
+
 ## 2026-12-26 — Rakentaminen: kamera sivulle, purku ilman palaa (julkaisematta, ohje 482)
 - `main.js updateCamera`: vasara kädessä kameran kohde siirtyy sivulle 0,85 + 0,07 x etäisyys (m) ja hieman ylös, liuku noin 0,4 s. Katseen suunta ei muutu. Asetus `rakkamera` (vasen / keski / oikea). Rinne sivulla lyhentää siirtoa.
 - `builds.js`: `vainVasara` (ei valittua palaa: kohde punertaa, purku ja korjaus), `Irrota`-toiminto (L). `aim()` aloittaa säteen pelaajan kohdalta ja palauttaa alkupisteen `o`. Tähtäyspiste näkyy vasara kädessä.
