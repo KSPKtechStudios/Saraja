@@ -3,6 +3,11 @@
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
 ## [Julkaisematon]
+### Lisätty
+- **Puunkaato:** kirves tekee runkoon loven siihen, mihin osuu, ja lovi syvenee joka iskulla. Lopulta puu kaatuu fysiikalla. Suuntaan vaikuttavat iskut, puun oma kallistus, rinne ja tuuli.
+- **Pilkkominen:** kaatunut runko hakataan maassa pätkiin, ja puut saa vasta silloin. Ensimmäinen isku karsii oksat. Maahan jää kanto, jonka voi hakata pois.
+- **Kaatuva puu** satuttaa alle jääviä, myös sinua.
+
 ### Muutettu
 - **Hirvi ja peura** jaksavat taas juosta. Pitkässä takaa-ajossa ne hidastuvat vähitellen, mutta eivät enää kompastele tai pysähtele.
 - **Väkipyörä** kääntyy itsestään köyden suuntaan ja kannattelee pitkää linjaa myös pylvään kyljessä. Köysi kulkee nyt pyörän urassa.

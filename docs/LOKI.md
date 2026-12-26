@@ -2,6 +2,13 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
+## 2026-12-26 — Puunkaato: lovet, fysiikka ja pilkkominen (julkaisematta, ohje 480)
+- **`src/puumalli.js`:** leikkaa puun omaa mallia prosessorilla (lovet, katkaisupinnat, rungon välit). Ei uusia varjostimia, ja varjot seuraavat mukana. Varsi tunnistetaan mallin korkeimmaksi yhtenäiseksi osaksi; oksat ja niiden lehvät kuuluvat siihen kohtaan, josta ne lähtevät. Yksi isku 5-15 ms, lajin ensimmäinen 20-45 ms.
+- **`src/puunkaato.js`:** lovettu puu irrotetaan lohkon instansseista omaksi verkokseen (`lovet`, `kiinni` lohkon rakentuessa). Kaatuva runko on jäykkä sauva (3-9 pistettä, 120 askelta/s): sarana kannossa noin 66 asteen kallistukseen asti, sitten vapaa. Törmää maahan, kiviin, kantoihin, toisiin runkoihin, pystypuihin ja rakennuksiin; kelluu vedessä. Lepäävä runko ei kuluta tehoa.
+- Kaadetut rungot (enintään 30) ja kannot (150) ovat `world.lisat`-listassa, joten `nearbyItems` löytää ne. Tallennus: `kaato: { r, k, l }`.
+- Saalis arvotaan kaataessa kuten ennen ja jaetaan pätkille. Pätkiä 1-4 koon mukaan, 2 iskua / pätkä. Terä kuluu vain kaataessa.
+- Testattu 12 lajia tiheässä metsässä: lepoon 2,5-8,5 s, fysiikka 0,06 ms/ruutu.
+
 ## 2026-12-25 — Soihdun jäätyminen, kääntyvä väkipyörä, koneiden 2D-kuvat (julkaisematta, ohje 479)
 - **Soihtu:** `torchLight` luotiin vasta ensimmäisellä käytöllä. Valojen määrän muutos käänsi kaikki varjostimet uudelleen (19 kpl, ruutu 372 -> 1107 ms testikoneella). Valo on nyt scenessä alusta asti, ja liekki piirretään pienenä neljän ensimmäisen ruudun ajan (`lammitys`), jotta sen varjostin on valmis. Nyt 1 uusi varjostin.
 - **SÄÄNTÖ:** valoja ei lisätä, poisteta eikä piiloteta kesken pelin. Himmennä voimakkuus nollaan.

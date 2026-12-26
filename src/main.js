@@ -29,6 +29,7 @@ import { Particles } from './particles.js';
 import { Gore } from './gore.js';
 import { WaterFX, BogMap } from './waterfx.js';
 import { makeTorch } from './torch.js';
+import { Puunkaato, kaatuu } from './puunkaato.js';
 import { Campfires, FIRE_WOOD, FIRE_MAX } from './campfires.js';
 import { flameTime } from './flame.js';
 import { TWO_HANDED, LEFT_ITEMS } from './kilpi.js';
@@ -224,7 +225,7 @@ class Game {
       removed: [...this.world.removed], vanhat: this.world.vanhat, aika: Math.round(this.world.aika), poimitut: [...this.world.poimitut].map(([id, q]) => [id, +q.x.toFixed(1), +q.z.toFixed(1), Math.round(q.t), ...(q.marja ? [1] : [])]), cracked: [...this.world.cracked], fires: this.campfires.list.map((f) => [f.x, f.z, f.y, Math.round(f.fuel)]),
       awake: this.world.seitas.filter((s) => s.awake).map((s) => s.god.id),
       t: this.sky.t, day: this.sky.day, respawn: this.respawn, won: this.won,
-      buffs: (p.buffs || []).map((b) => [b.k, Math.round(b.t)]), markers: this.map?.markers || [], builds: this.builds?.toJSON() || [], koneet: this.builds?.koneet.toJSON(),
+      buffs: (p.buffs || []).map((b) => [b.k, Math.round(b.t)]), markers: this.map?.markers || [], builds: this.builds?.toJSON() || [], koneet: this.builds?.koneet.toJSON(), kaato: this.kaato?.toJSON(),
       valve: [this.valvottaja?.valve || 0, this.valvottaja?.ohi || 0],
       drops: this.drops?.toJSON() || [], stash: [...(this.maahiset?.stash || []), ...(this.maahiset?.list || []).flatMap((m) => m.loot || [])],
     };
@@ -254,6 +255,7 @@ class Game {
     this.sky.weather = this.weather.cur;
     this.debris = new Particles(this.scene, 500, 0.17); // tuulessa lentävät lehdet ja roskat
     this.world = new World(this.scene, seed, new Set(save?.removed || []), new Set(save?.cracked || []), save ? save.gen || 1 : GEN);
+    this.kaato = new Puunkaato(this);
     this.world.aika = save?.aika || 0; for (const [id, x, z, t, m] of save?.poimitut || []) this.world.poimitut.set(id, { x, z, t, it: null, marja: !!m });
     if (save && Array.isArray(save.vanhat)) this.world.vanhat = save.vanhat;
     else if (save) {   // ennen ohjetta 464 tehty tallennus: rakennusten ja nuotioiden ympäriltä puut eivät muutu
@@ -287,7 +289,7 @@ class Game {
     this.map ||= new GameMap(this);
     this.map.load(save?.markers);
     this.minimap ||= new MiniMap(this, fxIcon);
-    this.builds?.clear(); this.builds = new BuildSystem(this); this.builds.load(save?.builds); this.builds.koneet.load(save?.koneet);
+    this.builds?.clear(); this.builds = new BuildSystem(this); this.builds.load(save?.builds); this.builds.koneet.load(save?.koneet); this.kaato.load(save?.kaato);
     this.campfires = new Campfires(this.scene, this.world, this.particles);
     // Soihdun valo ja liekki ovat mukana alusta asti: valojen määrän muutos kesken pelin kääntäisi kaikki varjostimet uudelleen (ohje 479)
     if (!this.torchLight) this.torchLight = new THREE.PointLight(0xffa24a, 0, 20, 1.3);
@@ -751,23 +753,27 @@ class Game {
     // kirves kaataa puuta, vasara louhii kiveä; nyrkki ja muut välineet kaatavat vain pehmeät taimet ja suopuut,
     // isoon puuhun ne tekevät naarmun (WEAPONS.tree). Puu ei toivu iskuista.
     const now = performance.now();
-    best.hp -= def.rock ? (W.pry ? teho(tool, W.mine, best, def) : W.mine) : (W.axe || def.soft) ? teho(tool, W.chop, best, def) : (W.tree ?? 0.02);
-    if (def.rock ? W.pry : W.axe) this.wear(tool);
-    if (!def.rock && !W.axe && !def.soft && !(this.fistT > now)) { this.fistT = now + 6000; this.ui.toast(`${WEAPONS[wpn] ? 'Tällä työkalulla' : 'Nyrkein'} ei isoa puuta kaadeta. Tarvitset kirveen; taimia ja suopuita saa ilmankin.`); }
+    const maassa = best.type === 'runko' || best.type === 'kaatokanto', pehmea = def.soft || best.soft, tehoN = def.rock ? (W.pry ? teho(tool, W.mine, best, def) : W.mine) : (W.axe || pehmea) ? teho(tool, W.chop, best, def) : (W.tree ?? 0.02);
+    if (!maassa) best.hp -= tehoN;
+    if ((def.rock ? W.pry : W.axe) && !maassa) this.wear(tool);
+    // lovi syntyy siihen, mihin terä osuu (puunkaato.js)
+    let kohta = null; if ((W.axe || pehmea) && (maassa || (kaatuu(best.type) && best.hp > 0))) kohta = this.kaato.isku(best, tehoN, p.pos);
+    if (!def.rock && !W.axe && !pehmea && !(this.fistT > now)) { this.fistT = now + 6000; this.ui.toast(`${WEAPONS[wpn] ? 'Tällä työkalulla' : 'Nyrkein'} ei isoa puuta kaadeta. Tarvitset kirveen; taimia ja suopuita saa ilmankin.`); }
     const hy = Math.max(best.y, p.pos.y) + 1;
-    if (!def.rock) { this.sfx.chop(); this.particles.emit(best.x, hy, best.z, 8, 0xc9a26b, { speed: 3, up: 3 }); }
+    if (!def.rock) { this.sfx.chop(); this.particles.emit(kohta?.x ?? best.x, kohta?.y ?? hy, kohta?.z ?? best.z, 8, 0xc9a26b, { speed: 3, up: 3 }); }
     else { this.sfx.stone(); this.particles.emit(best.x, hy - 0.4, best.z, 8, 0x8a8a86, { speed: 3, up: 3 }); }
-    if (best.hp <= 0) {
-      this.world.removeItem(best);
+    if (best.hp <= 0 && !maassa) {
+      const kaato = kaatuu(best.type); if (!kaato) this.world.removeItem(best);
       const roll = (lo, hi) => lo + Math.floor(Math.random() * (hi - lo + 1));
       const [k, n, nMax] = def.drop, tier = this.dev?.axe2 && W.axe ? 2 : W.tier || 1;
       const got = { [k]: nMax == null ? n + (Math.random() < 0.5 ? 1 : 0) : roll(n, nMax) };
       for (const [xk, lo, hi, ch, t0 = 0, t1 = 9] of def.extra || []) if (tier >= t0 && tier <= t1 && Math.random() < ch) got[xk] = (got[xk] || 0) + roll(lo, hi);
       if (best.small) for (const gk in got) got[gk] = Math.max(1, Math.round(got[gk] * 0.35));   // nuori puu: vähemmän puuta
-      for (const [gk, gn] of Object.entries(got)) this.gain(gk, gn);
+      const saa = (k, n) => { if (kaato) got[k] = (got[k] || 0) + n; else this.gain(k, n); }; if (!kaato) for (const [gk, gn] of Object.entries(got)) this.gain(gk, gn);
       // koivusta tuohta, havupuusta joskus pihkaa
-      if (def.birch) this.gain('tuohi', 1 + (Math.random() < 0.5 ? 1 : 0));
-      else if (def.tree && ['kuusi', 'manty', 'honka', 'aarnikuusi', 'suomanty'].includes(best.type) && Math.random() < 0.55) this.gain('pihka', 1);
+      if (def.birch) saa('tuohi', 1 + (Math.random() < 0.5 ? 1 : 0));
+      else if (def.tree && ['kuusi', 'manty', 'honka', 'aarnikuusi', 'suomanty'].includes(best.type) && Math.random() < 0.55) saa('pihka', 1);
+      if (kaato) { this.kaato.kaada(best, got, W); return; }
       if (def.tree) {
         this.sfx.fell();
         this.particles.emit(best.x, best.y + 4, best.z, 40, TYPES[best.type]?.birch ? 0x74a03c : 0x24452a, { speed: 3, up: 2, spread: 3, life: 1.4, grav: -4 });
@@ -1320,7 +1326,7 @@ class Game {
     }
     else if (focus?.kind === 'tuli') prompt = `Nuotio (palaa noin ${Math.max(1, Math.round(focus.target.fuel / 60))} min)`;
     else if (focus?.kind === 'fill') prompt = `${E_} Täytä tuohiastia vedellä`;
-    else if (focus?.kind === 'chop') prompt = `${H_} Kaada puu`;
+    else if (focus?.kind === 'chop') prompt = `${H_} ${focus.target.type === 'runko' ? 'Pilko runko' : focus.target.type === 'kaatokanto' ? 'Hakkaa kanto' : 'Kaada puu'}`;
     else if (focus?.kind === 'mine') prompt = `${H_} Louhi kiveä`;
     if (!this.building) this.ui.prompt(prompt);
 
@@ -1399,7 +1405,7 @@ class Game {
       // valitun palan ohjeet näkyvät rakennus-HUDissa (builds.showHud)
       if (!this.buildSel) { K.push(['Valitse rakennusosa', vihje('lyo')]); K.push(['Rakennusvalikko', vihje('suojaa')]); }
     } else {
-      K.push([this.ui.selectedItem() === 'jousi' ? 'Jännitä ja ammu' : focus?.kind === 'chop' ? 'Kaada' : focus?.kind === 'mine' ? 'Louhi' : 'Lyö', vihje('lyo')]);
+      K.push([this.ui.selectedItem() === 'jousi' ? 'Jännitä ja ammu' : focus?.kind === 'chop' ? (focus.target.type === 'runko' ? 'Pilko' : 'Kaada') : focus?.kind === 'mine' ? 'Louhi' : 'Lyö', vihje('lyo')]);
       if (!p.swimming) K.push(['Suojaa', vihje('suojaa')]);
       if (p.blocking || p.dodge) K.push(['Väistä', vihje('vaisto')]);
       if (!p.swimming) K.push([p.sneak ? 'Nouse' : 'Hiivi', vihje('hiivi')]);
@@ -1612,6 +1618,7 @@ class Game {
     this.updateCamera(dt);
     this.particles.update(dt);
     this.gore?.update(this.paused && this.state !== 'dead' ? 0 : dt);
+    if (!seis) this.kaato.update(dt);
     if (this.state === 'play' && !this.paused && !cave.inside) this.waterfx.update(dt, this.player, this.sky);
     this.post.waves = this.waterfx.uniforms;
     this.bogMap ||= new BogMap();

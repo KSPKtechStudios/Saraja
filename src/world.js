@@ -89,6 +89,8 @@ export const TYPES = {
   // halkaisee sen, ja haljennut kvartsi väännetään irti sarvikuokalla (main.js: vein*).
   kvartsisuoni: { geo: 'quartzVein', mats: ['quartz'], r: 0.6, hp: 4, drop: ['kvartsi', 2, 3], rock: true, vein: true },
   lohkare4: { geo: 'lohko4', mats: ['cliffRock'], r: 0.75, hp: 8, drop: ['kivi', 3, 4], rock: true },
+  // kaadetun puun runko ja kanto (puunkaato.js piirtää ne itse; nämä eivät synny maastoon)
+  runko: { hp: 1, drop: ['puu', 1, 1] }, kaatokanto: { r: 0.3, hp: 1, drop: ['puu', 1, 1] },
   irtokivi: { geo: 'lohko2', mats: ['cliffRock'], r: 0, sink: 0.03, pick: ['kivi', 1], near: 2 },   // louhikon irtokivi (poimittava)
 };
 
@@ -831,7 +833,7 @@ export class World {
       arr.forEach((e, k) => {
         im.setMatrixAt(k, e.m);
         im.setColorAt(k, e.c);
-        if (e.item) { e.item.mesh = im; e.item.index = k; if (e.item.s) { e.item.m = e.m; this.solidOf(e.item); } }
+        if (e.item) { e.item.mesh = im; e.item.index = k; if (e.item.s) { e.item.m = e.m; this.solidOf(e.item); } if (this.haavat?.has(e.item.id) && e.item.type !== 'risu' && e.item.type !== 'kelorisu') this.kaato.kiinni(e.item); }
       });
       im.castShadow = !im.userData.noShadow || this.chunkDist(cx, cz) <= 1;
       im.receiveShadow = true;
@@ -1220,6 +1222,7 @@ export class World {
         if (dx * dx + dz * dz < rr * rr) out.push(it);
       }
     }
+    if (this.lisat) for (const it of this.lisat) if (it.alive) { const dx = it.x - x, dz = it.z - z, rr = r + (it.qr ?? it.r); if (dx * dx + dz * dz < rr * rr) out.push(it); }   // kaadetut rungot ja kannot
     for (const s of this.seitas) {
       const dx = s.x - x, dz = s.z - z, rr = r + s.r;
       if (dx * dx + dz * dz < rr * rr) out.push(s);

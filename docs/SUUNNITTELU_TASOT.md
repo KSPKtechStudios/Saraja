@@ -593,3 +593,7 @@ Kuu on kalevalainen tulkinta: kultainen tai hopeinen, "kumottava" elävä kiekko
 **Koneiden ulkonäkö (ohje 449):** koneet eivät saa näyttää keskenään samalta. Jokaisella on oma puulajien yhdistelmänsä, ja punamulta merkitsee osia, joihin koneen toiminta liittyy. Koneiden rungoissa ei käytetä koivua (ohje 451).
 **Honkahirret (ohje 452):** honkapylväs, honkaorsi ja hirsiseinä ovat pyöreää, melko suoraa hirttä. Ei neliskanttisia parruja.
 **Limitys (ohje 453):** rakennuspalat eivät estä toisiaan. Asettamisen estävät vain pelaaja, otus, puu, kivi ja täsmälleen samassa paikassa oleva samanlainen pala.
+
+## Puunkaato (ohje 480)
+**[TEHTY]** Lovi syntyy osumakohtaan, puu kaatuu fysiikalla ja runko pilkotaan maassa. Suunta = iskut + puun oma kallistus + rinne + tuuli, joten kaatosuuntaan voi vaikuttaa mutta siihen ei voi täysin luottaa.
+**Jatkoideoita:** kaatuva puu kaataa pienempiä puita ja rikkoo rakennuksia, rungon vetäminen köydellä, tukkiränni, uitto (rungot kelluvat jo), oma kaatoääni ja narina.
