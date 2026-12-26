@@ -94,12 +94,38 @@ function buildBlenderModel() {
   };
 }
 
-// Fotoskannattu hahmo: luurankoanimaatio (kävely) + proseduraalinen kirveen isku luiden päälle
+// Olkapään apuluut (_olka_l/_r, tools/pelaaja/glbout.py) kääntyvät puolet olkavarren liikkeestä. Vartalon ja käsivarren
+// välinen iho kulkee niiden kautta, joten olkapää säilyttää paksuutensa, kun käsi nousee ylös tai kääntyy eteen.
+// Käsi kääntyy lepoasennosta (T-asento) jopa 234° (kirveen ja keihään isku), joten lyhin kierto menisi väärää kautta.
+// Suunta valitaan viitekierrosta, joka on maalla tehtyjen liikkeiden keskellä (mitattu; pistetulo aina yli 0,5).
+// Uidessa käsi pyörii täyden kierroksen: rajan lähellä (pistetulo alle 0,4) apuluu liukuu puolikkaasta kohti olkavarren
+// omaa asentoa, joka on sama kummastakin suunnasta, joten olkapää ei hypähdä.
+const OLKA_VIITE = { l: new THREE.Quaternion(-0.088, 0.849, -0.282, 0.437), r: new THREE.Quaternion(-0.344, 0.58, -0.539, 0.504) };
+const _oq = new THREE.Quaternion();
+function olkaApu(apu, up, viite) {
+  if (!apu || !up) return;
+  const q0 = apu.quaternion.clone(), q0i = q0.clone().invert();
+  apu.updateMatrixWorld = function (force) {
+    const q = _oq.multiplyQuaternions(q0i, up.quaternion), d = q.dot(viite), s = d < 0 ? -1 : 1;
+    const half = Math.acos(Math.max(-1, Math.min(1, q.w * s))), sn = Math.sin(half);   // kierron puolikas kulma
+    if (sn > 1e-4) {
+      const osa = 1 - 0.5 * THREE.MathUtils.smoothstep(Math.abs(d), 0, 0.4), k = s * Math.sin(half * osa) / sn;
+      q.set(q.x * k, q.y * k, q.z * k, Math.cos(half * osa));
+    }
+    this.quaternion.multiplyQuaternions(q0, q);
+    this.position.copy(up.position);
+    THREE.Bone.prototype.updateMatrixWorld.call(this, force);
+  };
+}
+
+// Pelaajahahmo: luurankoanimaatio (kävely) + proseduraalinen kirveen isku luiden päälle
 function buildRPModel() {
   const model = SkeletonUtils.clone(playerRP.scene);
   model.scale.setScalar(1.07);   // pidempi, noin 1,98 m
   model.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; } });
   const bone = (suffix) => { let f = null; model.traverse((o) => { if (o.isBone && o.name.endsWith(suffix)) f = o; }); return f; };
+  olkaApu(bone('_olka_l'), bone('_upperarm_l'), OLKA_VIITE.l);
+  olkaApu(bone('_olka_r'), bone('_upperarm_r'), OLKA_VIITE.r);
   // Jalkojen luut: lepoasennossa (riggauksen perusasento) jalat ovat suorina lantion levyisessä haara-asennossa
   const legNames = ['_upperleg_l', '_lowerleg_l', '_foot_l', '_ball_l', '_upperleg_r', '_lowerleg_r', '_foot_r', '_ball_r',
     '_upperleg_twist_l', '_lowerleg_twist_l', '_upperleg_twist_r', '_lowerleg_twist_r'];
@@ -880,7 +906,7 @@ export class Player {
     }
   }
 
-  // Fotoskannattu hahmo: kävelyanimaation vaihe seuraa liikettä; paikallaan seistään suorin jaloin,
+  // Kävelyanimaation vaihe seuraa liikettä; paikallaan seistään suorin jaloin,
   // hengitetään ja käsiä liikutellaan hieman. Pitkään paikallaan oltua ukko alkaa katsella ympärilleen.
   animateRP(dt, hs, sprinting) {
     const m = this.model, rp = m.rp;

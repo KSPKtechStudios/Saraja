@@ -2,6 +2,16 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
+## [0.55.0] — 2026-12-26
+### Muutettu
+- Pelaajahahmo on tehty kokonaan uudelleen: paljas perusukko, jota voi myöhemmin pukea ja muokata pelissä.
+  - Parta on poissa, tukka on siili ja housujen tilalla on vain alkukantaiset pellavabokserit: köysivyö, nahkanyöritys kyljissä, paikka takapuolella ja punamullalla kirjottu siksak-nauha sekä hannunvaakuna.
+  - Vartalo on low poly -tyylinen ja kuin puusta veistetty (2 760 kolmiota, ennen 4 406). Kädet, jalat ja kasvot on muotoiltu uudelleen, ja korvat ovat oikeat korvat eivätkä enää uppoa päähän.
+  - Iho ja vaate ovat pikselitaidetta rajatulla paletilla. Iholla ei ole arpia eikä kuvioita, joten se sopii pohjaksi.
+  - Bokserit ovat mallissa oma osansa omalla tekstuurillaan, joten ne voi vaihtaa tai piilottaa koskematta vartaloon.
+### Korjattu
+- Olkapää ja kainalo eivät enää litisty eikä olkapäähän tule koloa, kun käsi nousee ylös tai kääntyy eteen (kirves, nuija, keihäs, nyrkit).
+
 ## [0.54.1] — 2026-12-16
 ### Muutettu
 - Pelaajan merkki kartalla on nyt kaiverretun kompassineulan näköinen, kuten tuuliruusun sakara: toinen puoli tumman punamullan värinen, toinen vaaleampi, ja keskellä pronssinen niitti. Edessä on hento näkökeila katseen suuntaan, ja ympärillä laajenee hidas sykäys, josta oman paikan löytää helposti. Neula kasvaa hieman lähelle zoomattaessa.

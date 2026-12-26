@@ -2276,3 +2276,16 @@ Käyttäjän palaute v0.30.9:stä (ohje 81):
   - keskellä pronssiniitti `#c8944e`.
 - Näkökeila: radiaaligradientti ±0,42 rad, 46·S, alfa 0,22.
 - Sykäys: 1,6 s jakso, säde 9 → 25·S.
+
+## v0.55.0 — pelaajan perusukko
+- Malli rakennetaan skripteillä `tools/pelaaja/tee.py` (ohje tiedoston alussa) → `assets/models/pelaaja_rp.glb`. Sama syöte antaa saman tiedoston tavulleen.
+  - **Muoto:** MakeHuman/MPFB2:n perusmalli ja muototargetit, lisenssi CC0. Vanhan mallin (Renderpeople "Nathan") pinta ja tekstuuri eivät ole enää mukana.
+  - **Luuranko ja kävelyanimaatio** ovat edelleen vanhasta mallista (Renderpeople), joten v0.10.0:n kohdalla mainittu lisenssikysymys koskee yhä niitä. Pelin animaatiokoodi toimii siksi muuttumattomana.
+  - Meshit: `vartalo` (2 760 kolmiota, sisältää silmät) ja `alushousut` (540). Housujen alle jäävä iho on poistettu vartalosta: jos bokserit joskus piilotetaan, tilalle tarvitaan toinen alaosa.
+  - Särmikkyys: jokaisella kolmiolla on omat pisteet, ja normaali on 45 % sileää ja 55 % tahkon normaalia.
+  - Tekstuurit: iho 256 × 256 (vartalo noin 8 mm/px, pää 4,4 mm/px) ja alushousut 128 × 128. PNG-versiot ovat kansiossa `tools/pelaaja/`.
+- **Olkapään litistyminen (OHJEET 190 ja 191), juurisyy:** `twistSplit` (fight.js) siirtää käsivarren kierron olkavarresta kiertoluulle, jotta olkapään juuri ei kiertyisi. Vanhassa mallissa juuri olkapään iho oli painotettu kiertoluulle, joten siirto pahensi vikaa. Uudessa mallissa olkapää on olkavarren luussa ja kyynärpään puoli kiertoluussa.
+- **Apuluut** `_olka_l` ja `_olka_r`: samassa paikassa kuin olkavarren luut, kääntyvät puolet olkavarren kierrosta (`olkaApu`, player.js). Vartalon ja käsivarren välinen iho kulkee niiden kautta.
+  - Käsi kääntyy T-asennosta jopa 234°, joten kierron suunta valitaan viitekierrosta `OLKA_VIITE`. Se on mitattu maalla tehdyistä liikkeistä (kävely, juoksu, hyppy, nyrkit, torjunta, neljä lyömäasetta, hiivintä); pistetulo on niissä aina yli 0,5. Uidessa käsi pyörii täyden kierroksen, joten alle 0,4:n pistetulolla apuluu liukuu kohti olkavarren omaa asentoa: suunnan vaihtuessa ei synny hyppäystä.
+  - Havainto: uinnissa olkavarren luu itse kääntyy yhden ruudun aikana jopa 160° (mitattu 30 fps:llä). Se tulee uintianimaation käsilaskennasta (swim.js), ei uudesta mallista, eikä sitä muutettu tässä versiossa.
+  - `smoothShoulderWeights` (models.js) poistettiin: se oli viritetty vanhalle tiheälle mallille ja teki uudesta olkapäästä ohuen.
