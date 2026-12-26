@@ -10,7 +10,7 @@ import * as THREE from 'three';
 import { ITEMS, RECIPES, WEAPONS, INV_N, HOTBAR_N, ANY_WOOD, itemStats, itemInfo, vkey } from './inventory.js';
 import { TYOKALUT } from './tyokalut.js';
 import { FOODS, COOKS, FOOD_MAX, foodTime } from './food.js';
-import { LEFT_ITEMS, KILVET, TWO_HANDED } from './kilpi.js';
+import { LEFT_ITEMS, KILVET } from './kilpi.js';
 import { FIRE_WOOD } from './campfires.js';
 import { PIECES, WOOD } from './building.js';
 import { PUUN_KESTO } from './laho.js';
@@ -98,10 +98,11 @@ export class Tutki {
 
   // ---------- sisältö ----------
   // ryhmät: [otsikko, rivit]; rivi = [nimi, arvo, palkki 0-1 | null, vertailu 0-1, lisä]
+  // Vain päätökseen vaikuttavat luvut, enintään viisi ja valtti (ohje 485). Tarkat taistelu- ja ajoitusarvot tuntuvat pelissä, niitä ei luetella.
   luvut() {
     if (this.pala) {
-      const M = palanMitat(this.pala.id);
-      return [['Ominaisuudet', [['Leveys', pil(M[0], 1) + ' m'], ['Syvyys', pil(M[1], 1) + ' m'], ['Korkeus', pil(M[2], 1) + ' m'], ...palanSpeksit(this.pala).map(([a, b, n]) => [a, b ?? `${n} / 5`, n == null ? null : n / 5])]]];
+      const M = palanMitat(this.pala.id), S = palanSpeksit(this.pala).filter(([a]) => ['Kantokyky', 'Kestää ulkona', 'Käyttöikä', 'Lujuus'].includes(a));
+      return [['Ominaisuudet', [['Koko', M.map((m) => pil(m, 1)).join(' × ') + ' m'], ...S.map(([a, b, n]) => [a, b ?? `${n} / 5`, n == null ? null : n / 5])]]];
     }
     const g = this.g, s = this.s, k = s.k, W = WEAPONS[k], Y = TYOKALUT[k], F = FOODS[k], out = [], kasi = g.ui.selectedItem();
     const omat = itemStats(k, FOODS, s).filter((r) => r[2] !== 'nappi');
@@ -114,6 +115,9 @@ export class Tutki {
     if (COOKS[k]) { paa.push(['Paistoaika', COOKS[k][1] + ' s']); if (g.inv.found.has(COOKS[k][0])) paa.push(['Kypsänä', pieni(ITEMS[COOKS[k][0]].name)]); }
     if (k === 'puunuoli') paa.push(['Vahinko', String(WEAPONS.jousi.dmg), WEAPONS.jousi.dmg / 36]);
     if (ANY_WOOD.includes(k)) paa.push(['Palaa nuotiossa', aika(FIRE_WOOD)]);
+    if (WOOD[k] && PUUN_KESTO[k]) paa.push(['Kestää ulkona', `noin ${PUUN_KESTO[k]} päivää`]);
+    if (Y?.kesto) paa.push(W.axe ? ['Kaataa', (W.tier || 1) > 1 ? 'kaikki puut' : 'pienet puut'] : ['Louhii', W.pry ? 'kiven ja kvartsin' : 'kiven']);
+    else if (Y && W) paa.push(['Vahinko', String(W.dmg)]);
     if (paa.length) out.push(['Ominaisuudet', paa]);
     const V = omat.find((r) => r[2] === 'valtti'); if (V) out.push([null, [V]]);
     if (F) {
@@ -121,19 +125,6 @@ export class Tutki {
       if (siun) l.push(['Mielikin siunaus', '+' + Math.round(F.hp * 0.25) + ' elinvoimaa']);
       if (b) l.push(['Vaikuttaa vielä', aika(b.t)]); if (l.length) out.push(['Nyt', l]);
     }
-    if (Y?.kesto) out.push(['Työssä', [...(W.axe ? [['Kaataa', (W.tier || 1) > 1 ? 'kaikki puut' : 'pienet puut']] : [['Louhii', W.pry ? 'kiven ja kvartsin' : 'kiven']]), ['Teroitus', '1 ' + ITEMS[Y.hoito].name.toLowerCase()]]]);
-    if (W) {
-      const T = [];
-      if (Y) T.push(['Vahinko', String(W.dmg)], ['Nopeus', pil(1 / W.t) + ' / s'], ['Ulottuvuus', pil(W.reach) + ' m'], ['Torjunta', Math.round((1 - W.suoja) * 100) + ' %']);
-      if (k !== 'jousi') T.push(['Iskun paino', String(W.paino)], ['Isku väsyttää', String(W.st || 18)], ['Torjunta väsyttää', String(W.suojaSt ?? 10)], ['Ajoitettu torjunta', pil(W.parry || 0.25, 2) + ' s'], ['Hudin jälkeen auki', pil((W.huti || 0.6) * 0.75, 2) + ' s']);
-      else T.push(['Osuman paino', String(W.paino)]);
-      T.push(['Ote', TWO_HANDED.has(k) ? 'kaksi kättä' : LEFT_ITEMS.includes(k) ? 'kumpi käsi vain' : 'yksi käsi']);
-      if (k !== 'jousi' && g.blessed.has('ukko')) T.push(['Ukon siunaus', '+10 hiisiin']);
-      out.push(['Taistelussa', T]);
-    }
-    if (WOOD[k]) out.push(['Rakennettuna', [['Kantaa ylös', `${Math.floor(1 / WOOD[k].v + 1e-6)} kerrosta`], ['Kantaa ulos', `${Math.floor(1 / WOOD[k].h + 1e-6)} palaa`], ['Kestää ulkona', PUUN_KESTO[k] ? `noin ${PUUN_KESTO[k]} päivää` : 'ei lahoa']]]);
-    const n = g.inv.count(k), l = [['Repussa', n + ' kpl']]; if (ITEMS[k].stack > 1) l.push(['Pinossa enintään', String(ITEMS[k].stack)]);
-    if (ITEMS[k].stack > 1 || this.v.i == null) out.push(['Määrä', l]);
     return out;
   }
   // tutut reseptit, joihin esine käy aineeksi, ja tuttujen rakennuspalojen määrä
@@ -192,7 +183,7 @@ export class Tutki {
       ? `<div class="vlt"><b>${a}</b><b>${b}</b><span>${x[0].toUpperCase() + x.slice(1)}.</span></div>`
       : `<div class="sr"><span>${a}</span><b>${b}</b>${typeof f === 'number' ? `<div class="palkki" style="--p:${Math.round(Math.min(1, f) * 100)}%"><i></i>${x != null ? `<u style="left:${(Math.min(1, x) * 100).toFixed(1)}%"></u>` : ''}</div>` : ''}</div>`).join('')).join('')
       + (this.muu && L.some(([, R]) => R.some((r) => typeof r[3] === 'number')) ? `<p class="vrt"><u></u>Kädessä: ${pieni(this.muu)}</p>` : '');
-    oik.classList.toggle('kasva', !sama);
+    oik.classList.toggle('kasva', !sama); this.oik.style.visibility = L.length ? '' : 'hidden';
     // vasen: kuvaus, aineet ja käyttö
     const vas = this.vas.querySelector('.runko'); vas.replaceChildren();
     const lisaa = (html) => { const d = document.createElement('div'); d.innerHTML = html; const e = d.firstElementChild; vas.append(e); return e; };

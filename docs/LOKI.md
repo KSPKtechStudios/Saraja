@@ -5,7 +5,7 @@ Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi
 ## 2026-12-26 — Esineen tarkastelu (julkaisematta, ohje 484)
 - **`src/tutki.js`:** ikkuna muiden päälle. `uiskin.tarkasteltava(el, f)` merkitsee elementin, ja `osoitettu()` lukee hiiren alla olevan viitteen: `{ i }` ruutu, `{ r }` resepti, `{ k, f }` esine, `{ pala }` rakennuspala. Uusi valikko saa tarkastelun merkitsemällä elementtinsä.
 - **Näppäin T:** vasen käsi yltää siihen hiiren ollessa esineen päällä. Laulu on samassa näppäimessä, mutta sitä ei käytetä ikkunoissa. Vaihdettavissa asetuksista.
-- **Luvut** tulevat samoista tauluista kuin peli laskee. Oranssi viiva on kädessä olevan saman lajin esineen arvo.
+- **Luvut** (karsittu, ohje 485: enintään viisi ja valtti) tulevat samoista tauluista kuin peli laskee. Oranssi viiva on kädessä olevan saman lajin esineen arvo.
 - **Toiminnot** kutsuvat repun omia funktioita, joten säännöt ovat samat.
 - **Piirto:** oma piirtäjä, ja pelimaailmaa ei piirretä ikkunan alla. Valotus mitataan kerran mallia kohti (kvartsi ei pala puhki, nuija ei huku taustaan). Varjostimet lämmitetään 5 s pelin alusta (`lammita`).
 

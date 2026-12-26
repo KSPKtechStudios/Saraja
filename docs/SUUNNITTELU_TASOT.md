@@ -600,4 +600,8 @@ Kuu on kalevalainen tulkinta: kultainen tai hopeinen, "kumottava" elävä kiekko
 
 ## Esineen tarkastelu (ohje 484)
 **[TEHTY]** Jokainen löydetty esine avautuu omaan ikkunaansa samalla näppäimellä kaikissa valikoissa. Ikkuna on sekä toimintovalikko että tarkastelu: malli keskellä, kuvaus ja toiminnot vasemmalla, luvut oikealla. Tuntematonta esinettä ei voi tarkastella, eikä ikkuna paljasta avaamattomia reseptejä.
-**Sääntö:** uuden esineen tai rakennuspalan kaikki luvut näkyvät täällä. Repun oma tietoruutu pysyy lyhyenä.
+**Sääntö (ohje 485):** enintään viisi lukua ja valtti. Näytetään vain se, mikä auttaa valitsemaan. Iskun paino, väsytys, torjunnan ajoitus, ote ja vastaavat jäävät pois.
+- Ase ja kilpi: vahinko, nopeus, ulottuvuus, torjunta + valtti.
+- Työkalu: tehokkuus, työtahti, kestävyys, mihin pystyy + valtti.
+- Rakennuspala: koko, kantokyky, kestävyys ulkona, lujuus.
+- Aine: ei lukupaneelia, ellei aineella ole omaa ominaisuutta.
