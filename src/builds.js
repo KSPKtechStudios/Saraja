@@ -995,7 +995,7 @@ export class BuildSystem {
       b.open = !b.open; this.ovet.add(b);
       if (!b.kaanto) { const [ux, uz] = suunta(b.rot), p = this.g.player.pos; b.sisaan = (p.z - b.z) * ux - (p.x - b.x) * uz > 0; }   // avaajasta poispäin
       this.g.sfx.ovi(b.open, (1 - b.kaanto) * 0.55); this.g.save();
-    } else if (b.id === 'vuode') { this.g.respawn = { x: b.x, z: b.z }; if (!this.g.uni.nukahda()) this.g.save(); }
+    } else if (b.id === 'vuode') { this.g.respawn = { x: b.x, z: b.z }; if (!this.g.uni.nukahda(b)) this.g.save(); }
     else if (b.id === 'tyopenkki') this.g.openBench(b);
     else if (b.id === 'arkku') this.g.openChest(b);
   }

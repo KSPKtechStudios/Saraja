@@ -908,3 +908,4 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
 488. "ja paljonko kvartsia esiintyy tällä hetkellä, ettei se ole liian rarea? ja kvartsin ulkonäkö voisi olla parempi"
 489. "Itemeiden nimet menee (ainakin mun leveällä näytöllä) pelatessa hotebarin sisälle osittain. Sitte en tykkää tosta että lattia tekee automaattisesti tollasia tukipilareita, se vaan tunnistaa kantavuuden jos se ottaa jostakin siihe maahan. Ja sitte ideoita,mitä kehittelisi noille seitakiville? Haluaisin pitää ne pelissä, ja ajattelisin että olis kiva et ne tulis bosseilta nuo voimat, mut sit taas ei haluaisi tehä sitä siksi että se olis jo liikaa valheimin kopiointia ku tämä on muutenki nii saman tyylinen. Ni haluaisin et ne olisi jotenki erillinen juttu, mut kuitenkin ehkä kytköksissä poroihin?"
 490. "Vai esim joku rare dungeon mistä saisi voimia?"
+491. "Tehää toi pia fiksaa vaa nukkuminen että ukko oikeesti pistää maata ja sit feidaa ja silmät aukee"

@@ -606,7 +606,7 @@ Kuu on kalevalainen tulkinta: kultainen tai hopeinen, "kumottava" elävä kiekko
 - Rakennuspala: koko, kantokyky, kestävyys ulkona, lujuus.
 - Aine: ei lukupaneelia, ellei aineella ole omaa ominaisuutta.
 
-## Seitakivet (ohjeet 489 ja 490, EHDOTUS, ei päätetty)
+## Seitakivet (ohjeet 489–491: "Tehää toi pia")
 **Ehto:** voimat eivät tule pomoilta, eikä kiviin ripusteta palkintoja tai kutsuta niillä pomoa (liian lähellä Valheimia).
 **Suositus, "Valkoinen poro":** harvinainen valkoinen poro johdattaa nukkuvalle seidalle. Sitä ei saa säikyttää eikä metsästää. Seidan alla on luola, joka aukeaa vain poron perässä. Jokaisen haltijan luola on oma koettelemuksensa ilman pomoa: Ahti vesi ja hengen pidätys, Tapio hiipiminen pimeässä, Ukko ukkonen ja korkeat paikat, Mielikki eläimen auttaminen, Väinämöinen sävelmän toistaminen. Lopussa voima.
 **Muut vaihtoehdot:** porotokka oman seidan hoidettavana; lovi (matka eläimen hahmossa); pelkkä harvinainen luola ilman poroa.

@@ -9,6 +9,8 @@ Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytä
 - **Kvartsisuonia** on enemmän.
 - **Virhe korjattu:** kvartsisuoni jäi usein kokonaan kallion pinnan alle eikä näkynyt.
 - **Lattia ja pylväs** eivät enää saa alleen kivipinoja itsestään. Ne kantavat, kun jokin kohta koskettaa maata tai toinen pala tukee niitä. Vanhat rakennukset pysyvät pystyssä.
+- **Nukkuminen:** hahmo kävelee laverin viereen, istuu laidalle ja käy makuulle. Silmät painuvat kiinni ja ruutu pimenee. Aamulla silmät aukeavat hahmon omasta näkökulmasta, ja sitten hahmo nousee ylös. Liikkeelle lähteminen tai osuma keskeyttää nukahtamisen.
+- **Virhe korjattu:** saavutuksen ilmoitus ei enää peitä repun välilehtiä.
 - **Virhe korjattu:** esineen nimi ei enää mene pikavalikon päälle leveällä näytöllä.
 
 ## [0.114.0] — 2026-12-26

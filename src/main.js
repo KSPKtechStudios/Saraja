@@ -1248,6 +1248,7 @@ class Game {
   updateGame(dt) {
     dt = this.tuntuma.aika(dt);   // osumapysäys
     const p = this.player, inp = this.input, T = this.world.ground, cave = this.world.caves, deep = cave.inside && cave.k > 0.35;
+    this.uni.esta(inp);
     if (this.tutki.auki) this.tutki.nappaimet(inp);   // tarkasteluikkuna on muiden päällä: sen näppäimet ensin
     else if ((this.invOpen || this.buildOpen) && inp.consume('Tutki')) this.tutki.avaaOsoitettu();
     if (this.mapOpen && (inp.consume('Escape') || inp.consume('KeyM'))) this.toggleMap(false);
@@ -1286,7 +1287,7 @@ class Game {
     this.drops.update(dt, p);
     this.plates.update(dt, p, this.camera);
 
-    const nylj = this.nylky.job, focus = open || nylj ? null : this.findFocus();
+    const nylj = this.nylky.job, focus = open || nylj || this.uni.t >= 0 ? null : this.findFocus();
     if (open) {
       for (let i = 0; i < 8; i++) if (inp.consume('Digit' + (i + 1))) this.ui.invui.hotkey(i);
       if (inp.consume('KeyQ')) this.ui.invui.dropHover(inp.shift);
@@ -1567,6 +1568,7 @@ class Game {
       const k = this.maahiset.scareT = Math.max(0, this.maahiset.scareT - dt), a = k * k * 0.22;
       this.camera.rotateX(Math.sin(k * 70) * a); this.camera.rotateZ(Math.cos(k * 53) * a);
     }
+    this.uni?.kamera(this.camera);
     this.tuntuma.kamera(this.camera, dt);
     if (this.camHook) this.camHook(this.camera);   // testit ja kehitystyökalut: vapaa kamera
   }

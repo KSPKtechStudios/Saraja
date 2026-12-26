@@ -2,6 +2,11 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
+## 2026-12-26 — Nukkuminen makuulla (julkaisematta, ohje 491)
+- `uni.js`: vaiheet mene, laske, uni, heraa, nouse. `lepoAsento` rakentaa asennon laverin omassa suunnassa (s = 0 seisoo, 1 istuu, 2 makaa), player.js `lepoTick` vie sen luihin. Muu animaatio seisoo sen ajan, ja ylös noustessa siihen palataan `getup`-sekoituksella.
+- Vapaa laita valitaan rakennusten törmäyksestä. `#luomet` sai mustan pohjan häivytystä varten.
+- `body.inv-open` siirtää saavutuksen ja uuden reseptin ilmoituksen välilehtien alle.
+
 ## 2026-12-26 — Lattian tuki ja esineen nimi (julkaisematta, ohje 489)
 - `kivijalat()` poistettu; `nurkkakivet.js` jäi nostoportin kiville. `grounded`: lattian 9 pistettä tai pylvään tyvi enintään 15 cm maasta. Tallennuksen versio 3; versio 2:n palat, jotka lepäsivät kivillä, saavat `maatuki`-merkin.
 - `#hb-name` seuraa pikavalikon todellista korkeutta (`--hbk`, hud.js): yli 2200 px:n ikkunassa mittakaava on 3 eikä 2.

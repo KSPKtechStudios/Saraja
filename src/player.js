@@ -49,6 +49,7 @@ const HELD_MODELS = { kivikirves: makeAxe, hiottukirves: makeGroundAxe, sarvikuo
 const SHIELD_MODELS = { puukilpi: makeShield, sarvikilpi: makeAntlerShield };
 const SWING_ITEMS = ['kivipuukko', 'kivikirves', 'hiottukirves', 'sarvikuokka', 'nuija', 'keihas', 'soihtu', 'sammunutsoihtu', 'puumiekka', 'kivilapio', 'kivikuokka'];
 import { Ragdoll } from './ragdoll.js';
+import { lepoAsento } from './uni.js';
 import * as SkeletonUtils from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { tunicTexture, pantsTexture, furTexture, leatherTexture, skinTexture, hairTexture, barkTexture } from './textures.js';
 
@@ -588,6 +589,39 @@ export class Player {
     this.knockT = this.knockDur = this.getup.dur; this.onGround = true;
   }
 
+  // Laverilla (uni.js): L.s = 0 seisoo, 1 istuu, 2 makaa. Muu animaatio odottaa; asento rakennetaan lepoasennosta.
+  lepoAlku(S, sivu) {
+    const m = this.model, rp = m.rp; if (!rp) return;
+    m.root.updateMatrixWorld(true);
+    const B = rp.runBones, h = B[0].getWorldPosition(new THREE.Vector3()).add(B[3].getWorldPosition(_v3)).multiplyScalar(0.5), dx = h.x - S.x, dz = h.z - S.z, c = Math.cos(S.r), s = Math.sin(S.r);
+    this.lepo = { S, rot: S.r, sivu, s: 0, silma: 0, t: 0, u0: dx * c - dz * s, v0: dx * s + dz * c, h0: h.y - S.y, q: rp.all.map((b) => b.quaternion.clone()), hp: rp.hip.position.clone() };
+    this.vel.set(0, 0, 0); this.moving = false;
+  }
+  lepoTick(dt) {
+    const L = this.lepo, m = this.model, rp = m.rp, S = L.S, B = rp.runBones, A = lepoAsento(L, rp.leg, legIK), c = Math.cos(L.rot), s = Math.sin(L.rot);
+    L.t += dt; const e = sstep01(L.t / 0.35), hengitys = Math.sin(L.t * 1.75) * Math.min(1, L.t);
+    rp.all.forEach((b, i) => b.quaternion.copy(rp.idleQ[i])); rp.hip.position.copy(rp.idleHip);
+    m.root.rotation.y = this.facing = A.yaw; m.inner.rotation.set(A.kallistus, 0, 0); m.inner.position.y = 0.9; m.root.updateMatrixWorld(true);
+    applyPose(rp, m.root, 1, A.P); rp.sp3?.updateMatrixWorld(true);
+    if (rp.sp3) rotateBoneAboutSide(rp.sp3, m.root, -0.025 * hengitys);
+    if (rp.loL && A.sisaan) { rp.loL.parent.updateWorldMatrix(true, false); rotateBoneAboutSide(rp.loL, m.root, -A.sisaan, ...A.pitkin); }   // vasen käsi vatsan päälle
+    for (const b of [rp.neck, rp.head]) if (b) { b.parent.updateWorldMatrix(true, false); rotateBoneAboutSide(b, m.root, A.ni * 0.5 + 0.008 * hengitys); }
+    for (const b of [rp.lidL, rp.lidR]) if (b) { b.parent.updateWorldMatrix(true, false); rotateBoneAboutSide(b, m.root, L.silma * EYELID * 1.7); }
+    if (e < 1) { rp.all.forEach((b, i) => { _q.copy(b.quaternion); b.quaternion.copy(L.q[i]).slerp(_q, e); }); rp.hip.position.lerpVectors(L.hp, _v3.copy(rp.hip.position), e); }
+    m.root.updateMatrixWorld(true);
+    const h = B[0].getWorldPosition(new THREE.Vector3()).add(B[3].getWorldPosition(_v3)).multiplyScalar(0.5);
+    m.root.position.x += S.x + A.u * c + A.v * s - h.x; m.root.position.y += S.y + A.h - h.y; m.root.position.z += S.z - A.u * s + A.v * c - h.z;
+    m.root.updateMatrixWorld(true);
+  }
+  // jaloillaan taas: tavallinen animaatio jatkaa laverin asennosta
+  lepoLoppu() {
+    if (!this.lepo) return; this.lepo = null;
+    const m = this.model, rp = m.rp, hip = rp.hip, w = hip.getWorldPosition(new THREE.Vector3()), q = hip.getWorldQuaternion(new THREE.Quaternion());
+    m.inner.rotation.set(0, 0, 0); m.inner.position.y = 0.9; m.root.position.copy(this.pos); this.visY = this.pos.y; m.root.updateMatrixWorld(true);
+    hip.quaternion.copy(hip.parent.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(q)); hip.position.copy(hip.parent.worldToLocal(w));
+    this.getup = { t: 0, dur: 0.45, q: rp.all.map((b) => [b, b.quaternion.clone()]), hp: hip.position.clone(), hip }; this.onGround = true;
+  }
+
   // Vasaran isku kohti pistettä; onHit kutsutaan osumahetkellä. Nopea uusi isku jatkaa edellisen asennosta.
   startHammer(x, y, z, onHit) {
     const o = this.hammer, p = this.pos;
@@ -721,6 +755,7 @@ export class Player {
     this.lastHurt += dt;
     if (this.sarvet) { const f = this.sarvet; this.sarvet = null; f(); }
     if (this.rag) { this.ragdollTick(dt, game); return; }
+    if (this.lepo) { this.lepoTick(dt); return; }
 
     let ix = (input.down('KeyD') ? 1 : 0) - (input.down('KeyA') ? 1 : 0);
     let iz = (input.down('KeyW') ? 1 : 0) - (input.down('KeyS') ? 1 : 0);
@@ -737,6 +772,7 @@ export class Player {
       if (len > 0.05 || input.lmb || input.rmb && (input.locked || input.noLock) || input.down('Attack') || input.down('Block') || input.down('Space') || input.down('ControlLeft')) nyl.stop();
       else { const s = nyl.steer(this); if (s) { mx = s[0]; mz = s[1]; analog = s[2]; len = 1; } }
     }
+    const un = game.uni?.ohjaa(this); if (un) { mx = un[0]; mz = un[1]; analog = un[2]; len = 1; }   // laverin viereen (uni.js)
     if (nyl?.job || busy) { input.consume('Space'); input.consume('Attack'); }
     this.moving = len > 0.05;
     if (len > 0) { mx /= len; mz /= len; }
@@ -776,11 +812,11 @@ export class Player {
     let speed = 3.2;
     // Suojaus: hiiren oikea pohjassa (kosketuksella SUOJAA), ei vasara kädessä (silloin oikea avaa rakentamisen).
     // Kestävyyden loputtua suoja murtuu hetkeksi.
-    const held = this.heldItem = nyl && (nyl.job || busy) && this.swingT < 0 ? 'kivipuukko' : game.ui.selectedItem();
+    const held = this.heldItem = nyl && (nyl.job || busy) && this.swingT < 0 ? 'kivipuukko' : game.uni?.t >= 0 ? null : game.ui.selectedItem();
     this.unarmed = !SWING_ITEMS.includes(held) && held !== 'jousi' && held !== 'vasara';
     // vasen käsi (main.js toggleLeft): kilpi on selässä ja soihtu poissa, kun molemmat kädet ovat varatut
     // valittu kilpi on oikeassa kädessä, kunnes F siirtää sen vasempaan (ohje 349)
-    const kR0 = isKilpi(held) && !isKilpi(this.left) ? held : null, L = kR0 || this.left, free = !TWO_HANDED.has(held) && !this.swimming && !(nyl && (nyl.job || busy));
+    const kR0 = isKilpi(held) && !isKilpi(this.left) ? held : null, L = kR0 || this.left, free = !TWO_HANDED.has(held) && !this.swimming && !(game.uni?.t >= 0) && !(nyl && (nyl.job || busy));
     this.shieldK = isKilpi(L) ? L : this.shieldK || 'puukilpi'; this.shieldUp = isKilpi(L) && free; this.shieldBack = isKilpi(L) && !free;
     this.shieldSd = kR0 ? 1 : 0; this.shieldR = this.shieldUp && !!kR0;
     this.shield2 = isKilpi(held) && isKilpi(this.left) && free ? held : null;   // toinen kilpi oikeassa kädessä: vasen suojaa
@@ -1123,7 +1159,7 @@ export class Player {
       this.facing = wrapAngle(this.facing + Math.max(-14 * dt, Math.min(14 * dt, wrapAngle(Math.atan2(fx, fz) - this.facing) * Math.min(1, dt * 16))));
     } else if ((this.swingT < 0 || this.irti) && !this.bow && len > 0 && hs > 0.3 && !nyl?.job) {
       const target = Math.atan2(vel.x, vel.z);
-      const lim = busy || (this.model?.rp?.skW || 0) > 0.02 ? 5 * dt : 9;   // polvilta noustessa käännytään rauhallisesti
+      const lim = busy || un || (this.model?.rp?.skW || 0) > 0.02 ? 5 * dt : 9;   // polvilta noustessa käännytään rauhallisesti
       this.facing += Math.max(-lim, Math.min(lim, wrapAngle(target - this.facing) * Math.min(1, dt * 12)));
     }
     if (nyl?.job) {   // ruhon viereen kävellessä ja polvistuessa käännytään rauhallisesti
