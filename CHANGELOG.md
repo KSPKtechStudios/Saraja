@@ -2,7 +2,7 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
-## [Julkaisematon]
+## [0.114.0] — 2026-12-26
 ### Lisätty
 - **Esineen tarkastelu (T):** osoita esinettä repussa, arkussa, valmistuksessa, löydöissä tai rakennusvalikossa. Oma ikkuna näyttää mallin, jota voi pyörittää ja lähentää, sekä tärkeimmät luvut, valtin ja vertailun kädessä olevaan. Samasta ikkunasta esineen voi ottaa käteen, syödä, teroittaa, siirtää, pudottaa tai valmistaa.
 - **Puunkaato:** kirves tekee runkoon loven siihen, mihin osuu, ja lovi syvenee joka iskulla. Lopulta puu kaatuu fysiikalla. Suuntaan vaikuttavat iskut, puun oma kallistus, rinne ja tuuli.

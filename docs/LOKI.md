@@ -2,36 +2,36 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
-## 2026-12-26 — Esineen tarkastelu (julkaisematta, ohje 484)
+## 2026-12-26 — Esineen tarkastelu (v0.114.0, ohje 484)
 - **`src/tutki.js`:** ikkuna muiden päälle. `uiskin.tarkasteltava(el, f)` merkitsee elementin, ja `osoitettu()` lukee hiiren alla olevan viitteen: `{ i }` ruutu, `{ r }` resepti, `{ k, f }` esine, `{ pala }` rakennuspala. Uusi valikko saa tarkastelun merkitsemällä elementtinsä.
 - **Näppäin T:** vasen käsi yltää siihen hiiren ollessa esineen päällä. Laulu on samassa näppäimessä, mutta sitä ei käytetä ikkunoissa. Vaihdettavissa asetuksista.
 - **Luvut** (karsittu, ohje 485: enintään viisi ja valtti) tulevat samoista tauluista kuin peli laskee. Oranssi viiva on kädessä olevan saman lajin esineen arvo.
 - **Toiminnot** kutsuvat repun omia funktioita, joten säännöt ovat samat.
 - **Piirto:** oma piirtäjä, ja pelimaailmaa ei piirretä ikkunan alla. Valotus mitataan kerran mallia kohti (kvartsi ei pala puhki, nuija ei huku taustaan). Varjostimet lämmitetään 5 s pelin alusta (`lammita`).
 
-## 2026-12-26 — Jäniksen silmät (julkaisematta, ohje 483)
+## 2026-12-26 — Jäniksen silmät (v0.114.0, ohje 483)
 - `src/janissilmat.js`: vanha silmä oli 3 x 3 mustaa pikseliä tekstuurissa. Se maalataan latauksessa turkin väriseksi, ja tilalle liitetään samaan verkkoon kupera silmä (päähän sidottu, värit tekstuurin tyhjästä kulmasta). Ei lisäpiirtoja eikä varjostimia. GLB-tiedostoa ei muutettu.
 
-## 2026-12-26 — Rakentaminen: kamera sivulle, purku ilman palaa (julkaisematta, ohje 482)
+## 2026-12-26 — Rakentaminen: kamera sivulle, purku ilman palaa (v0.114.0, ohje 482)
 - `main.js updateCamera`: vasara kädessä kameran kohde siirtyy sivulle 0,85 + 0,07 x etäisyys (m) ja hieman ylös, liuku noin 0,4 s. Katseen suunta ei muutu. Asetus `rakkamera` (vasen / keski / oikea). Rinne sivulla lyhentää siirtoa.
 - `builds.js`: `vainVasara` (ei valittua palaa: kohde punertaa, purku ja korjaus), `Irrota`-toiminto (L). `aim()` aloittaa säteen pelaajan kohdalta ja palauttaa alkupisteen `o`. Tähtäyspiste näkyy vasara kädessä.
 
-## 2026-12-26 — Puunkaato: lovet, fysiikka ja pilkkominen (julkaisematta, ohje 481)
+## 2026-12-26 — Puunkaato: lovet, fysiikka ja pilkkominen (v0.114.0, ohje 481)
 - **`src/puumalli.js`:** leikkaa puun omaa mallia prosessorilla (lovet, katkaisupinnat, rungon välit). Ei uusia varjostimia, ja varjot seuraavat mukana. Varsi tunnistetaan mallin korkeimmaksi yhtenäiseksi osaksi; oksat ja niiden lehvät kuuluvat siihen kohtaan, josta ne lähtevät. Yksi isku 5-15 ms, lajin ensimmäinen 20-45 ms.
 - **`src/puunkaato.js`:** lovettu puu irrotetaan lohkon instansseista omaksi verkokseen (`lovet`, `kiinni` lohkon rakentuessa). Kaatuva runko on jäykkä sauva (3-9 pistettä, 120 askelta/s): sarana kannossa noin 66 asteen kallistukseen asti, sitten vapaa. Törmää maahan, kiviin, kantoihin, toisiin runkoihin, pystypuihin ja rakennuksiin; kelluu vedessä. Lepäävä runko ei kuluta tehoa.
 - Kaadetut rungot (enintään 30) ja kannot (150) ovat `world.lisat`-listassa, joten `nearbyItems` löytää ne. Tallennus: `kaato: { r, k, l }`.
 - Saalis arvotaan kaataessa kuten ennen ja jaetaan pätkille. Pätkiä 1-4 koon mukaan, 2 iskua / pätkä. Terä kuluu vain kaataessa.
 - Testattu 12 lajia tiheässä metsässä: lepoon 2,5-8,5 s, fysiikka 0,06 ms/ruutu.
 
-## 2026-12-25 — Soihdun jäätyminen, kääntyvä väkipyörä, koneiden 2D-kuvat (julkaisematta, ohje 479)
+## 2026-12-25 — Soihdun jäätyminen, kääntyvä väkipyörä, koneiden 2D-kuvat (v0.114.0, ohje 479)
 - **Soihtu:** `torchLight` luotiin vasta ensimmäisellä käytöllä. Valojen määrän muutos käänsi kaikki varjostimet uudelleen (19 kpl, ruutu 372 -> 1107 ms testikoneella). Valo on nyt scenessä alusta asti, ja liekki piirretään pienenä neljän ensimmäisen ruudun ajan (`lammitys`), jotta sen varjostin on valmis. Nyt 1 uusi varjostin.
 - **SÄÄNTÖ:** valoja ei lisätä, poisteta eikä piiloteta kesken pelin. Himmennä voimakkuus nollaan.
 - **Väkipyörä:** malli = kiinteä `pyoranalusta` + `kaanto` (haarukka ja pyörä). `Koneet.suuntaa()` kääntää haarukan köysien pääsuuntaan, siirtää köyden päät uraan (`URA`) ja piirtää kaaren pyörän ympäri. Pelkkä ulkonäkö: laskenta (koneverkko) ei muuttunut.
 
-## 2026-12-25 — Harakat ja varikset taustalla (julkaisematta, ohje 478)
+## 2026-12-25 — Harakat ja varikset taustalla (v0.114.0, ohje 478)
 - `lintuaanet.js`: laululla (18-45 s) ja huudoilla (15-45 s) on omat ajastimet. Harakka ja varis kuuluvat niityllä, lehdossa, rannalla ja havumetsässä, varis myös suolla ja vaaralla. Kuuluvuus 0,42-0,75 (ennen 0,2-0,45), ja etäisyyden alipäästö alkaa 3,4 kHz:stä (ennen 1,8 kHz leikkasi harakan räkätyksen).
 
-## 2026-12-25 — Hirven jaksaminen (julkaisematta, ohje 477)
+## 2026-12-25 — Hirven jaksaminen (v0.114.0, ohje 477)
 - Kompastelut ja pysähtelyt pois (hirvi ja peura). Vauhti laskee tasaisesti enintään 25 %: hirvellä 100 s, peuralla 120 s pakoa. Lepo palauttaa 60 s:ssa.
 - Mitattu metsästys kaatoon (8 paikkaa, mediaani): hirvi 0.112.3 140 s, 0.113.0 34 s, nyt 96 s. Peura 137 s, 46 s, 104 s.
 
