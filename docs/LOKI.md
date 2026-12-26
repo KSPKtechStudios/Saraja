@@ -2,7 +2,7 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
-## 2026-12-26 — Uusi pelaajamalli (julkaisematta, ohje 499)
+## 2026-12-26 — Uusi pelaajamalli (v0.116.0, ohje 499)
 - **Malli** `assets/models/pelaaja_rp.glb` ja sen skriptit `tools/pelaaja/` tulivat haarasta `claude/gifted-archimedes-73i0tf` (v0.59.0). Verkot `vartalo`, `alushousut` ja `tukka`. Luuranko on sama kuin ennen, lisänä apuluut `_olka_l` ja `_olka_r`, joita `olkaApu` (player.js) kääntää. `smoothShoulderWeights` poistui.
 - **Oma pää pois:** `paa.js`, `hiukset.js` ja `parrat.js` poistettiin, koska tukat ja parrat oli muotoiltu poistuneen pään pintaan. Ne löytyvät versiosta 0.115.0.
 - **Värit** (`ulkonako.js`): iho, sänki ja tukka väritetään mallin omista kuvista, sängen osuus maskista `tools/pelaaja/tukka.png`. Ensimmäinen vaihtoehto on aina mallin oma väri. Uusi avain `saraja-hahmo-2`, joten vanhan pään valinnat eivät siirry.
@@ -11,7 +11,7 @@ Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi
 - **Bokserit** piirretään molemmin puolin: juostessa nousevan reiden lahkeesta näki mallin läpi.
 - **Tarkistus:** sama liikesarja vanhalla ja uudella mallilla (kävely, juoksu, hyppy, hiipiminen, uinti, nyrkit ja aseet, torjunnat). Raajojen suurin siirtymä ruudussa on sama 1 cm:n tarkkuudella, ja apuluu kääntyy enintään 19° ruudussa (olkavarsi 36°). Jalkapohjat ovat maassa kuten ennen.
 
-## 2026-12-26 — Puun sisus (julkaisematta, ohje 498)
+## 2026-12-26 — Puun sisus (v0.116.0, ohje 498)
 - **`src/sisapuu.js`:** poikkileikkaus lajeittain (havu, koivu, leppä, kelo) ja pitkittäiset syyt. Kuvan koko tulee rungon paksuudesta (84 px/m). Poikkileikkaus heijastetaan rungon suunnassa, joten renkaat osuvat kohdakkain kaikilla pinnoilla.
 - **`puumalli.js`:** varsinainen lovi on viisi kiilaa (`kiilat`). Leikkauspinnat lasketaan ehjästä rungosta ja muut kiilat leikkaavat ne (`lohko`), joten kannen pinta ei enää peitä loven aukkoa. Sälöt vain murtuneelle puolelle.
 - Tallennuksen muoto ei muuttunut. Isku noin 6-20 ms testikoneella.

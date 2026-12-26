@@ -2,7 +2,7 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
-## [Julkaisematon]
+## [0.116.0] — 2026-12-26
 ### Muutettu
 - **Uusi pelaajahahmo:** tukevampi, ryhdikkäämpi ukko, jolla on puukolla leikattu tukka, pellavabokserit ja paljaat jalat. Liikkeet, iskut ja otteet ovat ennallaan.
 - **Hahmo-näkymä:** hiusten väri, ihonsävy ja silmät vaihtuvat uudessakin hahmossa. Edellisen pään tukat ja parrat ovat poissa. Hahmo räpyttelee, katselee ympärilleen, niiskauttaa välillä ja saattaa seurata kursoria.

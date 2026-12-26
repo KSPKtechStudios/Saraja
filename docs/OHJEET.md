@@ -919,3 +919,4 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
 499. "uusi pelaajamalli, kato vaan et animaatiot ei mene pilalle" (liitteenä `pelaaja_rp.glb`, tehty toisessa chätissä haarassa `claude/gifted-archimedes-73i0tf`)
 500. "ja tee niin et ku ukkoa sitten kustomoi ni sillä silmät räpsyy ja vähä liikkuu, ja joskus saattaa vähä nenällä nopeesti niiskuttaa"
 501. "ja sitte joskus ku sen ympärillä liikuttelee kursoria, ni se saattaa vähäsen seurata tai ihmetellä sitö"
+502. "okei julkista ni testailen miten moni asia tälläkertaa on hajonnut :D"
