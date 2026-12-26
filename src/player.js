@@ -1,4 +1,6 @@
 // Pelaajahahmo: palikkamalli, animaatiot ja liikkumisen fysiikka.
+import { paaPaino, SELKATUKAT } from './hiukset.js';
+import { U } from './ulkonako.js';
 import { A } from './asetukset.js';
 import { ITEM_MODELS } from './itemmodels.js';
 import * as THREE from 'three';
@@ -144,7 +146,8 @@ function selkaan(rp, kilpi, vino) {
   const R = Math.max(...V.map((p) => Math.hypot(p.x, p.y))), taka = Math.min(...V.filter((p) => Math.hypot(p.x, p.y) > R * 0.7).map((p) => p.z)) * K, o = new THREE.Vector3(0, Y, 0); let z = -1;
   for (const p of S) { v.copy(p).sub(o).applyQuaternion(qi); if (Math.hypot(v.x, v.y) < R * K) z = Math.max(z, v.z); }
   const bone = rp.sp3, M = new THREE.Matrix4().compose(o.add(new THREE.Vector3(0, 0, z - taka + 0.006).applyQuaternion(q)), q, new THREE.Vector3(K, K, K));
-  M.premultiply(mesh.bindMatrix).premultiply(sk.boneInverses[sk.bones.indexOf(bone)]).decompose(kilpi.position, kilpi.quaternion, kilpi.scale); bone.add(kilpi); return kilpi;
+  M.premultiply(mesh.bindMatrix).premultiply(sk.boneInverses[sk.bones.indexOf(bone)]).decompose(kilpi.position, kilpi.quaternion, kilpi.scale); bone.add(kilpi);
+  kilpi.userData.paikat = [kilpi.position.clone(), kilpi.position.clone().add(new THREE.Vector3(0, 0, 0.034 / K).applyQuaternion(kilpi.quaternion).multiplyScalar(kilpi.scale.x))]; return kilpi;   // toinen paikka: pitkän tukan päällä
 }
 
 // Olkapään apuluut (_olka_l/_r, tools/pelaaja/glbout.py) kääntyvät puolet olkavarren liikkeestä. Vartalon ja käsivarren
@@ -598,7 +601,7 @@ export class Player {
     c.position.set(0, 0, 0); c.updateMatrixWorld(true);
     c.add(head);   // irti kaulasta
     top.scale.setScalar(1e-4);
-    c.traverse((o) => { if (o.isMesh) { o.frustumCulled = false; o.castShadow = true; } });
+    c.traverse((o) => { if (o.isMesh) { o.frustumCulled = false; o.castShadow = true; if (o.name === 'tukka') paaPaino(o); } });
     // luun todellinen maailmamittakaava (riggauksen armatuurilla on oma mittakaavansa)
     const ws = R.byName.head.bone.getWorldScale(new THREE.Vector3()).x;
     this.headObj = { root: c, bone: head, top, s: ws, t0: R.t };
@@ -1588,7 +1591,10 @@ export class Player {
         const sh = keyAt([[0, 0], [0.2, 1], [0.85, 1], [1.15, 0]], A.t);
         aY += Math.sin(A.t * 19) * 0.36 * sh * (1 - A.t * 0.45); aR += Math.sin(A.t * 19 + 1.2) * 0.1 * sh; aP += 0.12 * sh;   // noin 3 heilautusta/s
         L.ty = 0; L.tp = 0;
-        wipe = keyAt([[0, 0], [0.95, 0], [1.35, 1], [2.1, 1], [2.55, 0]], A.t) * (1 - sstep01(rp.armedP));   // työkalukädellä ei pyyhitä kasvoja
+        // oikealla, tai vasemmalla, jos oikeassa on työkalu (ohje 508); ei lainkaan, jos molemmat kädet ovat varatut
+        if (A.kasi === undefined && A.t > 0.9) A.kasi = this.unarmed && !this.shieldR ? 1 : this.leftBusy || this.shieldUp || this.torchL ? -1 : 0;
+        A.varattu = Math.min(1, Math.max(0, (A.varattu || 0) + ((A.kasi === 1 ? !this.unarmed : this.leftBusy || this.shieldUp || this.torchL || this.swingT >= 0) ? dt : -dt) / 0.2));
+        wipe = A.kasi >= 0 ? keyAt([[0, 0], [0.95, 0], [1.35, 1], [2.1, 1], [2.55, 0]], A.t) * (1 - sstep01(A.varattu)) : 0;
         aP += 0.18 * wipe;
       } else if (A.type === 'look') {   // kummastunut vilkuilu: sivulle, toiselle sivulle pää kallellaan, takaisin
         const k = keyAt([[0, 0], [0.7, 0.8], [1.5, 0.8], [2.4, -0.85], [3.3, -0.85], [4.0, 0]], A.t) * A.side;
@@ -1654,6 +1660,7 @@ export class Player {
     // kasvojen pyyhkäisy (oikea käsi nousee kasvoille ja pyyhkäisee sivulle)
     // (IK swim.js:ssä, tehdään animaation lopuksi)
     rp.wipeW = wipe > 0.001 && rp.act ? wipe : 0;
+    rp.wipeK = rp.act?.kasi === 0 ? 0 : 1; rp.wipeR = rp.wipeK ? rp.wipeW : 0;
     rp.wipeS = rp.wipeW ? Math.min(1, Math.max(0, (rp.act.t - 1.35) / 0.75)) : 0;
     if (scr > 0.001) {
       const rub = Math.sin(rp.act.t * 9) * 0.55 * sstep01((rp.act.t - 0.6) / 0.3) * sstep01((rp.act.dur - 0.9 - rp.act.t) / 0.3);   // pieni, siisti raapiminen (sormet käsivarrella)
@@ -1735,7 +1742,7 @@ export class Player {
       m.root.updateMatrixWorld(true);
       swimLimbs(rp, this.facing, rp.swimW);
     }
-    if (rp.wipeW > 0.001) { m.root.updateMatrixWorld(true); wipeFace(rp, this.facing, rp.wipeW, rp.wipeS); }
+    if (rp.wipeW > 0.001) { m.root.updateMatrixWorld(true); wipeFace(rp, this.facing, rp.wipeW, rp.wipeS, rp.wipeK); }
     // Lähitaistelu nyrkein (src/fight.js): nyrkkeilyasento lyönnin jälkeen hetken, suojaus nopeasti kädet kasvoille
     const fighting = this.unarmed && !this.swimming && this.alive && !(this.knockT > 0) && this.swingT < 0;
     // Painot ajastettuina ja pehmeästi (smoothstep): liike alkaa ja päättyy levosta. Eksponentiaalinen lähestyminen
@@ -1866,11 +1873,11 @@ export class Player {
     for (const k in rp.shields) rp.shields[k].visible = kds.includes(k);
     if (this.torchL && !rp.torchLm?.[this.torchL] && bones(rp)) { rp.fHand[0].updateWorldMatrix(true, false); (rp.torchLm ||= {})[this.torchL] = attachShield(rp, rp.fHand[0], makeTorch(this.torchL === 'soihtu'), 0); }
     if (rp.torchLm) for (const k in rp.torchLm) rp.torchLm[k].visible = k === this.torchL;
-    for (const k in rp.shieldB) rp.shieldB[k].visible = k === this.shieldK && !!this.shieldBack;
+    for (const k in rp.shieldB) { const b = rp.shieldB[k]; b.visible = k === this.shieldK && !!this.shieldBack; b.position.copy(b.userData.paikat[SELKATUKAT.has(U.tukka) ? 1 : 0]); }
     if (rp.tools?.nuija?.visible) slideGrip(rp.tools.nuija, torch ? torch.two * 0.95 : 0);   // kaksin käsin oikea liukuu ylemmäs ja vasen tarttuu tyveen
     if (torch) {
       m.root.updateMatrixWorld(true);
-      carryArm(rp, this.facing, torch.w * dry * (club ? 1 - (rp.wipeW || 0) : 1), rp.tools?.[held], torch.P);
+      carryArm(rp, this.facing, torch.w * dry * (club ? 1 - (rp.wipeR || 0) : 1), rp.tools?.[held], torch.P);
       if (!this.leftBusy) torchLeft(rp, this.facing, Math.max(tBlk, torch.l * 0.8, rp.stW || 0) * dry, tBlk, knife, rp.stW || 0);
       if (torch.two > 0.005) { m.root.updateMatrixWorld(true); leftGrip(rp, this.facing, torch.two * dry, rp.tools?.[held], heavy ? -0.11 : -0.125, this.time); }
     }
@@ -1883,7 +1890,7 @@ export class Player {
     rp.torchLP = ramp(rp.torchLP, !!this.torchL, 0.3, 0.2);
     if (rp.torchLP > 0.01 && bones(rp)) { m.root.updateMatrixWorld(true); torchPoseL(rp, this.facing, sm(rp.torchLP) * dry, rp.blockW, rp.hitS || 0, this.time); }
     if (kM && kItem && bones(rp) && rp.tools?.[kItem]) { m.root.updateMatrixWorld(true); rp.slid = rp.tools[kItem]; guardArms(rp, this.facing, kM.w * dry, rp.tools[kItem], kM.G, 0, this.time); }
-    const clubW = sm(rp.clubP) * dry * (1 - (rp.wipeW || 0)) ;
+    const clubW = sm(rp.clubP) * dry * (1 - (rp.wipeR || 0));
     if (clubW > 0.01 && !torch) { m.root.updateMatrixWorld(true); carryArm(rp, this.facing, clubW, rp.tools?.nuija, clubPose(rp.carry, sm(rp.clubLow))); }
     if (rp.slid && !(kM && kItem) && (igW <= 0.005 || rp.slid !== rp.tools?.[rp.itemGuard])) { slideGrip(rp.slid, 0); rp.slid = null; }   // torjunta ohi: ote takaisin paikalleen
     if (igW > 0.005 && GUARDS[rp.itemGuard]?.gripR != null) rp.slid = rp.tools?.[rp.itemGuard] || null;
@@ -1906,8 +1913,9 @@ export class Player {
     const fw = Math.max(rp.guardW, rp.blockW * 0.85) * dry;
     const sw = this.leftBusy || bowOn ? 1 : kM ? kM.w : this.swingT >= 0 && !tSwing && !this.swimming ? sPh.wL : hak ? hW : 0;   // heilautuksessa myös vasen puristaa vartta (päästää irti palautuksessa)
     const kR = VARSI[held] || 0, kL = held === 'keihas' ? kR + 0.45 : held === 'nuija' && igW > 0.3 ? 3.7 : kR, kiinni = (w) => sm((w - 0.6) / 0.4), both = Math.max(sw && !this.leftBusy ? 1 : 0, torch ? torch.two : 0, igW) > 0.3;
-    sormet(rp, [Math.max(fw * (1 - 0.75 * tBlk), this.leftBusy || bowOn ? 1 : kiinni(sw), rp.skW * 0.8 * dry, torch ? kiinni(torch.two) * dry : 0), Math.max(fw, sm(rp.holdP), bowOn ? rp.bowW : 0, this.shieldR || this.shield2 ? 1 : 0)],
-      [this.leftBusy ? VARSI[this.torchL || this.shieldK] : bowOn ? kR : both && !torchHeld ? kL : 0, tool || this.shieldR || this.shield2 ? kR : 0], Math.min(1, rp.swimW || 0), dt, held === 'puumiekka' && !this.leftBusy ? sm(igW) : 0, [this.leftBusy, this.shieldR || this.shield2]);
+    const pyy = [rp.wipeK ? 0 : 1, rp.wipeK ? 1 : 0].map((k) => k * Math.min(1, (rp.wipeW || 0) * 2)), auki = Math.min(1, rp.swimW || 0);   // kasvoja pyyhkivä käsi on avoinna
+    sormet(rp, [(1 - pyy[0]) * Math.max(fw * (1 - 0.75 * tBlk), this.leftBusy || bowOn ? 1 : kiinni(sw), rp.skW * 0.8 * dry, torch ? kiinni(torch.two) * dry : 0), (1 - pyy[1]) * Math.max(fw, sm(rp.holdP), bowOn ? rp.bowW : 0, this.shieldR || this.shield2 ? 1 : 0)],
+      [this.leftBusy ? VARSI[this.torchL || this.shieldK] : bowOn ? kR : both && !torchHeld ? kL : 0, tool || this.shieldR || this.shield2 ? kR : 0], pyy.map((k) => Math.max(auki, k)), dt, held === 'puumiekka' && !this.leftBusy ? sm(igW) : 0, [this.leftBusy, this.shieldR || this.shield2]);
     // olkapään iho ei kierry ohueksi, kun käsiä ohjataan IK:lla (nyrkkeily, suoja, heilautus)
     twistSplit(rp, Math.max(kM ? kM.w : this.leftBusy ? 0 : sw, (rp.guardW || 0) * dry, (rp.blockW || 0) * dry, this.punch ? 1 : 0, ham ? ham.w * dry : 0, rp.skW * dry, torch ? torch.l * dry : 0));
   }

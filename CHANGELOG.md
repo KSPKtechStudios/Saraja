@@ -3,11 +3,15 @@
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
 ## [Julkaisematon]
+### Lisätty
+- **Hahmo-näkymä:** kuusi tukkaa ja viisi partaa. Pääosin ne ovat pitkiä, ja lyhyet on leikattu puukolla.
 ### Muutettu
 - **Hahmo-näkymä:** ukko niiskuttaa rauhallisemmin, ja vain nenä liikkuu. Kursoria se seuraa pidempään ja jatkaa sen jälkeen katselua eikä jää tuijottamaan eteensä.
+- **Hahmon värit:** jäljellä on neljä hiusten väriä, kolme ihonsävyä ja kolme silmien väriä. Punaista tukkaa ei enää ole.
 - **Juoksu:** selkä pysyy suorempana ja ukko nojaa vain vähän eteenpäin.
 ### Korjattu
 - Ukon reidet eivät mene toistensa sisään, eikä boksereiden lahkeesta näe tyhjään.
+- Vedestä noustuaan ukko pyyhkii kasvonsa vasemmalla kädellä, jos oikeassa on työkalu tai ase.
 - Selässä kannettu kilpi ei uppoa selän sisään.
 
 ## [0.116.0] — 2026-12-26

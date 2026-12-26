@@ -2,6 +2,12 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
+## 2026-12-26 — Tukat, parrat ja kasvojen pyyhintä (julkaisematta, ohje 507 ja 508)
+- **Tukat ja parrat** (`src/hiukset.js`): samat suortuvasarakkeet kuin mallin omassa tukassa, laskettuna pelissä pään ja hartioiden pinnasta. Tiedostoon ei siis tullut uusia malleja. Tukka ja parta ovat yksi verkko, joka vaihdetaan mallin tukan paikalle, joten peli, reppu, irtopää ja Hahmo-näkymä muuttuvat yhdessä. Pään alapuolella painot siirtyvät kaulaan ja rintakehään.
+- **Värit** (`ulkonako.js`): hiukset 9 -> 4, iho 5 -> 3, silmät 5 -> 3. Poistettu tallennettu väri vaihtuu lähimpään jäljellä olevaan, punainen oletukseen.
+- **Kilpi selässä** siirtyy 3,4 cm ulommas, kun tukka ulottuu selkään.
+- **Kasvojen pyyhintä**: jäi aina pois, kun kädessä oli työkalu tai ase. Nyt vapaa käsi pyyhkii. Jos molemmat kädet ovat varatut, pyyhintää ei ole.
+
 ## 2026-12-26 — Juoksun ryhti ja kilpi selässä (julkaisematta, ohje 505 ja 506)
 - **Juoksu** (`player.js`): yläselkä nojasi 30-36° ja alaselkä 11-14°, joten selkä kaareutui. Nyt luvut ovat 8-14° ja 5-8°, ja nojaus tulee koko vartalosta. Pää ja kyynärpäät säädettiin samaan ryhtiin.
 - **Kilpi selässä** (`selkaan`): vanha paikka oli mitattu edellisen ukon päästä, joten kilpi jäi uuden selän sisään. Nyt paikka lasketaan mallin selän pinnasta ja kaltevuudesta, joten se täsmää myös, jos malli vaihtuu.

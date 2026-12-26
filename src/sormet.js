@@ -58,7 +58,7 @@ function iho(mesh, A, hand) {
   P.needsUpdate = I.needsUpdate = G.needsUpdate = true;
 }
 const T = [0, 1, 2].map(() => new THREE.Quaternion());
-// w = [vasen, oikea] puristus 0-1, r = [vasen, oikea] varren säde cm (0 = tyhjä nyrkki), auki = suorat sormet (uinti), lape = vasen kämmen avoinna terän lappeella 0-1, suora = [vasen, oikea] varsi on kohtisuorassa kättä vastaan (kilpi, vasemman käden soihtu) eikä vinossa kuten työkaluissa
+// w = [vasen, oikea] puristus 0-1, r = [vasen, oikea] varren säde cm (0 = tyhjä nyrkki), auki = [vasen, oikea] suorat sormet (uinti, kasvojen pyyhintä), lape = vasen kämmen avoinna terän lappeella 0-1, suora = [vasen, oikea] varsi on kohtisuorassa kättä vastaan (kilpi, vasemman käden soihtu) eikä vinossa kuten työkaluissa
 export function sormet(rp, w, r, auki, dt, lape = 0, suora = [0, 0]) {
   if (!bones(rp)) return;
   const S = rp.sormet === undefined ? (rp.sormet = mittaa(rp)) : rp.sormet; if (!S) return;
@@ -80,7 +80,7 @@ export function sormet(rp, w, r, auki, dt, lape = 0, suora = [0, 0]) {
           L[i].a = a + (LAPE[n][i] - a) * la;
         }
         let lepo = 0;
-        for (let i = 0; i < 3; i++) { lepo += RENTO[n][i] * (1 - 0.85 * auki); T[i].setFromAxisAngle(hinge, lepo + (L[i].a - lepo) * W).multiply(L[i].q); }
+        for (let i = 0; i < 3; i++) { lepo += RENTO[n][i] * (1 - 0.85 * auki[h]); T[i].setFromAxisAngle(hinge, lepo + (L[i].a - lepo) * W).multiply(L[i].q); }
       } else {
         let x = L[0].x, y = L[0].y, z = L[0].k, a = -0.3;
         for (let i = 0; i < 3; i++) {   // peukalo kiertää varren ranteen puolelta ja painuu vinosti etu- ja keskisormen päälle

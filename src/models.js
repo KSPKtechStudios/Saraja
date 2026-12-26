@@ -179,7 +179,7 @@ export async function loadTreeModels() {
       map.magFilter = THREE.NearestFilter; map.minFilter = THREE.NearestMipmapLinearFilter; map.needsUpdate = true;
       // sileä varjostus (Valheimin tapaan). Phong ilman kiiltoa näyttää samalta kuin Lambert; märkänä kiilto nostetaan.
       // boksereilla on myös nurja puoli: polven noustessa lahkeen suusta näkyy kangasta eikä mallin läpi
-      o.material = new THREE.MeshPhongMaterial({ map, specular: 0x000000, shininess: 38, side: o.name === 'alushousut' ? THREE.DoubleSide : THREE.FrontSide });
+      o.material = new THREE.MeshPhongMaterial({ map, specular: 0x000000, shininess: 38, side: o.name !== 'vartalo' ? THREE.DoubleSide : THREE.FrontSide });
       mats.push(o.material);
     });
     g.scene.traverse((o) => { if (o.name === 'vartalo' && o.isSkinnedMesh) luomienValo(o); });

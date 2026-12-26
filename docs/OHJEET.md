@@ -924,3 +924,5 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
 504. "ja toi niiskuttaminen on tommone kauheen nopee, eihä siinä pitäs tapahtuu muuta ku vähäse nenää niiskuttaa ja toisekseen nii simmone hommeliini että ku se seuraa hiirtä ni sehä tekee sitä het jonku sekunni verra ja sit heti sen jälkee taas jäpittää"
 505. "ku tuo ukko juoksee ni sen koko kroppa menee kyl liikaa mutkalle"
 506. (kuva kilvestä, josta näkyy vain reuna) "ei onneks kauheesti bugeja nyt löydy, hyvää työtä oot tehny. Kilpi tosin nyt ei asetu oikeen seilkää"
+507. "nyt kustomointi; värejä on ensinn'kin liikaa, mietis nyt. ei punapäitä ole suomessa. Sitte teet nii et ne parrat j aeri tukkatyylit, pääasiassa pitkiä tai jos lyhyempiä ni huonosti puukolla trimmattujahan ne ovat tuohon aikoihin olleet"
+508. "ja btw näkeeks mun vanhat silmäni oikeen että se pelaaja ei enää putsaa kädelläsä sitä naamaa vedestä kun tulee sieltä uimasta"

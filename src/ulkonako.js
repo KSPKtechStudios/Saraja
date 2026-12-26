@@ -1,25 +1,29 @@
-// Pelaajan värit (ohje 495, 499): hiusten väri, ihonsävy ja silmät. Valinnat ovat voimassa heti, tallentuvat selaimeen ja koskevat
-// kaikkia tarinoita. Näkymä, jossa ne vaihdetaan, on ulkoui.js. Muoto tulee kokonaan mallista (tools/pelaaja): ensimmäinen vaihtoehto
-// on aina mallin oma väri. Kaikilla hahmoilla (peli, reppu, irtopää, näkymä) on samat tekstuurit, joten väri vaihtuu kerralla kaikkialla.
+// Pelaajan ulkonäkö (ohje 495, 499, 507): tukka, parta, hiusten väri, ihonsävy ja silmät. Valinnat ovat voimassa heti, tallentuvat selaimeen ja koskevat
+// kaikkia tarinoita. Näkymä, jossa ne vaihdetaan, on ulkoui.js. Kasvot tulevat mallista (tools/pelaaja), tukat ja parrat hiukset.js:stä. Ensimmäinen
+// vaihtoehto on aina mallin oma. Kaikilla hahmoilla (peli, reppu, irtopää, näkymä) on samat tekstuurit, joten väri vaihtuu kerralla kaikkialla.
 import * as THREE from 'three';
+import { TUKAT, PARRAT, KUVA_W, KUVA_H, NAHKA, maalaaKuva, teeKarvat } from './hiukset.js';
 import maskiKuva from '../tools/pelaaja/tukka.png';   // punainen = hiusten osuus ihon päällä, vihreä = hiusten sävy
 
 const V = (h) => [h >> 16 & 255, h >> 8 & 255, h & 255];
-// viisi sävyä tummasta vaaleaan
-export const VARIT = [['ruskea', 'Ruskea', [0x2c1f18, 0x3c2b20, 0x4e3929, 0x634a34, 0x7a5d42]], ['pellava', 'Pellava', [0x5c4526, 0x8a6c3e, 0xb3935a, 0xd0b57c, 0xe8d6a6]], ['olki', 'Olki', [0x4a3018, 0x7a5528, 0xa67c3e, 0xc89f58, 0xe3c486]], ['maantie', 'Maantie', [0x2c2219, 0x463729, 0x64513c, 0x857056, 0xa89374]],
-  ['tumma', 'Tummanruskea', [0x160d08, 0x22150d, 0x301e13, 0x422b1b, 0x5a3d28]], ['musta', 'Musta', [0x0d0c0d, 0x17161a, 0x232228, 0x34323a, 0x4d4a54]], ['punainen', 'Punainen', [0x35150b, 0x5c2814, 0x834021, 0xa9602f, 0xcd8a50]], ['harmaa', 'Harmaa', [0x2d2d2e, 0x4a4a4b, 0x6c6c6c, 0x919190, 0xb8b7b3]], ['valkea', 'Valkea', [0x6a6864, 0x918f89, 0xb5b3ab, 0xd3d1c9, 0xecebe4]]];
-export const IHOT = [['lammin', 'Lämmin', 0xdaa882], ['kalpea', 'Kalpea', 0xecc6ae], ['vaalea', 'Vaalea', 0xe5b591], ['punakka', 'Punakka', 0xdfa58b], ['ahava', 'Ahavoitunut', 0xc48c66]];
-export const SILMAT = [['sininen', 'Sininen', [0x304252, 0x608498]], ['jaa', 'Jäänsininen', [0x5a7c92, 0xa9c8d6]], ['harmaa', 'Harmaa', [0x4a5157, 0x8a949a]], ['vihrea', 'Vihreä', [0x39492f, 0x6f8455]], ['ruskea', 'Ruskea', [0x3a2416, 0x6b4527]]];
-export const OSAT = { vari: VARIT, iho: IHOT, silmat: SILMAT };
+// Viisi sävyä tummasta vaaleaan. Vain Suomessa tavallisia värejä (ohje 507).
+export const VARIT = [['ruskea', 'Ruskea', [0x2c1f18, 0x3c2b20, 0x4e3929, 0x634a34, 0x7a5d42]], ['maantie', 'Maantie', [0x2c2219, 0x463729, 0x64513c, 0x857056, 0xa89374]], ['pellava', 'Pellava', [0x5c4526, 0x8a6c3e, 0xb3935a, 0xd0b57c, 0xe8d6a6]], ['tumma', 'Tumma', [0x160d08, 0x22150d, 0x301e13, 0x422b1b, 0x5a3d28]]];
+export const IHOT = [['lammin', 'Tavallinen', 0xdaa882], ['kalpea', 'Kalpea', 0xecc6ae], ['ahava', 'Ahavoitunut', 0xc48c66]];
+export const SILMAT = [['sininen', 'Sininen', [0x304252, 0x608498]], ['harmaa', 'Harmaa', [0x4a5157, 0x8a949a]], ['ruskea', 'Ruskea', [0x3a2416, 0x6b4527]]];
+export const OSAT = { tukka: TUKAT, parta: PARRAT, vari: VARIT, iho: IHOT, silmat: SILMAT };
+const VANHA = { vari: { olki: 'pellava', musta: 'tumma', harmaa: 'maantie', valkea: 'pellava' }, iho: { vaalea: 'kalpea' }, silmat: { jaa: 'sininen', vihrea: 'harmaa' } };   // poistetut värit lähimpään
 export const rivi = (osa, id) => OSAT[osa].find((r) => r[0] === id) || OSAT[osa][0];
 
 const AVAIN = 'saraja-hahmo-2', PERUS = Object.fromEntries(Object.entries(OSAT).map(([k, L]) => [k, L[0][0]]));
 export const U = { ...PERUS };
-try { const d = JSON.parse(localStorage.getItem(AVAIN)); for (const k in PERUS) if (OSAT[k].some((r) => r[0] === d?.[k])) U[k] = d[k]; } catch { /* oletukset */ }
+try { const d = JSON.parse(localStorage.getItem(AVAIN)); for (const k in PERUS) { const v = VANHA[k]?.[d?.[k]] || d?.[k]; if (OSAT[k].some((r) => r[0] === v)) U[k] = v; } } catch { /* oletukset */ }
 
 const kuulijat = [], T = {};   // T.vartalo ja T.tukka: { g, alku, tex }
 export const onUlkonako = (f) => kuulijat.push(f);
-let maski = null;
+let maski = null, tukka = null, vartalo = null, luut = null, oma = null;
+export const karvat = (t, p) => teeKarvat(t, p, vartalo, luut, oma);
+// Kaikilla hahmoilla on sama tukan geometria, joten sen taulukot vaihdetaan paikallaan
+function muotoile() { const g = tukka.geometry, u = karvat(U.tukka, U.parta); g.dispose(); g.setIndex(null); for (const k in u.attributes) g.setAttribute(k, u.attributes[k]); for (const k in g.attributes) if (!u.attributes[k]) g.deleteAttribute(k); g.boundingSphere = g.boundingBox = null; }
 const pinta = (kuva) => { const cv = Object.assign(document.createElement('canvas'), { width: kuva.width, height: kuva.height }), g = cv.getContext('2d', { willReadFrequently: true }); g.drawImage(kuva, 0, 0); return { cv, g, alku: g.getImageData(0, 0, cv.width, cv.height) }; };
 
 /** Kutsutaan kerran, kun hahmo on ladattu (models.js): ihon ja tukan kuvat vaihdettaviksi. */
@@ -27,10 +31,17 @@ export async function alustaHahmo(scene) {
   const im = new Image(); im.src = maskiKuva; await im.decode(); maski = pinta(im).alku.data;
   scene.traverse((o) => {
     if (!o.isSkinnedMesh || (o.name !== 'vartalo' && o.name !== 'tukka')) return;
-    const m = o.material.map, p = pinta(m.image), t = new THREE.CanvasTexture(p.cv);
+    if (o.name === 'tukka') tukka = o; else vartalo = o;
+    let kuva = o.material.map.image; if (o.name === 'tukka') { const c = Object.assign(document.createElement('canvas'), { width: KUVA_W, height: KUVA_H }), g = c.getContext('2d'); g.drawImage(kuva, 0, 0); maalaaKuva(g, VARIT[0][2].map(V)); kuva = c; }
+    const m = o.material.map, p = pinta(kuva), t = new THREE.CanvasTexture(p.cv);
     for (const k of ['colorSpace', 'magFilter', 'minFilter', 'wrapS', 'wrapT', 'flipY', 'generateMipmaps', 'channel']) t[k] = m[k];
     o.material.map = t; T[o.name] = { ...p, tex: t };
   });
+  // mallin oma tukka talteen: kuva jatkui alaspäin, joten v skaalataan
+  const luu = (n) => tukka.skeleton.bones.findIndex((b) => b.name.endsWith(n)), a = (n, T, c) => { const A = tukka.geometry.attributes[n], I = tukka.geometry.index, m = I ? I.count : A.count, o = new T(m * c); for (let i = 0; i < m; i++) for (let k = 0; k < c; k++) o[i * c + k] = A.getComponent(I ? I.getX(i) : i, k); return o; };
+  luut = { head: luu('_head'), neck: luu('_neck'), spine: luu('_spine_03') }; oma = { P: a('position', Float32Array, 3), N: a('normal', Float32Array, 3), U: a('uv', Float32Array, 2), J: a('skinIndex', Uint16Array, 4), W: a('skinWeight', Float32Array, 4) };
+  for (let i = 1; i < oma.U.length; i += 2) oma.U[i] *= 64 / KUVA_H;
+  muotoile();
   if (U.vari !== PERUS.vari || U.iho !== PERUS.iho || U.silmat !== PERUS.silmat) varita();
 }
 const kirkkaus = (c) => c[0] * 0.3 + c[1] * 0.6 + c[2] * 0.1;
@@ -46,12 +57,14 @@ function varita() {
     // sänki: iho ja hiukset erotetaan maskin osuudella, ja kumpikin saa oman värinsä
     const s = maski[i + 1] / 64, h = liuku(A, s), h2 = liuku(B, s); return c.map((v, j) => (r < 1 ? Math.max(0, v - h[j] * r) * k[j] : 0) + h2[j] * r);
   });
-  uusi(T.tukka, (c) => { const x = kirkkaus(c); let i = 0; while (i < 3 && x > KA[i + 1]) i++; return liuku(B, i + (x - KA[i]) / (KA[i + 1] - KA[i])); });
+  uusi(T.tukka, (c, n) => { if (n >= NAHKA * KUVA_W * 4) return c; const x = kirkkaus(c); let i = 0; while (i < 3 && x > KA[i + 1]) i++; return liuku(B, i + (x - KA[i]) / (KA[i + 1] - KA[i])); });
 }
 
 export function valitse(o) {
   const k = Object.keys(o).filter((x) => x in PERUS && U[x] !== o[x] && OSAT[x].some((r) => r[0] === o[x])); if (!k.length) return;
   for (const x of k) U[x] = o[x];
   try { localStorage.setItem(AVAIN, JSON.stringify(U)); } catch { /* ei tallennustilaa */ }
-  varita(); kuulijat.forEach((f) => f(k));
+  if (k.includes('tukka') || k.includes('parta')) muotoile();
+  if (k.some((x) => x === 'vari' || x === 'iho' || x === 'silmat')) varita();
+  kuulijat.forEach((f) => f(k));
 }

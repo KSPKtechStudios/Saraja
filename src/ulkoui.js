@@ -1,8 +1,9 @@
-// Hahmo-näkymä (ohje 495, 499): pelaajan hiusten väri, ihonsävy ja silmät. Avataan päävalikosta ja tauolta, ja valinta näkyy heti
+// Hahmo-näkymä (ohje 495, 499): pelaajan tukka, parta, hiusten väri, ihonsävy ja silmät. Avataan päävalikosta ja tauolta, ja valinta näkyy heti
 // keskellä olevassa hahmossa. Hahmoa pyöritetään hiirellä, ja rullalla kuva lähenee kasvoihin tai loittonee koko vartaloon.
 // Valinnat ja niiden vaikutus peliin ovat ulkonako.js:ssä. Oma piirtäjä luodaan ensimmäisellä avauksella, kuten tarkasteluikkunassa (tutki.js).
 import * as THREE from 'three';
-import { VARIT, IHOT, SILMAT, OSAT, U, rivi as arvo, valitse, onUlkonako } from './ulkonako.js';
+import { TUKAT, PARRAT } from './hiukset.js';
+import { VARIT, IHOT, SILMAT, OSAT, U, rivi as arvo, valitse, onUlkonako, karvat } from './ulkonako.js';
 import { buildRPModel } from './player.js';
 import { playerRP } from './models.js';
 import { Ilme } from './ilme.js';
@@ -23,12 +24,14 @@ export class UlkoUI {
     const root = this.root = document.createElement('div'); root.id = 'hahmo'; root.className = 'ui vp hidden'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-label', 'Hahmo');
     const ots = (nimi, osa) => `<div class="ots"><span>${nimi}</span><i data-o="${osa}"></i></div>`;
     const savyt = (osa, L) => `<div class="savyt" role="radiogroup">${L.map(([id, nm, c]) => `<button type="button" class="savy" role="radio" data-o="${osa}" data-id="${id}" aria-label="${nm}" style="--s:${hex(Array.isArray(c) ? c[Math.min(2, c.length - 1)] : c)};--s2:${hex(Array.isArray(c) ? c[Math.min(3, c.length - 1)] : c)};--s0:${hex(Array.isArray(c) ? c[Math.max(0, c.length - 4)] : c)}"></button>`).join('')}</div>`;
+    const kuvat = (osa, L) => `<div class="kuvat" role="radiogroup">${L.map(([id, nm]) => `<button type="button" class="kolo" role="radio" data-o="${osa}" data-id="${id}" aria-label="${nm}"><canvas></canvas></button>`).join('')}</div>`;
     root.innerHTML = `<canvas class="nayttamo"></canvas><div class="otsake"><h2>Hahmo</h2></div>
-      <div class="osa vas">${ots('Hiukset', 'vari')}${savyt('vari', VARIT)}${ots('Iho', 'iho')}${savyt('iho', IHOT)}${ots('Silmät', 'silmat')}${savyt('silmat', SILMAT)}</div>
+      <div class="osa vas">${ots('Tukka', 'tukka')}${kuvat('tukka', TUKAT)}${ots('Väri', 'vari')}${savyt('vari', VARIT)}</div>
+      <div class="osa oik">${ots('Parta', 'parta')}${kuvat('parta', PARRAT)}<div class="kaksi"><div>${ots('Iho', 'iho')}${savyt('iho', IHOT)}</div><div>${ots('Silmät', 'silmat')}${savyt('silmat', SILMAT)}</div></div></div>
       <div class="ali"></div><div class="keys"></div>`;
     document.body.appendChild(root);
     const $ = (q) => root.querySelector(q);
-    this.cv = $('.nayttamo'); this.vas = $('.vas'); this.napit = [...root.querySelectorAll('button[data-o]')]; this.nimet = [...root.querySelectorAll('.ots i')];
+    this.cv = $('.nayttamo'); this.vas = $('.vas'); this.oik = $('.oik'); this.napit = [...root.querySelectorAll('button[data-o]')]; this.nimet = [...root.querySelectorAll('.ots i')];
     root.querySelectorAll('.ots span, h2').forEach((e) => linjaan(e));
     this.arpa = rivi('Arvo hahmo', { aja: () => this.arvo(), vaihtui: (v) => v && this.snd('naps') });
     this.sulkija = rivi('Valmis', { aja: () => this.sulje(), vaihtui: (v) => v && this.snd('naps') }); $('.ali').append(this.arpa, this.sulkija);
@@ -47,7 +50,7 @@ export class UlkoUI {
     root.addEventListener('contextmenu', (e) => e.preventDefault());
     addEventListener('keydown', (e) => this.nappain(e), true);
     addEventListener('resize', () => { if (this.auki) this.asettele(); }); onSkin(() => { this.mitat = null; if (this.auki) this.asettele(); });
-    onUlkonako(() => this.auki && this.merkit());
+    onUlkonako((k) => { if (!this.auki) return; this.merkit(); if (k.some((x) => x !== 'silmat')) this.kuviksi(k); });
   }
   snd(n) {
     const t = performance.now(); if (n === 'naps') { if (t - (this.viime || 0) < 90) return; this.viime = t; }
@@ -58,14 +61,14 @@ export class UlkoUI {
     if (this.auki || !playerRP) return;
     this.auki = true; this.root.classList.remove('hidden'); this.g.openUis.add('hahmo');
     this.kulma = this.kulmaA = 0.34; this.v = 0; this.zoom = this.zoomT = 0; this.t = 0; this.ote = null; this.oso = null; this.hiiri = null; this.ilme?.alusta();
-    this.piirtaja(); this.asettele(); this.merkit();
+    this.piirtaja(); this.asettele(); this.merkit(); this.kuviksi();
     this.root.classList.remove('esiin'); void this.root.offsetWidth; this.root.classList.add('esiin');
-    this.napit.find((b) => b.dataset.id === U.vari).focus({ preventScroll: true, focusVisible: false });
+    this.napit.find((b) => b.dataset.id === U.tukka).focus({ preventScroll: true, focusVisible: false });
     let ed = performance.now(); const ruutu = (t) => { if (!this.auki) return; const dt = Math.min(0.1, (t - ed) / 1000); ed = t; requestAnimationFrame(ruutu); this.askel(dt); }; requestAnimationFrame(ruutu);
   }
   sulje() {
     if (!this.auki) return; const g = this.g;
-    this.auki = false; this.root.classList.add('hidden'); g.openUis.delete('hahmo'); this.sulkija.sammu(); this.snd('klikkaus');
+    this.auki = false; this.jono = []; this.root.classList.add('hidden'); g.openUis.delete('hahmo'); this.sulkija.sammu(); this.snd('klikkaus');
     if (g.state === 'menu') g.menu.lista?.kohdista(); else g.ui.tauko?.kohdista();
   }
   arvo() {
@@ -88,7 +91,7 @@ export class UlkoUI {
   asettele() {
     const sc = fitUnit(), d = Math.min(2, dprOf()), w = innerWidth / sc, h = innerHeight / sc, px = (u) => u * sc + 'px', key = [sc, w, h, d].join(); if (key === this.mitat) return; this.mitat = key; this.sc = sc;
     skinVars(this.root, sc); this.cv.width = Math.round(innerWidth * d); this.cv.height = Math.round(innerHeight * d); this.R.setSize(this.cv.width, this.cv.height, false);
-    const max = h - ALA - YLA, P = [[this.vas, LINJA]], K = P.map(([el, x]) => { Object.assign(el.style, { left: px(x), top: px(YLA), width: px(PW), height: 'auto' }); return Math.min(max, Math.ceil(el.offsetHeight / sc)); }), top = YLA + (max - Math.max(...K)) / 2;
+    const max = h - ALA - YLA, P = [[this.vas, LINJA], [this.oik, w - LINJA - PW]], K = P.map(([el, x]) => { Object.assign(el.style, { left: px(x), top: px(YLA), width: px(PW), height: 'auto' }); return Math.min(max, Math.ceil(el.offsetHeight / sc)); }), top = YLA + (max - Math.max(...K)) / 2;
     P.forEach(([el], i) => { Object.assign(el.style, { height: px(K[i]), top: px(top) }); paneeli(el, PW, K[i], sc); });
   }
 
@@ -109,6 +112,20 @@ export class UlkoUI {
     const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), gr = g.createRadialGradient(32, 32, 4, 32, 32, 32); gr.addColorStop(0, 'rgba(0,0,0,.62)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
     const varjo = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 0.9), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false })); varjo.rotation.x = -Math.PI / 2; varjo.position.y = 0.012; this.scene.add(varjo);
   }
+  // Vaihtoehtojen kuvat: sama hahmo piirretään pieneen ruutuun, yksi ruudunpäivitystä kohden. Tukan kuvissa ei ole partaa.
+  kuviksi(k) {
+    if (k && !k.some((x) => x === 'vari' || x === 'iho')) k = k.includes('tukka') ? ['parta'] : [];   // partojen kuvissa on valittu tukka
+    else k = ['tukka', 'parta'];
+    const N = this.napit.filter((b) => k.includes(b.dataset.o)); this.jono = [...(this.jono || []).filter((b) => !N.includes(b)), ...N];
+  }
+  pikkukuva(b) {
+    const o = b.dataset.o, S = 128, G = this.karvaG ||= {}, t = o === 'tukka' ? b.dataset.id : U.tukka, p = o === 'parta' ? b.dataset.id : 'ei', g = G[t + p] ||= karvat(t, p), T = this.H.rp.model.getObjectByName('tukka'), vanha = T.geometry, R = this.R, root = this.H.root, ry = root.rotation.y, px = root.position.x;
+    this.kc ||= new THREE.PerspectiveCamera(20, 1, 0.05, 20); const C = this.kc, tausta = o === 'tukka', y = tausta ? 1.765 : 1.735, d = tausta ? 1.56 : 1.40;
+    T.geometry = g; root.rotation.y = !tausta ? 0.45 : t === 'sidottu' || t === 'palmikko' ? 2.15 : 0.9; root.position.x = 0; C.position.set(0, y + 0.05, d); C.lookAt(0, y, 0); R.setClearColor(0, 0); R.toneMappingExposure = 1.05;
+    R.setViewport(0, 0, S, S); R.setScissor(0, 0, S, S); R.setScissorTest(true); R.clear(); R.render(this.scene, C);
+    const c = b.firstElementChild; c.width = c.height = S; c.getContext('2d').drawImage(this.cv, 0, this.cv.height - S, S, S, 0, 0, S, S);
+    R.setScissorTest(false); R.setViewport(0, 0, this.cv.width, this.cv.height); T.geometry = vanha; root.rotation.y = ry; root.position.x = px;
+  }
   // Kursorin paikka hahmon kasvoista katsottuna: noin puoli metriä kasvojen edessä olevalla tasolla
   kursori(dt) {
     const m = this.hiiri, C = this.cam; if (!m || this.ote || !this.paikka) return null;
@@ -121,6 +138,7 @@ export class UlkoUI {
     this.t += dt;
     if (this.ote) { if (performance.now() - this.ote.t > 90) this.v = 0; } else { this.kulma += this.v * dt; this.v *= Math.exp(-dt * 3); }
     this.zoom += (this.zoomT - this.zoom) * (1 - Math.exp(-dt * 9)); this.kulmaA += (this.kulma - this.kulmaA) * (1 - Math.exp(-dt * 22));
+    if (this.jono?.length) this.pikkukuva(this.jono.shift());
     const root = this.H.root; root.rotation.y = 0; root.updateMatrixWorld(true); this.ilme.askel(dt, this.kursori(dt));
     root.rotation.y = this.kulmaA; root.position.x = 0.085 * (1 - this.zoom);
     const w = innerWidth, hh = innerHeight, z = this.zoom, e = 1 - (1 - Math.min(1, this.t / 0.45)) ** 3, nak = mix(1.12, 2.72, z) * (1.06 - 0.06 * e), y = mix(1.70, 1.03, z), d = nak / 2 / Math.tan(FOV / 2 * Math.PI / 180), C = this.cam;

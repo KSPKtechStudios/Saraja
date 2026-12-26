@@ -266,21 +266,21 @@ export function swimLimbs(rp, facing, w) {
   for (const { bone, saved } of rig.pose) bone.quaternion.slerp(saved, 1-w);
 }
 
-// Kasvojen pyyhkäisy (vedestä noustessa): oikea kämmen viedään IK:lla kasvojen eteen ja vedetään otsalta leualle.
+// Kasvojen pyyhkäisy (vedestä noustessa): vapaa kämmen viedään IK:lla kasvojen eteen ja vedetään otsalta leualle.
 // sw = pyyhkäisyn edistyminen 0-1, w = paino. Käytetään samaa IK:ta kuin uinnissa, joten käsi osuu kasvoille
 // hahmon asennosta riippumatta (ennen nivelkulmat arvattiin ja käsi pyyhki ilmaa kasvojen sivulla).
 const _H = new THREE.Vector3(), _R = new THREE.Vector3(), _Lp = new THREE.Vector3();
-export function wipeFace(rp, facing, w, sw) {
+export function wipeFace(rp, facing, w, sw, k = 1) {   // k: 1 = oikea, 0 = vasen käsi
   if (w < 0.01) return;
-  const B = rp.runBones, up = B[8], lo = B[9];
+  const B = rp.runBones, up = B[6 + 2 * k], lo = B[7 + 2 * k];
   rp.swHand ||= ['_hand_l', '_hand_r'].map((n) => { let r = null; rp.model.traverse((o) => { if (!r && o.isBone && o.name.endsWith(n)) r = o; }); return r; });
   if (!rp.wfHead) rp.model.traverse((o) => { if (!rp.wfHead && o.isBone && /_head$/.test(o.name)) rp.wfHead = o; });
-  const hand = rp.swHand[1], head = rp.wfHead;
+  const hand = rp.swHand[k], head = rp.wfHead;
   if (!up || !lo || !hand || !head) return;
   const s0 = up.quaternion.clone(), s1 = lo.quaternion.clone(), s2 = hand.quaternion.clone();
-  head.getWorldPosition(_H); up.getWorldPosition(_R); B[6].getWorldPosition(_Lp);
+  head.getWorldPosition(_H); up.getWorldPosition(_R); B[8 - 2 * k].getWorldPosition(_Lp);
   const F = new THREE.Vector3(Math.sin(facing), 0, Math.cos(facing)), U = new THREE.Vector3(0, 1, 0);
-  const side = new THREE.Vector3().subVectors(_R, _Lp).setY(0).normalize();          // oikealle
+  const side = new THREE.Vector3().subVectors(_R, _Lp).setY(0).normalize();          // käden puolelle
   // ranne kasvojen alla ja edessä (kämmen ja sormet kasvoilla); kulkee otsalta leualle ja hieman sivulle
   _T.copy(_H).addScaledVector(F, 0.16).addScaledVector(side, 0.035 - 0.05 * sw).addScaledVector(U, 0.0 - 0.13 * sw);
   // nosto ja lasku: kohde kulkee käden nykyisestä paikasta kasvoille (ei kiertojen sekoitusta, joka heilautti käden ensin
@@ -294,8 +294,8 @@ export function wipeFace(rp, facing, w, sw) {
   // kämmen kohti kasvoja: sormet ylös ja hieman sisään
   hand.getWorldPosition(_W);
   const fingers = new THREE.Vector3().copy(U).multiplyScalar(0.9).addScaledVector(side, -0.35).addScaledVector(F, -0.15).normalize();
-  rp.wfTip ||= hand.children.find((c) => c.isBone) || null;
-  if (rp.wfTip) { rp.wfTip.getWorldPosition(_E); rotateWorld(hand, _v.copy(_E).sub(_W).normalize(), fingers); }
+  const tip = (rp.wfTip ||= [])[k] ||= hand.children.find((c) => c.isBone) || null;
+  if (tip) { tip.getWorldPosition(_E); rotateWorld(hand, _v.copy(_E).sub(_W).normalize(), fingers); }
   for (const [b, s] of [[up, s0], [lo, s1], [hand, s2]]) { const r = b.quaternion.clone(); b.quaternion.copy(s).slerp(r, w); }
   up.updateMatrixWorld(true);
 }
