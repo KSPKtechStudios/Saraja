@@ -9,7 +9,7 @@ Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytä
 - **Kvartsisuonia** on enemmän.
 - **Virhe korjattu:** kvartsisuoni jäi usein kokonaan kallion pinnan alle eikä näkynyt.
 - **Lattia ja pylväs** eivät enää saa alleen kivipinoja itsestään. Ne kantavat, kun jokin kohta koskettaa maata tai toinen pala tukee niitä. Vanhat rakennukset pysyvät pystyssä.
-- **Nukkuminen:** hahmo kävelee laverin viereen, istuu laidalle ja käy makuulle. Silmät painuvat kiinni, ruutu pimenee ja nurkassa pyörii hannunvaakuna seitsemän sekuntia. Aamulla silmät aukeavat hahmon omasta näkökulmasta, ja sitten hahmo nousee ylös. Liikkeelle lähteminen tai osuma keskeyttää nukahtamisen.
+- **Nukkuminen:** hahmo kävelee laverin viereen, istuu laidalle ja käy makuulle. Silmät painuvat kiinni, ruutu pimenee ja nurkassa pyörii hannunvaakuna seitsemän sekuntia. Keskellä lukee joka yö eri teksti. Aamulla silmät aukeavat hahmon omasta näkökulmasta, ja sitten hahmo nousee ylös. Liikkeelle lähteminen tai osuma keskeyttää nukahtamisen.
 - **Virhe korjattu:** saavutuksen ilmoitus ei enää peitä repun välilehtiä.
 - **Virhe korjattu:** esineen nimi ei enää mene pikavalikon päälle leveällä näytöllä.
 

@@ -8,6 +8,10 @@ const AAMU = 0.249;                // juuri ennen auringonnousua: päivä vaihtu
 const ISTU = 0.95, MAATE = 1.45, HAIVE = 1.3, PIMEA = 7, HERAA = 2.5, SEIS = 0.94;   // s, m laverin keskeltä
 const pehmea = (k) => { k = Math.max(0, Math.min(1, k)); return k * k * (3 - 2 * k); }, kulma = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 const V = () => new THREE.Vector3(), _a = V(), _b = V(), _m = new THREE.Matrix4(), _q = new THREE.Quaternion();
+// Teksti pimeän aikana. Sateella mukana ovat myös sadetekstit; sama ei tule kahta kertaa peräkkäin.
+const TEKSTIT = ['Nukutaan yön yli...', 'Kuorsataan...', 'Käännetään kylkeä...', 'Haudataan pää olkiin...', 'Vedetään taljaa korville...', 'Odotetaan aamua...', 'Lepuutetaan jalkoja...',
+  'Nukutaan toinen silmä raollaan...', 'Nukutaan kuin tukki...', 'Potkitaan talja lattialle...', 'Annetaan hiisien valvoa...', 'Unohdetaan hetkeksi työt...', 'Kaivetaan olkea selän alta...', 'Vielä hetki...'];
+const SATEELLA = ['Kuunnellaan sadetta...', 'Nukutaan sateen yli...', 'Toivotaan, että katto pitää...'];
 const LIIKE = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'Space'];
 const ESTO = ['KeyE', 'KeyB', 'KeyF', 'KeyQ', 'KeyT', 'KeyM', 'Tab', 'Tutki', 'Attack', 'Attack2', 'Space', 'PvEd', 'PvSe', ...[1, 2, 3, 4, 5, 6, 7, 8].map((i) => 'Digit' + i)];
 
@@ -34,7 +38,7 @@ const mix2 = (a, b, t) => Object.fromEntries(Object.keys(a).map((k) => [k, mix(a
 export class Uni {
   constructor(game) {
     this.g = game; this.t = -1; this.r = -1;
-    this.el = document.createElement('div'); this.el.id = 'luomet'; this.el.innerHTML = '<b></b><i></i><i></i><canvas width="34" height="34"></canvas>'; this.merkki = this.el.lastChild; vaakunaKuvat().then((K) => { this.kuvat = K; }); document.body.appendChild(this.el);
+    this.el = document.createElement('div'); this.el.id = 'luomet'; this.el.innerHTML = '<b></b><i></i><i></i><canvas width="34" height="34"></canvas><p></p>'; [this.merkki, this.teksti] = [...this.el.children].slice(3); vaakunaKuvat().then((K) => { this.kuvat = K; }); document.body.appendChild(this.el);
   }
   alku(paiva) { this.t = this.r = -1; this.nukuttu = false; this.paiva = paiva; this.vaihe = ''; if (this.g.player) this.g.player.lepo = null; this.luomet(0); this.pyorita(null); }
 
@@ -46,7 +50,9 @@ export class Uni {
   }
   // pimeän aikana nurkassa pyörii latausruudun hannunvaakuna; v = s pimeän alusta (null = piilossa)
   pyorita(v) {
-    this.merkki.style.opacity = v === null ? 0 : pehmea(v / 0.8) * (1 - pehmea((v - PIMEA + 0.8) / 0.7));
+    if (v !== null && this.teksti.hidden) { const T = this.g.weather.cur.rain > 0.3 ? [...SATEELLA, ...SATEELLA, ...TEKSTIT] : TEKSTIT, S = T.filter((q) => q !== this.teksti.textContent); this.teksti.textContent = S[Math.random() * S.length | 0]; }
+    this.teksti.hidden = v === null;
+    this.teksti.style.opacity = this.merkki.style.opacity = v === null ? 0 : pehmea(v / 0.8) * (1 - pehmea((v - PIMEA + 0.8) / 0.7));
     const i = Math.floor((v || 0) / VAAKUNA_TAHTI); if (v !== null && this.kuvat && i !== this.kuva) { this.kuva = i; piirraVaakuna(this.merkki, this.kuvat, Math.max(0, i)); }
   }
   rapayta() { if (this.t < 0) this.r = 0; }
