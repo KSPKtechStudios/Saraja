@@ -7,6 +7,7 @@ Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi
 - **Oma pää pois:** `paa.js`, `hiukset.js` ja `parrat.js` poistettiin, koska tukat ja parrat oli muotoiltu poistuneen pään pintaan. Ne löytyvät versiosta 0.115.0.
 - **Värit** (`ulkonako.js`): iho, sänki ja tukka väritetään mallin omista kuvista, sängen osuus maskista `tools/pelaaja/tukka.png`. Ensimmäinen vaihtoehto on aina mallin oma väri. Uusi avain `saraja-hahmo-2`, joten vanhan pään valinnat eivät siirry.
 - **Eleet Hahmo-näkymässä** (`ilme.js`, ohje 500 ja 501): räpäytys, katseen ja pään pienet siirtymät, niiskaus 12-32 s välein ja kiinnostus lähellä liikkuvaan kursoriin (seuraa tai ihmettelee, noin puolet kerroista jää väliin). Nenällä ja kulmilla ei ole luita, joten ne ovat muotoja (morph) näkymän omassa kopiossa. Peli käyttää alkuperäistä geometriaa.
+- **Luomet:** mallin luomien normaalit osoittivat alas, joten suljettu luomi oli lähes musta. `luomienValo` (models.js) kääntää ne latauksessa silmän keskeltä ulospäin.
 - **Bokserit** piirretään molemmin puolin: juostessa nousevan reiden lahkeesta näki mallin läpi.
 - **Tarkistus:** sama liikesarja vanhalla ja uudella mallilla (kävely, juoksu, hyppy, hiipiminen, uinti, nyrkit ja aseet, torjunnat). Raajojen suurin siirtymä ruudussa on sama 1 cm:n tarkkuudella, ja apuluu kääntyy enintään 19° ruudussa (olkavarsi 36°). Jalkapohjat ovat maassa kuten ennen.
 

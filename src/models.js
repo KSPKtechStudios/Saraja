@@ -102,6 +102,15 @@ function prepGlbPart(mesh, kind, isFoliage, seed) {
 
 // Pelaajahahmo (tools/blender/make_player.py): nivelhierarkia säilytetään, materiaalit vaihdetaan nimen perusteella
 export let playerModel = null;
+// Silmäluomien normaalit silmän keskeltä ulospäin. Mallissa ne osoittavat alas, joten suljettu luomi jäi lähes mustaksi.
+function luomienValo(mesh) {
+  const { position: P, normal: N, skinIndex: I, skinWeight: W } = mesh.geometry.attributes, S = mesh.skeleton, k = new Map(), bi = mesh.bindMatrix.clone().invert(), v = new THREE.Vector3(), n = new THREE.Vector3();
+  S.bones.forEach((b, i) => { if (/_eyelid_[lr]$/.test(b.name)) k.set(i, new THREE.Vector3().setFromMatrixPosition(S.boneInverses[i].clone().invert()).applyMatrix4(bi)); });
+  for (let i = 0; i < P.count; i++) for (let j = 0; j < 4; j++) {
+    const c = k.get(I.getComponent(i, j)), w = W.getComponent(i, j); if (!c || w < 0.05) continue;
+    v.fromBufferAttribute(P, i).sub(c).normalize(); n.fromBufferAttribute(N, i).lerp(v, w).normalize(); N.setXYZ(i, n.x, n.y, n.z);
+  }
+}
 // Pelaajan malli (tools/pelaaja): vartalo, alushousut ja tukka omina verkkoinaan, kävelyanimaatio mukana
 export let playerRP = null;
 
@@ -173,6 +182,7 @@ export async function loadTreeModels() {
       o.material = new THREE.MeshPhongMaterial({ map, specular: 0x000000, shininess: 38, side: o.name === 'alushousut' ? THREE.DoubleSide : THREE.FrontSide });
       mats.push(o.material);
     });
+    g.scene.traverse((o) => { if (o.name === 'vartalo' && o.isSkinnedMesh) luomienValo(o); });
     await alustaHahmo(g.scene);   // ihon, hiusten ja silmien värit (ulkonako.js)
     // Animaation ensimmäinen ruutu on riggauksen T-asento (ei kävelyä): leikataan pois, muuten hahmo välähtää T-asennossa
     const full = g.animations[0];
