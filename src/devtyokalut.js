@@ -10,7 +10,7 @@ import { PRESETS } from './weather.js';
 
 export const kello = (t) => { const m = Math.floor(t * 1440) % 1440; return `${Math.floor(m / 60)}.${String(m % 60).padStart(2, '0')}`; };
 const des = (n, d = 2) => n.toFixed(d).replace('.', ',');
-const BIOMIT = [['Niitty', BIOME.NIITTY, 'niitty'], ['Koivulehto', BIOME.LEHTO, 'lehto'], ['Havumetsä', BIOME.HAVU, 'havu'], ['Aarnimetsä', BIOME.AARNI, 'aarni'], ['Suo', BIOME.SUO, 'suo'], ['Vaara', BIOME.VAARA, 'vaara'], ['Ranta', BIOME.RANTA, 'ranta']];
+const BIOMIT = [['Niitty', BIOME.NIITTY, 'niitty'], ['Koivulehto', BIOME.LEHTO, 'lehto'], ['Havumetsä', BIOME.HAVU, 'havu'], ['Aarnimetsä', BIOME.AARNI, 'aarni'], ['Suo', BIOME.SUO, 'suo'], ['Vaara', BIOME.VAARA, 'vaara']];
 const LINNUT = [['harakka', 'Harakka'], ['varis', 'Varis'], ['korppi', 'Korppi'], ['kuukkeli', 'Kuukkeli'], ['teeri', 'Teeri'], ['rastas', 'Rastas']];
 
 export function tyokalut(dev) {

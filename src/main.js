@@ -17,6 +17,7 @@ import { Drops, REACH } from './drops.js';
 import { Maahiset, loadMaahinenModel } from './maahinen.js';
 import { Valvottaja, loadValvottajaModel } from './valvottaja.js';
 import { Ilmestykset } from './ilmestykset.js';
+import { Biomit } from './biomit.js';
 import { Uni } from './uni.js';
 import { piirraVaakuna, vaakunaKuvat, VAAKUNA_TAHTI } from './vaakuna.js';
 import { AnimalManager, loadAnimalModels } from './animals.js';
@@ -231,7 +232,7 @@ class Game {
       t: this.sky.t, day: this.sky.day, respawn: this.respawn, won: this.won,
       buffs: (p.buffs || []).map((b) => [b.k, Math.round(b.t)]), markers: this.map?.markers || [], builds: this.builds?.toJSON() || [], koneet: this.builds?.koneet.toJSON(), kaato: this.kaato?.toJSON(),
       valve: [this.valvottaja?.valve || 0, this.valvottaja?.ohi || 0],
-      ilmestykset: this.ilmestykset?.toJSON(), drops: this.drops?.toJSON() || [], stash: [...(this.maahiset?.stash || []), ...(this.maahiset?.list || []).flatMap((m) => m.loot || [])],
+      biomit: this.biomit?.toJSON(), aarnisoitto: this.biomit?.kuultu ? 1 : 0, ilmestykset: this.ilmestykset?.toJSON(), drops: this.drops?.toJSON() || [], stash: [...(this.maahiset?.stash || []), ...(this.maahiset?.list || []).flatMap((m) => m.loot || [])],
     };
     try { localStorage.setItem(SAVE_KEY, JSON.stringify(data)); } catch { /* tallennustila täynnä */ }
   }
@@ -294,7 +295,7 @@ class Game {
     this.map.load(save?.markers);
     this.minimap ||= new MiniMap(this, fxIcon);
     this.builds?.clear(); this.builds = new BuildSystem(this); this.builds.load(save?.builds); this.builds.koneet.load(save?.koneet); this.kaato.load(save?.kaato);
-    this.ilmestykset = new Ilmestykset(this, save);
+    this.ilmestykset = new Ilmestykset(this, save); this.biomit = new Biomit(this, save);
     this.campfires = new Campfires(this.scene, this.world, this.particles);
     // Soihdun valo ja liekki ovat mukana alusta asti: valojen määrän muutos kesken pelin kääntäisi kaikki varjostimet uudelleen (ohje 479)
     if (!this.torchLight) this.torchLight = new THREE.PointLight(0xffa24a, 0, 20, 1.3);
@@ -1418,7 +1419,7 @@ class Game {
       const x = p.pos.x + Math.cos(a) * r, z = p.pos.z + Math.sin(a) * r, y = T.height(x, z) + 0.4 + Math.random() * 2.5;
       if (y > 0.5) this.particles.emit(x, y, z, 1, 0xd8d0b4, { speed: 0.2, up: 0.1, grav: -0.02, life: 6, spread: 0, glow: 0.7 });
     }
-    this.biome = cave.inside ? this.world.terrain.biome(p.pos.x, p.pos.z) : T.biome(p.pos.x, p.pos.z, p.pos.y);
+    this.biome = cave.inside ? this.world.terrain.alue(p.pos.x, p.pos.z) : T.alue(p.pos.x, p.pos.z, p.pos.y);
     // Metsän tiheys kameran ympärillä -> sumu, hämärä ja valonsäteet (sky.forest)
     this.forestT = (this.forestT || 0) - dt;
     if (this.forestT <= 0) {
@@ -1453,13 +1454,7 @@ class Game {
     }
     this.core = (this.core || 0) + ((this.coreTarget || 0) - (this.core || 0)) * Math.min(1, dt * 0.3);   // syvemmällä hämärämpää
     this.exposure = 1.05 - (this.sky.deep * 0.34 + this.core * 0.12 + this.hiisi.dread * 0.08) * (1 - this.sky.night) * (1 - cave.k) + this.sky.lehto * 0.1 * (1 - this.sky.night) * (1 - cave.k);
-    if (this.biome !== this.lastBiome) {
-      if (this.biome === BIOME.AARNI && !this.aarniSeen) {
-        this.aarniSeen = true;
-        this.ui.toast('Aarnimetsä. Täällä on niin hämärää, että hiidet valvovat päivälläkin.', 'myth');
-      }
-      this.lastBiome = this.biome;
-    }
+    this.biomit.update(dt, this.biome, !!cave.inside, this.isUiOpen());
     this.ui.info(cave.inside ? 'Luola' : BIOME_NAMES[this.biome], `Päivä ${this.sky.day}`);
     this.ui.bars(p);
     this.ui.inv(this.inv);

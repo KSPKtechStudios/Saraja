@@ -2,6 +2,12 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
+## 2026-12-27 — Biomin löytäminen ja aarnimetsän musiikki (julkaisematta, ohje 553)
+- `src/biomit.js`: merkki tulee, kun uudessa biomissa on oltu 1,5 s. Ei niitystä eikä vesistä. Löydetyt tallentuvat (`biomit`); vanhassa tallennuksessa nykyinen biomi lasketaan tutuksi. `src/biomimerkki.js` piirtää merkit (64 x 64 pikseliä).
+- Musiikki: ensimmäinen soitto 7 s:n jälkeen ja kiertää, kunnes metsästä poistutaan yli 4 s:ksi. Sen jälkeen kappale soi kerran läpi 5–14 minuutin välein; vain aarnimetsässä vietetty aika lasketaan.
+- Kappale on omana tiedostonaan `dist/saraja-aarnimetsa.mp3` (6 Mt, alkuperäinen laatu), koska saraja.html on lähellä 32 Mt:n rajaa. **Se pitää viedä pelin viereen joka julkaisussa ja artefaktissa kuten saraja-intro.mp4.** Jos tiedosto puuttuu, peli toimii ilman kappaletta.
+- `terrain.alue()` = biomi pelaajalle ilman rantaa. `biome()` palauttaa rannan yhä, koska hiekka ja rantakasvit lasketaan siitä.
+
 ## 2026-12-27 — Portaat, nuotio vasaralla, viikset ja korkeuden huomioiva käyttäminen (julkaisematta, ohjeet 542–552)
 - Portaat (`src/porraskavely.js`): fysiikka nousee askelma kerrallaan kuten ennen, mutta näkyvä vartalo ja kamera liukuvat kaltevuutta pitkin. Jalat lasketaan askelmille käänteiskinematiikalla: yksi askel on kaksi askelmaa (0,5 m). Kävely 45 % ja juoksu 36 % normaalista vauhdista. Pystysuunnan nykäys kahden ruudun välillä enintään 0,014 m. Askelääni tulee, kun jalka osuu askelmalle.
 - Nuotio: B:n pikarakennus poistui. Vesitarkistus katsoo palan omaa korkeutta eikä maanpintaa. Luolassa vasaralla voi tehdä vain nuotion; jos edessä on seinä, paikka haetaan viereltä.

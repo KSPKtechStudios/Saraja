@@ -49,7 +49,7 @@ export class Menu {
   // Tallennuksesta näytettävä rivi. Maailma on ladattu jo valikon taakse, joten maasto on käytettävissä.
   tallennus() {
     const g = this.g, s = g.loadSave(), p = g.player; if (!s) return null;
-    return `Päivä ${s.day ?? 1}, ${BIOME_NAMES[g.world.terrain.biome(p.pos.x, p.pos.z, p.pos.y)].toLowerCase()}`;
+    return `Päivä ${s.day ?? 1}, ${BIOME_NAMES[g.world.terrain.alue(p.pos.x, p.pos.z, p.pos.y)].toLowerCase()}`;
   }
 
   // Selausääni: vieno, ja nopeasti peräkkäin ylitetyistä riveistä soi enintään yksi 90 ms välein

@@ -4,6 +4,8 @@ Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytä
 
 ## [Julkaisematon]
 ### Lisätty
+- **Uuden biomin löytäminen:** kun astut ensimmäistä kertaa uuteen biomiin, ruudulle tulee sen merkki ja nimi.
+- **Aarnimetsän musiikki:** Watchful Old Growth alkaa ensimmäisellä käynnillä hetken päästä ja soi niin kauan kuin olet metsässä. Myöhemmin se soi siellä silloin tällöin.
 - **Viikset** valitaan nyt erikseen parrasta, ja niiden malli on uusi.
 - **Kiven päällä kävelyllä** on oma askelääni: kivilattiat, kivirakenteet ja kalliot.
 ### Muutettu
@@ -14,6 +16,8 @@ Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytä
 - **Arkku ja työpöytä** sulkeutuvat myös E:llä.
 - **Arkun äänet** ovat uudet.
 - **Rakennusvalikon palat** näkyvät oletuksena 3D-kuvina.
+### Poistettu
+- **Ranta** ei ole enää oma biominsa, vaan osa viereistä.
 ### Korjattu
 - Heinä ei enää kasva lattian läpi.
 - Nuotion voi rakentaa lattialle, joka on veden tai suon päällä.

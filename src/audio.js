@@ -45,7 +45,7 @@ import { A, aseta, onAsetus } from './asetukset.js';
 
 // Valikon äänitasot (master 0.5 päälle). Musiikki noin -35 dBFS RMS (huiput -25), painalluksen huippu noin -16 dBFS.
 // Hover on vieno (huippu noin -25 dBFS), koska se toistuu hiirtä liikutellessa. Ks. LOKI v0.30.15-16.
-export const MENU_VOL = { music: 0.35, hover: 0.07, press: 0.17, setting: 0.17, bagOpen: 0.67, bagClose: 0.42, craft: 0.6, saw: 0.9, map: 0.17 };   // valmistus (rasahdus ja sahaus): huiput noin -12 / -9 dBFS, samaa tasoa kuin vasara ja ovi   // reppu: huiput n. -26 / -22 dBFS
+export const MENU_VOL = { music: 0.35, tausta: 0.26, hover: 0.07, press: 0.17, setting: 0.17, bagOpen: 0.67, bagClose: 0.42, craft: 0.6, saw: 0.9, map: 0.17 };   // valmistus (rasahdus ja sahaus): huiput noin -12 / -9 dBFS, samaa tasoa kuin vasara ja ovi   // reppu: huiput n. -26 / -22 dBFS
 // Nyrkin iskut: 16 ääntä samassa tiedostossa 0,3 s:n välein, 0-7 tummia (elävään), 8-15 kirkkaita (myös puuhun ja kiveen)
 const ISKU = { jako: 0.3, kesto: 0.27, n: 16, kirkas: 8 };
 export class Sfx {
@@ -59,6 +59,7 @@ export class Sfx {
   // Säätimet (asetukset, 0-100) väylien voimakkuuksiksi. Säätimen arvo 70 = äänten suunniteltu taso (päävoimakkuudella 100),
   // käyrä on loiva alhaalta niin kuin kuulo.
   tasot(sek = 0.03) {
+    this.taustaTaso();
     if (!this.ctx) return;
     const t = this.ctx.currentTime, k = (v, n) => Math.pow(v / n, 1.7), pois = !A.aanet || (A.tausta && this.taustalla);
     for (const [g, v] of [[this.master, pois ? 0 : 0.5 * k(A.paa, 100)], [this.musV, k(A.musiikki, 70)], [this.tehV, k(A.tehosteet, 70)], [this.ympV, k(A.ymparisto, 70)], [this.uiV, k(A.valikot, 70)]]) {
@@ -124,6 +125,7 @@ export class Sfx {
   // Valikkomusiikki: soitetaan audio-elementistä (suoratoisto: koko kappaleen purku veisi ~70 Mt muistia),
   // ohjataan äänikontekstin kautta, jotta äänenvoimakkuus ja mykistys toimivat kaikilla laitteilla.
   menuMusic(on) {
+    if (on) this.taustaMusiikki(false, false, 1.2);
     if (this.worldOn) { const t = this.ctx.currentTime, g = this.worldG.gain; g.cancelScheduledValues(t); g.setTargetAtTime(on ? 0 : 1, t, 0.4); }   // päävalikossa maailma ei kuulu
     if (on) {
       if (!this.ctx || this.musOn) return;
@@ -145,6 +147,23 @@ export class Sfx {
       clearTimeout(this.musStop);
       this.musStop = setTimeout(() => { if (!this.musOn) this.musEl.pause(); }, 1700);
     }
+  }
+  // Pelin taustamusiikki: oma tiedosto pelin vieressä (saraja-aarnimetsa.mp3), ladataan vasta, kun sitä tarvitaan. Ei kulje äänikontekstin
+  // kautta, koska selain mykistäisi koneelta avatun tiedoston; voimakkuus lasketaan samoista säätimistä. Palauttaa, alkoiko kappale.
+  taustaMusiikki(on, kierto = false, sek = on ? 6 : 5) {
+    if (on) {
+      if (!this.tauEl) { this.tauEl = new Audio('saraja-aarnimetsa.mp3'); this.tauEl.addEventListener('ended', () => { this.taustaSoi = false; }); this.tauEl.addEventListener('error', () => { this.taustaSoi = false; }); }
+      const e = this.tauEl; e.loop = kierto; if (e.paused) { try { e.currentTime = 0; } catch { /* ei vielä ladattu */ } this.tauW = 0; }
+      this.taustaSoi = true; this.taustaTaso(); e.play().catch(() => { this.taustaSoi = false; });
+    } else if (!this.taustaSoi) return false;
+    else this.taustaSoi = false;
+    const alku = this.tauW || 0, loppu = on ? 1 : 0, t0 = performance.now(); clearInterval(this.tauI);
+    this.tauI = setInterval(() => { const u = Math.min(1, (performance.now() - t0) / (sek * 1000)); this.tauW = alku + (loppu - alku) * u; this.taustaTaso(); if (u === 1) { clearInterval(this.tauI); if (!on) this.tauEl.pause(); } }, 50);
+    return true;
+  }
+  taustaTaso() {
+    if (!this.tauEl) return; const k = (v, n) => Math.pow(v / n, 1.7), pois = !A.aanet || (A.tausta && this.taustalla);
+    this.tauEl.volume = pois ? 0 : Math.min(1, 0.5 * k(A.paa, 100) * k(A.musiikki, 70) * MENU_VOL.tausta * (this.tauW || 0));
   }
   ramp(gain, v, sec) {
     const t = this.ctx.currentTime, g = gain.gain;
