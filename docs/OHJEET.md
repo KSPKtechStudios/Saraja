@@ -957,3 +957,4 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
 536. "eihä parryttamine ole vähän turhan helppoaa?"
     - "mutta niinku et ne on tosi helppo saaha kohallee", "ne parryt"
 537. "Julkase" = julkaistaan 0.119.0 (sade, maasoihtu, torjunta, pylväät, tukka ja suo)
+538. "Haluaisin myös sellasen tyylikkää seinäsoihdun ja kattokruunun mutta ne voisi lisätä siten että niitä ei viel pelissä ole mahdollista saada kun ei oo niin pitkälle päästy materiaaleissa mut sitä varten voisit implementatakin devtoolseihin sellaisen että avaa kaikki reseptit ja sellasen että ei tarvi olla materiaaleja rakentaakseen"

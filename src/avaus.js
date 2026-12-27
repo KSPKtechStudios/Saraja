@@ -4,19 +4,21 @@ import { RECIPES, ITEMS } from './inventory.js';
 import { PIECES } from './building.js';
 import { itemIcon } from './itemicons.js';
 import { ikkuna } from './uiskin.js';
+import { KEHI } from './kehitys.js';
 
 const KERAA = 1.4, ESILLA = 5200;   // samaan ilmoitukseen kootaan 1,4 s sisällä löytyneet
-export const palaTuttu = (inv, p) => Object.keys(p.cost).every((k) => inv.found.has(k));
+const tunnettu = (inv, p) => Object.keys(p.cost).every((k) => inv.found.has(k));
+export const palaTuttu = (inv, p) => KEHI.auki || tunnettu(inv, p);
 const palat = PIECES.filter((p) => !p.lyhyt && !p.muoto);
 
 export class Avaus {
   constructor(game) { this.g = game; this.uudet = []; this.t = 0; this.el = document.getElementById('uutta'); }
   tutut() {
     const inv = this.g.inv;
-    return [...RECIPES.filter((r) => inv.knows(r)).map((r) => 'r:' + r.out), ...palat.filter((p) => palaTuttu(inv, p)).map((p) => 'p:' + p.id)];
+    return [...RECIPES.filter((r) => inv.tuntee(r)).map((r) => 'r:' + r.out), ...palat.filter((p) => tunnettu(inv, p)).map((p) => 'p:' + p.id)];
   }
-  uusi(id) { return !!this.g.inv.nahty && !this.g.inv.nahty.has(id); }
-  katso(id) { const n = this.g.inv.nahty; if (!n || n.has(id)) return false; n.add(id); return true; }
+  uusi(id) { return !KEHI.auki && !!this.g.inv.nahty && !this.g.inv.nahty.has(id); }
+  katso(id) { const n = this.g.inv.nahty; if (KEHI.auki || !n || n.has(id)) return false; n.add(id); return true; }
 
   update(dt) {
     const inv = this.g.inv, F = inv.found;

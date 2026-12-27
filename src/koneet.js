@@ -1,5 +1,6 @@
 // Koneet (ohje 447): köydet, väkipyörät, painot, vivut, salvat, astinlaudat, nostoportit ja pudotustukit.
 // Laskenta on koneverkko.js:ssä. Tässä ovat laitteiden voimat, köysien vetäminen, liikkuvat osat ja tallennus.
+import { KEHI } from './kehitys.js';
 import * as THREE from 'three';
 import { tasapaino, liikuta } from './koneverkko.js';
 import { koysiaine, asetaKivet, asetaTapa } from './konemallit.js';
@@ -61,7 +62,7 @@ export class Koneet {
     const on = new Set(this.B.list); for (const k of this.koydet) if (!on.has(k.a) || !on.has(k.b)) this.poista(k);
     this.muuttui = true;
   }
-  poista(k, takaisin = true) { this.koydet = this.koydet.filter((q) => q !== k); this.B.scene.remove(k.m); k.m.geometry.dispose(); if (takaisin) this.g.gain?.('tuohi', 1); this.muuttui = true; }
+  poista(k, takaisin = true) { this.koydet = this.koydet.filter((q) => q !== k); this.B.scene.remove(k.m); k.m.geometry.dispose(); if (takaisin && !KEHI.ilmainen) this.g.gain?.('tuohi', 1); this.muuttui = true; }
   kuormat() {
     const laudat = this.laitteet.filter((b) => b.id === 'astinlauta'); if (!laudat.length) return;
     const g = this.g; for (const b of laudat) b.uusi = 0;
@@ -189,7 +190,7 @@ export class Koneet {
     if (inp.consume('Attack')) {
       if (syy) g.ui.toast(syy, 'bad');
       else if (T && !alku) { this.alku = { b: T.b, h: T.h }; g.sfx.uiSound?.('klikkaus', 0.3); }
-      else if (T) { g.inv.remove('tuohi', 1); this.yhdista(alku.b, alku.h, T.b, T.h); this.alku = KONEET[T.b.id].pyora ? { b: T.b, h: T.h } : null; g.sfx.poimi?.('risu'); g.ui.inv(g.inv); g.save(); }
+      else if (T) { g.inv.kuluta('tuohi', 1); this.yhdista(alku.b, alku.h, T.b, T.h); this.alku = KONEET[T.b.id].pyora ? { b: T.b, h: T.h } : null; g.sfx.poimi?.('risu'); g.ui.inv(g.inv); g.save(); }
     }
     if (inp.consume('KeyX')) {
       if (alku) this.alku = null;

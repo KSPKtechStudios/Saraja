@@ -4,6 +4,7 @@
 import { VALTIT } from './valtti.js';
 import { TYOKALUT, tylsa } from './tyokalut.js';
 import { VAATTEET, OSAT } from './vaatteet.js';
+import { KEHI } from './kehitys.js';
 export const HOTBAR_N = 8;
 export const INV_N = 32;
 export const CHEST_N = 24;   // kirstu: kokonainen repullinen (6 × 4)
@@ -49,6 +50,8 @@ export const ITEMS = {
   // Kvartsiketju (taso 2): suoni kalliossa -> tulenteko (nuotio + vesi tuohiastiasta) -> sarvihakku (avain sarvikuokka) -> kvartsi -> kvartsikirves (avain hiottukirves)
   sarvi: { kind: 'Materiaali', name: 'Hirvensarvi', stack: 10, desc: 'Hirven lujat ja komeat sarvet. Painavat enemmän kuin luulisi.' },
   kvartsi: { kind: 'Materiaali', name: 'Kvartsi', stack: 30, desc: 'Maidonvalkoista ja kiveäkin kovempaa. Särmät viiltävät varomattoman sormet.' },
+  // taso 3, tulossa: ei vielä löydettävissä, joten Löydöt-sivu ei laske sitä mukaan
+  rauta: { kind: 'Materiaali', name: 'Rauta', stack: 20, tulossa: true, desc: 'Suomalmista sulatettu ja kangeksi taottu. Ruostuu, jos sen unohtaa sateeseen.' },
   tuohiastia: { kind: 'Työkalu', name: 'Tuohiastia', stack: 1, desc: 'Pihkalla tiivistetty tuohirove. Ei vuoda, ainakaan paljon.' },
   sarvikuokka: { kind: 'Työkalu', name: 'Sarvihakku', stack: 1, desc: 'Hirven komeat sarvet kepin päässä. Tämä hakku halkaisee kovemmatkin kivet.' },
   hiottukirves: { kind: 'Työkalu', name: 'Kvartsikirves', stack: 1, desc: 'Hiottu kvartsiterä ja tukeva varsi. Vanhatkin hongat kaatuvat.' },
@@ -239,7 +242,11 @@ export class Inventory {
   }
 
   // resepti on tiedossa, kun kaikki sen aineet on joskus löydetty
-  knows(r) { return Object.keys(r.need).every((k) => this.found.has(k)); }
+  tuntee(r) { return Object.keys(r.need).every((k) => this.found.has(k)); }
+  knows(r) { return KEHI.auki || this.tuntee(r); }
+  // rakennuspalojen aineet: kehittäjän ilmainen rakentaminen ei vaadi eikä kuluta mitään
+  riittaa(k, n) { return KEHI.ilmainen || this.count(k) >= n; }
+  kuluta(k, n) { if (!KEHI.ilmainen) this.remove(k, n); }
 
   // poistaa esineitä (repusta ensin, sitten pikavalikosta); palauttaa false jos ei ollut tarpeeksi
   remove(k, n, slots = this.slots) {
@@ -266,17 +273,17 @@ export class Inventory {
   }
 
   have(k, vain) { return vain ? this.count(k) : this.need(k); }
-  hasAll(need, vain) { return Object.entries(need).every(([k, n]) => this.have(k, vain) >= n); }
+  hasAll(need, vain) { return KEHI.ilmainen || Object.entries(need).every(([k, n]) => this.have(k, vain) >= n); }
   // voiko reseptin valmistaa: aineet riittävät ja tulos mahtuu, kun aineet on ensin otettu
   canCraft(r) {
     if (!this.hasAll(r.need, r.vain)) return false;
     const sim = this.slots.map((s) => (s ? { ...s } : null));
-    for (const [k, n] of Object.entries(r.need)) r.vain ? this.remove(k, n, sim) : this.takeNeed(k, n, sim);
+    if (!KEHI.ilmainen) for (const [k, n] of Object.entries(r.need)) r.vain ? this.remove(k, n, sim) : this.takeNeed(k, n, sim);
     return this.add(r.out, r.n, sim) === 0;
   }
   craft(r) {
     if (!this.canCraft(r)) return -1;
-    for (const [k, n] of Object.entries(r.need)) r.vain ? this.remove(k, n) : this.takeNeed(k, n);
+    if (!KEHI.ilmainen) for (const [k, n] of Object.entries(r.need)) r.vain ? this.remove(k, n) : this.takeNeed(k, n);
     const amount = (s) => (s && s.k === r.out ? s.n : 0);
     const before = this.slots.map(amount);
     this.add(r.out, r.n);

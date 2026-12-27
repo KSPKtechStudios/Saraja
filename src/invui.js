@@ -317,13 +317,13 @@ export class InvUI {
 
   renderNeed(el, r) {
     const inv = this.inv, need = Object.entries(r?.need || {});
-    const key = need.map(([k, n]) => k + n + ':' + inv.have(k, r.vain)).join() + this.sc;
+    const key = need.map(([k, n]) => k + n + ':' + inv.have(k, r.vain)).join() + this.sc + inv.riittaa('puu', 1e9);
     if (el._need === key) return;
     el._need = key;
     el.replaceChildren();
     for (const [k, n] of need) {
       const have = inv.have(k, r.vain), row = document.createElement('div');
-      row.className = 'nd ' + (have >= n ? 'ok' : 'no');
+      row.className = 'nd ' + (have >= n || inv.riittaa(k, 1e9) ? 'ok' : 'no');
       row.innerHTML = '<canvas class="ic"></canvas><span class="a"></span><span class="b"></span>';
       const cv = row.querySelector('canvas'); this.iconCv(cv, 8);
       this.drawIcon(cv, k); tarkasteltava(row, () => ({ k }));
@@ -359,9 +359,10 @@ export class InvUI {
   renderFinds() {
     const inv = this.inv, F = this.find; this.ver = -1;
     this.keys.innerHTML = this.touch ? '' : keyRow([['Tarkastele', vihje('tutki')]]);
+    this.findEls.forEach((f) => { f.el.style.display = ITEMS[f.k].tulossa && !inv.found.has(f.k) ? 'none' : ''; });
     this.findEls.forEach((f) => this.drawIcon(f.cv, f.k, !inv.found.has(f.k)));
     const h = typeof this.hover === 'string' && this.hover[0] === 'f' ? this.hover.slice(1) : null, known = h && inv.found.has(h);
-    this.txt(F.n, `${Object.keys(ITEMS).filter((k) => inv.found.has(k)).length} / ${Object.keys(ITEMS).length}`);
+    this.txt(F.n, `${Object.keys(ITEMS).filter((k) => inv.found.has(k)).length} / ${Object.keys(ITEMS).filter((k) => !ITEMS[k].tulossa || inv.found.has(k)).length}`);
     this.txt(F.rn, `${RECIPES.filter((r) => inv.knows(r)).length} / ${RECIPES.length}`);
     this.txt(F.nm, h ? (known ? ITEMS[h].name : 'Tuntematon') : '');
     this.txt(F.kd, known ? ITEMS[h].kind : '');

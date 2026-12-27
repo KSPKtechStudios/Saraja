@@ -31,7 +31,7 @@ raaka-aineen saaminen vaatii edellisen tason työkaluilla tehtyä työtä, ei pe
 | 1 | | tuohiastia | vesi |
 | 2 | sarvi, kvartsi | sarvihakku | haljenneen kvartsin irrotus (avain tier 2:een) |
 | 2 | | kvartsikirves | järeät ja kovat puut |
-| 3 | rauta (suomalmi) | ei vielä | suunnitellaan myöhemmin |
+| 3 | rauta (suomalmi) | seinäsoihtu (rauta 1, puu 1, pihka 1), kattokruunu (rauta 6, pihka 3) | valaisimet; mallit valmiina, avautuvat kun rautaa saa (ohje 538) |
 
 - **[PÄÄTETTY]** Vasen käsi (ohjeet 331 ja 349): valittu kilpi tai soihtu on oikeassa kädessä, kunnes se siirretään vasempaan F:llä tai repussa hiiren oikealla. Pikavalikko ohjaa vain oikeaa kättä. Kahden käden työkalun ajaksi kilpi menee selkään ja soihtu pois, joten valo tai suoja ja kova työkalu ovat valinta.
 - **[PÄÄTETTY]** Uusilla aseilla on oma isku ja torjunta. Lapiolta ja kuokalta niitä ei vaadita (ohje 331).

@@ -19,7 +19,7 @@ import { vihje } from './nappaimet.js';
 const PLAN = { w: 130, h: 62 };
 const PALA = 264, VALI = REUNUS * 2 + 6;                    // palojen osion leveys ja osioiden väli
 // 2D-kuvat ovat suoraan edestä; poikkeukset [kallistus, kierto]: lattiat ylhäältä, portaat ja harja sivulta, katto lappeen puolelta, laveri yläviistosta
-const KUVAKULMA = { koysi: [Math.PI / 2, 0], vakipyora: [0, -Math.PI / 2], salpa: [0, 0], astinlauta: [0, -Math.PI / 2], vipu: [0, -Math.PI / 2], lattia: [Math.PI / 2, 0], kivilattia: [Math.PI / 2, 0], portaat: [0, Math.PI / 2], katto: [0, Math.PI], harja: [0, Math.PI / 2], vuode: [Math.PI / 2, 0] };
+const KUVAKULMA = { koysi: [Math.PI / 2, 0], vakipyora: [0, -Math.PI / 2], salpa: [0, 0], astinlauta: [0, -Math.PI / 2], vipu: [0, -Math.PI / 2], lattia: [Math.PI / 2, 0], kivilattia: [Math.PI / 2, 0], portaat: [0, Math.PI / 2], katto: [0, Math.PI], seinasoihtu: [0, -Math.PI / 2], harja: [0, Math.PI / 2], vuode: [Math.PI / 2, 0] };
 
 const NON_STRUCT = PIECES.filter((p) => p.cat && p.id !== 'portti').map((p) => p.id);
 // kantavuus kerroksina / ulokepaloina puulaadun menetyksistä (builds.js computeStab)
@@ -229,9 +229,9 @@ export class BuildUI {
     this.cards.forEach((el, i) => {
       const q = PIECES[i], vis = q.cat === this.cat && !q.lyhyt && !q.muoto; el.style.display = vis ? '' : 'none'; cls(el, 'on', i === this.sel || p.lyhyt === q.id);
       if (!vis) return;
-      cls(el, 'poor', !Object.entries(q.cost).every(([k, n]) => inv.count(k) >= n));
+      cls(el, 'poor', !Object.entries(q.cost).every(([k, n]) => inv.riittaa(k, n)));
       this.drawPiece(el.firstChild, q.id);
-      el.querySelectorAll('.cost > span').forEach((c) => { cls(c, 'no', inv.count(c.dataset.k) < q.cost[c.dataset.k]); this.drawItem(c.firstChild, c.dataset.k); });
+      el.querySelectorAll('.cost > span').forEach((c) => { cls(c, 'no', !inv.riittaa(c.dataset.k, q.cost[c.dataset.k])); this.drawItem(c.firstChild, c.dataset.k); });
     });
     this.cards.forEach((el, i) => { const L = !palaTuttu(inv, PIECES[i]); cls(el, 'lukko', L); el.querySelector('.nm').textContent = L ? 'Tuntematon' : PIECES[i].name; });
     this.merkit();
@@ -250,7 +250,7 @@ export class BuildUI {
     D.spec.innerHTML = palanSpeksit(p).map(([a, b, n]) => `<div><span>${a}</span><b>${n == null ? b : pips(n)}</b></div>`).join('');
     D.need.innerHTML = Object.entries(p.cost).map(([k, n]) => {
       const have = inv.count(k);
-      return `<div class="nd ${have >= n ? 'ok' : 'no'}"><span class="a"><canvas class="ic"></canvas>${ITEMS[k]?.name || k}</span><span class="b">${Math.min(have, 999)} / ${n}</span></div>`;
+      return `<div class="nd ${inv.riittaa(k, n) ? 'ok' : 'no'}"><span class="a"><canvas class="ic"></canvas>${ITEMS[k]?.name || k}</span><span class="b">${Math.min(have, 999)} / ${n}</span></div>`;
     }).join('');
     Object.keys(p.cost).forEach((k, i) => { const cv = D.need.children[i].querySelector('canvas'); this.iconCv(cv, 8); this.drawItem(cv, k); tarkasteltava(D.need.children[i], () => ({ k })); });
     // asetukset

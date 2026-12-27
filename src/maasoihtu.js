@@ -2,11 +2,10 @@
 //
 // Keskellä on kuorellinen männynrunko, jonka latvaan on sidottu paksu nippu tervaspäreitä. Kolme oksaa nojaa runkoon
 // ja pitää sen pystyssä myös lattialla; ne on köytetty siihen tuohinarulla. Jalat jatkuvat 10 cm maan alle, joten rinne ei jätä rakoa.
-// Liekki lisätään erikseen (liekki), koska maasoihtu pystytetään sammuneena ja siihen kannetaan tuli.
+// Liekki lisätään erikseen (valaisimet.js), koska maasoihtu pystytetään sammuneena ja siihen kannetaan tuli.
 import * as THREE from 'three';
 import { flatGeo, prism, xf, hash, bent } from './axe.js';
 import { torchTexture } from './torch.js';
-import { makeFlame } from './flame.js';
 
 const U = (px) => px / 64, V = (px) => 1 - px / 64, TAU = Math.PI * 2;
 export const LIEKKI_Y = 1.62;   // liekin tyvi
@@ -40,4 +39,3 @@ export function makeMaasoihtu() {
   _g ||= muoto(); _m ||= new THREE.MeshLambertMaterial({ map: torchTexture(), side: THREE.DoubleSide, color: new THREE.Color(1.45, 1.4, 1.35) });
   const m = new THREE.Mesh(_g, _m); m.castShadow = m.receiveShadow = true; m.name = 'maasoihtu'; return m;
 }
-export function maasoihdunLiekki() { const f = makeFlame(0.4, 0.72, { bright: 1.05 }); f.position.y = LIEKKI_Y - 0.06; return f; }

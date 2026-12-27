@@ -2,6 +2,13 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
+## 2026-12-27 — Seinäsoihtu, kattokruunu ja kehittäjävalinnat (julkaisematta, ohje 538)
+- `src/takorauta.js`: taotun raudan tekstuuri (64 x 64) ja muotoapurit (tanko, sorvi, levy, vanne), sekä uusi materiaali rauta (`tulossa: true`, ei saatavilla, ei lasketa Löydöt-sivun määrään).
+- `src/valaisimet.js`: mallit ja `TULET`, joka kertoo jokaisesta kannetulla tulella sytytettävästä palasta liekkien paikat, valon ja kiinnityksen. Maasoihtu käyttää samaa koodia. Kruunun ketju mitoittuu huoneen korkeuteen (riipusten alle 2,1 m, jos tilaa on) ja tallentuu palan 10. kenttään.
+- Kiinnitys (`Builds.kiinnitaTuli`): seinäsoihtu 25 cm:n välein seinään tai keskelle pylvästä, kruunu lappeen todelliseen alapintaan ja harjahirren kohdalle. Valaisin putoaa ja aineet palautuvat, kun sen seinä tai katto puretaan. Kumpikaan ei törmää pelaajaan.
+- Valoja ei lisätty: samat neljä valoa jaetaan. Seinäsoihdun voima 0,4 ja kruunun 0,7 (ensin 0,65 ja 1,15, jolloin pieni tupa paloi puhki).
+- `src/kehitys.js`: valinnat eivät tallennu, eivät merkitse aineita löydetyiksi eivätkä kuittaa uutuusmerkkejä.
+
 ## 2026-12-27 — Sadekatto, maasoihtu ja tiukempi torjunta (v0.119.0, ohjeet 535 ja 536)
 - Sade: `Builds.sadekatto` tekee kattojen korkeuksista kartan (0,5 m ruudut, noin 0,2 ms, vain kun kamera siirtyy tai palat muuttuvat), ja `Rain` piilottaa pisarat sen alta. Mitattu 60 ruudun aikana talon sisällä: 70 -> 0 pisaraa. Katon alla sateen ääni vaimenee alipäästöllä (`setRain(…, sisalla)`).
 - Maasoihtu (`src/maasoihtu.js`, `Builds.soihdut`): syttyy vain palavasta käsisoihdusta, ei kulu, sammuu myrskyssä taivasalla. Tila tallentuu samaan kenttään kuin oven asento.

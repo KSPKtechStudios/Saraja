@@ -11,6 +11,7 @@ import { makeRawMeat, makeRoast, makeLeanMeat } from './meat.js';
 import { makeHide, makeBone } from './hidebone.js';
 import { makeFeather } from './feather.js';
 import { GOODS_MODELS } from './goods.js';
+import { makeRautakanki } from './takorauta.js';
 
 // ---------- Pikselimaalari ----------
 const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
@@ -485,6 +486,7 @@ export const ITEM_MODELS = {
   kivi: () => makeStone(),   // v0.91.7: louhittu graniittilohkare (stone.js)
 
   kvartsi: () => GOODS_MODELS.kvartsi(),
+  rauta: () => makeRautakanki(),
   mustikka: () => {
     const bm = phong(blueberry(), { shininess: 18, specular: 0x222233 });
     const g = new THREE.Group();

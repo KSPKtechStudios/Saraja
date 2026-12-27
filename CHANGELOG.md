@@ -2,6 +2,11 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
+## [Julkaisematon]
+### Lisätty
+- **Seinäsoihtu ja kattokruunu:** taotusta raudasta tehdyt valaisimet. Soihtu kiinnittyy seinään tai pylvääseen, kruunu ripustetaan orren, välipohjan tai katon alle. Rautaa ei vielä löydy mistään, joten ne pysyvät tuntemattomina.
+- **Kehittäjätyökalut:** valinnat "Kaikki reseptit ja rakennuspalat auki" ja "Rakenna ja valmista ilman aineita".
+
 ## [0.119.0] — 2026-12-27
 ### Lisätty
 - **Maasoihtu:** maahan tai lattialle pystytettävä soihtu. Tuli kannetaan siihen palavalla käsisoihdulla, ja se palaa, kunnes myrsky sammuttaa sen. Katon alla se ei sammu.

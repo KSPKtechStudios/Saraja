@@ -10,10 +10,11 @@ export const WOOD = {
   ydinpuu: { name: 'Hirsipuu', v: 0.08, h: 0.15, tint: [0.98, 0.7, 0.52] },   // punertava, pihkainen männyn sydänpuu
   jalopuu: { name: 'Jalopuu', v: 0.1, h: 0.18, tint: [1, 1, 1, 0.6] },          // vaalea, tiivis koivu
   kivi: { name: 'Kivi', v: 0.05, h: 0.4, tint: null },
+  rauta: { name: 'Rauta', v: 0.05, h: 0.2, tint: null },
 };
 export function pieceWood(p) {
   const c = p?.cost || {};
-  return c.ydinpuu ? 'ydinpuu' : c.jalopuu ? 'jalopuu' : c.puu ? 'puu' : c.kivi ? 'kivi' : 'puu';
+  return c.rauta ? 'rauta' : c.ydinpuu ? 'ydinpuu' : c.jalopuu ? 'jalopuu' : c.puu ? 'puu' : c.kivi ? 'kivi' : 'puu';
 }
 // desc: luonnehdinta rakennusvalikon tekniseen korttiin.
 // spec: kanto = kantokyky (kg), saa = sään kesto 1–5, luja = lujuus iskuja vastaan 1–5, ika = käyttöikä.
@@ -45,6 +46,9 @@ export const PIECES = [
   { id: 'vuode', cat: 1, name: 'Laveri', cost: { puu: 8 }, desc: 'Olkia lautojen päällä. Kovassa väsymyksessä melkein pehmeä.', spec: { saa: 1, luja: 2, ika: 'Kohtalainen' } },
   { id: 'nuotio', cat: 1, name: 'Nuotio', cost: { puu: 5, kivi: 3 }, desc: 'Lämmin, valoisa ja hiisien inhoama. Palaa yhden yön, jos puita riittää.', spec: { saa: 3, luja: 4, ika: 'Pitkä' } },
   { id: 'maasoihtu', cat: 1, name: 'Maasoihtu', cost: { puu: 3, tuohi: 1, pihka: 1 }, desc: 'Nippu tervaspäreitä kolmella jalalla. Ei syty itsestään, mutta palaa sitten, kunnes myrsky sen sammuttaa.', spec: { saa: 3, luja: 2, ika: 'Pitkä' } },
+  // taso 3 (ohje 538): rautaa ei vielä saa mistään, joten nämä pysyvät tuntemattomina
+  { id: 'seinasoihtu', cat: 1, name: 'Seinäsoihtu', cost: { rauta: 1, puu: 1, pihka: 1 }, desc: 'Taottu teline ja tukku tervaspäreitä. Seinä nokeentuu, mutta illalla näkee syödä.', spec: { saa: 3, luja: 4, ika: 'Pitkä' } },
+  { id: 'kattokruunu', cat: 1, name: 'Kattokruunu', cost: { rauta: 6, pihka: 3 }, desc: 'Rautavanne ja kuusi pihkakuppia ketjun varassa. Riipukset helisevät, kun ovi paukahtaa.', spec: { saa: 3, luja: 4, ika: 'Pitkä' } },
   { id: 'koysi', cat: 2, name: 'Köysi', cost: { tuohi: 1 }, desc: 'Tuohesta punottu. Yhdistää kaksi konetta: kun toinen vetää, toinen antaa periksi.', spec: { saa: 3, luja: 2, ika: 'Pitkä' } },
   { id: 'vakipyora', cat: 2, name: 'Väkipyörä', cost: { puu: 2 }, desc: 'Kääntää köyden suunnan ja kannattelee pitkää linjaa. Kiinnittyy seinään, pylvääseen tai orteen.', spec: { saa: 3, luja: 3, ika: 'Pitkä' } },
   { id: 'vipu', cat: 2, name: 'Vipu', cost: { puu: 3 }, desc: 'Vetää köyttä 50 kilon voimalla ja jää siihen asentoon, johon sen jättää.', spec: { saa: 3, luja: 3, ika: 'Pitkä' } },

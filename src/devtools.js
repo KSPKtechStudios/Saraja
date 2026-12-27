@@ -1,5 +1,6 @@
 // Kehittäjätyökalut (F2 tai §): aika, pelaaja (kuolemattomuus, lento, nopeus), sää, tuuli, sumu,
 // teleporttaus, seidat, hiidet ja suorituskykytiedot.
+import { KEHI } from './kehitys.js';
 import { BIOME, BIOME_NAMES } from './terrain.js';
 import { PRESETS } from './weather.js';
 import { ITEMS, WEAPONS } from './inventory.js';
@@ -32,6 +33,8 @@ export class DevTools {
       <section><h4>Pelaaja</h4>
         <label><input type="checkbox" id="dv-god"> Kuolemattomuus (+ loputon kestävyys)</label>
         <label><input type="checkbox" id="dv-axe2"> Kirves kaataa kaikki puut (taso 2, testiin)</label>
+        <label><input type="checkbox" id="dv-auki"> Kaikki reseptit ja rakennuspalat auki</label>
+        <label><input type="checkbox" id="dv-ilmainen"> Rakenna ja valmista ilman aineita</label>
         <label><input type="checkbox" id="dv-fly"> Lentotila (välilyönti ylös, Ctrl alas)</label>
         <label><input type="checkbox" id="dv-speed"> Nopeus 3×</label>
         <label><input type="checkbox" id="dv-nofoes"> Ei vihollisia (hiidet pois)</label>
@@ -65,6 +68,7 @@ export class DevTools {
     el.querySelectorAll('[data-ts]').forEach((b) => b.onclick = () => { this.timeScale = parseFloat(b.dataset.ts); this.mark('[data-ts]', b); });
     $('dv-god').onchange = (e) => { this.god = e.target.checked; };
     $('dv-axe2').onchange = (e) => { this.axe2 = e.target.checked; };
+    for (const [id, k] of [['dv-auki', 'auki'], ['dv-ilmainen', 'ilmainen']]) $(id).onchange = (e) => { KEHI[k] = e.target.checked; this.g.inv?.changed(); };
     $('dv-fly').onchange = (e) => { this.fly = e.target.checked; };
     $('dv-speed').onchange = (e) => { this.speed = e.target.checked ? 3 : 1; };
     $('dv-nofoes').onchange = (e) => { this.noFoes = e.target.checked; if (this.noFoes) game.hiisi.clearAll(); };
