@@ -27,6 +27,14 @@ const kohina = (x, s = 0) => { const i = floor(x), f = x - i, u = f * f * (3 - 2
 // mokka y 0-55, tuohipunos y 56-95, hihna tikkauksin y 96-111, raakanahka y 112-119, reunat y 120-123, turkis y 128-159 (tyvi ylhäällä), tumma nahka y 160-215, luu y 224-231, vyö y 232-247
 const NAHKA = [[42, 29, 22], [67, 46, 34], [93, 65, 48], [114, 82, 61], [140, 104, 79]], MOKKA = [[70, 59, 49], [94, 81, 67], [116, 101, 84], [133, 117, 98], [150, 134, 113]], TURKIS = [[58, 48, 40], [92, 79, 67], [130, 116, 100], [166, 152, 134], [200, 188, 170]], TUOHI = [[110, 80, 50], [142, 106, 68], [168, 130, 86], [184, 146, 100], [198, 164, 118]], RAAKA = [[84, 68, 50], [116, 96, 72], [142, 121, 93], [160, 138, 108]], NYORI = [184, 164, 128];
 const VUOTA = [[66, 54, 42], [96, 79, 61], [124, 104, 80], [143, 122, 95], [160, 139, 111]], VUOTA2 = [[45, 36, 28], [67, 53, 41], [88, 70, 54], [107, 87, 67], [127, 105, 82]], VUOTA3 = [[58, 50, 42], [82, 72, 60], [104, 92, 78], [121, 108, 92], [138, 124, 107]], KARUT = { nahkahattu: 1, nahkatakki: 1, nahkahousut: 1, nahkasaappaat: 1 };
+// Karun nahan pinta: lyhyitä syitä limittäin riveissä (tumma viiru, alla vaalea reuna), pitkiä ryppyjä ja laikkujen reunoissa vuorottelevat pikselit
+function syy(x, v, l) {
+  const R = floor(v / 4), X = x + (R % 2) * 3, C = floor(X / 6), px = X % 6, py = v % 4, h = H(C, R + 50), a = floor(H(C, R * 3 + 7) * 3), n = 2 + floor(H(C + 9, R) * 3); let t = 0;
+  if (h > 0.25 && px >= a && px < a + n) { if (py === 1) t = h > 0.85 ? -2 : -1; else if (py === 2 && h > 0.5) t = 1; }
+  const k = (v + floor(3 * sin(x / 9) + 2 * sin(x / 4 + 1))) % 19, o = kohina(x / 11, 40 + floor(v / 19)); if (o > 0.55) { if (k === 7) t = -2; else if (k === 8) t = 1; }
+  if ((abs(l - 0.62) < 0.035 || abs(l - 0.34) < 0.035) && (x + v) % 2) t += l > 0.5 ? 1 : -1;
+  return t;
+}
 function kuva(nimi) {
   const karu = nimi in KARUT, N = karu ? VUOTA2 : NAHKA, M = nimi === 'nahkahousut' ? VUOTA3 : karu ? VUOTA : MOKKA;
   const cv = document.createElement('canvas'); cv.width = 128; cv.height = 256; const g = cv.getContext('2d'), im = g.createImageData(128, 256);
@@ -34,7 +42,7 @@ function kuva(nimi) {
     let c = N[1];
     if (y < 56) {   // mokka: laimeat laikut ja vinot poimut
       const l = kohina(x / 19, 3) * 0.5 + kohina(y / 12 + x / 50, 7) * 0.5, f = (y + 3 * sin(x / 8) + x * 0.15) % 12; let t = 2 + (l > 0.64 ? 1 : l < 0.32 ? -1 : 0); if (!karu) { if (f < 1) t--; else if (f < 2) t++; }
-      if (y < 3 || y > 51) t--; c = M[max(0, min(4, t))]; if (x === 98 || x === 30) c = M[0]; if ((x === 97 || x === 31) && y % 5 === 2) c = NYORI;
+      if (karu) t += syy(x, y, l); if (y < 3 || y > 51) t--; c = M[max(0, min(4, t))]; if (x === 98 || x === 30) c = M[0]; if ((x === 97 || x === 31) && y % 5 === 2) c = NYORI;
       if (karu) { for (const q of [30, 98]) if (abs(x - q) <= 2 && y % 6 === (x > q ? 3 : 2)) c = RAAKA[2];   // harvat, vinot pistot
       }
     } else if (y < 96) {   // tuohipunos: vinot suikaleet vuorotellen päällä. Tumma vain alle painuvan suikaleen reunassa
@@ -47,7 +55,7 @@ function kuva(nimi) {
     else if (y < 160) {   // turkis: pystyt karvasäikeet, tyvi tumma ja kärki vaalea
       const h = (y - 128) / 31, k = H(floor(x / 2), 11) * 0.9 + H(x, 5) * 0.5; c = TURKIS[max(0, min(4, floor(h * 3.6 + k * 1.5 - 0.35)))];
     } else if (y < 216) {   // tumma nahka: isot laikut, kulunut keskeltä, tummuu reunoihin
-      const v = y - 160, l = kohina(x / 15, 13) * 0.55 + kohina(v / 11 + x / 60, 17) * 0.45; let t = 2 + (l > 0.63 ? 1 : l < 0.33 ? -1 : 0); if (v < 3 || v > 51) t--; if (H(floor(x / 5), v) > 0.965) t++; c = N[max(0, min(4, t))];
+      const v = y - 160, l = kohina(x / 15, 13) * 0.55 + kohina(v / 11 + x / 60, 17) * 0.45; let t = 2 + (l > 0.63 ? 1 : l < 0.33 ? -1 : 0); if (v < 3 || v > 51) t--; if (karu) t += syy(x + 31, v, l); else if (H(floor(x / 5), v) > 0.965) t++; c = N[max(0, min(4, t))];
       if (nimi === 'turkistakki') { const e = abs(x - 64), k = (v - 10) % 7; if (v > 9 && v < 47) { if (e < 1) c = N[0]; else if (e < 2) c = N[1]; else if (e === 5) c = N[v % 7 < 2 ? 0 : 3]; if (e < 6 && (k === 0 || k === 1)) c = k ? RAAKA[1] : RAAKA[3]; } }
     } else if (y >= 232 && karu) { const k = y - 232; c = k > 15 || k === 0 || k === 15 ? [52, 31, 20] : k === 1 ? [142, 92, 58] : (k === 3 || k === 12) && x % 5 < 2 ? RAAKA[3] : H(floor(x / 9), k >> 2) > 0.72 ? [96, 58, 36] : [116, 72, 45];   // ensimmäinen vyö: punaruskea, tikattu
     } else if (y >= 232) { const k = y - 232; c = k > 15 ? N[0] : k === 0 || k === 15 ? N[1] : k === 1 ? [176, 138, 98] : k === 14 ? [104, 74, 50] : (k === 3 || k === 12) && x % 4 < 2 ? RAAKA[3] : H(floor(x / 9), k >> 2) > 0.75 ? [128, 92, 62] : [146, 108, 74];   // vyö: vaaleampi kulunut nahka
