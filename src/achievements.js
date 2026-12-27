@@ -34,6 +34,7 @@ export class Achievements {
 
   // Ilmoitukset yksi kerrallaan: liukuu alas, pysyy hetken ja nousee pois
   next() {
+    if (this.queue.length && this.g.biomimerkki?.esilla) { this.busy = true; setTimeout(() => this.next(), 400); return; }   // biomin merkki on samassa kohdassa: odotetaan
     const a = this.queue.shift();
     if (!a) { this.busy = false; return; }
     this.busy = true;
