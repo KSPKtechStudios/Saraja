@@ -3,6 +3,7 @@
 // Musiikki: ensimmäisellä käynnillä kappale alkaa 7 sekunnin jälkeen ja soi niin kauan kuin metsässä ollaan. Myöhemmin se soi
 // kerran läpi silloin tällöin; odotusaika kuluu vain aarnimetsässä.
 import { BIOME } from './terrain.js';
+import { MENU_VOL } from './audio.js';
 import { Biomimerkki } from './biomimerkki.js';
 const LOYDOT = new Set([BIOME.LEHTO, BIOME.HAVU, BIOME.SUO, BIOME.AARNI, BIOME.VAARA, BIOME.TUNTURI]);
 const VIIVE = 1.5, ALKU = 7, POISSA = 4;                       // s: ennen merkkiä, ennen ensimmäistä soittoa, metsän ulkona ennen hiljenemistä
@@ -19,7 +20,7 @@ export class Biomit {
     const g = this.g, sfx = g.sfx;
     if (this.vanha) { this.vanha = false; this.tunnetut.add(BIOME.NIITTY); this.tunnetut.add(biomi); }
     if (luolassa || !LOYDOT.has(biomi) || this.tunnetut.has(biomi)) this.t = 0;
-    else if (!valikko && !g.ach?.busy && !this.merkki.esilla && (this.t += dt) > VIIVE) { this.t = 0; this.tunnetut.add(biomi); this.merkki.nayta(biomi); g.save(); }
+    else if (!valikko && !g.ach?.busy && !this.merkki.esilla && (this.t += dt) > VIIVE) { this.t = 0; this.tunnetut.add(biomi); this.merkki.nayta(biomi); sfx.uiSound('uusiAlue', MENU_VOL.alue); g.save(); }
     const taalla = biomi === BIOME.AARNI && !luolassa;
     if (taalla) { this.metsassa += dt; this.poissa = 0; } else if ((this.poissa += dt) > POISSA) this.metsassa = 0;
     if (!sfx.taustaSoi) {

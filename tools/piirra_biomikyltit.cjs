@@ -38,7 +38,7 @@ const KYLTIT = {
         const oy = 91, lehti = (x, y, s, t) => { const R = [[1, 0], [2, 1], [3, 1], [2, 1], [1, 0]]; R.forEach(([w, a], j) => { for (let i = 0; i < w + (t ? 1 : 0); i++) P(x + s * (j + 1), y + (s > 0 ? -1 : 1) * 0 + i - a - j * 0.6 * t, i === 0 ? '#cfe37a' : i === w - 1 && w > 1 ? '#6b9a3c' : '#9cc34f'); }); };
         for (let x = x0 + 26; x < x1 - 14; x++) { const u = (x - x0 - 26) / (x1 - x0 - 40), y = oy + Math.sin(u * 5.2) * 2.6 - u * 3; P(x, y, h(x) > 0.86 ? '#3b3831' : '#e4e0d0'); if (u < 0.55) P(x, y + 1, h(x, 3) > 0.8 ? '#3b3831' : '#a9a493'); if (x % 19 === 5) lehti(x, y - 2, 1, 1); if (x % 19 === 14) lehti(x, y + 3, 1, -1); }
       } else if (k === 'havu') {
-        const V = ['#d3e2b0', '#86ad72', '#4f8259', '#2f5d47'];   // kirjaimet kuin kuusikko: latvat valossa, tyvi varjossa
+        const V = ['#e6f3c0', '#b3d692', '#82b87f', '#5a966f'];   // kirjaimet kuin kuusikko: latvat valossa, tyvi varjossa
         kirjain((x, y, q) => { const s = y + Math.abs((x + 400) % 10 - 5) * 0.9; return q.valo ? V[0] : q.varjo ? V[3] : s < y0 + 20 ? V[1] : s < y0 + 36 ? V[2] : V[3]; }, '#12251d', 2);
         const kuusi = (cx, ty, H2, w) => { for (let j = 0; j < H2; j++) { const t = j / H2, r = j % 5, l = Math.floor(w * t * (0.6 + r * 0.12)); for (let i = -l - 1; i <= l + 1; i++) P(cx + i, ty - H2 + j, Math.abs(i) > l ? (m(cx + i, ty - H2 + j) ? '#12251d' : null) : i < -l * 0.3 ? '#8fb878' : i > l * 0.35 ? '#2f5d47' : '#4f8259'); } P(cx, ty, '#6b4a30'); P(cx, ty + 1, '#6b4a30'); };
         kuusi(x0 - 17, y1, 40, 9); kuusi(x0 - 29, y1, 25, 6); kuusi(x1 + 18, y1, 40, 9); kuusi(x1 + 30, y1, 25, 6);

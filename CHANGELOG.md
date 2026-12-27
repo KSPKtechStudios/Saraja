@@ -4,7 +4,7 @@ Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytä
 
 ## [Julkaisematon]
 ### Lisätty
-- **Uuden biomin löytäminen:** kun astut ensimmäistä kertaa uuteen biomiin, ruudulle tulee sen nimi omalla kirjoitusasullaan.
+- **Uuden biomin löytäminen:** kun astut ensimmäistä kertaa uuteen biomiin, ruudulle tulee sen nimi omalla kirjoitusasullaan ja kuuluu oma ääni.
 - **Aarnimetsän musiikki:** Watchful Old Growth alkaa ensimmäisellä käynnillä hetken päästä ja soi niin kauan kuin olet metsässä. Myöhemmin se soi siellä silloin tällöin.
 - **Viikset** valitaan nyt erikseen parrasta, ja niiden malli on uusi.
 - **Kiven päällä kävelyllä** on oma askelääni: kivilattiat, kivirakenteet ja kalliot.
