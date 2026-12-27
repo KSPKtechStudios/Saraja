@@ -23,29 +23,30 @@ const { abs, min, max, sin, cos, atan2, hypot, floor, PI } = Math, cl = (x) => m
 const H = (a, b = 0) => { const s = sin(a * 127.1 + b * 311.7) * 43758.5453; return s - floor(s); };
 const kohina = (x, s = 0) => { const i = floor(x), f = x - i, u = f * f * (3 - 2 * f); return H(i, s) * (1 - u) + H(i + 1, s) * u; };
 
-// ---------- Kuva: 128 x 128 px, noin 100 px/m ----------
-// nahka y 0-55 (koko kiertää vartalon), punos y 56-95, hihnat ja reunat y 96-111, raakanahka y 112-127
-const NAHKA = [[72, 46, 30], [108, 72, 46], [138, 96, 62], [160, 116, 78], [182, 138, 96]], HARMAA = [[62, 50, 41], [88, 73, 59], [112, 94, 76], [132, 113, 92], [152, 132, 109]], TUMMA = [[44, 29, 21], [66, 44, 31], [88, 60, 42], [106, 74, 52], [126, 90, 64]], TUOHI = [[128, 92, 56], [160, 120, 76], [186, 146, 96], [200, 162, 112], [212, 178, 130]], NYORI = [206, 186, 148];
+// ---------- Kuva: 128 x 256 px, noin 100 px/m ----------
+// mokka y 0-55, tuohipunos y 56-95, hihna tikkauksin y 96-111, raakanahka y 112-119, reunat y 120-123, turkis y 128-159 (tyvi ylhäällä), tumma nahka y 160-215, luu y 224-231, vyö y 232-247
+const NAHKA = [[42, 29, 22], [67, 46, 34], [93, 65, 48], [114, 82, 61], [140, 104, 79]], MOKKA = [[70, 59, 49], [94, 81, 67], [116, 101, 84], [133, 117, 98], [150, 134, 113]], TURKIS = [[58, 48, 40], [92, 79, 67], [130, 116, 100], [166, 152, 134], [200, 188, 170]], TUOHI = [[110, 80, 50], [142, 106, 68], [168, 130, 86], [184, 146, 100], [198, 164, 118]], RAAKA = [[84, 68, 50], [116, 96, 72], [142, 121, 93], [160, 138, 108]], NYORI = [184, 164, 128];
 function kuva(nimi) {
-  const cv = document.createElement('canvas'); cv.width = cv.height = 128; const g = cv.getContext('2d'), im = g.createImageData(128, 128), P = nimi === 'nahkahousut' ? HARMAA : nimi === 'nahkasaappaat' ? TUMMA : NAHKA;
-  for (let y = 0; y < 128; y++) for (let x = 0; x < 128; x++) {
-    let c;
-    if (y < 56) {   // nahka: isot vuodan laikut, tummuvat helmaan ja saumoihin
-      const l = kohina(x / 17, 3) * 0.5 + kohina(y / 13 + x / 40, 7) * 0.5; let t = 2 + (l > 0.62 ? 1 : l < 0.34 ? -1 : 0); if (y < 2 || y > 53) t = 1;
-      c = P[max(0, min(4, t))];
-      const saumat = nimi === 'nahkahousut' ? [32, 96] : [30, 98];   // sivusaumat: reuna päällekkäin ja jännepistot
-      for (const s of saumat) { if (x === s) c = P[0]; if (x === s + 1) c = P[3]; if (abs(x - s) <= 1 && y % 5 === 2) c = NYORI; }
-      if (nimi === 'nahkatakki') {   // paikka selässä ja etuhalkio nyöreineen
-        const px = x - 10, py = y - 20; if (px >= 0 && px < 13 && py >= 0 && py < 12) { const r = px === 0 || py === 0 || px === 12 || py === 11; c = r ? P[0] : HARMAA[px + py > 15 ? 2 : 3]; if ((px === 1 || px === 11 || py === 1 || py === 10) && (px + py) % 4 === 0) c = NYORI; }
-        const e = abs(x - 64); if (y > 12) { if (e < 1) c = P[0]; else if (e < 2) c = P[1]; else if (e === 4) c = y % 6 < 2 ? P[0] : P[3]; const k = (y - 13) % 6; if (e < 5 && y < 53 && (k === 0 || k === 1) && abs((x - 64) * 0.35) < 1.6) c = k === 0 ? NYORI : [150, 128, 92]; }
-      } else if (nimi === 'nahkahousut') { const px = x - 57, py = y - 24; if (px >= 0 && px < 16 && py >= 0 && py < 9) { const r = px === 0 || py === 0 || px === 15 || py === 8; c = r ? HARMAA[0] : NAHKA[2 + (py < 3)]; if (!r && (py === 1 || py === 7) && px % 4 === 2) c = NYORI; } }   // polvipaikka
-    } else if (y < 96) {   // tuohipunos: vinot suikaleet vuorotellen päällä
-      // leveät suikaleet: tumma vain alle painuvan suikaleen reunassa, muuten sävyerot ovat pieniä
+  const cv = document.createElement('canvas'); cv.width = 128; cv.height = 256; const g = cv.getContext('2d'), im = g.createImageData(128, 256);
+  for (let y = 0; y < 256; y++) for (let x = 0; x < 128; x++) {
+    let c = NAHKA[1];
+    if (y < 56) {   // mokka: laimeat laikut ja vinot poimut
+      const l = kohina(x / 19, 3) * 0.5 + kohina(y / 12 + x / 50, 7) * 0.5, f = (y + 3 * sin(x / 8) + x * 0.15) % 12; let t = 2 + (l > 0.64 ? 1 : l < 0.32 ? -1 : 0); if (f < 1) t--; else if (f < 2) t++;
+      if (y < 3 || y > 51) t--; c = MOKKA[max(0, min(4, t))]; if (x === 98 || x === 30) c = MOKKA[0]; if ((x === 97 || x === 31) && y % 5 === 2) c = NYORI;
+    } else if (y < 96) {   // tuohipunos: vinot suikaleet vuorotellen päällä. Tumma vain alle painuvan suikaleen reunassa
       const q = 8, a = floor((x + y) / q), b = floor((x - y + 256) / q), pa = (x + y) % q, pb = (x - y + 256) % q, alla = (a + b) % 2, r = alla ? pb : pa, w = alla ? pa : pb, n = H(alla ? b : a, alla);
       let t = alla ? 2 : 3; if (n > 0.7) t++; else if (n < 0.25) t--; if (r === 0) t = 1; if (w === 0) t = 0; if (r === q - 1 && w) t = min(4, t + 1); c = TUOHI[max(0, min(4, t))];
       if (r > 1 && r < q - 1 && w > 1 && H(floor(x / 3) + 40, y) > 0.9) c = TUOHI[1];   // huokosviiruja
-    } else if (y < 112) { const k = (y - 96) % 8; c = NAHKA[k === 0 ? 0 : k === 1 ? 4 : k === 7 ? 1 : 3]; if (k === 4 && x % 8 < 2) c = NYORI; } else {
-      const k = y < 120 ? (y - 112) + ((x >> 3) & 1) : 0; if (y >= 120) c = P[[2, 1, 1, 0][min(3, y - 120)]]; else c = [[118, 96, 68], [150, 126, 92], [176, 152, 114], [190, 166, 128]][k === 0 ? 0 : k > 6 ? 1 : k < 3 ? 3 : 2]; }
+    } else if (y < 112) { const k = (y - 96) % 8; c = NAHKA[k === 0 ? 0 : k === 1 ? 3 : k === 7 ? 0 : 2]; if ((k === 2 || k === 6) && x % 4 < 2) c = RAAKA[1]; }
+    else if (y < 120) { const k = y - 112 + ((x >> 3) & 1); c = RAAKA[k === 0 ? 0 : k > 6 ? 1 : k < 3 ? 3 : 2]; }
+    else if (y < 128) c = NAHKA[[3, 2, 1, 0][min(3, y - 120)]];
+    else if (y < 160) {   // turkis: pystyt karvasäikeet, tyvi tumma ja kärki vaalea
+      const h = (y - 128) / 31, k = H(floor(x / 2), 11) * 0.9 + H(x, 5) * 0.5; c = TURKIS[max(0, min(4, floor(h * 3.6 + k * 1.5 - 0.35)))];
+    } else if (y < 216) {   // tumma nahka: isot laikut, kulunut keskeltä, tummuu reunoihin
+      const v = y - 160, l = kohina(x / 15, 13) * 0.55 + kohina(v / 11 + x / 60, 17) * 0.45; let t = 2 + (l > 0.63 ? 1 : l < 0.33 ? -1 : 0); if (v < 3 || v > 51) t--; if (H(floor(x / 5), v) > 0.965) t++; c = NAHKA[max(0, min(4, t))];
+      if (nimi === 'nahkatakki') { const e = abs(x - 64), k = (v - 10) % 7; if (v > 9 && v < 47) { if (e < 1) c = NAHKA[0]; else if (e < 2) c = NAHKA[1]; else if (e === 5) c = NAHKA[v % 7 < 2 ? 0 : 3]; if (e < 6 && (k === 0 || k === 1)) c = k ? RAAKA[1] : RAAKA[3]; } }
+    } else if (y >= 232) { const k = y - 232; c = k > 15 ? NAHKA[0] : k === 0 || k === 15 ? NAHKA[1] : k === 1 ? [176, 138, 98] : k === 14 ? [104, 74, 50] : (k === 3 || k === 12) && x % 4 < 2 ? RAAKA[3] : H(floor(x / 9), k >> 2) > 0.75 ? [128, 92, 62] : [146, 108, 74];   // vyö: vaaleampi kulunut nahka
+    } else c = y < 224 ? NAHKA[0] : [[150, 138, 116], [186, 174, 150], [208, 198, 176]][min(2, (y - 224) >> 1)];
     const i = (y * 128 + x) * 4; im.data[i] = c[0]; im.data[i + 1] = c[1]; im.data[i + 2] = c[2]; im.data[i + 3] = 255;
   }
   g.putImageData(im, 0, 0); const t = new THREE.CanvasTexture(cv); t.magFilter = THREE.NearestFilter; t.minFilter = THREE.NearestMipmapLinearFilter; t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; t.anisotropy = 4; return t;
@@ -71,14 +72,14 @@ class Ompelu {
   constructor() { this.P = []; this.N = []; this.U = []; this.J = []; this.W = []; }
   karki(p, n, u, w) {
     const e = Object.entries(w).sort((a, b) => b[1] - a[1]).slice(0, 4), s = e.reduce((a, b) => a + b[1], 0) || 1;
-    this.P.push(...p); this.N.push(...n); this.U.push((u[0]) / 128, (u[1]) / 128); for (let i = 0; i < 4; i++) { this.J.push(e[i] ? +e[i][0] : 0); this.W.push(e[i] ? e[i][1] / s : 0); }
+    this.P.push(...p); this.N.push(...n); this.U.push(u[0] / 128, u[1] / 256); for (let i = 0; i < 4; i++) { this.J.push(e[i] ? +e[i][0] : 0); this.W.push(e[i] ? e[i][1] / s : 0); }
   }
   geo() { const g = new THREE.BufferGeometry(), f = (n, T, a, c) => g.setAttribute(n, new THREE.BufferAttribute(new T(a), c)); f('position', Float32Array, this.P, 3); f('normal', Float32Array, this.N, 3); f('uv', Float32Array, this.U, 2); f('skinIndex', Uint16Array, this.J, 4); f('skinWeight', Float32Array, this.W, 4); g.computeBoundingSphere(); return g; }
   // rajat: funktiot kärjestä, >= 0 jää. irti(p) = etäisyys ihosta, uv(p) = kuvan kohta (px), reuna = reunan väri kuvasta. Ensimmäiset `jako` rajaa ovat saumoja.
   kuori(L, { rajat, irti, uv, reuna, jako = 0, mukana = () => true, tasoitus = 1, sauma = [] }) {
     const vali = (a, b, t, tag) => { const L2 = (x, y) => x.map((v, j) => v + (y[j] - v) * t), w = {}; for (const k in a.w) w[k] = a.w[k] * (1 - t); for (const k in b.w) w[k] = (w[k] || 0) + b.w[k] * t; return { p: L2(a.p, b.p), s: L2(a.s, b.s), n: L2(a.n, b.n), w, T: new Set([...a.T].filter((x) => b.T.has(x)).concat(tag)) }; };
     for (let i = 0; i < L.I.length; i += 3) {
-      const K = [0, 1, 2].map((j) => L.K[L.I[i + j]]); if (!K.every(mukana)) continue;
+      const k0 = L.K[L.I[i]]; if (!mukana(k0)) continue; const K = [k0, L.K[L.I[i + 1]], L.K[L.I[i + 2]]]; if (!mukana(K[1]) || !mukana(K[2]) || rajat.some((f) => f(K[0]) < 0 && f(K[1]) < 0 && f(K[2]) < 0)) continue;
       for (const puoli of jako ? [1, -1] : [0]) {
         let M = K.map((q) => ({ p: q.p, s: q.s, n: q.n, w: q.w, T: new Set() }));
         const R = jako ? [(q) => (q.p[0] - (jako === 2 ? 0 : 0)) * puoli, ...rajat] : rajat;
@@ -99,33 +100,90 @@ const kulma = (p, cx, cz) => atan2(p[0] - cx, p[2] - cz) / (2 * PI) + 0.5;   // 
 const kulmaP = (p, puoli, cz) => { const k = kulma(p, 0, cz); return puoli > 0 ? (k < 0.5 ? (p[2] > cz ? 0.5 : 1) : k) : k > 0.5 ? (p[2] > cz ? 0.5 : 0) : k; };
 
 const kaula = (q) => { const [x, y, z] = q.p, e = ss(-0.02, 0.05, z); return (1.6 - 0.1 * ss(0.13, 0.06, abs(x))) * (1 - e) + (1.445 + abs(x) * 1.15) * e - y; };
+// Vartalon pinta säteellä: uloin osuma suunnasta d pisteestä o
+function sade(L, o, d, tMax = 0.45) {
+  if (!L.T) { const n = L.I.length / 3, T = L.T = new Float64Array(n * 9); for (let i = 0; i < n; i++) { const a = L.K[L.I[i * 3]].p, b = L.K[L.I[i * 3 + 1]].p, c = L.K[L.I[i * 3 + 2]].p; for (let j = 0; j < 3; j++) { T[i * 9 + j] = a[j]; T[i * 9 + 3 + j] = b[j] - a[j]; T[i * 9 + 6 + j] = c[j] - a[j]; } } }
+  const T = L.T, [dx, dy, dz] = d, [ox, oy, oz] = o; let best = null, bt = 0;
+  for (let i = 0; i < T.length; i += 9) {
+    const qx = ox - T[i], qy = oy - T[i + 1], qz = oz - T[i + 2]; if (qx * qx + qy * qy + qz * qz > 0.36) continue;
+    const ex = T[i + 3], ey = T[i + 4], ez = T[i + 5], fx = T[i + 6], fy = T[i + 7], fz = T[i + 8], hx = dy * fz - dz * fy, hy = dz * fx - dx * fz, hz = dx * fy - dy * fx, k = ex * hx + ey * hy + ez * hz; if (abs(k) < 1e-12) continue;
+    const u = (qx * hx + qy * hy + qz * hz) / k; if (u < 0 || u > 1) continue; const mx = qy * ez - qz * ey, my = qz * ex - qx * ez, mz = qx * ey - qy * ex, v = (dx * mx + dy * my + dz * mz) / k; if (v < 0 || u + v > 1) continue;
+    const t = (fx * mx + fy * my + fz * mz) / k; if (t > 0 && t < tMax && t > bt) { bt = t; const c = i / 3; best = { t, A: L.K[L.I[c]], B: L.K[L.I[c + 1]], C: L.K[L.I[c + 2]], u, v }; }
+  }
+  if (!best) return null; const { t, A, B, C, u, v } = best, w = {}; for (const [q, m] of [[A, 1 - u - v], [B, u], [C, v]]) for (const b in q.w) w[b] = (w[b] || 0) + q.w[b] * m;
+  return { p: o.map((x, j) => x + d[j] * t), n: A.n.map((x, j) => x * (1 - u - v) + B.n[j] * u + C.n[j] * v), w };
+}
+const yks = (v) => { const l = hypot(...v) || 1; return v.map((x) => x / l); }, ero = (a, b) => a.map((v, j) => v - b[j]), risti = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const seka = (a, b, t) => { const w = {}; for (const k in a) w[k] = a[k] * (1 - t); for (const k in b) w[k] = (w[k] || 0) + b[k] * t; return w; };
+// Ruudukko F(a, t): a kiertää (0-1, 0 edessä), t kulkee tyvestä (0) reunaan (1) ja jatkuu sen yli suoraan
+function ruudukko(na, nt, f) {
+  let R = Array.from({ length: nt + 1 }, (_, i) => Array.from({ length: na }, (_, k) => f(k / na, i / nt)));
+  for (let r = 0; r < 2; r++) R = R.map((X, i) => X.map((q, k) => { const o = [X[(k + 1) % na], X[(k + na - 1) % na], R[max(0, i - 1)][k], R[min(nt, i + 1)][k]]; return { w: q.w, p: q.p.map((v, j) => v * 0.5 + o.reduce((s, x) => s + x.p[j], 0) * 0.125), n: q.n.map((v, j) => v * 0.5 + o.reduce((s, x) => s + x.n[j], 0) * 0.125) }; }));
+  const G = (a, t) => { const x = ((a % 1 + 1) % 1) * na, k = floor(x), u = x - k, y = cl(t) * nt, i = min(nt - 1, floor(y)), v = y - i, A = R[i][k % na], B = R[i][(k + 1) % na], C = R[i + 1][k % na], D = R[i + 1][(k + 1) % na], s = (n) => A[n].map((q, j) => (q * (1 - u) + B[n][j] * u) * (1 - v) + (C[n][j] * (1 - u) + D[n][j] * u) * v); return { p: s('p'), n: yks(s('n')), w: seka(seka(A.w, B.w, u), seka(C.w, D.w, u), v) }; };
+  return (a, t) => { if (t <= 1) return G(a, max(0, t)); const e = G(a, 1), d = G(a, 0.86); return { ...e, p: e.p.map((v, j) => v + (v - d.p[j]) * (t - 1) / 0.14) }; };
+}
+// Turkis: limittäisiä suippoja karvatupsuja riveittäin. n = tupsuja kierroksella, pit = tupsun pituus t-yksikköinä, nosto = kärjen etäisyys pinnasta
+function turkis(o, F, { a0 = 0, a1 = 1, n = 26, rivit = 5, t0 = 0, t1 = 0.8, pit = 0.34, pohja = 0.01, nosto = 0.026, s = 0 }) {
+  for (let i = 0; i < rivit; i++) for (let k = 0; k < n; k++) {
+    const h = (q) => H(k + i * 41 + s * 7, q), da = (a1 - a0) / n, a = a0 + (k + 0.5 + (i % 2) * 0.5 - (a1 - a0 < 1 ? 0.25 : 0) + (h(1) - 0.5) * 0.4) * da, t = t0 + (t1 - t0) * i / max(1, rivit - 1) + (h(2) - 0.5) * 0.05, l = pit * (0.8 + 0.45 * h(3)), w = da * (0.72 + 0.2 * h(4)), v = (h(5) - 0.5) * da * 0.9;
+    const V = [[a - w, t, pohja], [a + w, t, pohja], [a + w * 0.7 + v * 0.5, t + l * 0.55, pohja + nosto * 0.75], [a - w * 0.7 + v * 0.5, t + l * 0.55, pohja + nosto * 0.75], [a + v, t + l, pohja + nosto * (0.7 + 0.5 * h(6))]].map(([x, y, d]) => { const q = F(x, y); return { ...q, p: q.p.map((c, j) => c + q.n[j] * d) }; });
+    const u0 = floor(h(7) * 14) * 8, U = [[u0, 133], [u0 + 7, 133], [u0 + 7, 148], [u0, 148], [u0 + 3.5, 158]], m = yks(V[4].n.map((c, j) => c + (V[1].p[j] - V[0].p[j]) * (h(8) - 0.5) * 9));
+    for (const T of [[0, 3, 1], [1, 3, 2], [3, 4, 2]]) for (const c of T) o.karki(V[c].p, m, U[c], V[c].w);
+  }
+}
+// Levy ruudukon päällä paksuudella: kulmat a0-a1, alareuna ala(u) kun u = -1..1
+function levy(o, F, { a0, a1, t0 = 0, ala, irti, paksu = 0.007, uv, na = 5, nt = 5 }) {
+  const P = Array.from({ length: nt + 1 }, (_, i) => Array.from({ length: na + 1 }, (_, k) => { const u = k / na * 2 - 1, a = a0 + (a1 - a0) * k / na, t = t0 + (ala(u) - t0) * i / nt, q = F(a, t); return { w: q.w, n: q.n, o: q.p.map((v, j) => v + q.n[j] * irti), s: q.p.map((v, j) => v + q.n[j] * (irti - paksu)), u: uv(k / na, i / nt, a) }; }));
+  for (let i = 0; i < nt; i++) for (let k = 0; k < na; k++) for (const [a, b] of [[i, k], [i + 1, k], [i + 1, k + 1], [i, k], [i + 1, k + 1], [i, k + 1]]) { const q = P[a][b]; o.karki(q.o, q.n, q.u, q.w); }
+  const R = [...P.map((X) => X[0]), ...P[nt].slice(1), ...P.map((X) => X[na]).reverse().slice(1)]; for (let i = 0; i + 1 < R.length; i++) { const A = R[i], B = R[i + 1], n = yks(risti(A.n, ero(B.o, A.o))); for (const [q, f, y] of [[A, 'o', 120], [A, 's', 123], [B, 's', 123], [A, 'o', 120], [B, 's', 123], [B, 'o', 120]]) o.karki(q[f], n, [q.u[0], y], q.w); }
+}
+// Luunappula: särmikäs tappi pisteessä p suuntaan d
+function nappula(o, p, d, pit, sade2, w, n0) {
+  d = yks(d); const e = yks(risti(d, n0)), f = yks(risti(e, d)), K = 6, Y = [[-0.5, 0.35], [-0.38, 0.95], [-0.1, 0.7], [0.1, 0.7], [0.38, 1], [0.5, 0.4]], R = Y.map(([y, r]) => Array.from({ length: K }, (_, k) => { const a = k / K * 2 * PI; return p.map((v, j) => v + d[j] * y * pit + (e[j] * cos(a) + f[j] * sin(a)) * r * sade2); }));
+  for (let i = 0; i + 1 < R.length; i++) for (let k = 0; k < K; k++) { const a = (k + 0.5) / K * 2 * PI, n = e.map((v, j) => v * cos(a) + f[j] * sin(a)), j = (k + 1) % K; for (const [q, y] of [[R[i][k], 226], [R[i + 1][k], 229], [R[i + 1][j], 229], [R[i][k], 226], [R[i + 1][j], 229], [R[i][j], 226]]) o.karki(q, n, [20 + k * 6, y], w); }
+  for (const [X, z] of [[R[0], -1], [R.at(-1), 1]]) for (let k = 1; k + 1 < K; k++) for (const c of [0, k, k + 1]) o.karki(X[c], d.map((v) => v * z), [20, 228], w);
+}
 function takki(o, L, luu) {
-  const aukko = (q) => 0.262 - 0.05 * ss(1.38, 1.46, q.p[1]), keski = (q) => q.p[1] > 0.86 && q.p[1] < 1.66 && abs(q.p[0]) < 0.34, irti = (p) => 0.014 + 0.012 * ss(1.2, 1.04, p[1]);
-  o.kuori(L, { jako: 1, rajat: [(q) => q.p[1] - 1.03, kaula, (q) => aukko(q) - abs(q.p[0])], mukana: keski, irti: (p) => irti(p) - 0.004 * ss(0.05, 0.0, aukko({ p }) - abs(p[0])), sauma: [0, 1, 3], reuna: 120, uv: (p, s) => [kulmaP(p, s, 0.02) * 128, (1.6 - p[1]) / 0.68 * 55] });
-  // käännetty kaulus
-  o.kuori(L, { jako: 1, rajat: [(q) => kaula(q) + 0.004, (q) => 0.042 + 0.012 * cos(kulma(q.p, 0, 0.02) * 2 * PI + PI) * 0.6 - max(0, abs(q.p[0]) - 0.085) * 0.75 - kaula(q)], mukana: (q) => keski(q) && abs(q.p[0]) < 0.19, irti: (p) => irti(p) + 0.009, reuna: 120, uv: (p, s) => [kulmaP(p, s, 0.02) * 128, 104.5 + kaula({ p }) / 0.054 * 6] });
-  // pitkät hihat: olkasauma, väljä kyynärvarsi ja käännetty suu
-  const ka = (p) => atan2(p[2] + 0.025, p[1] - 1.52), kasi = (q) => abs(q.p[0]) > 0.15 && abs(q.p[0]) < 0.86 && q.p[1] > 1.3, hi = (p) => 0.016 - 0.008 * ss(0.03, -0.035, abs(p[0]) - aukko({ p })) + 0.006 * ss(0.4, 0.6, abs(p[0])), suu = (q) => 0.762 + 0.008 * kohina(ka(q.p) * 4 + 9, q.p[0] > 0 ? 3 : 6) - abs(q.p[0]);
-  o.kuori(L, { jako: 1, rajat: [(q) => abs(q.p[0]) - aukko(q) + 0.04, suu], mukana: kasi, irti: hi, reuna: 120, uv: (p) => [72 + abs(ka(p)) / PI * 52, 3 + (abs(p[0]) - 0.2) * 88] });
-  o.kuori(L, { jako: 1, rajat: [(q) => 0.045 - suu(q), suu], mukana: kasi, irti: (p) => hi(p) + 0.006, reuna: 120, uv: (p) => [abs(ka(p)) / PI * 60, 104.5 + suu({ p }) / 0.045 * 6] });
-  // helma: yhtenäinen kaarre lantion ja reisien ympäri. Se seuraa sitä reittä, jonka puolella se on, ja venyy jalkojen välissä.
-  const S = 28, Y = [1.062, 1.02, 0.97, 0.92, 0.87, 0.825, 0.785], lonkka = luu('hip'), R0 = L.K.concat(L.bokserit), R = Y.map((y, i) => {
-    const V = R0.filter((q) => abs(q.p[1] - y) < 0.045 && abs(q.p[0]) < 0.24), x = max(...V.map((q) => abs(q.p[0]))), z1 = max(...V.map((q) => q.p[2])), z0 = min(...V.map((q) => q.p[2])); return { y, x: x + 0.022 + i * 0.003, z1: z1 + 0.024 + i * 0.003, z0: z0 - 0.024 - i * 0.003 }; });
+  const aukko = (q) => 0.262 - 0.05 * ss(1.38, 1.46, q.p[1]), keski = (q) => q.p[1] > 0.86 && q.p[1] < 1.66 && abs(q.p[0]) < 0.34, irti = (p) => 0.011 + 0.01 * ss(1.2, 1.04, p[1]), kU = (p, s) => kulmaP(p, s, 0.02) * 128, tumma = (p) => 160 + (1.6 - p[1]) / 0.58 * 55;
+  // 1. mokkapaita: vartalo ja pitkät hihat
+  o.kuori(L, { jako: 1, rajat: [(q) => q.p[1] - 1.03, kaula, (q) => aukko(q) - abs(q.p[0])], mukana: keski, irti: (p) => irti(p) - 0.003 * ss(0.05, 0.0, aukko({ p }) - abs(p[0])), sauma: [0, 1, 3], reuna: 120, uv: (p, s) => [kU(p, s), (1.6 - p[1]) / 0.68 * 55] });
+  const ka = (p) => atan2(p[2] + 0.025, p[1] - 1.52), kasi = (q) => abs(q.p[0]) > 0.15 && abs(q.p[0]) < 0.86 && q.p[1] > 1.3, hi = (p) => 0.012 - 0.005 * ss(0.03, -0.035, abs(p[0]) - aukko({ p })) + 0.009 * ss(0.36, 0.5, abs(p[0])), suu = (q) => 0.755 - abs(q.p[0]);
+  o.kuori(L, { jako: 1, rajat: [(q) => abs(q.p[0]) - aukko(q) + 0.04, suu], mukana: kasi, irti: hi, tasoitus: 1.3, reuna: 120, uv: (p) => [36 + abs(ka(p)) / PI * 56, 3 + (abs(p[0]) - 0.2) * 88] });
+  // 2. rannesuojat: tumma nahka ja raakanahkasiteet
+  const ran = (a, b, d, uv, reuna = 120) => o.kuori(L, { jako: 1, rajat: [(q) => abs(q.p[0]) - a - 0.012 * cos(ka(q.p)), (q) => b - abs(q.p[0])], mukana: kasi, irti: (p) => hi(p) + d, reuna, uv });
+  ran(0.575, 0.765, 0.007, (p) => [abs(ka(p)) / PI * 58, 164 + (abs(p[0]) - 0.56) * 210]);
+  for (const x of [0.605, 0.66, 0.715]) ran(x, x + 0.017 + 0.012, 0.012, (p) => [abs(ka(p)) / PI * 60, 112.5 + cl((abs(p[0]) - x) / 0.03) * 6], 112);
+  // 3. tumma nahkaliivi paidan päällä, edessä nyöritys
+  o.kuori(L, { jako: 1, rajat: [(q) => q.p[1] - 1.03, (q) => kaula(q) - 0.006, (q) => 0.3 - 0.125 * ss(1.2, 1.36, q.p[1]) - abs(q.p[0])], mukana: keski, irti: (p) => irti(p) + 0.009, reuna: 120, uv: (p, s) => [kU(p, s), tumma(p)] });
+  // 4. helma: mokkahelma ja sen päällä nahkaliuskat. Se seuraa sitä reittä, jonka puolella se on, ja venyy jalkojen välissä.
+  const Y = [1.062, 1.02, 0.97, 0.92, 0.87, 0.82, 0.77], lonkka = luu('hip'), R0 = L.K.concat(L.bokserit), R = Y.map((y, i) => { const V = R0.filter((q) => abs(q.p[1] - y) < 0.045 && abs(q.p[0]) < 0.24), x = max(...V.map((q) => abs(q.p[0]))), z1 = max(...V.map((q) => q.p[2])), z0 = min(...V.map((q) => q.p[2])); return { y, x: x + 0.018 + i * 0.004, z1: z1 + 0.02 + i * 0.004, z0: z0 - 0.02 - i * 0.004 }; });
   for (let k = 0; k < 2; k++) for (let i = 1; i < R.length; i++) for (const n of ['x', 'z1', 'z0']) { const j = R[min(R.length - 1, i + 1)][n]; R[i][n] = R[i][n] * 0.4 + (R[i - 1][n] + j) * 0.3; }
-  const reisi = {}; for (const s of [1, -1]) for (let i = 0; i < Y.length; i++) { let b = 9; for (const q of L.K) { const d = abs(q.p[1] - Y[i]) + abs(q.p[0] - s * 0.13) * 0.6; if (d < b) { b = d; reisi[s + '_' + i] = q.w; } } }
-  const karki = (i, k) => { const q = R[i], a = k / S * 2 * PI, c = cos(a), d = sin(a), p = (v) => Math.sign(v) * abs(v) ** 0.82, rosoa = i === Y.length - 1 ? 0.03 * kohina(k * 1.7, 5) : 0, x = p(d) * q.x, z = c > 0 ? p(c) * q.z1 : -p(c) * q.z0, t = ss(1.0, 0.86, q.y), o2 = ss(-0.09, 0.09, x), w = { [lonkka]: 1 - t };
-    for (const [s, m] of [[1, o2], [-1, 1 - o2]]) for (const b in reisi[s + '_' + i]) w[b] = (w[b] || 0) + reisi[s + '_' + i][b] * m * t; return { p: [x, q.y + rosoa, z], w, u: [64 + ((k + S / 2) % S - S / 2) / S * 128, (1.6 - q.y) / 0.83 * 55] }; };
-  const M = Y.map((_, i) => Array.from({ length: S }, (_, k) => karki(i, k))), nor = (i, k) => { const a = M[max(0, i - 1)][k % S].p, b = M[min(Y.length - 1, i + 1)][k % S].p, c = M[i][(k + 1) % S].p, d = M[i][(k + S - 1) % S].p, u = a.map((v, j) => v - b[j]), t = c.map((v, j) => v - d[j]), n = [t[1] * u[2] - t[2] * u[1], t[2] * u[0] - t[0] * u[2], t[0] * u[1] - t[1] * u[0]], l = -hypot(...n) || 1; return n.map((v) => -v / l); };
-  for (let i = 0; i + 1 < Y.length; i++) for (let k = 0; k < S; k++) for (const [a, b] of [[i, k], [i + 1, k], [i + 1, k + 1], [i, k], [i + 1, k + 1], [i, k + 1]]) { const q = M[a][b % S], u = q.u.slice(); if (b === S / 2 && k === S / 2) u[0] = 0; else if (b === S / 2) u[0] = 128; o.karki(q.p, nor(a, b), u, q.w); }
-  // vyö helman yläreunan päällä, solki edessä solmuna
-  const vyo = [1.028, 1.031, 1.066, 1.069].map((y, i) => Array.from({ length: S }, (_, k) => { const q = M[0][k], e = i === 1 || i === 2 ? 0.009 : -0.012, l = hypot(q.p[0], q.p[2]) || 1; return { p: [q.p[0] * (1 + e / l), y, q.p[2] * (1 + e / l)], w: q.w, n: [q.p[0] / l, 0, q.p[2] / l], u: [k * 5, 119 - i * 2] }; }));
-  for (let i = 0; i < 3; i++) for (let k = 0; k < S; k++) for (const [a, b] of [[i, k], [i, k + 1], [i + 1, k + 1], [i, k], [i + 1, k + 1], [i + 1, k]]) { const q = vyo[a][b % S]; o.karki(q.p, q.n, [b * 5, q.u[1]], q.w); }
+  const reisi = {}; for (const s of [1, -1]) Y.forEach((y, i) => { let b = 9; for (const q of L.K) { const d = abs(q.p[1] - y) + abs(q.p[0] - s * 0.13) * 0.6; if (d < b) { b = d; reisi[s + '_' + i] = q.w; } } });
+  const F = ruudukko(32, Y.length - 1, (a, t) => { const i = Math.round(t * (Y.length - 1)), q = R[i], c = cos(a * 2 * PI), d = sin(a * 2 * PI), e = (v) => Math.sign(v) * abs(v) ** 0.82, x = e(d) * q.x, z = c > 0 ? e(c) * q.z1 : -e(-c) * q.z0 * -1, zz = c > 0 ? z : abs(e(c)) * q.z0, o2 = ss(-0.09, 0.09, x), m = ss(1.0, 0.86, q.y); return { p: [x, q.y, zz], n: yks([d / q.x, 0.12, c / (c > 0 ? q.z1 : -q.z0)]), w: seka({ [lonkka]: 1 }, seka(reisi['-1_' + i], reisi['1_' + i], o2), m) }; });
+  const S = 28; for (let i = 0; i < 6; i++) for (let k = 0; k < S; k++) for (const [a, b] of [[i, k], [i + 1, k], [i + 1, k + 1], [i, k], [i + 1, k + 1], [i, k + 1]]) { const q = F(b / S, a / 6), y = a === 6 ? 0.028 * kohina((b % S) * 1.7, 5) : 0; o.karki([q.p[0], q.p[1] + y, q.p[2]], q.n, [(b / S * 128 + 64), 14 + a * 6.8], q.w); }
+  for (const [c, h, al] of [[25, 21, 0.76], [71, 20, 0.86], [118, 22, 0.86], [-25, 21, 0.76], [-71, 20, 0.86], [-118, 22, 0.86], [180, 35, 0.8]]) levy(o, F, { a0: (c - h) / 360, a1: (c + h) / 360, ala: (u) => al - 0.1 * u * u - 0.05 * abs(u) + 0.02 * H(c, floor(u * 3)), irti: 0.011, uv: (u, t) => [(c > 0 ? 76 : 6) + u * 46, 163 + t * 50] });
+  // 5. leveä vyö, luunappula ja roikkuva hihnanpää
+  const V = (a, y, e) => { const q = F(a, 0), l = hypot(q.p[0], q.p[2]) || 1; return { p: [q.p[0] * (1 + e / l), y, q.p[2] * (1 + e / l)], n: yks([q.p[0], 0, q.p[2]]), w: q.w }; };
+  const vy = [[1.004, 0.004, 247], [1.006, 0.024, 246.5], [1.08, 0.022, 232.5], [1.083, 0.0, 232]]; for (let i = 0; i < 3; i++) for (let k = 0; k < S; k++) for (const [a, b] of [[i, k], [i, k + 1], [i + 1, k + 1], [i, k], [i + 1, k + 1], [i + 1, k]]) { const q = V(b / S, vy[a][0], vy[a][1]); o.karki(q.p, q.n, [b * 4, vy[a][2]], q.w); }
+  const e0 = V(0.012, 1.043, 0.036); nappula(o, e0.p, [0.12, 1, 0], 0.07, 0.0095, e0.w, [0, 0, 1]);
+  levy(o, F, { a0: 0.02, a1: 0.047, ala: () => 0.62, irti: 0.028, paksu: 0.004, na: 1, nt: 4, uv: (u, t) => [t * 40, 234 + u * 12] });
+  // 6. turkisviitta hartioilla: pohja ja karvatupsut
+  const keskus = [0, 1.25, 0.015], N = ruudukko(40, 9, (a, t) => { const f = a * 2 * PI, side = abs(sin(f)) ** 1.25, th = (78 - t * (78 - (cos(f) > 0 ? 42 : 31) * (1 - side) - 41 * side)) * PI / 180, d = [sin(f) * cos(th), sin(th), cos(f) * cos(th)]; return sade(L, keskus, d) || { p: keskus.map((v, j) => v + d[j] * 0.3), n: d, w: { [luu('spine_03')]: 1 } }; });
+  const e1 = [0.006, 0.026, 0.03, 0.03, 0.02]; for (let i = 0; i < 4; i++) for (let k = 0; k < 40; k++) for (const [a, b] of [[i, k], [i + 1, k], [i + 1, k + 1], [i, k], [i + 1, k + 1], [i, k + 1]]) { const q = N(b / 40, a / 4); o.karki(q.p.map((v, j) => v + q.n[j] * e1[a]), q.n, [b * 3.2, 132 + a * 3], q.w); }
+  turkis(o, N, { n: 34, rivit: 8, t0: 0.0, t1: 0.88, pit: 0.26, pohja: 0.028, nosto: 0.018 });
+  const kk = N(0, 0.42); nappula(o, kk.p.map((v, j) => v + kk.n[j] * 0.058), [1, 0.1, 0], 0.075, 0.009, kk.w, [0, 0, 1]);
 }
 function housut(o, L) {
-  const ylos = (q) => 1.0 - q.p[1], alas = (q) => q.p[1] - 0.13 - 0.018 * kohina(kulma(q.p, q.p[0] > 0 ? 0.115 : -0.115, 0) * 18, q.p[0] > 0 ? 2 : 4);
-  const uv = (p, s) => { const k = p[1] > 0.86 ? kulmaP(p, s, 0.03) : null, y = (1.01 - p[1]) / 0.9 * 55; if (k !== null) return [k * 128, y]; const cx = s * (p[1] > 0.5 ? 0.1 : 0.118), a = atan2((p[0] - cx) * s, p[2] - 0.01 + 0.04 * ss(0.5, 0.2, p[1])) / (2 * PI); return [64 + s * a * 128, y]; };
-  o.kuori(L, { jako: 1, rajat: [ylos, alas], mukana: (q) => q.p[1] < 1.06 && q.p[1] > 0.05 && abs(q.p[0]) < 0.26, irti: (p) => 0.012 + 0.01 * ss(0.62, 0.42, p[1]) + 0.006 * ss(0.3, 0.14, p[1]), reuna: 120, uv });
-  o.kuori(L, { jako: 1, rajat: [(q) => q.p[1] - 0.972, (q) => 1.004 - q.p[1]], mukana: (q) => q.p[1] > 0.92 && q.p[1] < 1.06 && abs(q.p[0]) < 0.3, irti: () => 0.017, reuna: 112, uv: (p, s) => [kulmaP(p, s, 0.02) * 128, 112.5 + (1.004 - p[1]) / 0.032 * 6] });
+  const s1 = (p) => (p[0] > 0 ? 1 : -1), ja = (p) => atan2((p[0] - s1(p) * (p[1] > 0.5 ? 0.1 : 0.118)) * s1(p), p[2] - 0.01 + 0.04 * ss(0.5, 0.2, p[1])), ylos = (q) => 1.0 - q.p[1], alas = (q) => q.p[1] - 0.13 - 0.018 * kohina(ja(q.p) * 3 + 9, q.p[0] > 0 ? 2 : 4);
+  const uv = (p, s) => { const y = (1.01 - p[1]) / 0.9 * 55; if (p[1] > 0.86) return [kulmaP(p, s, 0.03) * 128, y]; const cx = s * (p[1] > 0.5 ? 0.1 : 0.118), a = atan2((p[0] - cx) * s, p[2] - 0.01 + 0.04 * ss(0.5, 0.2, p[1])) / (2 * PI); return [64 + s * a * 128, y]; };
+  const irti = (p) => 0.011 + 0.01 * ss(0.62, 0.42, p[1]) + 0.004 * ss(0.3, 0.14, p[1]), t = (q) => q.p[1] < 1.06 && q.p[1] > 0.05 && abs(q.p[0]) < 0.26;
+  o.kuori(L, { jako: 1, rajat: [ylos, alas], mukana: t, irti, reuna: 120, uv });
+  o.kuori(L, { jako: 1, rajat: [(q) => q.p[1] - 0.965, (q) => 1.006 - q.p[1]], mukana: (q) => q.p[1] > 0.92 && q.p[1] < 1.06 && abs(q.p[0]) < 0.3, irti: () => 0.017, reuna: 120, uv: (p, s) => [kulmaP(p, s, 0.02) * 128, 104.5 + (1.006 - p[1]) / 0.041 * 6.5] });
+  // reiden ulkosyrjän ja polven nahkakappaleet, polven ylä- ja alapuolella side
+  const lisa = (rajat, d, f, reuna = 120) => o.kuori(L, { rajat, mukana: t, irti: (p) => irti(p) + d, reuna, uv: f }), tn = (p) => [64 + ja(p) * 20, 164 + (0.95 - p[1]) * 85];
+  lisa([(q) => 1.15 - abs(ja(q.p) - 1.45), (q) => 0.93 - q.p[1], (q) => q.p[1] - 0.6 - 0.08 * abs(ja(q.p) - 1.45)], 0.006, tn);
+  lisa([(q) => 1.35 - abs(ja(q.p)), (q) => 0.6 - 0.03 * ja(q.p) ** 2 - q.p[1], (q) => q.p[1] - 0.405 - 0.03 * ja(q.p) ** 2], 0.008, tn);
+  for (const y of [0.575, 0.41]) lisa([(q) => q.p[1] - y, (q) => y + 0.021 - q.p[1]], 0.013, (p) => [64 + ja(p) * 20, 112.5 + (y + 0.021 - p[1]) / 0.021 * 6], 112);
 }
 function lesti(o, L, luu, { ylos = 0, uv }) {
   for (const s of [1, -1]) {
@@ -153,12 +211,14 @@ function virsut(o, L, luu) {
   nauha(0.098, 0.012, 0.03, 0.008); nauha(0.15, -0.024, 0.02, 0.009); nauha(0.15, 0.024, 0.02, 0.0115); nauha(0.215, 0, 0.026, 0.009);
 }
 function saappaat(o, L, luu) {
-  lesti(o, L, luu, { ylos: 0.012, uv: (z, k) => [(z + 0.1) * 90, k < 0.5 ? 6 + k * 40 : 1] });   // antura tumma
-  const t = (q) => q.p[1] > 0.02 && q.p[1] < 0.46 && abs(q.p[0]) > 0.02, a = (p) => { const s = p[0] > 0 ? 1 : -1; return atan2((p[0] - s * 0.118) * s, p[2] + 0.035); };
-  const suu = (q) => 0.335 + 0.012 * kohina(a(q.p) * 5 + 20, q.p[0] > 0 ? 1 : 2) - q.p[1], irti = (p) => 0.012 + 0.018 * ss(0.09, 0.2, p[1]);
-  o.kuori(L, { rajat: [(q) => q.p[1] - 0.062, suu, (q) => 0.085 - q.p[2]], mukana: t, irti, reuna: 120, uv: (p) => [64 + abs(a(p)) / PI * 60, 4 + (0.34 - p[1]) * 150] });
-  o.kuori(L, { rajat: [(q) => 0.05 - suu(q), suu], mukana: t, irti: (p) => irti(p) + 0.007, reuna: 120, uv: (p) => [abs(a(p)) / PI * 60, 40 + (suu({ p }) / 0.05) * 11] });   // käännetty varsi
-  for (const [y, v, d] of [[0.122, 0.012, 0.022], [0.15, -0.014, 0.027]]) { const f = (q) => q.p[1] - y - v * cos(a(q.p)); o.kuori(L, { rajat: [f, (q) => 0.02 - f(q)], mukana: t, irti: () => d, reuna: 112, tasoitus: 0.5, uv: (p) => [64 + a(p) / PI * 40, 112.5 + (0.02 - f({ p })) / 0.02 * 6] }); }   // nilkkaremmit
+  lesti(o, L, luu, { ylos: 0.012, uv: (z, k) => [(z + 0.1) * 90, k < 0.5 ? 168 + k * 70 : 220] });   // antura tumma
+  const t = (q) => q.p[1] > 0.02 && q.p[1] < 0.5 && abs(q.p[0]) > 0.02, a = (p) => { const s = p[0] > 0 ? 1 : -1; return atan2((p[0] - s * 0.118) * s, p[2] + 0.035); }, irti = (p) => 0.011 + 0.019 * ss(0.09, 0.2, p[1]);
+  o.kuori(L, { rajat: [(q) => q.p[1] - 0.062, (q) => 0.35 - q.p[1], (q) => 0.085 - q.p[2]], mukana: t, irti, reuna: 120, uv: (p) => [64 + abs(a(p)) / PI * 60, 162 + (0.35 - p[1]) * 175] });
+  // ristikkäiset raakanahkasiteet säären ympäri
+  for (const [y, v, d] of [[0.12, 0.012, 0.003], [0.165, 0.03, 0.005], [0.165, -0.03, 0.008], [0.235, 0.032, 0.005], [0.235, -0.032, 0.008]]) { const f = (q) => q.p[1] - y - v * cos(a(q.p)); o.kuori(L, { rajat: [f, (q) => 0.017 - f(q), (q) => 0.075 - q.p[2]], mukana: t, irti: (p) => irti(p) + d + 0.003, reuna: 112, uv: (p) => [64 + a(p) / PI * 40, 112.5 + (0.017 - f({ p })) / 0.017 * 6] }); }
+  // turkissuu
+  for (const s of [1, -1]) { const F = ruudukko(16, 4, (k, h) => { const f = k * 2 * PI, y = 0.385 - h * 0.075, d = [sin(f), 0, cos(f)], q = sade(L, [s * 0.118, y, -0.035], d, 0.13) || { p: [s * 0.118 + d[0] * 0.06, y, -0.035 + d[2] * 0.06], n: d, w: { [luu('lowerleg_' + (s > 0 ? 'l' : 'r'))]: 1 } }; return { ...q, n: d }; });
+    turkis(o, F, { n: 15, rivit: 3, t0: -0.0, t1: 0.75, pit: 0.75, pohja: 0.026, nosto: 0.018, s }); for (let k = 0; k < 16; k++) for (const [b, h, e] of [[k, 0, 0.012], [k, 0, 0.036], [k + 1, 0, 0.036], [k, 0, 0.012], [k + 1, 0, 0.036], [k + 1, 0, 0.012], [k, 0, 0.034], [k, 1, 0.034], [k + 1, 1, 0.034], [k, 0, 0.034], [k + 1, 1, 0.034], [k + 1, 0, 0.034]]) { const q = F(b / 16, h); o.karki(q.p.map((v, j) => v + q.n[j] * e), yks([q.n[0], 0.5, q.n[2]]), [b * 8, h ? 138 : 148], q.w); } }
 }
 // ---------- Hattu ----------
 // Lakki istuu vinosti: edessä otsalla, takana niskassa. prof(h) = säde korkeudella h (0 suu, 1 huippu)
@@ -176,16 +236,16 @@ function hattu(o, luu, { teravyys, lieri, uv, vanne, muoto = prof, korkeus = HH 
   kudo([[rengas(0, 1.0, -0.008), 0], [rengas(0, 1.07, -0.004), 0.2], [rengas(0.15, 1.075), 0.8], [rengas(0.18, 1.0), 1]], (a, h) => [a * 128, vanne + 0.5 + (1 - h) * 6.5]);
   if (!lieri) kudo([[rengas(0, 1.0, -0.008), 0], [rengas(0.12, 0.9), 1]], (a, h) => [a * 128, 97 + h * 5], -1);
 }
-// pehmeä reunuslakki: leveä vaalea käänne ja korvaläpät
+// talvilakki: tumma nelikappaleinen nahkakupu, leveä turkiskäänne ja turkisläpät korville
 function nahkahattu(o, L, luu) {
-  const w = { [luu('head')]: 1 }; hattu(o, luu, { teravyys: 0, vanne: 112, korkeus: HH * 0.96, uv: (a, h) => [abs(((a * 4) % 1) - 0.5) * 44 + 34 + (a > 0.5 ? 34 : 0), 52 - h * 46] });
-  for (const s of [1, -1]) {
-    const G = [0, 0.3, 0.6, 0.85, 1].map((t) => [-2, -1, 0, 1, 2].map((k) => { const a = s * (PI / 2 + 0.12 + k * 0.27 * (1 - 0.45 * t * t)), r = 1.05 - 0.13 * t, x = sin(a) * HX * r, z = cos(a) * HZ * r; return { p: [x, suuY(z) + 0.004 - t * 0.095, HK + z], u: [70 + k * 6, 6 + t * 18] }; }));
-    for (const [d, m] of [[0, s], [-0.007, -s]]) for (let i = 0; i < 4; i++) for (let k = 0; k < 4; k++) for (const [a, b] of [[i, k], [i + 1, k], [i + 1, k + 1], [i, k], [i + 1, k + 1], [i, k + 1]]) { const q = G[a][b], n = [m, 0.1, q.p[2] * 2 * m * s], l = hypot(...n); o.karki([q.p[0] + d * s, q.p[1], q.p[2]], n.map((v) => v / l), a === 4 || b === 0 || b === 4 ? [q.u[0], d ? 100 : 99] : q.u, w); }
-    const P = G[4][2].p; for (const [a, b, c] of [[[-0.005, 0], [0.005, 0], [0.004, -0.075]], [[-0.005, 0], [0.004, -0.075], [-0.004, -0.075]]]) for (const v of [a, b, c]) o.karki([P[0] - s * 0.003, P[1] + v[1], P[2] + v[0]], [s, 0, 0], [20, 116], w);   // solmimanauha
-  }
+  const w = { [luu('head')]: 1 }; hattu(o, luu, { teravyys: 0, vanne: 96, korkeus: HH * 0.98, uv: (a, h) => { const k = (a * 4 + 0.5) % 1; return [k < 0.04 || k > 0.96 ? 2 : k * 40 + 10 + (a > 0.5 ? 50 : 0), k < 0.04 || k > 0.96 ? 217 : 210 - h * 44]; } });
+  const F = ruudukko(24, 3, (k, t) => { const a = k * 2 * PI, x = sin(a), z = cos(a), h = 0.3 - t * 0.36, z1 = z * HZ * 1.03; return { p: [x * HX * 1.03, suuY(z1) + h * 0.165, HK + z1], n: yks([x, 0.25, z * 0.85]), w }; });
+  for (let i = 0; i < 2; i++) for (let k = 0; k < 24; k++) for (const [a, b] of [[i, k], [i + 1, k], [i + 1, k + 1], [i, k], [i + 1, k + 1], [i, k + 1]]) { const q = F(b / 24, a / 2); o.karki(q.p.map((v, j) => v + q.n[j] * 0.013), q.n, [b * 5, 131 + a * 4], w); }
+  turkis(o, F, { n: 24, rivit: 4, t0: 0, t1: 0.72, pit: 0.5, pohja: 0.01, nosto: 0.02 });
+  for (const s of [1, -1]) { const c = s * 0.27, P = ruudukko(24, 4, (k, t) => { const a = k * 2 * PI, x = sin(a), z = cos(a), r = 1.03 - 0.14 * t, zz = z * HZ * r; return { p: [x * HX * r, suuY(zz) - 0.005 - t * 0.095, HK + zz], n: yks([x, -0.1, z]), w }; }), q = (u, t) => P(c + u * 0.085 * (1 - 0.4 * t * t), t);
+    levy(o, q, { a0: -1, a1: 1, ala: (u) => 1 - 0.15 * u * u, irti: 0.004, uv: (u, t) => [20 + u * 24, 170 + t * 30], na: 4, nt: 4 }); turkis(o, q, { a0: -0.85, a1: 0.85, n: 5, rivit: 4, t0: 0.05, t1: 0.72, pit: 0.36, pohja: 0.006, nosto: 0.016, s: s + 3 }); }
 }
-const tuohihattu = (o, L, luu) => hattu(o, luu, { teravyys: 0, lieri: true, muoto: laaka, korkeus: 0.135, vanne: 104, uv: (a, h) => [a * 112, 95 - h * 36] });
+const tuohihattu = (o, L, luu) => hattu(o, luu, { teravyys: 0, lieri: true, muoto: laaka, korkeus: 0.135, vanne: 96, uv: (a, h) => [a * 112, 95 - h * 36] });
 // Hatun alla tukka painuu lakin sisään. A = tukan paikat lepoasennossa, palauttaa uudet.
 export function painaTukka(A) {
   const B = A.slice(); for (let i = 0; i < B.length; i += 3) { const x = B[i], y = B[i + 1], z = B[i + 2] - HK, y0 = suuY(z), h = (y - y0) / (HY + HH - y0); if (h < -0.03) continue;
