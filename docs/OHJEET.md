@@ -949,3 +949,4 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
 529. "jotenki tuossa on vielä jotakin omituista... jos voisi kuvailla ni näyttää vähä joltakin toppavarustukselta, voisko ehkä hieman keventää?"
 530. "mut kaipaaks toi jotaki nappia, vyötä yms koska jotenki tuo on liian orpon näköne"
 531. "se on aika silone, voisko siinä olla vähäse nyt edes tekstuuria pixeleinö"
+532. "ok julkase ja laita tästälähtien aina rutiiniksi että kans päivität sen githubin pelauslinkin"

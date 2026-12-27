@@ -2,7 +2,7 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
-## [Julkaisematon]
+## [0.118.0] — 2026-12-27
 ### Lisätty
 - **Vaatteet:** nahkahattu, nahkatakki, nahkahousut ja nahkasaappaat sekä tuohihattu ja tuohivirsut. Ne tehdään työpöydällä, puetaan yksitellen repusta ja näkyvät ukon päällä. Vaate vähentää osumien vahinkoa, ja useimmilla on oma valttinsa.
 ### Muutettu

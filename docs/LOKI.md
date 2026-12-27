@@ -2,7 +2,7 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
-## 2026-12-27 — Ensimmäiset vaatteet (julkaisematta, ohjeet 524-526)
+## 2026-12-27 — Ensimmäiset vaatteet (v0.118.0, ohjeet 524-526)
 - `src/vaatteet.js`: vaatteet leikataan ukon vartalosta tasofunktioilla (`Ompelu.kuori`), nostetaan irti ihosta ja saavat samat luupainot, joten ne toimivat kaikissa animaatioissa. Hattu, takin helma ja vyö sekä jalkineiden lesti kudotaan erikseen. Kuvat ovat 128 x 128 px ja koodilla tehtyjä.
 - Tukka painuu hatun sisään (`painaTukka`, ulkonako.js `asetaHattu`). Hahmo-näkymässä hattua ei ole.
 - Käyttö: vaate pysyy repun paikassaan kuten kilpi (`player.puku`, `main.js pue`). Erillisiä varustepaikkoja ei tehty, koska ne hylättiin ohjeessa 127.
@@ -13,7 +13,7 @@ Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi
 - Alkupelin asu on karumpi: kaksi eri vuotaa, paikkoja, repaleiset helmat ja naru vyönä. Ensimmäinen versio näytti toppavaatteelta (529): hihat ja lahkeet olivat 2-3 cm irti ihosta. Nyt väli on noin 1 cm, karvakaulus on poissa, helma on lyhyempi ja housut ovat harmaammat kuin takki. Kevennetty asu oli orpo (530), joten takissa on nyt etuhalkio, neljä luunappia narulenkeillä, punaruskea nahkavyö luusoljella (narun tilalla) ja pussi lonkalla. Pinta oli liian sileä (531): `syy` piirtää alkupelin vuotiin lyhyet syyt, pitkät rypyt ja porrastetut laikkujen reunat. Suoja: hattu 3, takki 8, housut 5, saappaat 3 %, yhteensä 19 %. Tuohihattu 2 ja virsut 2 %. Yllä oleva Suoja-rivi koskee vanhoja arvoja.
 - Uudet työkalut: `sade` (vartalon pinta säteellä), `ruudukko`, `turkis` (limittäiset karvatupsut), `levy` (paksu nahkakappale) ja `nappula`.
 
-## 2026-12-27 — Käsi, juoksu, maapuu ja torjunta (julkaisematta, ohjeet 519-523)
+## 2026-12-27 — Käsi, juoksu, maapuu ja torjunta (v0.118.0, ohjeet 519-523)
 - Nyrkki: `kiinni()` (player.js) laski pehmennyksen ilman rajausta, joten arvolla 0 tulos oli 13 ja vasen käsi puristui täysille. Nyt `sstep01`.
 - Juoksu: selkä nojaa 9-22° (0.116.0:ssa yli 30°, 0.116.1:ssä 5-14°).
 - Pyyhintä: `src/pyyhinta.js`. Kämmen asetetaan pään omaan koordinaatistoon ja käsivarsi ratkaistaan `shieldArm`illa. Vanha `wipeFace` käänsi vain sormien suunnan, joten kämmen jäi kyljittäin tai irti kasvoista. Mitattu: ranne enintään 23°, käsi enintään 7 cm kuvassa.
