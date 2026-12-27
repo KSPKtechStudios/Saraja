@@ -2,7 +2,7 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
-## [Julkaisematon]
+## [0.119.0] — 2026-12-27
 ### Lisätty
 - **Maasoihtu:** maahan tai lattialle pystytettävä soihtu. Tuli kannetaan siihen palavalla käsisoihdulla, ja se palaa, kunnes myrsky sammuttaa sen. Katon alla se ei sammu.
 ### Muutettu

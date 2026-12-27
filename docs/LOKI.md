@@ -2,13 +2,13 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
-## 2026-12-27 — Sadekatto, maasoihtu ja tiukempi torjunta (julkaisematta, ohjeet 535 ja 536)
+## 2026-12-27 — Sadekatto, maasoihtu ja tiukempi torjunta (v0.119.0, ohjeet 535 ja 536)
 - Sade: `Builds.sadekatto` tekee kattojen korkeuksista kartan (0,5 m ruudut, noin 0,2 ms, vain kun kamera siirtyy tai palat muuttuvat), ja `Rain` piilottaa pisarat sen alta. Mitattu 60 ruudun aikana talon sisällä: 70 -> 0 pisaraa. Katon alla sateen ääni vaimenee alipäästöllä (`setRain(…, sisalla)`).
 - Maasoihtu (`src/maasoihtu.js`, `Builds.soihdut`): syttyy vain palavasta käsisoihdusta, ei kulu, sammuu myrskyssä taivasalla. Tila tallentuu samaan kenttään kuin oven asento.
 - Tulien valot (`campfires.js`): neljä lähintä tulta valaisee kuten ennen, mutta valo himmenee ja syttyy vaihtuessaan eikä hypi.
 - Ajoitettu torjunta: ikkuna 0,25 -> 0,17 s (puukilpi 0,34 -> 0,22, sarvikilpi 0,28 -> 0,18, puumiekka 0,36 -> 0,24) ja suojan on oltava alhaalla 0,7 s (ennen 0,45). Mitattu pelissä: nopea näpyttely (0,35 s ylhäällä, 0,45 s alhaalla) torjuu 0 % iskuista, ennen puukilvellä 46 %. Hitaammalla rytmillä ikkuna on auki enintään 24 % ajasta.
 
-## 2026-12-27 — Pylväät maahan asti, jäykempi tukka ja suon väreily pois (julkaisematta, ohjeet 533 ja 534)
+## 2026-12-27 — Pylväät maahan asti, jäykempi tukka ja suon väreily pois (v0.119.0, ohjeet 533 ja 534)
 - Kantavuus: pylväs laskettiin maassa olevaksi vain, jos rako oli enintään 15 cm. Suolla pudotus 6 m:n matkalla on tavallisesti 0,36 m, joten orren korkeuteen napsahtanut pylväs jäi laskennassa roikkumaan. `Builds.jalka` jatkaa pylvään maahan (enintään 60 % pituudesta), ja se saa täyden tuen. Jatke lasketaan asetettaessa ja ladatessa, joten vanhatkin rakennukset korjautuvat. Toisen palan päällä seisova pylväs ei jatku.
 - Mitattu samalla kehikolla: huonoin pylväs 38 -> 100 %, jatko-orsi 48 -> 86 %, seinä 38 -> 76 %.
 - Tukka (`karvat.js`): palautusvoima x 2,6, vaimennus lähes kriittinen, pätkä kulkee edellisen mukana (`YHT`), suurin poikkeama 0,55 -> 0,34. Latvan nopeus juostessa 34 -> 18 cm/s ja käännöksessä 107 -> 36 cm/s.

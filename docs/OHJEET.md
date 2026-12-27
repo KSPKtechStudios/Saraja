@@ -956,3 +956,4 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
 535. "sade tulee sisället taloon & voisko tehhä sellasen soihdun minkä laittaa maahan seisomaan? Se palaa ikusiesti koska jos siihen pitäs lisätä pihkaa ni se olisi vähä liikaa taas valheimin matkimista, ellei sitä sit tehä niin että pitää nuotiosta aina tuoda käsisoihdulla lieska niihin?"
 536. "eihä parryttamine ole vähän turhan helppoaa?"
     - "mutta niinku et ne on tosi helppo saaha kohallee", "ne parryt"
+537. "Julkase" = julkaistaan 0.119.0 (sade, maasoihtu, torjunta, pylväät, tukka ja suo)
