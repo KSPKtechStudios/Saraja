@@ -2,7 +2,7 @@
 // kaikkia tarinoita. Näkymä, jossa ne vaihdetaan, on ulkoui.js. Kasvot tulevat mallista (tools/pelaaja), tukat ja parrat hiukset.js:stä. Ensimmäinen
 // vaihtoehto on aina mallin oma. Kaikilla hahmoilla (peli, reppu, irtopää, näkymä) on samat tekstuurit, joten väri vaihtuu kerralla kaikkialla.
 import * as THREE from 'three';
-import { TUKAT, PARRAT, KUVA_W, KUVA_H, NAHKA, maalaaKuva, teeKarvat } from './hiukset.js';
+import { TUKAT, PARRAT, VIIKSET, KUVA_W, KUVA_H, NAHKA, maalaaKuva, teeKarvat } from './hiukset.js';
 import { lisaaLuut, asetaKetjut } from './karvat.js';
 import { painaTukka } from './vaatteet.js';
 import maskiKuva from '../tools/pelaaja/tukka.png';   // punainen = hiusten osuus ihon päällä, vihreä = hiusten sävy
@@ -10,25 +10,26 @@ import maskiKuva from '../tools/pelaaja/tukka.png';   // punainen = hiusten osuu
 const V = (h) => [h >> 16 & 255, h >> 8 & 255, h & 255];
 // Viisi sävyä tummasta vaaleaan. Vain Suomessa tavallisia värejä (ohje 507).
 export const VARIT = [['ruskea', 'Ruskea', [0x2c1f18, 0x3c2b20, 0x4e3929, 0x634a34, 0x7a5d42]], ['maantie', 'Maantie', [0x2c2219, 0x463729, 0x64513c, 0x857056, 0xa89374]], ['pellava', 'Pellava', [0x5c4526, 0x8a6c3e, 0xb3935a, 0xd0b57c, 0xe8d6a6]], ['tumma', 'Tumma', [0x160d08, 0x22150d, 0x301e13, 0x422b1b, 0x5a3d28]]];
-export const IHOT = [['lammin', 'Tavallinen', 0xdaa882], ['kalpea', 'Kalpea', 0xecc6ae], ['ahava', 'Ahavoitunut', 0xc48c66]];
+export const IHOT = [['kalpea', 'Vaalea', 0xe3bc9c], ['lammin', 'Tavallinen', 0xdfb393], ['punakka', 'Punakka', 0xdfac91], ['ahava', 'Ahavoitunut', 0xd4a680]];   // lähellä toisiaan (ohje 542)
+const MALLIN_IHO = 0xdaa882;
 export const SILMAT = [['sininen', 'Sininen', [0x304252, 0x608498]], ['harmaa', 'Harmaa', [0x4a5157, 0x8a949a]], ['ruskea', 'Ruskea', [0x3a2416, 0x6b4527]]];
-export const OSAT = { tukka: TUKAT, parta: PARRAT, vari: VARIT, iho: IHOT, silmat: SILMAT };
+export const OSAT = { tukka: TUKAT, parta: PARRAT, viikset: VIIKSET, vari: VARIT, iho: IHOT, silmat: SILMAT };
 const VANHA = { vari: { olki: 'pellava', musta: 'tumma', harmaa: 'maantie', valkea: 'pellava' }, iho: { vaalea: 'kalpea' }, silmat: { jaa: 'sininen', vihrea: 'harmaa' } };   // poistetut värit lähimpään
 export const rivi = (osa, id) => OSAT[osa].find((r) => r[0] === id) || OSAT[osa][0];
 
-const AVAIN = 'saraja-hahmo-2', PERUS = Object.fromEntries(Object.entries(OSAT).map(([k, L]) => [k, L[0][0]]));
+const AVAIN = 'saraja-hahmo-2', PERUS = Object.fromEntries(Object.entries(OSAT).map(([k, L]) => [k, k === 'iho' ? 'lammin' : L[0][0]]));
 export const U = { ...PERUS };
-try { const d = JSON.parse(localStorage.getItem(AVAIN)); for (const k in PERUS) { const v = VANHA[k]?.[d?.[k]] || d?.[k]; if (OSAT[k].some((r) => r[0] === v)) U[k] = v; } } catch { /* oletukset */ }
+try { const d = JSON.parse(localStorage.getItem(AVAIN)); for (const k in PERUS) { const v = VANHA[k]?.[d?.[k]] || d?.[k] || (k === 'viikset' && d?.parta && d.parta !== 'ei' ? 'tuuheat' : null); if (OSAT[k].some((r) => r[0] === v)) U[k] = v; } } catch { /* oletukset */ }
 
 const kuulijat = [], T = {};   // T.vartalo ja T.tukka: { g, alku, tex }
 export const onUlkonako = (f) => kuulijat.push(f);
 let maski = null, tukka = null, vartalo = null, oma = null;
-export const karvat = (t, p) => teeKarvat(t, p, vartalo, oma);
+export const karvat = (t, p, v = p === 'ei' ? 'ei' : 'tuuheat') => teeKarvat(t, p, v, vartalo, oma);
 // Kaikilla hahmoilla on sama tukan geometria, joten sen taulukot vaihdetaan paikallaan
 let hatussa = false;
 /** Hattu päähän tai pois: tukka painuu hatun sisään (vaatteet.js) */
 export function asetaHattu(on) { if (hatussa === !!on || !tukka) return; hatussa = !!on; muotoile(); }
-function muotoile() { const g = tukka.geometry, u = karvat(U.tukka, U.parta); if (hatussa) u.attributes.position.array.set(painaTukka(u.attributes.position.array)); g.dispose(); g.setIndex(null); for (const k in u.attributes) g.setAttribute(k, u.attributes[k]); for (const k in g.attributes) if (!u.attributes[k]) g.deleteAttribute(k); g.boundingSphere = g.boundingBox = null; asetaKetjut(tukka, ketjut = u.userData.ketjut); }
+function muotoile() { const g = tukka.geometry, u = karvat(U.tukka, U.parta, U.viikset); if (hatussa) u.attributes.position.array.set(painaTukka(u.attributes.position.array)); g.dispose(); g.setIndex(null); for (const k in u.attributes) g.setAttribute(k, u.attributes[k]); for (const k in g.attributes) if (!u.attributes[k]) g.deleteAttribute(k); g.boundingSphere = g.boundingBox = null; asetaKetjut(tukka, ketjut = u.userData.ketjut); }
 export let ketjut = [];   // nykyisen tukan ja parran ketjut (karvat.js)
 const pinta = (kuva) => { const cv = Object.assign(document.createElement('canvas'), { width: kuva.width, height: kuva.height }), g = cv.getContext('2d', { willReadFrequently: true }); g.drawImage(kuva, 0, 0); return { cv, g, alku: g.getImageData(0, 0, cv.width, cv.height) }; };
 
@@ -48,12 +49,12 @@ export async function alustaHahmo(scene) {
   oma = { P: a('position', Float32Array, 3), N: a('normal', Float32Array, 3), U: a('uv', Float32Array, 2)}; { const n = oma.P.length / 3; oma.J = new Uint16Array(n * 4); oma.W = new Float32Array(n * 4); for (let i = 0; i < n; i++) oma.W[i * 4] = 1; } lisaaLuut(tukka);
   for (let i = 1; i < oma.U.length; i += 2) oma.U[i] *= 64 / KUVA_H;
   muotoile();
-  if (U.vari !== PERUS.vari || U.iho !== PERUS.iho || U.silmat !== PERUS.silmat) varita();
+  varita();
 }
 const kirkkaus = (c) => c[0] * 0.3 + c[1] * 0.6 + c[2] * 0.1;
 const liuku = (P, x) => { const i = Math.max(0, Math.min(P.length - 2, Math.floor(x))), f = Math.max(0, Math.min(1, x - i)); return P[i].map((v, k) => v + (P[i + 1][k] - v) * f); };
 function varita() {
-  const A = VARIT[0][2].map(V), B = rivi('vari', U.vari)[2].map(V), S0 = SILMAT[0][2].map(V), S1 = rivi('silmat', U.silmat)[2].map(V), i0 = V(IHOT[0][2]), k = V(rivi('iho', U.iho)[2]).map((v, i) => v / i0[i]);
+  const A = VARIT[0][2].map(V), B = rivi('vari', U.vari)[2].map(V), S0 = SILMAT[0][2].map(V), S1 = rivi('silmat', U.silmat)[2].map(V), i0 = V(MALLIN_IHO), k = V(rivi('iho', U.iho)[2]).map((v, i) => v / i0[i]);
   const valkuainen = [V(0xe0d6c6), V(0xeef0f0), V(0x141418)], uusi = (P, f) => { const a = P.alku.data, u = P.g.createImageData(P.alku), b = u.data; for (let i = 0; i < a.length; i += 4) { const c = f([a[i], a[i + 1], a[i + 2]], i); b[i] = c[0]; b[i + 1] = c[1]; b[i + 2] = c[2]; b[i + 3] = a[i + 3]; } P.g.putImageData(u, 0, 0); P.tex.needsUpdate = true; };
   const sama = (a, b) => a[0] === b[0] && a[1] === b[1] && a[2] === b[2], keski = V(0x426074), KA = A.map(kirkkaus);
   uusi(T.vartalo, (c, i) => {
@@ -70,7 +71,7 @@ export function valitse(o) {
   const k = Object.keys(o).filter((x) => x in PERUS && U[x] !== o[x] && OSAT[x].some((r) => r[0] === o[x])); if (!k.length) return;
   for (const x of k) U[x] = o[x];
   try { localStorage.setItem(AVAIN, JSON.stringify(U)); } catch { /* ei tallennustilaa */ }
-  if (k.includes('tukka') || k.includes('parta')) muotoile();
+  if (k.includes('tukka') || k.includes('parta') || k.includes('viikset')) muotoile();
   if (k.some((x) => x === 'vari' || x === 'iho' || x === 'silmat')) varita();
   kuulijat.forEach((f) => f(k));
 }

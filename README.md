@@ -28,7 +28,7 @@ palvelinta. Peli tallentuu automaattisesti selaimen `localStorage`en.
 | Hiiren oikea | suojaa (raahaten katso ympärille, jos osoittimen lukitus ei ole käytettävissä) |
 | Rulla, Page Up ja Page Down | kameran etäisyys |
 | E | poimi ja käytä |
-| B | tee nuotio; vasara kädessä rakennusvalikko |
+| B | rakennusvalikko, kun vasara on kädessä |
 | F | kilpi tai soihtu oikeasta kädestä vasempaan ja takaisin (repussa hiiren oikea); ruoka syödään numeronäppäimellä |
 | Q | pudota valittu esine maahan (repussa: osoittimen alta, Shift + Q koko pino, tai raahaa paneelien ohi) |
 | T | Väinämöisen laulu (siunauksen jälkeen) |

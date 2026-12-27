@@ -61,7 +61,7 @@ const LOAD_TIPS = [
   'Kerää maasta risuja ja pikkukiviä. Niistä saat ensimmäisen kirveen ja vasaran.',
   'Kivikirves kaataa vain pieniä ja nuoria puita.',
   'Rannoilta löytyy eniten pikkukiviä.',
-  'Tee nuotio ({nuotio}) ennen yötä. Tarvitset 5 puuta ja 3 kiveä.',
+  'Nuotio rakennetaan vasaralla. Siihen menee 5 puuta ja 3 kiveä.',
   'Nuotio palaa yhden yön. Tee päälle katto, niin sade ei sammuta sitä.',
   'Seitakivien valo näkyy kauas. Niitä on viisi.',
   'Lakkoja kasvaa soilla. Ne antavat eniten kestävyyttä.',
@@ -352,7 +352,7 @@ class Game {
     if (!cont) { this.ui.hideMenu(); this.playIntro(() => this.showLoading(false, wake)); }
     else this.showLoading(true, wake);
     this.ui.toast(cont ? `Tervetuloa takaisin. Päivä ${this.sky.day}.` : `Etsi viisi seitakiveä. Niiden valo näkyy kauas. (Siemen ${this.world.seed})`, 'myth');
-    if (!cont) setTimeout(() => this.ui.toast(tayta('Kerää puuta ja kiveä. Tee nuotio ({nuotio}) ennen yötä.')), 1500);
+    if (!cont) setTimeout(() => this.ui.toast('Kerää puuta ja kiveä. Tee vasara ja rakenna nuotio ennen yötä.'), 1500);
     this.welcomeT = 0;   // Tervetuloa-saavutus, kun peliä on pyörinyt 1,5 s (ei seinäkellolla: maailman luonti voi viedä sen ajan)
     this.save();
   }
@@ -774,7 +774,7 @@ class Game {
         this.veinT = now + 5000;
         this.ui.toast(st === 'cracked' ? 'Tarvitset sarvihakun. Sellaisen saa tehtyä työpöydällä.'
           : st === 'hot' ? tayta('Kallio on kuuma. Kaada siihen vettä ({kayta}).')
-          : tayta('Liian kovaa. Tee nuotio viereen ({nuotio}) ja kaada kuumaan kallioon vettä.'), st === 'cracked' || st === 'hot' ? '' : 'bad');
+          : 'Liian kovaa. Rakenna nuotio viereen ja kaada kuumaan kallioon vettä.', st === 'cracked' || st === 'hot' ? '' : 'bad');
       }
       return;
     }
@@ -875,6 +875,7 @@ class Game {
     // Ohje 470: kohde on se, jota kohti katsotaan tai jonka aivan vieressä seistään. Katse = kameran suunta, hahmon suunta
     // painaa vähemmän. Pienin pistemäärä voittaa; edellinen kohde saa pienen edun, ettei valinta välky kahden välillä.
     const kx = -Math.sin(this.camYaw || 0), kz = -Math.cos(this.camYaw || 0), hx = Math.sin(p.facing), hz = Math.cos(p.facing), ed = this.focusEd;
+    const ulottuu = (y) => p.swimming ? Math.abs(y - p.pos.y) < 4 : y - p.pos.y < 1.8 && p.pos.y - y < 1.5;   // toiseen kerrokseen ei yletä (ohje 552)
     const ehdolla = (kind, target, x, z, raja, sade = 0) => {
       const dx = x - p.pos.x, dz = z - p.pos.z, d0 = Math.hypot(dx, dz), d = Math.max(0, d0 - sade);
       if (d > raja) return;
@@ -883,14 +884,14 @@ class Game {
       const pist = d + Math.min(1, d0 / 0.8) * ((1 - katse) * 1.8 + (1 - keho) * 0.5) - (ed === target ? 0.15 : 0);
       if (pist < bd) { bd = pist; best = { kind, target }; }
     };
-    for (const it of this.world.nearbyItems(p.pos.x, p.pos.z, 2.2)) if (TYPES[it.type]?.pick && !it.tyhja) ehdolla('pick', it, it.x, it.z, Infinity);
-    for (const o of this.drops.list) if (!o.vel && Math.abs(o.pos.y - p.pos.y) < 4) ehdolla('drop', o, o.pos.x, o.pos.z, REACH);
+    for (const it of this.world.nearbyItems(p.pos.x, p.pos.z, 2.2)) if (TYPES[it.type]?.pick && !it.tyhja && ulottuu(it.y)) ehdolla('pick', it, it.x, it.z, Infinity);
+    for (const o of this.drops.list) if (!o.vel && ulottuu(o.pos.y)) ehdolla('drop', o, o.pos.x, o.pos.z, REACH);
     if (!inCave && this.builds) for (const o of this.builds.kaytettavat(p.pos.x, p.pos.y, p.pos.z)) ehdolla('build', o, o.x, o.z, 2.2);
     for (const c of [this.animals.carcassNear(p.pos.x, p.pos.z), this.hares.carcassNear(p.pos.x, p.pos.z), this.wild.carcassNear(p.pos.x, p.pos.z)])
-      if (c && Math.abs(c.pos.y - p.pos.y) < 4) ehdolla('carcass', c, c.pos.x, c.pos.z, 2.6, (c.S?.half || 0) * (c.s || 1) * 0.6);
+      if (c && ulottuu(c.pos.y)) ehdolla('carcass', c, c.pos.x, c.pos.z, 2.6, (c.S?.half || 0) * (c.s || 1) * 0.6);
     const kasi = this.ui.selectedItem(), soihtu = kasi === 'sammunutsoihtu' || p.left === 'sammunutsoihtu', raaka = !this.cook && this.cookable();
     for (const f of this.campfires.list) {
-      if (Math.abs(f.y - p.pos.y) > 5) continue;
+      if (!ulottuu(f.y)) continue;
       const mahtuu = !this.cook && f.fuel <= FIRE_MAX - FIRE_WOOD;
       // puu kädessä lisätään tuleen, vaikka repussa olisi raakaa lihaa
       const kind = f.fuel > 0 && soihtu ? 'relight' : mahtuu && kasi === 'puu' ? 'fuel' : f.fuel > 0 && raaka ? 'cook' : mahtuu ? 'fuel' : 'tuli';
@@ -903,7 +904,7 @@ class Game {
     const fx = Math.sin(p.facing), fz = Math.cos(p.facing);
     for (const it of this.world.nearbyItems(p.pos.x + fx * 1.1, p.pos.z + fz * 1.1, 0.9)) {
       const def = TYPES[it.type];
-      if (def?.drop) return { kind: def.rock ? 'mine' : 'chop', target: it };
+      if (def?.drop && this.tasalla(it)) return { kind: def.rock ? 'mine' : 'chop', target: it };
     }
     return null;
   }
@@ -947,7 +948,7 @@ class Game {
       if (st === 'hot' && this.inv.countFill('tuohiastia', 'vesi')) this.douseVein(v);
       else if (st === 'hot') this.ui.toast(this.inv.countFill('tuohiastia', null) ? 'Tuohiastia on tyhjä. Ota se käteen ja täytä rannassa.' : 'Tarvitset vettä. Tee tuohiastia (2 tuohta, 1 pihka).', 'bad');
       else if (st === 'cracked') this.ui.toast('Lyö sarvihakulla.');
-      else this.ui.toast(st === 'heating' ? 'Odota, että kallio on kuuma. Kaada sitten vettä.' : tayta('Tee nuotio viereen ({nuotio}). Kun kallio on kuuma, kaada siihen vettä.'));
+      else this.ui.toast(st === 'heating' ? 'Odota, että kallio on kuuma. Kaada sitten vettä.' : 'Rakenna nuotio viereen. Kun kallio on kuuma, kaada siihen vettä.');
     } else if (focus.kind === 'fill') {
       focus.target.f = 'vesi'; this.inv.changed(); this.ui.inv(this.inv);
       this.sfx.pour();
@@ -1111,12 +1112,14 @@ class Game {
     }
     return !!this.swingItem(fx, fz);
   }
+  // Ylettyykö kiveen tai kantoon: jalat sen alareunan ja yläpinnan tienoilla. Pystypuuta voi hakata ylempääkin.
+  tasalla(it) { const y = this.player.pos.y; return it.y - y < 1.8 && (!!TYPES[it.type].tree || y - Math.max(it.y, it.cyl?.top ?? it.y + (it.sy || 0)) < 1.5); }
   swingItem(fx, fz) {
     const p = this.player, cx = p.pos.x + fx * 1.1, cz = p.pos.z + fz * 1.1;
     let best = null, bd = Infinity;
     for (const it of this.world.nearbyItems(cx, cz, 0.9)) {
       const def = TYPES[it.type];
-      if (!def || !def.hp || !def.drop) continue;
+      if (!def || !def.hp || !def.drop || !this.tasalla(it)) continue;
       const d = this.world.itemDist(it, cx, cz);   // maapuuta voi lyödä mistä kohtaa tahansa
       if (d > 0.9 + it.r + (it.log ? it.log.rad : 0)) continue;
       if (d < bd) { bd = d; best = it; }
@@ -1143,24 +1146,6 @@ class Game {
     this.arrows.shoot(from, d);
     this.sfx.swish();
     this.ui.inv(this.inv);
-  }
-
-  build() {
-    const p = this.player;
-    const puu = this.inv.count('puu'), kivi = this.inv.count('kivi');
-    if (puu < 5 || kivi < 3) { this.ui.toast(`Nuotioon tarvitaan 5 puuta ja 3 kiveä (sinulla ${puu} ja ${kivi}).`, 'bad'); return; }
-    let x = p.pos.x + Math.sin(p.facing) * 2.2, z = p.pos.z + Math.cos(p.facing) * 2.2;
-    const f = this.findFocus();   // kvartsisuonen edessä tuli sytytetään kallion juurelle suonen alle
-    if (f?.kind === 'vein') { x = f.target.x + (f.target.nx || 0) * 1.0; z = f.target.z + (f.target.nz || 0) * 1.0; }
-    const cave = this.world.caves.inside;   // luolassa nuotio ei saa osua seinän sisään
-    for (let d = 2.0; cave && d >= 0 && !((cave.sample(x, z)?.t ?? -1) > 0.8); d -= 0.2) { x = p.pos.x + Math.sin(p.facing) * d; z = p.pos.z + Math.cos(p.facing) * d; }
-    if (!cave && this.world.terrain.height(x, z) < 0.3) { this.ui.toast('Veteen ei saa tulta.', 'bad'); return; }
-    this.inv.remove('puu', 5); this.inv.remove('kivi', 3);
-    const f2 = this.campfires.add(x, z);
-    this.respawn = cave ? { x, z, y: f2.y } : { x, z };
-    this.sfx.fire();
-    this.ui.toast('Nuotio syttyi. Palaa yhden yön. Jos kuolet, heräät tästä.', 'good');
-    this.save();
   }
 
   song() {
@@ -1240,7 +1225,7 @@ class Game {
     if (this.mapOpen || this.map.closing) this.map.draw();
     // Vasara: oikea avaa aina rakennusvalikon; vasen avaa sen vain, kun palaa ei ole valittu.
     // Valittua palaa asetetaan vasemmalla ja puretaan X:llä.
-    const hammer = !this.invOpen && !this.buildOpen && !this.mapOpen && this.ui.selectedItem() === 'vasara' && !cave.inside;
+    const hammer = !this.invOpen && !this.buildOpen && !this.mapOpen && this.ui.selectedItem() === 'vasara';
     if (hammer && inp.consume('KeyB')) this.toggleBuild(true); // vaihda rakennettavaa palaa avaamatta muuta käyttöliittymää
     if (hammer && (inp.consume('Attack2') || (!this.buildSel && inp.consume('Attack')))) this.toggleBuild(true);
     this.building = this.builds.update(dt, inp, hammer && !this.buildOpen && !p.swimming);
@@ -1273,10 +1258,10 @@ class Game {
       for (let i = 0; i < 8; i++) if (inp.consume('Digit' + (i + 1))) this.ui.invui.hotkey(i);
       if (inp.consume('KeyQ')) this.ui.invui.dropHover(inp.shift);
       if (inp.consume('KeyF')) this.ui.invui.kaytaHover();
+      if (this.invOpen && !this.tutki.auki && (this.ui.invui.chest || this.ui.invui.bench) && inp.consume('KeyE')) this.toggleInventory(false);   // kirstu ja työpöytä sulkeutuvat samalla näppäimellä, jolla ne avattiin (ohje 550)
       for (const c of ['KeyE', 'KeyB', 'KeyF', 'KeyQ', 'KeyT', 'Attack', 'Space']) inp.consume(c);
     } else {
       if (inp.consume('KeyE')) this.interact(focus);
-      if (inp.consume('KeyB')) this.build();
       if (inp.consume('KeyF')) this.kaytaEsine(this.ui.sel);
       for (let i = 0; i < 8; i++) if (inp.consume('Digit' + (i + 1))) this.ui.selectSlot(i);
       if (inp.consume('PvEd')) this.ui.askel(-1);
@@ -1307,7 +1292,7 @@ class Game {
       prompt = st === 'cracked' ? (this.ui.selectedItem() === 'sarvikuokka' ? `${H_} Väännä kvartsi irti` : 'Kvartsi irtoaa sarvihakulla')
         : st === 'hot' ? (this.inv.countFill('tuohiastia', 'vesi') ? `${E_} Kaada vettä kuumaan kallioon` : 'Kallio on kuuma. Tarvitset vettä')
         : st === 'heating' ? `Kallio lämpenee, ${pct} %`
-        : `${keyCap(vihje('nuotio'))} Tee nuotio kvartsin viereen`;
+        : 'Rakenna nuotio kvartsin viereen';
     }
     else if (focus?.kind === 'tuli') prompt = `Nuotio (palaa noin ${Math.max(1, Math.round(focus.target.fuel / 60))} min)`;
     else if (focus?.kind === 'fill') prompt = `${E_} Täytä tuohiastia vedellä`;
@@ -1396,7 +1381,6 @@ class Game {
       if (!p.swimming && !p.sneak) K.push(['Juokse', vihje('juoksu')]);
       if (FOODS[this.ui.selectedItem()]) K.push(['Syö', vihje('vasenkasi')]);
       else if (LEFT_ITEMS.some((k) => this.inv.count(k))) K.push([p.left ? 'Vasen käsi tyhjäksi' : 'Vasempaan käteen', vihje('vasenkasi')]);
-      if (!warm && this.inv.count('puu') >= 5 && this.inv.count('kivi') >= 3) K.push(['Nuotio', vihje('nuotio')]);
       if (this.blessed.has('vainamoinen') && this.songCd <= 0) K.push(['Laulu', vihje('laulu')]);
       K.push(['Reppu', vihje('reppu')]);
     }
@@ -1504,7 +1488,8 @@ class Game {
     this.sivu = (this.sivu || 0) + (sivuun - (this.sivu || 0)) * Math.min(1, dt * 7); if (Math.abs(this.sivu) < 0.002) this.sivu = 0;
     let sv = this.sivu; const sx = Math.cos(this.camYaw), sz = -Math.sin(this.camYaw);
     for (let i = 0; i < 4 && sv && T.height(p.x + sx * sv, p.z + sz * sv) > p.y + 1.3; i++) sv *= 0.6;   // jyrkkä rinne sivulla
-    const tx = p.x + sx * sv, ty = p.y + 1.6 + Math.abs(sv) * 0.25, tz = p.z + sz * sv;
+    const PK = this.player.porras, py = PK?.w ? p.y + (this.player.visY - p.y) * PK.w : p.y;   // portaissa kamera nousee tasaisesti eikä askelma kerrallaan
+    const tx = p.x + sx * sv, ty = py + 1.6 + Math.abs(sv) * 0.25, tz = p.z + sz * sv;
     // Taivaan katselu: kun katse käännetään matalan rajan (-0,25) ohi, kamera pysyy radallaan maanpinnan yläpuolella
     // (liukuu hieman lähemmäs), mutta katse kääntyy ylöspäin aina suoraan yläpuolelle asti
     const skyLook = Math.max(0, -0.25 - this.camPitch);

@@ -44,7 +44,7 @@ export class Input {
     // Osoittimen lukitus ja selaimen vierityskohde vaihtelevat selaimittain. Kuuntele
     // koko ikkunaa ja reititä rulla erikseen rakennuskiertoon tai kamerazoomiin.
     window.addEventListener('wheel', (e) => {
-      if (game.state !== 'play' || game.buildOpen || game.invOpen || game.mapOpen) return;
+      if (game.state !== 'play' || game.paused || game.isUiOpen() || game.buildOpen || game.mapOpen || e.target.closest?.('#devtools')) return;   // valikossa rulla vierittää valikkoa
       const dy = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? innerHeight : 1);
       const buildMode = this.buildActive();
       const lane = buildMode ? 'build' : 'camera';

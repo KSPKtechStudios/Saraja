@@ -8,6 +8,7 @@ export const SELKATUKAT = new Set(['pitka', 'sidottu', 'palmikko']);   // ulottu
 export const PARRAT = [['ei', 'Ei partaa'], ['katkottu', 'Puukolla leikattu'], ['taysi', 'Täysparta'], ['pitka', 'Pitkä parta'], ['haara', 'Kaksihaarainen'], ['palmikko', 'Palmikoitu']];
 
 // Tukan kuva: ylinnä mallin oma 128 x 64, sen alla jatkuva suortuvapinta (LANKA..) ja alimpana nahkanauhan rivit (NAHKA..), joita ei värjätä
+export const VIIKSET = [['ei', 'Ei viiksiä'], ['lyhyet', 'Lyhyet'], ['tuuheat', 'Tuuheat']];
 export const KUVA_W = 128, KUVA_H = 160, LANKA = 64, LANKA_H = 64, NAHKA = 152;
 const PX = 0.0048, KOL = 4;   // metriä kuvapistettä kohden ja sarakkeen leveys kuvapisteinä
 const { sin, cos, PI, min, max, abs, hypot, floor, round, atan2 } = Math, D = PI / 180;
@@ -175,16 +176,23 @@ function lehto(V, pituus, { irti = 0.012, kaven = 0.35, haara = 0, kerros = 2, e
       return S;
     }, { rivit, paksu: 0.016, u0: kr * 6, v0: kr * 13, kohouma: 0.8 }); }
 }
-// Viikset kahtena puoliskona nenän alta suupielten yli
-function viikset(V, y1, k = 1) {
-  for (const s of [1, -1]) { const K = []; for (let c = 0; c < 5; c++) { const x = c / 4 - 0.5, h = [-0.0015, 0.0055, 0.0075, 0.0050, -0.0010][c] * k, T = [[1, 1.6655, 0.003], [9, 1.6625, 0.0045], [17, 1.6540, 0.005], [24, 1.6410, 0.006], [28, mix(1.6410, y1, 0.55), 0.010], [27, y1, 0.013]], S = []; for (let i = 0; i <= 7; i++) { const [a, y, r] = catmull(T, i / 7), w = 0.0125 * k * mix(1, 0.35, ss(0.55, 1, i / 7)), al = ss(0.25, 0.65, i / 7), aa = max(0.2, a + x * al * w / 0.0018), yy = y + x * w * (1 - al * 0.75) + (c % 2 ? -1 : 1) * 0.004 * (i === 7), q = V.S.vaaka(aa, max(1.622, yy)) + r + h * (i === 7 ? 0.4 : 1); S.push({ p: [sin(aa * D) * q * s, yy, C[2] + cos(aa * D) * q], n: nor([sin(aa * D) * s, x * 1.2 * (1 - al), cos(aa * D)]) }); } K.push(S); } V.lakana(K, { u0: s > 0 ? 2 : 10 }); }
+// Viikset kahtena puoliskona nenän alta suupieliin. Karvat lähtevät nenän alta ja kääntyvät alas ja sivulle, joten viikset peittävät ylähuulen
+// reunan ja yltävät parran alkuun. pää = latvojen korkeus suupielissä, k = tuuheus
+function viikset(V, paa, k = 1) {
+  const YLA = [[0, 1.6675], [7, 1.6685], [14, 1.6640], [22, 1.6540], [26, 1.6470]], ALA = [[0, 1.6525], [4, 1.6505], [11, 1.6480], [19, mix(1.6440, paa, 0.35)], [32, paa]], n = 11;
+  for (const s of [1, -1]) { const K = []; for (let j = 0; j < n; j++) {
+    const u = j / (n - 1), a0 = mix(0.2, 24, u), a1 = a0 + (j ? mix(3, 8, u) : 0), y0 = taul(YLA, a0), y1 = taul(ALA, a1) - (j ? 0.0045 * hash(j, s + 2, 11) : 0), paksu = 0.0085 * k * mix(0.72, 1, ss(0, 0.25, u)) * mix(1, 0.75, ss(0.7, 1, u)), S = [], m = 6;
+    for (let i = 0; i <= m + 1; i++) { const t = min(1, i / m), a = mix(a0, a1, t ** 1.3), y = mix(y0, y1, t), pohja = max(V.S.vaaka(a, y), V.S.vaaka(a, 1.654) - 0.003), r = pohja + (i > m ? -0.002 : paksu * ss(-0.12, 0.55, t) * mix(1, 0.8, t) + (j % 2 ? 0.0011 : -0.0009) * ss(0, 0.4, t)) , yy = i > m ? y + 0.003 : y;
+      S.push({ p: [sin(a * D) * r * s, yy, C[2] + cos(a * D) * r], n: i > m ? [0, -1, 0] : nor([sin(a * D) * s, 0.25 * (1 - t), cos(a * D)]) }); }
+    K.push(S); } V.lakana(K, { u0: s > 0 ? 2 : 14 }); }
 }
+const VIIKSI = { lyhyet: (V) => viikset(V, 1.637, 0.8), tuuheat: (V) => viikset(V, 1.622, 1.1) };
 const PARTA = {
-  katkottu(V) { lehto(V, (A, j) => 0.012 + 0.012 * hash(j, 3) * ss(80, 30, A), { irti: 0.009, kaven: 0.12, kerros: 1, eteen: 0.003, jag: 0.012, rivit: 6 }); viikset(V, 1.628, 0.85); },
-  taysi(V) { lehto(V, (A) => mix(0.062, 0.016, ss(18, 80, A)), { irti: 0.014 }); viikset(V, 1.612); },
-  pitka(V) { lehto(V, (A) => mix(0.150, 0.020, ss(8, 80, A) ** 0.85), { irti: 0.015, kaven: 0.45, eteen: 0.016, jag: 0.022, rivit: 11 }); viikset(V, 1.598, 1.1); },
-  haara(V) { lehto(V, (A) => mix(0.045, 0.110, ss(2, 14, A)) * mix(1, 0.18, ss(22, 80, A)), { irti: 0.014, haara: 0.030, kaven: 0.2, eteen: 0.012, jag: 0.016, rivit: 10 }); viikset(V, 1.602, 1.05); },
-  palmikko(V) { lehto(V, (A) => mix(0.036, 0.016, ss(18, 80, A)), { irti: 0.014, kaven: 0.55, jag: 0.006 }); const z = C[2] + V.S.vaaka(0, 1.612); palmikko(V, [[0, 1.590, z + 0.010], [0, 1.555, z + 0.014], [0, 1.515, z + 0.016], [0, 1.480, z + 0.017]], 0.017, 8, [0, 0.1, 1], 0.032); viikset(V, 1.600, 1.05); },
+  katkottu(V) { lehto(V, (A, j) => 0.012 + 0.012 * hash(j, 3) * ss(80, 30, A), { irti: 0.009, kaven: 0.12, kerros: 1, eteen: 0.003, jag: 0.012, rivit: 6 }); },
+  taysi(V) { lehto(V, (A) => mix(0.062, 0.016, ss(18, 80, A)), { irti: 0.014 }); },
+  pitka(V) { lehto(V, (A) => mix(0.150, 0.020, ss(8, 80, A) ** 0.85), { irti: 0.015, kaven: 0.45, eteen: 0.016, jag: 0.022, rivit: 11 }); },
+  haara(V) { lehto(V, (A) => mix(0.045, 0.110, ss(2, 14, A)) * mix(1, 0.18, ss(22, 80, A)), { irti: 0.014, haara: 0.030, kaven: 0.2, eteen: 0.012, jag: 0.016, rivit: 10 }); },
+  palmikko(V) { lehto(V, (A) => mix(0.036, 0.016, ss(18, 80, A)), { irti: 0.014, kaven: 0.55, jag: 0.006 }); const z = C[2] + V.S.vaaka(0, 1.612); palmikko(V, [[0, 1.590, z + 0.010], [0, 1.555, z + 0.014], [0, 1.515, z + 0.016], [0, 1.480, z + 0.017]], 0.017, 8, [0, 0.1, 1], 0.032); },
 };
 
 // ---------- Heiluvat ketjut (karvat.js) ----------
@@ -203,10 +211,10 @@ const KETJUT = {
 const solmu = (V) => lisaa(C, SOLMU, V.S.paa(SOLMU) + 0.010), leuka = (V, x, Y) => { const z = C[2] + V.S.vaaka(0, 1.612) + 0.010; return Y.map((y, i) => [x, y, z + 0.004 * i - (x ? 0.006 : 0)]); };
 
 let pinta = null; const muisti = {};
-const osa = (laji, id, vartalo) => { const L = laji === 't' ? TUKKA : PARTA; if (!L[id]) return null; return muisti[laji + id] ||= (() => { const V = new Verkko(pinta ||= new Pinta(vartalo.geometry)), K = KETJUT[laji + id]?.(V) || []; let b = laji === 't' ? 0 : 15; for (const k of K) { k.r = k.S.map(([x, y, z]) => V.S.vaaka(atan2(x, z - C[2]) / D, y) + 0.020); k.b0 = b; b += k.S.length - 1; } L[id](V); return V.valmis(K); })(); };
-/** Tukka ja parta yhtenä geometriana. oma = mallin tukan taulukot (lyhyt). */
-export function teeKarvat(tukka, parta, vartalo, oma) {
-  const A = [osa('t', tukka, vartalo) || oma, osa('p', parta, vartalo)].filter(Boolean), g = new THREE.BufferGeometry(), yhd = (k, T) => { const o = new T(A.reduce((s, a) => s + a[k].length, 0)); let i = 0; for (const a of A) { o.set(a[k], i); i += a[k].length; } return o; };
+const osa = (laji, id, vartalo) => { const L = laji === 't' ? TUKKA : laji === 'v' ? VIIKSI : PARTA; if (!L[id]) return null; return muisti[laji + id] ||= (() => { const V = new Verkko(pinta ||= new Pinta(vartalo.geometry)), K = KETJUT[laji + id]?.(V) || []; let b = laji === 't' ? 0 : 15; for (const k of K) { k.r = k.S.map(([x, y, z]) => V.S.vaaka(atan2(x, z - C[2]) / D, y) + 0.020); k.b0 = b; b += k.S.length - 1; } L[id](V); return V.valmis(K); })(); };
+/** Tukka, parta ja viikset yhtenä geometriana. oma = mallin tukan taulukot (lyhyt). */
+export function teeKarvat(tukka, parta, viikset, vartalo, oma) {
+  const A = [osa('t', tukka, vartalo) || oma, osa('p', parta, vartalo), osa('v', viikset, vartalo)].filter(Boolean), g = new THREE.BufferGeometry(), yhd = (k, T) => { const o = new T(A.reduce((s, a) => s + a[k].length, 0)); let i = 0; for (const a of A) { o.set(a[k], i); i += a[k].length; } return o; };
   for (const [n, k, T, c] of [['position', 'P', Float32Array, 3], ['normal', 'N', Float32Array, 3], ['uv', 'U', Float32Array, 2], ['skinIndex', 'J', Uint16Array, 4], ['skinWeight', 'W', Float32Array, 4]]) g.setAttribute(n, new THREE.BufferAttribute(yhd(k, T), c));
   g.userData.ketjut = A.flatMap((a) => a.ketjut || []); return g;
 }

@@ -1,5 +1,6 @@
 // Pelaajahahmo: palikkamalli, animaatiot ja liikkumisen fysiikka.
 import { SELKATUKAT } from './hiukset.js';
+import { Porraskavely } from './porraskavely.js';
 import { U, ketjut, asetaHattu } from './ulkonako.js';
 import { Karvat } from './karvat.js';
 import { A } from './asetukset.js';
@@ -900,6 +901,7 @@ export class Player {
       speed = (ahti ? 5 : 2.3) * swimSurge(this.model?.rp);
       if (!ahti && len > 0) { this.stamina -= 6 * this.weak() * dt; this.stDelay = 1; }
     }
+    if (this.porras?.w) speed *= 1 - (sprinting ? 0.64 : 0.55) * this.porras.paino;   // portaissa noustaan joka toiselle askelmalle, ei juosta tasamaan vauhtia
     speed *= analog * (this.bogSlow ?? 1);   // suolla rimmessä kahlataan hitaasti
     if (this.bow || (this.swingT >= 0 && !this.irti)) speed *= this.bow || !(this.swingTorch || this.swingKind === 'keihas' || this.swingKind === 'kilpi') ? 0.5 : 0.75;   // taistelussa voi astua iskun mukana
     if (this.model?.rp?.skW > 0) speed *= 1 - 0.85 * this.model.rp.skW;   // polvilta noustessa ei liu'uta
@@ -1128,6 +1130,8 @@ export class Player {
     const g2 = Math.max((h00 * (1 - tx) + h10 * tx) * (1 - tz) + (h01 * (1 - tx) + h11 * tx) * tz, rock.top, btop);
     // mitä jalkojen alla on (askeleet.js): rakennuspala, kaatunut puu, kanto tai kivi. Muuten maasto.
     this.alusta = btop > -Infinity && btop >= g2 - 0.001 ? game.builds.pintalaji(game.builds.alla) : rock.top > -Infinity && rock.top >= g2 - 0.001 ? (rock.alla?.log || rock.alla?.cyl ? 'hirsi' : 'kivi') : null;
+    const portaat = this.alusta === 'portaat' && !this.swimming && !this.sneak && this.alive ? game.builds.alla : null; this.talot = game.builds;
+    if (portaat || this.porras?.w) (this.porras ||= new Porraskavely()).update(dt, this, this.onGround ? portaat : null, portaat ? game.builds.askelmia(portaat) : 0);
     const wasGround = this.onGround;
     if (pos.y <= g2) {
       if (!wasGround && vel.y < -17) this.damage((-vel.y - 17) * 4, game);
@@ -1228,6 +1232,7 @@ export class Player {
     m.root.position.copy(this.pos);
     // pehmeä pystyliike maassa (ei nykäyksiä pienissä korkeuseroissa); ilmassa ja vedessä suoraan
     if (this.visY === undefined || !this.onGround || this.swimming) this.visY = this.pos.y;
+    else if (this.porras?.w) { const S = this.porras, y = S.luiska(this.pos.x, this.pos.z), k = this.alusta === 'portaat' ? 1 : 0; const h = (y * k + this.pos.y * (1 - k) - this.visY) * Math.min(1, dt * 12), r = 45 * dt * dt; S.vy = Math.max((S.vy || 0) * dt - r, Math.min((S.vy || 0) * dt + r, h)) / (dt || 1); this.visY += S.vy * dt; }
     else this.visY += (this.pos.y - this.visY) * Math.min(1, (this.animDt || 0.016) * 18);
     m.root.position.y = this.visY - (this.sink || 0);             // suohon upottaminen
     // jousella ammutaan kylki maaliin päin: paikallaan koko vartalo kääntyy, kävellessä vain selkä
@@ -1367,6 +1372,10 @@ export class Player {
       let P = sneakPose(rp.sneakPh || 0, Math.min(1, hs / 0.9), rp.leg, SNEAK_DIP, sLean), d = SNEAK_DIP;
       if (rp.kneelW > 0.01) { const k = rp.kneelW * rp.kneelW * (3 - 2 * rp.kneelW); P = mixPose(P, kneelPose(rp.leg, sLean, rp.kneelSide || 0), k); d += (kneelDip(rp.leg) - SNEAK_DIP) * k; }
       applyPose(rp, m.root, rp.sneakW, P); dip = d * rp.sneakW;
+    }
+    if (this.porras?.b && this.onGround && !(rp.sneakW > 0.5)) {
+      const S = this.porras, o = S.asento(this, this.talot, rp.leg, m.root.position.y, dt, legIK, m.inner.rotation.x, run), w = S.paino * S.paino * (3 - 2 * S.paino);
+      if (w > 0.005) { applyPose(rp, m.root, w, o.P); dip = dip * (1 - w) + o.lasku * w; rp.bounce *= 1 - w; }
     }
     const skl = skn && kneelBoth(rp.leg, skn.hipH, skn.lean);
     if (skl) { applyPose(rp, m.root, rp.skW, skl.P); dip += (rp.leg.H0 - skn.hipH - dip) * rp.skW; }
@@ -1621,12 +1630,12 @@ export class Player {
     }
     if (rp.sp3 && Math.abs(aY) > 0.05) { rotateBoneAboutSide(rp.sp3, m.root, aY * 0.18, 0, 1, 0); rp.sp3.updateMatrixWorld(true); }
     if (rp.neck) {
-      rotateBoneAboutSide(rp.neck, m.root, -0.1 - 0.17 * rw + L.pitch * 0.4 - (0.3 - 0.22 * (rp.kneelW || 0)) * (rp.sneakW || 0));
+      rotateBoneAboutSide(rp.neck, m.root, -0.1 - 0.05 * rw + L.pitch * 0.4 - (0.3 - 0.22 * (rp.kneelW || 0)) * (rp.sneakW || 0));
       rotateBoneAboutSide(rp.neck, m.root, (L.yaw + aY) * 0.4, 0, 1, 0);
       rotateBoneAboutSide(rp.neck, m.root, aP * 0.4); rp.neck.updateMatrixWorld(true);
     }
     if (rp.head) {
-      rotateBoneAboutSide(rp.head, m.root, -0.06 - 0.14 * rw + L.pitch * 0.6 + 0.012 * breath * idle - (0.12 - 0.08 * (rp.kneelW || 0)) * (rp.sneakW || 0));
+      rotateBoneAboutSide(rp.head, m.root, -0.06 - 0.02 * rw + L.pitch * 0.6 + 0.012 * breath * idle - (0.12 - 0.08 * (rp.kneelW || 0)) * (rp.sneakW || 0));
       rotateBoneAboutSide(rp.head, m.root, (L.yaw + aY) * 0.6, 0, 1, 0);
       rotateBoneAboutSide(rp.head, m.root, aP * 0.6);
       if (Math.abs(aR) > 1e-4) rotateBoneAboutSide(rp.head, m.root, aR, 0, 0, 1);

@@ -93,8 +93,8 @@ export class BuildUI {
       this.snd('klikkaus'); this.render();
     }));
     // palojen kuvat: malli suoraan edestä (2D) tai vinosti (3D); valinta muistetaan
-    this.k3d = localStorage.getItem('saraja-build-3d') === '1';
-    const kuvat3d = () => { this.k3d = !this.k3d; try { localStorage.setItem('saraja-build-3d', this.k3d ? '1' : '0'); } catch { /* */ } };
+    this.k3d = localStorage.getItem('saraja-palakuvat') !== '2d';   // oletuksena 3D (ohje 552)
+    const kuvat3d = () => { this.k3d = !this.k3d; try { localStorage.setItem('saraja-palakuvat', this.k3d ? '3d' : '2d'); } catch { /* */ } };
     this.setBtns = [...root.querySelectorAll('.sets button')];
     const acts = [kuvat3d];
     this.setBtns.forEach((el, i) => el.addEventListener('click', () => { acts[i](); this.snd('klikkaus'); this.render(); }));

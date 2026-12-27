@@ -2,6 +2,26 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
+## [Julkaisematon]
+### Lisätty
+- **Viikset** valitaan nyt erikseen parrasta, ja niiden malli on uusi.
+- **Kiven päällä kävelyllä** on oma askelääni: kivilattiat, kivirakenteet ja kalliot.
+### Muutettu
+- **Nuotio** rakennetaan vain vasaralla. B avaa rakennusvalikon, kun vasara on kädessä. Nuotion saa myös luolaan.
+- **Portaissa** ukko astuu joka toiselle askelmalle, kulkee hitaammin ja nousee tasaisesti.
+- **Ihonsävyt** ovat luonnollisemmat.
+- **Juostessa** pää on hieman etukenossa eikä katse enää nouse taivaalle.
+- **Arkku ja työpöytä** sulkeutuvat myös E:llä.
+- **Arkun äänet** ovat uudet.
+- **Rakennusvalikon palat** näkyvät oletuksena 3D-kuvina.
+### Korjattu
+- Heinä ei enää kasva lattian läpi.
+- Nuotion voi rakentaa lattialle, joka on veden tai suon päällä.
+- Marjoja, arkkuja, työpöytiä ja muita kohteita ei voi enää käyttää toisesta kerroksesta.
+- Kivilattia näyttää kiveltä myös alhaalta.
+- Hiiren rulla ei zoomaa peliä, kun valikko on auki.
+- Päävalikon teksti pysyy nurkassa myös leveällä näytöllä.
+
 ## [0.120.0] — 2026-12-27
 ### Lisätty
 - **Seinäsoihtu ja kattokruunu:** taotusta raudasta tehdyt valaisimet. Soihtu kiinnittyy seinään tai pylvääseen, kruunu ripustetaan orren, välipohjan tai katon alle. Rautaa ei vielä löydy mistään, joten ne pysyvät tuntemattomina.

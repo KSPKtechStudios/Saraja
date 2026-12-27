@@ -96,7 +96,13 @@ function geo(v) {
   for (const [x0, z0, x1, z1] of [[-a, a, a, a], [a, a, a, -a], [a, -a, -a, -a], [-a, -a, -a, a]]) {
     const w = 2 * a * 50, q = [P([x0, 0, z0], D.ox, 109.8), P([x1, 0, z1], D.ox + w, 109.8), P([x1, ala, z1], D.ox + w, 100.2), P([x0, ala, z0], D.ox, 100.2)]; T.push([q[0], q[1], q[2]], [q[0], q[2], q[3]]);
   }
-  const b = [P([-a, 0, -a], D.ox + 4, 114), P([a, 0, -a], D.ox + 90, 114), P([a, 0, a], D.ox + 90, 126), P([-a, 0, a], D.ox + 4, 126)]; T.push([b[0], b[1], b[2]], [b[0], b[2], b[3]]);
+  // alapinta: samat kivet alta katsottuna, välit hieman syvemmällä (ohje 552)
+  const b = [M(-a, -a), M(a, -a), M(a, a), M(-a, a)].map((q) => ({ ...q, p: [q.p[0], 0.01, q.p[2]] })); T.push([b[0], b[1], b[2]], [b[0], b[2], b[3]]);
+  KIVET[v].forEach((R) => {
+    const Q = R.map((p) => P([p[0] - A, 0, p[1] - A], D.ox + px(p[0]), D.oy + px(p[1])));
+    for (let k = 1; k < Q.length - 1; k++) T.push([Q[0], Q[k], Q[k + 1]]);
+    Q.forEach((q, k) => { const n = Q[(k + 1) % Q.length], U = (s, y) => ({ ...s, p: [s.p[0], y, s.p[2]] }); if (!reuna(R[k], R[(k + 1) % R.length], [2 * A, 2 * A])) T.push([U(q, 0.01), U(n, 0.01), n], [U(q, 0.01), n, q]); });
+  });
   return flatGeo(T);
 }
 let _g = null, _m = null;

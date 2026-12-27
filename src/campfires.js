@@ -102,7 +102,7 @@ export class Campfires {
     const out = [];
     for (const f of this.list) {
       if (f.fuel <= 0) continue;
-      f.wet = rain > 0.05 && Math.abs(f.y - this.world.terrain.height(f.x, f.z)) < 1.5 && !roofed(f);
+      f.wet = rain > 0.05 && f.y > this.world.terrain.height(f.x, f.z) - 1.5 && !roofed(f);
       f.fuel -= dt * (f.wet ? 1 + 2.5 * rain : 1);
       f.k = Math.max(0.35, Math.min(1, f.fuel / LOW));
       f.flame.scale.setScalar(f.k);

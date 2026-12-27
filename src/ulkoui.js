@@ -2,7 +2,7 @@
 // keskellä olevassa hahmossa. Hahmoa pyöritetään hiirellä, ja rullalla kuva lähenee kasvoihin tai loittonee koko vartaloon.
 // Valinnat ja niiden vaikutus peliin ovat ulkonako.js:ssä. Oma piirtäjä luodaan ensimmäisellä avauksella, kuten tarkasteluikkunassa (tutki.js).
 import * as THREE from 'three';
-import { TUKAT, PARRAT } from './hiukset.js';
+import { TUKAT, PARRAT, VIIKSET } from './hiukset.js';
 import { VARIT, IHOT, SILMAT, OSAT, U, rivi as arvo, valitse, onUlkonako, karvat, ketjut, asetaHattu } from './ulkonako.js';
 import { buildRPModel } from './player.js';
 import { playerRP } from './models.js';
@@ -27,8 +27,8 @@ export class UlkoUI {
     const savyt = (osa, L) => `<div class="savyt" role="radiogroup">${L.map(([id, nm, c]) => `<button type="button" class="savy" role="radio" data-o="${osa}" data-id="${id}" aria-label="${nm}" style="--s:${hex(Array.isArray(c) ? c[Math.min(2, c.length - 1)] : c)};--s2:${hex(Array.isArray(c) ? c[Math.min(3, c.length - 1)] : c)};--s0:${hex(Array.isArray(c) ? c[Math.max(0, c.length - 4)] : c)}"></button>`).join('')}</div>`;
     const kuvat = (osa, L) => `<div class="kuvat" role="radiogroup">${L.map(([id, nm]) => `<button type="button" class="kolo" role="radio" data-o="${osa}" data-id="${id}" aria-label="${nm}"><canvas></canvas></button>`).join('')}</div>`;
     root.innerHTML = `<canvas class="nayttamo"></canvas><div class="otsake"><h2>Hahmo</h2></div>
-      <div class="osa vas">${ots('Tukka', 'tukka')}${kuvat('tukka', TUKAT)}${ots('Väri', 'vari')}${savyt('vari', VARIT)}</div>
-      <div class="osa oik">${ots('Parta', 'parta')}${kuvat('parta', PARRAT)}<div class="kaksi"><div>${ots('Iho', 'iho')}${savyt('iho', IHOT)}</div><div>${ots('Silmät', 'silmat')}${savyt('silmat', SILMAT)}</div></div></div>
+      <div class="osa vas">${ots('Tukka', 'tukka')}${kuvat('tukka', TUKAT)}${ots('Väri', 'vari')}${savyt('vari', VARIT)}<div class="kaksi"><div>${ots('Iho', 'iho')}${savyt('iho', IHOT)}</div><div>${ots('Silmät', 'silmat')}${savyt('silmat', SILMAT)}</div></div></div>
+      <div class="osa oik">${ots('Parta', 'parta')}${kuvat('parta', PARRAT)}${ots('Viikset', 'viikset')}${kuvat('viikset', VIIKSET)}</div>
       <div class="ali"></div><div class="keys"></div>`;
     document.body.appendChild(root);
     const $ = (q) => root.querySelector(q);
@@ -116,13 +116,13 @@ export class UlkoUI {
   }
   // Vaihtoehtojen kuvat: sama hahmo piirretään pieneen ruutuun, yksi ruudunpäivitystä kohden. Tukan kuvissa ei ole partaa.
   kuviksi(k) {
-    if (k && !k.some((x) => x === 'vari' || x === 'iho')) k = k.includes('tukka') ? ['parta'] : [];   // partojen kuvissa on valittu tukka
-    else k = ['tukka', 'parta'];
+    if (k && !k.some((x) => x === 'vari' || x === 'iho')) k = k.includes('tukka') ? ['parta', 'viikset'] : k.includes('parta') ? ['viikset'] : ['parta'];   // kuvissa näkyvät muut valinnat
+    else k = ['tukka', 'parta', 'viikset'];
     const N = this.napit.filter((b) => k.includes(b.dataset.o)); this.jono = [...(this.jono || []).filter((b) => !N.includes(b)), ...N];
   }
   pikkukuva(b) {
-    const o = b.dataset.o, S = 128, G = this.karvaG ||= {}, t = o === 'tukka' ? b.dataset.id : U.tukka, p = o === 'parta' ? b.dataset.id : 'ei', g = G[t + p] ||= karvat(t, p), T = this.H.rp.model.getObjectByName('tukka'), vanha = T.geometry, R = this.R, root = this.H.root, ry = root.rotation.y, px = root.position.x;
-    this.kc ||= new THREE.PerspectiveCamera(20, 1, 0.05, 20); const C = this.kc, tausta = o === 'tukka', y = tausta ? 1.765 : 1.735, d = tausta ? 1.56 : 1.40;
+    const o = b.dataset.o, S = 128, G = this.karvaG ||= {}, t = o === 'tukka' ? b.dataset.id : U.tukka, p = o === 'parta' ? b.dataset.id : o === 'viikset' ? U.parta : 'ei', w = o === 'viikset' ? b.dataset.id : o === 'parta' ? U.viikset : 'ei', g = G[t + p + w] ||= karvat(t, p, w), T = this.H.rp.model.getObjectByName('tukka'), vanha = T.geometry, R = this.R, root = this.H.root, ry = root.rotation.y, px = root.position.x;
+    this.kc ||= new THREE.PerspectiveCamera(20, 1, 0.05, 20); const C = this.kc, tausta = o === 'tukka', v = o === 'viikset', y = tausta ? 1.765 : v ? 1.80 : 1.735, d = tausta ? 1.56 : v ? 0.85 : 1.40;
     T.geometry = g; asetaKetjut(T, g.userData.ketjut); this.karvat.lepo(g.userData.ketjut); root.rotation.y = !tausta ? 0.45 : t === 'sidottu' || t === 'palmikko' ? 2.15 : 0.9; root.position.x = 0; C.position.set(0, y + 0.05, d); C.lookAt(0, y, 0); R.setClearColor(0, 0); R.toneMappingExposure = 1.05;
     R.setViewport(0, 0, S, S); R.setScissor(0, 0, S, S); R.setScissorTest(true); R.clear(); R.render(this.scene, C);
     const c = b.firstElementChild; c.width = c.height = S; c.getContext('2d').drawImage(this.cv, 0, this.cv.height - S, S, S, 0, 0, S, S);

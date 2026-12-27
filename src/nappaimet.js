@@ -21,10 +21,10 @@ export const RYHMAT = [
     ['kayta', 'Poimi ja käytä', 'KeyE', ['KeyE']],
     ['vasenkasi', 'Syö tai ota vasempaan käteen', 'KeyF', ['KeyF'], 'Syö valitun ruoan. Muuten kilpi tai soihtu siirtyy vasempaan käteen.'],
     ['pudota', 'Pudota esine', 'KeyQ', ['KeyQ'], 'Repussa Shift ja tämä näppäin pudottavat koko pinon.'],
-    ['nuotio', 'Tee nuotio', 'KeyB', ['KeyB'], 'Vasara kädessä sama näppäin avaa rakennusvalikon.'],
     ['laulu', 'Laula', 'KeyT', ['KeyT'], 'Laulu toimii, kun Väinämöisen seita on herätetty.'],
   ]],
   ['Rakentaminen', [
+    ['palat', 'Rakennusvalikko', 'KeyB', ['KeyB'], 'Toimii, kun vasara on kädessä.'],
     ['kierra', 'Käännä palaa', 'KeyR', ['KeyR'], 'Myös hiiren rulla kääntää palaa.'],
     ['mitta', 'Vaihda palan pituus', 'Mitta', ['KeyV'], 'Vaihtaa 2 metrin ja 1 metrin version väliltä.'],
     ['pura', 'Pura pala', 'KeyX', ['KeyX'], 'Purkaa sen palan, johon katsot. Palaa ei tarvitse olla valittuna.'],

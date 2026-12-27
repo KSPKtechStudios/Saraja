@@ -961,3 +961,14 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
 539. "ja nyt uudistuksia: ensinnäkin, asetuksissa on pohjalla osia kehittäjätyökalut, josta ne saa toglattua päälle/pois. Tässä syynä se, ettei pelaajalla vahingossakaan mene rehellisessä savessa yhtäkkii vaan devtoolit päälle mikä olis kurjaa. Sitten, nappula devtooleille pysyy samana, mutta toi on tosi sekava nyt. Se vaatii oikeasti kunnon UIn sille, missä on niinku asetuksissa ni het kategorioiden perusteella kaikki nuo jutut, ja niissä on joissakin mukana ikoneita että helpompi spotata. Ja esim esineissä on lista & hakukenttä mistä hakea nimellä niitä, ja se esineiden visuaalinen kuva näkyy siinä. Tee ne super hyväks ne devtoolit ja mieti ne niin et niitä on oikeesti mukava käyttää ja et ne on helpot käytettävät etenki nyt kun testejä pitää olla."
 540. "uusi menumusiikki" (liitteenä Soolettava_Huru.mp3)
 541. "julksita" = julkaistaan 0.120.0 (seinäsoihtu, kattokruunu, kehittäjätyökalut ja valikkomusiikki)
+542. "nuotiota ei enää rakenneta B:stä, vaan pelkästään vasaralla. Hahmon kustomointia uusiksi; ihonvärit ovat aivan liian tummia tai valkosia. Viikset ehkä näyttää hieman omituisilta?"
+543. "ainakaa leveällä näytöllä toi teksti ei edelleenkää ole nurkassa" (kuvassa päävalikon "Maailmanpylväs"-teksti kaukana nurkasta)
+544. "ku menee pelissä menuun ja skrollaa ni menu ei skrollaannu vaan pelaaja zoomaa"
+545. "BUGI: ku rakentaa esim vaikka suolle pylväidenkin nokkaan talon ja koittaa laittaa kivilattialle nuotion, ni huutaa että "ei veteen""
+546. "ja voisko tehä nii että ku lattian laittaa nurmikolle ni se automaattisesti ottaisi pois ne heinät mitkä kasvaa sen lattian läpi?"
+547. "voisko ukon pää nyt olla ihan PIKKIRIKKISEN etukenossa ku juoksee, ku tällä hetkellä se kyl kahtoo jotenki ihan luonnottoman suoraan ylöspäi vaikka sprinttaa ku miuli"
+548. "kivilattialla / kiviosilla kävely" (liitteenä oxidvideos-footsteps-on-hard-floor-356919.mp3)
+549. "ja portaissa käveleminen on todella hölmön näköistä, kun toi ukko tärisee tollee ylösäin. Voisko noita portaita jotenki hidastaa, tai edes tehä niin et se vaikka harppoo sillee et astuu vaa joka toiselle rapulle?"
+550. "arkusta kyllä pitää päästä kans pois painamalla E (musita kans päivittää sit ylänurkkaan että sulje tab / E"
+551. "arkun äänet on muutenki aivan huonot ja bugissa, taisin antaa sillo aiemminkin tämän äänen juuri sulle mut käytä niitä sellaisina kuin ne on, olit muokannut ne jotenkin aivan pilale" (liitteenä main-door-opening-closing-38280_1.mp3)
+552. "lisää ongelmia. kivilattiat näyttää alapuolelta tältä, ja asioita (esim marjapuskat, arkku, työpoöytä) voi käyttää miltä korkeudelta vain, kunhan olet samalla kohdalla. ja btw haluan rakennusvalikkoon niille rakennettaville esineille sen 3d moden oletukseksi ( ei se mittakuvaikkuna vaan ne siellä katalogissa=" (kuvassa kivilattian alapinta venyneenä kuviona)

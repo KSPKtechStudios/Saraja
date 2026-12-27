@@ -1,5 +1,6 @@
 // Tiheä ruohikko pelaajan ympärillä: ristikkäisiä pikselitekstuurikortteja, jotka heiluvat tuulessa.
 // Ruoho rakennetaan 16 m laikkuina ja puretaan, kun pelaaja liikkuu kauemmas.
+import { sisaan } from './liitos.js';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { BIOME } from './terrain.js';
@@ -82,10 +83,14 @@ function makeCard() {
 
 const BARE = 1.15;   // nuotion paljas ympyrä (m)
 
+// Lattia peittää kohdan, jos ruoho ylettyisi siihen: laudan reunasta vähän yli, ja vain alle metrin korkeudella maasta (ohje 546)
+const KORSI = 1.1, REUNA = 0.3;
+const lattialla = (L, x, y, z) => L.some((b) => { if (y < b.y - KORSI) return false; const [u, v] = sisaan(b, x, z), A = b.ala; return u > A[0] - REUNA && u < A[1] + REUNA && v > A[2] - REUNA && v < A[3] + REUNA; });
+
 export class Grass {
   constructor(scene, world) {
     this.scene = scene; this.world = world;
-    this.patches = new Map();
+    this.patches = new Map(); this.lattiat = [];
     this.queue = [];
     this.radius = 46;
     this.last = null;
@@ -125,7 +130,7 @@ export class Grass {
         const nx = this.queue.shift();
         if (!nx) break;
         if (this.patches.has(nx[3])) continue;
-        this.job = { k: nx[3], g: this.gen(nx[1], nx[2]) };
+        this.job = { k: nx[3], cx: nx[1], cz: nx[2], g: this.gen(nx[1], nx[2]) };
       }
       const s = this.job.g.next();
       if (s.done) { this.patches.set(this.job.k, s.value); this.job = null; }
@@ -144,12 +149,20 @@ export class Grass {
   }
 
   // Uusi nuotio: jo kasvanut ruoho pois tulen alta ja ympäriltä
-  clearAt(x, z) {
+  clearAt(x, z) { this.poista((px, py, pz) => (px - x) ** 2 + (pz - z) ** 2 < BARE * BARE); }
+  // Lattiat muuttuivat (builds.js): uuden alta ruoho pois, puretun kohdalle se kasvaa takaisin
+  asetaLattiat(L) {
+    const vanhat = new Set(this.lattiat), uudet = new Set(L), lisaa = L.filter((b) => !vanhat.has(b)), pois = this.lattiat.filter((b) => !uudet.has(b)); this.lattiat = L; if (!lisaa.length && !pois.length) return;
+    for (const [k, p] of this.patches) if (pois.some((b) => Math.abs(b.x / PATCH - p.cx - 0.5) < 0.62 && Math.abs(b.z / PATCH - p.cz - 0.5) < 0.62)) { this.drop(p); this.patches.delete(k); this.last = null; }
+    if (lisaa.length) this.poista((x, y, z) => lattialla(lisaa, x, y, z));
+    if (this.job) this.job.g = this.gen(this.job.cx, this.job.cz);   // kesken oleva laikku alusta
+  }
+  poista(ehto) {
     const m = new THREE.Matrix4(), O = new THREE.Matrix4().makeScale(0, 0, 0);
     this.scene.traverse((o) => {
       if (!o.isInstancedMesh || (o.material !== this.mat && o.material !== this.fernMat && o.material !== this.cottonMat)) return;
       let hit = false;
-      for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, m); const e = m.elements; if ((e[12] - x) ** 2 + (e[14] - z) ** 2 < BARE * BARE) { o.setMatrixAt(i, O); hit = true; } }
+      for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, m); const e = m.elements; if (ehto(e[12], e[13], e[14])) { o.setMatrixAt(i, O); hit = true; } }
       if (hit) o.instanceMatrix.needsUpdate = true;
     });
   }
@@ -164,6 +177,7 @@ export class Grass {
     const pos = new THREE.Vector3(), scl = new THREE.Vector3(), col = new THREE.Color();
     const mouths = this.world.caves.mouths(cx, cz, PATCH);   // luolan suulla ei ruohoa
     const fires = (this.fires?.list || []).filter((f) => Math.abs(f.x / PATCH - cx - 0.5) < 1 && Math.abs(f.z / PATCH - cz - 0.5) < 1 && Math.abs(f.y - T.height(f.x, f.z)) < 1.5);
+    const lattiat = this.lattiat.filter((b) => Math.abs(b.x / PATCH - cx - 0.5) < 0.62 && Math.abs(b.z / PATCH - cz - 0.5) < 0.62);
     // risujen ja pikkukivien päällä ja ympärillä ruoho on vähän matalampaa, jotta ne näkee (ohjeet 458 ja 469)
     const maassa = this.world.nearbyItems((cx + 0.5) * PATCH, (cz + 0.5) * PATCH, PATCH * 0.75 + 2).filter((it) => POIMITTAVA.has(it.type));
     for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
@@ -172,6 +186,7 @@ export class Grass {
       const x = (gx + hash2(gx, gz, seed + 1)) * CELL, z = (gz + hash2(gx, gz, seed + 2)) * CELL;
       const h = T.height(x, z);
       if (fires.some((f) => (f.x - x) ** 2 + (f.z - z) ** 2 < BARE * BARE)) continue;   // nuotion ympärys on paljas
+      if (lattiat.length && lattialla(lattiat, x, h, z)) continue;
       if (h < -0.32 || (mouths.length && Caves.clear(mouths, x, z, -0.2))) continue;
       let b = T.biome(x, z, h);
       if (h < 0.25 && b !== BIOME.SUO) continue;               // suolla sara kasvaa myös matalasta vedestä (rimmet)

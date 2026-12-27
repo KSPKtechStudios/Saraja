@@ -254,7 +254,7 @@ export class InvUI {
     if (!this.open) return;
     this.layout(); this.keys.style.display = this.touch || this.page % 2 ? 'none' : '';
     if (!this.sulje.contains(this.napit)) this.sulje.append(this.napit);
-    const nappi = vihje('reppu'); if (this.napit._k !== nappi) { this.napit._k = nappi; this.napit.innerHTML = keyCap(nappi); }
+    const nappi = vihje('reppu'), toinen = this.chest || this.bench ? vihje('kayta') : '', avain = nappi + '/' + toinen; if (this.napit._k !== avain) { this.napit._k = avain; this.napit.innerHTML = keyCap(nappi) + (toinen && toinen !== nappi ? ' / ' + keyCap(toinen) : ''); }
     this.merkit();
     if (this.page === 0) this.renderBag(force);
     else if (this.page === 2) this.renderFinds();

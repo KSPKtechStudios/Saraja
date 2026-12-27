@@ -2,7 +2,7 @@
 // pakotus osoitteella ?mobiili=1 tai ?mobiili=0.
 //  - vasen puoli: virtuaalitatti ilmestyy sinne, mihin peukalo osuu (liikkuminen, analoginen nopeus)
 //  - oikea puoli: raahaus kääntää kameraa, kahden sormen nipistys zoomaa
-//  - painikkeet: isku, hyppy, toiminto (E), nuotio (B), syö (F), laulu (T), pudota (Q), juoksu ja hiipiminen (päälle/pois), tauko
+//  - painikkeet: isku, hyppy, toiminto (E), syö (F), laulu (T), pudota (Q), juoksu ja hiipiminen (päälle/pois), tauko
 
 import { A, onAsetus } from './asetukset.js';
 
@@ -13,7 +13,6 @@ const BUTTONS = [
   ['block', 'SUOJAA', 'Block', ''],   // pito = kädet kasvoille
   ['dodge', 'VÄISTÖ', 'Dodge', ''],
   ['use', 'E', 'KeyE', ''],
-  ['fire', 'NUOTIO', 'KeyB', ''],
   ['eat', 'VASEN', 'KeyF', ''],   // kilpi tai soihtu oikeasta kädestä vasempaan ja takaisin (ruoka syödään napauttamalla ruutua)
   ['song', 'LAULU', 'KeyT', ''],
   ['run', 'JUOKSU', 'ShiftLeft', 'toggle'],

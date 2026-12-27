@@ -2,6 +2,15 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
+## 2026-12-27 — Portaat, nuotio vasaralla, viikset ja korkeuden huomioiva käyttäminen (julkaisematta, ohjeet 542–552)
+- Portaat (`src/porraskavely.js`): fysiikka nousee askelma kerrallaan kuten ennen, mutta näkyvä vartalo ja kamera liukuvat kaltevuutta pitkin. Jalat lasketaan askelmille käänteiskinematiikalla: yksi askel on kaksi askelmaa (0,5 m). Kävely 45 % ja juoksu 36 % normaalista vauhdista. Pystysuunnan nykäys kahden ruudun välillä enintään 0,014 m. Askelääni tulee, kun jalka osuu askelmalle.
+- Nuotio: B:n pikarakennus poistui. Vesitarkistus katsoo palan omaa korkeutta eikä maanpintaa. Luolassa vasaralla voi tehdä vain nuotion; jos edessä on seinä, paikka haetaan viereltä.
+- Käyttäminen: kohde saa olla enintään 1,7–1,8 m jalkoja ylempänä ja 1,4–1,5 m alempana (`ulottuu`, `Builds.kaytettavat`). Kiven ja kannon hakkaaminen katsoo niiden yläpintaa (`tasalla`), koneet ennallaan.
+- Ruoho: `Grass.asetaLattiat` poistaa lattian alle jäävät tupsut ja kasvattaa ne takaisin, kun lattia puretaan. Yli metrin korkeudella oleva lattia ei vaikuta.
+- Arkun ääni: `assets/audio/arkku.mp3` on käyttäjän tiedosto sellaisenaan, ja peli soittaa siitä avauksen ja sulkemisen. Vanha `arkku.wav` oli koottu suodatetuista ja hidastetuista paloista, joissa hiljaista narinaa oli vahvistettu yli kymmenkertaiseksi; se jäi kansioon käyttämättömänä. Kansi putoaa 0,28 s:ssa, jotta se osuu paukahdukseen.
+- Kivilattian alapinta käytti kapeaa syrjäkaistaletta venytettynä. Nyt siinä ovat samat kivet kuin päällä.
+- Viikset, parta ja iho: `src/hiukset.js`, `src/ulkonako.js`. Vanhoihin tallennuksiin, joissa on parta, tulevat tuuheat viikset.
+
 ## 2026-12-27 — Uusi valikkomusiikki (v0.120.0, ohje 540)
 - `assets/audio/valikko_musiikki.mp3` on nyt käyttäjän kappale Soolettava Huru (3.15, tehty Sunolla). Pakattu samaan laatuun kuin edellinen (96 kbit/s), koska dist-tiedoston 32 Mt:n raja on lähellä. Voimakkuutta laskettiin 2,5 dB, jotta se soi suunnilleen yhtä lujaa kuin edellinen (-16,8 ja -16,3 LUFS). Kansikuva ja tunnistetiedot poistettiin. Edellinen kappale on git-historiassa.
 

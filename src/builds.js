@@ -432,6 +432,7 @@ export class BuildSystem {
     return top;
   }
 
+  askelmia(b) { return BP[b.id].cols.length; }
   // Palan pinta askelääniä varten: 'lattia', 'portaat', 'hirsi' (muu puu) tai 'kivi'
   pintalaji(b) { return kivea(b.id) ? 'kivi' : b.id.startsWith('portaat') ? 'portaat' : LATTIAT.has(b.id) ? 'lattia' : 'hirsi'; }
 
@@ -622,7 +623,7 @@ export class BuildSystem {
   // Paikka on varattu vain, jos siinä on jo samanlainen pala: lattia lattian, seinä seinän tai arkku arkun kohdalla. Muuten palat saavat
   // mennä toistensa sisään (ohje 453).
   occupied(id, S) {
-    if (id === 'nuotio') return this.g.campfires.list.some((f) => Math.hypot(f.x - S.x, f.z - S.z) < 1.1) ? { id: 'nuotio' } : null;
+    if (id === 'nuotio') return this.g.campfires.list.some((f) => Math.hypot(f.x - S.x, f.z - S.z) < 1.1 && Math.abs(f.y - S.y) < 1.5) ? { id: 'nuotio' } : null;
     if (TULET[id]?.kiinni) { const r = TULET[id].kiinni === 'katto' ? 0.9 : 0.25; return this.list.find((b) => b.id === id && Math.hypot(b.x - S.x, b.y - S.y, b.z - S.z) < r) || null; }
     if (KONEET[id]?.kiinnike) return this.list.find((b) => kiinnike(b.id) && Math.hypot(b.x - S.x, b.y - S.y, b.z - S.z) < 0.1) || null;
     const laji = lajiOf(id), raja = laji === 'item' ? 0.6 : 0.9;
@@ -926,7 +927,7 @@ export class BuildSystem {
     this.t += dt; this.koneet.tick(dt); this.soihdut(dt);
     for (const a of this.anims) { a.t += dt; const u = Math.min(1, a.t / 0.2), k = 1 + 2.2 * Math.pow(u - 1, 3) + 1.2 * Math.pow(u - 1, 2); a.b.obj.scale.setScalar(0.86 + 0.14 * k); }
     this.anims = this.anims.filter((a) => a.t < 0.2 || (a.b.obj.scale.setScalar(1), false));
-    if (this.sovittu !== this.list || this.sovittuja !== this.list.length) { this.sovittu = this.list; this.sovittuja = this.list.length; this.sovita(); }
+    if (this.sovittu !== this.list || this.sovittuja !== this.list.length) { this.sovittu = this.list; this.sovittuja = this.list.length; this.sovita(); this.g.grass?.asetaLattiat(this.list.filter((b) => LATTIAT.has(b.id) && (b.ala ||= BP[b.id].cols.reduce((a, c) => [Math.min(a[0], c[0]), Math.max(a[1], c[3]), Math.min(a[2], c[2]), Math.max(a[3], c[5])], [9, -9, 9, -9])))); }
     for (const b of this.ovet) {
       b.kaanto = Math.max(0, Math.min(1, b.kaanto + (b.open ? dt : -dt) / 0.55)); if (b.kaanto || b.lehti) this.asetaOvi(b);
       b.tila = b.kaanto ? 1 : Math.max(0, b.tila - dt / 0.35); if (b.open ? b.kaanto === 1 : !b.tila) this.ovet.delete(b);   // tila: collide
@@ -935,7 +936,7 @@ export class BuildSystem {
     const auki = this.g.invOpen ? this.g.ui.invui?.chest : null;
     if (auki) this.kannet.add(auki);
     for (const b of this.kannet) {
-      const k = b.obj.userData.kansi; b.kansi = Math.max(0, Math.min(1, (b.kansi || 0) + (b === auki ? dt / 0.45 : -dt / 0.35)));
+      const k = b.obj.userData.kansi; b.kansi = Math.max(0, Math.min(1, (b.kansi || 0) + (b === auki ? dt / 0.45 : -dt / 0.28)));
       if (k) k.rotation.x = -1.2 * (b === auki ? 1 - (1 - b.kansi) ** 3 : b.kansi * (2 - b.kansi));
       if (!b.kansi && b !== auki) this.kannet.delete(b);
     }
@@ -964,7 +965,9 @@ export class BuildSystem {
     this.asetusnapit(inp);
     if (id === 'koysi') { this.hideGhost(); this.koneet.vedaKoytta(inp); if (inp.consume('Korjaa')) this.repairAimed(); return true; }
     this.koneet.peru();
-    const A = this.aim(BP[id].kind !== 'item'), S = A && this.snap(id, A);
+    const luola = this.g.world.caves.inside;   // luolaan voi tehdä vain nuotion, ja se menee lattialle pelaajan eteen
+    if (luola && id !== 'nuotio') { this.hideGhost(); this.showHud({ id, msg: 'Luolaan voi rakentaa vain nuotion', bad: true }); return true; }
+    const A = luola ? { b: null } : this.aim(BP[id].kind !== 'item'), S = luola ? this.luolaPaikka(luola) : A && this.snap(id, A);
     if (!S) { this.hideGhost(); this.showHud({ id, msg: A && KONEET[id]?.kiinnike ? 'Kiinnitä seinään, pylvääseen tai orteen' : A && TULET[id]?.kiinni ? KIINNI[TULET[id].kiinni] : 'Liian kaukana', bad: true }); if (inp.consume('KeyX')) this.removeAimed(); if (inp.consume('Korjaa')) this.repairAimed(); return true; }
     id = S.id = this.oikeaMuoto(id, S, A);
     if (this.ghostId !== id) {
@@ -972,8 +975,8 @@ export class BuildSystem {
       this.ghost.traverse((m) => { if (m.isMesh) { m.castShadow = false; m.receiveShadow = false; m.renderOrder = 5; } });
       this.ghost.position.set(S.x, S.y, S.z);
     }
-    const affordable = this.canAfford(id), occ = this.occupied(id, S), este = this.este(id, S), st = this.stabAt(id, S);
-    const water = id !== 'nuotio' ? false : this.T.height(S.x, S.z) < 0.3;
+    const affordable = this.canAfford(id), occ = this.occupied(id, S), este = luola ? null : this.este(id, S), st = this.stabAt(id, S);
+    const water = id !== 'nuotio' || luola ? false : S.y < 0.3;   // tulisijan oma korkeus: pylväiden päällä oleva lattia kelpaa veden yllä
     const maa = LATTIAT.has(id) && this.maa(id, S) > S.y + 0.42;
     const ok = affordable && !occ && !este && st > 0.001 && !water && !maa;
     this.asettele(id, this.ghost, S.x, S.y, S.z); if (S.tapa != null) asetaTapa(this.ghost, S.tapa); if (S.ketju) asetaKetju(this.ghost, S.ketju); if (id === 'ovi') this.sovitaOvi(this.ghost, S); else if (AINE[id] === 'kivi') this.kavenna(this.ghost, id, this.kehys(S));
@@ -1002,18 +1005,26 @@ export class BuildSystem {
   // Vasara ilman valittua palaa: katseen kohdalla oleva pala punertaa, ja sen voi purkaa tai korjata
   vainVasara(inp) {
     this.hideGhost(); this.koneet.peru(); this.asetusnapit(inp);
-    const b = this.aim()?.b || null; this.purku = b;
+    const b = this.g.world.caves.inside ? null : this.aim()?.b || null; this.purku = b;
     this.showHud({ purku: b });
     if (inp.consume('KeyX')) this.removeAimed(); if (inp.consume('Korjaa')) this.repairAimed();
     return false;
   }
 
+  // Luolassa kauimmainen kohta (enintään 2,2 m) katseen suunnassa, jossa tulisija mahtuu seinien väliin
+  luolaPaikka(c) {
+    const p = this.g.player.pos, d = this.g.camera.getWorldDirection(new THREE.Vector3()), l = Math.hypot(d.x, d.z) || 1;
+    // ensin katseen suuntaan; jos edessä on seinä, lähimpään suuntaan, jossa lattiaa on
+    for (const a of [0, 0.4, -0.4, 0.8, -0.8, 1.3, -1.3, 1.9, -1.9]) for (let r = 2.2; r >= 1.2; r -= 0.2) { const u = Math.atan2(d.x / l, d.z / l) + a, x = p.x + Math.sin(u) * r, z = p.z + Math.cos(u) * r; if ((c.sample(x, z)?.t ?? -1) > 0.8) return { x, y: this.g.world.ground.height(x, z), z, rot: 0 }; }
+    return null;
+  }
+
   // Vasara osui: pala paikalleen, aineet repusta. Ehdot tarkistetaan uudelleen, koska tilanne on voinut muuttua iskun aikana.
   commit(id, S) {
     if (!this.canAfford(id) || this.occupied(id, S) || this.stabAt(id, S) <= 0.001) return;
-    const este = this.este(id, S); if (este) { this.g.ui.toast(ESTEET[este], 'bad'); return; }   // joku ehti tielle lyönnin aikana
+    const luola = this.g.world.caves.inside, este = luola ? null : this.este(id, S); if (este) { this.g.ui.toast(ESTEET[este], 'bad'); return; }   // joku ehti tielle lyönnin aikana
     for (const [k, n] of Object.entries(PIECES.find((p) => p.id === id).cost)) this.g.inv.kuluta(k, n);
-    if (id === 'nuotio') { this.g.campfires.add(S.x, S.z); this.g.respawn = { x: S.x, z: S.z }; this.g.sfx.fire(); }
+    if (id === 'nuotio') { const lattialla = !luola && S.y > this.T.height(S.x, S.z) + 0.05, f = lattialla ? this.g.campfires.add(S.x, S.z, S.y) : this.g.campfires.add(S.x, S.z); this.g.respawn = luola || lattialla ? { x: S.x, z: S.z, y: f.y } : { x: S.x, z: S.z }; this.g.sfx.fire(); this.g.ui.toast('Nuotio syttyi. Palaa yhden yön. Jos kuolet, heräät tästä.', 'good'); }
     else { const b = this.add(id, S.x, S.y, S.z, S.rot); if (S.tapa) this.koneet.lisatty(b, { tapa: S.tapa }); if (S.ketju) this.ripusta(b, S.ketju); if (kivea(id)) this.g.sfx.stone(); else this.g.sfx.vasara(); }
     this.g.particles.emit(S.x, S.y + 0.3, S.z, 14, 0xc9a26b, { speed: 2.2, up: 1.6 });
     this.g.ui.inv(this.g.inv); this.g.save();
@@ -1099,7 +1110,7 @@ export class BuildSystem {
   // E: ovi auki/kiinni, makuulava herätyspaikaksi, työpöytä (valmistus) ja kirstu (säilytys)
   // Käytettävät palat lähistöllä. Kohteen valitsee main.findFocus katseen ja etäisyyden mukaan.
   kaytettavat(x, y, z) {
-    return this.near(x, z, 2).filter((b) => (b.id === 'kattokruunu' ? b.y > y + 1 && b.y - kruununMatka(b.ketju) - y < 4 : Math.abs(b.y - y) < 3) && (['ovi', 'vuode', 'arkku', 'tyopenkki'].includes(b.id) || TULET[b.id] && this.soihtuTeko(b) || this.koneet.kaytettava(b)));
+    return this.near(x, z, 2).filter((b) => (b.id === 'kattokruunu' ? b.y > y + 1 && b.y - kruununMatka(b.ketju) - y < 4 : this.koneet.kaytettava(b) ? Math.abs(b.y - y) < 3 : b.y - y < (TULET[b.id] ? 2.4 : 1.7) && y - b.y < 1.4) && (['ovi', 'vuode', 'arkku', 'tyopenkki'].includes(b.id) || TULET[b.id] && this.soihtuTeko(b) || this.koneet.kaytettava(b)));
   }
   use(b) {
     if (b.kone) { this.koneet.use(b); return; }
