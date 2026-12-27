@@ -69,13 +69,13 @@ export const WEAPONS = {
   kivipuukko: { dmg: 13, paino: 13, reach: 2.0, suoja: 0.8, chop: 1, mine: 1, t: 0.48, st: 7, tree: 0.01, huti: 0.35 },
   kivikirves: { dmg: 26, paino: 32, reach: 2.4, suoja: 0.72, chop: 2, mine: 1, t: 0.98, huti: 0.6, st: 17, tier: 1, axe: true },
   nuija: { dmg: 24, paino: 44, reach: 2.4, suoja: 0.68, chop: 1, mine: 1, t: 0.68, st: 14, tree: 0.08, huti: 0.55 },   // nopea taisteluase: st = iskun kestävyys (oletus 18)
-  // puumiekka: parry = ajoitetun torjunnan aika (s, muilla 0,25, player.js PARRY_T)
-  puumiekka: { dmg: 21, paino: 24, reach: 2.7, suoja: 0.62, chop: 1, mine: 1, t: 0.54, st: 10, tree: 0.01, huti: 0.42, parry: 0.36 },
+  // puumiekka: parry = ajoitetun torjunnan aika (s, muilla 0,17, player.js PARRY_T; tiukennettu ohjeessa 536)
+  puumiekka: { dmg: 21, paino: 24, reach: 2.7, suoja: 0.62, chop: 1, mine: 1, t: 0.54, st: 10, tree: 0.01, huti: 0.42, parry: 0.24 },
   // puukilpi: työntö paljain käsin (push = kuinka paljon kauemmas kohde lentää);
   // suojaSt = torjutun iskun kestävyys (muilla 10, player.js SUOJA_ST)
-  puukilpi: { dmg: 8, paino: 40, reach: 2.2, chop: 1, mine: 1, t: 0.58, st: 13, tree: 0.01, huti: 0.4, push: 2.4, suoja: 0.08, suojaSt: 9, parry: 0.34 },
+  puukilpi: { dmg: 8, paino: 40, reach: 2.2, chop: 1, mine: 1, t: 0.58, st: 13, tree: 0.01, huti: 0.4, push: 2.4, suoja: 0.08, suojaSt: 9, parry: 0.22 },
   // hirvensarvikilpi: raskas ja hidas; piikit = vahinko lyöjälle, kun isku osuu kilpeen; sivu = kuinka sivulta kilpi vielä peittää
-  sarvikilpi: { dmg: 14, paino: 46, reach: 2.3, chop: 1, mine: 1, t: 0.8, st: 17, tree: 0.02, huti: 0.55, push: 1.5, suoja: 0.1, suojaSt: 11, parry: 0.28, piikit: 10, sivu: -0.35 },
+  sarvikilpi: { dmg: 14, paino: 46, reach: 2.3, chop: 1, mine: 1, t: 0.8, st: 17, tree: 0.02, huti: 0.55, push: 1.5, suoja: 0.1, suojaSt: 11, parry: 0.18, piikit: 10, sivu: -0.35 },
   // dig = maan työkalu: isku maahan ei ole huti
   kivilapio: { dmg: 14, paino: 26, reach: 2.6, suoja: 0.72, chop: 1, mine: 1, t: 0.86, huti: 0.6, st: 12, tree: 0.02, dig: true },
   kivikuokka: { dmg: 18, paino: 28, reach: 2.5, suoja: 0.75, chop: 1, mine: 1, t: 0.88, huti: 0.6, st: 14, tree: 0.03, dig: true },

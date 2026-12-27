@@ -160,19 +160,20 @@ export class Sfx {
     this.puraLinnut();
   }
 
-  setRain(level) {
+  setRain(level, sisalla = false) {   // sisalla: katto vaimentaa ja pyöristää sateen (ohje 535)
     if (!this.ctx || !this.ympV) return;
     if (!this.sade) { if (level < 0.02) return; this.aloitaSade(); }
     const T = this.ctx.currentTime; if (T < this.sadeT) return; this.sadeT = T + 0.2;
+    this.sadeS.frequency.setTargetAtTime(sisalla ? 1500 : 18000, T, 0.25);
     const liuku = (a, b) => { const t = Math.min(1, Math.max(0, (level - a) / (b - a))); return t * t * (3 - 2 * t) * Math.PI / 2; }, a = liuku(0.25, 0.55), b = liuku(0.7, 0.98);
     const v = Math.min(1, level / 0.08) * 10 ** ((17 * level - 21) / 20);   // noin -43 dB tihkulla, -35 dB sateella ja -28 dB myrskyssä
     [Math.cos(a), Math.sin(a) * Math.cos(b), Math.sin(b)].forEach((k, i) => this.sade[i].gain.setTargetAtTime(k * v, T, 0.8));
   }
   // Kolme nauhaa soi yhtä aikaa: tihku, sade ja rankkasade. Voimakkuus liu'uttaa niiden välillä (ohje 463).
   aloitaSade() {
-    this.sadeT = 0;
+    this.sadeT = 0; this.sadeS = this.ctx.createBiquadFilter(); this.sadeS.type = 'lowpass'; this.sadeS.frequency.value = 18000; this.sadeS.connect(this.ympV);
     this.sade = [sadeTihkuMp3, sadeMp3, sadeRankkaMp3].map((bin) => {
-      const g = this.ctx.createGain(); g.gain.value = 0; g.connect(this.ympV);
+      const g = this.ctx.createGain(); g.gain.value = 0; g.connect(this.sadeS);
       this.ctx.decodeAudioData(bin.buffer.slice(bin.byteOffset, bin.byteOffset + bin.byteLength)).then((B) => {
         const s = this.ctx.createBufferSource(); s.buffer = B; s.loop = true; s.loopStart = 0.25; s.loopEnd = 20.25; s.connect(g); s.start(0, 0.25 + Math.random() * 19);
       }).catch(() => null);

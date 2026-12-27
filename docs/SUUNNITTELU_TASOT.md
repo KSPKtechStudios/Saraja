@@ -19,7 +19,7 @@ raaka-aineen saaminen vaatii edellisen tason työkaluilla tehtyä työtä, ei pe
 | 1 | puu, kivi, tuohi, luu, nahka | kivipuukko | nylkeminen, nopea lyhyt ase |
 | 1 | | kivikirves | pienet puut |
 | 1 | | nuija | nopea taisteluase |
-| 1 | | puumiekka | helpoin oikea-aikainen torjunta (0,36 s), kevyt sarja; heikompi kuin nuija |
+| 1 | | puumiekka | helpoin oikea-aikainen torjunta (0,24 s), kevyt sarja; heikompi kuin nuija |
 | 1 | | puukilpi | torjuu lähes kaiken vasemmalla kädellä, työntö |
 | 1 | | hirvensarvikilpi | raskas tornikilpi, sarvet satuttavat lyöjää |
 | 1 | | kivilapio | maan kaivaminen (toiminto tulee myöhemmin) |
@@ -52,7 +52,7 @@ raaka-aineen saaminen vaatii edellisen tason työkaluilla tehtyä työtä, ei pe
 | puukilpi | 8 | 1,3/s | 2,2 m | 92 % | Tönäisy ×2,4 |
 | hirvensarvikilpi | 14 | 1,0/s | 2,3 m | 90 % | Sarvet vastassa +10: lyöjä saa sarvista, kun torjut |
 
-- Kilpien ero: puukilpi on kevyt (torjuttu isku vie kestävyyttä 7) ja työntää kauas. Hirvensarvikilpi on raskas (11), peittää myös kyljen, ja ajoitettuun torjuntaan on vähemmän aikaa (0,2 s).
+- Kilpien ero: puukilpi on kevyt (torjuttu isku vie kestävyyttä 7) ja työntää kauas. Hirvensarvikilpi on raskas (11), peittää myös kyljen, ja ajoitettuun torjuntaan on vähemmän aikaa (0,18 s, puukilvellä 0,22 s).
 
 ## Työkalujen speksit ja valtit (ohje 335)
 - **[PÄÄTETTY]** Taistelumittarit ja taisteluvaltit ovat vain aseilla. Työkaluilla on tehokkuus, työtahti ja kestävyys sekä oma valtti, joka auttaa työssä (`src/tyokalut.js`).
@@ -433,7 +433,7 @@ Kuu on kalevalainen tulkinta: kultainen tai hopeinen, "kumottava" elävä kiekko
 - **Ei horjahdusta:** puuhun tai kiveen osuessa, kaatuneen eläimen kohdalla, eikä kirveellä, sarvihakulla tai nyrkillä, kun ketään ei ole 10 metrin sisällä. Puunhakkuu ei siis kärsi.
 - **Muutettu vaiheessa 3:** täysi horjahdusmittari katkaisee vihollisen iskun (`src/horjahdus.js`).
 - **Viholliset lyövät läpi (ohje 326):** iskut eivät horjauta hiittä, sutta eivätkä maahista eivätkä keskeytä niiden omaa lyöntiä. Osuma näkyy välähdyksenä, lukuna ja pienenä tönäisynä. Vain oikea-aikainen torjunta horjauttaa.
-- **Oikea-aikainen torjunta:** suoja nostettu enintään 0,25 s ennen osumaa: ei vahinkoa eikä kestävyyden menetystä, hiisi sekaisin 1,7 s, susi 1,3 s, maahinen reilun sekunnin. Suojan on pitänyt olla alhaalla 0,45 s, joten näpyttely ei auta. Pohjassa pidetty suoja toimii kuten ennen.
+- **Oikea-aikainen torjunta:** suoja nostettu enintään 0,17 s ennen osumaa (puukilpi 0,22, sarvikilpi 0,18, puumiekka 0,24; tiukennettu ohjeessa 536): ei vahinkoa eikä kestävyyden menetystä, hiisi sekaisin 1,7 s, susi 1,3 s, maahinen reilun sekunnin. Suojan on pitänyt olla alhaalla 0,7 s, joten näpyttely ei auta. Pohjassa pidetty suoja toimii kuten ennen.
 - **Väistö:** suoja + välilyönti, 15 kestävyyttä, 2 m liikesuuntaan (muuten taaksepäin), katse kääntyy lähimpään viholliseen. Isku menee ohi ensimmäiset 0,3 s. Horjahduksesta ja lyönnistä pääsee väistämään, paitsi juuri ennen osumaa (ohje 423).
 - **Kesto:** hiisi 120 (ennen 60), susi 84, maahinen 82, hirvi 165, peura 82 (nostettu ohjeessa 333, kun aseiden vahinko yhtenäistyi). Jänis ja linnut ennallaan, jotta pienriista kaatuu yhdestä osumasta. Auringon poltto ja nuoli tekevät hiiteen enemmän vahinkoa samassa suhteessa, joten ne eivät heikentyneet paljon.
 
@@ -636,3 +636,8 @@ Nukkuessa on 7 sekuntia pimeää, jonka aikana nurkassa pyörii hannunvaakuna. S
 - Tukka, parta ja pää ovat erillisiä malleja samassa luurangossa. Uusi malli lisätään `hiukset.js`:n tai `parrat.js`:n `MALLIT`-listaan ja `ulkonako.js`:n valintoihin; näkymä piirtää pikkukuvan itse.
 - Sama rakenne sopii myöhemmin vaatteille (oma verkko samaan luurankoon).
 - **Vaatteet (ohjeet 524-526):** jokainen kappale on oma esineensä: hattu, takki, housut ja saappaat. Nahasta ei puhuta kypäränä. Takki on aina hihallinen. Tuohesta tehdään hattu ja virsut. Ulkoasu (527): kerroksia, ei yhtä pintaa. Hillitty mokka alla, tumma nahka päällä, turkista reunoissa, leveä vyö ja siteitä. **[PÄÄTETTY 528]** Turkisasu (turkislakki, turkistakki, mokkahousut, turkissaappaat) kuuluu myöhempään peliin ja on tallessa koodissa. Alkupelin nahka-asu on karumpi ja suojaa vähemmän. Turkisasun taso, reseptit ja mahdollinen susiturkis ovat auki.
+
+## Maasoihtu (ohje 535)
+- Kaluste, joka seisoo kolmella jalalla maassa tai lattialla. Pystytetään sammuneena, ja tuli kannetaan siihen palavalla käsisoihdulla.
+- Palaa ilman polttoainetta. Tavallinen sade pienentää liekkiä, ja vain myrsky taivasalla sammuttaa sen, joten katon alla se palaa aina.
+- Sammunut käsisoihtu syttyy maasoihdusta. Maasoihtu ei suojaa hiisiltä eikä lämmitä niin kuin nuotio.

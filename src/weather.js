@@ -28,7 +28,8 @@ class Rain {
     scene.add(this.lines);
   }
 
-  update(dt, cam, amount, light, wind) {
+  // katto: rakennusten katot ruuduittain (builds.sadekatto); pisara katoaa katon korkeudella
+  update(dt, cam, amount, light, wind, katto = null) {
     this.lines.visible = amount > 0.02;
     if (!this.lines.visible) return;
     const count = Math.floor(this.n * Math.min(1, amount));
@@ -44,6 +45,10 @@ class Rain {
       const x = cam.x + ((((this.drops[j] - cam.x + 25) % 50) + 50) % 50) - 25;
       const z = cam.z + ((((this.drops[j + 2] - cam.z + 25) % 50) + 50) % 50) - 25;
       const y = cam.y + this.drops[j + 1] - 12;
+      if (katto) {
+        const a = Math.floor((x - katto.x0) / katto.D), b = Math.floor((z - katto.z0) / katto.D);
+        if (a >= 0 && b >= 0 && a < katto.N && b < katto.N && y < katto.H[b * katto.N + a]) { this.pos[k + 1] = this.pos[k + 4] = -9999; continue; }
+      }
       const len = 0.55 + amount * 0.3;
       this.pos[k] = x; this.pos[k + 1] = y; this.pos[k + 2] = z;
       this.pos[k + 3] = x - wx * 0.035; this.pos[k + 4] = y + len; this.pos[k + 5] = z - wz * 0.035;
@@ -76,7 +81,7 @@ export class Weather {
     return 'selkea';
   }
 
-  update(dt, sky, cam, wind) {
+  update(dt, sky, cam, wind, katto) {
     if (this.mode === 'auto') {
       this.timer -= dt;
       if (this.timer <= 0) { this.target = this.pickAuto(sky); this.timer = 150 + Math.random() * 260; this.kuuro = 0.25 + Math.random() * 0.45; this.kuuroT = 0; }
@@ -87,6 +92,6 @@ export class Weather {
     const k = Math.min(1, dt / (this.mode === 'auto' ? 25 : 2.5));
     for (const key of ['fog', 'mist', 'cloud', 'wind', 'gust', 'rain']) this.cur[key] += ((key === 'rain' && this.mode === 'auto' && this.target === 'sade' ? this.voima : tgt[key]) - this.cur[key]) * k;
     const light = (1 - sky.night) * (1 - this.cur.cloud * 0.4);
-    this.rain.update(dt, cam, this.cur.rain, light, wind);
+    this.rain.update(dt, cam, this.cur.rain, light, wind, katto);
   }
 }

@@ -3,10 +3,15 @@
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
 ## [Julkaisematon]
+### Lisätty
+- **Maasoihtu:** maahan tai lattialle pystytettävä soihtu. Tuli kannetaan siihen palavalla käsisoihdulla, ja se palaa, kunnes myrsky sammuttaa sen. Katon alla se ei sammu.
 ### Muutettu
 - **Tukka ja parta** heiluvat jäykemmin ja asettuvat nopeammin.
 - Suon taivaanranta ei enää väreile.
+- **Ajoitettu torjunta** vaatii tarkemman ajoituksen, eikä napin hakkaaminen enää auta.
+- Sade kuuluu katon alla vaimeampana.
 ### Korjattu
+- **Sade** ei tule enää katon läpi sisälle.
 - **Rakentaminen:** pylväs ulottuu epätasaisessa maastossa maahan asti ja kantaa täydellä teholla. Ennen se saattoi jäädä vähän ilmaan, jolloin orsi tai seinä ei saanut tukea.
 
 ## [0.118.0] — 2026-12-27

@@ -926,9 +926,7 @@ class Game {
       if (left > 0) { o.n = left; this.ui.toast('Reppu on täynnä.', 'bad'); } else this.drops.remove(o);
     } else if (focus.kind === 'relight') {
       // sammunut soihtu sytytetään nuotiosta
-      const s = this.inv.slots[this.ui.sel];
-      if (this.ui.selectedItem() === 'sammunutsoihtu') { s.k = 'soihtu'; this.inv.changed(); this.ui.inv(this.inv); this.sfx.fire(); }
-      if (this.player.left === 'sammunutsoihtu') { this.setLeft('soihtu'); this.sfx.fire(); }
+      this.sytytaSoihtu();
     } else if (focus.kind === 'cook') {
       const raw = this.cookable(), [out, dur] = COOKS[raw];
       this.inv.remove(raw, 1);
@@ -1089,6 +1087,10 @@ class Game {
   leftSlot() {
     const k = this.player?.left, S = this.inv.slots; if (!k) return -1;
     const i = S.findIndex((s, j) => s?.k === k && j !== this.ui.sel); return i >= 0 ? i : S[this.ui.sel]?.k === k ? this.ui.sel : -1;
+  }
+  sytytaSoihtu() {   // sammunut soihtu saa tulen nuotiosta tai maasoihdusta
+    if (this.ui.selectedItem() === 'sammunutsoihtu') { this.inv.slots[this.ui.sel].k = 'soihtu'; this.inv.changed(); this.ui.inv(this.inv); this.sfx.fire(); }
+    if (this.player.left === 'sammunutsoihtu') { this.setLeft('soihtu'); this.sfx.fire(); }
   }
   setLeft(k) { const i = this.leftSlot(); if (i >= 0) { this.inv.slots[i].k = this.player.left = k; this.inv.changed(); this.ui.inv(this.inv); } }   // soihtu syttyi tai sammui
   torchLit() { return this.ui.selectedItem() === 'soihtu' || this.player.torchL === 'soihtu'; }
@@ -1288,7 +1290,7 @@ class Game {
     if (nylj) { const n = Math.round(this.nylky.progress * 100); prompt = `${nylj.bird ? 'Kynitään' : 'Nyljetään'}: ${nylj.o.S ? nylj.o.S.name.toLowerCase() : 'jänis'}<i class="pbar" style="--p:${n}%"></i>`; }
     else if (focus?.kind === 'seita') prompt = focus.target.awake ? `${E_} Kuuntele: ${focus.target.god.name}` : `${E_} Herätä seita: <span style="color:${hex(focus.target.god.color)}">${focus.target.god.name}</span>`;
     else if (focus?.kind === 'pick') prompt = `${E_} Poimi ${{ lakka: 'lakat', mustikka: 'mustikat', vadelma: 'vadelmat', sieni: 'sienet', risu: 'risu', kelorisu: 'risu', pikkukivi: 'kivi', irtokivi: 'kivi' }[focus.target.type] || 'esine'}`;
-    else if (focus?.kind === 'build') prompt = `${E_} ${this.builds.label(focus.target)}`;
+    else if (focus?.kind === 'build') prompt = `${this.builds.vainTieto(focus.target) ? '' : `${E_} `}${this.builds.label(focus.target)}`;
     else if (focus?.kind === 'carcass' && !this.inv.count('kivipuukko')) prompt = `${focus.target.S?.bird ? 'Kynimiseen' : 'Nylkemiseen'} tarvitaan kivipuukko`;
     else if (focus?.kind === 'carcass') prompt = `${E_} ${focus.target.S?.bird ? 'Kyni' : 'Nylje'}: ${focus.target.S ? focus.target.S.name.toLowerCase() : 'jänis'}`;
     else if (focus?.kind === 'drop') { const o = focus.target; prompt = `${E_} Poimi: ${itemInfo(o).name.toLowerCase()}${o.n > 1 ? ` (${o.n})` : ''}`; }
@@ -1595,9 +1597,9 @@ class Game {
     const nk = NAKYVYYS[AS.nakyvyys] / 5;
     this.sky.fogMul = this.dev.fogMul * (nk < 1 ? Math.pow(nk, -1.5) : Math.pow(nk, -0.5));   // lyhyemmällä näkyvyydellä sumu peittää maiseman reunan
     this.sky.update(seis ? 0 : dt * this.dev.timeScale, this.player.pos, this.camera);
-    this.weather.update(seis ? 0 : dt, this.sky, this.camera.position, windState.value);
+    this.weather.update(seis ? 0 : dt, this.sky, this.camera.position, windState.value, this.builds?.sadekatto(this.camera.position.x, this.camera.position.z));
     if (cave.k > 0.6 && this.weather.rain) this.weather.rain.lines.visible = false;
-    this.sfx.setRain(this.weather.cur.rain * (1 - cave.k));
+    { const c = this.camera.position; this.sfx.setRain(this.weather.cur.rain * (1 - cave.k), !!this.builds?.roofed(c.x, c.y - 0.6, c.z)); }
     if (!this.valikossa) this.avaus.update(dt);
     this.lintuaanet.update(seis ? 0 : dt, this.biome, 1 - this.sky.night, this.weather.cur.rain, (1 - cave.k) * (1 - this.hiisi.dread));
     this.dev.update(dt);

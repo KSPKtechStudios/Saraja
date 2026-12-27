@@ -26,7 +26,7 @@ import { nytkayta, horjuAika } from './horjahdus.js';
 // PALUU = palautuksen vauhti, kun osuman jälkeen suojataan tai väistetään; TORJUNTA_ST = torjunnan antama kestävyys
 const JONO = 0.35, PERU_T = 0.5, PALUU = 2.2, TORJUNTA_ST = 28;
 const SUOJA_ST = 10, LOYSA_ST = 12, LOYSA = [0.55, 0.92];   // torjutun iskun hinta, väsyneen suojan raja ja sen läpi tuleva osuus [kilpi, muu]
-const PARRY_T = 0.25, PARRY_GAP = 0.45, DODGE_T = 0.44, DODGE_SAFE = 0.3, DODGE_ST = 13, DODGE_V = 7.4;
+const PARRY_T = 0.17, PARRY_GAP = 0.7, DODGE_T = 0.44, DODGE_SAFE = 0.3, DODGE_ST = 13, DODGE_V = 7.4;
 const ss01 = (x) => { const t = Math.min(1, Math.max(0, x)); return t * t * (3 - 2 * t); };
 const SWING_ST = 18, PUNCH_ST = 9;   // kestävyyden hinta: kirveen huitaisu raskas, nyrkkilyönti kohtalainen
 

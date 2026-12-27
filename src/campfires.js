@@ -150,13 +150,16 @@ export class Campfires {
     this.smoke.setStirrer(ppos);
     this.smoke.update(dt);
     this.sparks.update(dt);
-    const sorted = [...this.lit, ...(this.extra || [])].sort((a, b) => Math.hypot(a.x - px, a.z - pz) - Math.hypot(b.x - px, b.z - pz));
-    this.lights.forEach((l, i) => {
-      const f = sorted[i];
-      if (!f) { l.intensity = 0; return; }
+    // Neljä lähintä tulta valaisee. Valo pysyy tulessaan, ja vaihtuessaan se himmenee ja syttyy uudessa paikassa, ettei mikään välähdä.
+    const omat = new Set(this.lights.map((l) => l.f)), et = (f) => Math.hypot(f.x - px, f.z - pz) - (omat.has(f) ? 1.5 : 0);
+    const lahi = [...this.lit, ...(this.extra || []), ...(this.soihdut || [])].map((f) => [et(f), f]).sort((a, b) => a[0] - b[0]).slice(0, this.lights.length).map((q) => q[1]), jono = lahi.filter((f) => !omat.has(f));
+    this.lights.forEach((l) => {
+      const mukana = l.f && lahi.includes(l.f); l.v = dt ? Math.max(0, Math.min(1, (l.v || 0) + (mukana ? dt : -dt) / 0.35)) : mukana ? 1 : 0;
+      if (!mukana && !l.v) l.f = jono.shift() || null;
+      const f = l.f; if (!f) { l.intensity = 0; return; }
       l.position.set(f.x + w.x * w.z * 0.3, f.y + 1.3, f.z + w.y * w.z * 0.3);
       if (f.K) { const dx = px - f.x, dz = pz - f.z, d = Math.hypot(dx, dz) || 1, q = Math.min(1, d * 0.5); l.position.set(f.x + dx / d * q, f.y + 0.7 + f.K.y * 0.5, f.z + dz / d * q); }   // palava olento: valo pelaajan puolella, jotta kylki näkyy
-      l.intensity = (f.K ? f.k * Math.min(1, 0.25 + f.K.h) : f.k ?? 1) * (7 + night * 14) * (0.85 + Math.sin(this.t * 11 + f.seed) * 0.1 + Math.sin(this.t * 17 + f.seed) * 0.05);
+      l.intensity = l.v * (f.K ? f.k * Math.min(1, 0.25 + f.K.h) : f.k ?? 1) * (7 + night * 14) * (0.85 + Math.sin(this.t * 11 + f.seed) * 0.1 + Math.sin(this.t * 17 + f.seed) * 0.05);
     });
   }
 }

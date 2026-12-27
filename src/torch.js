@@ -23,7 +23,7 @@ const PAL = {
   p: [[110, 56, 14], [168, 96, 24], [214, 146, 46], [246, 200, 104]],                            // pihka
 };
 
-function torchTexture() {
+export function torchTexture() {
   return canvasTex(64, 64, (g) => {
     const img = g.createImageData(64, 64);
     const put = (x, y, c) => { const i = (y * 64 + x) * 4; img.data[i] = c[0]; img.data[i + 1] = c[1]; img.data[i + 2] = c[2]; img.data[i + 3] = 255; };

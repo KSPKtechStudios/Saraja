@@ -24,6 +24,8 @@ import { makeKiveys, asetaKiveys } from './kiveys.js';
 import { makeSeina, asetaSeina } from './hirsiseina.js';
 import { makePuuseina, asetaPuuseina } from './puuseina.js';
 import { makeKatto, asetaKatto } from './katto.js';
+import { makeMaasoihtu, maasoihdunLiekki, LIEKKI_Y } from './maasoihtu.js';
+import { windState } from './materials.js';
 import { makeMuuri, asetaMuuri } from './kivimuuri.js';
 import { makeAkkuna, makeHirsiakkuna, makeKiviakkuna, makeKarmi, makeOvilehti, karmiGeo, lehtiGeo, KARMI, makePaaty } from './seinaosat.js';
 import { makeLaveri } from './laveri.js';
@@ -133,6 +135,7 @@ export const BP = {
   tyopenkki: { kind: 'item', make: () => makeWorkbench(),
     cols: [[-0.8, 0, -0.35, 0.8, 0.92, 0.35]] },
   arkku: { kind: 'item', make: () => makeChest(), cols: [[-0.5, 0, -0.3, 0.5, 0.64, 0.3]] },
+  maasoihtu: { kind: 'item', make: () => [makeMaasoihtu()], cols: [[-0.1, 0, -0.1, 0.1, 1.7, 0.1]] },
   vuode: { kind: 'item', make: makeLaveri, cols: [[-1, 0, -0.5, 1, 0.45, 0.5]] },
   aita: { kind: 'wall', make: () => makeAita(), cols: [[-1, 0, -0.06, 1, 1, 0.06]] },
   // koneet (koneet.js). Portin lehti on viimeinen laatikko: se nousee portin mukana.
@@ -166,6 +169,7 @@ LYHYET.honkaseina = { make: () => [makeSeina(1)], cols: vaaka(0.15, 2) };
 for (const p of PIECES) if (p.lyhyt) { BP[p.id] = { ...BP[p.lyhyt], ...LYHYET[p.lyhyt], lyhyt: true }; STRUCTURAL.add(p.id); }
 
 export const ORRET = new Set(['palkki', 'palkki1', 'honkaorsi', 'honkaorsi1']), LATTIAT = new Set(['lattia', 'lattia1', 'kivilattia', 'kivilattia1']);
+export const SUOJAT = new Set(['katto', 'harja', ...LATTIAT]);   // sade ei pääse läpi
 export const LAPPEET = new Set(['katto', 'harja']), PAADYT = new Set(['paaty', 'harjapaaty']);
 // seinien aine: akkuna tehdään viereisen seinän aineesta, ja oven karmi on seinän syvyinen
 export const AINE = { seina: 'lauta', seina1: 'lauta', matala: 'lauta', ikkuna: 'lauta', honkaseina: 'hirsi', honkaseina1: 'hirsi', honkaikkuna: 'hirsi', kiviseina: 'kivi', kiviseina1: 'kivi', kiviikkuna: 'kivi' };
@@ -267,6 +271,7 @@ export class BuildSystem {
     if (id === 'arkku') b.items = new Array(CHEST_N).fill(null);
     if (onKone(id)) this.koneet.lisatty(b);
     if (!onKone(id)) b.boxes = this.boxesOf(b); else { b.boxes = this.boxesOf(b); this.koneet.asento(b); } if (obj.userData.hinge) { b.kaanto = open ? 1 : 0; this.asetaOvi(b); }
+    if (id === 'maasoihtu' && open) this.sytyta(b, false);
     this.list.push(b); this.dirty = true; this.suojat = null; b.pv = this.pv; b.sade = this.sade;
     if (pop) { obj.scale.setScalar(0.86); this.anims.push({ b, t: 0 }); }
     return b;
@@ -464,7 +469,7 @@ export class BuildSystem {
   // onko piste palan k alla tai päällä (katot ja lattiat)
   kohdalla(k, x, z, vara = 0.15) { const [u, v] = sisaan(k, x, z); return Math.max(Math.abs(u), Math.abs(v)) < puolikas(k.id) + vara; }
   // Onko pään päällä katto tai ylemmän kerroksen lattia (sade ei pääse läpi)
-  roofed(x, y, z) { return this.near(x, z, 0).some((b) => ['katto', 'harja', 'lattia', 'kivilattia', 'lattia1', 'kivilattia1'].includes(b.id) && b.y > y + 0.8 && this.kohdalla(b, x, z)); }
+  roofed(x, y, z) { return this.near(x, z, 0).some((b) => SUOJAT.has(b.id) && b.y > y + 0.8 && this.kohdalla(b, x, z)); }
 
   // ---------- tähtäys ----------
   // kauas: katse osuu liian kauas tai taivaalle, mutta seinä voi silti mennä kehikon aukkoon matkan varrella (vain: true)
@@ -822,9 +827,50 @@ export class BuildSystem {
     }
   }
 
+  // ---------- maasoihtu (ohje 535): tuli kannetaan siihen käsisoihdulla. Se ei kulu, ja vain myrsky taivasalla sammuttaa sen ----------
+  sytyta(b, uusi = true) {
+    b.open = true; b.myrskyT = 0; b.liekki ||= maasoihdunLiekki(); if (!b.liekki.parent) b.obj.add(b.liekki);
+    b.liekki.visible = true; b.voima = uusi ? 0.05 : 1; b.valo ||= { x: b.x, y: b.y + LIEKKI_Y - 1, z: b.z, k: 1, seed: (b.x * 3.7 + b.z * 1.9) % 40 };
+  }
+  sammuta(b) { b.open = false; if (b.liekki) b.liekki.visible = false; }
+  soihdut(dt) {
+    const C = this.g.campfires, W = this.g.weather?.cur.rain || 0, P = this.g.player?.pos, w = windState.value, valot = [];
+    for (const b of this.list) {
+      if (b.id !== 'maasoihtu' || !b.open) continue;
+      const suojassa = W > 0.05 && this.suojassa(b);
+      // kova sade painaa liekkiä pienemmäksi; myrskyssä kukin sammuu omalla hetkellään
+      if (W > 0.88 && !suojassa) { b.myrskyT += dt; if (b.myrskyT > 12 + Math.abs(b.x * 7.3 + b.z * 3.1) % 14) { this.sammuta(b); for (let i = 0; i < 8; i++) C?.puff(b.x, b.y + LIEKKI_Y + Math.random() * 0.3, b.z, 'steam'); if (P && Math.hypot(P.x - b.x, P.z - b.z) < 25) this.g.sfx.hiss(); this.g.save?.(); continue; } } else b.myrskyT = 0;
+      b.voima += ((suojassa ? 1 : 1 - 0.4 * W) - b.voima) * Math.min(1, dt * 2.5);
+      b.liekki.scale.setScalar(b.voima); b.valo.k = 0.75 * b.voima; valot.push(b.valo);
+      if (!C || !P || Math.hypot(P.x - b.x, P.z - b.z) > 40) continue;
+      if (Math.random() < dt * 1.6) C.sparks.emit(b.x, b.y + LIEKKI_Y + 0.25, b.z, 1, Math.random() < 0.5 ? 0xffc060 : 0xff7a24, { speed: 0.3, up: 1.5, grav: 0.3, life: 0.6 + Math.random() * 0.5, spread: 0.05, glow: 1, vel: [w.x * w.z * 2.2, 0, w.y * w.z * 2.2] });
+      if (Math.random() < dt * 5) C.puff(b.x, b.y + LIEKKI_Y + 0.6, b.z, 'torch');
+    }
+    if (C) C.soihdut = valot;
+  }
+  // Mitä maasoihdulle voi tehdä: 'sytyta' (kädessä palava soihtu), 'ota' (kädessä sammunut soihtu), 'tieto' (sammunut, tulta ei ole) tai null
+  soihtuTeko(b) {
+    const sammunut = this.g.ui.selectedItem?.() === 'sammunutsoihtu' || this.g.player.left === 'sammunutsoihtu';
+    return b.open ? (sammunut ? 'ota' : null) : this.g.torchLit() ? 'sytyta' : 'tieto';
+  }
+  vainTieto(b) { return b.id === 'maasoihtu' && this.soihtuTeko(b) === 'tieto'; }
+
+  // Sadekatto: korkein katto tai välipohja ruuduittain, jotta pisarat eivät putoa sisään (weather.js Rain). Palauttaa null, jos kattoja ei ole.
+  sadekatto(x, z, R = 26, D = 0.5) {
+    const N = R * 2 / D, K = this.katot ||= { H: new Float32Array(N * N), N, D }, x0 = Math.floor(x / D) * D - R, z0 = Math.floor(z / D) * D - R;
+    if (K.lista === this.list && K.n === this.list.length && K.x0 === x0 && K.z0 === z0) return K.on ? K : null;
+    K.lista = this.list; K.n = this.list.length; K.x0 = x0; K.z0 = z0; if (K.on !== false) K.H.fill(-1e9); K.on = false;
+    for (const b of this.list) {
+      if (!SUOJAT.has(b.id) || Math.abs(b.x - x) > R + 2 || Math.abs(b.z - z) > R + 2) continue;
+      const top = b.y + (b.id === 'katto' ? 1.25 : b.id === 'harja' ? 0.7 : 0.2), i0 = Math.floor((b.x - 1.6 - x0) / D), j0 = Math.floor((b.z - 1.6 - z0) / D); K.on = true;
+      for (let j = Math.max(0, j0); j < Math.min(N, j0 + 8); j++) for (let i = Math.max(0, i0); i < Math.min(N, i0 + 8); i++) if (top > K.H[j * N + i] && this.kohdalla(b, x0 + (i + 0.5) * D, z0 + (j + 0.5) * D, 0.27)) K.H[j * N + i] = top;
+    }
+    return K.on ? K : null;
+  }
+
   // ---------- animaatiot: asetus (pieni ponnahdus) ja romahdus (putoaa, kiertyy ja katoaa pölypilveen) ----------
   tick(dt) {
-    this.t += dt; this.koneet.tick(dt);
+    this.t += dt; this.koneet.tick(dt); this.soihdut(dt);
     for (const a of this.anims) { a.t += dt; const u = Math.min(1, a.t / 0.2), k = 1 + 2.2 * Math.pow(u - 1, 3) + 1.2 * Math.pow(u - 1, 2); a.b.obj.scale.setScalar(0.86 + 0.14 * k); }
     this.anims = this.anims.filter((a) => a.t < 0.2 || (a.b.obj.scale.setScalar(1), false));
     if (this.sovittu !== this.list || this.sovittuja !== this.list.length) { this.sovittu = this.list; this.sovittuja = this.list.length; this.sovita(); }
@@ -959,7 +1005,7 @@ export class BuildSystem {
   }
 
   // kiinnike, jonka alta seinä purettiin: putoaa, ja aineet tulevat takaisin
-  irtoaa(b) { this.list = this.list.filter((q) => q !== b); this.dirty = true; this.falling.push({ b, t: 0.3, vy: 0, spin: 1, tilt: 1, purettu: true }); for (const [k, n] of Object.entries(PIECES.find((p) => p.id === b.id).cost)) this.g.gain(k, n); }
+  irtoaa(b) { if (b.id === 'maasoihtu') this.sammuta(b); this.list = this.list.filter((q) => q !== b); this.dirty = true; this.falling.push({ b, t: 0.3, vy: 0, spin: 1, tilt: 1, purettu: true }); for (const [k, n] of Object.entries(PIECES.find((p) => p.id === b.id).cost)) this.g.gain(k, n); }
   hinta(b) { const [k, n] = korjausHinta(b); return `${n} ${(ITEMS[k]?.name || k).toLowerCase()}`; }
   removeAimed() {
     const A = this.aim();
@@ -984,6 +1030,7 @@ export class BuildSystem {
     }
     if (b.kivia) this.g.gain('kivi', b.kivia);
     this.list = this.list.filter((q) => q !== b); this.dirty = true; this.suojat = null;
+    if (b.id === 'maasoihtu') this.sammuta(b);
     this.falling.push({ b, t: 0.5, vy: -1, spin: 0, tilt: 0.6, purettu: true });   // purettu pala kaatuu lyhyesti ja hajoaa
     const pc = PIECES.find((p) => p.id === b.id);
     for (const [k, n] of Object.entries(pc?.cost || {})) if (palautus(b, k, n)) this.g.gain(k, palautus(b, k, n));
@@ -999,11 +1046,14 @@ export class BuildSystem {
   // E: ovi auki/kiinni, makuulava herätyspaikaksi, työpöytä (valmistus) ja kirstu (säilytys)
   // Käytettävät palat lähistöllä. Kohteen valitsee main.findFocus katseen ja etäisyyden mukaan.
   kaytettavat(x, y, z) {
-    return this.near(x, z, 2).filter((b) => Math.abs(b.y - y) < 3 && (['ovi', 'vuode', 'arkku', 'tyopenkki'].includes(b.id) || this.koneet.kaytettava(b)));
+    return this.near(x, z, 2).filter((b) => Math.abs(b.y - y) < 3 && (['ovi', 'vuode', 'arkku', 'tyopenkki'].includes(b.id) || b.id === 'maasoihtu' && this.soihtuTeko(b) || this.koneet.kaytettava(b)));
   }
   use(b) {
     if (b.kone) { this.koneet.use(b); return; }
-    if (b.id === 'ovi') {
+    if (b.id === 'maasoihtu') {
+      const t = this.soihtuTeko(b); if (t === 'ota') this.g.sytytaSoihtu(); if (t !== 'sytyta') return;
+      this.sytyta(b); this.g.sfx.fire(); this.g.campfires.sparks.emit(b.x, b.y + LIEKKI_Y, b.z, 12, 0xffa040, { speed: 0.7, up: 1.8, grav: 0.3, life: 0.8, spread: 0.12 }); this.g.save();
+    } else if (b.id === 'ovi') {
       b.open = !b.open; this.ovet.add(b);
       if (!b.kaanto) { const [ux, uz] = suunta(b.rot), p = this.g.player.pos; b.sisaan = (p.z - b.z) * ux - (p.x - b.x) * uz > 0; }   // avaajasta poispäin
       this.g.sfx.ovi(b.open, (1 - b.kaanto) * 0.55); this.g.save();
@@ -1011,7 +1061,7 @@ export class BuildSystem {
     else if (b.id === 'tyopenkki') this.g.openBench(b);
     else if (b.id === 'arkku') this.g.openChest(b);
   }
-  label(b) { return b.kone ? this.koneet.label(b) : b.id === 'ovi' ? (b.open ? 'Sulje ovi' : 'Avaa ovi') : b.id === 'vuode' ? (this.g.uni.vasynyt ? 'Nuku aamuun' : 'Aseta herätyspaikka') : b.id === 'arkku' ? 'Avaa arkku' : 'Käytä työpöytää'; }
+  label(b) { return b.id === 'maasoihtu' ? { sytyta: 'Sytytä maasoihtu', ota: 'Sytytä soihtu maasoihdusta', tieto: 'Maasoihtu ei pala. Tuli tuodaan palavalla soihdulla' }[this.soihtuTeko(b)] || '' : b.kone ? this.koneet.label(b) : b.id === 'ovi' ? (b.open ? 'Sulje ovi' : 'Avaa ovi') : b.id === 'vuode' ? (this.g.uni.vasynyt ? 'Nuku aamuun' : 'Aseta herätyspaikka') : b.id === 'arkku' ? 'Avaa arkku' : 'Käytä työpöytää'; }
 }
 
 // säde vs. akselinsuuntainen laatikko: { t, n } tai null
