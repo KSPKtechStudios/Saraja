@@ -931,3 +931,5 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
 511. "päivitä ja sitten voimme mietiskellä seitakivia"
 512. "kuulostaa hyvältä sillee, annas vielä kuitenkin muutama erilainen vaihtoehto"
 513. "ehkä se valkoinen poro olisi hyvä, ja jotakin "ilmestyksiä" että vois joskus tietyssä vaiheessa peliä (kun on ekaa kertaa spotannut valkoisen poron?) ni näkyä niiden seitojen näkyjä et esim aamu-usvassa merellä voi näyttäytyä ahti kaukaisuudessa, ukonilmalla ukko voi lentää taivaalla yms. miltä kuulsotais"
+514. "joo, toteuta toi. toi on tosi hyvä ku se tekee pelaajalle sellasen et se vihjaa sille että jotakin erikoista on tossa systeemissä. Vielä viimeinen kysymysmerkki, et miten sitte noi seidat tehään siten että sit niitä kaikkia ei saa heti pelin alussa? et olisko vaikka niin, ett joillekin seidoille on jotakin kriteerejä et ne voi ilmestyä, esimerkiksi että joku bossi päihitetty tai jokin toiminto tehty?"
+515. "vois se jotenki olla m,ystinen et vaikka hohtaa hieman tms"

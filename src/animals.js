@@ -21,6 +21,7 @@ import { hash2 } from './noise.js';
 import { windState } from './materials.js';
 import { buildLegRig, animateIK } from './gait.js';
 import { initLife, makeSprig, calm, planLife, bodyPose, headPose, stopAct, updateShakes, hitReact } from './eleet.js';
+import { teeValkoporo, lisaaHohto, hohda } from './valkoporo.js';
 import hirviGlb from '../assets/models/hirvi.glb';
 import peuraGlb from '../assets/models/peura.glb';
 
@@ -56,10 +57,14 @@ export const SPECIES = {
   },
 };
 
+// valkoinen poro: peuran runko ja liike, oma pinta, harja ja sarvet (valkoporo.js). Ei kuulu tavallisiin laumoihin.
+SPECIES.valkoporo = { ...SPECIES.peura, name: 'Valkoinen poro', glb: null, pohja: 'peura', herd: [1, 1], scale: [1.16, 1.16], antler: 1 };
+
 const models = {};
 export async function loadAnimalModels() {
   const loader = new GLTFLoader();
   for (const [k, S] of Object.entries(SPECIES)) {
+    if (S.pohja) { const scene = SkeletonUtils.clone(models[S.pohja].scene); models[k] = { scene, ...teeValkoporo(scene) }; continue; }
     const b = S.glb;
     const g = await loader.parseAsync(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength), '');
     let map = null;
@@ -84,7 +89,7 @@ function makeAnimal(kind) {
   let antlers = null;
   root.traverse((o) => {
     if (!o.isMesh) return;
-    o.material = M.mat; o.castShadow = true; o.receiveShadow = false; o.frustumCulled = false;
+    o.material = o.name === 'harja' ? M.harjaMat : M.mat; o.castShadow = true; o.receiveShadow = false; o.frustumCulled = false;
     if (/antler/i.test(o.name) || /antler/i.test(o.parent?.name || '')) antlers = o;
   });
   const group = new THREE.Group(), inner = new THREE.Group();
@@ -97,7 +102,8 @@ function makeAnimal(kind) {
     B[o.name] = { b: o, q0: o.quaternion.clone(), ax: X.clone().applyQuaternion(iq), ay: Y.clone().applyQuaternion(iq), az: Z.clone().applyQuaternion(iq), p0: o.position.clone(), w0: o.getWorldPosition(new THREE.Vector3()) };
   });
   const rig = buildLegRig(B, LEGS, SPECIES[kind].ik.tip);
-  return { group, inner, root, B, antlers, rig, sprig: makeSprig(B.head.b, kind) };
+  const hohto = M.hohtaa ? lisaaHohto(group, M) : null;
+  return { group, inner, root, B, antlers, rig, hohto, sprig: makeSprig(B.head.b, kind) };
 }
 
 // luun kierto lepoasennosta: ax = mallin sivuakselin ympäri (+ = eteen/alas tai jalka taakse), ay = pystyakselin ympäri
@@ -114,6 +120,9 @@ export class AnimalManager {
     this.list = []; this.spawnT = 1; this.herdId = 0; this.wind = windState;
     this.shakes = new Map();                                   // heiluvat puskat ja puut (eleet.js)
   }
+
+  // Valkoisen poron pinnat valmistuvat jo latauksessa, jotta ensikohtaaminen ei nykäise peliä (main.js lammitys)
+  lammitin() { return makeAnimal('valkoporo').group; }
 
   clear() {
     for (const a of this.list) this.scene.remove(a.group);
@@ -551,6 +560,7 @@ export class AnimalManager {
 
   // jalat IK:lla (gait.js): sorkat pysyvät maassa, runko keinuu ja pää nyökkää askelten tahdissa; eleet eleet.js:stä
   animate(a, dt) {
+    if (a.hohto) hohda(a.hohto, dt, this.game?.sky?.night ?? 0);
     bodyPose(a, dt, this);
     const gi = animateIK(a, dt, this.T, rot);
     headPose(a, dt, this, gi.w, gi);

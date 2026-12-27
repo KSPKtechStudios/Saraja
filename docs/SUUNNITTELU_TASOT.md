@@ -612,11 +612,18 @@ Kuu on kalevalainen tulkinta: kultainen tai hopeinen, "kumottava" elävä kiekko
 **Muut vaihtoehdot:** porotokka oman seidan hoidettavana; lovi (matka eläimen hahmossa); pelkkä harvinainen luola ilman poroa.
 
 **Käyttäjän valinta (ohje 513): valkoinen poro ja ilmestykset.** Kun pelaaja on nähnyt valkoisen poron ensimmäisen kerran, haltijat alkavat joskus näyttäytyä kaukana.
-**Ehdotus ilmestyksiksi (ei vielä hyväksytty yksityiskohdiltaan):**
+**Ehdotus ilmestyksiksi (hyväksytty, ohje 514):**
 - Ahti: aamu-usvassa kaukana merellä, vajoaa veteen. Ukko: ukonilmalla pilvien takana, näkyy salaman välähdyksessä. Tapio: hämärässä metsänrajassa, luullaan ensin puuksi. Mielikki: yöttömän yön tai aamun niityllä eläinten keskellä. Väinämöinen: tyynellä järvellä tai suolla revontulten aikaan, kantele kuuluu ennen kuin hahmo näkyy.
 - Harvinaisia ja lyhyitä. Ei ilmoitusta, merkkiä eikä ääntä, joka paljastaa ne. Haihtuvat, kun lähestyy. Pelaaja voi jäädä epävarmaksi näkemästään.
 - Ilmestys näkyy oman seidan suunnassa, joten se on samalla vihje. Seidan herättyä sama haltija voi näyttäytyä lähempänä.
 - Ehdotus: nukkuva seita ei hehku; punamultamaalaus riimujen tilalle; voimat muuttavat pelaamista eivätkä vain lukuja.
+
+**Milloin kukin seita voi herätä (ohje 514, EHDOTUS):** haltija alkaa näyttäytyä vasta, kun sen ehto täyttyy, ja poro johdattaa vain sille seidalle, joka on vuorossa. Ennen sitä kivi on pelkkä kivi. Pomo voi avata tien, mutta voima tulee aina seidalta. Peli ei näytä ehtoja listana. Seitojen välissä kuluu vähintään muutama päivä.
+1. Tapio: valkoinen poro nähty ja muutama yö selvitty.
+2. Mielikki: eläimen auttaminen, esimerkiksi suden ajaman vasan pelastaminen.
+3. Ahti: Näkki päihitetty (malli `nakki_haltija.glb` on jo jemmassa).
+4. Ukko: ukonilma koettu tunturin laella, parempi kirves tehty.
+5. Väinämöinen: muut neljä hereillä ja oma kantele tehty. Tämän jälkeen Louhi.
 
 ## Unet (ohje 492, MYÖHEMMIN)
 Nukkuessa on 7 sekuntia pimeää, jonka aikana nurkassa pyörii hannunvaakuna. Siihen voi myöhemmin tulla unia: esimerkiksi vilaus valkoisesta porosta ja suunnasta, josta sen löytää.

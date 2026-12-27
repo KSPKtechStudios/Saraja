@@ -2,6 +2,10 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
+## [Julkaisematon]
+### Lisätty
+- Valkoisen poron malli. Peliin se ei vielä ilmesty itsestään, mutta kehittäjätyökaluilla sen voi kutsua.
+
 ## [0.116.1] — 2026-12-26
 ### Lisätty
 - **Hahmo-näkymä:** kuusi tukkaa ja viisi partaa. Pääosin ne ovat pitkiä, ja lyhyet on leikattu puukolla.

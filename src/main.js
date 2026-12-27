@@ -296,7 +296,7 @@ class Game {
     // Soihdun valo ja liekki ovat mukana alusta asti: valojen määrän muutos kesken pelin kääntäisi kaikki varjostimet uudelleen (ohje 479)
     if (!this.torchLight) this.torchLight = new THREE.PointLight(0xffa24a, 0, 20, 1.3);
     this.scene.add(this.torchLight);
-    this.lammitys = { m: makeTorch(true), n: 4 }; this.lammitys.m.add((this.kaato ||= new Puunkaato(this)).lammitin()); this.lammitys.m.traverse((o) => { o.frustumCulled = false; }); this.lammitys.m.scale.setScalar(1e-4); this.scene.add(this.lammitys.m);
+    this.lammitys = { m: makeTorch(true), n: 4 }; this.lammitys.m.add((this.kaato ||= new Puunkaato(this)).lammitin()); this.lammitys.m.add(this.animals.lammitin()); this.lammitys.m.traverse((o) => { o.frustumCulled = false; }); this.lammitys.m.scale.setScalar(1e-4); this.scene.add(this.lammitys.m);
     this.campfires.grass = this.grass; this.grass.fires = this.campfires;
     this.inv = new Inventory();
     if (this.invOpen) this.toggleInventory(false);

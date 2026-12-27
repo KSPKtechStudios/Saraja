@@ -2,6 +2,11 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
+## 2026-12-27 — Valkoisen poron malli (julkaisematta, ohje 514)
+- `src/valkoporo.js`: peuran runko, luuranko ja liike. Pinta maalataan ladattaessa kolmio kerrallaan mallin paikan mukaan, joten uutta mallitiedostoa ei tarvita. Kaulan harja on oma verkko samassa luurangossa, ja sarvet on suurennettu 1,35-kertaisiksi. Kylmä hohto (ohje 515) on vahvin sarvien kärjissä ja voimistuu pimeässä. Ympärillä on usvakehä ja 26 leijuvaa valohiukkasta. Oikeaa valoa ei ole.
+- `SPECIES.valkoporo` ei kuulu laumoihin (`laji()` ei arvo sitä). Kutsu: F2, "Kutsu valkoinen poro".
+- Huomattu: `peura.glb`:n mitat eivät vastaa `make_animals.py`:n solmuja (turpa z 0,69, ei 1,12). Mitat pitää lukea mallista.
+
 ## 2026-12-26 — Tukan ja parran liike, taimet (v0.116.1, ohje 509 ja 510)
 - **Tukan ja parran liike** (`src/karvat.js`): suortuvat seuraavat 1-5 ketjua, joiden luut ovat pään lapsia. Lepomuoto oikaistaan maata kohti, kun pää kallistuu. Latva poikkeaa lepopaikastaan enintään 55 % ketjun pituudesta, joten tukka ei nouse vaakaan. Vartalo on jana rinnasta kaulaan ja pää pallo. Laskenta vie noin 0,02 ms ruudulta. Lyhyillä malleilla ketjuja ei ole.
 - **Taimet**: `kaatuu('taimi')` on nyt epätosi, joten taimi katoaa viimeisestä iskusta ja saalis menee reppuun. Nuoret ja isot puut kaatuvat kuten ennen.

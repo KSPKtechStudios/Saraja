@@ -46,6 +46,7 @@ const LIFE = {
     act: { maa: 3.6, kuopii: 1.4, marehdi: 1.3, katso: 1.9, kuuntele: 0.8, haista: 0.6, ravista: 0.4, kylki: 0.6, rapsuttaa: 0.7, polje: 0.3, lepaa: 0.5 },
   },
 };
+LIFE.valkoporo = LIFE.peura;
 const lateral = (N, u) => (u > N.uHi ? N.r[1] - (u - N.uHi) * 0.45 : lerp(N.r[0], N.r[1], clamp(u / N.uMid, 0, 1)));
 
 function mouthAt(p, out, N) {
