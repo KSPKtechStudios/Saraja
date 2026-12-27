@@ -2,7 +2,7 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
-## [Julkaisematon]
+## [0.117.0] — 2026-12-27
 ### Lisätty
 - **Valkoinen poro:** hohtava poro, joka näyttäytyy ensimmäisen kerran toisen ja viidennen päivän tienoilla hämärässä. Sitä ei voi satuttaa.
 - **Ilmestykset:** kun poro on nähty, Ahti voi kohota aamulla vedestä ja Ukko näkyä myrskyn pilvissä salamoiden välähtäessä.
