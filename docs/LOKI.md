@@ -2,6 +2,9 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
+## 2026-12-27 — Uusi valikkomusiikki (julkaisematta, ohje 540)
+- `assets/audio/valikko_musiikki.mp3` on nyt käyttäjän kappale Soolettava Huru (3.15, tehty Sunolla). Pakattu samaan laatuun kuin edellinen (96 kbit/s), koska dist-tiedoston 32 Mt:n raja on lähellä. Voimakkuutta laskettiin 2,5 dB, jotta se soi suunnilleen yhtä lujaa kuin edellinen (-16,8 ja -16,3 LUFS). Kansikuva ja tunnistetiedot poistettiin. Edellinen kappale on git-historiassa.
+
 ## 2026-12-27 — Kehittäjätyökalujen uusi näkymä (julkaisematta, ohje 539)
 - Asetus `kehittaja` (oletuksena pois) Peli-välilehden alareunassa. Ilman sitä § ja F2 eivät tee mitään. Kun asetus kytketään pois, `DevTools.nollaa` poistaa kaikki tehosteet ja laskee lentävän hahmon maahan.
 - `src/devtyokalut.js`: kaikki työkalut tauluna (kytkin, liuku, valinta, laatta, kenttä). Uusi työkalu tarvitsee vain rivin tähän: näkymä, haku ja "Päällä nyt" -luettelo löytävät sen itse. `src/devkuvat.js`: 12 x 12 pikselin kuvakkeet maskeina. `src/devtools.js`: näkymä.
