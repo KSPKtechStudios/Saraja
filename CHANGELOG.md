@@ -2,7 +2,7 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
-## [Julkaisematon]
+## [0.120.0] — 2026-12-27
 ### Lisätty
 - **Seinäsoihtu ja kattokruunu:** taotusta raudasta tehdyt valaisimet. Soihtu kiinnittyy seinään tai pylvääseen, kruunu ripustetaan orren, välipohjan tai katon alle. Rautaa ei vielä löydy mistään, joten ne pysyvät tuntemattomina.
 - **Kehittäjätyökalut** saivat valinnat, joilla kaikki reseptit ja rakennuspalat aukeavat ja joilla rakennetaan ja valmistetaan ilman aineita.
