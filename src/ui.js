@@ -76,8 +76,9 @@ export class UI {
   // pikavalikko = repun paikat 0–7
   inv(inv) {
     const p = this.g.player; if (p?.left && !inv.count(p.left)) p.left = null;   // vasemman käden esine annettiin pois tai putosi
-    const ls = this.g.leftSlot?.() ?? -1;
-    const items = inv.slots.slice(0, HOTBAR_N).map((s, i) => (s ? { key: vkey(s), count: s.n, on: i === ls } : null));
+    for (const o in p?.puku || {}) if (p.puku[o] && !inv.count(p.puku[o])) p.puku[o] = null;   // samoin vaate
+    const ls = this.g.leftSlot?.() ?? -1, pp = this.g.pukuPaikat?.() || [];
+    const items = inv.slots.slice(0, HOTBAR_N).map((s, i) => (s ? { key: vkey(s), count: s.n, on: i === ls || pp.includes(i) } : null));
     this.hud.hotbarUpdate(items, this.sel);
     if (this.invui.open) this.invui.render();
   }

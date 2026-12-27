@@ -8,6 +8,7 @@
 // Siirtely: napsautus valitsee esineen (ponnahtaa ja välkkyy) ja toinen napsautus vie sen ruutuun (tyhjään siirtyy,
 // samaan pinoutuu, muuten vaihtaa paikkaa). Painike pohjassa raahaaminen siirtää vetämällä. Shift+napsautus on
 // pikasiirto pikavalikon ja repun välillä. Numeronäppäin kursorin ollessa ruudun päällä vie esineen pikavalikkoon.
+import { onVaate } from './vaatteet.js';
 import { tarkastelu } from './avaus.js';
 import { vihje, tayta } from './nappaimet.js';
 import { itemIcon } from './itemicons.js';
@@ -300,16 +301,16 @@ export class InvUI {
       this.btn.nimea(this.making ? 'Valmistetaan…' : 'Valmista'); if (this.btn.disabled) this.btn.sammu(); nappi(this.btn); nappi(this.ch.btn);
       this.keys.innerHTML = this.touch ? '' : keyRow(chest
         ? [['Pikasiirto', 'Shift+LMB'], ['Puolet käteen', 'RMB'], ['Valitse määrä', 'Ctrl+LMB'], ['Tarkastele', vihje('tutki')]]
-        : [['Pikasiirto', 'Shift+LMB'], ['Käytä tai puolita', 'RMB'], ['Syö tai vasen käsi', vihje('vasenkasi')], ['Pikavalikkoon', '1–8'], ['Pudota maahan', vihje('pudota')], ['Tarkastele', vihje('tutki')]]);
+        : [['Pikasiirto', 'Shift+LMB'], ['Käytä tai puolita', 'RMB'], ['Syö, pue tai vasen käsi', vihje('vasenkasi')], ['Pikavalikkoon', '1–8'], ['Pudota maahan', vihje('pudota')], ['Tarkastele', vihje('tutki')]]);
       this.updStats();
     }
-    const ls = this.g.leftSlot();
+    const ls = this.g.leftSlot(), pp = this.g.pukuPaikat();
     for (let i = 0; i < INV_N + (this.chest ? CHEST_N : 0); i++) {
       const c = this.slots[i].el.classList;
       c.toggle('sel', this.sel === i);
       c.toggle('src', this.drag?.i === i);
       c.toggle('active', i === this.g.ui.sel);
-      c.toggle('worn', i === ls);
+      c.toggle('worn', i === ls || pp.includes(i));
     }
     this.renderInfo();
   }
@@ -469,6 +470,7 @@ export class InvUI {
       const i = this.slotFrom(e.clientX, e.clientY), s = i != null ? this.inv.at(i) : null, k = s?.k;
       if (!this.chest && i < INV_N && k && FOODS[k]) { e.preventDefault(); if (this.g.eatItem(k, i)) { this.pop(i); this.render(true); } }
       else if (!this.chest && i < INV_N && LEFT_ITEMS.includes(k)) { e.preventDefault(); this.g.toggleLeft(k); this.pop(i); this.render(true); }
+      else if (!this.chest && i < INV_N && onVaate(k)) { e.preventDefault(); this.g.pue(k); this.pop(i); this.render(true); }
       else if (!this.chest && i < INV_N && TYOKALUT[k]?.kesto && s.w > 0) { e.preventDefault(); this.sharpen(i); }
       else if (!this.chest && COOKS[k]) this.g.eatItem(k, i);
       else if (s) { e.preventDefault(); this.takeToHand(i, s.n > 1 ? Math.ceil(s.n / 2) : 1, e.clientX, e.clientY); }

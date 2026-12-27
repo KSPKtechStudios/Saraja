@@ -11,6 +11,7 @@
 // vain kuulo) ja siitä, onko eläimen pää maassa laiduntamassa. Kun tarkkaavaisuus täyttyy, eläin on nähnyt
 // pelaajan: se jähmettyy tuijottamaan, ja jos pelaaja on liian lähellä tai tulee lähemmäs, se pakenee (lauma mukana).
 // Kun pelaaja katsoo eläintä läheltä, sen päälle tulee nimi ja havainnon silmä.
+import { pukuKerroin } from './vaatteet.js';
 import { vihjeSana } from './nappaimet.js';
 import * as THREE from 'three';
 import { floatDamage } from './plates.js';
@@ -259,7 +260,7 @@ export class AnimalManager {
       let sight = off < 2.55 ? S.sight * motion * (player.sneak ? 0.75 : 1) * a.vis : 0;
       sight *= (1 - 0.45 * a.graze) * (night ? 0.5 : 1) * (off > 1.6 ? 0.6 : 1);
       // kuulo: askelten ääni nopeuden mukaan; hiipien hidas liike tuskin kuuluu. Esteet vaimentavat hieman.
-      let hear = hs > 5 ? 40 : hs > 2.6 ? 26 : hs > 0.3 ? (player.sneak ? 3 + hs * 1.5 : 12) : 0;
+      let hear = hs > 5 ? 40 : hs > 2.6 ? 26 : hs > 0.3 ? (player.sneak ? 3 + hs * 1.5 : 12) : 0; hear *= pukuKerroin(player, 'kahina');
       hear *= S.hear * (0.75 + 0.25 * a.vis);
       if (player.swimming) hear = Math.max(hear, 14);    // loiskinta
       // haju: tuuli kuljettaa hajun myötätuuleen. Kun eläin on pelaajasta tuulen alapuolella, se haistaa kaukaa.

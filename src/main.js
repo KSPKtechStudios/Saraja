@@ -1,4 +1,5 @@
 // Saraja — pääsilmukka ja pelilogiikka.
+import { VAATTEET, onVaate, luePuku, pukuOn } from './vaatteet.js';
 import { Plates, osuma } from './plates.js';
 import * as THREE from 'three';
 import { World, TYPES, CRACKED } from './world.js';
@@ -224,7 +225,7 @@ class Game {
     if (!this.world) return;
     const p = this.player;
     const data = {
-      v: 1, gen: this.world.gen, seed: this.world.seed, pos: [p.pos.x, p.pos.y, p.pos.z], hp: p.hp, inv: this.inv.toJSON(), vasen: p.left || 0,
+      v: 1, gen: this.world.gen, seed: this.world.seed, pos: [p.pos.x, p.pos.y, p.pos.z], hp: p.hp, inv: this.inv.toJSON(), vasen: p.left || 0, puku: Object.values(p.puku || {}).filter(Boolean),
       removed: [...this.world.removed], vanhat: this.world.vanhat, aika: Math.round(this.world.aika), poimitut: [...this.world.poimitut].map(([id, q]) => [id, +q.x.toFixed(1), +q.z.toFixed(1), Math.round(q.t), ...(q.marja ? [1] : [])]), cracked: [...this.world.cracked], fires: this.campfires.list.map((f) => [f.x, f.z, f.y, Math.round(f.fuel)]),
       awake: this.world.seitas.filter((s) => s.awake).map((s) => s.god.id),
       t: this.sky.t, day: this.sky.day, respawn: this.respawn, won: this.won,
@@ -313,7 +314,7 @@ class Game {
     p.pos.set(sp.x, T.height(sp.x, sp.z), sp.z);
     if (save) {
       p.pos.set(save.pos[0], save.pos[1], save.pos[2]);
-      this.inv.load(save.inv); p.left = this.inv.count(save.vasen) ? save.vasen : null;
+      this.inv.load(save.inv); p.left = this.inv.count(save.vasen) ? save.vasen : null; p.puku = luePuku(save.puku, this.inv);
       (save.fires || []).forEach(([x, z, y, fuel]) => this.campfires.add(x, z, y, fuel));
       for (const s of this.world.seitas) if ((save.awake || []).includes(s.god.id)) { this.world.awakenSeita(s); this.blessed.add(s.god.id); }
       this.sky.t = save.t ?? 0.3;
@@ -1065,8 +1066,16 @@ class Game {
   // Käytä esinettä (F): pikavalikossa valittu tai repussa hiiren alla oleva ruoka syödään, muuten vasen käsi. i = repun paikka
   kaytaEsine(i) {
     const k = this.inv.slots[i]?.k; if (FOODS[k] || COOKS[k]) return this.eatItem(k, i);
+    if (onVaate(k)) { this.pue(k); return true; }
     this.toggleLeft(LEFT_ITEMS.includes(k) ? k : null); return false;
   }
+
+  // Vaate päälle tai pois. Se pysyy repun paikassaan samoin kuin kilpi vasemmassa kädessä; samaan paikkaan mahtuu yksi vaate.
+  pue(k) {
+    const p = this.player, o = VAATTEET[k].osa; p.puku = { ...p.puku, [o]: p.puku?.[o] === k ? null : k };
+    this.sfx.twig(0.5); this.ui.inv(this.inv);
+  }
+  pukuPaikat() { const S = this.inv.slots; return Object.values(this.player?.puku || {}).filter(Boolean).map((k) => S.findIndex((s) => s?.k === k)); }
 
   // Vasen käsi (F, repussa hiiren oikea): kilpi tai soihtu. Ilman k:ta: pikavalikossa valittu, muuten nykyinen pois tai edellinen takaisin
   toggleLeft(k = null) {
@@ -1306,7 +1315,7 @@ class Game {
 
     // Sade kastelee pelaajan ja syö nuotioita; katto ja luola suojaavat
     const rain = this.weather.cur.rain, dry = (x, y, z) => !!this.builds?.roofed(x, y, z);
-    if (rain > 0.05 && !cave.inside && !p.swimming && (p.wetT || 0) < 90 && !dry(p.pos.x, p.pos.y, p.pos.z)) p.wetT = Math.min(90, (p.wetT || 0) + dt * (1 + 4 * rain));
+    if (rain > 0.05 && !pukuOn(p, 'suojus') && !cave.inside && !p.swimming && (p.wetT || 0) < 90 && !dry(p.pos.x, p.pos.y, p.pos.z)) p.wetT = Math.min(90, (p.wetT || 0) + dt * (1 + 4 * rain));
     this.builds.lahota(dt, rain);
     for (const f of this.campfires.burn(dt, rain, (f) => dry(f.x, f.y, f.z))) if (Math.hypot(f.x - p.pos.x, f.z - p.pos.z) < 30) { this.sfx.hiss(); this.ui.toast(f.wet ? 'Sade sammutti nuotion.' : 'Nuotio paloi loppuun. Lisää puuta.', 'bad'); }
 

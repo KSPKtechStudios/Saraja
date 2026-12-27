@@ -2,6 +2,13 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
+## 2026-12-27 — Ensimmäiset vaatteet (julkaisematta, ohjeet 524-526)
+- `src/vaatteet.js`: vaatteet leikataan ukon vartalosta tasofunktioilla (`Ompelu.kuori`), nostetaan irti ihosta ja saavat samat luupainot, joten ne toimivat kaikissa animaatioissa. Hattu, takin helma ja vyö sekä jalkineiden lesti kudotaan erikseen. Kuvat ovat 128 x 128 px ja koodilla tehtyjä.
+- Tukka painuu hatun sisään (`painaTukka`, ulkonako.js `asetaHattu`). Hahmo-näkymässä hattua ei ole.
+- Käyttö: vaate pysyy repun paikassaan kuten kilpi (`player.puku`, `main.js pue`). Erillisiä varustepaikkoja ei tehty, koska ne hylättiin ohjeessa 127.
+- Suoja: hattu 4, takki 12, housut 6, saappaat 4 %, yhteensä 26 %. Tuohihattu 3 ja virsut 2 %. Koskee vain hyökkääjän osumia, ei putoamista eikä hukkumista.
+- Ensimmäinen versio oli hihaton nahkaliivi ja tuohiliivi. Molemmat hylättiin (526).
+
 ## 2026-12-27 — Käsi, juoksu, maapuu ja torjunta (julkaisematta, ohjeet 519-523)
 - Nyrkki: `kiinni()` (player.js) laski pehmennyksen ilman rajausta, joten arvolla 0 tulos oli 13 ja vasen käsi puristui täysille. Nyt `sstep01`.
 - Juoksu: selkä nojaa 9-22° (0.116.0:ssa yli 30°, 0.116.1:ssä 5-14°).

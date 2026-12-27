@@ -1,6 +1,7 @@
 // Kasvillisuuden ja kivien mallit. Mallit ovat low-poly-geometriaa, jossa on pikseliset tekstuurit,
 // pehmeät (lehvästöillä pallomaiset) normaalit sekä verteksiväri sävyvaihtelua varten.
 // Puut koostuvat kahdesta ryhmästä: 0 = runko, 1 = lehvästö (eri materiaalit).
+import { teeVaatteet } from './vaatteet.js';
 import { alustaHahmo } from './ulkonako.js';
 import * as THREE from 'three';
 import { mergeVertices, mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -212,6 +213,7 @@ export async function loadTreeModels() {
     const full = g.animations[0];
     const fps = 30, frames = Math.round(full.duration * fps);
     const clip = THREE.AnimationUtils.subclip(full, 'kavely', 2, frames, fps);
+    mats.push(...teeVaatteet(g.scene));   // vaatteet samaan luurankoon (vaatteet.js)
     playerRP = { scene: g.scene, clip: makeLoop(inPlace(clip)), mats };
   } catch (e) { console.warn('Fotoskannattu hahmo ei latautunut', e); }
   for (const [name, [bytes, kind]] of Object.entries(GLBS)) {

@@ -22,7 +22,7 @@ function asento(aseta) {
   const m = SkeletonUtils.clone(playerRP.scene || playerRP), P = [], L = [], v = V(); m.updateMatrixWorld(true); const luut = (n) => { let f = null; m.traverse((o) => { if (o.isBone && o.name.endsWith('_' + n)) f = o; }); return f; };
   aseta(luut); m.updateMatrixWorld(true);
   m.traverse((o) => {
-    if (!o.isSkinnedMesh) return; const tukka = o.name === 'tukka'; if (tukka) { o.geometry = karvat('pitka', 'pitka'); o.skeleton.boneInverses = o.skeleton.boneInverses.map(() => o.skeleton.boneInverses[0]); } o.skeleton.update();
+    if (!o.isSkinnedMesh || o.userData.vaate) return; const tukka = o.name === 'tukka'; if (tukka) { o.geometry = karvat('pitka', 'pitka'); o.skeleton.boneInverses = o.skeleton.boneInverses.map(() => o.skeleton.boneInverses[0]); } o.skeleton.update();
     const g = o.geometry, A = g.attributes.position, n = g.index ? g.index.count : A.count, paa = luut('head');
     const M = tukka ? new THREE.Matrix4().multiplyMatrices(paa.matrixWorld, o.skeleton.boneInverses[0]).multiply(o.bindMatrix) : null;
     for (let i = 0; i < n; i++) { const k = g.index ? g.index.getX(i) : i; v.fromBufferAttribute(A, k); const y0 = v.y; if (tukka) v.applyMatrix4(M); else { o.applyBoneTransform(k, v); v.applyMatrix4(o.matrixWorld); } P.push(v.x, v.y, v.z); L.push(tukka ? ss(1.64, 1.42, y0) : 0); }

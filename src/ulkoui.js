@@ -3,7 +3,7 @@
 // Valinnat ja niiden vaikutus peliin ovat ulkonako.js:ssä. Oma piirtäjä luodaan ensimmäisellä avauksella, kuten tarkasteluikkunassa (tutki.js).
 import * as THREE from 'three';
 import { TUKAT, PARRAT } from './hiukset.js';
-import { VARIT, IHOT, SILMAT, OSAT, U, rivi as arvo, valitse, onUlkonako, karvat, ketjut } from './ulkonako.js';
+import { VARIT, IHOT, SILMAT, OSAT, U, rivi as arvo, valitse, onUlkonako, karvat, ketjut, asetaHattu } from './ulkonako.js';
 import { buildRPModel } from './player.js';
 import { playerRP } from './models.js';
 import { Karvat, asetaKetjut } from './karvat.js';
@@ -59,6 +59,7 @@ export class UlkoUI {
   }
 
   avaa() {
+    asetaHattu(false);   // tukka näytetään ilman hattua
     if (this.auki || !playerRP) return;
     this.auki = true; this.root.classList.remove('hidden'); this.g.openUis.add('hahmo');
     this.kulma = this.kulmaA = 0.34; this.v = 0; this.zoom = this.zoomT = 0; this.t = 0; this.ote = null; this.oso = null; this.hiiri = null; this.ilme?.alusta();

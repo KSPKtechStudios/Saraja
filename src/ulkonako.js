@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { TUKAT, PARRAT, KUVA_W, KUVA_H, NAHKA, maalaaKuva, teeKarvat } from './hiukset.js';
 import { lisaaLuut, asetaKetjut } from './karvat.js';
+import { painaTukka } from './vaatteet.js';
 import maskiKuva from '../tools/pelaaja/tukka.png';   // punainen = hiusten osuus ihon päällä, vihreä = hiusten sävy
 
 const V = (h) => [h >> 16 & 255, h >> 8 & 255, h & 255];
@@ -24,7 +25,10 @@ export const onUlkonako = (f) => kuulijat.push(f);
 let maski = null, tukka = null, vartalo = null, oma = null;
 export const karvat = (t, p) => teeKarvat(t, p, vartalo, oma);
 // Kaikilla hahmoilla on sama tukan geometria, joten sen taulukot vaihdetaan paikallaan
-function muotoile() { const g = tukka.geometry, u = karvat(U.tukka, U.parta); g.dispose(); g.setIndex(null); for (const k in u.attributes) g.setAttribute(k, u.attributes[k]); for (const k in g.attributes) if (!u.attributes[k]) g.deleteAttribute(k); g.boundingSphere = g.boundingBox = null; asetaKetjut(tukka, ketjut = u.userData.ketjut); }
+let hatussa = false;
+/** Hattu päähän tai pois: tukka painuu hatun sisään (vaatteet.js) */
+export function asetaHattu(on) { if (hatussa === !!on || !tukka) return; hatussa = !!on; muotoile(); }
+function muotoile() { const g = tukka.geometry, u = karvat(U.tukka, U.parta); if (hatussa) u.attributes.position.array.set(painaTukka(u.attributes.position.array)); g.dispose(); g.setIndex(null); for (const k in u.attributes) g.setAttribute(k, u.attributes[k]); for (const k in g.attributes) if (!u.attributes[k]) g.deleteAttribute(k); g.boundingSphere = g.boundingBox = null; asetaKetjut(tukka, ketjut = u.userData.ketjut); }
 export let ketjut = [];   // nykyisen tukan ja parran ketjut (karvat.js)
 const pinta = (kuva) => { const cv = Object.assign(document.createElement('canvas'), { width: kuva.width, height: kuva.height }), g = cv.getContext('2d', { willReadFrequently: true }); g.drawImage(kuva, 0, 0); return { cv, g, alku: g.getImageData(0, 0, cv.width, cv.height) }; };
 

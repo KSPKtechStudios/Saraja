@@ -3,6 +3,7 @@
 
 import { VALTIT } from './valtti.js';
 import { TYOKALUT, tylsa } from './tyokalut.js';
+import { VAATTEET, OSAT } from './vaatteet.js';
 export const HOTBAR_N = 8;
 export const INV_N = 32;
 export const CHEST_N = 24;   // kirstu: kokonainen repullinen (6 × 4)
@@ -35,6 +36,12 @@ export const ITEMS = {
   puumiekka: { kind: 'Ase', name: 'Puumiekka', stack: 1, desc: 'Tylsä kuin mikä, mutta nopea kädessä. Iskun ehtii torjua sillä helpommin kuin muilla aseilla.' },
   puukilpi: { kind: 'Suoja', name: 'Puukilpi', stack: 1, desc: 'Viisi lautaa ja nahkareunus. Kevyt kantaa, ja sillä voi myös tönäistä.' },
   sarvikilpi: { kind: 'Suoja', name: 'Hirvensarvikilpi', stack: 1, desc: 'Raskas tornikilpi, jonka edessä on kaksi hirvensarvea ristissä. Lyöjä katuu.' },
+  nahkahattu: { kind: 'Vaate', name: 'Nahkahattu', stack: 1, desc: 'Neljä palaa ja paljon jännettä. Malli on vapaa, koska mitat otettiin silmämäärin.' },
+  nahkatakki: { kind: 'Vaate', name: 'Nahkatakki', stack: 1, desc: 'Pitkähihainen takki, jonka selässä on jo yksi paikka. Ommeltu kiireessä, mutta pitää.' },
+  nahkahousut: { kind: 'Vaate', name: 'Nahkahousut', stack: 1, desc: 'Pehmeäksi hangatut housut, joiden polviin on jo ommeltu paikka. Sääskikin joutuu yrittämään.' },
+  nahkasaappaat: { kind: 'Vaate', name: 'Nahkasaappaat', stack: 1, desc: 'Korkeavartiset ja nilkasta remmeillä kiristetyt. Hiertävät ensimmäisen viikon.' },
+  tuohihattu: { kind: 'Vaate', name: 'Tuohihattu', stack: 1, desc: 'Punottu hattu, jonka leveältä lieriltä sade valuu naapurin niskaan.' },
+  tuohivirsut: { kind: 'Vaate', name: 'Tuohivirsut', stack: 1, desc: 'Tuohisuikaleista punotut jalkineet, jotka pysyvät paikoillaan nahkapauloilla. Vedenpitäviksi niitä ei voi väittää.' },
   kivilapio: { kind: 'Työkalu', name: 'Kivilapio', stack: 1, desc: 'Litteä kivi kepin päässä. Kuoppa kerrallaan.' },
   kivikuokka: { kind: 'Työkalu', name: 'Kivikuokka', stack: 1, desc: 'Kankea kuokka kovaan maahan. Selkä ei kiitä.' },
   vasara: { kind: 'Työkalu', name: 'Vasara', stack: 1, desc: 'Kivi, keppi ja nahkahihna. Näillä on rakennettu kokonaisia kyliä.' },
@@ -101,6 +108,10 @@ export function itemStats(k, foods, s = null) {
     out.push(['Ulottuvuus', W.reach > 9 ? 'kauas' : pil(W.reach, 1) + ' m', W.reach / 3.5], ['Torjunta', Math.round((1 - W.suoja) * 100) + ' %', 1 - W.suoja]);
     const V = VALTIT[k];
     if (V) out.push([V.nimi, V.n ? '+' + V.n : V.arvo, 'valtti', V.ehto]);
+  } else if (VAATTEET[k]) {   // vaate: suoja, paikka ja valtti
+    const V = VAATTEET[k];
+    out.push(['Suoja', Math.round(V.suoja * 100) + ' %', V.suoja / 0.2], ['Pukeutuu', OSAT[V.osa], null]);
+    if (V.valtti) out.push([V.valtti[0], V.valtti[1], 'valtti', V.valtti[2]]);
   } else if (foods[k]) {
     const f = foods[k];
     out.push(['Parantaa heti', '+' + Math.round((f.heal || 0) + f.fill * 0.25), ((f.heal || 0) + f.fill * 0.25) / 30]);
@@ -130,6 +141,12 @@ export const RECIPES = [
   { out: 'soihtu', n: 1, need: { puu: 1, tuohi: 1, pihka: 1 } },
   { out: 'tuohiastia', n: 1, need: { tuohi: 2, pihka: 1 } },
   { out: 'sarvikuokka', n: 1, penkki: true, need: { sarvi: 1, puu: 2, nahka: 1 } },
+  { out: 'nahkahattu', n: 1, penkki: true, need: { nahka: 2 } },
+  { out: 'nahkatakki', n: 1, penkki: true, need: { nahka: 5, luu: 1 } },
+  { out: 'nahkahousut', n: 1, penkki: true, need: { nahka: 3, luu: 1 } },
+  { out: 'nahkasaappaat', n: 1, penkki: true, need: { nahka: 3, pihka: 2 } },
+  { out: 'tuohihattu', n: 1, penkki: true, need: { tuohi: 8 } },
+  { out: 'tuohivirsut', n: 1, penkki: true, need: { tuohi: 6, nahka: 1 } },
   { out: 'jalopuu', n: 2, penkki: true, vain: true, need: { puu: 2, tuohi: 4 } },
   { out: 'hiottukirves', n: 1, penkki: true, need: { puu: 3, kivi: 2, kvartsi: 2, nahka: 1 } },
 ];

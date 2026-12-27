@@ -6,6 +6,7 @@
 // { k, f } pelkkä esine tai { pala } rakennuspala. null = ei löydetty vielä. Uusi ikkuna tarvitsee vain tämän merkinnän.
 //
 // Mallilla on oma pieni piirtäjä, joka luodaan ensimmäisellä avauksella ja pyörii vain ikkunan ollessa auki.
+import { onVaate } from './vaatteet.js';
 import * as THREE from 'three';
 import { ITEMS, RECIPES, WEAPONS, INV_N, HOTBAR_N, ANY_WOOD, itemStats, itemInfo, vkey } from './inventory.js';
 import { TYOKALUT } from './tyokalut.js';
@@ -141,6 +142,7 @@ export class Tutki {
     const oma = v.i < INV_N, k = s.k, F = vihje('vasenkasi'), Y = TYOKALUT[k], p = g.player;
     if (oma && FOODS[k]) { const f = FOODS[k], kesto = f.st || f.hp; T.push(['Syö', F, () => this.kayta(), !(kesto && (p.buffs?.some((b) => b.k === k) || p.buffs?.length >= FOOD_MAX))]); }
     if (oma && LEFT_ITEMS.includes(k)) T.push([p.left === k && g.leftSlot() === v.i ? 'Pois vasemmasta kädestä' : 'Vasempaan käteen', F, () => this.kayta(), true]);
+    if (oma && onVaate(k)) T.push([g.pukuPaikat().includes(v.i) ? 'Riisu' : 'Pue', F, () => this.kayta(), true]);
     if (oma && WEAPONS[k] && g.ui.sel !== v.i) T.push(['Ota käteen', '', () => this.kateen(), true]);
     if (oma && Y?.kesto && s.w > 0) T.push(['Teroita', '', () => { iu.sharpen(v.i); this.paivita(true); }, g.inv.count(Y.hoito) > 0]);
     if (iu.chest) T.push([oma ? 'Siirrä arkkuun' : 'Ota reppuun', '', () => this.siirra(), true]);

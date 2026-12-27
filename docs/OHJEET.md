@@ -941,3 +941,6 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
 521. "btw torjumisen pitäs kuluttaa staminaa mutta parryssa voisi olla vaikka sellane buffi et jos se onnsituu ni ei kulu staminaa"
 522. "ja mikäli kestävyys loppu ni kyl se ukko jaksaa jotenki löysästi sillä kilvellä torjuu mutta se päästää läpi damagea aika paljo"
 523. "ja pitäs olla kans nii et esim pelkillä työkaluilla tai aseilla tai nyrkeillä blokkaaminen ei kauheesti helpota, kyl ne vähä vähentää damagea mut eivät missää tapauksessa korvaa kilpeä"
+524. "ok jalostetaan ahti ja ukko vähän myöhemmin, sellane juttu että pitäskö sun nopeesti värkätä peliin ekat armorit jotka olis vaikka nahkaa tai jotaki riepua? tehtäis nahasta ja mahdollisesti vaikka tuohesta?"
+525. "ja jokane kappale on erikseen, esim hattu (ei nyt voi nahasssa puhua vielä "kypärästä"), housut, paita, ja saappaat"
+526. "Ei tuollasta hihatonta vaa saa olla kyllä kunno nahkatakki"

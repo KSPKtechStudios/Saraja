@@ -2,6 +2,7 @@
 // Tekstuurit piirretään koodissa rajatuilla väriportailla (ramp), jolloin pinta näyttää tarkalta pikselitaiteelta
 // eikä kohinalta. Mallit ovat metreinä; varrelliset esineet osoittavat +Y-suuntaan ja ote on origossa
 // (sama sopimus kuin kirveellä), joten ne käyvät sekä kuvakkeisiin että käteen.
+import { VAATTEET, vaateMalli } from './vaatteet.js';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { hash } from './axe.js';
@@ -502,6 +503,7 @@ export const ITEM_MODELS = {
   paisti: () => makeRoast(),         // v0.91.7: paisti vartaassa (meat.js)
   liha: () => makeLeanMeat(false), paistettuliha: () => makeLeanMeat(true),   // jäniksen ja linnun fileet (ohje 290)
   raakaliha: () => makeRawMeat(),     // v0.91.7: hirvenlihapala (meat.js)
+  ...Object.fromEntries(Object.keys(VAATTEET).map((k) => [k, () => vaateMalli(k)])),   // vaatteet (vaatteet.js)
   nahka: () => makeHide(),            // v0.91.7: peuranvuota (hidebone.js)
   hoyhen: () => makeFeather(),       // linnun siipisulka (feather.js)
   luu: () => makeBone(),              // v0.91.7: hirven reisiluu (hidebone.js)

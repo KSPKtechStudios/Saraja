@@ -1,6 +1,6 @@
 // Pelaajahahmo: palikkamalli, animaatiot ja liikkumisen fysiikka.
 import { SELKATUKAT } from './hiukset.js';
-import { U, ketjut } from './ulkonako.js';
+import { U, ketjut, asetaHattu } from './ulkonako.js';
 import { Karvat } from './karvat.js';
 import { A } from './asetukset.js';
 import { ITEM_MODELS } from './itemmodels.js';
@@ -9,6 +9,7 @@ import { WATER_LEVEL, WORLD_RADIUS, smooth } from './terrain.js';
 import { PLAYER_TEX } from './textures.js';
 import { playerModel, playerRP } from './models.js';
 import { wetU, wetify } from './wet.js';
+import { pukuSuoja, pukuKerroin, pukuOn, pueMalli } from './vaatteet.js';
 import { HP_REGEN } from './food.js';
 import { swimBody, swimLimbs, swimSurge, swimDepth } from './swim.js';
 import { wipeFace } from './pyyhinta.js';
@@ -777,6 +778,7 @@ export class Player {
         game.tuntuma?.suoja(this.sivu(dx / d, dz / d, game)[0], kilpi);
       }
     }
+    if (from) amount *= 1 - pukuSuoja(this);   // vaatteet ottavat osansa iskusta, eivät putoamisesta tai hukkumisesta (ohje 524)
     game.nylky?.stop();   // osuma keskeyttää nylkemisen
     this.hp -= amount;
     this.lastHurt = 0;
@@ -796,7 +798,7 @@ export class Player {
   sivu(x, z, game) { const s = Math.sin(game.camYaw || 0), c = Math.cos(game.camYaw || 0); return [x * c - z * s, -x * s - z * c]; }
 
   // Tukan ja parran liike, kun koko vartalon asento on valmis. Irti lyödyn pään hiukset jäävät siihen asentoon, jossa ne olivat.
-  karvat(dt) { const m = this.model; if (!m.rp || this.headObj) return; (m.karvat ||= new Karvat(m.rp.model)).askel(dt, ketjut); }
+  karvat(dt) { const m = this.model; if (m.rp) { pueMalli(m.rp.model, this.puku); asetaHattu(this.puku?.paa); } if (!m.rp || this.headObj) return; (m.karvat ||= new Karvat(m.rp.model)).askel(dt, ketjut); }
   update(dt, input, camYaw, game) {
     const T = this.world.ground;
     const pos = this.pos, vel = this.vel;
@@ -889,7 +891,7 @@ export class Player {
     const sprinting = input.down('ShiftLeft') && len > 0 && this.stamina > 0 && !this.swimming && !this.blocking && !this.stumble && !this.dodge && !this.bow;
     this.sprinting = sprinting;
     if (sprinting && !this.punch) this.fightT = 0;   // juostessa kädet laskeutuvat asennosta
-    if (sprinting) { speed = 6.2; this.stamina -= 18 * this.weak() * dt; this.stDelay = 1; if (this.sneak) this.setSneak(false); }
+    if (sprinting) { speed = 6.2; this.stamina -= 18 * pukuKerroin(this, 'juoksu') * this.weak() * dt; this.stDelay = 1; if (this.sneak) this.setSneak(false); }
     if (this.swimming && this.sneak) this.setSneak(false);
     if (this.sneak) speed = 1.0;                  // hiipiessä hiljaa ja hitaasti (noin 1,7 askelta/s)
     if (this.swimming) {
@@ -1170,7 +1172,7 @@ export class Player {
       const wetness = smooth(0.2, -0.08, g2);
       const eye = T.bogEye(pos.x, pos.z) * smooth(0.12, -0.02, g2);
       sinkT = wetness * 0.2 + eye * 0.45;
-      this.bogSlow = 1 - wetness * 0.45 - eye * 0.3;
+      this.bogSlow = 1 - (wetness * 0.45 + eye * 0.3) * pukuKerroin(this, 'suo');
       if (eye > 0.3 && Math.hypot(vel.x, vel.z) > 0.5) { this.stamina -= 7 * eye * dt; this.stDelay = 0.6; }
       if (eye > 0.5 && !this.eyeWarned) { this.eyeWarned = true; game.ui.toast('Suonsilmä! Uppoat, hyppää pois.', 'bad'); }
       if (eye < 0.1) this.eyeWarned = false;
@@ -1185,7 +1187,7 @@ export class Player {
       let regen = 21;
       if (this.blocking) regen *= 0.6;
       if (this.heng > 0) regen *= 1.6;   // torjunnan jälkeen saa vedettyä henkeä (ohje 429)
-      if (this.wetT > 0) regen *= 0.85;   // märkänä epämukava olo: kestävyys palautuu hieman hitaammin
+      if (this.wetT > 0 && !pukuOn(this, 'lammin')) regen *= 0.85;   // märkänä epämukava olo: kestävyys palautuu hieman hitaammin
       if (game.blessed.has('tapio') && game.biome === 2) regen *= 1.5;
       this.stamina += regen * dt;
     }
