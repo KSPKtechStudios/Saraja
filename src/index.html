@@ -73,13 +73,9 @@
   body.inv-open :is(#ach, #uutta) { top:calc(var(--v) * 118); }   /* välilehtien alla */
   @keyframes achin { from { transform:translate(-50%, calc(var(--v) * -24)); opacity:0; } to { transform:translate(-50%, 0); opacity:1; } }
   #ach .kuvake { display:block; width:calc(var(--px) * 24); height:calc(var(--px) * 24); filter:drop-shadow(0 1px 2px rgba(0,0,0,.6)); }
-  /* uuden biomin merkki: pyöreä pikselimaisema ja nimi tummalla nauhalla, joka häipyy reunoilta (biomimerkki.js) */
-  #biomi { position:fixed; left:50%; top:calc(var(--v) * 96); z-index:25; width:calc(var(--v) * 900); transform:translateX(-50%); text-align:center; pointer-events:none; transition:opacity .85s ease-in; } #biomi.pois { opacity:0; }
-  #biomi .kuva { position:relative; z-index:1; } #biomi canvas { display:block; margin:0 auto; width:calc(var(--v) * 192); height:calc(var(--v) * 192); image-rendering:pixelated; filter:drop-shadow(0 calc(var(--v) * 4) calc(var(--v) * 10) rgba(0,0,0,.45)); }
-  #biomi .nauha { position:relative; margin-top:calc(var(--v) * -30); padding:calc(var(--v) * 44) 0 calc(var(--v) * 24); } #biomi .nauha::before { content:''; position:absolute; inset:0; background:rgba(14,12,10,.9); -webkit-mask:linear-gradient(90deg, transparent, #000 30%, #000 70%, transparent); mask:linear-gradient(90deg, transparent, #000 30%, #000 70%, transparent); }
-  #biomi p { position:relative; font-size:calc(var(--v) * 24); line-height:1.1; color:var(--hilja); } #biomi b { position:relative; display:block; margin-top:calc(var(--v) * 8); font:600 calc(var(--v) * 54)/1.05 var(--kivi); color:var(--luu); }
-  #biomi.in canvas { animation:bkuva .7s cubic-bezier(.2,.8,.3,1) both; } #biomi.in .nauha::before { animation:bnauha .8s cubic-bezier(.2,.8,.3,1) .15s both; } #biomi.in :is(p, b) { animation:bteksti .7s ease-out .45s both; } #biomi.in b { animation-delay:.6s; }
-  @keyframes bkuva { from { opacity:0; transform:scale(.86); } } @keyframes bnauha { from { opacity:0; transform:scaleX(.3); } } @keyframes bteksti { from { opacity:0; } }
+  /* uuden biomin merkki: nimikyltti pienellä läpikuultavalla mustalla (biomimerkki.js) */
+  #biomi { position:fixed; left:50%; top:calc(var(--v) * 110); z-index:25; padding:calc(var(--v) * 20) calc(var(--v) * 34); background:rgba(6,6,6,.74); transform:translateX(-50%); pointer-events:none; opacity:0; } #biomi img { display:block; image-rendering:pixelated; }
+  #biomi.in { opacity:1; animation:bmerkki .6s ease-out; } #biomi.in img { animation:bmerkki .8s ease-out .2s both; } #biomi.pois { opacity:0; transition:opacity .85s ease-in; } @keyframes bmerkki { from { opacity:0; } }
   body.inv-open #biomi, body.aset-auki #biomi { visibility:hidden; }
   body.dev-auki #biomi { left:calc((100vw - var(--dev)) / 2); }
   #ach p { white-space:nowrap; color:var(--hilja); } #ach b { display:block; font:600 calc(var(--v) * 26)/1.2 var(--kivi); white-space:nowrap; }

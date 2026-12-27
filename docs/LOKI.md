@@ -2,8 +2,8 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
-## 2026-12-27 — Biomin löytäminen ja aarnimetsän musiikki (julkaisematta, ohje 553)
-- `src/biomit.js`: merkki tulee, kun uudessa biomissa on oltu 1,5 s. Ei niitystä eikä vesistä. Löydetyt tallentuvat (`biomit`); vanhassa tallennuksessa nykyinen biomi lasketaan tutuksi. `src/biomimerkki.js` piirtää merkit (64 x 64 pikseliä).
+## 2026-12-27 — Biomin löytäminen ja aarnimetsän musiikki (julkaisematta, ohjeet 553 ja 554)
+- `src/biomit.js`: merkki tulee, kun uudessa biomissa on oltu 1,5 s. Ei niitystä eikä vesistä. Löydetyt tallentuvat (`biomit`); vanhassa tallennuksessa nykyinen biomi lasketaan tutuksi. Merkki on pelkkä nimikyltti (`src/biomimerkki.js`): jokaisella biomilla on oma kirjoitusasu ja pieni pikselikoriste (ohje 554). Kyltit piirtää `tools/piirra_biomikyltit.cjs` kansioon `assets/biomit/`; kirjaimet ovat avoimesti lisensoituja (SIL OFL). Ensimmäinen versio, pyöreät maisemakuvat, hylättiin.
 - Musiikki: ensimmäinen soitto 7 s:n jälkeen ja kiertää, kunnes metsästä poistutaan yli 4 s:ksi. Sen jälkeen kappale soi kerran läpi 5–14 minuutin välein; vain aarnimetsässä vietetty aika lasketaan.
 - Kappale on omana tiedostonaan `dist/saraja-aarnimetsa.mp3` (6 Mt, alkuperäinen laatu), koska saraja.html on lähellä 32 Mt:n rajaa. **Se pitää viedä pelin viereen joka julkaisussa ja artefaktissa kuten saraja-intro.mp4.** Jos tiedosto puuttuu, peli toimii ilman kappaletta.
 - `terrain.alue()` = biomi pelaajalle ilman rantaa. `biome()` palauttaa rannan yhä, koska hiekka ja rantakasvit lasketaan siitä.
