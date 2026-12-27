@@ -929,3 +929,5 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
 509. "noitten pienien puuntaimien ei tarvi edes kaatua hakatessa, ne voi vaan kadota"
 510. "btw nuo pitkät tukat ja parrathan tarvihtoo fysikkat!"
 511. "päivitä ja sitten voimme mietiskellä seitakivia"
+512. "kuulostaa hyvältä sillee, annas vielä kuitenkin muutama erilainen vaihtoehto"
+513. "ehkä se valkoinen poro olisi hyvä, ja jotakin "ilmestyksiä" että vois joskus tietyssä vaiheessa peliä (kun on ekaa kertaa spotannut valkoisen poron?) ni näkyä niiden seitojen näkyjä et esim aamu-usvassa merellä voi näyttäytyä ahti kaukaisuudessa, ukonilmalla ukko voi lentää taivaalla yms. miltä kuulsotais"

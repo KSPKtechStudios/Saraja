@@ -611,6 +611,13 @@ Kuu on kalevalainen tulkinta: kultainen tai hopeinen, "kumottava" elävä kiekko
 **Suositus, "Valkoinen poro":** harvinainen valkoinen poro johdattaa nukkuvalle seidalle. Sitä ei saa säikyttää eikä metsästää. Seidan alla on luola, joka aukeaa vain poron perässä. Jokaisen haltijan luola on oma koettelemuksensa ilman pomoa: Ahti vesi ja hengen pidätys, Tapio hiipiminen pimeässä, Ukko ukkonen ja korkeat paikat, Mielikki eläimen auttaminen, Väinämöinen sävelmän toistaminen. Lopussa voima.
 **Muut vaihtoehdot:** porotokka oman seidan hoidettavana; lovi (matka eläimen hahmossa); pelkkä harvinainen luola ilman poroa.
 
+**Käyttäjän valinta (ohje 513): valkoinen poro ja ilmestykset.** Kun pelaaja on nähnyt valkoisen poron ensimmäisen kerran, haltijat alkavat joskus näyttäytyä kaukana.
+**Ehdotus ilmestyksiksi (ei vielä hyväksytty yksityiskohdiltaan):**
+- Ahti: aamu-usvassa kaukana merellä, vajoaa veteen. Ukko: ukonilmalla pilvien takana, näkyy salaman välähdyksessä. Tapio: hämärässä metsänrajassa, luullaan ensin puuksi. Mielikki: yöttömän yön tai aamun niityllä eläinten keskellä. Väinämöinen: tyynellä järvellä tai suolla revontulten aikaan, kantele kuuluu ennen kuin hahmo näkyy.
+- Harvinaisia ja lyhyitä. Ei ilmoitusta, merkkiä eikä ääntä, joka paljastaa ne. Haihtuvat, kun lähestyy. Pelaaja voi jäädä epävarmaksi näkemästään.
+- Ilmestys näkyy oman seidan suunnassa, joten se on samalla vihje. Seidan herättyä sama haltija voi näyttäytyä lähempänä.
+- Ehdotus: nukkuva seita ei hehku; punamultamaalaus riimujen tilalle; voimat muuttavat pelaamista eivätkä vain lukuja.
+
 ## Unet (ohje 492, MYÖHEMMIN)
 Nukkuessa on 7 sekuntia pimeää, jonka aikana nurkassa pyörii hannunvaakuna. Siihen voi myöhemmin tulla unia: esimerkiksi vilaus valkoisesta porosta ja suunnasta, josta sen löytää.
 
