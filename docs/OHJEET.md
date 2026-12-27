@@ -934,3 +934,4 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
 514. "joo, toteuta toi. toi on tosi hyvä ku se tekee pelaajalle sellasen et se vihjaa sille että jotakin erikoista on tossa systeemissä. Vielä viimeinen kysymysmerkki, et miten sitte noi seidat tehään siten että sit niitä kaikkia ei saa heti pelin alussa? et olisko vaikka niin, ett joillekin seidoille on jotakin kriteerejä et ne voi ilmestyä, esimerkiksi että joku bossi päihitetty tai jokin toiminto tehty?"
 515. "vois se jotenki olla m,ystinen et vaikka hohtaa hieman tms"
 516. "1. vähintään 8 yötä selvitty, nähty poro 2. joo 3. juu (tähän voisi tulla joku bossi) 4. (Tähän voisi myöhemmin tulla kans joku bossi) 5. kyllä" = seitojen ehdot: Tapio, Mielikki, Ahti, Ukko, Väinämöinen
+517. "nuo ahti ja ukko ei ole sellaisia kuin haluan mutta nyt loppuu tokenit, huomenna jalostamme ne kuntoon" = Ahdin ja Ukon ulkoasu EI hyväksytty; kysy ensin, millaisia niiden pitäisi olla. Ei julkaisua ennen sitä.
