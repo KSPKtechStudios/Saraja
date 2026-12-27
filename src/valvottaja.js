@@ -35,6 +35,12 @@ export async function loadValvottajaModel() {
   model = { scene: g.scene, clips: Object.fromEntries(g.animations.map((a) => [a.name.normalize('NFC'), a])) };
 }
 
+// kehittäjätyökalujen kuva
+export function valvottajanKuva() {
+  const root = SkeletonUtils.clone(model.scene), g = new THREE.Group(), m = new THREE.AnimationMixer(root); g.add(root);
+  m.clipAction(model.clips.Leijuu).play(); m.update(0.1); return g;
+}
+
 export class Valvottaja {
   constructor(scene, world, particles, sfx) {
     this.scene = scene; this.world = world; this.particles = particles; this.sfx = sfx;

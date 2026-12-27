@@ -98,6 +98,7 @@ const SIVUT = [
     ]],
     ['Liike', [kytkin('tarahdys', 'Kameran tärähdys', 'Kamera heilahtaa hieman, kun isku osuu.'), kytkin('rauha', 'Vähennä liikettä', 'Päävalikon kuvat pysyvät paikallaan, eikä kamera hätkähdä iskuista tai maahisen pelästyttäessä.')]],
     ['Maailma', [{ t: 'siemen', k: 'siemen', nm: 'Maailman siemen', sel: 'Samalla siemenellä syntyy sama maailma. Sen voi kirjoittaa uuden pelin alussa.' }]],
+    ['Kehittäjätyökalut', [kytkin('kehittaja', 'Kehittäjätyökalut', 'Testaamiseen: esineet, sää, olennot ja lentotila. Aukeavat pelissä näppäimellä § tai F2. Pois kytkettynä näppäin ei tee mitään.')]],
   ] },
 ];
 

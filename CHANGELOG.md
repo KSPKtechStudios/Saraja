@@ -5,7 +5,10 @@ Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytä
 ## [Julkaisematon]
 ### Lisätty
 - **Seinäsoihtu ja kattokruunu:** taotusta raudasta tehdyt valaisimet. Soihtu kiinnittyy seinään tai pylvääseen, kruunu ripustetaan orren, välipohjan tai katon alle. Rautaa ei vielä löydy mistään, joten ne pysyvät tuntemattomina.
-- **Kehittäjätyökalut:** valinnat "Kaikki reseptit ja rakennuspalat auki" ja "Rakenna ja valmista ilman aineita".
+- **Kehittäjätyökalut** saivat valinnat, joilla kaikki reseptit ja rakennuspalat aukeavat ja joilla rakennetaan ja valmistetaan ilman aineita.
+### Muutettu
+- **Kehittäjätyökalut** täytyy nyt kytkeä päälle asetuksista (Peli-välilehden alareuna). Muuten § ja F2 eivät tee mitään, joten työkalut eivät aukea vahingossa.
+- **Kehittäjätyökalujen näkymä** on tehty uusiksi: osiot, haku, esineet kuvineen, olennot omilla kuvillaan ja luettelo päällä olevista tehosteista.
 
 ## [0.119.0] — 2026-12-27
 ### Lisätty

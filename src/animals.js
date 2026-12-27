@@ -84,7 +84,7 @@ const _q = new THREE.Quaternion(), _v = new THREE.Vector3(), _ndc = new THREE.Ve
 const wrap = (a) => { while (a > Math.PI) a -= Math.PI * 2; while (a < -Math.PI) a += Math.PI * 2; return a; };
 const rnd = (a, b) => a + Math.random() * (b - a);
 
-function makeAnimal(kind) {
+export function makeAnimal(kind) {
   const M = models[kind];
   const root = SkeletonUtils.clone(M.scene);
   let antlers = null;

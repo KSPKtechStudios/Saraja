@@ -54,6 +54,8 @@ export async function loadMaahinenModel() {
 }
 export const maahinenClips = () => model;           // testejä varten
 
+// kehittäjätyökalujen kuva: maahinen nousseena mättäästä
+export function maahisenKuva() { const m = make(); m.mixer.stopAllAction(); m.act.Lepo.reset().play(); m.mixer.update(0.1); return m.group; }
 function make() {
   const root = SkeletonUtils.clone(model.scene), group = new THREE.Group(), mats = [];
   root.traverse((o) => {

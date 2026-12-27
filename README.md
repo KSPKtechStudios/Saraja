@@ -38,7 +38,7 @@ palvelinta. Peli tallentuu automaattisesti selaimen `localStorage`en.
 | N | äänet pois ja päälle |
 | G | kevyt grafiikka ja takaisin |
 | P | pikselikoko (1–4) |
-| F2 / § | kehittäjätyökalut (aika, kuolemattomuus, lento, sää, teleporttaus…) |
+| F2 / § | kehittäjätyökalut, kun ne on kytketty päälle asetuksista (Peli-välilehden alareuna) |
 | Esc | tauko |
 
 Taulukossa ovat oletusnäppäimet. Kaikki paitsi Esc ja F2 voi vaihtaa asetuksista (O, sivu Ohjaus).

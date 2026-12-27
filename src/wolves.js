@@ -46,7 +46,7 @@ export async function loadWolfModel() {
   model = { scene: g.scene, clips, mat: new THREE.MeshLambertMaterial({ map, vertexColors: true, side: THREE.DoubleSide, emissiveMap: glow, emissive: 0xffd070, emissiveIntensity: 0 }) };
 }
 
-function makeWolf() {
+export function makeWolf() {
   const root = SkeletonUtils.clone(model.scene), skin = model.mat.clone(), group = new THREE.Group();
   root.traverse((o) => { if (o.isMesh) { o.material = skin; o.castShadow = o.receiveShadow = true; o.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0.6, 0), 1.9); } });
   group.add(root); group.rotation.order = 'YXZ';

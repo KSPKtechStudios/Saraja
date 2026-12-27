@@ -1258,7 +1258,7 @@ class Game {
       this.hares.update(dt, p, this.camera);
       if (this.dev?.noFoes) this.wolves.clear(); else this.wolves.update(dt, p, this);
       this.wild.update(dt, p, this.sky, this.camYaw);
-      this.maahiset.update(dt, p, this);
+      if (this.dev?.noFoes) this.maahiset.clear(); else this.maahiset.update(dt, p, this);
       if (this.dev?.noFoes) this.valvottaja.clear(); else this.valvottaja.update(dt, p, this);
       this.palo.update(dt);
       this.birds.update(dt, p, this.sky, this.weather.cur, this.biome);
@@ -1572,7 +1572,7 @@ class Game {
     if (inp.consume('KeyP')) { aseta('pikselit', AS.pikselit % 4 + 1); this.ui.toast(`Pikselikoko: ${AS.pikselit}`); }
     if (inp.consume('KeyN')) this.ui.toast(this.sfx.toggleMute() ? `Äänet pois (${vihjeSana('aanet')})` : 'Äänet päällä');
     if (inp.consume('KeyO')) this.ui.toggleSettings();
-    if (inp.consume('F2') || inp.consume('Backquote')) this.dev.toggle();
+    { const f2 = inp.consume('F2'), pykala = inp.consume('Backquote'); if (f2 || pykala) this.dev.toggle(); }
     if (inp.consume('KeyG')) this.ui.toast(vaihdaKevyt() ? 'Kevyt grafiikka' : 'Grafiikka omilla asetuksilla');
     wind.value += dt;
     flameTime.value += dt;   // liekkien lepatus (flame.js)

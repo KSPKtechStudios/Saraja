@@ -346,16 +346,48 @@
   #pause { cursor:pointer; } #pause h2 { font-size:calc(var(--v) * 76); } #pause .palsta { cursor:default; }
   #death { background:linear-gradient(90deg, rgba(14,3,3,.9) 0%, rgba(14,3,3,.76) 34%, rgba(14,3,3,.5) 100%); } #win { background:linear-gradient(90deg, rgba(8,8,9,.86) 0%, rgba(8,8,9,.7) 34%, rgba(8,8,9,.24) 80%); }
   .overlay .sisus > p { max-width:calc(var(--v) * 620); margin-bottom:calc(var(--v) * 30); }
-  #devtools { position:fixed; right:12px; top:60px; z-index:40; width:340px; max-height:86vh; overflow-y:auto; padding:12px 14px; background:rgba(12,11,10,.9); font:400 15px/1.3 var(--kirja); }
-  #devtools h3 { margin:0 0 8px; font:600 16px/1.2 var(--kivi); } #devtools h4 { margin:10px 0 4px; font:600 14px/1.2 var(--kivi); color:var(--hilja); }
-  #devtools .kbd { float:right; color:var(--hilja); font:400 14px/1.2 var(--kirja); }
-  #devtools .row { display:flex; flex-wrap:wrap; gap:4px; align-items:center; margin:4px 0; }
-  #devtools button { font:inherit; font-size:14px; color:var(--luu); background:rgba(241,234,221,.1); border:0; padding:3px 8px; cursor:pointer; }
-  #devtools button:hover { background:rgba(241,234,221,.2); } #devtools button.on { color:var(--tuli); }
-  #devtools label { display:block; margin:3px 0; cursor:pointer; }
-  #devtools input[type=range] { width:100%; accent-color:var(--hiillos); }
-  #devtools .row input[type=range] { width:150px; }
-  .dv-info { white-space:pre-line; font:12px/1.5 monospace; color:#b8c8a8; background:rgba(0,0,0,.35); padding:6px; line-height:1.5; }
+  /* Kehittäjätyökalut (devtools.js): paneeli oikeassa reunassa, ja peli jatkuu sen vieressä. Osiot vasemmalla, sisältö oikealla. */
+  #devtools { position:fixed; right:0; top:0; bottom:0; z-index:28; width:min(calc(var(--v) * 880), 94vw); --rk:calc(var(--v) * 46); display:grid; grid-template:auto minmax(0, 1fr) auto / calc(var(--v) * 226) minmax(0, 1fr); font-size:calc(var(--v) * 22); line-height:1.2; text-shadow:none; }
+  #devtools canvas.tausta { position:absolute; z-index:-1; pointer-events:none; }
+  body.dev-auki :is(#ach, #uutta) { left:calc((100vw - var(--dev)) / 2); }
+  body.dev-auki #hud { right:var(--dev); width:auto; } body.aset-auki #devtools { display:none; } #hud:has(~ .overlay:not(.hidden)) ~ #devtools { visibility:hidden; }
+  #devtools .yla { grid-column:1 / 3; padding:calc(var(--v) * 34) calc(var(--v) * 36) calc(var(--v) * 18); display:grid; grid-template-columns:1fr auto; row-gap:calc(var(--v) * 20); align-items:baseline; }
+  #devtools h2 { font-size:calc(var(--v) * 34); } #devtools .kiinni { font:600 calc(var(--v) * 24)/1 var(--kivi); color:var(--hilja); } #devtools .kiinni:is(:hover, :focus-visible) { color:var(--tuli); }
+  #devtools kbd { margin-left:calc(var(--v) * 8); }
+  #devtools .haku { grid-column:1 / 3; position:relative; display:flex; align-items:center; gap:calc(var(--v) * 14); height:calc(var(--v) * 52); padding:0 calc(var(--v) * 16); background:rgba(0,0,0,.34); box-shadow:inset 0 calc(var(--px) * -1) 0 var(--reuna); cursor:text; color:var(--hilja); }
+  #devtools .haku:focus-within { box-shadow:inset 0 calc(var(--px) * -1) 0 var(--hiillos); } #devtools .haku input { flex:1; min-width:0; height:100%; font-size:calc(var(--v) * 24); color:var(--luu); caret-color:var(--tuli); user-select:text; -webkit-user-select:text; }
+  #devtools input::placeholder { color:var(--hilja); opacity:.75; } #devtools .haku button { padding:calc(var(--v) * 6); font-size:calc(var(--v) * 26); line-height:1; color:var(--hilja); } #devtools .haku button:hover { color:var(--luu); }
+  #devtools .mrk { flex:none; display:block; width:calc(var(--px) * 12); height:calc(var(--px) * 12); background:currentColor; -webkit-mask:var(--m) 0 0 / 100% 100% no-repeat; mask:var(--m) 0 0 / 100% 100% no-repeat; image-rendering:pixelated; -webkit-mask-origin:border-box; }
+  #devtools .osiot { display:flex; flex-direction:column; min-height:0; padding:calc(var(--v) * 6) 0 calc(var(--v) * 12); }
+  #devtools .osiot > button { flex:none; display:flex; align-items:center; gap:calc(var(--v) * 16); height:calc(var(--v) * 58); padding-left:calc(var(--v) * 36); font:600 calc(var(--v) * 23)/1 var(--kivi); color:var(--hilja); white-space:nowrap; }
+  #devtools .osiot > button:hover { color:var(--luu); } #devtools .osiot > button:is([aria-selected=true], :focus-visible) { color:var(--tuli); }
+  #devtools .paalla { margin-top:auto; min-height:0; overflow-y:auto; scrollbar-width:thin; scrollbar-color:var(--reuna) transparent; padding:calc(var(--v) * 16) calc(var(--v) * 10) 0 calc(var(--v) * 36); font-size:calc(var(--v) * 20); } #devtools .paalla:empty { display:none; }
+  #devtools .paalla b { display:block; margin-bottom:calc(var(--v) * 6); font-weight:400; color:var(--hilja); }
+  #devtools .paalla button { display:flex; justify-content:space-between; gap:calc(var(--v) * 8); width:100%; padding:calc(var(--v) * 5) calc(var(--v) * 8) calc(var(--v) * 5) 0; color:var(--luu); } #devtools .paalla button::after { content:'×'; color:var(--hilja); } #devtools .paalla button:is(:hover, :focus-visible) { color:var(--tuli); }
+  #devtools .paalla .kaikki { margin-top:calc(var(--v) * 6); color:var(--hilja); } #devtools .paalla .kaikki::after { content:none; }
+  #devtools .sisus { overflow-y:scroll; overscroll-behavior:contain; padding:calc(var(--v) * 6) calc(var(--v) * 22) calc(var(--v) * 30) calc(var(--v) * 14); scrollbar-width:thin; scrollbar-color:rgba(241,234,221,.28) transparent; outline:none; }
+  #devtools h3 { margin:calc(var(--v) * 30) 0 calc(var(--v) * 10); font:600 calc(var(--v) * 20)/1.3 var(--kivi); color:var(--hilja); } #devtools h3:first-child { margin-top:calc(var(--v) * 8); }
+  /* rivi: nimi vasemmalla, säädin oikealla samasta kohdasta alkaen */
+  #devtools .r { display:grid; grid-template-columns:minmax(0, 1fr) calc(var(--v) * 330); align-items:center; min-height:var(--rk); color:#e2dacd; } #devtools .r:hover .l { color:var(--luu); }
+  #devtools .kyt { display:grid; grid-template-columns:calc(var(--v) * 130) auto; justify-content:start; align-items:center; height:var(--rk); width:100%; } #devtools .kyt[aria-checked=true] .a { color:var(--tuli); } #devtools .kyt[aria-checked=true] i::after { background:#ffb14a; }
+  #devtools .sad { display:grid; grid-template-columns:calc(var(--v) * 130) minmax(0, 1fr); align-items:center; height:var(--rk); } #devtools .r.muutettu .a { color:var(--tuli); }
+  #devtools .vaih { display:flex; } #devtools .vaih button { min-width:calc(var(--v) * 58); height:calc(var(--v) * 36); padding:0 calc(var(--v) * 12); text-align:center; color:var(--hilja); background:rgba(241,234,221,.05); }
+  #devtools .vaih button + button { margin-left:var(--px); } #devtools .vaih button:hover { color:var(--luu); background:rgba(241,234,221,.11); } #devtools .vaih button[aria-checked=true] { color:#1a120b; background:var(--tuli); }
+  #devtools .kentta { height:calc(var(--v) * 36); width:100%; padding:0 calc(var(--v) * 10); background:rgba(0,0,0,.34); box-shadow:inset 0 calc(var(--px) * -1) 0 var(--reuna); } #devtools .kentta:focus { box-shadow:inset 0 calc(var(--px) * -1) 0 var(--hiillos); }
+  /* laatat */
+  #devtools .laatat { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:calc(var(--v) * 8); margin:calc(var(--v) * 4) 0; }
+  #devtools .lt { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:calc(var(--v) * 10); min-height:calc(var(--v) * 58); padding:calc(var(--v) * 12) calc(var(--v) * 6); text-align:center; font-size:calc(var(--v) * 20); line-height:1.1; color:#e2dacd; background:rgba(241,234,221,.05); }
+  #devtools .lt:is(:hover, :focus-visible) { background:rgba(241,234,221,.12); color:var(--luu); } #devtools .lt.on { color:var(--tuli); background:rgba(255,194,116,.1); } #devtools .lt:active, #devtools .es:active { background:rgba(255,194,116,.2); }
+  #devtools .laatat:has(canvas) .lt { justify-content:flex-end; } #devtools .laatat:has(canvas) .mrk { margin-bottom:calc(var(--v) * 24); }
+  #devtools .lt:has(.mrk) { min-height:calc(var(--v) * 96); } #devtools .lt .mrk { width:calc(var(--px) * 18); height:calc(var(--px) * 18); } #devtools .lt canvas { width:calc(var(--v) * 88); height:calc(var(--v) * 88); }
+  /* esineet: kuva, nimi ja kuinka monta repussa on */
+  #devtools .laji { display:flex; flex-wrap:wrap; gap:calc(var(--v) * 6) calc(var(--v) * 22); margin:calc(var(--v) * 4) 0 calc(var(--v) * 8); } #devtools .laji button { padding:calc(var(--v) * 6) 0; color:var(--hilja); box-shadow:inset 0 0 0 transparent; } #devtools .laji button:hover { color:var(--luu); } #devtools .laji button[aria-checked=true] { color:var(--tuli); box-shadow:inset 0 calc(var(--px) * -1) 0 var(--hiillos); }
+  #devtools .esineet { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:calc(var(--v) * 6); margin-top:calc(var(--v) * 10); }
+  #devtools .es { display:grid; grid-template-columns:calc(var(--v) * 60) minmax(0, 1fr) auto; align-items:center; column-gap:calc(var(--v) * 12); height:calc(var(--v) * 72); padding:0 calc(var(--v) * 14) 0 calc(var(--v) * 6); background:rgba(241,234,221,.05); }
+  #devtools .es:is(:hover, :focus-visible) { background:rgba(241,234,221,.12); } #devtools .es canvas { width:calc(var(--v) * 60); height:calc(var(--v) * 60); } #devtools .es span { min-width:0; line-height:1.1; } #devtools .es small { display:block; margin-top:calc(var(--v) * 4); font-size:calc(var(--v) * 18); color:var(--hilja); }
+  #devtools .es b { font-weight:400; color:var(--tuli); } #devtools .tyhja { padding:calc(var(--v) * 20) 0; color:var(--hilja); }
+  #devtools .tieto { font-size:inherit; color:var(--luu); user-select:text; -webkit-user-select:text; }
+  #devtools .ala { grid-column:1 / 3; display:flex; justify-content:space-between; align-items:center; gap:calc(var(--v) * 24); height:calc(var(--v) * 78); padding:0 calc(var(--v) * 36); box-shadow:0 calc(var(--px) * -1) 0 rgba(241,234,221,.12); color:var(--hilja); } #devtools .ala .tulos { color:var(--luu); } #devtools .ala .nyt { flex:none; text-align:right; font-size:calc(var(--v) * 19); }
   /* Asetukset (asetusui.js): sama ilme kuin päävalikossa. Päävalikossa kuvaa himmentää maisema.js, pelissä tämä liukuväri. */
   #aset { position:fixed; inset:0; z-index:31; pointer-events:none; --rk:calc(var(--v) * 48); }
   #aset .ap { pointer-events:auto; position:absolute; left:0; top:var(--T); bottom:var(--B); width:calc(var(--L) + var(--s2) + var(--s3) + var(--s4) + var(--v) * 40); display:grid; grid-template:auto auto minmax(0, 1fr) auto auto / minmax(0, 1fr); }

@@ -27,6 +27,8 @@ export async function loadHareModel() {
   makeBoost(model.clip);
 }
 
+export const janiksenKuva = () => { const g = new THREE.Group(), r = SkeletonUtils.clone(model.scene); r.traverse((o) => { if (o.isMesh) o.material = model.mat; }); r.scale.setScalar(1 / model.h); g.add(r); const m = new THREE.AnimationMixer(r); m.clipAction(model.clip).play(); m.update(0); return g; };   // kehittäjätyökalut
+
 const _v = new THREE.Vector3();
 const H = 0.62;                 // istuvan jäniksen korkeus korvineen (m)
 // eläviä jäniksiä enintään pelaajan ympärillä: [määrä, todennäköisyys, että paikka kelpaa]

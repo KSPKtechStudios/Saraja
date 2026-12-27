@@ -43,7 +43,7 @@ export async function loadHiisiModel() {
   model = { scene: g.scene, clips, mat: new THREE.MeshLambertMaterial({ map: src.map, emissiveMap: src.emissiveMap, emissive: 0xffc25a, emissiveIntensity: EYE }) };
 }
 
-function makeHiisi() {
+export function makeHiisi() {
   const root = SkeletonUtils.clone(model.scene), skin = model.mat.clone(), group = new THREE.Group();
   root.traverse((o) => {
     if (!o.isMesh) return;
