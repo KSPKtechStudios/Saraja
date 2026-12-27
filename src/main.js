@@ -1458,7 +1458,7 @@ class Game {
     this.sky.deep += ((this.deepTarget || 0) - this.sky.deep) * Math.min(1, dt * 0.45);
     this.sky.bog += ((this.bogTarget || 0) - this.sky.bog) * Math.min(1, dt * 0.5);
     this.sky.lehto += ((this.lehtoTarget || 0) - this.sky.lehto) * Math.min(1, dt * 0.5);
-    // Helle avosuolla: kirkas, aurinkoinen päivä ja ympärillä puuton neva -> väreilevä, paahtava tunnelma
+    // Helle avosuolla: kirkas, aurinkoinen päivä ja ympärillä puuton neva -> lämmin, paahtava valo ja auer (väreily poistettiin, ohje 533)
     {
       const sy = this.sky.sunDir.y, wc = this.weather ? this.weather.cur : { cloud: 0, rain: 0 };
       const sun = Math.min(1, Math.max(0, (sy - 0.3) / 0.35)), clear = 1 - Math.min(1, Math.max(0, (wc.cloud - 0.25) / 0.35));

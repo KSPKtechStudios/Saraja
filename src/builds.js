@@ -261,9 +261,9 @@ export class BuildSystem {
   add(id, x, y, z, rot, open = false, pop = true) {
     const obj = this.build(id);
     obj.position.set(x, y, z); obj.rotation.y = rot * Math.PI / 180;
-    this.asettele(id, obj, x, y, z);
+    const jalka = this.jalka(id, x, y, z); this.asettele(id, obj, x, y, z, jalka);
     this.scene.add(obj);
-    const b = { id, x, y, z, rot, obj, open };
+    const b = { id, x, y, z, rot, obj, open, jalka };
     if (id === 'arkku') b.items = new Array(CHEST_N).fill(null);
     if (onKone(id)) this.koneet.lisatty(b);
     if (!onKone(id)) b.boxes = this.boxesOf(b); else { b.boxes = this.boxesOf(b); this.koneet.asento(b); } if (obj.userData.hinge) { b.kaanto = open ? 1 : 0; this.asetaOvi(b); }
@@ -325,7 +325,18 @@ export class BuildSystem {
     }
   }
   // paikan mukaan vaihtuva muoto (tukipylväs)
-  asettele(id, obj, x, y, z) { BP[id].aseta?.(obj, x, y, z); }
+  asettele(id, obj, x, y, z, jalka = this.jalka(id, x, y, z)) {
+    BP[id].aseta?.(obj, x, y, z);
+    if (BP[id].kind === 'post') { const h = this.heightOf(id); for (const m of obj.children) { m.scale.y = 1 + jalka / h; m.position.y = -jalka; } }
+  }
+  // Pylväs jatkuu alas maahan asti, kun se jää vähän irti (ohje 534): enintään 60 % pituudestaan (2 m:n pylväs 1,2 m), koska suon pohja on näkyvän pinnan alla. Toisen palan päällä seisova ei jatku.
+  // Palauttaa jatkeen pituuden (m).
+  jalka(id, x, y, z) {
+    if (BP[id].kind !== 'post') return 0;
+    const vali = y - this.T.height(x, z); if (vali < 0.02 || vali > this.heightOf(id) * 0.6) return 0;
+    for (const b of this.near(x, z, 1)) if (b.x !== x || b.z !== z || b.y !== y) { const E = this.extent(b.id, b.x, b.y, b.z, b.rot); if (Math.abs(E.top - y) < 0.3 && x > E.x0 && x < E.x1 && z > E.z0 && z < E.z1) return 0; }
+    return vali + 0.06;
+  }
   // Rulla: liitoskohdassa pala kääntyy naapurinsa mukaan neljänneskierroksen kerrallaan (aita kiertoaskelin), vapaana kiertoaskelin.
   rotate(steps = 1) {
     if (!Number.isFinite(steps) || !steps) return;
@@ -677,7 +688,8 @@ export class BuildSystem {
   // ---------- kantavuus ----------
   mat(id) { const w = WOOD[BP[id]?.wood] || WOOD.puu; return BP[id]?.lyhyt ? { v: w.v / 2, h: w.h / 2 } : w; }
   // Maassa: jokin kohta palasta koskettaa maata. Lattia ja pylväs eivät saa tukea ilman kosketusta (ohje 489).
-  grounded(id, x, y, z, rot) {
+  grounded(id, x, y, z, rot, jalka = this.jalka(id, x, y, z)) {
+    if (jalka > 0) return true;
     const L = this.reunat(id), S = { x, z, rot }, e = 0.1, H = (u, v) => this.T.height(...ulos(S, u, v)), post = BP[id].kind === 'post', tarkka = post || LATTIAT.has(id);
     const U = [L[0] + e, (L[0] + L[2]) / 2, L[2] - e], V = [L[1] + e, (L[1] + L[3]) / 2, L[3] - e];
     const k = post ? [H(0, 0)] : U.flatMap((u) => V.map((v) => H(u, v)));
@@ -685,7 +697,7 @@ export class BuildSystem {
   }
   // Ennen ohjetta 489 rakennettu lattia tai pylväs lepäsi enintään 1,2 m korkeilla nurkkakivillä: se pitää tukensa, ettei talo sorru
   vanhaTuki(b) {
-    if (!(LATTIAT.has(b.id) || BP[b.id].kind === 'post') || this.grounded(b.id, b.x, b.y, b.z, b.rot)) return false;
+    if (!(LATTIAT.has(b.id) || BP[b.id].kind === 'post') || this.grounded(b.id, b.x, b.y, b.z, b.rot, b.jalka)) return false;
     const L = this.reunat(b.id), e = 0.1, k = BP[b.id].kind === 'post' ? [[0, 0]] : [[L[0] + e, L[1] + e], [L[2] - e, L[1] + e], [L[0] + e, L[3] - e], [L[2] - e, L[3] - e]].concat([[0, 0]]);
     const h = k.map(([u, v]) => this.T.height(...ulos(b, u, v))); return h.every((q) => q >= b.y - 1.2) || h.some((q) => q >= b.y - 0.35);
   }
@@ -708,7 +720,7 @@ export class BuildSystem {
     this.dirty = false; this.stab.clear();
     const nodes = this.list.filter((b) => STRUCTURAL.has(b.id)), E = new Map(nodes.map((b) => [b, this.ext(b)]));
     const open = [];
-    for (const b of nodes) if (b.maatuki || this.grounded(b.id, b.x, b.y, b.z, b.rot)) { this.stab.set(b, JUURI[b.vaihe || 0]); open.push(b); }
+    for (const b of nodes) if (b.maatuki || this.grounded(b.id, b.x, b.y, b.z, b.rot, b.jalka)) { this.stab.set(b, JUURI[b.vaihe || 0]); open.push(b); }
     while (open.length) {
       let bi = 0; for (let i = 1; i < open.length; i++) if (this.stab.get(open[i]) > this.stab.get(open[bi])) bi = i;
       const p = open.splice(bi, 1)[0], sp = this.stab.get(p), Ep = E.get(p);
@@ -765,7 +777,7 @@ export class BuildSystem {
       const b = this.list[this.lahoI = (this.lahoI + 1) % this.list.length], pv = this.pv - b.pv, s = this.sade - b.sade;
       b.pv = this.pv; b.sade = this.sade;
       if (!kesto(b.id)) continue;
-      lahoaa(b, pv, s, this.suojassa(b), STRUCTURAL.has(b.id) && (b.maassa ??= b.maatuki || this.grounded(b.id, b.x, b.y, b.z, b.rot)));
+      lahoaa(b, pv, s, this.suojassa(b), STRUCTURAL.has(b.id) && (b.maassa ??= b.maatuki || this.grounded(b.id, b.x, b.y, b.z, b.rot, b.jalka)));
       if (vaihe(b) !== (b.vaihe || 0)) {
         naytaLaho(b); muuttui = true;
         if (b.vaihe === 3 && Math.hypot(b.x - this.g.player.pos.x, b.z - this.g.player.pos.z) < 40) this.g.ui.toast(`${this.name(b.id)} on laho.`, 'bad');

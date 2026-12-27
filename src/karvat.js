@@ -4,6 +4,9 @@
 import * as THREE from 'three';
 
 export const LUITA = 21;   // 15 tukalle ja 6 parralle
+// Hius on jäykkä ja vaimenee nopeasti (ohje 533): JAYK kertoo ketjun palautusvoiman, VAIM on vaimennus (1 = ei heilahda yli), YHT = kuinka paljon
+// pätkä kulkee edellisen pätkän mukana, RAJA = suurin poikkeama levosta suhteessa etäisyyteen tyvestä
+const JAYK = 2.6, VAIM = 0.85, YHT = 0.6, RAJA = 0.34;
 const H = 1 / 90, { min, max, exp } = Math;
 const _m = new THREE.Matrix4(), _h = new THREE.Matrix4(), _q = new THREE.Quaternion(), _hq = new THREE.Quaternion(), _s = new THREE.Vector3(), _p = new THREE.Vector3(), _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3(), _d = new THREE.Vector3(), _e = new THREE.Vector3(), YKSI = new THREE.Vector3(1, 1, 1);
 
@@ -30,7 +33,7 @@ export class Karvat {
   alusta(ketjut) {
     this.lahde = ketjut; const a = new THREE.Vector3(0, 1.2, 0), b = new THREE.Vector3(0, 1.5419, 0), c = new THREE.Vector3(0, 1.75, 0.012);
     // dv ja dp: vartalon ja pään pinta, edessä enintään lepoetäisyys, selässä hieman yli
-    this.K = ketjut.map((K) => ({ b0: K.b0, jaykkyys: K.j, S: K.S.map((p, i) => { const q = new THREE.Vector3(...p); return { q, x: null, v: new THREE.Vector3(), r: new THREE.Vector3(), rv: new THREE.Vector3(), dv: q.z < 0 ? jana(q, a, b, _c) + (0.012 + 0.24 * Math.abs(q.x)) * min(1, i / 1.5) : min(jana(q, a, b, _c) * 0.97, K.r[i]), dp: min(0.115, q.distanceTo(c) * 0.97) }; }) }));
+    this.K = ketjut.map((K) => ({ b0: K.b0, jaykkyys: K.j * JAYK, S: K.S.map((p, i) => { const q = new THREE.Vector3(...p); return { q, x: null, v: new THREE.Vector3(), r: new THREE.Vector3(), rv: new THREE.Vector3(), dv: q.z < 0 ? jana(q, a, b, _c) + (0.012 + 0.24 * Math.abs(q.x)) * min(1, i / 1.5) : min(jana(q, a, b, _c) * 0.97, K.r[i]), dp: min(0.115, q.distanceTo(c) * 0.97) }; }) }));
     for (const K of this.K) K.S.forEach((s, i) => { s.L = i ? s.q.distanceTo(K.S[i - 1].q) : 0; s.pit = i ? K.S[i - 1].pit + s.L : 0; });
     this.lepo(ketjut);
   }
@@ -50,16 +53,16 @@ export class Karvat {
       if (!juuri.x || juuri.x.distanceTo(_c) > 1.2) for (const p of K.S) { p.x = p.q.clone().applyMatrix4(_h); p.r.copy(p.x); p.v.set(0, 0, 0); }
       for (const p of K.S) { p.r0 = (p.r0 || new THREE.Vector3()).copy(p.r); p.r.copy(p.q).applyMatrix4(_h); if (p !== juuri) p.r.sub(juuri.r).applyQuaternion(oik).add(juuri.r); }
       if (dt > 0) for (let i = 1; i <= n; i++) {
-        const t = i / n, j = K.jaykkyys, vr = _d.subVectors(juuri.r, juuri.r0).divideScalar(h * n), k1 = 1 - exp(-8 * h), k2 = 1 - exp(-0.45 * h);
+        const t = i / n, j = K.jaykkyys, vr = _d.subVectors(juuri.r, juuri.r0).divideScalar(h * n), k1 = 1 - exp(-2 * VAIM * Math.sqrt(j) * h), k2 = 1 - exp(-0.9 * h);
         juuri.x.lerpVectors(juuri.r0, juuri.r, t);
         for (let k = 1; k < K.S.length; k++) {
-          const p = K.S[k], y = K.S[k - 1], x0x = p.x.x, x0y = p.x.y, x0z = p.x.z; _p.lerpVectors(p.r0, p.r, t);
+          const p = K.S[k], y = K.S[k - 1], x0x = p.x.x, x0y = p.x.y, x0z = p.x.z; _p.lerpVectors(p.r0, p.r, t); if (k > 1) { _p.addScaledVector(y.x, YHT).addScaledVector(_c.lerpVectors(y.r0, y.r, t), -YHT); }
           p.v.x += ((_p.x - p.x.x) * j) * h; p.v.y += ((_p.y - p.x.y) * j) * h; p.v.z += ((_p.z - p.x.z) * j) * h;
           p.v.x += (vr.x - p.v.x) * k1; p.v.y += (vr.y - p.v.y) * k1; p.v.z += (vr.z - p.v.z) * k1; p.v.multiplyScalar(1 - k2);   // vaimennus pään ja ilmanvastus ilman suhteen
           p.x.addScaledVector(p.v, h);
           for (let q = 0; q < 2; q++) {
             _c.subVectors(p.x, y.x).setLength(p.L * s); p.x.copy(y.x).add(_c);
-            const ero = p.x.distanceTo(_p), raja = p.pit * s * 0.55; if (ero > raja) p.x.lerp(_p, 1 - raja / ero);   // ei nouse vaakaan
+            const ero = p.x.distanceTo(_p), raja = p.pit * s * RAJA; if (ero > raja) p.x.lerp(_p, 1 - raja / ero);   // ei nouse vaakaan
             const d = jana(p.x, _a, _b, _c), R = p.dv * s; if (d < R) { _c.subVectors(p.x, _c).setLength(R - d); p.x.add(_c); }
             const e = p.x.distanceTo(paa), P = p.dp * s; if (e < P) { _c.subVectors(p.x, paa).setLength(P - e); p.x.add(_c); }
           }

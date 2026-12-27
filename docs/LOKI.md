@@ -2,6 +2,12 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
+## 2026-12-27 — Pylväät maahan asti, jäykempi tukka ja suon väreily pois (julkaisematta, ohjeet 533 ja 534)
+- Kantavuus: pylväs laskettiin maassa olevaksi vain, jos rako oli enintään 15 cm. Suolla pudotus 6 m:n matkalla on tavallisesti 0,36 m, joten orren korkeuteen napsahtanut pylväs jäi laskennassa roikkumaan. `Builds.jalka` jatkaa pylvään maahan (enintään 60 % pituudesta), ja se saa täyden tuen. Jatke lasketaan asetettaessa ja ladatessa, joten vanhatkin rakennukset korjautuvat. Toisen palan päällä seisova pylväs ei jatku.
+- Mitattu samalla kehikolla: huonoin pylväs 38 -> 100 %, jatko-orsi 48 -> 86 %, seinä 38 -> 76 %.
+- Tukka (`karvat.js`): palautusvoima x 2,6, vaimennus lähes kriittinen, pätkä kulkee edellisen mukana (`YHT`), suurin poikkeama 0,55 -> 0,34. Latvan nopeus juostessa 34 -> 18 cm/s ja käännöksessä 107 -> 36 cm/s.
+- Suo: helteen taivaanrannan väreily poistettiin (`post.js`). Lämmin valo ja auer jäivät.
+
 ## 2026-12-27 — Ensimmäiset vaatteet (v0.118.0, ohjeet 524-526)
 - `src/vaatteet.js`: vaatteet leikataan ukon vartalosta tasofunktioilla (`Ompelu.kuori`), nostetaan irti ihosta ja saavat samat luupainot, joten ne toimivat kaikissa animaatioissa. Hattu, takin helma ja vyö sekä jalkineiden lesti kudotaan erikseen. Kuvat ovat 128 x 128 px ja koodilla tehtyjä.
 - Tukka painuu hatun sisään (`painaTukka`, ulkonako.js `asetaHattu`). Hahmo-näkymässä hattua ei ole.

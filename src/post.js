@@ -210,15 +210,7 @@ const COMP_FS = COMMON + `
   }
   void main(){
     float z = textureLod(tDepth, vUv, 0.0).x;
-    // Helle avosuolla (kirkas kesäpäivä, ei puita): taivaanranta väreilee aivan hieman (ei aavikkoa)
-    vec2 cuv = vUv;
-    if (heat > 0.01) {
-      vec3 hp = worldAt(vUv, z); vec3 hd = normalize(hp - camPos);
-      float hdist = z >= 0.99999 ? 400.0 : length(hp - camPos);
-      float hs = heat * smoothstep(50.0, 160.0, hdist) * (1.0 - smoothstep(0.0, 0.08, abs(hd.y)));   // vain kaukana taivaanrannassa
-      cuv += vec2(sin(vUv.y * 300.0 + time * 4.0) * 0.00035, 0.0) * hs;                                 // tuskin havaittava
-    }
-    vec3 col = textureLod(tScene, cuv, 0.0).rgb;
+    vec3 col = textureLod(tScene, vUv, 0.0).rgb;
     bool sky = z >= 0.99999;
     vec3 wp = worldAt(vUv, z);
     vec3 rd = normalize(wp - camPos);

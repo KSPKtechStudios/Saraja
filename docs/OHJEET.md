@@ -950,3 +950,6 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
 530. "mut kaipaaks toi jotaki nappia, vyötä yms koska jotenki tuo on liian orpon näköne"
 531. "se on aika silone, voisko siinä olla vähäse nyt edes tekstuuria pixeleinö"
 532. "ok julkase ja laita tästälähtien aina rutiiniksi että kans päivität sen githubin pelauslinkin"
+533. "ota suobiomilta pois tuo horisotnin aaltoefekti & pelaajan hiuksien fysiikat on nyt liian liquid"
+534. "rakentamisessa joku bugi, tossa muka ei riitä kantavuus vaikka selvästi kyl aika kantava rakenne?"
+    - "myöskään tohon ei anna laittaa seinää??" (kuvissa orsikehikko suolla)

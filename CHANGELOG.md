@@ -2,6 +2,13 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
+## [Julkaisematon]
+### Muutettu
+- **Tukka ja parta** heiluvat jäykemmin ja asettuvat nopeammin.
+- Suon taivaanranta ei enää väreile.
+### Korjattu
+- **Rakentaminen:** pylväs ulottuu epätasaisessa maastossa maahan asti ja kantaa täydellä teholla. Ennen se saattoi jäädä vähän ilmaan, jolloin orsi tai seinä ei saanut tukea.
+
 ## [0.118.0] — 2026-12-27
 ### Lisätty
 - **Vaatteet:** nahkahattu, nahkatakki, nahkahousut ja nahkasaappaat sekä tuohihattu ja tuohivirsut. Ne tehdään työpöydällä, puetaan yksitellen repusta ja näkyvät ukon päällä. Vaate vähentää osumien vahinkoa, ja useimmilla on oma valttinsa.
