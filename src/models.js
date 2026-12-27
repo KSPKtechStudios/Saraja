@@ -65,6 +65,30 @@ const GLBS = {
 // rakennettiin renkaista järjestyksessä, jonka normaali osoittaa rungon keskilinjaa kohti: lähin kylki jäi
 // piirtämättä ja takaseinän sisäpinta näkyi, joten maan sisään jäävästä osasta näki rungon läpi.
 const FLIP = { lahopuu: ['trunk', 'extra'] };
+// Maapuun pää (ohje 520): tyven katkaisupinta osoitti rungon sisään eikä piirtynyt, joten päästä näki rungon läpi. Lisäksi sammal
+// on irti kuoresta, ja sen reunan alta näki ohi: jokainen avoin reuna saa kaistaleen, joka painuu kuoren sisään.
+function maapuunPaa(g) {
+  const p = g.attributes.position, a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3();
+  for (let t = 0; t < p.count; t += 3) {
+    a.fromBufferAttribute(p, t); b.fromBufferAttribute(p, t + 1); c.fromBufferAttribute(p, t + 2); if (Math.min(a.x, b.x, c.x) < 3.45) continue;
+    if (b.sub(a).cross(c.sub(a)).x < 0) for (const A of Object.values(g.attributes)) for (let k = 0; k < A.itemSize; k++) { const x = A.getComponent(t + 1, k); A.setComponent(t + 1, k, A.getComponent(t + 2, k)); A.setComponent(t + 2, k, x); }
+    for (let i = 0; i < 3; i++) g.attributes.normal.setXYZ(t + i, 1, 0, 0);
+  }
+  return g;
+}
+function sammalReunat(g, kuori) {
+  const p = g.attributes.position, K = kuori.attributes.position, av = (i) => [p.getX(i), p.getY(i), p.getZ(i)].map((x) => x.toFixed(3)).join(), E = new Map(), R = new Map();
+  for (let i = 0; i < K.count; i++) { const k = K.getX(i).toFixed(2), r = R.get(k) || [1e9, -1e9, 1e9, -1e9]; r[0] = Math.min(r[0], K.getY(i)); r[1] = Math.max(r[1], K.getY(i)); r[2] = Math.min(r[2], K.getZ(i)); r[3] = Math.max(r[3], K.getZ(i)); R.set(k, r); }
+  for (let t = 0; t < p.count; t += 3) for (let e = 0; e < 3; e++) { const i = t + e, j = t + (e + 1) % 3, k = [av(i), av(j)].sort().join('|'); E.set(k, E.has(k) ? null : [i, j]); }
+  const L = [...E.values()].filter(Boolean), N = L.length * 6, o = new THREE.BufferGeometry();
+  for (const [n, A] of Object.entries(g.attributes)) { const u = new Float32Array((A.count + N) * A.itemSize); u.set(A.array.subarray(0, A.count * A.itemSize)); o.setAttribute(n, new THREE.BufferAttribute(u, A.itemSize)); }
+  let w = p.count; for (const [i, j] of L) for (const [v, sis] of [[j, 0], [i, 0], [i, 1], [j, 0], [i, 1], [j, 1]]) {
+    for (const [n, A] of Object.entries(g.attributes)) for (let k = 0; k < A.itemSize; k++) o.attributes[n].setComponent(w, k, A.getComponent(v, k));
+    const r = R.get(p.getX(v).toFixed(2)); if (sis && r) { const y = (r[0] + r[1]) / 2, z = (r[2] + r[3]) / 2; o.attributes.position.setY(w, y + (p.getY(v) - y) * 0.88); o.attributes.position.setZ(w, z + (p.getZ(v) - z) * 0.88); }
+    w++;
+  }
+  return o;
+}
 function flipTris(g) {
   for (const a of Object.values(g.attributes)) {
     const n = a.itemSize, arr = a.array;
@@ -203,6 +227,7 @@ export async function loadTreeModels() {
       const g = prepGlbPart(parts[k], kind, soft, geos.length + 1);
       geos.push(FLIP[name]?.includes(k) ? flipTris(g) : g);
     }
+    if (name === 'lahopuu') { maapuunPaa(geos[1]); geos[2] = sammalReunat(geos[2], geos[0]); }
     treeModels[name] = mergeGeometries(geos, true);
   }
   return treeModels;

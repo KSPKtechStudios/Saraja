@@ -2,6 +2,15 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
+## [Julkaisematon]
+### Muutettu
+- **Torjunta:** torjuttu isku vie selvästi enemmän kestävyyttä. Oikein ajoitettu torjunta ei vie sitä yhtään. Kun kestävyys loppuu, suoja ei enää petä, vaan jää löysäksi ja päästää ison osan vahingosta läpi.
+- **Juoksu:** ukko nojaa kevyesti eteenpäin.
+### Korjattu
+- Vasen käsi ei ole enää lepoasennossa nyrkissä.
+- Vedestä noustessa kämmen on kasvoja vasten, kun ukko pyyhkii ne.
+- Kaatuneen puun päästä ei näe rungon läpi.
+
 ## [0.117.0] — 2026-12-27
 ### Lisätty
 - **Valkoinen poro:** hohtava poro, joka näyttäytyy ensimmäisen kerran toisen ja viidennen päivän tienoilla hämärässä. Sitä ei voi satuttaa.

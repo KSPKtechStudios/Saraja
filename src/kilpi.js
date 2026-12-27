@@ -59,7 +59,8 @@ export function shieldPose(rp, facing, block, ready, bash, hit, clock, k, own = 
     S.p = [S.p[0] - 0.1 * c(C.f, 0.5) * q, S.p[1], S.p[2] + 0.06 * c(C.u, 0.5) * q + Math.sin(clock * 2) * 0.003 * q]; S.h = [S.h[0] + 0.05 * c(C.vf, 3) * q, S.h[1], S.h[2]];
   }
   if (bash) { S = mix(S, bash.S, bash.w); w = Math.max(w, bash.w); }
-  const br = Math.sin(clock * 2) * 0.005 * block;
+  const br = Math.sin(clock * 2) * 0.005 * block, l = block * (rp.loysaW || 0);
+  if (l > 0) { const v = Math.sin(clock * 3.4) * 0.012; S.p = [S.p[0] - 0.07 * l, S.p[1] - 0.03 * l, S.p[2] + (v - 0.13) * l]; S.h = [S.h[0] + 0.3 * l, S.h[1] - 0.35 * l, S.h[2]]; }   // väsynyt käsi: kilpi painuu ja kallistuu
   S.p = [S.p[0] - 0.1 * hit * block, S.p[1], S.p[2] + br - 0.03 * hit * block]; S.h = [S.h[0] - 0.22 * hit * block, S.h[1], S.h[2]];
   if (sd) for (const n of ['p', 'f', 'h']) S[n] = [S[n][0], -S[n][1], S[n][2]];
   S.taka = -0.17;

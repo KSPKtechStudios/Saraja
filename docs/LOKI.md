@@ -2,6 +2,13 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
+## 2026-12-27 — Käsi, juoksu, maapuu ja torjunta (julkaisematta, ohjeet 519-522)
+- Nyrkki: `kiinni()` (player.js) laski pehmennyksen ilman rajausta, joten arvolla 0 tulos oli 13 ja vasen käsi puristui täysille. Nyt `sstep01`.
+- Juoksu: selkä nojaa 9-22° (0.116.0:ssa yli 30°, 0.116.1:ssä 5-14°).
+- Pyyhintä: `src/pyyhinta.js`. Kämmen asetetaan pään omaan koordinaatistoon ja käsivarsi ratkaistaan `shieldArm`illa. Vanha `wipeFace` käänsi vain sormien suunnan, joten kämmen jäi kyljittäin tai irti kasvoista. Mitattu: ranne enintään 23°, käsi enintään 7 cm kuvassa.
+- Maapuu: tyven katkaisupinta osoitti rungon sisään eikä piirtynyt (`maapuunPaa`), ja sammalen reunan alta näki ohi (`sammalReunat`, models.js).
+- Torjunta: hinta 14, puukilvellä 9 ja sarvikilvellä 11 (ennen 10, 5 ja 8). Väsyneenä läpi tulee kilvellä 55 % ja muilla 75 % (`LOYSA`). Suoja ei enää murru. Ajoitettu torjunta antaa yhä 28 kestävyyttä, myös väsyneenä.
+
 ## 2026-12-27 — Ensikohtaaminen ja ilmestykset (v0.117.0, ohje 516)
 - `src/ilmestykset.js`: poron ensikohtaaminen, Ahti ja Ukko. Tallentuu `ilmestykset`: `nahty` (päivä), `yot` (selvityt yöt), `viime` (kunkin haltijan viimeisin päivä) ja `vihainen` (päivä, johon asti poro pysyy poissa).
 - Poro: 2. päivästä alkaen hämärässä, viidennestä päivästä todennäköisesti. Paikka haetaan katseen suunnasta 38-62 m päästä, ja siihen pitää olla näköyhteys. Haihtuminen on `alphaHash`-läpinäkyvyyttä. Osuma haihduttaa poron eikä satuta sitä.

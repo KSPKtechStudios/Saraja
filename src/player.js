@@ -10,7 +10,8 @@ import { PLAYER_TEX } from './textures.js';
 import { playerModel, playerRP } from './models.js';
 import { wetU, wetify } from './wet.js';
 import { HP_REGEN } from './food.js';
-import { swimBody, swimLimbs, swimSurge, swimDepth, wipeFace } from './swim.js';
+import { swimBody, swimLimbs, swimSurge, swimDepth } from './swim.js';
+import { wipeFace } from './pyyhinta.js';
 import { taisteluJalat } from './jalat.js';
 import { fightBody, fightArms, bones, carrySway, carryArm, torchPose, clubPose, punchDrive, twistSplit, PUNCH_T, PUNCH_HIT, PUNCH_RATE } from './fight.js';
 import { makeAxe, makeGroundAxe, makePick, attachTool, restoreTools, swingBody, swingArms, swingPhase, SWING_T, SWING_HIT, swingPace, vetoPace, slideGrip, attachShield, guardArms, GUARDS, leftGrip } from './axe.js';
@@ -23,6 +24,7 @@ import { nytkayta, horjuAika } from './horjahdus.js';
 // Ohjaus (ohje 422): JONO = kuinka kauan liian aikainen painallus muistetaan (s), PERU_T = mihin asti iskun noston voi perua (swingT),
 // PALUU = palautuksen vauhti, kun osuman jälkeen suojataan tai väistetään; TORJUNTA_ST = torjunnan antama kestävyys
 const JONO = 0.35, PERU_T = 0.5, PALUU = 2.2, TORJUNTA_ST = 28;
+const SUOJA_ST = 14, LOYSA_ST = 12, LOYSA = [0.55, 0.75];   // torjutun iskun hinta, väsyneen suojan raja ja sen läpi tuleva osuus [kilpi, muu]
 const PARRY_T = 0.25, PARRY_GAP = 0.45, DODGE_T = 0.44, DODGE_SAFE = 0.3, DODGE_ST = 13, DODGE_V = 7.4;
 const ss01 = (x) => { const t = Math.min(1, Math.max(0, x)); return t * t * (3 - 2 * t); };
 const SWING_ST = 18, PUNCH_ST = 9;   // kestävyyden hinta: kirveen huitaisu raskas, nyrkkilyönti kohtalainen
@@ -764,15 +766,15 @@ export class Player {
           parried?.(); game.tuntuma?.torjunta();
           return;
         }
-        amount *= W.suoja ?? 0.5;
-        this.stamina -= W.suojaSt ?? 10; this.stDelay = 0.4; this.heng = Math.max(this.heng || 0, 1.2);
+        // Torjuttu isku vie kestävyyttä. Kun se ei riitä, suoja pysyy ylhäällä löysänä ja iso osa vahingosta tulee läpi (ohje 522).
+        const hinta = W.suojaSt ?? SUOJA_ST, vasynyt = this.stamina < hinta; amount *= vasynyt ? Math.max(W.suoja ?? 0.5, kilpi ? LOYSA[0] : LOYSA[1]) : W.suoja ?? 0.5;
+        this.stamina = Math.max(0, this.stamina - hinta); this.stDelay = 0.4; if (vasynyt) this.loysa = true;
         this.torjuttu = kilpi ? (W.piikit ? 3.4 : 4) : 1.6;   // kilpi työntää lyöjän kauemmas kuin ase
         if (this.model?.rp) { this.model.rp.flinch = 1; this.model.rp.taraT = 0; }   // kilpi tai ase antaa periksi ja jää tärisemään
-        this.vel.x -= dx / d * (kilpi ? 2.4 : 1.4); this.vel.z -= dz / d * (kilpi ? 2.4 : 1.4);
+        this.vel.x -= dx / d * (kilpi ? 2.4 : 1.4) * (vasynyt ? 1.5 : 1); this.vel.z -= dz / d * (kilpi ? 2.4 : 1.4) * (vasynyt ? 1.5 : 1);
         if (kilpi) { game.sfx.kilpeen(1); game.particles.emit(this.pos.x + dx / d * 0.65, this.pos.y + 1.25, this.pos.z + dz / d * 0.65, 9, 0xa88658, { speed: 2.4, up: 1.4, life: 0.45 }); }
         else if (GUARDS[this.heldItem]) game.sfx.chop();   // isku kolahtaa puuhun
         game.tuntuma?.suoja(this.sivu(dx / d, dz / d, game)[0], kilpi);
-        if (this.stamina <= 0) { this.stamina = 0; this.blockBreak = 1.4; game.ui.toast('Suoja petti!', 'bad'); }
       }
     }
     game.nylky?.stop();   // osuma keskeyttää nylkemisen
@@ -858,7 +860,7 @@ export class Player {
 
     let speed = 3.2;
     // Suojaus: hiiren oikea pohjassa (kosketuksella SUOJAA), ei vasara kädessä (silloin oikea avaa rakentamisen).
-    // Kestävyyden loputtua suoja murtuu hetkeksi.
+    // Kestävyyden loputtua suoja on löysä (LOYSA).
     const held = this.heldItem = nyl && (nyl.job || busy) && this.swingT < 0 ? 'kivipuukko' : game.uni?.t >= 0 ? null : game.ui.selectedItem();
     this.unarmed = !SWING_ITEMS.includes(held) && held !== 'jousi' && held !== 'vasara';
     // vasen käsi (main.js toggleLeft): kilpi on selässä ja soihtu poissa, kun molemmat kädet ovat varatut
@@ -868,11 +870,11 @@ export class Player {
     this.shieldSd = kR0 ? 1 : 0; this.shieldR = this.shieldUp && !!kR0;
     this.shield2 = isKilpi(held) && isKilpi(this.left) && free ? held : null;   // toinen kilpi oikeassa kädessä: vasen suojaa
     this.torchL = isTorch(this.left) && free ? this.left : null; this.leftBusy = (this.shieldUp && !kR0) || !!this.torchL;
-    if (this.blockBreak > 0) this.blockBreak -= dt;
+    this.loysa = this.stamina < (this.loysa ? LOYSA_ST + 12 : LOYSA_ST);   // väsyneenä suoja roikkuu
     const wasBlock = this.blocking;
     const suojaan = !!((input.rmb && (input.locked || input.noLock)) || input.down('Block'));
     this.blocking = suojaan && held !== 'vasara' && !this.swimming && this.alive && !busy
-      && !(this.knockT > 0) && !(this.blockBreak > 0) && this.stamina > 0 && !game.invOpen && !game.buildOpen && !game.mapOpen
+      && !(this.knockT > 0) && !game.invOpen && !game.buildOpen && !game.mapOpen
       && this.irrotettavissa   // itse iskua ei voi keskeyttää, nostoa ja palautusta voi
       && !(this.stumble && this.stumble.t < this.stumble.dur * 0.45) && !this.dodge;
     if (this.blocking) this.irrota();
@@ -1299,7 +1301,7 @@ export class Player {
     rp.skP = Math.min(1, Math.max(0, (rp.skP || 0) + (this.nyl?.job?.phase === 'work' ? dt / 0.85 : -dt / 0.7)));
     rp.skW = rp.skP * rp.skP * (3 - 2 * rp.skP);
     const skn = rp.skW > 0.001 && this.nyl?.last ? this.nyl.dims(this) : null;
-    const lean = 0.075 * run + (skn ? skn.lean * rp.skW : 0) + sLean * (rp.sneakW || 0) + (rp.accL || 0) * 0.45 + THREE.MathUtils.clamp(-this.vel.y * 0.012, -0.07, 0.07) * (this.swimming || this.fallMode ? 0 : rp.airW || 0);
+    const lean = 0.12 * run + (skn ? skn.lean * rp.skW : 0) + sLean * (rp.sneakW || 0) + (rp.accL || 0) * 0.45 + THREE.MathUtils.clamp(-this.vel.y * 0.012, -0.07, 0.07) * (this.swimming || this.fallMode ? 0 : rp.airW || 0);
     const dryPitch = m.inner.rotation.x + (lean - m.inner.rotation.x) * Math.min(1, dt * 8);
     m.inner.rotation.x = SB ? THREE.MathUtils.lerp(dryPitch, SB.pitch, rp.swimW) : dryPitch;
     rp.sneakW = (rp.sneakW || 0) + ((this.sneak && !this.swimming ? 1 : 0) - (rp.sneakW || 0)) * Math.min(1, dt * 7);
@@ -1538,12 +1540,12 @@ export class Player {
     // Raatajan asento: selkä kumarassa eteenpäin, kaula ja pää kompensoivat (katse eteen)
     m.root.updateMatrixWorld(true);
     if (rp.sp2) {
-      rotateBoneAboutSide(rp.sp2, m.root, 0.09 - 0.02 * rw + 0.14 * (rp.sneakW || 0) + (rp.accL || 0) * 0.55);   // hiipiessä vyötäröltä eteen
+      rotateBoneAboutSide(rp.sp2, m.root, 0.09 + 0.04 * rw + 0.14 * (rp.sneakW || 0) + (rp.accL || 0) * 0.55);   // hiipiessä vyötäröltä eteen
       rotateBoneAboutSide(rp.sp2, m.root, 0.045 * sway * walkW * (1 - 0.6 * run) + (rp.turnL || 0) * 0.6, 0, 0, 1); rp.sp2.updateMatrixWorld(true);
     }
     // askeleen isku tuntuu ylävartalossa hieman jäljessä
-    if (rp.sp3) { rotateBoneAboutSide(rp.sp3, m.root, 0.07 - 0.05 * rw - 0.022 * breath * idle - 0.028 * Math.cos(4 * Math.PI * (rp.runPhase - 0.49)) * rk); rp.sp3.updateMatrixWorld(true); }
-    if (rp.head && rw > 0.01) { rotateBoneAboutSide(rp.neck, m.root, 0.06 * rw); rp.neck.updateMatrixWorld(true); rotateBoneAboutSide(rp.head, m.root, 0.11 * rw); rp.head.updateMatrixWorld(true); }   // katse eteen, kun selkä on suorana
+    if (rp.sp3) { rotateBoneAboutSide(rp.sp3, m.root, 0.07 - 0.01 * rw - 0.022 * breath * idle - 0.028 * Math.cos(4 * Math.PI * (rp.runPhase - 0.49)) * rk); rp.sp3.updateMatrixWorld(true); }
+    if (rp.head && rw > 0.01) { rotateBoneAboutSide(rp.neck, m.root, -0.02 * rw); rp.neck.updateMatrixWorld(true); rotateBoneAboutSide(rp.head, m.root, 0.03 * rw); rp.head.updateMatrixWorld(true); }   // katse eteen, kun vartalo nojaa vähän
     if (rp.shL) { rotateBoneAboutSide(rp.shL, m.root, 0.03 * breath * idle, 0, 0, 1); rp.shL.updateMatrixWorld(true); }
     if (rp.shR) { rotateBoneAboutSide(rp.shR, m.root, -0.03 * breath * idle, 0, 0, 1); rp.shR.updateMatrixWorld(true); }
     // Joutilaana: katse harhailee (pienet nopeat siirtymät ja hento pään keinunta), välillä hahmo vilkuilee
@@ -1745,7 +1747,7 @@ export class Player {
       m.root.updateMatrixWorld(true);
       swimLimbs(rp, this.facing, rp.swimW);
     }
-    if (rp.wipeW > 0.001) { m.root.updateMatrixWorld(true); wipeFace(rp, this.facing, rp.wipeW, rp.wipeS, rp.wipeK); }
+    if (rp.wipeW > 0.001) { m.root.updateMatrixWorld(true); wipeFace(rp, this.facing, rp.wipeW, rp.wipeS, rp.wipeK, this.time); }
     // Lähitaistelu nyrkein (src/fight.js): nyrkkeilyasento lyönnin jälkeen hetken, suojaus nopeasti kädet kasvoille
     const fighting = this.unarmed && !this.swimming && this.alive && !(this.knockT > 0) && this.swingT < 0;
     // Painot ajastettuina ja pehmeästi (smoothstep): liike alkaa ja päättyy levosta. Eksponentiaalinen lähestyminen
@@ -1754,7 +1756,7 @@ export class Player {
     const sm = (x) => x * x * (3 - 2 * x);
     rp.guardP = ramp(rp.guardP, fighting && (this.fightT > 0 || this.punch), 0.3, 0.6);   // asento häipyy iskun jälkeen
     rp.blockP = ramp(rp.blockP, this.blocking || !!this.dodge || pu > 0.05, 0.27 - 0.08 * pu, 0.4);
-    rp.guardW = sm(rp.guardP); rp.blockW = sm(rp.blockP);
+    rp.guardW = sm(rp.guardP); rp.blockW = sm(rp.blockP); rp.loysaP = ramp(rp.loysaP, !!this.loysa && this.blocking && pu < 0.05, 0.3, 0.3); rp.loysaW = sm(rp.loysaP);
     // Taisteluhengitys: syvempi ja tiheämpi kuin levossa, kiihtyy kun kestävyys on vähissä (rinta ja hartiat nousevat,
     // kädet seuraavat hartioita)
     const exert = 1 - this.stamina / this.maxSt;
@@ -1915,7 +1917,7 @@ export class Player {
     if (skn) { m.root.updateMatrixWorld(true); this.nyl.arms(this, rp, rp.skW * dry, rp.tools?.kivipuukko); } else if (rp.skP <= 0) this.nyl?.end();
     const fw = Math.max(rp.guardW, rp.blockW * 0.85) * dry;
     const sw = this.leftBusy || bowOn ? 1 : kM ? kM.w : this.swingT >= 0 && !tSwing && !this.swimming ? sPh.wL : hak ? hW : 0;   // heilautuksessa myös vasen puristaa vartta (päästää irti palautuksessa)
-    const kR = VARSI[held] || 0, kL = held === 'keihas' ? kR + 0.45 : held === 'nuija' && igW > 0.3 ? 3.7 : kR, kiinni = (w) => sm((w - 0.6) / 0.4), both = Math.max(sw && !this.leftBusy ? 1 : 0, torch ? torch.two : 0, igW) > 0.3;
+    const kR = VARSI[held] || 0, kL = held === 'keihas' ? kR + 0.45 : held === 'nuija' && igW > 0.3 ? 3.7 : kR, kiinni = (w) => sstep01((w - 0.6) / 0.4), both = Math.max(sw && !this.leftBusy ? 1 : 0, torch ? torch.two : 0, igW) > 0.3;
     const pyy = [rp.wipeK ? 0 : 1, rp.wipeK ? 1 : 0].map((k) => k * Math.min(1, (rp.wipeW || 0) * 2)), auki = Math.min(1, rp.swimW || 0);   // kasvoja pyyhkivä käsi on avoinna
     sormet(rp, [(1 - pyy[0]) * Math.max(fw * (1 - 0.75 * tBlk), this.leftBusy || bowOn ? 1 : kiinni(sw), rp.skW * 0.8 * dry, torch ? kiinni(torch.two) * dry : 0), (1 - pyy[1]) * Math.max(fw, sm(rp.holdP), bowOn ? rp.bowW : 0, this.shieldR || this.shield2 ? 1 : 0)],
       [this.leftBusy ? VARSI[this.torchL || this.shieldK] : bowOn ? kR : both && !torchHeld ? kL : 0, tool || this.shieldR || this.shield2 ? kR : 0], pyy.map((k) => Math.max(auki, k)), dt, held === 'puumiekka' && !this.leftBusy ? sm(igW) : 0, [this.leftBusy, this.shieldR || this.shield2]);
