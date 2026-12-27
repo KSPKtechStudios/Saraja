@@ -88,7 +88,7 @@ export class Plates {
       const r = perp / ((size + 0.15) * (this.target?.o === o ? 1.5 : 1));
       if (r < 1 && r < bs) { bs = r; best = { kind, o }; }
     };
-    for (const a of g.animals?.list || []) consider('animal', a, a.pos.y + a.S.legLen * a.s * 1.1, Math.max(a.S.half, a.S.labelY * 0.32) * a.s);
+    for (const a of g.animals?.list || []) if (!a.hohto) consider('animal', a, a.pos.y + a.S.legLen * a.s * 1.1, Math.max(a.S.half, a.S.labelY * 0.32) * a.s);
     for (const h of g.hares?.list || []) consider('hare', h, h.pos.y + 0.22, 0.32);
     for (const w of g.wolves?.list || []) consider('wolf', w, w.pos.y + 0.6 * w.s, 0.55 * w.s);
     for (const b of g.wild?.list || []) consider('bird', b, b.pos.y + 0.12 * b.s, 0.3 * b.s);

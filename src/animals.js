@@ -175,6 +175,10 @@ export class AnimalManager {
     }
   }
 
+  // yksi eläin täsmälleen annettuun paikkaan
+  luo(kind, x, z) { const ok = this.okSpot; this.okSpot = () => true; const n = this.list.length; this.spawnHerd(kind, x, z); this.okSpot = ok; for (const b of this.list.splice(n + 1)) this.scene.remove(b.group); return this.list[n]; }
+  poista(a) { const i = this.list.indexOf(a); if (i < 0) return; stopAct(a, this); this.scene.remove(a.group); this.list.splice(i, 1); }
+
   // eläin pelaajan lähellä (kehitystyökaluille ja testeille)
   spawnNear(kind, x, z) { this.spawnHerd(kind, x, z); return this.list[this.list.length - 1]; }
 
@@ -242,6 +246,7 @@ export class AnimalManager {
 
   // havaitseminen ja päätökset
   think(a, dt, player, game) {
+    if (a.ohjattu) { a.pd = Math.hypot(player.pos.x - a.pos.x, player.pos.z - a.pos.z); a.night = game?.sky?.isNight; return; }   // valkoista poroa ohjaa ilmestykset.js
     const S = a.S, dx = player.pos.x - a.pos.x, dz = player.pos.z - a.pos.z, d = Math.hypot(dx, dz) || 1e-3;
     const hs = Math.hypot(player.vel.x, player.vel.z);
     const night = game?.sky?.isNight;
@@ -354,6 +359,7 @@ export class AnimalManager {
   // Säikähdys: eläin nostaa ensin pään pystyyn ja jähmettyy hetkeksi (korvat eteen, katse uhkaan), ja vasta sitten
   // lähtee pakoon (startle -> flee). Lauma saa hälytyksen heti säikähdyksestä. src = uhan paikka {x, z}.
   flee(a, src, again = false) {
+    if (a.ohjattu) { if (a.ohjattu.poro) a.ohjattu.poro.saikahti = true; return; }
     if (a.state === 'flee' || a.state === 'startle') return;
     const hurt = a.alarmHurt; a.alarmHurt = false;
     a.state = 'startle'; a.startleT = hurt ? rnd(0.1, 0.3) : again ? 0.15 : a.kind === 'hirvi' ? rnd(0.8, 1.4) : rnd(0.4, 0.9); a.seen = true; a.aw = Math.max(a.aw, 1);
@@ -370,6 +376,7 @@ export class AnimalManager {
   // Osuma (lyönti tai nuoli): verta, ja eläin pakenee heti (ei jähmettymistä); lauma hälytetään
   damage(a, amount, fromX, fromZ, game) {
     if (a.dead) return;
+    if (a.ohjattu) { a.ohjattu.osui(a); return; }
     a.hp -= amount;
     game?.sfx.hit();
     const hy = a.pos.y + a.S.legLen * a.s * 1.1;

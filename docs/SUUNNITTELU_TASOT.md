@@ -618,11 +618,13 @@ Kuu on kalevalainen tulkinta: kultainen tai hopeinen, "kumottava" elävä kiekko
 - Ilmestys näkyy oman seidan suunnassa, joten se on samalla vihje. Seidan herättyä sama haltija voi näyttäytyä lähempänä.
 - Ehdotus: nukkuva seita ei hehku; punamultamaalaus riimujen tilalle; voimat muuttavat pelaamista eivätkä vain lukuja.
 
-**Milloin kukin seita voi herätä (ohje 514, EHDOTUS):** haltija alkaa näyttäytyä vasta, kun sen ehto täyttyy, ja poro johdattaa vain sille seidalle, joka on vuorossa. Ennen sitä kivi on pelkkä kivi. Pomo voi avata tien, mutta voima tulee aina seidalta. Peli ei näytä ehtoja listana. Seitojen välissä kuluu vähintään muutama päivä.
-1. Tapio: valkoinen poro nähty ja muutama yö selvitty.
+**Ilmestykset ja ehdot:** kaukaiset ilmestykset alkavat heti, kun poro on nähty, ja kertovat vain, että saarella on jotakin. Ehto ratkaisee, milloin seita voi herätä ja milloin ilmestys alkaa näyttää sen suunnan.
+
+**Milloin kukin seita voi herätä (ohjeet 514 ja 516, PÄÄTETTY):** haltija alkaa näyttäytyä vasta, kun sen ehto täyttyy, ja poro johdattaa vain sille seidalle, joka on vuorossa. Ennen sitä kivi on pelkkä kivi. Pomo voi avata tien, mutta voima tulee aina seidalta. Peli ei näytä ehtoja listana. Seitojen välissä kuluu vähintään muutama päivä.
+1. Tapio: valkoinen poro nähty ja vähintään 8 yötä selvitty. Yö, jona kuolee, ei kelpaa.
 2. Mielikki: eläimen auttaminen, esimerkiksi suden ajaman vasan pelastaminen.
-3. Ahti: Näkki päihitetty (malli `nakki_haltija.glb` on jo jemmassa).
-4. Ukko: ukonilma koettu tunturin laella, parempi kirves tehty.
+3. Ahti: Näkki päihitetty (malli `nakki_haltija.glb` on jo jemmassa). Pomo.
+4. Ukko: ukonilma koettu tunturin laella, parempi kirves tehty. Myöhemmin tähän voi tulla pomo.
 5. Väinämöinen: muut neljä hereillä ja oma kantele tehty. Tämän jälkeen Louhi.
 
 ## Unet (ohje 492, MYÖHEMMIN)

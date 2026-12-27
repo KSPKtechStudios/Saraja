@@ -15,6 +15,7 @@ import { WildBirds, loadBirdModel } from './wildbirds.js';
 import { Drops, REACH } from './drops.js';
 import { Maahiset, loadMaahinenModel } from './maahinen.js';
 import { Valvottaja, loadValvottajaModel } from './valvottaja.js';
+import { Ilmestykset } from './ilmestykset.js';
 import { Uni } from './uni.js';
 import { piirraVaakuna, vaakunaKuvat, VAAKUNA_TAHTI } from './vaakuna.js';
 import { AnimalManager, loadAnimalModels } from './animals.js';
@@ -229,7 +230,7 @@ class Game {
       t: this.sky.t, day: this.sky.day, respawn: this.respawn, won: this.won,
       buffs: (p.buffs || []).map((b) => [b.k, Math.round(b.t)]), markers: this.map?.markers || [], builds: this.builds?.toJSON() || [], koneet: this.builds?.koneet.toJSON(), kaato: this.kaato?.toJSON(),
       valve: [this.valvottaja?.valve || 0, this.valvottaja?.ohi || 0],
-      drops: this.drops?.toJSON() || [], stash: [...(this.maahiset?.stash || []), ...(this.maahiset?.list || []).flatMap((m) => m.loot || [])],
+      ilmestykset: this.ilmestykset?.toJSON(), drops: this.drops?.toJSON() || [], stash: [...(this.maahiset?.stash || []), ...(this.maahiset?.list || []).flatMap((m) => m.loot || [])],
     };
     try { localStorage.setItem(SAVE_KEY, JSON.stringify(data)); } catch { /* tallennustila täynnä */ }
   }
@@ -292,6 +293,7 @@ class Game {
     this.map.load(save?.markers);
     this.minimap ||= new MiniMap(this, fxIcon);
     this.builds?.clear(); this.builds = new BuildSystem(this); this.builds.load(save?.builds); this.builds.koneet.load(save?.koneet); this.kaato.load(save?.kaato);
+    this.ilmestykset = new Ilmestykset(this, save);
     this.campfires = new Campfires(this.scene, this.world, this.particles);
     // Soihdun valo ja liekki ovat mukana alusta asti: valojen määrän muutos kesken pelin kääntäisi kaikki varjostimet uudelleen (ohje 479)
     if (!this.torchLight) this.torchLight = new THREE.PointLight(0xffa24a, 0, 20, 1.3);
@@ -1188,7 +1190,7 @@ class Game {
   rapayta() { this.uni.rapayta(); }   // valvottajan haukotus painaa silmät hetkeksi kiinni
 
   die() {
-    this.state = 'dead';
+    this.state = 'dead'; this.ilmestykset.kuoli = true;
     this.player.alive = false;
     this.player.startRagdoll(null);   // kuollessa hahmo lyyhistyy veltoksi nukeksi
     // tappavan pudotuksen sotku ehditään nähdä ennen kuolinruutua
@@ -1241,6 +1243,7 @@ class Game {
     if (!deep) {   // syvällä luolassa maanpinnan eläimet ja viholliset odottavat paikallaan
       this.hiisi.update(dt, p, this.sky.isNight, this.campfires.lit, this);
       this.animals.update(dt, p, this.camera, this);
+      this.ilmestykset.update(dt);
       this.hares.update(dt, p, this.camera);
       if (this.dev?.noFoes) this.wolves.clear(); else this.wolves.update(dt, p, this);
       this.wild.update(dt, p, this.sky, this.camYaw);
@@ -1402,7 +1405,7 @@ class Game {
 
     // Vuorokausi-ilmoitukset
     if (this.sky.isNight !== this.wasNight) {
-      this.wasNight = this.sky.isNight;
+      this.wasNight = this.sky.isNight; this.ilmestykset.yoVaihtui(this.wasNight);
       if (this.sky.isNight) { this.ui.toast('Yö tuli, ja hiidet sen mukana.', 'bad'); this.sfx.growl(); }
       else this.ui.toast(`Selvisit aamuun. Päivä ${this.sky.day}.`, 'myth');
     }

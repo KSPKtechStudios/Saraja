@@ -88,8 +88,9 @@ export function lisaaHohto(group, M) {
 /** pimeys 0 (päivä) .. 1 (yö). Hohto hengittää hitaasti. */
 export function hohda(h, dt, pimeys) {
   h.t += dt; const h01 = Math.sqrt(pimeys), k = 0.05 + 0.95 * h01, henki = 1 + 0.16 * Math.sin(h.t * 0.9) + 0.05 * Math.sin(h.t * 2.3), M = h.M, P = h.g.attributes.position, C = h.g.attributes.color;
-  M.mat.emissive.copy(VALO).multiplyScalar(1.5 * k * henki); M.harjaMat.emissive.copy(VALO).multiplyScalar(0.3 * k * henki); M.kehaMat.opacity = (0.03 + 0.2 * h01) * henki;
-  h.S.forEach(([a, b, c, d], i) => { const u = (h.t * (0.05 + 0.05 * d) + a) % 1, w = b * 6.283 + h.t * (0.12 + 0.15 * c) * (i & 1 ? 1 : -1), r = 0.45 + 0.75 * c, v = Math.sin(u * Math.PI) * (0.25 + 0.75 * h01) * (0.7 + 0.3 * Math.sin(h.t * 2 + i)); P.setXYZ(i, Math.sin(w) * r, 0.15 + u * 1.9, Math.cos(w) * r * 1.2); C.setXYZ(i, VALO.r * v, VALO.g * v, VALO.b * v); });
+  const f = h.f ?? 1; M.mat.opacity = M.harjaMat.opacity = f;   // haihtuminen (ilmestykset.js)
+  M.mat.emissive.copy(VALO).multiplyScalar(1.5 * k * henki); M.harjaMat.emissive.copy(VALO).multiplyScalar(0.3 * k * henki); M.kehaMat.opacity = (0.03 + 0.2 * h01) * henki * f;
+  h.S.forEach(([a, b, c, d], i) => { const u = (h.t * (0.05 + 0.05 * d) + a) % 1, w = b * 6.283 + h.t * (0.12 + 0.15 * c) * (i & 1 ? 1 : -1), r = 0.45 + 0.75 * c, v = Math.sin(u * Math.PI) * (0.25 + 0.75 * h01) * (0.7 + 0.3 * Math.sin(h.t * 2 + i)) * Math.min(1, f * 2); P.setXYZ(i, Math.sin(w) * r, 0.15 + u * 1.9, Math.cos(w) * r * 1.2); C.setXYZ(i, VALO.r * v, VALO.g * v, VALO.b * v); });
   P.needsUpdate = C.needsUpdate = true;
 }
 
@@ -101,7 +102,7 @@ export function teeValkoporo(scene) {
   for (let i = 0; i < p.count; i++) { const s = Math.sign(p.getX(i)) || 1; p.setXYZ(i, s * 0.045 + (p.getX(i) - s * 0.045) * 1.35, 1.17 + (p.getY(i) - 1.17) * 1.35, 0.375 + (p.getZ(i) - 0.375) * 1.35); }
   harja(runko); const lisa = { transparent: true, depthWrite: false, blending: THREE.AdditiveBlending };
   return {
-    mat: new THREE.MeshLambertMaterial({ map, emissive: VALO.clone(), emissiveMap: hohto }), harjaMat: new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, emissive: VALO.clone() }),
+    mat: new THREE.MeshLambertMaterial({ alphaHash: true, map, emissive: VALO.clone(), emissiveMap: hohto }), harjaMat: new THREE.MeshLambertMaterial({ alphaHash: true, vertexColors: true, flatShading: true, emissive: VALO.clone() }),
     kehaMat: new THREE.SpriteMaterial({ map: kehaKuva(), color: VALO.clone(), opacity: 0, ...lisa }), pisteMat: new THREE.PointsMaterial({ size: 0.035, vertexColors: true, ...lisa }), hohtaa: true,
   };
 }

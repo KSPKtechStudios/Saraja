@@ -4,7 +4,8 @@ Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytä
 
 ## [Julkaisematon]
 ### Lisätty
-- Valkoisen poron malli. Peliin se ei vielä ilmesty itsestään, mutta kehittäjätyökaluilla sen voi kutsua.
+- **Valkoinen poro:** hohtava poro, joka näyttäytyy ensimmäisen kerran toisen ja viidennen päivän tienoilla hämärässä. Sitä ei voi satuttaa.
+- **Ilmestykset:** kun poro on nähty, Ahti voi kohota aamulla vedestä ja Ukko näkyä myrskyn pilvissä salamoiden välähtäessä.
 
 ## [0.116.1] — 2026-12-26
 ### Lisätty

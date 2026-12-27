@@ -2,9 +2,17 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
+## 2026-12-27 — Ensikohtaaminen ja ilmestykset (julkaisematta, ohje 516)
+- `src/ilmestykset.js`: poron ensikohtaaminen, Ahti ja Ukko. Tallentuu `ilmestykset`: `nahty` (päivä), `yot` (selvityt yöt), `viime` (kunkin haltijan viimeisin päivä) ja `vihainen` (päivä, johon asti poro pysyy poissa).
+- Poro: 2. päivästä alkaen hämärässä, viidennestä päivästä todennäköisesti. Paikka haetaan katseen suunnasta 38-62 m päästä, ja siihen pitää olla näköyhteys. Haihtuminen on `alphaHash`-läpinäkyvyyttä. Osuma haihduttaa poron eikä satuta sitä.
+- Siluetit kootaan latauksessa pelaajan mallista: luut käännetään asentoon, kärjet lasketaan paikoilleen ja päälle lisätään parta, kruunu, viitta ja ase. Ukon isku on kahden asennon välinen siirtymä. Läpinäkyvyys on rasteri, koska päällekkäiset osat tummuisivat muuten. Siluetit eivät kirjoita syvyyttä, joten usva ei peitä niitä.
+- Ahti: aamulla (t 0,225-0,33) ilman sadetta, avovettä 115-190 m katseen suunnassa. Ukko: myrskyssä. Kumpikin enintään joka kolmas päivä.
+- Kehittäjätyökalut: Valkoinen poro, Ahti (rannalla), Ukko.
+- Seitojen herättäminen toimii vielä vanhaan tapaan. Se muuttuu, kun Tapion luola on valmis.
+
 ## 2026-12-27 — Valkoisen poron malli (julkaisematta, ohje 514)
 - `src/valkoporo.js`: peuran runko, luuranko ja liike. Pinta maalataan ladattaessa kolmio kerrallaan mallin paikan mukaan, joten uutta mallitiedostoa ei tarvita. Kaulan harja on oma verkko samassa luurangossa, ja sarvet on suurennettu 1,35-kertaisiksi. Kylmä hohto (ohje 515) on vahvin sarvien kärjissä ja voimistuu pimeässä. Ympärillä on usvakehä ja 26 leijuvaa valohiukkasta. Oikeaa valoa ei ole.
-- `SPECIES.valkoporo` ei kuulu laumoihin (`laji()` ei arvo sitä). Kutsu: F2, "Kutsu valkoinen poro".
+- `SPECIES.valkoporo` ei kuulu laumoihin (`laji()` ei arvo sitä).
 - Huomattu: `peura.glb`:n mitat eivät vastaa `make_animals.py`:n solmuja (turpa z 0,69, ei 1,12). Mitat pitää lukea mallista.
 
 ## 2026-12-26 — Tukan ja parran liike, taimet (v0.116.1, ohje 509 ja 510)
