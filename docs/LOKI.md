@@ -8,6 +8,7 @@ Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi
 - Käyttö: vaate pysyy repun paikassaan kuten kilpi (`player.puku`, `main.js pue`). Erillisiä varustepaikkoja ei tehty, koska ne hylättiin ohjeessa 127.
 - Suoja: hattu 4, takki 12, housut 6, saappaat 4 %, yhteensä 26 %. Tuohihattu 3 ja virsut 2 %. Koskee vain hyökkääjän osumia, ei putoamista eikä hukkumista.
 - Ensimmäinen versio oli hihaton nahkaliivi ja tuohiliivi. Molemmat hylättiin (526).
+- Myös toinen versio hylättiin (527): vaatteiden ulkonäkö tehdään uudelleen muiden pelien nahkavarusteita katsoen. Rakenne, pukeminen ja suoja säilyvät.
 
 ## 2026-12-27 — Käsi, juoksu, maapuu ja torjunta (julkaisematta, ohjeet 519-523)
 - Nyrkki: `kiinni()` (player.js) laski pehmennyksen ilman rajausta, joten arvolla 0 tulos oli 13 ja vasen käsi puristui täysille. Nyt `sstep01`.

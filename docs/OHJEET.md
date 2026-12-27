@@ -944,3 +944,4 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
 524. "ok jalostetaan ahti ja ukko vähän myöhemmin, sellane juttu että pitäskö sun nopeesti värkätä peliin ekat armorit jotka olis vaikka nahkaa tai jotaki riepua? tehtäis nahasta ja mahdollisesti vaikka tuohesta?"
 525. "ja jokane kappale on erikseen, esim hattu (ei nyt voi nahasssa puhua vielä "kypärästä"), housut, paita, ja saappaat"
 526. "Ei tuollasta hihatonta vaa saa olla kyllä kunno nahkatakki"
+527. "Ei en oo tyytyväinen armoreihin, Katos vaikka netistä mallia miltä eri peleissä nahkaiset armorit näyttää"
