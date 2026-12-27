@@ -5,6 +5,7 @@ Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytä
 ## [Julkaisematon]
 ### Muutettu
 - **Torjunta:** torjuttu isku vie selvästi enemmän kestävyyttä. Oikein ajoitettu torjunta ei vie sitä yhtään. Kun kestävyys loppuu, suoja ei enää petä, vaan jää löysäksi ja päästää ison osan vahingosta läpi.
+- **Aseilla, työkaluilla ja nyrkeillä torjuminen** vähentää vahinkoa enää vain vähän. Kilpi on selvästi paras suoja.
 - **Juoksu:** ukko nojaa kevyesti eteenpäin.
 ### Korjattu
 - Vasen käsi ei ole enää lepoasennossa nyrkissä.

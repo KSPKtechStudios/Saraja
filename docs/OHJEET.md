@@ -940,3 +940,4 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
 520. (kuva maapuusta) "kelorungon päästä näkyy edellee läpi"
 521. "btw torjumisen pitäs kuluttaa staminaa mutta parryssa voisi olla vaikka sellane buffi et jos se onnsituu ni ei kulu staminaa"
 522. "ja mikäli kestävyys loppu ni kyl se ukko jaksaa jotenki löysästi sillä kilvellä torjuu mutta se päästää läpi damagea aika paljo"
+523. "ja pitäs olla kans nii et esim pelkillä työkaluilla tai aseilla tai nyrkeillä blokkaaminen ei kauheesti helpota, kyl ne vähä vähentää damagea mut eivät missää tapauksessa korvaa kilpeä"

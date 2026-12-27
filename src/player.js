@@ -24,7 +24,7 @@ import { nytkayta, horjuAika } from './horjahdus.js';
 // Ohjaus (ohje 422): JONO = kuinka kauan liian aikainen painallus muistetaan (s), PERU_T = mihin asti iskun noston voi perua (swingT),
 // PALUU = palautuksen vauhti, kun osuman jälkeen suojataan tai väistetään; TORJUNTA_ST = torjunnan antama kestävyys
 const JONO = 0.35, PERU_T = 0.5, PALUU = 2.2, TORJUNTA_ST = 28;
-const SUOJA_ST = 14, LOYSA_ST = 12, LOYSA = [0.55, 0.75];   // torjutun iskun hinta, väsyneen suojan raja ja sen läpi tuleva osuus [kilpi, muu]
+const SUOJA_ST = 10, LOYSA_ST = 12, LOYSA = [0.55, 0.92];   // torjutun iskun hinta, väsyneen suojan raja ja sen läpi tuleva osuus [kilpi, muu]
 const PARRY_T = 0.25, PARRY_GAP = 0.45, DODGE_T = 0.44, DODGE_SAFE = 0.3, DODGE_ST = 13, DODGE_V = 7.4;
 const ss01 = (x) => { const t = Math.min(1, Math.max(0, x)); return t * t * (3 - 2 * t); };
 const SWING_ST = 18, PUNCH_ST = 9;   // kestävyyden hinta: kirveen huitaisu raskas, nyrkkilyönti kohtalainen
@@ -767,7 +767,7 @@ export class Player {
           return;
         }
         // Torjuttu isku vie kestävyyttä. Kun se ei riitä, suoja pysyy ylhäällä löysänä ja iso osa vahingosta tulee läpi (ohje 522).
-        const hinta = W.suojaSt ?? SUOJA_ST, vasynyt = this.stamina < hinta; amount *= vasynyt ? Math.max(W.suoja ?? 0.5, kilpi ? LOYSA[0] : LOYSA[1]) : W.suoja ?? 0.5;
+        const hinta = W.suojaSt ?? SUOJA_ST, vasynyt = this.stamina < hinta; amount *= vasynyt ? Math.max(W.suoja ?? 0.8, kilpi ? LOYSA[0] : LOYSA[1]) : W.suoja ?? 0.8;
         this.stamina = Math.max(0, this.stamina - hinta); this.stDelay = 0.4; if (vasynyt) this.loysa = true;
         this.torjuttu = kilpi ? (W.piikit ? 3.4 : 4) : 1.6;   // kilpi työntää lyöjän kauemmas kuin ase
         if (this.model?.rp) { this.model.rp.flinch = 1; this.model.rp.taraT = 0; }   // kilpi tai ase antaa periksi ja jää tärisemään
