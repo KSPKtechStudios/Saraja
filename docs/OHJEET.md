@@ -946,3 +946,5 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
 526. "Ei tuollasta hihatonta vaa saa olla kyllä kunno nahkatakki"
 527. "Ei en oo tyytyväinen armoreihin, Katos vaikka netistä mallia miltä eri peleissä nahkaiset armorit näyttää"
 528. "Tuo tän hetkinen asustus on hieno myöhempään peliin, lyö jemmaan. Tee noista alkupelin nahkavarustuksista vähä huonompia ku ne on kumminkin ekat"
+529. "jotenki tuossa on vielä jotakin omituista... jos voisi kuvailla ni näyttää vähä joltakin toppavarustukselta, voisko ehkä hieman keventää?"
+530. "mut kaipaaks toi jotaki nappia, vyötä yms koska jotenki tuo on liian orpon näköne"

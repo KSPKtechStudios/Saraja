@@ -37,7 +37,7 @@ export const ITEMS = {
   puukilpi: { kind: 'Suoja', name: 'Puukilpi', stack: 1, desc: 'Viisi lautaa ja nahkareunus. Kevyt kantaa, ja sillä voi myös tönäistä.' },
   sarvikilpi: { kind: 'Suoja', name: 'Hirvensarvikilpi', stack: 1, desc: 'Raskas tornikilpi, jonka edessä on kaksi hirvensarvea ristissä. Lyöjä katuu.' },
   nahkahattu: { kind: 'Vaate', name: 'Nahkahattu', stack: 1, desc: 'Neljä palaa ja kaksi läppää. Läpät ovat eri mittaiset, koska vuota loppui kesken.' },
-  nahkatakki: { kind: 'Vaate', name: 'Nahkatakki', stack: 1, desc: 'Pään yli vedettävä takki kahdesta eri vuodasta. Vyönä on naru, ja helma jäi suoristamatta.' },
+  nahkatakki: { kind: 'Vaate', name: 'Nahkatakki', stack: 1, desc: 'Kahdesta eri vuodasta ommeltu takki, joka menee kiinni luunapeilla. Helma jäi suoristamatta.' },
   nahkahousut: { kind: 'Vaate', name: 'Nahkahousut', stack: 1, desc: 'Pehmeäksi hangatut housut, joissa on jo kaksi paikkaa. Sääskikin joutuu yrittämään.' },
   nahkasaappaat: { kind: 'Vaate', name: 'Nahkasaappaat', stack: 1, desc: 'Vuota kääritty jalan ympäri ja sidottu narulla. Hiertävät ensimmäisen viikon.' },
   tuohihattu: { kind: 'Vaate', name: 'Tuohihattu', stack: 1, desc: 'Punottu hattu, jonka leveältä lieriltä sade valuu naapurin niskaan.' },
