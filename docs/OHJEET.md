@@ -985,3 +985,4 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
 563. "Olisko tohonki snäpping asetukset? Sitte teet vaa seuraavaksi tulinuolet, niiden vihollisten syttyminen niillä ja nuoleen mukavat & hyvät valaisufysiikat yön pimeydessä"
 564. "Joo julkaise 0.122.0 ja vaihda etusivun linkki"
 565. "Pitäskö kuokalle tehä jokin funktio, joka olis se että sillä saa käännettyä maan viljamaaksi ja sitte mite se tehää että istutettaisko esim kasveja ja puita kuokalla UI ikkunasta vai otettaisko siemenet erikseen käteen ne itemit ja ne pläntättäisi mihin halutaan"
+566. "En tekisi vielä muuta kuin kuokan toiminnot. Viljamaaksi kääntäminen olis yksi, mikä olisi toinen funktio?"
