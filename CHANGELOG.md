@@ -2,7 +2,7 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
-## [Julkaisematon]
+## [0.123.0] — 2026-12-28
 ### Lisätty
 - **Kivikuokka tekee viljelymaata:** hiiren vasen kääntää maata metrin ruutu kerrallaan. Ruudut sulavat yhteen rosoreunaiseksi pelloksi, ja se asettuu rakennuksen suuntaan.
 - **Ruoho takaisin:** kuokalla hiiren oikea ruohottaa polun, pellon tai lapion jäljen. Ruoho nousee maasta muutamassa sekunnissa.

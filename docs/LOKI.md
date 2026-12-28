@@ -2,7 +2,7 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
-## 2026-12-28 — Kuokka: viljelymaa ja ruoho takaisin (julkaisematta, ohjeet 567 ja 568)
+## 2026-12-28 — Kuokka: viljelymaa ja ruoho takaisin (v0.123.0, ohjeet 567 ja 568)
 - `src/pelto.js` `Pellot`: ruudut { x, z, rot } listassa (tallennus `pellot`), verkko 4 m:n lohkoittain. Ruutuja ei näe: samansuuntaiset vierekkäiset ruudut ovat yksi alue, jonka reunaviiva kaartuilee, vaot mutkittelevat ja madaltuvat, ja multa hajoaa pikseleinä ruohoon (ohje 569). Lapio, uusi lattia ja nuotio poistavat ruudun.
 - `Lapiotyo` hoitaa myös kuokan (`this.kuokka`): tavat `pelto` ja `ruoho`. Ruutu tarttuu viereiseen ruutuun, sitten rakennukseen, muuten vaot kulkevat katseen suuntaan. Ctrl pohjassa ei tartu.
 - Ruohotus: tieto paljaudesta muuttuu heti, väri haipuu 4 s (`Maasto.haipyy`, `terrain.paljasVari`) ja tuppaat nousevat (`Grass.kasvata`).

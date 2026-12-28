@@ -989,3 +989,4 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
 567. "Mutta ei järkeä koska lapiolla tasoittaminen vie jo pois kaiken paitsi puut & pensaat, vai viekö? Niin sen pitäisi musta toimia."
 568. "Joo korjaa lapio ja tee kuokalle niin että sillä saa tehtyä viljelymaata ja sillä saa kasvatettua ruohon takaisin esin polulle tai muuten vaan myllätylle alueelle"
 569. "en tykkää et se on tuollane neliön malline, muoto voi olla neliömäinen mutta tee edes sellaset epätasaset reunat ja fadet ja tällee et se näyttää vaa siltä et se on siihen kaivettu ettei oo noin kauhee järjestelmällise näköne"
+570. "julkaise ja vaihda linkki"
