@@ -979,3 +979,4 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
 557. "hmmm periaatteessa tykkään noiden ulkoinäöstä mut ookko samaa mieltä et aika arkipäiväset, eiks tollasessa oikee kunno mystisessä seikkailupelissä noi saisi olla vähän totisempia nuo biomimerkit"
 558. "Vai pitäskö kaikissa käyttää sittenkin yhtenäistä fonttia, boi vaan tekstien väri ja pienet tekstuurit muuttua"
 559. "B olis mun makuuni" (Spectral SC kaikkiin biomimerkkeihin)
+560. "Olisko tekstin takana joku sievä, hehkuva ellipsin muotoinen juttu? Sit julkaiset" (lupa julkaista 0.121.0)

@@ -7,12 +7,14 @@ import suo from '../assets/biomit/suo.png';
 import vaara from '../assets/biomit/vaara.png';
 import tunturi from '../assets/biomit/tunturi.png';
 const KYLTTI = { [BIOME.LEHTO]: lehto, [BIOME.HAVU]: havu, [BIOME.AARNI]: aarni, [BIOME.SUO]: suo, [BIOME.VAARA]: vaara, [BIOME.TUNTURI]: tunturi };
+// nimen takana hehkuvan soikion sävy (r, g, b)
+const HEHKU = { [BIOME.LEHTO]: '236,226,170', [BIOME.HAVU]: '120,190,150', [BIOME.AARNI]: '176,196,96', [BIOME.SUO]: '232,160,72', [BIOME.VAARA]: '236,196,178', [BIOME.TUNTURI]: '170,214,240' };
 
 export class Biomimerkki {
   constructor() { const e = this.el = document.createElement('div'); e.id = 'biomi'; e.className = 'hidden'; document.body.append(e); }
   get esilla() { return !this.el.classList.contains('hidden'); }
   async nayta(b) {
-    const e = this.el, k = new Image(); clearTimeout(this.t); k.src = KYLTTI[b]; k.alt = BIOME_NAMES[b]; e.replaceChildren(k); e.classList.remove('hidden', 'pois', 'in');
+    const e = this.el, k = new Image(); clearTimeout(this.t); k.src = KYLTTI[b]; k.alt = BIOME_NAMES[b]; e.style.setProperty('--hehku', HEHKU[b]); e.replaceChildren(k); e.classList.remove('hidden', 'pois', 'in');
     const oma = this.kuva = k; await k.decode().catch(() => {}); if (oma !== this.kuva) return;
     // kokonainen määrä näytön pikseleitä jokaiselle taidepikselille, noin 2 x 2 pistettä 1080p-ruudulla
     const d = devicePixelRatio || 1; k.style.width = k.naturalWidth * Math.max(1, Math.round(Math.min(innerHeight / 1080, innerWidth / 1920) * 2 * d)) / d + 'px';
