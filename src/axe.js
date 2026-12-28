@@ -1041,7 +1041,7 @@ export function guardArms(rp, facing, w, tool, G, hit, clock) {
   if (G.kahva) {   // poikkikapula varren päässä (lapio): nyrkki sen päällä, varsi lähtee sormien välistä eteen (ohje 349)
     const Z = new THREE.Vector3().crossVectors(E, H).normalize(), qt = new THREE.Quaternion().setFromRotationMatrix(_tm1.makeBasis(E, H, Z)), h = Z.clone();
     // kapulasta voi tarttua kummin päin vain: ote valitaan luontevasti ja pysyy samana koko liikkeen
-    const kp = up.userData.kapula; if (kp && _swT - kp.t < 0.16 ? h.dot(kp.h) < 0 : h.dot(F.side) > 0) h.negate(); up.userData.kapula = { h: h.clone(), t: _swT };
+    const kp = up.userData.kapula; if (kp && _swT - kp.t < 0.16 ? h.dot(kp.h) < 0 : h.dot(F.FB) * 0.8 + h.dot(F.side) * 0.5 > 0) h.negate(); up.userData.kapula = { h: h.clone(), t: _swT };
     E.copy(H).applyAxisAngle(h, rollSearch(AR, H.clone(), h.clone(), gR.clone(), 'gPsiR', F, Math.min(2.6, G.roll)));   // alle kierroksen: nyrkki ei pyöri kapulan ympäri
     place(AR, gR, h);
     hand.updateWorldMatrix(true, false);

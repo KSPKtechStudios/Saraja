@@ -2,6 +2,13 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
+## 2026-12-28 — Lapio ja kuokka nopeiksi (julkaisematta, ohjeet 583–586)
+- `src/kaivu.js`: kestot 1,2–1,5 s -> 0,55–0,62 s ja liikkeet lyhyiksi huitaisuiksi. Jalan polkaisu (`poljenta`) poistettiin.
+- Kanto-ote haettiin uudelleen mittaamalla: vaakatasossa ollut lapio nosti kyynärpäät sivuille. Uudessa oikea käsi on lantiolla.
+- Kapulan tartuntasuunta valitaan `guardArms`issa eteen ja vasemmalle osoittavan vertailusuunnan mukaan. Pelkkä sivusuunta valitsi uudessa otteessa väärän puolen, ja ranne kiertyi yli 115°.
+- Kahden käden ote kuokassa odottaa 0,4 s iskun jälkeen (ennen 0,15 s).
+- Kartta: `.mbiomi` näyttää osoittimen kohdan biomin (`terrain.alue`), jos paikka on tutkittu (ohje 586).
+
 ## 2026-12-28 — Lapion ja kuokan liikkeet (v0.124.1, ohje 581)
 - Vanhat viat mitattuna: isku kesti 0,86 s, nivelet hyppäsivät 70° kuvassa, vasen käsi oli 0,6 m irti kuokan varresta ja kuokan terä jäi 27 cm ilmaan.
 - `src/kaivu.js`: viisi liikettä (`laske`, `nosta`, `polku`, `pelto`, `ruoho`) avainasentoina. Terän kärki annetaan maan pinnasta (`rp.maaY`), ja kädet, vartalo ja jalat seuraavat sitä. Maa muuttuu kohdassa 0,92, kun terä on maassa.

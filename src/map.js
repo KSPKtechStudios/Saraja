@@ -9,7 +9,7 @@
 // Omat karttamerkit: oikea napsautus, kaksoisnapsautus tai pitkä painallus luo merkin. Merkille valitaan muoto
 // (10 riimua), väri (valmiit tai oma värivalitsin) ja nimi. Merkit näkyvät kartalla nimineen.
 import { vihje } from './nappaimet.js';
-import { BIOME, WORLD_RADIUS } from './terrain.js';
+import { BIOME, BIOME_NAMES, WORLD_RADIUS } from './terrain.js';
 import { artSprite, ART_SIZE, compassRose } from './mapart.js';
 import { installSkin, onSkin, fitUnit, skinVars, dprOf, blit, IMG, K, keyRow, keyCap, ikkuna, nappi } from './uiskin.js';
 import { rivi } from './valikko/rivi.js';
@@ -255,7 +255,7 @@ export class GameMap {
     const ic = (d) => `<svg viewBox="0 0 16 16"><path d="${d}" fill="none" stroke="currentColor" stroke-width="2" shape-rendering="crispEdges"/></svg>`;
     root.innerHTML = `<div class="mshade"></div><canvas class="mc"></canvas><canvas class="mrod"></canvas><canvas class="mrod"></canvas>
       <div class="mbtns"><button data-a="in" title="Lähemmäs">${ic('M8 3v10M3 8h10')}</button><button data-a="out" title="Kauemmas">${ic('M3 8h10')}</button><button data-a="me" title="Keskitä itseesi">${ic('M8 1v4M8 11v4M1 8h4M11 8h4M7 8h2')}</button></div>
-      <div class="mcoord"></div>
+      <div class="mcoord"></div><div class="mbiomi"></div>
       <div class="ali"></div><div class="keys">${keyRow([['Siirrä', 'LMB'], ['Zoomaa', 'WHEEL'], ['Uusi merkki', 'RMB']])}</div>
       <div class="osa mpop hidden"><div class="ots"><span>Karttamerkki</span></div><input class="mname" maxlength="24" placeholder="Anna merkille nimi">
         <div class="mtypes">${MARK_TYPES.map((t) => `<button class="kolo" data-t="${t}" title="${MARK_NAMES[t]}"><canvas></canvas></button>`).join('')}</div>
@@ -265,7 +265,7 @@ export class GameMap {
     document.body.appendChild(root);
     this.cv = root.querySelector('.mc'); this.c2 = this.cv.getContext('2d');
     this.pop = root.querySelector('.mpop'); this.rods = [...root.querySelectorAll('.mrod')]; this.shade = root.querySelector('.mshade');
-    this.coord = root.querySelector('.mcoord'); this.keysEl = root.querySelector('.keys'); 
+    this.coord = root.querySelector('.mcoord'); this.biomiEl = root.querySelector('.mbiomi'); this.keysEl = root.querySelector('.keys'); 
     const napit = this.napit = document.createElement('span'); napit.className = 'nappain';
     this.xbtn = rivi('Sulje', { aja: () => this.g.toggleMap(false), perassa: napit }); root.querySelector('.ali').append(this.xbtn); this.btns = root.querySelector('.mbtns');
     addEventListener('resize', () => { if (this.open) this.resize(); });
@@ -392,6 +392,7 @@ export class GameMap {
     const px = (u) => u * sc;
     at(this.btns, { left: x + w - px(33), top: y + h - px(56) });
     at(this.coord, { left: x + w / 2, top: y + h - px(15) });
+    at(this.biomiEl, { left: x + w - px(19), top: y + px(14) });
   }
   zoomAt(sx, sy, f) {
     const w = this.toWorld(sx, sy);
@@ -506,8 +507,9 @@ export class GameMap {
     // osoittimen kohta: koordinaatit ja tunnettu maasto
     if (this.mouse) {
       const w = this.toWorld(this.mouse.x, this.mouse.y);
-      this.coord.textContent = `${Math.round(w.x)}, ${Math.round(-w.z)}` + (this.isKnown(w.x, w.z) ? '' : ' · tutkimaton');
-    } else this.coord.textContent = '';
+      this.coord.textContent = `${Math.round(w.x)}, ${Math.round(-w.z)}`;
+      this.biomiEl.textContent = this.isKnown(w.x, w.z) ? BIOME_NAMES[this.g.world.terrain.alue(w.x, w.z)] : 'Tutkimaton';   // yläkulmassa osoittimen kohdan biomi (ohje 586)
+    } else this.coord.textContent = this.biomiEl.textContent = '';
     // repeytyneet reunat: mikään merkki ei jatku paperin ulkopuolelle
     g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'destination-in'; g.drawImage(this.blank, 0, 0); g.restore();
     this.unroll(g, W, H);

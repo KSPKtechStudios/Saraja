@@ -1002,3 +1002,7 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
 580. "julkaise 0.124.0 ja vaihda linkki"
 581. "Kunno animaatiot lapiolle ja kuokalle ku ovat aivan erikoisia ja bugista, semmone et se vaa pikaisesti huitasoo niillä, lapiosta vois kyl pitää 2 kädel kii"
 582. "julkaise ni testailen"
+583. (kuva lapion kantoasennosta edestä, ei tekstiä)
+584. "ja toi lapioimis animaatio on nii hidas ni pitäskö tehä niin et vaa se huitasis nopeesti sillä et tota maanmuokkausta voi tehä nopesetiki"
+585. "kuokan animaatiot samoin on liian nopeita ja bugissa, se sais nopeesti vaa huitasta"
+586. "haluan että ku kahtoo karttaa ja osottimen vie jonku alueen päälle ni nurkas näkyy kans mit' biomia se on"

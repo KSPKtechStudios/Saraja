@@ -2,6 +2,15 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
+## [Julkaisematon]
+### Lisätty
+- **Kartta kertoo biomin:** kun osoittimen vie alueen päälle, sen biomin nimi näkyy kartan yläkulmassa. Käymättömistä paikoista lukee Tutkimaton.
+### Muutettu
+- **Lapio ja kuokka ovat nopeita:** yksi huitaisu kestää noin 0,6 sekuntia, joten maata voi muokata reippaasti peräkkäin. Hidas polkeminen, vääntäminen ja taputtelu jäivät pois.
+- **Lapion kanto-ote** on rennompi: kyynärpäät ovat alhaalla ja lapio nousee vinosti vartalon poikki.
+### Korjattu
+- Kuokka pysyy molemmissa käsissä peräkkäisten iskujen välissä, eikä vasen käsi enää irtoa ja tartu uudelleen joka iskulla.
+
 ## [0.124.1] — 2026-12-28
 ### Muutettu
 - **Lapion ja kuokan liikkeet** on tehty uusiksi. Lapio on aina kahdessa kädessä: jalka painaa lavan maahan, varrella väännetään ja multa heitetään sivuun. Kuokka nousee hartioiden tasolle, iskeytyy maahan ja vetää multaa kohti. Polun teolla ja ruohottamisella on omat liikkeensä.

@@ -242,9 +242,9 @@
   /* Kartta */
   #map { background:radial-gradient(ellipse at center, rgba(8,8,9,.6), rgba(8,8,9,.86)); }
   #map:not(.hidden) { animation:mapIn .22s ease-out; }
-  #map:not(.hidden) .mbtns, #map:not(.hidden) .mcoord { animation:mapIn .3s ease-out .5s both; }
+  #map:not(.hidden) .mbtns, #map:not(.hidden) :is(.mcoord, .mbiomi) { animation:mapIn .3s ease-out .5s both; }
   #map.closing { animation:mapOut .3s ease-in forwards; pointer-events:none; }
-  #map.closing .mbtns, #map.closing .mcoord, #map.closing :is(.keys, .ali) { animation:none; opacity:0; transition:opacity .08s; }
+  #map.closing .mbtns, #map.closing :is(.mcoord, .mbiomi), #map.closing :is(.keys, .ali) { animation:none; opacity:0; transition:opacity .08s; }
   @keyframes mapIn { from { opacity:0; } to { opacity:1; } }
   @keyframes mapOut { 0%,45% { opacity:1; } 100% { opacity:0; } }
   #map .mc { position:absolute; cursor:grab; } #map .mc:active { cursor:grabbing; }
@@ -254,6 +254,8 @@
   #map .mbtns button { width:calc(var(--u) * 14); height:calc(var(--u) * 14); display:flex; align-items:center; justify-content:center; background:rgba(14,13,12,.82); } #map .mbtns button:hover { color:var(--tuli); }
   #map .mbtns svg { width:calc(var(--u) * 8); height:calc(var(--u) * 8); }
   #map .mcoord { position:absolute; transform:translateX(-50%); line-height:1; color:#4a321c; text-shadow:none; pointer-events:none; white-space:nowrap; }
+  #map :is(.mcoord, .mbiomi) { -webkit-text-stroke:4px rgba(220,192,144,.9); paint-order:stroke fill; }
+  #map .mbiomi { position:absolute; transform:translateX(-100%); font:700 calc(var(--u) * 7)/1 'Cinzel', Georgia, serif; color:#4a321c; text-shadow:none; pointer-events:none; white-space:nowrap; }
   #map .mpop { left:50%; top:50%; margin:calc(var(--u) * -58) 0 0 calc(var(--u) * -65); width:calc(var(--u) * 130); padding:calc(var(--v) * 36) calc(var(--v) * 40) calc(var(--v) * 20); z-index:6; gap:calc(var(--v) * 22); }
   #map .mpop.hidden { display:none; } #map .mpop .ots { height:auto; }
   #map .mname { width:100%; padding-bottom:calc(var(--v) * 8); line-height:1.2; box-shadow:0 var(--px) 0 var(--reuna); caret-color:var(--tuli); user-select:text; -webkit-user-select:text; } #map .mname:focus { box-shadow:0 var(--px) 0 var(--hiillos); } #map .mname::placeholder { color:var(--hilja); opacity:.65; }

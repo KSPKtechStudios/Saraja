@@ -47,7 +47,7 @@ import { makeShovel, makeHoe } from './digtools.js';
 import { spearMotion, spearLegs } from './spearfight.js';
 import { isKaksin, kaksinMotion } from './kaksin.js';
 import { mineMotion, mineLegs } from './louhinta.js';
-import { tyokesto, poljenta, lapaTaysi, kaivuAsento, kaivuJalat, kaivuOte } from './kaivu.js';
+import { tyokesto, lapaTaysi, kaivuAsento, kaivuJalat, kaivuOte } from './kaivu.js';
 import { attachBow, updateBow, bowPose, bowArms, bowBlock, bowLegs, DRAW_T, LOOSE_T } from './bowfight.js';
 import { curve, isDig, isKilpi, TWO_HANDED, bashMotion, bashLegs, kilpiLegs, shieldPose, torchPoseL } from './kilpi.js';
 import { isAxe, isPick, KIND, isTwo, isTorch, isSword, oneHand, isClub, flowing, CLUB_CHAIN, clubLegs, knifeReady, knifeBlock, torchMotion, torchLegs, torchBlock, torchLeft, mixArm, TORCH_CHAIN } from './torchfight.js';
@@ -1318,7 +1318,7 @@ export class Player {
     const skn = rp.skW > 0.001 && this.nyl?.last ? this.nyl.dims(this) : null;
     // maatyö lapiolla ja kuokalla (kaivu.js): paino 0-1 nousee iskussa ja laskee hetken päästä sen jälkeen, joten toistuvat iskut jatkuvat katkotta
     const kaivaa = this.swingT >= 0 && isDig(this.swingKind); if (kaivaa) rp.kaivuT = this.time;
-    rp.kaivuP = isDig(this.heldItem) && !this.swimming ? Math.min(1, Math.max(0, (rp.kaivuP || 0) + (kaivaa || this.time - (rp.kaivuT ?? -9) < 0.15 ? dt / 0.26 : -dt / 0.5))) : 0;
+    rp.kaivuP = isDig(this.heldItem) && !this.swimming ? Math.min(1, Math.max(0, (rp.kaivuP || 0) + (kaivaa || this.time - (rp.kaivuT ?? -9) < 0.4 ? dt / 0.26 : -dt / 0.5))) : 0;
     const kaiv = { tapa: this.maatapa, t: kaivaa ? this.swingT : -1, paino: sstep01(rp.kaivuP) };
     const kLean = kaiv.paino > 0 ? kaivuAsento(rp, this.heldItem, kaiv)[12] * 0.5 * kaiv.paino * (this.onGround ? 1 : 0) : 0; const kL0 = rp.kaivuL || 0; rp.kaivuL = kL0 + (kLean - kL0) * Math.min(1, dt * 14);   // kumarrus lantiosta, jalat pysyvät pystyssä
     const lean = 0.12 * run + (skn ? skn.lean * rp.skW : 0) + sLean * (rp.sneakW || 0) + (rp.accL || 0) * 0.45 + THREE.MathUtils.clamp(-this.vel.y * 0.012, -0.07, 0.07) * (this.swimming || this.fallMode ? 0 : rp.airW || 0);
@@ -1468,7 +1468,6 @@ export class Player {
     if (sLeg && !(this.swingKind && isDig(this.swingKind)) && this.swingKind !== 'louhinta') sLeg[2] *= 0.55;   // sarjassa lantio ei pumppaa
     const jal = taisteluJalat(rp, sLeg || (this.punch ? [1, drv, 0] : null), this.pos, this.facing, this.vel, iw * legFree, rp.leg, dt);
     if (hW > 0.005) fgw = Math.max(fgw, hW);
-    const polje = poljenta(kaiv.tapa, kaiv.t); if (polje > 0) { const o = jal.leg[1], k = polje * kaiv.paino, y = kaivuAsento(rp, this.heldItem, kaiv)[2]; o.z += (0.52 - o.z) * k; o.y += (0.3 + y - o.y) * k; o.kp *= 1 - k; }   // jalka lavan olalle
     if (jal.w > 0.01) { fgw = Math.max(fgw, jal.w * (1 - (rp.blockW || 0))); if (!this.punch) { drv = jal.drive; ps = 1; amp = 0.08; } }   // takajalan kantapää nousee iskun mukana
     if ((rp.bowW || 0) > 0.005 && !sPh) { const b = bowLegs(rp.bowW, rp.bowD || 0); fgw = Math.max(fgw, b[0]); drv = b[1]; }   // jousella haara-asento, paino takajalalla
     if (this.shieldUp && this.shieldK === 'sarvikilpi' && (rp.blockW || 0) > 0.005) { const b = kilpiLegs(rp.blockW); fgw = Math.max(fgw, b[0]); if (!sPh) drv = b[1]; dip += b[2] * iw * legFree; }
