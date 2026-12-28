@@ -654,4 +654,5 @@ Nukkuessa on 7 sekuntia pimeää, jonka aikana nurkassa pyörii hannunvaakuna. S
 
 ## Kuokka ja viljely (ohjeet 565–568)
 - Työnjako: kirves kaataa puut, lapio muotoilee ja raivaa maan, kuokka tekee viljelymaan ja palauttaa ruohon.
+- Pelto ei saa näyttää laatoitetulta (ohje 569): muoto voi olla neliömäinen, mutta reuna on rosoinen ja haalistuu maahan.
 - Kuokassa on nyt vain nämä kaksi toimintoa. Istutus tulee myöhemmin: ehdotus on, että siemen otetaan käteen ja istutetaan osoitettuun kohtaan ilman ikkunaa (ei vielä päätetty).

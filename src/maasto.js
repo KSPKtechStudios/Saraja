@@ -285,9 +285,10 @@ export class Lapiotyo {
     }
     return '';
   }
+  // paljas multa pellon ympärillä levenee ja kapenee kohinan mukaan (n)
   teePelto(c) {
     const g = this.g, W = g.world, M = this.M, { x, z, rot } = c; if (this.estaaPelto(c)) return;
-    for (let j = Math.ceil((z - 1.2) / G); j <= (z + 1.2) / G; j++) for (let i = Math.ceil((x - 1.2) / G); i <= (x + 1.2) / G; i++) { const p = 1 - ss(0.5, 0.95, this.matka(c, i * G, j * G)); if (p > M.arvo(i, j, 1)) M.pane(i, j, 1, p); this.M.haipyy.delete(avain(i, j)); }
+    for (let j = Math.ceil((z - 1.2) / G); j <= (z + 1.2) / G; j++) for (let i = Math.ceil((x - 1.2) / G); i <= (x + 1.2) / G; i++) { const n = Math.max(0, W.terrain.nDetail(i * 0.33 + 13, j * 0.33 - 7) + 0.6) * 0.3, p = 1 - ss(0.44 + n, 0.9 + n, this.matka(c, i * G, j * G)); if (p > M.arvo(i, j, 1)) M.pane(i, j, 1, p); this.M.haipyy.delete(avain(i, j)); }
     for (const it of W.nearbyItems(x, z, 2)) if (PENSAAT.has(it.type) && it.alive && sisaan(c, it.x, it.z).every((q) => Math.abs(q) < 0.65)) { W.removeItem(it); if (it.type === 'kataja') g.gain('puu', 1); g.particles.emit(it.x, it.y + 0.5, it.z, 14, 0x5b7a34, { speed: 2, up: 2, spread: 0.5 }); }   // pensas nousee juurineen
     this.raivaa(x, z, 2, (it) => sisaan(c, it.x, it.z).every((q) => Math.abs(q) < 0.5 + it.r)); W.pellot.lisaa({ x, z, rot });
     W.maaMuuttui(x - 2, z - 2, x + 2, z + 2); g.grass?.paljasta(x, z, 1.8); this.vanha = null;
@@ -330,7 +331,7 @@ export class Lapiotyo {
 
   piirra(c, r, huono) {
     const T = this.g.world.terrain, a = this.keha.geometry.attributes.position, n = a.count / 2;
-    for (let i = 0; i < n; i++) { const w = i / (n - 1) * Math.PI * 2, m = (c.nelio ?? AS.lapioMuoto === 'nelio') ? 1 / Math.max(Math.abs(Math.sin(w)), Math.abs(Math.cos(w))) : 1, s = Math.sin(w) * m, k = Math.cos(w) * m; for (const [q, e] of [[0, -0.022], [1, 0.022]]) { const [x, z] = ulos({ x: c.x, z: c.z, rot: c.rot || 0 }, s * (r + e), k * (r + e)); a.setXYZ(i * 2 + q, x, T.height(x, z) + 0.13, z); } }
+    for (let i = 0; i < n; i++) { const w = i / (n - 1) * Math.PI * 2, m = c.tapa === 'pelto' || (this.kuokka && c.nelio) ? (Math.sin(w) ** 6 + Math.cos(w) ** 6) ** (-1 / 6) : (c.nelio ?? AS.lapioMuoto === 'nelio') ? 1 / Math.max(Math.abs(Math.sin(w)), Math.abs(Math.cos(w))) : 1, s = Math.sin(w) * m, k = Math.cos(w) * m; for (const [q, e] of [[0, -0.022], [1, 0.022]]) { const [x, z] = ulos({ x: c.x, z: c.z, rot: c.rot || 0 }, s * (r + e), k * (r + e)); a.setXYZ(i * 2 + q, x, T.height(x, z) + 0.13, z); } }
     a.needsUpdate = true; this.keha.visible = true; this.keha.material.color.setHex(huono ? 0xb8452e : 0xe8dfc6); this.keha.material.opacity = 0.75 * this.k;
   }
 

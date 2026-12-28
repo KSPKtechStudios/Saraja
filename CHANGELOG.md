@@ -4,7 +4,7 @@ Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytä
 
 ## [Julkaisematon]
 ### Lisätty
-- **Kivikuokka tekee viljelymaata:** hiiren vasen kääntää maata metrin ruutu kerrallaan. Vaot jatkuvat ruudusta toiseen, ja pelto asettuu rakennuksen suuntaan.
+- **Kivikuokka tekee viljelymaata:** hiiren vasen kääntää maata metrin ruutu kerrallaan. Ruudut sulavat yhteen rosoreunaiseksi pelloksi, ja se asettuu rakennuksen suuntaan.
 - **Ruoho takaisin:** kuokalla hiiren oikea ruohottaa polun, pellon tai lapion jäljen. Ruoho nousee maasta muutamassa sekunnissa.
 ### Muutettu
 - **Lapio raivaa maan:** risut, pikkukivet, sienet ja kannot lähtevät, ja niistä saatavat aineet menevät reppuun. Puut ja pensaat jäävät.
