@@ -1,70 +1,58 @@
-// Piirtää biomien nimikyltit (ohje 554):  node tools/piirra_biomikyltit.cjs <kansio, jossa on node_modules/@fontsource>
-// Jokaisella biomilla on oma kirjoitusasunsa ja pieni pikselikoriste. Kirjaimet rasteroidaan taidepikseleiksi ja sävytetään: valo
-// ylhäältä vasemmalta, tumma ääriviiva ja syvyys. Tulos: assets/biomit/<nimi>.png (1 kuvapikseli = 1 taidepikseli).
-// Kirjaimet (SIL Open Font License, npm @fontsource): yesteryear, bahiana, uncial-antiqua, amarante, caesar-dressing.
+// Piirtää biomien nimikyltit (ohjeet 554–557):  node tools/piirra_biomikyltit.cjs <kansio, jossa on node_modules/@fontsource>
+// Vakavat, vanhat kirjaimet: jokaisella biomilla on oma kirjainmuotonsa ja aineensa (tuohi, havu, ikipuu, suovesi, kallio). Kirjaimet
+// rasteroidaan taidepikseleiksi ja särmät valaistaan ylhäältä vasemmalta. Tulos: assets/biomit/<nimi>.png (1 kuvapikseli = 1 taidepikseli).
+// Kirjaimet: SIL Open Font License, npm @fontsource (nimet taulukossa).
 const fs = require('fs'), path = require('path'), { chromium } = require('playwright');
 const juuri = process.argv[2], ulos = path.join(__dirname, '../assets/biomit');
+// f kirjain, px koko, alku isomman alkukirjaimen koko, lih lihavointi, sy venytys pystyyn, vali kirjainväli, sarma särmän leveys
 const KYLTIT = {
-  lehto: { t: 'Koivulehto', f: 'yesteryear', px: 62, lih: 0.5, sy: 1, vali: 0 },
-  havu: { t: 'HAVUMETSÄ', f: 'bahiana', px: 62, lih: 1.7, sy: 1, vali: 5 },
-  aarni: { t: 'Aarnimetsä', f: 'uncial-antiqua', px: 46, lih: 0.7, sy: 1.08, vali: 0 },
-  suo: { t: 'SUO', f: 'amarante', px: 54, lih: 1.1, sy: 1, vali: 13 },
-  vaara: { t: 'VAARA', f: 'caesar-dressing', px: 56, lih: 1.6, sy: 1, vali: 4 },
-  tunturi: { t: 'TUNTURI', f: 'caesar-dressing', px: 50, lih: 1.4, sy: 1, vali: 3 },
+  lehto: { t: 'KOIVULEHTO', f: 'texturina', px: 40, alku: 52, lih: 0, sy: 1.08, vali: 4, sarma: 3 },
+  havu: { t: 'HAVUMETSÄ', f: 'almendra', px: 42, alku: 54, lih: 0.6, sy: 1.22, vali: 4, sarma: 3 },
+  aarni: { t: 'AARNIMETSÄ', f: 'uncial-antiqua', px: 42, alku: 56, lih: 1.2, sy: 1.12, vali: 3, sarma: 3 },
+  suo: { t: 'SUO', f: 'inknut-antiqua', px: 44, alku: 44, lih: 0, sy: 1.12, vali: 16, sarma: 3 },
+  vaara: { t: 'VAARA', f: 'spectral-sc', px: 50, alku: 60, lih: 1, sy: 1.05, vali: 8, sarma: 4 },
+  tunturi: { t: 'TUNTURI', f: 'spectral-sc', px: 46, alku: 56, lih: 1, sy: 1.05, vali: 6, sarma: 4 },
 };
 (async () => {
   const b = await chromium.launch(), p = await b.newPage(); let css = '';
   for (const f of new Set(Object.values(KYLTIT).map((k) => k.f))) { const d = path.join(juuri, 'node_modules/@fontsource', f, 'files'), q = fs.readdirSync(d).filter((x) => /-latin-\d+-normal\.woff2$/.test(x)).sort().pop(); css += `@font-face{font-family:"${f}";src:url(data:font/woff2;base64,${fs.readFileSync(path.join(d, q)).toString('base64')})}`; }
-  await p.setContent(`<style>${css}</style>`); await p.evaluate(async (F) => { for (const f of F) await document.fonts.load(`40px "${f}"`, 'Aä'); }, Object.values(KYLTIT).map((k) => k.f));
+  await p.setContent(`<style>${css}</style>`); await p.evaluate(async (F) => { for (const f of F) await document.fonts.load(`40px "${f}"`, 'AÄ'); }, Object.values(KYLTIT).map((k) => k.f));
   fs.mkdirSync(ulos, { recursive: true });
   for (const [k, K] of Object.entries(KYLTIT)) {
     const url = await p.evaluate(([k, K]) => {
-      const W = 420, H = 130, X0 = 50, Y0 = 82, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d', { willReadFrequently: true });
+      const W = 520, H = 150, X0 = 40, Y0 = 92, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d', { willReadFrequently: true });
       const h = (a, b = 0) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
-      g.font = `${K.px}px "${K.f}"`; g.scale(1, K.sy); g.letterSpacing = K.vali + 'px'; g.fillStyle = g.strokeStyle = '#fff'; g.lineJoin = 'round'; g.fillText(K.t, X0, Y0 / K.sy); if (K.lih) { g.lineWidth = K.lih; g.strokeText(K.t, X0, Y0 / K.sy); } g.setTransform(1, 0, 0, 1, 0, 0);
-      const A = g.getImageData(0, 0, W, H).data, M = new Uint8Array(W * H); let x0 = W, x1 = 0, y0 = H, y1 = 0;
-      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (A[(y * W + x) * 4 + 3] > 118) { M[y * W + x] = 1; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
-      const m = (x, y) => x >= 0 && y >= 0 && x < W && y < H && M[y * W + x]; g.clearRect(0, 0, W, H);
+      g.scale(1, K.sy); g.letterSpacing = K.vali + 'px'; g.fillStyle = g.strokeStyle = '#fff'; g.lineJoin = 'miter'; g.lineWidth = K.lih; let X = X0;
+      for (const [s, px] of [[K.t[0], K.alku], [K.t.slice(1), K.px]]) { g.font = `${px}px "${K.f}"`; g.fillText(s, X, Y0 / K.sy); if (K.lih) g.strokeText(s, X, Y0 / K.sy); X += g.measureText(s).width; }
+      g.setTransform(1, 0, 0, 1, 0, 0); const A = g.getImageData(0, 0, W, H).data, M = new Uint8Array(W * H); let x0 = W, x1 = 0, y0 = H, y1 = 0;
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (A[(y * W + x) * 4 + 3] > 122) { M[y * W + x] = 1; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+      const m = (x, y) => x >= 0 && y >= 0 && x < W && y < H ? M[y * W + x] : 0; g.clearRect(0, 0, W, H);
       const P = (x, y, v) => { x = Math.round(x); y = Math.round(y); if (!v) return; g.clearRect(x, y, 1, 1); g.fillStyle = v; g.fillRect(x, y, 1, 1); };
-      const kirjain = (vari, reuna, syvyys = 2) => {   // ääriviiva ja syvyys alas oikealle, sitten täyttö
-        for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) if (!m(x, y)) { let r = m(x - 1, y) || m(x + 1, y) || m(x, y - 1) || m(x, y + 1); for (let s = 1; s <= syvyys && !r; s++) r = m(x, y - s - 1) || m(x - 1, y - s); if (r) P(x, y, reuna); }
-        for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (m(x, y)) P(x, y, vari(x, y, { valo: !m(x, y - 1) || !m(x - 1, y) && m(x, y + 1), varjo: !m(x, y + 1) || !m(x + 1, y) && m(x, y - 1), v: (y - y0) / (y1 - y0) }));
+      // etäisyys reunaan ja siitä särmän suunta: kirjain on kuin veistetty, harja keskellä
+      const R = K.sarma + 1, D = new Float32Array(W * H); for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (m(x, y)) { let d = R; for (let j = -R; j <= R; j++) for (let i = -R; i <= R; i++) if (!m(x + i, y + j)) d = Math.min(d, Math.hypot(i, j)); D[y * W + x] = d; }
+      const d = (x, y) => D[y * W + x] || 0, valo = (x, y) => { let gx = 0, gy = 0; for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) { const q = d(x + i, y + j); gx += i * q; gy += j * q; } const l = Math.hypot(gx, gy); return l < 1.2 ? 0 : (gx * 0.55 + gy * 0.83) / l; };   // 1 valossa, -1 varjossa, 0 harjalla
+      const piirra = (V, reuna, aine) => { // V: valoisa, vaalea, keski, tumma, varjo
+        for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) if (!m(x, y) && (m(x - 1, y) || m(x + 1, y) || m(x, y - 1) || m(x, y + 1) || m(x - 1, y - 1) || m(x, y - 2))) P(x, y, reuna);
+        for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (m(x, y)) { const s = valo(x, y), v = (y - y0) / (y1 - y0); let i = s > 0.55 ? 0 : s > 0.1 ? 1 : s > -0.35 ? 2 : s > -0.75 ? 3 : 4; const q = aine ? aine(x, y, i, v) : i; P(x, y, typeof q === 'string' ? q : V[Math.max(0, Math.min(V.length - 1, q))]); }
       };
-      const mid = (x0 + x1) / 2;
-      if (k === 'lehto') {
-        const V = ['#fffbe9', '#e9efc0', '#c3d982', '#9cc056'];
-        kirjain((x, y, q) => q.valo ? V[0] : q.varjo ? V[3] : q.v < 0.45 ? V[0] : q.v < 0.68 ? V[1] : V[2], '#2c4a24', 2);
-        // koivunoksa nimen alla
-        const oy = 91, lehti = (x, y, s, t) => { const R = [[1, 0], [2, 1], [3, 1], [2, 1], [1, 0]]; R.forEach(([w, a], j) => { for (let i = 0; i < w + (t ? 1 : 0); i++) P(x + s * (j + 1), y + (s > 0 ? -1 : 1) * 0 + i - a - j * 0.6 * t, i === 0 ? '#cfe37a' : i === w - 1 && w > 1 ? '#6b9a3c' : '#9cc34f'); }); };
-        for (let x = x0 + 26; x < x1 - 14; x++) { const u = (x - x0 - 26) / (x1 - x0 - 40), y = oy + Math.sin(u * 5.2) * 2.6 - u * 3; P(x, y, h(x) > 0.86 ? '#3b3831' : '#e4e0d0'); if (u < 0.55) P(x, y + 1, h(x, 3) > 0.8 ? '#3b3831' : '#a9a493'); if (x % 19 === 5) lehti(x, y - 2, 1, 1); if (x % 19 === 14) lehti(x, y + 3, 1, -1); }
-      } else if (k === 'havu') {
-        const V = ['#e6f3c0', '#b3d692', '#82b87f', '#5a966f'];   // kirjaimet kuin kuusikko: latvat valossa, tyvi varjossa
-        kirjain((x, y, q) => { const s = y + Math.abs((x + 400) % 10 - 5) * 0.9; return q.valo ? V[0] : q.varjo ? V[3] : s < y0 + 20 ? V[1] : s < y0 + 36 ? V[2] : V[3]; }, '#12251d', 2);
-        const kuusi = (cx, ty, H2, w) => { for (let j = 0; j < H2; j++) { const t = j / H2, r = j % 5, l = Math.floor(w * t * (0.6 + r * 0.12)); for (let i = -l - 1; i <= l + 1; i++) P(cx + i, ty - H2 + j, Math.abs(i) > l ? (m(cx + i, ty - H2 + j) ? '#12251d' : null) : i < -l * 0.3 ? '#8fb878' : i > l * 0.35 ? '#2f5d47' : '#4f8259'); } P(cx, ty, '#6b4a30'); P(cx, ty + 1, '#6b4a30'); };
-        kuusi(x0 - 17, y1, 40, 9); kuusi(x0 - 29, y1, 25, 6); kuusi(x1 + 18, y1, 40, 9); kuusi(x1 + 30, y1, 25, 6);
-      } else if (k === 'aarni') {
-        const V = ['#dccb9c', '#ab9468', '#806a48', '#564530'];   // vanha puu, päällä sammal, naava roikkuu
-        const syv = (x, y) => { let d = 0; while (d < 9 && m(x, y - d - 1)) d++; return d; };
-        kirjain((x, y, q) => { const d = syv(x, y), sam = 1 + Math.floor(h(x >> 1, 7) * 3.4); if (d < sam && y < Y0 - 5) return d === 0 ? '#c2d86a' : d === 1 ? '#8fb045' : '#5f8233'; return q.varjo ? V[3] : q.valo ? V[0] : h(x >> 1, y >> 3) > 0.74 ? V[2] : h(x, y >> 4) < 0.12 ? V[3] : V[1]; }, '#1c170f', 2);
-        for (let x = x0 + 2; x < x1 - 1; x++) if (h(x, 21) > 0.62) { let y = y1 + 6; while (y > y0 && !m(x, y)) y--; if (y < Y0 - 16 || m(x, y + 1)) continue; const l = 2 + Math.floor(h(x, 5) * 9); for (let j = 1; j <= l; j++) P(x, y + j + 1, j < 3 ? '#a9ba8b' : j < 6 ? '#879970' : '#647658'); }
-      } else if (k === 'suo') {
-        const V = ['#fff0bd', '#e8bf5f', '#c08f3a', '#7d5a28'], vesi = y1 + 1;   // kirjaimet seisovat vedessä ja peilautuvat siitä
-        kirjain((x, y, q) => q.valo ? V[0] : q.varjo ? V[3] : q.v < 0.42 ? V[1] : V[2], '#2e2415', 1);
-        g.clearRect(0, vesi, W, H);
-        for (let j = 0; j < 15; j++) for (let x = x0 - 14; x <= x1 + 14; x++) { const s = Math.round(Math.sin(j * 1.7) * (j > 3 ? 1.6 : 0.5)); if (j % 5 === 4 && h(x >> 3, j) > 0.3) continue; if (m(x + s, vesi - Math.round(j * 1.6))) P(x, vesi + 1 + j, j < 5 ? '#8c6d35' : j < 10 ? '#665331' : '#463d2a'); }
-        for (let x = x0 - 26; x <= x1 + 26; x++) { if (h(x >> 2, 2) > 0.12) P(x, vesi, '#d9dcc4'); if (h(x >> 3, 9) > 0.62) P(x, vesi + 5, '#8b9484'); if (h(x >> 3, 4) > 0.75) P(x, vesi + 10, '#6d766a'); }
-        for (const [x, l, k2] of [[x0 - 20, 27, 2], [x0 - 14, 19, -1], [x0 - 25, 16, -2], [x1 + 14, 22, 2], [x1 + 20, 30, -2], [x1 + 25, 17, 2]]) { for (let j = 0; j < l; j++) P(x + k2 * (j / l) ** 2 * 1.5, vesi - j, j < l * 0.4 ? '#6f6a34' : '#a39a4e'); const tx = x + k2 * 1.5, ty = vesi - l; for (const [i, j, v] of [[-1, -1, 0], [0, -1, 0], [1, -1, 1], [-1, 0, 0], [0, 0, 0], [1, 0, 1], [2, 0, 2], [-1, 1, 0], [0, 1, 1], [1, 1, 2], [0, 2, 2], [0, -2, 0]]) P(tx + i, ty + j, ['#fffdf2', '#e6e0c8', '#b9b196'][v]); }   // tupasvillat
-      } else {
-        const tun = k === 'tunturi', V = tun ? ['#f4f3ee', '#bfcad0', '#93a2ac', '#5f6e7a'] : ['#efe9da', '#b3afa3', '#8a8880', '#55565a'];   // hakattu kivi: särmät ja halkeama, jossa kvartsia
-        kirjain((x, y, q) => { const f = h(Math.floor((x + y * 0.6) / 7), Math.floor((y - x * 0.35) / 8)); return q.valo ? V[0] : q.varjo ? V[3] : f > 0.68 ? V[2] : f < 0.16 ? '#cfcabc' : V[1]; }, '#1d1d20', 3);
-        for (let u = 0; u < x1 - x0; u++) { const x = x0 + u, y = y0 + 17 + Math.sin(u * 0.11) * 4 + (h(u >> 2, 6) - 0.5) * 4 - u * 0.02; if (tun) continue; for (const j of [0, 1]) if (m(x, Math.round(y) + j)) P(x, y + j, j ? '#9a8f8a' : h(u, 1) > 0.5 ? '#ffffff' : '#ecdcd8'); }
-        if (tun) for (let x = x0; x <= x1; x++) { let y = y0; while (y < y1 && !m(x, y)) y++; for (let j = 0; j < 2 + h(x >> 1, 3) * 4; j++) if (m(x, y + j)) P(x, y + j, j > 2 ? '#d5e2ea' : '#ffffff'); }
-        const kivi = (cx, r) => { for (let j = -r; j <= 0; j++) for (let i = -r; i <= r; i++) if (Math.hypot(i, j * 1.5) <= r) P(cx + i, y1 + 1 + j, i + j * 1.5 < -r * 0.6 ? V[0] : i > r * 0.35 ? V[3] : V[1]); };
-        const manty = (cx, l, s) => { for (let j = 0; j < l; j++) { P(cx + s * Math.sin(j * 0.16) * 1.5, y1 - j, j > l * 0.5 ? '#d08a4c' : '#7d5638'); P(cx + 1 + s * Math.sin(j * 0.16) * 1.5, y1 - j, '#4e3626'); } for (const [dx, dy, a, b2] of [[0, -l, 7, 3], [-s * 5, -l + 7, 5, 2], [s * 5, -l + 12, 4, 2]]) for (let j = -b2; j <= b2; j++) for (let i = -a; i <= a; i++) if (Math.hypot(i / a, j / b2) < 0.9 + h(i, j + cx) * 0.25) P(cx + dx + i, y1 + dy + j, i / a + j / b2 * 1.4 < -0.5 ? '#9dbb62' : i / a + j / b2 < 0.45 ? '#64893f' : '#3d5b33'); };
-        if (!tun) { manty(x0 - 17, 37, 1); manty(x1 + 19, 31, -1); } kivi(x0 - 7, 5); kivi(x1 + 9, 6);
+      if (k === 'lehto') {   // tuohi: harmaanvalkoinen, mustat poikkijuovat, tyvi tummuu
+        piirra(['#e9e6da', '#cbc8ba', '#a9a798', '#7c7b70', '#565750', '#3b3d38'], '#12140f', (x, y, i, v) => { const r = Math.floor(y / 4), a = h(x >> 3, r); if (y % 4 === 1 && a > 0.66 || y % 4 === 2 && a > 0.86) return '#23241f'; return i + (v > 0.86 ? 2 : v > 0.72 ? 1 : 0); });
+      } else if (k === 'havu') {   // musta kuusikko: harmaanvihreä, alaosa hämärässä, havunkärjet harjana reunoissa
+        piirra(['#c6cfb4', '#8fa185', '#647a65', '#425648', '#2c3b34', '#1d2823'], '#0b110e', (x, y, i, v) => { const s = (y + Math.abs((x % 8) - 4) * 1.6 - y0) / (y1 - y0); return i + (s > 0.9 ? 2 : s > 0.62 ? 1 : 0); });
+        for (let y = y0; y <= y1; y += 3) for (let x = x0; x <= x1; x++) if (m(x, y) && !m(x + 1, y) && !m(x + 2, y) && !m(x + 3, y) && h(x, y) > 0.3) { P(x + 1, y + 1, '#425648'); P(x + 2, y + 2, '#2c3b34'); } else if (m(x, y) && !m(x - 1, y) && !m(x - 2, y) && !m(x - 3, y) && h(x, y) > 0.3) { P(x - 1, y + 1, '#647a65'); P(x - 2, y + 2, '#425648'); }
+      } else if (k === 'aarni') {   // harmaantunut ikipuu, syyt pystyyn, tumma sammal yläpinnoilla, muutama pitkä naava
+        const ylos = (x, y) => { let q = 0; while (q < 9 && m(x, y - q - 1)) q++; return q; };
+        piirra(['#cfc6ae', '#a39a83', '#7d7461', '#585143', '#3a352c'], '#0f0d0a', (x, y, i, v) => { const q = ylos(x, y), s = 1 + Math.floor(h(x >> 1, 7) * 3.2); if (q < s && v < 0.8 && h(x >> 3, 3) > 0.25) return q === 0 ? '#93a05a' : q === 1 ? '#6a7a3c' : '#47552c'; return i + (h(x, (y + (x >> 1)) >> 4) < 0.22 ? 1 : 0); });
+        for (let x = x0 + 2; x < x1 - 1; x++) if (h(x, 21) > 0.8) { let y = y1; while (y > y0 && !m(x, y)) y--; if (y < Y0 - 14) continue; const l = 4 + Math.floor(h(x, 5) ** 2 * 15); for (let j = 1; j <= l; j++) P(x, y + j, j < l * 0.35 ? '#87917a' : j < l * 0.7 ? '#626d5b' : '#424b40'); }
+      } else if (k === 'suo') {   // ruosteinen pronssi, joka vajoaa mustaan veteen; alhaalla sumujuovia
+        const vesi = Y0; piirra(['#e3cfa0', '#b7935a', '#8a6638', '#5d4427', '#3a2c1d', '#241d16'], '#100c08', (x, y, i, v) => i + (y > vesi - 5 ? 2 : y > vesi - 13 ? 1 : 0)); g.clearRect(0, vesi, W, H);
+        for (let j = 0; j < 16; j++) { if (j % 4 === 3 || j < 2) continue; const s = Math.round(Math.sin(j * 1.3) * Math.min(2, j * 0.25)); for (let x = x0 - 6; x <= x1 + 6; x++) if (m(x + s, vesi - 1 - Math.round(j * 1.35))) P(x, vesi + 2 + j, j < 6 ? '#4a3722' : j < 11 ? '#33281c' : '#241d16'); }
+        for (const [j, a, l] of [[0, 34, 0.04], [5, 26, 0.6], [11, 14, 0.7]]) for (let x = x0 - a; x <= x1 + a; x++) if (h((x + j * 9) >> 4, j) > l) P(x, vesi + j, j === 0 ? '#b9b69f' : j < 0 ? '#9a9a88' : '#6f7063');
+      } else {   // kallio: isot lohkopinnat, syvä halkeama, jossa kvartsia; tunturissa huurre
+        const tun = k === 'tunturi', hal = (x) => y0 + (y1 - y0) * 0.5 + Math.sin(x * 0.07) * 7 + (h(x >> 2, 6) - 0.5) * 5;
+        piirra(tun ? ['#eef2f2', '#b4c0c6', '#87959e', '#5d6b76', '#3c4750'] : ['#dcd8cc', '#a5a39b', '#7a7a76', '#54565a', '#36383d'], '#0e0f11', (x, y, i, v) => { if (tun) { let q = 0; while (q < 5 && m(x, y - q - 1)) q++; if (q < 1 + h(x >> 1, 3) * 3) return q > 1 ? '#c9d6dc' : '#f4f8f8'; } else { const e = y - Math.round(hal(x)); if (e === 0) return '#f1ebe6'; if (e === 1) return h(x >> 1, 2) > 0.4 ? '#c9b9b4' : '#1a1b1e'; if (e === -1) return '#1a1b1e'; } const f = h(Math.floor((x + y * 0.7) / 9), Math.floor((y - x * 0.4) / 11)); return i + (f > 0.7 ? 1 : f < 0.12 && i > 0 ? -1 : 0); });
       }
-      // rajaus sisällön mukaan
-      const D = g.getImageData(0, 0, W, H).data; let a0 = W, a1 = 0, b0 = H, b1 = 0; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (D[(y * W + x) * 4 + 3]) { a0 = Math.min(a0, x); a1 = Math.max(a1, x); b0 = Math.min(b0, y); b1 = Math.max(b1, y); }
+      const Q = g.getImageData(0, 0, W, H).data; let a0 = W, a1 = 0, b0 = H, b1 = 0; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (Q[(y * W + x) * 4 + 3]) { a0 = Math.min(a0, x); a1 = Math.max(a1, x); b0 = Math.min(b0, y); b1 = Math.max(b1, y); }
       const o = document.createElement('canvas'); o.width = a1 - a0 + 1; o.height = b1 - b0 + 1; o.getContext('2d').drawImage(c, -a0, -b0); return o.toDataURL('image/png');
     }, [k, K]);
     const B = Buffer.from(url.split(',')[1], 'base64'); fs.writeFileSync(path.join(ulos, k + '.png'), B); console.log(k, B.readUInt32BE(16), 'x', B.readUInt32BE(20), B.length, 'tavua');

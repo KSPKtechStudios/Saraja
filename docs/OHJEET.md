@@ -976,3 +976,4 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
 554. "hienostuneempi tosta biomimerkistä, ei tarvisi olla muuta kuin vaan sellane justii pikkuinen musta, hieman läpikuultava tausta, ja jokaisella biomilla sillee gta6 alueiden tyyliin sellane omanlainen kirjoitusasu ja ehkä pieni pikselitaide. Noi tänhetkiset pixelartit saa heittää romukoppaan." (kuvissa GTA VI:n alueiden nimikylttejä)
 555. "tuommonen ääni kuuluis aina ku löytää sen alueen" (liitteenä Ethereal_string_shim_2.mp3)
 556. "elä teekkää mustaa taustaa vaan läpinäkyvä vain, ehkä joku pieni hehku / musta sumennus voi olla ympärillä!!"
+557. "hmmm periaatteessa tykkään noiden ulkoinäöstä mut ookko samaa mieltä et aika arkipäiväset, eiks tollasessa oikee kunno mystisessä seikkailupelissä noi saisi olla vähän totisempia nuo biomimerkit"
