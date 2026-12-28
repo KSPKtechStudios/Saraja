@@ -2,7 +2,7 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
-## [Julkaisematon]
+## [0.124.1] — 2026-12-28
 ### Muutettu
 - **Lapion ja kuokan liikkeet** on tehty uusiksi. Lapio on aina kahdessa kädessä: jalka painaa lavan maahan, varrella väännetään ja multa heitetään sivuun. Kuokka nousee hartioiden tasolle, iskeytyy maahan ja vetää multaa kohti. Polun teolla ja ruohottamisella on omat liikkeensä.
 - **Työtahti:** yksi lapionpisto tai kuokanisku kestää 1,2–1,5 sekuntia (ennen 0,9).

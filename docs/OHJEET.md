@@ -1001,3 +1001,4 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
 579. "Pistä yks tai pari uutta achievemrnttua vaikka"
 580. "julkaise 0.124.0 ja vaihda linkki"
 581. "Kunno animaatiot lapiolle ja kuokalle ku ovat aivan erikoisia ja bugista, semmone et se vaa pikaisesti huitasoo niillä, lapiosta vois kyl pitää 2 kädel kii"
+582. "julkaise ni testailen"

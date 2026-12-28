@@ -2,7 +2,7 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
-## 2026-12-28 — Lapion ja kuokan liikkeet (julkaisematta, ohje 581)
+## 2026-12-28 — Lapion ja kuokan liikkeet (v0.124.1, ohje 581)
 - Vanhat viat mitattuna: isku kesti 0,86 s, nivelet hyppäsivät 70° kuvassa, vasen käsi oli 0,6 m irti kuokan varresta ja kuokan terä jäi 27 cm ilmaan.
 - `src/kaivu.js`: viisi liikettä (`laske`, `nosta`, `polku`, `pelto`, `ruoho`) avainasentoina. Terän kärki annetaan maan pinnasta (`rp.maaY`), ja kädet, vartalo ja jalat seuraavat sitä. Maa muuttuu kohdassa 0,92, kun terä on maassa.
 - Lapiossa oikea nyrkki on poikkikapulassa ja vasen keskellä vartta myös kannettaessa, lyödessä ja torjuttaessa. Kaikki lapion asennot menevät saman `kaivuOte`-kutsun läpi: kun kanto ja torjunta ohjasivat käsiä erikseen, kyynärvarsi värisi.
