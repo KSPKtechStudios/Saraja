@@ -2,7 +2,7 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
-## 2026-12-28 — Lapio ja kuokka nopeiksi (julkaisematta, ohjeet 583–586)
+## 2026-12-28 — Lapio ja kuokka nopeiksi (v0.124.2, ohjeet 583–586)
 - `src/kaivu.js`: kestot 1,2–1,5 s -> 0,55–0,62 s ja liikkeet lyhyiksi huitaisuiksi. Jalan polkaisu (`poljenta`) poistettiin.
 - Kanto-ote haettiin uudelleen mittaamalla: vaakatasossa ollut lapio nosti kyynärpäät sivuille. Uudessa oikea käsi on lantiolla.
 - Kapulan tartuntasuunta valitaan `guardArms`issa eteen ja vasemmalle osoittavan vertailusuunnan mukaan. Pelkkä sivusuunta valitsi uudessa otteessa väärän puolen, ja ranne kiertyi yli 115°.

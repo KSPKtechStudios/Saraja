@@ -1006,3 +1006,4 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
 584. "ja toi lapioimis animaatio on nii hidas ni pitäskö tehä niin et vaa se huitasis nopeesti sillä et tota maanmuokkausta voi tehä nopesetiki"
 585. "kuokan animaatiot samoin on liian nopeita ja bugissa, se sais nopeesti vaa huitasta"
 586. "haluan että ku kahtoo karttaa ja osottimen vie jonku alueen päälle ni nurkas näkyy kans mit' biomia se on"
+587. "julkase"

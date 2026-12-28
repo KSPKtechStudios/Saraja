@@ -2,7 +2,7 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
-## [Julkaisematon]
+## [0.124.2] — 2026-12-28
 ### Lisätty
 - **Kartta kertoo biomin:** kun osoittimen vie alueen päälle, sen biomin nimi näkyy kartan yläkulmassa. Käymättömistä paikoista lukee Tutkimaton.
 ### Muutettu
