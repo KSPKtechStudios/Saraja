@@ -807,7 +807,7 @@ export class BuildSystem {
     for (const b of pettaa) { this.list = this.list.filter((q) => q !== b); this.suojat = null; this.falling.push({ b, t: 0, vy: 0, spin: (Math.random() - 0.5) * 2, tilt: (Math.random() - 0.5) * 2 }); }
     // terveet palat, jotka putoavat lahon mukana, jättävät aineensa maahan
     for (const b of this.collapseUnstable()) for (const [k, n] of Object.entries(PIECES.find((p) => p.id === b.id).cost)) { const m = palautus(b, k, n); if (m > 0) this.g.drops.add(k, m, null, b.x, b.y + 0.5, b.z); }
-    if (pettaa.length) { this.g.ui.toast(`${this.name(pettaa[0].id)} petti.`, 'bad'); this.g.sfx.hajoaa(Math.max(0.15, 1 - Math.hypot(pettaa[0].x - this.g.player.pos.x, pettaa[0].z - this.g.player.pos.z) / 40)); this.g.save(); }
+    if (pettaa.length) { this.g.ui.toast(`${this.name(pettaa[0].id)} petti.`, 'bad'); this.g.sfx.paikasta(pettaa[0]).hajoaa(Math.max(0.15, 1 - Math.hypot(pettaa[0].x - this.g.player.pos.x, pettaa[0].z - this.g.player.pos.z) / 40)); this.g.save(); }
   }
   // Vasaralla korjaus: laho kohta vaihdetaan uuteen puuhun
   repairAimed() {
@@ -945,7 +945,7 @@ export class BuildSystem {
       const o = f.b.obj; o.position.y += f.vy * dt; o.rotation.y += f.spin * dt; o.rotation.z += f.tilt * dt;
       if (f.t > 0.9) { this.scene.remove(o); this.g.particles.emit(o.position.x, o.position.y + 0.6, o.position.z, 16, 0x9c8a6c, { speed: 3, up: 1.5, life: 1.2 }); }
     }
-    if (this.falling.some((f) => f.t > 0.9 && !f.purettu)) this.g.sfx.chop();
+    { const f = this.falling.find((q) => q.t > 0.9 && !q.purettu); if (f) this.g.sfx.paikasta(f.b, 60).chop(); }
     this.falling = this.falling.filter((f) => f.t <= 0.9);
   }
 
@@ -1116,11 +1116,11 @@ export class BuildSystem {
     if (b.kone) { this.koneet.use(b); return; }
     if (TULET[b.id]) {
       const t = this.soihtuTeko(b); if (t === 'ota') this.g.sytytaSoihtu(); if (t !== 'sytyta') return;
-      this.sytyta(b); this.g.sfx.fire(); for (const [x, y, z] of this.liekkiPaikat(b)) this.g.campfires.sparks.emit(x, y, z, Math.ceil(12 / b.tyvet.length), 0xffa040, { speed: 0.7, up: 1.8, grav: 0.3, life: 0.8, spread: 0.12 }); this.g.save();
+      this.sytyta(b); this.g.sfx.paikasta(b).fire(); for (const [x, y, z] of this.liekkiPaikat(b)) this.g.campfires.sparks.emit(x, y, z, Math.ceil(12 / b.tyvet.length), 0xffa040, { speed: 0.7, up: 1.8, grav: 0.3, life: 0.8, spread: 0.12 }); this.g.save();
     } else if (b.id === 'ovi') {
       b.open = !b.open; this.ovet.add(b);
       if (!b.kaanto) { const [ux, uz] = suunta(b.rot), p = this.g.player.pos; b.sisaan = (p.z - b.z) * ux - (p.x - b.x) * uz > 0; }   // avaajasta poispäin
-      this.g.sfx.ovi(b.open, (1 - b.kaanto) * 0.55); this.g.save();
+      this.g.sfx.paikasta(b).ovi(b.open, (1 - b.kaanto) * 0.55); this.g.save();
     } else if (b.id === 'vuode') { this.g.respawn = { x: b.x, z: b.z }; if (!this.g.uni.nukahda(b)) this.g.save(); }
     else if (b.id === 'tyopenkki') this.g.openBench(b);
     else if (b.id === 'arkku') this.g.openChest(b);

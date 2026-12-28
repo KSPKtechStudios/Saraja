@@ -32,8 +32,8 @@ export const janiksenKuva = () => { const g = new THREE.Group(), r = SkeletonUti
 const _v = new THREE.Vector3();
 const H = 0.62;                 // istuvan jäniksen korkeus korvineen (m)
 // eläviä jäniksiä enintään pelaajan ympärillä: [määrä, todennäköisyys, että paikka kelpaa]
-const HOMES = { [BIOME.LEHTO]: [8, 1], [BIOME.NIITTY]: [7, 0.8], [BIOME.HAVU]: [2, 0.12], [BIOME.VAARA]: [2, 0.12] };
-const MAX = 12, FAR = 85;
+const HOMES = { [BIOME.LEHTO]: [8, 1], [BIOME.NIITTY]: [11, 1], [BIOME.HAVU]: [4, 0.35], [BIOME.VAARA]: [3, 0.25] };
+const MAX = 16, FAR = 85;
 // Rauhallinen loikka: kesto (s) ja pituus (m). Pako: vauhti ja vauhti paniikissa (m/s); pelaajan juoksu on 6,2.
 const HOP_T = 0.95, HOP_D = 0.5, FLEE = 4.5, PANIC = 5.3, STRIDE = 2.1;   // STRIDE = pakoloikan pituus (m)
 const AIR0 = 0.27, AIR1 = 0.82;   // ilmalento juoksuanimaation vaiheessa: takajalat ponnistavat, etutassut laskeutuvat
@@ -193,7 +193,7 @@ export class HareManager {
   damage(h, amount, fromX, fromZ, game) {
     if (h.dead) return;
     h.hp -= amount;
-    game?.sfx.hit();
+    game?.sfx.paikasta(h.pos).hit();
     floatDamage('hare', h, h.pos.x, h.pos.y + 0.62, h.pos.z, amount);
     game?.particles.emit(h.pos.x, h.pos.y + 0.2, h.pos.z, 6, 0x7a1414, { speed: 2, up: 1.5, grav: -9, life: 0.6 });
     if (h.hp <= 0) {
@@ -203,7 +203,7 @@ export class HareManager {
     }
     h.state = 'flee'; h.t = rnd(6, 9); h.fleeDir = Math.atan2(h.pos.x - fromX, h.pos.z - fromZ); h.zig = 0.3;
     h.panic = rnd(5, 8); h.jump = { t: 0, h: rnd(0.22, 0.32), spin: rnd(-0.6, 0.6) }; h.speed = Math.max(h.speed, 2.5);
-    game?.sfx.janisparka?.(0.8);
+    game?.sfx.paikasta(h.pos, 45).janisparka(1);
     this.scare(h.pos.x, h.pos.z, 14);
   }
 

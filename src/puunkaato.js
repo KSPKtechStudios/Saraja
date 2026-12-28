@@ -85,7 +85,7 @@ export class Puunkaato {
     const b = this.runko({ ...kanta, M, segs, q: h.q.clone().multiply(PYSTY), p: new THREE.Vector3(0, y + (Math.min(segs[K - 1].y1, M.ylin) - y) / 2, 0).applyQuaternion(h.q).add(h.p), murtunut: true });
     b.sarana = b.P[0].clone(); b.saranaT = 0; b.suunta = D; b.kaatuu = true;
     for (const [i, q] of b.P.entries()) b.V[i].copy(q).addScaledVector(D, -(b.S[i] - b.S[0]) / (b.S[b.S.length - 1] - b.S[0]) * 0.4 * Math.sqrt(H / 9) * DT * 2.2);
-    g.sfx.hajoaa(0.45); return b;
+    g.sfx.paikasta(b.p).hajoaa(0.45); return b;
   }
   runko(o) {
     const b = { ...o, hereilla: true, lepo: 0, t: 0, osuneet: new Set(), nopeus: 0 }; b.M ||= this.malli(o.type, o.s, o.sy);
@@ -141,7 +141,7 @@ export class Puunkaato {
   }
   jysays(b, v) {
     b.jysahti = true; const g = this.g, p = g.player.pos, d = Math.hypot(b.p.x - p.x, b.p.z - p.z), k = Math.max(0, 1 - d / 60) * Math.min(1, b.L / 7);
-    if (k > 0.05) { if (k > 0.25) g.sfx.fell(); g.sfx.hajoaa(k); }
+    if (k > 0.05) { const S = g.sfx.paikasta(b.p.clone()); if (k > 0.25) S.fell(); S.hajoaa(k); }
     const lehti = TYPES[b.type].birch ? 0x74a03c : TYPES[b.type].dark ? 0x3c6a2c : 0x24452a;
     b.P.forEach((q, i) => { const y = this.W.terrain.height(q.x, q.z); g.particles.emit(q.x, y + 0.1, q.z, 5, 0x7a6a4c, { speed: 2.4, up: 1.4, spread: 0.6, life: 0.8 }); if (b.lehtia && i > 1) g.particles.emit(q.x, q.y + 0.4, q.z, 9, lehti, { speed: 2.4, up: 2.2, spread: 1.4, life: 1.3, grav: -4 }); });
   }

@@ -234,7 +234,7 @@ class Game {
       t: this.sky.t, day: this.sky.day, respawn: this.respawn, won: this.won,
       buffs: (p.buffs || []).map((b) => [b.k, Math.round(b.t)]), markers: this.map?.markers || [], builds: this.builds?.toJSON() || [], koneet: this.builds?.koneet.toJSON(), kaato: this.kaato?.toJSON(),
       valve: [this.valvottaja?.valve || 0, this.valvottaja?.ohi || 0],
-      maa: this.world.maasto.toJSON(), pellot: this.world.pellot.toJSON(), nuoli: this.nuoli, biomit: this.biomit?.toJSON(), aarnisoitto: this.biomit?.kuultu ? 1 : 0, ilmestykset: this.ilmestykset?.toJSON(), drops: this.drops?.toJSON() || [], stash: [...(this.maahiset?.stash || []), ...(this.maahiset?.list || []).flatMap((m) => m.loot || [])],
+      maa: this.world.maasto.toJSON(), pellot: this.world.pellot.toJSON(), nuoli: this.nuoli, dev: this.dev?.tilat(), biomit: this.biomit?.toJSON(), aarnisoitto: this.biomit?.kuultu ? 1 : 0, ilmestykset: this.ilmestykset?.toJSON(), drops: this.drops?.toJSON() || [], stash: [...(this.maahiset?.stash || []), ...(this.maahiset?.list || []).flatMap((m) => m.loot || [])],
     };
     try { localStorage.setItem(SAVE_KEY, JSON.stringify(data)); } catch { /* tallennustila täynnä */ }
   }
@@ -336,6 +336,7 @@ class Game {
     this.world.preload(p.pos.x, p.pos.z, 2);
     this.saveTimer = 0; this.ukkoTimer = 8; this.songCd = 0;
     this.wasNight = this.sky.isNight;
+    this.dev?.palautaTilat(save?.dev);
   }
 
   // cont = jatka tallennuksesta; siemen = uuden maailman siemen (numero tai teksti, tyhjä = satunnainen)
@@ -496,7 +497,7 @@ class Game {
 
   // Inventaarion näkymä: maailma himmennetään WebGL:ssä (taustahehku hahmon takana ja varjo jalkoihin), ja
   // pelaajan oma malli piirretään keskelle omalla kameralla ja valoilla (kerros 5) himmennyksen päälle.
-  renderPreview() {
+  renderPreview(koe) {   // koe = pieni ruutu, jolla varjostimet valmistellaan latauksessa
     const iu = this.ui.invui, m = this.player?.model;
     const R = this.renderer, cr = R.domElement.getBoundingClientRect();
     const pv = this.pv ||= (() => {
@@ -525,7 +526,7 @@ class Game {
       const dimScene = new THREE.Scene(); dimScene.add(dim);
       return { cam, rig, dim, dimScene, ortho: new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), col: new THREE.Color() };
     })();
-    const r = iu.holeRect();
+    const r = koe ? { left: cr.left, right: cr.left + 16, width: 16, top: cr.bottom - 24, bottom: cr.bottom, height: 24 } : iu.holeRect();
     const ac = R.autoClear;
     R.setRenderTarget(null); R.autoClear = false;
     const U = pv.dim.material.uniforms;
@@ -1009,10 +1010,11 @@ class Game {
     this.sfx.swish();
     return true;
   }
-  dropSelected() {
+  dropSelected(kaikki) {   // Shift: koko pino (ohje 596)
     const i = this.ui.sel, s = this.inv.slots[i];
-    if (!s || !this.dropItem(s.k, 1, s.f || null, s.w)) return;
-    if (--s.n <= 0) this.inv.slots[i] = null;
+    const n = kaikki && s ? s.n : 1;
+    if (!s || !this.dropItem(s.k, n, s.f || null, s.w)) return;
+    if ((s.n -= n) <= 0) this.inv.slots[i] = null;
     this.inv.changed(); this.ui.inv(this.inv);
   }
 
@@ -1252,6 +1254,7 @@ class Game {
       this.ilmestykset.update(dt);
       this.hares.update(dt, p, this.camera);
       if (this.dev?.noFoes) this.wolves.clear(); else this.wolves.update(dt, p, this);
+      this.sfx.kuuntele(p.pos, -Math.sin(this.camYaw), -Math.cos(this.camYaw));   // äänten suunta (ohje 602)
       this.wild.update(dt, p, this.sky, this.camYaw);
       if (this.dev?.noFoes) this.maahiset.clear(); else this.maahiset.update(dt, p, this);
       if (this.dev?.noFoes) this.valvottaja.clear(); else this.valvottaja.update(dt, p, this);
@@ -1277,7 +1280,7 @@ class Game {
       if (inp.consume('PvEd')) this.ui.askel(-1);
       if (inp.consume('PvSeur')) this.ui.askel(1);
       if (inp.consume('KeyT')) this.song();
-      if (inp.consume('KeyQ')) this.dropSelected();
+      if (inp.consume('KeyQ')) this.dropSelected(inp.shift);
     }
 
     let prompt = '';
@@ -1314,7 +1317,7 @@ class Game {
     const rain = this.weather.cur.rain, dry = (x, y, z) => !!this.builds?.roofed(x, y, z);
     if (rain > 0.05 && !pukuOn(p, 'suojus') && !cave.inside && !p.swimming && (p.wetT || 0) < 90 && !dry(p.pos.x, p.pos.y, p.pos.z)) p.wetT = Math.min(90, (p.wetT || 0) + dt * (1 + 4 * rain));
     this.builds.lahota(dt, rain);
-    for (const f of this.campfires.burn(dt, rain, (f) => dry(f.x, f.y, f.z))) if (Math.hypot(f.x - p.pos.x, f.z - p.pos.z) < 30) { this.sfx.hiss(); this.ui.toast(f.wet ? 'Sade sammutti nuotion.' : 'Nuotio paloi loppuun. Lisää puuta.', 'bad'); }
+    for (const f of this.campfires.burn(dt, rain, (f) => dry(f.x, f.y, f.z))) if (Math.hypot(f.x - p.pos.x, f.z - p.pos.z) < 30) { this.sfx.paikasta(f, 45).hiss(); this.ui.toast(f.wet ? 'Sade sammutti nuotion.' : 'Nuotio paloi loppuun. Lisää puuta.', 'bad'); }
 
     // Nuotion lämpö
     const nf = this.campfires.nearest(p.pos.x, p.pos.z, p.pos.y);
@@ -1350,6 +1353,8 @@ class Game {
     const nt = p.bow?.tuli && p.model?.rp?.bowM?.userData.tuli, nuoliT = nt?.visible ? nt : null;
     const torch = ((this.torchLit() || !!this.nylky.torch) || !!nuoliT) && !p.swimming && p.alive;
     if (this.lammitys && --this.lammitys.n < 0) { this.scene.remove(this.lammitys.m); this.lammitys = null; }
+    // Vaatteiden varjostimet valmiiksi jo latausruudun aikana, ettei pukeminen pysäytä peliä (ohje 592)
+    p.sovitus = this.lammitys && this.lammitys.n > 0 ? { paa: 'nahkahattu', rinta: 'nahkatakki', jalat: 'nahkahousut', jalkaterat: 'nahkasaappaat' } : null;
     if (this.torchLight) {
       const fl = 0.85 + Math.sin(this.sky.elapsed * 13) * 0.08 + Math.sin(this.sky.elapsed * 31) * 0.05;
       this.torchLight.intensity += ((torch ? (nuoliT ? 7.5 : 11) * fl : 0) - this.torchLight.intensity) * Math.min(1, dt * 8);
@@ -1629,6 +1634,7 @@ class Game {
     // repussa hahmo piirretään erikseen (renderPreview), joten maailmasta sen pinnat ovat sillä aikaa piilossa
     const oma = [];
     if (this.invOpen && this.ui.invui.page === 0) this.player?.model?.root.traverse((o) => { if (!o.isLight && o.layers.isEnabled(0)) { o.layers.disable(0); oma.push(o); } });
+    if (this.lammitys && this.player?.model) this.renderPreview(true);   // maailma piirretään päälle
     if (this.quality) {
       try { this.post.render(this.scene, this.camera, this.sky); this.renderStats = this.post.sceneTris; }
       catch (e) {

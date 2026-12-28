@@ -34,7 +34,7 @@ const HOME = {
   [BIOME.SUO]: { teeri: 4, korppi: 1.5, varis: 1 }, [BIOME.RANTA]: { varis: 4, harakka: 2 }, [BIOME.TUNTURI]: { korppi: 3 }, [BIOME.VAARA]: { kuukkeli: 3, teeri: 2, korppi: 2 },
   [BIOME.AARNI]: { korppi: 5, varis: 2 },
 };
-const MAX = 8, FEET = 0.004, LAND_T = 0.8, LAND_CLIP = 0.56;   // LAND_CLIP = hetki, jolloin jalat osuvat maahan Land-animaatiossa
+const MAX = 15, FEET = 0.004, LAND_T = 0.8, LAND_CLIP = 0.56;   // LAND_CLIP = hetki, jolloin jalat osuvat maahan Land-animaatiossa
 const LOOP = new Set(['Idle', 'Walk', 'Fly', 'Glide', 'Hop']);
 const rnd = (a, b) => a + Math.random() * (b - a), wrap = (a) => { while (a > Math.PI) a -= Math.PI * 2; while (a < -Math.PI) a += Math.PI * 2; return a; };
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -230,7 +230,7 @@ export class WildBirds {
   update(dt, player, sky, cam = 0) {
     if (!model || dt <= 0) return;
     this.aaniT = (this.aaniT || 0) - dt; this.yo = sky.night; this.px = player.pos.x; this.pz = player.pos.z; this.cam = cam;
-    if ((this.spawnT -= dt) <= 0) { this.spawnT = 5 + Math.random() * 8; this.trySpawn(player, sky); }
+    if ((this.spawnT -= dt) <= 0) { this.spawnT = (this.list.length < 8 ? 2 : 5) + Math.random() * 5; this.trySpawn(player, sky); }
     for (let i = this.list.length - 1; i >= 0; i--) {
       const b = this.list[i], d = Math.hypot(b.pos.x - player.pos.x, b.pos.y - player.pos.y, b.pos.z - player.pos.z);
       if (b.dead) b.deadT += dt;
@@ -282,7 +282,7 @@ export class WildBirds {
     if (!scared && Math.random() < 0.65 && this.T.biome(b.pos.x, b.pos.z) === BIOME.AARNI) { b.away = Math.atan2(px, pz); b.yli = Math.hypot(px, pz); }
     play(b, 'Takeoff', 0.06, scared ? 1.7 : 1.2);
     b.vel.set(Math.sin(b.away) * 1.5, scared ? 3.4 : 2.4, Math.cos(b.away) * 1.5);
-    if (scared) { this.huuda(b, true); this.sfx.flap?.(1); this.particles.emit(b.pos.x, b.pos.y + 0.2, b.pos.z, 2, b.sp.feather[0], { speed: 0.8, up: 0.8, grav: -0.8, life: 1.6 }); }
+    if (scared) { this.huuda(b, true); this.sfx.paikasta(b.pos, 40).flap?.(1); this.particles.emit(b.pos.x, b.pos.y + 0.2, b.pos.z, 2, b.sp.feather[0], { speed: 0.8, up: 0.8, grav: -0.8, life: 1.6 }); }
   }
 
   // Uusi laskeutumispaikka: säikähtäneenä kaukaa pakosuunnasta, mieluiten oksalta
@@ -349,7 +349,7 @@ export class WildBirds {
 
   damage(b, amount, fromX, fromZ, game, vel = null) {
     if (b.dead) return;
-    b.hp -= amount; game?.sfx.hit();
+    b.hp -= amount; game?.sfx.paikasta(b.pos).hit();
     floatDamage('bird', b, b.pos.x, b.pos.y + 0.3 * b.s, b.pos.z, amount);
     const F = b.sp.feather;
     for (const c of F) game?.particles.emit(b.pos.x, b.pos.y + 0.12 * b.s, b.pos.z, 9, c, { speed: 1.6, up: 1.6, grav: -1.1, life: 2, spread: 0.25 });   // höyhenet leijuvat

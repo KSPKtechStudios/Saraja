@@ -52,7 +52,7 @@ export class Palo {
     o.fire = f; this.list.push(f);
     // jaettu materiaali (eläimet, linnut): palavalle oma kopio, jotta vain sen turkki hiiltyy
     if (!o.skin && !o.mats && !o.charMats) { o.charMats = []; o.group.traverse((m) => { if (m.isMesh && m.material.color && !Array.isArray(m.material)) { m.material = m.material.clone(); o.charMats.push([m.material, m.material.color.clone()]); } }); }
-    g.sfx.fire();
+    g.sfx.paikasta(o.pos, 60).fire();
     g.campfires.sparks.emit(src.x, src.y, src.z, 14, 0xffa040, { speed: 1.6, up: 1.8, grav: 0.8, life: 0.7 });
     this.panic(f, true);
   }
@@ -62,8 +62,8 @@ export class Palo {
     const { kind, o } = f, g = this.g, p = g.player.pos;
     if (o.dead) return;
     const v = Math.max(0.3, 1 - Math.hypot(p.x - o.pos.x, p.z - o.pos.z) / 40);
-    if (kind === 'wolf') { o.atk = null; o.howl = 0; if (o.pack.turn === o) o.pack.turn = null; g.wolves.flee(o.pack, 9); if (first) g.sfx.susivinku(v); }   // muu lauma säikähtää tulta
-    else if (kind === 'hiisi') { o.atk = null; o.stalk = false; o.noticed = true; if (first) { o.zig = Math.random() * 6; g.sfx.shriek(v); } }
+    if (kind === 'wolf') { o.atk = null; o.howl = 0; if (o.pack.turn === o) o.pack.turn = null; g.wolves.flee(o.pack, 9); if (first) g.sfx.paikasta(o.pos).susivinku(v); }   // muu lauma säikähtää tulta
+    else if (kind === 'hiisi') { o.atk = null; o.stalk = false; o.noticed = true; if (first) { o.zig = Math.random() * 6; g.sfx.paikasta(o.pos).shriek(v); } }
     else if (kind === 'maahinen') { if (o.st !== 'dive' && !o.beaten) g.maahiset.set(o, 'burn'); }
     else if (kind === 'hare') { o.panic = 8; }
     else if (kind === 'animal') o.panic = Math.max(o.panic || 0, T_BURN + 2);
@@ -72,7 +72,7 @@ export class Palo {
   end(f, steam = false) {
     f.kuori.dispose();
     f.o.fire = null;
-    if (steam) { this.g.sfx.hiss(); for (let i = 0; i < 6; i++) this.g.campfires.puff(f.x + (Math.random() - 0.5) * 0.6, f.y + 0.4 + Math.random() * 0.5, f.z + (Math.random() - 0.5) * 0.6, 'steam'); }
+    if (steam) { this.g.sfx.paikasta(f, 45).hiss(); for (let i = 0; i < 6; i++) this.g.campfires.puff(f.x + (Math.random() - 0.5) * 0.6, f.y + 0.4 + Math.random() * 0.5, f.z + (Math.random() - 0.5) * 0.6, 'steam'); }
     const i = this.list.indexOf(f); if (i >= 0) this.list.splice(i, 1);
   }
   clear() { while (this.list.length) this.end(this.list[0]); }

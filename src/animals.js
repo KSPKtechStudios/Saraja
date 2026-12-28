@@ -32,9 +32,9 @@ export const SPECIES = {
   hirvi: {
     // hirvi: suuri ja raskas; käynti hidas ja pitkin askelin, pakoon raskas ravi polvet korkealla.
     // Peura: kevyempi, pakenee laukaten ja välillä loikaten (bound = loikkien väli s). cry = parkaisu osumasta (audio.js)
-    name: 'Hirvi', cry: 'hirviparka', glb: hirviGlb, herd: [1, 2], scale: [1.25, 1.42], walk: 0.95, trot: 4.2, flee: 5.6, cruise: 4.3, hp: 165, loot: { raakaliha: 5, nahka: 2, luu: 2 }, rare: { sarvi: [2, 0.38] },
+    name: 'Hirvi', cry: 'hirviparka', glb: hirviGlb, herd: [1, 2], scale: [1.25, 1.42], walk: 0.95, trot: 4.2, flee: 5.6, cruise: 4.3, hp: 165, loot: { raakaliha: 5, nahka: 2, luu: 2 }, rare: { sarvi: [2, 1] },
     legLen: 1.32, r: 0.55, half: 0.95, labelY: 2.45, plateY: 1.6, sight: 44, hear: 1.0, smell: 70, fleeDist: 24, run: [70, 170], turn: 1.7, zig: 0.08, antler: 0.55,
-    weight: 0.45, jaksaa: 100,   // s pakoa täyteen väsymykseen
+    weight: 0.6, jaksaa: 100,   // s pakoa täyteen väsymykseen
     // jalkojen IK-askellajit (gait.js); pituudet mallin yksiköissä (lavan korkeus 1,32), kulmat radiaaneina.
     // Luvut [käynti, ravi, laukka]. k = mitat hirveen verrattuna, galF = laukan askeltiheys (vain laukkaavilla), low = kehon lisäpainuma.
     // tip = sorkan kärki vuohisesta Blender-solmuina ja säären pituus solmuina.
@@ -140,13 +140,13 @@ export class AnimalManager {
     return b === BIOME.NIITTY && kind === 'peura' && alku < 0.7;   // niityllä vain peuroja, ei aivan aloituspaikalla
   }
 
-  // Mikä lauma paikkaan syntyy (tai null): metsässä hirviä 45 %, koivulehdossa 25 %. Niityllä peuralauma käy vain osana
-  // päivistä ja paikoista (arvotaan 240 m ruudulle päivää kohti), ja niitä on kerrallaan yksi.
+  // Mikä lauma paikkaan syntyy (tai null): metsässä hirviä 60 %, koivulehdossa 30 %. Niityllä peuralaumoja on noin kahtena päivänä kolmesta (ohje 590), ei joka
+  // paikassa (arvotaan 240 m ruudulle päivää kohti).
   laji(x, z, paiva) {
     if (!this.okSpot(x, z)) return null;
     const b = this.T.biome(x, z), kpl = (q) => { let n = 0; for (const a of this.list) if (!a.dead && this.T.biome(a.pos.x, a.pos.z) === q) n++; return n; };
-    if (b === BIOME.NIITTY) return hash2(Math.floor(x / 240), Math.floor(z / 240), this.world.seed + 4650 + paiva) < 0.3 && !kpl(b) ? 'peura' : null;
-    if (b === BIOME.LEHTO) return kpl(b) > 5 ? null : Math.random() < 0.25 ? 'hirvi' : 'peura';
+    if (b === BIOME.NIITTY) return hash2(Math.floor(x / 240), Math.floor(z / 240), this.world.seed + 4650 + paiva) < 0.65 && kpl(b) < 5 ? 'peura' : null;
+    if (b === BIOME.LEHTO) return kpl(b) > 7 ? null : Math.random() < 0.3 ? 'hirvi' : 'peura';
     return Math.random() < SPECIES.hirvi.weight ? 'hirvi' : 'peura';
   }
 
@@ -192,7 +192,7 @@ export class AnimalManager {
     this.spawnT -= dt;
     if (this.spawnT <= 0) {
       this.spawnT = 2.5;
-      if (this.list.length < 9) {
+      if (this.list.length < 14) {
         for (let tries = 0; tries < 6; tries++) {
           const ang = Math.random() * Math.PI * 2, d = rnd(70, 130);
           const x = player.pos.x + Math.cos(ang) * d, z = player.pos.z + Math.sin(ang) * d;
@@ -379,7 +379,7 @@ export class AnimalManager {
     if (a.dead) return;
     if (a.ohjattu) { a.ohjattu.osui(a); return; }
     a.hp -= amount;
-    game?.sfx.hit();
+    game?.sfx.paikasta(a.pos).hit();
     const hy = a.pos.y + a.S.legLen * a.s * 1.1;
     floatDamage('animal', a, a.pos.x, a.pos.y + a.S.labelY * a.s * 0.8, a.pos.z, amount);
     game?.particles.emit(a.pos.x, hy, a.pos.z, 10, 0x7a1414, { speed: 2.5, up: 1.5, grav: -9, life: 0.8 });

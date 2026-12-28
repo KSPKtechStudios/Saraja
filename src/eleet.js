@@ -176,7 +176,7 @@ export function initLife(a) {
   a.gaze = { y: 0, t: 1, p: 0 }; a.earS = [0, 1].map(() => ({ y: 0, p: 0, ty: 0, tp: 0, t: rnd(0.5, 3), fl: 0 }));
   a.sprigT = 0; a.lookYaw = 0;
 }
-const say = (a, M, name, r = 24) => { const k = 1 - (a.pd ?? 99) / r; if (k > 0) M.game?.sfx?.[name]?.(k * k); };
+const say = (a, M, name, r = 24) => { const k = 1 - (a.pd ?? 99) / r; if (k > 0) M.game?.sfx?.paikasta(a.pos)[name]?.(k * k); };
 const puff = (a, M, x, y, z, n, col, o) => { if ((a.pd ?? 99) < 55) M.game?.particles?.emit(x, y, z, n, col, o); };
 const toWorld = (a, x, f, h, M) => { const c = Math.cos(a.facing), s = Math.sin(a.facing), wx = a.pos.x + (x * c + f * s) * a.s, wz = a.pos.z + (-x * s + f * c) * a.s; return new THREE.Vector3(wx, M.T.height(wx, wz) + h * a.s, wz); };
 const local = (a, v) => { const c = Math.cos(a.facing), s = Math.sin(a.facing), dx = (v.x - a.pos.x) / a.s, dz = (v.z - a.pos.z) / a.s; return [dx * c - dz * s, (v.y - a.pos.y) / a.s, dx * s + dz * c]; };

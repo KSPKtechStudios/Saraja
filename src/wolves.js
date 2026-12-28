@@ -101,7 +101,7 @@ export class WolfManager {
     const P = w.pack, d = Math.hypot(w.pos.x - player.pos.x, w.pos.z - player.pos.z) || 1;
     w.kx = (w.pos.x - player.pos.x) / d * 3; w.kz = (w.pos.z - player.pos.z) / d * 3;
     w.atk = null; w.busy = 1.3; w.cd = 2.2; w.speed = 0; if (P.turn === w) { P.turn = null; P.wait = 1.6; }
-    this.sfx.susivinku(0.5); this.play(w, 'Hit', 0.05); w.act.Hit.timeScale = 0.55;
+    this.sfx.paikasta(w.pos).susivinku(0.5); this.play(w, 'Hit', 0.05); w.act.Hit.timeScale = 0.55;
   }
 
   damage(w, amount, kx, kz, game) {
@@ -111,17 +111,17 @@ export class WolfManager {
     amount *= avoimuus(w, P0.mood !== 'hunt' || w.run > 0 || w.busy > 0 || !!w.fire || (!!w.atk?.done && !w.atk.osui), kx, kz);
     w.hp -= amount; w.flash = 0.14; const kn = w.atk || w.busy > 0 ? 1.2 : 2.5; w.kx = kx * kn; w.kz = kz * kn;
     nytkayta(w, kx, kz); const kaatui = horju(w, RAJA);
-    this.sfx.hit(); floatDamage('wolf', w, w.pos.x, w.pos.y + 1.15 * w.s, w.pos.z, amount);
+    this.sfx.paikasta(w.pos).hit(); floatDamage('wolf', w, w.pos.x, w.pos.y + 1.15 * w.s, w.pos.z, amount);
     this.particles.emit(w.pos.x, w.pos.y + 0.6, w.pos.z, 9, 0x7a1414, { speed: 2.4, up: 1.6, grav: -9, life: 0.6 });
     const P = w.pack;
     if (w.hp <= 0) {
-      w.dead = true; w.deadT = 0; w.speed = 0; w.atk = null; this.unlook(w); this.play(w, 'Death', 0.08); this.sfx.susivinku(0.9);
+      w.dead = true; w.deadT = 0; w.speed = 0; w.atk = null; this.unlook(w); this.play(w, 'Death', 0.08); this.sfx.paikasta(w.pos).susivinku(0.9);
       game?.ui.toast('Susi kaatui.', 'good');
       if (P.turn === w) P.turn = null;
       if (this.alive().some((o) => o.pack === P) && Math.random() < 0.4) this.flee(P, 14);     // lauma säikähtää kaatunutta
       return;
     }
-    this.sfx.susivinku(0.6);
+    this.sfx.paikasta(w.pos).susivinku(0.6);
     if (w.hp < w.maxHp * 0.4 && !w.bold && !(w.bold = Math.random() < 0.8)) { w.run = 12; w.atk = null; if (P.turn === w) P.turn = null; if (P.size < 2 || Math.random() < 0.4) this.flee(P, 12); return; }   // haavoittunut pakenee
     if (P.mood !== 'hunt' && P.mood !== 'flee') this.hunt(P);                                  // päivälläkin puolustautuu
     if (kaatui) {   // mittari täynnä: hyökkäys katkeaa, susi seisoo hetken sekaisin ja perääntyy sitten
@@ -158,7 +158,7 @@ export class WolfManager {
     if (w) { w.hauN = n; w.hauT = t; }
     return w;
   }
-  murise(w, v) { w.mur?.(); w.mur = this.sfx.susimurina(v, w.slot); w.murT = 1.9; w.hauN = 0; }
+  murise(w, v) { w.mur?.(); w.mur = this.sfx.paikasta(w.pos).susimurina(v, w.slot); w.murT = 1.9; w.hauN = 0; }
   // Murina (ohje 436) kuuluu hyökkäävälle laumalle: saartaessa yhä tiheämmin, jahdin alkaessa ja kiertäjiltä jahdin aikana
   murinat(P, dt, d, p) {
     const m = P.mood, uhka = m === 'hunt' || (m === 'stalk' && d < 24), W = this.list.filter((w) => w.pack === P && !w.dead);
@@ -284,10 +284,10 @@ export class WolfManager {
       }
       const I = info.get(w.pack), P = w.pack;
       if (d > 105 || (d > 62 && (P.mood === 'flee' || P.age > 260))) { this.remove(i); continue; }
-      if (w.howl > 0 && (w.howl -= dt) <= 0) { w.howl = 0; if (P.mood === 'roam') { w.busy = 4; this.play(w, 'Howl', 0.3); w.ulvo = this.sfx.ulvonta(clamp(1.1 - d / 95, 0.15, 1), w.slot); } }
+      if (w.howl > 0 && (w.howl -= dt) <= 0) { w.howl = 0; if (P.mood === 'roam') { w.busy = 4; this.play(w, 'Howl', 0.3); w.ulvo = this.sfx.paikasta(w.pos).ulvonta(clamp(1.1 - d / 95, 0.15, 1), w.slot); } }
       if (w.hauN > 0) {
         if (w.atk || w.reel || w.cur === 'Howl' || w.cur === 'Hit') w.hauN = 0;
-        else if ((w.hauT -= dt) <= 0) { w.hauN--; w.hauT = Math.random() < 0.22 ? rnd(0.75, 1.1) : rnd(0.36, 0.55); w.hauP = 0; this.sfx.haukku(clamp(1.1 - d / 75, 0.12, 1), w.slot); }
+        else if ((w.hauT -= dt) <= 0) { w.hauN--; w.hauT = Math.random() < 0.22 ? rnd(0.75, 1.1) : rnd(0.36, 0.55); w.hauP = 0; this.sfx.paikasta(w.pos).haukku(clamp(1.1 - d / 75, 0.12, 1), w.slot); }
       }
       if (P.mood !== 'roam' && w.cur === 'Howl') { w.busy = 0; w.ulvo?.(); w.ulvo = null; }   // ulvonta katkeaa, kun susi huomaa jotain
       w.busy -= dt; w.cd -= dt;
@@ -331,13 +331,13 @@ export class WolfManager {
         const K = w.atk, tahti = K.t < 0.42 ? VALMIS : 1; K.t += dt * tahti; w.act.Bite.timeScale = tahti;
         if (!K.done && K.t >= BITE.from) {
           const front = (dx * Math.sin(w.facing) + dz * Math.cos(w.facing)) / d;
-          if (!K.snap) { K.snap = true; this.sfx.puraisu(clamp(1.1 - d / 25, 0.2, 1)); }
+          if (!K.snap) { K.snap = true; this.sfx.paikasta(w.pos).puraisu(clamp(1.1 - d / 25, 0.2, 1)); }
           if (d < BITE.reach * w.s && front > BITE.arc && Math.abs(p.y - w.pos.y) < 1.3 && player.alive && !game.builds?.wallBetween(w.pos, p, 0.7)) { const hp = player.hp; K.done = true; player.damage(BITE.dmg, game, w.pos, () => this.parried(w, player), (n, x, z) => this.damage(w, n, x, z, game)); kimpoa(w, player, 1.2); K.osui = player.hp < hp && !player.blocking; }
           else if (K.t > BITE.to) K.done = true;
         }
         if (w.atk && K.t >= 1.22) { w.atk = null; w.busy = AUKKO[K.osui ? 0 : 1]; this.play(w, 'Idle', 0.25); w.cd = K.osui ? rnd(0.5, 1) : rnd(1.1, 2); w.back = w.busy + (K.osui ? rnd(0.4, 0.8) : rnd(0.8, 1.5)); w.dir = Math.random() < 0.5 ? 1 : -1; if (P.turn === w) { P.turn = null; P.wait = K.osui ? rnd(0.2, 0.7) : rnd(0.6, 1.5); } }
       } else if (P.mood === 'hunt' && P.turn === w && d < LOIKKA && w.busy <= 0 && w.cd <= 0 && Math.abs(wrap(Math.atan2(dx, dz) - w.facing)) < 0.7 && player.alive && game.state === 'play') {
-        w.atk = { t: 0, done: false }; w.mur?.(); w.mur = null; w.murT = 0; this.play(w, 'Bite', 0.1); this.sfx.uhka('susi', 1);
+        w.atk = { t: 0, done: false }; w.mur?.(); w.mur = null; w.murT = 0; this.play(w, 'Bite', 0.1); this.sfx.paikasta(w.pos).uhka('susi', 1);
       }
 
       // askellaji todellisen vauhdin mukaan: tassut eivät luista

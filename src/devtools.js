@@ -231,6 +231,16 @@ export class DevTools {
     this.nyt.innerHTML = `${BIOME_NAMES[g.biome] || ''}, ${PRESETS[g.weather.target].name.toLowerCase()}<br>klo ${kello(g.sky.t)}, ${this.fps.toFixed(0)} kuvaa/s`;
   }
   palauta(d) { if (d.pois) d.pois(); else d.set(false); }
+  paallaOlevat() { return this.kaikki.map((x) => x.d).filter((d) => (d.paalla ? d.paalla() : d.t === 'kytkin' && d.get())); }
+
+  // Valinnat tallentuvat maailman mukana ja palaavat, kun peliä jatketaan (ohje 594). Uusi maailma alkaa ilman niitä.
+  tilat() { const o = {}; for (const d of this.paallaOlevat()) if (d.k) o[d.k] = d.get(); const s = this.g.weather?.mode; if (s && s !== 'auto') o.saa = s; return Object.keys(o).length ? o : undefined; }
+  palautaTilat(o) {
+    this.nollaa();
+    if (!A.kehittaja) return;
+    for (const { d } of this.kaikki) if (d.k && o && d.k in o) d.set(o[d.k]);
+    if (o?.saa && PRESETS[o.saa]) this.g.weather.set(o.saa);
+  }
 
   // Kaikki tehosteet pois. Lentävä hahmo lasketaan maahan, ettei se putoa kuoliaaksi.
   nollaa() {

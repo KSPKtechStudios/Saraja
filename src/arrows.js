@@ -11,7 +11,6 @@ import { makeArrow, makeFireArrow, TULI_Y } from './bow.js';
 import { WEAPONS, NUOLET } from './inventory.js';
 import { TULET } from './valaisimet.js';
 import { WATER_LEVEL } from './terrain.js';
-import { canvasTex } from './textures.js';
 import { valtti } from './valtti.js';
 import { osuma } from './plates.js';
 
@@ -27,17 +26,14 @@ export class Arrows {
     a.rotation.x = Math.PI / 2; a.scale.set(1.6, 1.05, 1.6);
     g.add(a);
     this.proto = g;
-    this.valo = new THREE.PointLight(0xff9440, 0, 24, 1.3); scene.add(this.valo); this.valoK = 0; this.lentava = null; this.t = 0;
-    // hohde: pehmeä pallo liekin ympärillä, jotta nuoli erottuu yössä kaukaakin
-    this.hohde = new THREE.SpriteMaterial({ map: canvasTex(64, 64, (c) => { const q = c.createRadialGradient(32, 32, 0, 32, 32, 32); q.addColorStop(0, 'rgba(255,190,110,1)'); q.addColorStop(0.25, 'rgba(255,130,50,.42)'); q.addColorStop(1, 'rgba(255,90,20,0)'); c.fillStyle = q; c.fillRect(0, 0, 64, 64); }, { mip: false }), blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, fog: false, opacity: 0 });
+    this.valo = new THREE.PointLight(0xff8438, 0, 26, 1.15); scene.add(this.valo); this.valoK = 0; this.lentava = null; this.t = 0;
   }
 
   shoot(from, dir, k = 'puunuoli') {
     const palava = !!NUOLET[k].palo, m = palava ? new THREE.Group() : this.proto.clone(); let tuli = null;
     if (palava) {
       const a = makeFireArrow(); a.rotation.x = Math.PI / 2; a.scale.set(1.6, 1.05, 1.6); m.add(a);
-      const h = new THREE.Sprite(this.hohde.clone()); h.scale.setScalar(1.5); h.position.z = TULI_Y; m.add(h);
-      tuli = { t: NUOLET[k].palo, k: 0.6, liekki: a.getObjectByName('liekki'), hohde: h, puff: 0, seed: Math.random() * 40, x: from.x, y: from.y, z: from.z };
+      tuli = { t: NUOLET[k].palo, k: 0.6, liekki: a.getObjectByName('liekki'), puff: 0, seed: Math.random() * 40, x: from.x, y: from.y, z: from.z };
     }
     m.position.copy(from);
     this.scene.add(m);
@@ -49,7 +45,7 @@ export class Arrows {
     if (dt <= 0) return;
     this.t += dt; this.paivita(dt, game); this.palot(dt, game);
   }
-  poista(a) { this.scene.remove(a.m); if (a.tuli) { a.tuli.liekki.material.dispose(); a.tuli.hohde.material.dispose(); if (this.lentava === a) this.lentava = null; } }
+  poista(a) { this.scene.remove(a.m); if (a.tuli) { a.tuli.liekki.material.dispose(); if (this.lentava === a) this.lentava = null; } }
 
   // liekin tyven paikka maailmassa
   karki(a) { const T = a.tuli; _v.set(0, 0, TULI_Y * 1.05).applyQuaternion(a.m.quaternion).add(a.m.position); T.x = _v.x; T.z = _v.z; T.py = _v.y; }
@@ -64,8 +60,9 @@ export class Arrows {
       T.k += (tavoite * (T.leimu > 0 ? 1.35 : 1) - T.k) * Math.min(1, dt * (a.stuck ? 9 : 16)); T.leimu = Math.max(0, (T.leimu || 0) - dt);
       if (a.stuck) T.t -= dt * (1 + 2.5 * sade);
       const lep = 1 + Math.sin(this.t * 13 + T.seed) * 0.07 + Math.sin(this.t * 29 + T.seed) * 0.05;
-      T.liekki.scale.setScalar(Math.max(0.05, T.k) * (a.stuck ? 1.7 : 1.15)); T.hohde.material.opacity = (0.1 + 0.4 * yo) * T.k * lep; T.hohde.scale.setScalar(1.1 + 0.9 * yo * T.k);
-      if (T.t <= 0) { T.liekki.visible = T.hohde.visible = false; for (let i = 0; i < 4; i++) F.puff(T.x, T.py + 0.05, T.z, sade > 0.2 ? 'steam' : 'torch'); continue; }
+      // ei hehkupalloa liekin ympärillä (ohje 599): kaukaa katsottuna liekki itse piirtyy vähän suurempana, jotta sen erottaa
+      T.liekki.scale.setScalar(Math.max(0.05, T.k) * lep * (a.stuck ? 1.7 : 1.3) * (1 + Math.min(1.6, Math.max(0, game.camera.position.distanceTo(a.m.position) - 6) / 28)));
+      if (T.t <= 0) { T.liekki.visible = false; for (let i = 0; i < 4; i++) F.puff(T.x, T.py + 0.05, T.z, sade > 0.2 ? 'steam' : 'torch'); continue; }
       const L = Math.hypot(T.x - game.player.pos.x, T.z - game.player.pos.z) < 70;
       if (L && Math.random() < dt * (a.stuck ? 3 : 26)) F.sparks.emit(T.x, T.py, T.z, 1, Math.random() < 0.5 ? 0xffc060 : 0xff7a24, { speed: 0.35, up: a.stuck ? 1.3 : 0.3, grav: a.stuck ? 0.3 : -1.6, life: 0.4 + Math.random() * 0.5, spread: 0.03, glow: 1, vel: a.stuck ? null : [a.vel.x * 0.12, a.vel.y * 0.12, a.vel.z * 0.12] });
       if (L && (T.puff += dt * (a.stuck ? 5 : 22)) > 1) { T.puff -= 1; F.puff(T.x, T.py + 0.12, T.z, 'torch'); }
@@ -75,7 +72,7 @@ export class Arrows {
     }
     F.nuolet = valot;
     const a = this.lentava, lentaa = a && !a.stuck && this.list.includes(a);
-    if (lentaa) { this.valo.position.set(a.tuli.x, a.tuli.py + 0.55, a.tuli.z); this.valoK += (a.tuli.k * 1.15 - this.valoK) * Math.min(1, dt * 14); } else this.valoK = Math.max(0, this.valoK - dt / 0.35);
+    if (lentaa) { this.valo.position.set(a.tuli.x + Math.sin(this.t * 17) * 0.12, a.tuli.py + 0.95 + Math.sin(this.t * 26) * 0.1, a.tuli.z + Math.cos(this.t * 21) * 0.12); this.valoK += (a.tuli.k * 1.15 - this.valoK) * Math.min(1, dt * 14); } else this.valoK = Math.max(0, this.valoK - dt / 0.35);
     this.valo.intensity = this.valoK * (L_LENTO + L_YO * yo) * (1 + Math.sin(this.t * 23) * 0.08 + Math.sin(this.t * 41) * 0.06);
   }
   // Tulinuoli osui johonkin kovaan: kärki jää näkyviin, kipinät lentävät ja lähellä oleva sammunut soihtu syttyy
@@ -83,12 +80,12 @@ export class Arrows {
     const T = a.tuli; if (!T) return;
     a.pos.addScaledVector(_d.copy(a.vel).normalize(), -0.32); a.m.position.copy(a.pos); a.m.quaternion.setFromUnitVectors(_z, _d); this.karki(a); T.leimu = 0.35;
     if (Math.abs(T.py - this.T.height(T.x, T.z)) < 0.4) game.grass?.polta(T.x, T.z, 0.55);   // ruoho palaa liekin ympäriltä
-    game.campfires.sparks.emit(T.x, T.py, T.z, 16, 0xffa040, { speed: 1.8, up: 1.6, grav: -2, life: 0.6 }); game.sfx.tulilento();
+    game.campfires.sparks.emit(T.x, T.py, T.z, 16, 0xffa040, { speed: 1.8, up: 1.6, grav: -2, life: 0.6 }); game.sfx.paikasta({ x: T.x, z: T.z }, 55).tulilento();
   }
   sytyta(p0, p1, game) {
     for (const b of game.builds.near(p1.x, p1.z, 4)) if (TULET[b.id] && !b.open) for (const [x, y, z] of game.builds.liekkiPaikat(b)) {
       _g.set(x, y + 0.1, z); const l = _d.subVectors(p1, p0), t = Math.min(1, Math.max(0, _f.subVectors(_g, p0).dot(l) / (l.lengthSq() || 1)));
-      if (_f.copy(p0).addScaledVector(l, t).distanceTo(_g) < 0.5) { game.builds.sytyta(b); game.sfx.fire(); break; }
+      if (_f.copy(p0).addScaledVector(l, t).distanceTo(_g) < 0.5) { game.builds.sytyta(b); game.sfx.paikasta(b, 60).fire(); break; }
     }
   }
 
@@ -156,12 +153,12 @@ export class Arrows {
     if (game.builds?.inside(p.x, p.y, p.z)) { a.stuck = true; a.t = 0; this.thud(p, game); return true; }   // seinä, ovi, lattia
     // maa tai vesi: nuoli jää pystyyn maahan, vedessä uppoaa
     const cv = game.world.caves;
-    if (cv.inside) { if (cv.open(p.x, p.y, p.z)) return false; a.stuck = true; a.t = 0; game.sfx?.chop?.(); return true; }   // luolan seinä, katto tai lattia
+    if (cv.inside) { if (cv.open(p.x, p.y, p.z)) return false; a.stuck = true; a.t = 0; game.sfx?.paikasta({ x: p.x, z: p.z }, 60).chop(); return true; }   // luolan seinä, katto tai lattia
     const g = this.T.height(p.x, p.z);
     if (p.y <= Math.max(g, 0)) {
-      if (g < 0) { if (a.tuli) { game.sfx.hiss(); for (let i = 0; i < 6; i++) game.campfires.puff(p.x, WATER_LEVEL + 0.1, p.z, 'steam'); } return 'gone'; }
+      if (g < 0) { if (a.tuli) { game.sfx.paikasta({ x: p.x, z: p.z }, 45).hiss(); for (let i = 0; i < 6; i++) game.campfires.puff(p.x, WATER_LEVEL + 0.1, p.z, 'steam'); } return 'gone'; }
       p.y = g + 0.05; a.stuck = true; a.t = 0; this.thud(p, game);
-      game.sfx?.chop?.();
+      game.sfx?.paikasta({ x: p.x, z: p.z }, 60).chop();
       return true;
     }
     if (game.world.inCrag(p.x, p.y, p.z)) { a.stuck = true; a.t = 0; this.thud(p, game); return true; }   // kallioseinä

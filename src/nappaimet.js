@@ -23,7 +23,7 @@ export const RYHMAT = [
     ['nuoli', 'Vaihda nuoli', 'Nuoli', ['KeyR'], 'Jousi kädessä: puunuoli tai tulinuoli.'],
     ['polku', 'Tee polkua', 'Polku', ['Mouse1'], 'Lapio kädessä. Lyönnin näppäin nostaa maata ja suojan näppäin laskee sitä.'],
     ['korkeus', 'Korkeusviivat', 'Korkeus', ['KeyV'], 'Lapio kädessä: maan korkeus viivoina 25 cm:n välein.'],
-    ['pudota', 'Pudota esine', 'KeyQ', ['KeyQ'], 'Repussa Shift ja tämä näppäin pudottavat koko pinon.'],
+    ['pudota', 'Pudota esine', 'KeyQ', ['KeyQ'], 'Shift ja tämä näppäin pudottavat koko pinon.'],
     ['laulu', 'Laula', 'KeyT', ['KeyT'], 'Laulu toimii, kun Väinämöisen seita on herätetty.'],
   ]],
   ['Rakentaminen', [

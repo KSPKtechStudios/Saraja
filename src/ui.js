@@ -174,8 +174,8 @@ export class UI {
     this.set(this.$('blessings'), 'innerHTML', html);
   }
 
-  hurt() {
-    const el = this.$('vignette');
+  hurt(maara = 12) {   // näytön reunat hehkuvat punaisina sitä vahvemmin, mitä kovempi osuma oli (ohje 591)
+    const el = this.$('vignette'); el.style.setProperty('--osuma', Math.min(1, 0.42 + maara / 50).toFixed(2));
     el.classList.remove('hit');
     void el.offsetWidth;
     el.classList.add('hit');

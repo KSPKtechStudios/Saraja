@@ -103,13 +103,13 @@ export class Valvottaja {
     n *= avoimuus(o, !['maa', 'huomaa', 'syoksy'].includes(o.st) || (o.st === 'syoksy' && o.t > ISKU_T), fx, fz);
     o.hp -= n; o.kipu += n; o.flash = 0.15; o.kx = fx * 2.2; o.kz = fz * 2.2;
     floatDamage('valvottaja', o, o.pos.x, o.pos.y + 2.4, o.pos.z, n);
-    this.sfx.hit(); this.particles.emit(o.pos.x, o.pos.y + 1.6, o.pos.z, 12, 0x1c2028, { speed: 1.8, up: 1.4, grav: -0.1, life: 0.9 });
+    this.sfx.paikasta(o.pos).hit(); this.particles.emit(o.pos.x, o.pos.y + 1.6, o.pos.z, 12, 0x1c2028, { speed: 1.8, up: 1.4, grav: -0.1, life: 0.9 });
     if (o.hp <= 0) { this.ohi = game.sky.day; this.haihdu(o); game.ui.toast('Valvottaja katosi täksi yöksi.', 'good'); return; }
     nytkayta(o, fx, fz);
     // valmiina olevaa ei pysäytä yksi isku: se syöksyy päälle. Täysi mittari katkaisee syöksynkin.
     if (horju(o, 60) || !osuma.heikko) this.set(o, 'osuma'); else if (o.st === 'maa' && o.pos.y < game.player.pos.y + 1.5) this.set(o, 'syoksy');
   }
-  haihdu(o) { if (o.st === 'pois') return; o.dead = true; this.set(o, 'pois'); this.sfx.haamuhuuto(this.kuuluu(o)); }
+  haihdu(o) { if (o.st === 'pois') return; o.dead = true; this.set(o, 'pois'); this.sfx.paikasta(o.pos).haamuhuuto(this.kuuluu(o)); }
   kuuluu(o) { return Math.max(0.15, 1 - (o.d ?? 20) / 45); }
 
   // Uusi aamu: nukuttu yö nollaa valvomisen
@@ -161,7 +161,7 @@ export class Valvottaja {
         break;
       case 'haukotus':
         // pitkä haukotus tarttuu: silmäluomet painuvat hetkeksi ja kestävyyttä katoaa
-        if (!o.tehty && o.t >= HAUKKU_T) { o.tehty = true; this.sfx.haukotus(this.kuuluu(o)); if (d < 34) { game.rapayta(); player.stamina = Math.max(0, player.stamina - HAUKKU); player.stDelay = 1; } }
+        if (!o.tehty && o.t >= HAUKKU_T) { o.tehty = true; this.sfx.paikasta(o.pos).haukotus(this.kuuluu(o)); if (d < 34) { game.rapayta(); player.stamina = Math.max(0, player.stamina - HAUKKU); player.stDelay = 1; } }
         if (loppu) { if (o.puu) this.set(o, 'vaijy'); else this.set(o, 'maa'); }
         break;
       case 'latvat': {
@@ -170,7 +170,7 @@ export class Valvottaja {
         y = Math.max(this.latva(o.pos.x + mx * 1.5, o.pos.z + mz * 1.5) - 1.1, this.maa(o.pos.x, o.pos.z) + 2.5); if (l < 4) y = this.huippu(o.puu) - 0.8;
         vy = 4.5;
         o.act.Latvoilla.timeScale = Math.max(0.7, o.speed / LATVA_A);
-        if (Math.random() < dt * 1.6) this.sfx.oksa(this.kuuluu(o) * 0.7);
+        if (Math.random() < dt * 1.6) this.sfx.paikasta(o.pos).oksa(this.kuuluu(o) * 0.7);
         if (l < 0.5 || o.t > 14) { this.set(o, 'vaijy'); }
         break;
       }
@@ -183,9 +183,9 @@ export class Valvottaja {
         if (d < 5.2) this.set(o, o.nahty ? 'syoksy' : 'huomaa'); else kohti(p.x, p.z, MAA_V * (d > 14 ? 1.5 : 1));
         break;
       }
-      case 'huomaa': y = this.maa(o.pos.x, o.pos.z); o.nahty = true; if (!o.tehty) { o.tehty = true; this.sfx.haamuhuuto(this.kuuluu(o)); } if (loppu) this.set(o, d < 6 ? 'syoksy' : 'maa'); break;
+      case 'huomaa': y = this.maa(o.pos.x, o.pos.z); o.nahty = true; if (!o.tehty) { o.tehty = true; this.sfx.paikasta(o.pos).haamuhuuto(this.kuuluu(o)); } if (loppu) this.set(o, d < 6 ? 'syoksy' : 'maa'); break;
       case 'syoksy':
-        if (o.t <= dt * 1.5) this.sfx.uhka('valvottaja', 1);
+        if (o.t <= dt * 1.5) this.sfx.paikasta(o.pos).uhka('valvottaja', 1);
         y = Math.max(this.maa(o.pos.x, o.pos.z), Math.min(p.y, this.maa(o.pos.x, o.pos.z) + 4)); kaanto = o.t < 0.45 ? 9 : 0;
         if (o.t > 0.42 && o.t < ISKU_T) { if (d > 1.15) { mx = Math.sin(o.facing); mz = Math.cos(o.facing); v = 9.5; o.speed += (v - o.speed) * Math.min(1, dt * 14); } else o.speed *= Math.pow(0.0001, dt * 3); }
         if (!o.tehty && o.t >= ISKU_T) {

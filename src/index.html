@@ -341,9 +341,9 @@
   #fps { position:absolute; left:14px; top:12px; font:400 calc(var(--v) * 19)/1 var(--kirja); font-variant-numeric:lining-nums tabular-nums; color:var(--luu); text-shadow:var(--hvarjo); }
   body.touch #fps { top:62px; }
   #minimap.poissa canvas.mm { visibility:hidden; }
-  #vignette { position:absolute; inset:0; pointer-events:none; opacity:0; box-shadow: inset 0 0 180px 40px rgba(200,20,10,.8); }
-  #vignette.hit { animation: hit .5s ease-out; }
-  @keyframes hit { from { opacity:1; } to { opacity:0; } }
+  #vignette { position:absolute; inset:0; pointer-events:none; opacity:0; background:radial-gradient(ellipse 74% 78% at 50% 50%, rgba(190,24,14,0) 58%, rgba(190,24,14,.32) 82%, rgba(176,14,8,.72) 100%); }
+  #vignette.hit { animation: hit .85s ease-out; }
+  @keyframes hit { 0% { opacity:0; } 8%, 25% { opacity:var(--osuma, .7); } 100% { opacity:0; } }
 
   /* Seita herää: jumalan nimi, säkeet ja siunaus */
   #rune { position:fixed; left:50%; top:7%; transform:translateX(-50%); text-align:center; box-sizing:border-box; width:calc(var(--v) * 500); padding:calc(var(--v) * 38) calc(var(--v) * 44) calc(var(--v) * 36); z-index:15; transition:opacity .9s; pointer-events:none; }

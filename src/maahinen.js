@@ -137,7 +137,7 @@ export class Maahiset {
     if (m.st === 'mound') this.wake(m);
     m.hp -= n; m.flash = 0.15; { const kn = m.st === 'whack' ? 0.8 : 2.5; m.kx = fx * kn; m.kz = fz * kn; } m.tricks = Math.min(m.tricks, 2);
     floatDamage('maahinen', m, m.pos.x, m.pos.y + 0.92 * SCALE, m.pos.z, n);
-    this.sfx.hit(); this.particles.emit(m.pos.x, m.pos.y + 0.6, m.pos.z, 10, 0x5f7a34, { speed: 2.2, up: 2.4 });
+    this.sfx.paikasta(m.pos).hit(); this.particles.emit(m.pos.x, m.pos.y + 0.6, m.pos.z, 10, 0x5f7a34, { speed: 2.2, up: 2.4 });
     nytkayta(m, fx, fz); const kaatui = horju(m, 44);
     if (m.loot) this.giveBack(m, game);
     if (m.hp <= 0) {
@@ -264,14 +264,14 @@ export class Maahiset {
         if (m.t > 11 || (m.seenT > 1.8 && d < 9)) { m.seenT = 0; this.set(m, m.t > 11 ? 'laugh' : 'scurry'); break; }
         if (d < 1.35) {
           // selän takana: ensin näpäytys kepillä, seuraavilla kerroilla useimmiten vain räkänauru korvan juuressa
-          if (player.hp >= MERCY && (!m.whacks || Math.random() < 0.3)) this.set(m, 'whack'); else { this.set(m, 'laugh'); this.scareT = 0.35; this.sfx.oksa(0.8); }
+          if (player.hp >= MERCY && (!m.whacks || Math.random() < 0.3)) this.set(m, 'whack'); else { this.set(m, 'laugh'); this.scareT = 0.35; this.sfx.paikasta(m.pos).oksa(0.8); }
           break;
         }
         if (!seen) { const b = Math.sin(player.facing), c = Math.cos(player.facing), k = Math.min(1.1, d * 0.3); to(player.pos.x - b * k, player.pos.z - c * k, d > 7 ? RUN_V * 0.8 : SNEAK_V); }
         break;
       }
       case 'whack':
-        if (m.t <= dt * 1.5) this.sfx.uhka('maahinen', 1);
+        if (m.t <= dt * 1.5) this.sfx.paikasta(m.pos).uhka('maahinen', 1);
         if (m.t > HIT_T - 0.2) turn = 0;
         if (m.t > 0.38 && m.t < HIT_T && d > 0.9) { mx = Math.sin(m.facing); mz = Math.cos(m.facing); v = 2; }   // loikka iskuun
         if (!m.done && m.t >= HIT_T) {
@@ -279,7 +279,7 @@ export class Maahiset {
           const front = ux * Math.sin(m.facing) + uz * Math.cos(m.facing); let parry = false;
           if (d < 1.55 && front > 0.5 && player.alive && Math.abs(player.pos.y - m.pos.y) < 1.2 && !game.builds?.wallBetween(m.pos, player.pos, 0.7)) { if (player.hp > MERCY) player.damage(STICK_DMG, game, m.pos, () => { parry = true; }, (n, x, z) => this.damage(m, n, x, z, game)); m.hits = 1; }
           this.particles.emit(m.pos.x + Math.sin(m.facing) * 0.7, m.pos.y + 0.1, m.pos.z + Math.cos(m.facing) * 0.7, 6, 0x5a4630, { speed: 1.4, up: 1.2 });
-          this.sfx.tomahdys(Math.max(0.15, 0.7 - d / 30));
+          this.sfx.paikasta(m.pos).tomahdys(Math.max(0.15, 0.7 - d / 30));
           kimpoa(m, player);
           if (parry) { this.set(m, 'hurt'); m.t = -0.8; break; }   // torjuttu: kimpoaa taaksepäin ja huojuu hetken
         }
@@ -331,7 +331,7 @@ export class Maahiset {
       case 'hurt': turn = 4; if (m.t >= dur('Osuma')) { if (m.beaten) this.set(m, 'dive'); else if (this.bait(m) && Math.random() < 0.5) this.set(m, 'fetch'); else this.set(m, 'scurry'); } break;
       case 'dive':
         turn = 0;
-        if (!m.done && m.t > 0.72) { m.done = true; this.particles.emit(m.pos.x, m.pos.y + 0.15, m.pos.z, 22, 0x4a3a26, { speed: 2.4, up: 2.8, spread: 0.5 }); this.particles.emit(m.pos.x, m.pos.y + 0.2, m.pos.z, 8, 0x5f7a34, { speed: 1.8, up: 2.2, spread: 0.5 }); this.sfx.oksa(Math.max(0.1, 0.8 - d / 30)); }
+        if (!m.done && m.t > 0.72) { m.done = true; this.particles.emit(m.pos.x, m.pos.y + 0.15, m.pos.z, 22, 0x4a3a26, { speed: 2.4, up: 2.8, spread: 0.5 }); this.particles.emit(m.pos.x, m.pos.y + 0.2, m.pos.z, 8, 0x5f7a34, { speed: 1.8, up: 2.2, spread: 0.5 }); this.sfx.paikasta(m.pos).oksa(Math.max(0.1, 0.8 - d / 30)); }
         if (m.t >= dur('Maan alle')) { if (m.loot) this.stash.push(...m.loot); this.calm = rnd(70, 130); m.dead = true; m.st = 'gone'; return; }
         break;
     }
@@ -364,7 +364,7 @@ export class Maahiset {
     this.set(m, 'boo');
     this.particles.emit(m.pos.x, m.pos.y + 0.25, m.pos.z, 14, 0x5f7a34, { speed: 2.4, up: 3, spread: 0.5 });
     this.particles.emit(m.pos.x, m.pos.y + 0.15, m.pos.z, 10, 0x4a3a26, { speed: 2, up: 2.4, spread: 0.5 });
-    this.sfx.oksa(0.9); if (scare) this.scareT = 0.45;                    // kamera hätkähtää (main.js)
+    this.sfx.paikasta(m.pos).oksa(0.9); if (scare) this.scareT = 0.45;                    // kamera hätkähtää (main.js)
   }
 
   // Juoksupaikka pelaajan sivulla tai takana

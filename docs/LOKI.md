@@ -2,6 +2,15 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
+## 2026-12-28 — Vaatteet, hakku, eläimet ja osumahehku (julkaisematta, ohjeet 588–602)
+- `kaivu.js`: avainasennot haettiin uudelleen niin, että kädet pysyvät vartalon ulkopuolella (mitattu rungon ellipseistä, katsottu myös takaa).
+- `louhinta.js` ja `kaksin.js` (sarvihakku): asennot haettiin satunnaishaulla suoraan pelissä. Sakko tulee yli 15° ranteesta, yli 45° kyynärvarren kierrosta ja siitä, että käsi tai varsi menee vartaloon, päähän tai käsivarteen. Sivuiskun kierto 89° → 57°.
+- `vaatteet.js`: housut ovat nyt ruudukko (`lahje`) eivätkä ihosta leikattu kuori, koska ihon verkko on lantiolta liian harva. Säde = iho ja alushousut, keskisauma x = 0 ja sen painot jalkojen keskiarvona. `ihoton` piilottaa ihon myös housujen alta.
+- Pukemisen jumi (592) ei toistunut testissä. Pukeminen käänsi 6 uutta varjostinohjelmaa, joten ne käännetään nyt latausruudun aikana.
+- `audio.js` `paikasta(pos, kanto)`: maailman äänet kulkevat oman suuntaväylän (StereoPanner + alipäästö) läpi. Jo aiemmin etäisyydestä laskettu voimakkuus säilyy, `kanto` vaimentaa ne äänet, joilta se puuttui. Pelaajan omat äänet soivat keskeltä.
+- `arrows.js`: hehkusprite pois. Liekki piirtyy kaukaa enintään 2,6-kertaisena, jotta nuolen erottaa.
+- Eläinmäärät 70 s simulaatiossa, viisi paikkaa biomia kohti (ennen → nyt): niitty linnut 1,8 → 5 ja jänikset 7 → 11, havumetsä hirvet 4 → 6,8. Lintujen katto laskettiin mittauksen jälkeen 18:sta 15:een.
+
 ## 2026-12-28 — Lapio ja kuokka nopeiksi (v0.124.2, ohjeet 583–586)
 - `src/kaivu.js`: kestot 1,2–1,5 s -> 0,55–0,62 s ja liikkeet lyhyiksi huitaisuiksi. Jalan polkaisu (`poljenta`) poistettiin.
 - Kanto-ote haettiin uudelleen mittaamalla: vaakatasossa ollut lapio nosti kyynärpäät sivuille. Uudessa oikea käsi on lantiolla.

@@ -611,6 +611,9 @@ export class PixelHud {
     const key = `${Math.ceil(hp)}|${bh.toFixed(3)}|${bs.toFixed(3)}|${fh.toFixed(3)}|${fs.toFixed(3)}|${this.lag.toFixed(3)}`;
     if (this.acc < 1 / 30 && key === this.vKey) return;
     this.acc = 0; this.vKey = key;
+    // tyhjä kestävyys: putki hehkuu ja välkkyy hennosti, kunnes voimia on taas viidennes (ohje 591)
+    if (st < 1) this.tyhja = true; else if (fs > 0.2) this.tyhja = false;
+    this.tyhjaW = clamp((this.tyhjaW || 0) + (this.tyhja ? 0.12 : -0.08));
     const p = this.v;
     p.d.set(this.base.d);
     const low = fh < 0.25 && fh > 0 ? 0.5 + 0.5 * Math.sin(this.t * 7) : 0;
@@ -620,6 +623,11 @@ export class PixelHud {
     for (const R of [ROWS.hp, ROWS.st]) pixelize(p.d, p.w, Math.floor((R.x0 + FR) * this.PV), Math.floor((R.y0 + FR) * this.PV), Math.ceil((R.x1 - CAP) * this.PV), Math.ceil((R.y1 - FR) * this.PV), false);
     p.flush();
     const g = p.g, P = this.PV, R = ROWS.hp;
+    if (this.tyhjaW > 0) {
+      const S = ROWS.st, a = this.tyhjaW * (0.6 + 0.4 * Math.sin(this.t * 6.5)), x = (S.x0 + FR) * P, y = (S.y0 + FR) * P, w = (S.x1 - CAP - S.x0 - FR) * P, h = (S.y1 - S.y0 - 2 * FR) * P;
+      g.save(); g.globalCompositeOperation = 'lighter'; g.shadowColor = `rgba(255,96,40,${0.55 * a})`; g.shadowBlur = 5 * P;
+      g.fillStyle = `rgba(214,70,26,${0.2 * a})`; g.fillRect(x, y, w, h); g.restore();
+    }
     // elinvoima numeroina DOM-tekstinä (terävä fontti myös tarkoilla näytöillä)
     const txt = `${Math.ceil(Math.max(0, hp))} / ${maxHp}`;
     if (this.hpEl.textContent !== txt) this.hpEl.textContent = txt;

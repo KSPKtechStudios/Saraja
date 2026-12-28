@@ -2,6 +2,29 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
+## [Julkaisematon]
+### Lisätty
+- **Osumasta hehkuu punaista** näytön reunoilla hetken ajan, isommasta osumasta enemmän.
+- **Tyhjä staminapalkki välkkyy** ja hohtaa hennosti, kunnes staminaa on taas viidennes.
+- **Äänet kuuluvat oikeasta suunnasta:** sudet, hiidet, muut olennot, eläimet, kaatuvat puut, ovet, nuolten osumat ja tuli kuuluvat stereona siltä puolelta, missä ne ovat. Takaa ja kaukaa tuleva ääni on tummempi.
+- **Shift + Q pudottaa koko pinon** myös pikapalkista, ei vain repusta.
+- **Kehittäjän työkalujen valinnat tallentuvat** maailman mukana.
+### Muutettu
+- **Eläimiä on enemmän:** niityillä liikkuu enemmän peuroja, jäniksiä ja lintuja, ja havumetsässä on enemmän hirviä ja lintuja.
+- **Sarvekkaalta hirveltä saa aina sarvet.** Aiemmin ne sai 38 prosentilla hirvistä riippumatta siitä, oliko eläimellä sarvia.
+- **Nahkahattu on nyt nahkakypärä:** tumma kupu, harjahihna, kulmalevy nenäsuojineen, poskiläpät ja niskasuoja.
+- **Tuohihattu** on matalampi ja tummempi kulkijan hattu, jonka lieri laskee edestä ja takaa. Sade ei edelleenkään kastele.
+- **Nahkahousut** on tehty kokonaan uudelleen: vyö, tikattu sivusauma, polvipaikat ja säärinauhat.
+- **Hakku** nousee louhiessa syvemmälle olan taakse ennen iskua.
+- **Lapion ja kuokan lyönnit** lähtevät ylhäältä ja tulevat kunnolla maahan.
+- Vedestä noustessa hahmo pyyhkii kasvonsa vain tyhjin käsin. Muuten se ravistaa päätään.
+### Korjattu
+- Kädet eivät enää mene selän läpi lapiolla kaivaessa.
+- Ranteet ja kyynärvarret eivät väänny hakun sivuttaisessa iskussa.
+- Nahkahousujen ja lantion välissä ei ole enää rakoa, josta iho näkyi.
+- Tulinuolen ympäriltä poistui pyöreä hehkupallo. Valo tulee nyt vain liekistä ja lepattaa sen mukana.
+- Vaatteiden varjostimet valmistellaan latauksessa, joten pukemisen ei pitäisi enää pysäyttää peliä.
+
 ## [0.124.2] — 2026-12-28
 ### Lisätty
 - **Kartta kertoo biomin:** kun osoittimen vie alueen päälle, sen biomin nimi näkyy kartan yläkulmassa. Käymättömistä paikoista lukee Tutkimaton.

@@ -113,7 +113,7 @@ export class Koneet {
     else if (b.id === 'tukki') { const g = o.getObjectByName('putoava'); g.position.y = b.py; g.rotation.x = b.viritetty ? 0 : (2.35 - b.py) * 0.12; for (const n of ['tnaru1', 'tnaru2']) { const m = o.getObjectByName(n), L = 2.95 - b.py; m.scale.y = L; m.position.y = 2.95 - L / 2; } }
   }
   putoa(b, dt) {
-    if (b.viritetty && b.e < 0.2) { b.viritetty = false; b.vy = 0; this.g.sfx.swish(); this.odottaa = true; }
+    if (b.viritetty && b.e < 0.2) { b.viritetty = false; b.vy = 0; this.g.sfx.paikasta(b, 30).swish(); this.odottaa = true; }
     if (b.viritetty) { if (b.py < 2.35) { b.py = Math.min(2.35, b.py + dt * 1.6); this.asento(b); } return; }
     if (b.py <= 0.171) return;
     b.vy = (b.vy || 0) - 16 * dt; b.py = Math.max(0.17, b.py + b.vy * dt); this.asento(b);
@@ -129,7 +129,7 @@ export class Koneet {
     for (const h of [...g.hares.list]) if (!h.dead && alla(h.pos)) g.hares.damage(h, n, b.x, b.z, g);
     if (g.player.alive && alla(g.player.pos)) g.player.damage(45, g, { x: b.x, z: b.z });
   }
-  aani(b, laji) { const p = this.g.player.pos, v = Math.max(0, 1 - Math.hypot(b.x - p.x, b.z - p.z) / 30); if (v < 0.05) return; const S = this.g.sfx; if (laji === 'tomahdys') S.hajoaa(v); else if (laji === 'salpa') S.poimi?.('risu'); }
+  aani(b, laji) { const p = this.g.player.pos, v = Math.max(0, 1 - Math.hypot(b.x - p.x, b.z - p.z) / 30); if (v < 0.05) return; const S = this.g.sfx.paikasta(b); if (laji === 'tomahdys') S.hajoaa(v); else if (laji === 'salpa') S.poimi?.('risu'); }
   portinAani(b) { const alas = b.e > b.ve, nyt = b.e > 0.98 ? 2 : b.e < 0.02 ? 0 : 1; if (nyt === 2 && b.pa === 1 && alas) this.aani(b, 'tomahdys'); b.pa = nyt; }
 
   // ---------- köydet ----------
@@ -206,7 +206,7 @@ export class Koneet {
   // ---------- käyttö ----------
   use(b) {
     const g = this.g, K = KONEET[b.id];
-    if (b.id === 'vipu') { b.paalla = !b.paalla; g.sfx.ovi(b.paalla, 0.3); }
+    if (b.id === 'vipu') { b.paalla = !b.paalla; g.sfx.paikasta(b).ovi(b.paalla, 0.3); }
     else if (b.id === 'tukki') { if (b.viritetty) return; if (b.e < 0.5) { g.ui.toast('Laukaisuköysi on yhä kireällä.', 'bad'); return; } b.viritetty = true; g.sfx.vasara(); }
     else if (K.kivia) {
       if (g.player.sneak) { if (!b.kivia) return; b.kivia--; g.gain('kivi', 1); }

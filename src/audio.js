@@ -264,6 +264,30 @@ export class Sfx {
     try { fn(); } finally { this.out = o; }
   }
 
+  // Ääni maailman paikasta (ohje 602): sfx.paikasta(pos).ulvonta(v) soi stereona oikeasta suunnasta. pos voi olla liikkuva vektori, jolloin
+  // ääni seuraa sitä. kanto = etäisyys (m), jolla ääni häviää kokonaan; ilman sitä kutsuja on jo laskenut voimakkuuden etäisyydestä.
+  paikasta(pos, kanto = 0) {
+    return new Proxy(this, { get: (t, k) => typeof t[k] !== 'function' ? t[k] : (...a) => {
+      if (!t.ctx || !t.out) return t[k](...a);
+      const c = t.ctx, q = { pos, kanto, p: c.createStereoPanner(), f: c.createBiquadFilter(), g: c.createGain(), t: c.currentTime + 6 };
+      q.f.type = 'lowpass'; q.f.Q.value = 0.3; q.f.connect(q.g); q.g.connect(q.p); q.p.connect(t.out); t.suuntaa(q, true); (t.paikat ||= []).push(q);
+      const o = t.out; t.out = q.f; try { return t[k](...a); } finally { t.out = o; }
+    } });
+  }
+  // Suunta kameran mukaan: sivulta kuuluva painottuu sille kaiuttimelle, takaa ja kaukaa tuleva on tummempi
+  suuntaa(q, heti = false) {
+    const K = this.korva; if (!K) { q.f.frequency.value = 20000; return; }
+    const dx = q.pos.x - K.x, dz = q.pos.z - K.z, d = Math.hypot(dx, dz), l = Math.min(1, d / 3), e = d > 0.01 ? (dx * K.ex + dz * K.ez) / d : 1, o = d > 0.01 ? (-dx * K.ez + dz * K.ex) / d : 0;
+    const pan = o * l * 0.85, g = 1.2 * (q.kanto ? Math.max(0, 1 - d / q.kanto) ** 1.5 : 1), hz = Math.max(700, 20000 * Math.exp(-d / 38) * (1 - 0.45 * l * Math.max(0, -e)));
+    if (heti) { q.p.pan.value = pan; q.g.gain.value = g; q.f.frequency.value = hz; return; }
+    const t = this.ctx.currentTime; q.p.pan.setTargetAtTime(pan, t, 0.05); q.g.gain.setTargetAtTime(g, t, 0.05); q.f.frequency.setTargetAtTime(hz, t, 0.05);
+  }
+  // joka ruudussa: kuulija on pelaajan kohdalla ja katsoo kameran suuntaan
+  kuuntele(pos, ex, ez) {
+    const l = Math.hypot(ex, ez) || 1, K = (this.korva ||= {}); K.x = pos.x; K.z = pos.z; K.ex = ex / l; K.ez = ez / l;
+    if (this.paikat?.length) this.paikat = this.paikat.filter((q) => { if (this.ctx.currentTime > q.t) { q.p.disconnect(); return false; } this.suuntaa(q); return true; });
+  }
+
   toggleMute() {
     aseta('aanet', !A.aanet);
     return !A.aanet;

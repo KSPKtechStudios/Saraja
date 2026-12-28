@@ -793,14 +793,14 @@ export class Player {
       const dx = this.pos.x - from.x, dz = this.pos.z - from.z, d = Math.hypot(dx, dz) || 1;
       nytkayta(this, dx, dz, this.blocking ? 8 : 40); game.tuntuma?.sattui(amount, ...this.sivu(dx / d, dz / d, game));
     }
-    if (!pehmea) { game.sfx.hurt(); game.ui.hurt(); }
+    if (!pehmea) { game.sfx.hurt(); game.ui.hurt(amount); }
   }
 
   // suunta kameran suhteen: [oikealle, eteen]
   sivu(x, z, game) { const s = Math.sin(game.camYaw || 0), c = Math.cos(game.camYaw || 0); return [x * c - z * s, -x * s - z * c]; }
 
   // Tukan ja parran liike, kun koko vartalon asento on valmis. Irti lyödyn pään hiukset jäävät siihen asentoon, jossa ne olivat.
-  karvat(dt) { const m = this.model; if (m.rp) { pueMalli(m.rp.model, this.puku); asetaHattu(this.puku?.paa); } if (!m.rp || this.headObj) return; (m.karvat ||= new Karvat(m.rp.model)).askel(dt, ketjut); }
+  karvat(dt) { const m = this.model; if (m.rp) { pueMalli(m.rp.model, this.sovitus || this.puku); asetaHattu(this.puku?.paa); } if (!m.rp || this.headObj) return; (m.karvat ||= new Karvat(m.rp.model)).askel(dt, ketjut); }
   update(dt, input, camYaw, game) {
     const T = this.world.ground;
     const pos = this.pos, vel = this.vel;
@@ -1620,8 +1620,8 @@ export class Player {
         const sh = keyAt([[0, 0], [0.2, 1], [0.85, 1], [1.15, 0]], A.t);
         aY += Math.sin(A.t * 19) * 0.36 * sh * (1 - A.t * 0.45); aR += Math.sin(A.t * 19 + 1.2) * 0.1 * sh; aP += 0.12 * sh;   // noin 3 heilautusta/s
         L.ty = 0; L.tp = 0;
-        // oikealla, tai vasemmalla, jos oikeassa on työkalu (ohje 508); ei lainkaan, jos molemmat kädet ovat varatut
-        if (A.kasi === undefined && A.t > 0.9) A.kasi = this.unarmed && !this.shieldR ? 1 : this.leftBusy || this.shieldUp || this.torchL ? -1 : 0;
+        // vain tyhjin käsin: jos jommassakummassa kädessä on jotain, pelkkä pään ravistus riittää (ohje 601)
+        if (A.kasi === undefined && A.t > 0.9) A.kasi = this.unarmed && !this.shieldR && !this.leftBusy && !this.shieldUp && !this.torchL ? 1 : -1;
         A.varattu = Math.min(1, Math.max(0, (A.varattu || 0) + ((A.kasi === 1 ? !this.unarmed : this.leftBusy || this.shieldUp || this.torchL || this.swingT >= 0) ? dt : -dt) / 0.2));
         wipe = A.kasi >= 0 ? keyAt([[0, 0], [0.95, 0], [1.35, 1], [2.1, 1], [2.55, 0]], A.t) * (1 - sstep01(A.varattu)) : 0;
         aP += 0.18 * wipe;
