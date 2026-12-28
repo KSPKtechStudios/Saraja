@@ -1,4 +1,4 @@
-// Uuden biomin merkki (ohje 554): biomin nimi omalla kirjoitusasullaan ilman taustaa, ympärillä musta sumennus. Kuvat tekee tools/piirra_biomikyltit.cjs.
+// Uuden biomin merkki (ohje 554): biomin nimi sen omasta aineesta veistettynä, ilman taustaa, ympärillä musta sumennus. Kuvat tekee tools/piirra_biomikyltit.cjs.
 import { BIOME, BIOME_NAMES } from './terrain.js';
 import lehto from '../assets/biomit/lehto.png';
 import havu from '../assets/biomit/havu.png';

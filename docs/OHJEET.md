@@ -977,3 +977,5 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
 555. "tuommonen ääni kuuluis aina ku löytää sen alueen" (liitteenä Ethereal_string_shim_2.mp3)
 556. "elä teekkää mustaa taustaa vaan läpinäkyvä vain, ehkä joku pieni hehku / musta sumennus voi olla ympärillä!!"
 557. "hmmm periaatteessa tykkään noiden ulkoinäöstä mut ookko samaa mieltä et aika arkipäiväset, eiks tollasessa oikee kunno mystisessä seikkailupelissä noi saisi olla vähän totisempia nuo biomimerkit"
+558. "Vai pitäskö kaikissa käyttää sittenkin yhtenäistä fonttia, boi vaan tekstien väri ja pienet tekstuurit muuttua"
+559. "B olis mun makuuni" (Spectral SC kaikkiin biomimerkkeihin)

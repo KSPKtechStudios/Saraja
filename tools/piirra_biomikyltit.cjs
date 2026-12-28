@@ -1,17 +1,17 @@
-// Piirtää biomien nimikyltit (ohjeet 554–557):  node tools/piirra_biomikyltit.cjs <kansio, jossa on node_modules/@fontsource>
-// Vakavat, vanhat kirjaimet: jokaisella biomilla on oma kirjainmuotonsa ja aineensa (tuohi, havu, ikipuu, suovesi, kallio). Kirjaimet
+// Piirtää biomien nimikyltit (ohjeet 554–559):  node tools/piirra_biomikyltit.cjs <kansio, jossa on node_modules/@fontsource>
+// Vakavat, vanhat kirjaimet: kaikissa sama kirjain, jokaisella biomilla oma aineensa ja värinsä (tuohi, havu, ikipuu, suovesi, kallio). Kirjaimet
 // rasteroidaan taidepikseleiksi ja särmät valaistaan ylhäältä vasemmalta. Tulos: assets/biomit/<nimi>.png (1 kuvapikseli = 1 taidepikseli).
 // Kirjaimet: SIL Open Font License, npm @fontsource (nimet taulukossa).
 const fs = require('fs'), path = require('path'), { chromium } = require('playwright');
 const juuri = process.argv[2], ulos = path.join(__dirname, '../assets/biomit');
 // f kirjain, px koko, alku isomman alkukirjaimen koko, lih lihavointi, sy venytys pystyyn, vali kirjainväli, sarma särmän leveys
 const KYLTIT = {
-  lehto: { t: 'KOIVULEHTO', f: 'texturina', px: 40, alku: 52, lih: 0, sy: 1.08, vali: 4, sarma: 3 },
-  havu: { t: 'HAVUMETSÄ', f: 'almendra', px: 42, alku: 54, lih: 0.6, sy: 1.22, vali: 4, sarma: 3 },
-  aarni: { t: 'AARNIMETSÄ', f: 'uncial-antiqua', px: 42, alku: 56, lih: 1.2, sy: 1.12, vali: 3, sarma: 3 },
-  suo: { t: 'SUO', f: 'inknut-antiqua', px: 44, alku: 44, lih: 0, sy: 1.12, vali: 16, sarma: 3 },
-  vaara: { t: 'VAARA', f: 'spectral-sc', px: 50, alku: 60, lih: 1, sy: 1.05, vali: 8, sarma: 4 },
-  tunturi: { t: 'TUNTURI', f: 'spectral-sc', px: 46, alku: 56, lih: 1, sy: 1.05, vali: 6, sarma: 4 },
+  lehto: { t: 'KOIVULEHTO', f: 'spectral-sc', px: 48, alku: 60, lih: 1, sy: 1.05, vali: 5, sarma: 3 },
+  havu: { t: 'HAVUMETSÄ', f: 'spectral-sc', px: 48, alku: 60, lih: 1, sy: 1.05, vali: 5, sarma: 3 },
+  aarni: { t: 'AARNIMETSÄ', f: 'spectral-sc', px: 48, alku: 60, lih: 1, sy: 1.05, vali: 5, sarma: 3 },
+  suo: { t: 'SUO', f: 'spectral-sc', px: 48, alku: 60, lih: 1, sy: 1.05, vali: 5, sarma: 3 },
+  vaara: { t: 'VAARA', f: 'spectral-sc', px: 48, alku: 60, lih: 1, sy: 1.05, vali: 5, sarma: 4 },
+  tunturi: { t: 'TUNTURI', f: 'spectral-sc', px: 48, alku: 60, lih: 1, sy: 1.05, vali: 5, sarma: 4 },
 };
 (async () => {
   const b = await chromium.launch(), p = await b.newPage(); let css = '';
