@@ -47,6 +47,7 @@ export const ITEMS = {
   kivikuokka: { kind: 'Työkalu', name: 'Kivikuokka', stack: 1, desc: 'Kankea kuokka kovaan maahan. Selkä ei kiitä.' },
   vasara: { kind: 'Työkalu', name: 'Vasara', stack: 1, desc: 'Kivi, keppi ja nahkahihna. Näillä on rakennettu kokonaisia kyliä.' },
   puunuoli: { kind: 'Ammus', name: 'Puunuoli', stack: 40, desc: 'Suora tikku, jossa on kivikärki. Kannattaa kerätä talteen.' },
+  tulinuoli: { kind: 'Ammus', name: 'Tulinuoli', stack: 40, desc: 'Puunuoli, jonka kärjen takana on pihkaan kastettua tuohta. Tuulella kannattaa katsoa, mitä on takana.' },
   // Kvartsiketju (taso 2): suoni kalliossa -> tulenteko (nuotio + vesi tuohiastiasta) -> sarvihakku (avain sarvikuokka) -> kvartsi -> kvartsikirves (avain hiottukirves)
   sarvi: { kind: 'Materiaali', name: 'Hirvensarvi', stack: 10, desc: 'Hirven lujat ja komeat sarvet. Painavat enemmän kuin luulisi.' },
   kvartsi: { kind: 'Materiaali', name: 'Kvartsi', stack: 30, desc: 'Maidonvalkoista ja kiveäkin kovempaa. Särmät viiltävät varomattoman sormet.' },
@@ -94,6 +95,9 @@ export const WEAPONS = {
   jousi: { dmg: 30, paino: 22, reach: 40, suoja: 0.85, chop: 1, mine: 1, t: 0.88 },
 };
 
+// Jousen nuolet (arrows.js): v = lähtönopeus (m/s). Tulinuoli on kärkipainoinen ja heikompi osumassa, mutta sytyttää kohteen (palo.js).
+export const NUOLET = { puunuoli: { dmg: 30, v: 36 }, tulinuoli: { dmg: 22, v: 32, palo: 30 } };
+
 // Tietoruudun speksit: [nimi, arvo tekstinä, palkin täyttö 0-1 tai null]
 export function itemStats(k, foods, s = null) {
   const W = WEAPONS[k], out = [], pil = (n, d) => n.toFixed(d).replace('.', ',');
@@ -139,6 +143,7 @@ export const RECIPES = [
   { out: 'kivikuokka', n: 1, penkki: true, need: { puu: 3, kivi: 3 } },
   { out: 'vasara', n: 1, need: { puu: 2, kivi: 3 } },
   { out: 'puunuoli', n: 10, need: { puu: 2, kivi: 1 } },
+  { out: 'tulinuoli', n: 5, penkki: true, need: { puunuoli: 5, tuohi: 1, pihka: 1 } },
   { out: 'keihas', n: 1, penkki: true, need: { puu: 3, kivi: 2 } },
   { out: 'jousi', n: 1, need: { puu: 6, nahka: 1 } },
   { out: 'soihtu', n: 1, need: { puu: 1, tuohi: 1, pihka: 1 } },

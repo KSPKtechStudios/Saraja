@@ -2,6 +2,12 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
+## 2026-12-28 — Tulinuoli ja lapion asetukset (julkaisematta, ohje 563)
+- Lapion asetukset ovat samassa pienessä ikkunassa kuin vasaran (J, numerot vaihtavat). `Maasto.tartu`: ruudukko lähtee lähimmästä palasta (9 m) ja on sen suunnassa, muuten maailman akseleissa. Ctrl pohjassa ei tartu mihinkään.
+- `NUOLET` (inventory.js): puunuoli 30 vahinkoa ja 36 m/s, tulinuoli 22 ja 32 m/s, minkä lisäksi palaminen (palo.js) tekee 4 vahinkoa sekunnissa 6 s ajan. Valittu nuoli tallentuu (`nuoli`).
+- Valot: jousella soihdun valo, lennossa `Arrows.valo` (yksi uusi pistevalo, luodaan latauksessa), maassa nuotioiden neljä valoa (`campfires.nuolet`). Lennossa liekki pienenee viimassa ja pysähtyessä leimahtaa.
+- Palaa maassa 30 s, sateessa lyhyemmin, ja sammuu veteen. Sytyttää sammuneen soihdun, jos lentää alle 0,5 m päästä. Valvottaja ei syty.
+
 ## 2026-12-28 — Lapio muokkaa maastoa (julkaisematta, ohje 562)
 - `src/maasto.js`: korkeusero ja paljaus 0,5 m:n ruudukossa, tallennus kentässä `maa`. `terrain.height` palauttaa muokatun korkeuden kaikille. **Maailman luonti (lohkot, jyrkänteet, jättipuut, seidat, luolat) käyttää aina `world.pohja`a eli muokkaamatonta maata**, jotta puut, kivet ja niiden tunnukset eivät vaihdu.
 - Isku nostaa tai laskee 25 cm. Korkeus osuu viivojen puoliväliin, joten vierekkäisistä iskuista tulee tasainen pinta. Yli 1,1 jyrkkä reuna valuu loivemmaksi, eli kuopasta pääsee aina ylös. Enintään 3 m alkuperäisestä, ei vedenpinnan alle.

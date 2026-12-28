@@ -495,6 +495,8 @@ export class Sfx {
     s.connect(g); g.connect(this.out); s.start(t, k + i, 1);
   }
   fire() { this.noise(0.6, 500, 0.5, 0.5, 'lowpass'); this.tone(200, 0.4, 'triangle', 0.1, 400); }
+  syty() { this.noise(0.28, 900, 0.6, 0.22, 'lowpass'); this.noise(0.18, 2600, 0.7, 0.06, 'bandpass', 0.05); }   // tulinuolen kääre leimahtaa jousella
+  tulilento() { this.noise(0.45, 420, 0.7, 0.3, 'lowpass'); this.noise(0.3, 1500, 0.8, 0.07, 'bandpass'); }
   thunder() { this.noise(2.2, 160, 0.4, 1.2, 'lowpass'); this.noise(0.25, 2000, 0.5, 0.5, 'highpass'); }
   // Kanteleen näppäilyä: D-molli-pentatoniikka
   kantele(n = 6) {

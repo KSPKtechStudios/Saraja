@@ -15,6 +15,7 @@
 import * as THREE from 'three';
 import { canvasTex } from './textures.js';
 import { flatGeo, prism, xf, hash, bent } from './axe.js';
+import { makeFlame } from './flame.js';
 
 const PAL = {
   b: [[40, 33, 26], [62, 51, 40], [86, 72, 57], [110, 95, 76], [132, 116, 94]],                  // oksan kuori
@@ -130,6 +131,35 @@ export function makeBow() {
 export function bowParts() { makeBow(); return { limbs: _limbs.mesh.clone(), A: _limbs.A, B: _limbs.B, strings: [_str.clone(), _str.clone()] }; }
 
 let _arrow = null;
+let _tuli = null;
+// Tulinuoli (ohje 563): puunuoli, jonka kärjen taakse on kiedottu pihkaan kastettua tuohta kolmena kierroksena. Liekin tyvi TULI_Y:ssä.
+export const TULI_Y = 0.27;
+export function makeFireArrow(lit = true) {
+  if (!_tuli) {
+    const U = (px) => px / 64, V = (px) => 1 - px / 64, tris = [];
+    // tuohikääre: kolme limittäistä kierrosta, paksuin keskeltä; reuna repsottaa
+    for (const [y, r, k, h] of [[0.205, 0.0165, 0.08, 0.034], [0.235, 0.021, -0.07, 0.036], [0.268, 0.017, 0.1, 0.03]]) tris.push(...xf(prism([[-h / 2, r * 0.82], [-h * 0.2, r], [h * 0.3, r * 1.02], [h / 2, r * 0.7]], 7, U(0), U(32), V(0), V(32), y * 40), { rz: k, rx: k * 0.6, t: [0, y, 0] }));
+    tris.push(...xf(prism([[0, 0.008], [0.03, 0.005]], 4, U(0), U(12), V(0), V(24)), { rz: 1.1, t: [0.014, 0.222, 0.004] }));
+    // kuitunaru ja pihkavalumat
+    for (const [y, r] of [[0.188, 0.0125], [0.252, 0.0215]]) tris.push(...xf(prism([[-0.0045, r], [0.0045, r]], 7, U(32), U(64), V(32), V(48)), { rz: 0.12, t: [0, y, 0] }));
+    for (const [a, l] of [[0.4, 0.045], [2.7, 0.03], [4.6, 0.055]]) tris.push(...xf(prism([[-l, 0.002], [-l * 0.4, 0.0035], [0, 0.004]], 4, U(32), U(64), V(48), V(64)), { t: [Math.cos(a) * 0.0085, 0.19, Math.sin(a) * 0.0085] }));
+    const m = new THREE.Mesh(flatGeo(tris), new THREE.MeshLambertMaterial({ map: tuliTex(), flatShading: true, side: THREE.DoubleSide }));
+    _tuli = new THREE.Group(); _tuli.add(makeArrow(), m);
+  }
+  const m = _tuli.clone(); m.traverse((o) => { if (o.isMesh) o.castShadow = true; }); m.name = 'tulinuoli';
+  if (lit) { const f = makeFlame(0.1, 0.24, { bright: 1.1 }); f.position.y = TULI_Y; m.add(f); }
+  return m;
+}
+// 64 x 64 px: tuohi x 0-31 (vaaleat vaakajuovat, reunat nokiset), naru ja pihka samoilla paikoilla kuin soihdussa
+let _tt = null;
+const tuliTex = () => (_tt ||= canvasTex(64, 64, (g) => {
+  const T = ['#cdbfa0', '#b89f78', '#93704a', '#5e4229'], N = ['#5c4c32', '#82704a', '#a6926a', '#c6b488'], P = ['#6e380e', '#a86018', '#d6922e', '#f6c868'];
+  for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) {
+    let c; if (x < 32) { const k = y % 32; c = k < 5 ? '#241a14' : k < 8 ? T[3] : (k % 7 === 3 && x % 11 < 6) ? T[3] : k % 7 === 4 && x % 13 < 5 ? T[2] : T[(x + (k >> 2) * 5) % 16 < 9 ? 0 : 1]; }
+    else if (y < 48) c = N[(x + (y % 5) * 2) % 4]; else c = P[y < 52 ? 3 : y < 57 ? 2 : (x + y) % 7 ? 1 : 0];
+    g.fillStyle = c; g.fillRect(x, y, 1, 1);
+  }
+}, { mip: false }));
 export function makeArrow() {
   if (!_arrow) {
     const U = (px) => px / 64, V = (px) => 1 - px / 64;

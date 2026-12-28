@@ -6,6 +6,8 @@ Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytä
 ### Lisätty
 - **Kivilapio muokkaa maastoa:** hiiren vasen nostaa maata, oikea laskee sitä ja rullan painallus tekee polkua. Muokattu kohta paljastuu mullalle.
 - **Korkeusviivat** näkyvät maassa 25 cm:n välein, kun lapio on kädessä. Ne saa pois V:llä.
+- **Lapion asetukset** aukeavat J:llä: tarttuminen tasoihin ja ruudukkoon, jäljen muoto ja koko sekä iskun korkeus. Rakennuksen vieressä ruudukko kääntyy sen suuntaan.
+- **Tulinuoli** sytyttää olennot ja sammuneet soihdut. Se valaisee yöllä jousella, lennossa ja maassa. R vaihtaa nuolta. Tehdään työpöydällä puunuolista, tuohesta ja pihkasta.
 
 ## [0.121.0] — 2026-12-28
 ### Lisätty

@@ -152,7 +152,7 @@ export class Campfires {
     this.sparks.update(dt);
     // Neljä lähintä tulta valaisee. Valo pysyy tulessaan, ja vaihtuessaan se himmenee ja syttyy uudessa paikassa, ettei mikään välähdä.
     const omat = new Set(this.lights.map((l) => l.f)), et = (f) => Math.hypot(f.x - px, f.z - pz) - (omat.has(f) ? 1.5 : 0);
-    const lahi = [...this.lit, ...(this.extra || []), ...(this.soihdut || [])].map((f) => [et(f), f]).sort((a, b) => a[0] - b[0]).slice(0, this.lights.length).map((q) => q[1]), jono = lahi.filter((f) => !omat.has(f));
+    const lahi = [...this.lit, ...(this.extra || []), ...(this.nuolet || []), ...(this.soihdut || [])].map((f) => [et(f), f]).sort((a, b) => a[0] - b[0]).slice(0, this.lights.length).map((q) => q[1]), jono = lahi.filter((f) => !omat.has(f));
     this.lights.forEach((l) => {
       const mukana = l.f && lahi.includes(l.f); l.v = dt ? Math.max(0, Math.min(1, (l.v || 0) + (mukana ? dt : -dt) / 0.35)) : mukana ? 1 : 0;
       if (!mukana && !l.v) l.f = jono.shift() || null;

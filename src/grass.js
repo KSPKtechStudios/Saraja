@@ -174,6 +174,13 @@ export class Grass {
     }
     if (this.job) this.job.g = this.gen(this.job.cx, this.job.cz);
   }
+  polta(x, z, r) {   // tulinuoli maassa: ruoho palaa pois sen ympäriltä ja kasvaa takaisin, kun ruutu luodaan uudestaan
+    const m = new THREE.Matrix4(), O = new THREE.Matrix4().makeScale(0, 0, 0);
+    for (const p of this.patches.values()) {
+      if (Math.abs((p.cx + 0.5) * PATCH - x) > PATCH / 2 + 2 || Math.abs((p.cz + 0.5) * PATCH - z) > PATCH / 2 + 2) continue;
+      for (const im of [p.mesh, p.fern, p.cotton]) if (im) for (let i = 0; i < im.count; i++) { im.getMatrixAt(i, m); const e = m.elements; if ((e[12] - x) ** 2 + (e[14] - z) ** 2 < r * r) { im.setMatrixAt(i, O); im.instanceMatrix.needsUpdate = true; } }
+    }
+  }
   poista(ehto) {
     const m = new THREE.Matrix4(), O = new THREE.Matrix4().makeScale(0, 0, 0);
     this.scene.traverse((o) => {

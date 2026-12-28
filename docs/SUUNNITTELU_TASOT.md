@@ -646,3 +646,8 @@ Nukkuessa on 7 sekuntia pimeää, jonka aikana nurkassa pyörii hannunvaakuna. S
 - Lapion virka on maaston muokkaus: vasen nostaa, oikea laskee, rullan painallus tekee polkua. Omaa valikkoa ei ole, koska kolme nappia riittää.
 - Muokattu maa jää paljaaksi mullaksi. Korkeusviivat saa näkyviin ja pois.
 - Nosto ei maksa multaa eikä lasku anna sitä.
+- Lapiolla on omat tarttumisasetukset (ohje 563), jotta talon pohjan saa samaan suuntaan ja tasoon kuin rakennuksen.
+
+## Tulinuoli (ohje 563)
+- Virka: valo ja tuli kauas. Osuma itsessään on puunuolta heikompi, ja nuoli maksaa tuohta ja pihkaa.
+- Nuolta vaihdetaan jousi kädessä, eikä sitä tarvitse pitää pikavalikossa.

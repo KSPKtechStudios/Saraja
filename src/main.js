@@ -26,6 +26,7 @@ import { HareManager, loadHareModel } from './hares.js';
 import { WolfManager, loadWolfModel } from './wolves.js';
 import { BuildUI } from './buildui.js';
 import { Arrows } from './arrows.js';
+import { TULI_Y } from './bow.js';
 import { GameMap } from './map.js';
 import { BuildSystem } from './builds.js';
 import { WetDrips } from './wet.js';
@@ -233,7 +234,7 @@ class Game {
       t: this.sky.t, day: this.sky.day, respawn: this.respawn, won: this.won,
       buffs: (p.buffs || []).map((b) => [b.k, Math.round(b.t)]), markers: this.map?.markers || [], builds: this.builds?.toJSON() || [], koneet: this.builds?.koneet.toJSON(), kaato: this.kaato?.toJSON(),
       valve: [this.valvottaja?.valve || 0, this.valvottaja?.ohi || 0],
-      maa: this.world.maasto.toJSON(), biomit: this.biomit?.toJSON(), aarnisoitto: this.biomit?.kuultu ? 1 : 0, ilmestykset: this.ilmestykset?.toJSON(), drops: this.drops?.toJSON() || [], stash: [...(this.maahiset?.stash || []), ...(this.maahiset?.list || []).flatMap((m) => m.loot || [])],
+      maa: this.world.maasto.toJSON(), nuoli: this.nuoli, biomit: this.biomit?.toJSON(), aarnisoitto: this.biomit?.kuultu ? 1 : 0, ilmestykset: this.ilmestykset?.toJSON(), drops: this.drops?.toJSON() || [], stash: [...(this.maahiset?.stash || []), ...(this.maahiset?.list || []).flatMap((m) => m.loot || [])],
     };
     try { localStorage.setItem(SAVE_KEY, JSON.stringify(data)); } catch { /* tallennustila täynnä */ }
   }
@@ -291,7 +292,7 @@ class Game {
     if (Array.isArray(save?.valve)) [this.valvottaja.valve, this.valvottaja.ohi] = save.valve;   // valvotut yöt
     this.uni ||= new Uni(this); this.uni.alku(save?.day ?? 1);
     this.plates = new Plates(this);
-    this.arrows?.clear(); this.arrows = new Arrows(this.scene, this.world);
+    this.arrows?.clear(); this.arrows = new Arrows(this.scene, this.world); this.nuoli = save?.nuoli === 'tulinuoli' ? 'tulinuoli' : 'puunuoli';
     this.map ||= new GameMap(this);
     this.map.load(save?.markers);
     this.minimap ||= new MiniMap(this, fxIcon);
@@ -1131,7 +1132,10 @@ class Game {
   }
 
   // Jousi (player.js updateBow): aloitetaanko jännitys, tähtäyksen kallistus ja laukaisu
-  canDraw() { if (this.inv.count('puunuoli')) return true; this.ui.toast('Nuolet loppu. Tee lisää repussa.', 'bad'); return false; }
+  // Nuoli, joka jousesta lähtee: valittu laji, tai toinen, jos valittu on loppu
+  nuoliNyt() { const v = this.nuoli === 'tulinuoli' ? ['tulinuoli', 'puunuoli'] : ['puunuoli', 'tulinuoli']; return v.find((k) => this.inv.count(k)) || null; }
+  vaihdaNuoli() { const u = this.nuoliNyt() === 'tulinuoli' ? 'puunuoli' : 'tulinuoli'; if (!this.inv.count(u)) return; this.nuoli = u; this.player.bow = null; this.sfx.uiSound?.('klikkaus', 0.3); }
+  canDraw() { if (this.nuoliNyt()) return true; this.ui.toast('Nuolet loppu. Tee lisää repussa.', 'bad'); return false; }
   aimPitch() { const d = this.aimDir(); return Math.asin(Math.max(-1, Math.min(1, d.y))); }
   aimDir() {
     const p = this.player, cam = this.camera, dir = new THREE.Vector3(); cam.getWorldDirection(dir);
@@ -1140,14 +1144,15 @@ class Game {
   }
   shoot() {
     const p = this.player;
-    if (!this.inv.count('puunuoli')) return;
-    this.inv.remove('puunuoli', 1);
+    const k = p.bow?.tuli ? 'tulinuoli' : 'puunuoli';
+    if (!this.inv.count(k)) return;
+    this.inv.remove(k, 1);
     const cam = this.camera, dir = new THREE.Vector3(); cam.getWorldDirection(dir);
     const target = cam.position.clone().addScaledVector(dir, 70);
     const from = new THREE.Vector3(p.pos.x, p.pos.y + 1.45, p.pos.z).addScaledVector(new THREE.Vector3(dir.x, 0, dir.z).normalize(), 0.4);
     const d = target.sub(from).normalize();
-    this.arrows.shoot(from, d);
-    this.sfx.swish();
+    this.arrows.shoot(from, d, k);
+    this.sfx.swish(); if (k === 'tulinuoli') this.sfx.tulilento();
     this.ui.inv(this.inv);
   }
 
@@ -1231,6 +1236,7 @@ class Game {
     const hammer = !this.invOpen && !this.buildOpen && !this.mapOpen && this.ui.selectedItem() === 'vasara';
     if (hammer && inp.consume('KeyB')) this.toggleBuild(true); // vaihda rakennettavaa palaa avaamatta muuta käyttöliittymää
     if (hammer && (inp.consume('Attack2') || (!this.buildSel && inp.consume('Attack')))) this.toggleBuild(true);
+    if (this.ui.selectedItem() === 'jousi' && !this.invOpen && !this.buildOpen && !this.mapOpen && inp.consume('Nuoli')) this.vaihdaNuoli();
     this.building = this.builds.update(dt, inp, hammer && !this.buildOpen && !p.swimming);
     document.body.classList.toggle('building', !!hammer);
     document.body.classList.toggle('bow', this.ui.selectedItem() === 'jousi' && !this.invOpen && !this.buildOpen && !this.mapOpen);
@@ -1340,14 +1346,17 @@ class Game {
       }
     }
     // soihtu kädessä: lämmin lepattava valo ja kipinöitä
-    const torch = (this.torchLit() || !!this.nylky.torch) && !p.swimming && p.alive;
+    // tulinuoli jousella: sama valo kuin soihdulla (jousi ja soihtu eivät ole kädessä yhtä aikaa), mutta pienempi
+    const nt = p.bow?.tuli && p.model?.rp?.bowM?.userData.tuli, nuoliT = nt?.visible ? nt : null;
+    const torch = ((this.torchLit() || !!this.nylky.torch) || !!nuoliT) && !p.swimming && p.alive;
     if (this.lammitys && --this.lammitys.n < 0) { this.scene.remove(this.lammitys.m); this.lammitys = null; }
     if (this.torchLight) {
       const fl = 0.85 + Math.sin(this.sky.elapsed * 13) * 0.08 + Math.sin(this.sky.elapsed * 31) * 0.05;
-      this.torchLight.intensity += ((torch ? 11 * fl : 0) - this.torchLight.intensity) * Math.min(1, dt * 8);
+      this.torchLight.intensity += ((torch ? (nuoliT ? 7.5 : 11) * fl : 0) - this.torchLight.intensity) * Math.min(1, dt * 8);
       // valo ja kipinät soihdun liekistä (mallin pää 0,57 m varren otteesta), muuten olan vierestä
       const tm = this.nylky.torch || (this.ui.selectedItem() !== 'soihtu' && p.torchL && p.model?.rp?.torchLm?.soihtu) || p.model?.rp?.tools?.soihtu, tp = (this._tp ||= new THREE.Vector3());
-      if (tm?.visible) { tm.updateWorldMatrix(true, false); tm.localToWorld(tp.set(0, 0.6, 0)); }
+      if (nuoliT) { nuoliT.updateWorldMatrix(true, false); nuoliT.localToWorld(tp.set(0, TULI_Y + 0.1, 0)); }
+      else if (tm?.visible) { tm.updateWorldMatrix(true, false); tm.localToWorld(tp.set(0, 0.6, 0)); }
       else tp.set(p.pos.x + Math.sin(p.facing + 0.6) * 0.45, p.pos.y + 1.6, p.pos.z + Math.cos(p.facing + 0.6) * 0.45);
       this.torchLight.position.set(tp.x, tp.y + 0.1, tp.z);
       const wv = windState.value, ws = wv.z * 2.2;
@@ -1380,7 +1389,9 @@ class Game {
     } else if (this.lapio.paalla) {
       K.push(...this.lapio.vihjeet(vihje), ['Reppu', vihje('reppu')]);
     } else {
-      K.push([this.ui.selectedItem() === 'jousi' ? 'Jännitä ja ammu' : focus?.kind === 'chop' ? (focus.target.type === 'runko' ? 'Pilko' : 'Kaada') : focus?.kind === 'mine' ? 'Louhi' : 'Lyö', vihje('lyo')]);
+      const nk = this.ui.selectedItem() === 'jousi' && this.nuoliNyt(), toinen = nk === 'tulinuoli' ? 'puunuoli' : 'tulinuoli';
+      if (nk && this.inv.count(toinen)) K.push([`${toinen === 'tulinuoli' ? 'Vaihda tulinuoleen' : 'Vaihda puunuoleen'} (${this.inv.count(toinen)})`, vihje('nuoli')]);
+      K.push([nk ? `Ammu ${nk} (${this.inv.count(nk)})` : this.ui.selectedItem() === 'jousi' ? 'Jännitä ja ammu' : focus?.kind === 'chop' ? (focus.target.type === 'runko' ? 'Pilko' : 'Kaada') : focus?.kind === 'mine' ? 'Louhi' : 'Lyö', vihje('lyo')]);
       if (!p.swimming) K.push(['Suojaa', vihje('suojaa')]);
       if (p.blocking || p.dodge) K.push(['Väistä', vihje('vaisto')]);
       if (!p.swimming) K.push([p.sneak ? 'Nouse' : 'Hiivi', vihje('hiivi')]);

@@ -3,14 +3,25 @@
 // Maailma luodaan aina muokkaamattomasta maastosta (world.pohja), jotta puut, kivet ja luolat pysyvät paikoillaan.
 import * as THREE from 'three';
 import { A as AS, aseta } from './asetukset.js';
-import { sisaan } from './liitos.js';
+import { sisaan, ulos } from './liitos.js';
+import { vihjeSana } from './nappaimet.js';
 import { column } from './kivet.js';
 import { MAA_U } from './materials.js';
 
 const G = 0.5, L = 32;                         // ruudun koko (m), laatan sivu ruutuina
-const R = 1.35, RP = 0.95, ASKEL = 0.25;       // siveltimen säde, polun säde, yhden iskun korkeus (m)
+const VIIVA = 0.25;                            // korkeusviivojen väli (m)
+const KOOT = { pieni: 0.85, keski: 1.35, iso: 2 }, POLKU = 0.7;   // siveltimen säde (m), polku on kapeampi
+const RUUDUT = { pois: 0, puoli: 0.5, metri: 1 }, ASKELET = [10, 25, 50];
+// asetukset pienessä ikkunassa (ohje 563): [avain, nimi, vaihtoehdot]
+const ASETUKSET = [
+  ['lapioTaso', 'Tartu tasoihin', [[true, 'Päällä'], [false, 'Pois']]],
+  ['lapioRuutu', 'Tartu ruudukkoon', [['pois', 'Pois'], ['puoli', '0,5 m'], ['metri', '1 m']]],
+  ['lapioMuoto', 'Jäljen muoto', [['pyorea', 'Pyöreä'], ['nelio', 'Neliö']]],
+  ['lapioKoko', 'Jäljen koko', [['pieni', 'Pieni'], ['keski', 'Keski'], ['iso', 'Iso']]],
+  ['lapioAskel', 'Iskun korkeus', ASKELET.map((a) => [a, a + ' cm'])],
+];
 const RAJA = 3, JYRKKA = 1.1, VESI = 0.4;      // suurin muutos (m), suurin nousu metrillä (multa valuu loivemmaksi, joten rinnettä pääsee aina ylös), alin korkeus
-const ALA = 9;                                 // muutosalueen säde ruutuina (4,5 m): sivellin ja sen ympärille valunut maa
+const ALA = 13;                                // muutosalueen säde ruutuina (6,5 m): sivellin ja sen ympärille valunut maa
 const YLTTO = 3.2, NAKYY = 11;                 // kuinka kauas lapio yltää, korkeusviivojen säde
 const ss = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const avain = (a, b) => a * 65536 + b;
@@ -81,6 +92,28 @@ export class Lapiotyo {
   }
   get M() { return this.g.world.maasto; }
 
+  // Siveltimen mitat: r = säde, kaanto = ruudukon ja neliön suunta (lähimmän rakennuksen mukaan, muuten pohjoiseen)
+  sade(tapa) { return KOOT[AS.lapioKoko] * (tapa === 'polku' ? POLKU : 1) || 1.35; }
+  matka(c, x, z) { const dx = x - c.x, dz = z - c.z; if (AS.lapioMuoto !== 'nelio') return Math.hypot(dx, dz); const [u, v] = sisaan({ x: c.x, z: c.z, rot: c.rot || 0 }, x, z); return Math.max(Math.abs(u), Math.abs(v)); }
+  // Tarttuminen ruudukkoon: rakennuksen lähellä ruudukko lähtee sen palasta ja on samassa suunnassa
+  tartu(c) {
+    const g = this.g, vapaa = g.input?.down('Vapaa'); let b = null, bd = 9;
+    if (AS.lapioRuutu !== 'pois' || AS.lapioMuoto === 'nelio') for (const q of g.builds.list) { const d = Math.hypot(q.x - c.x, q.z - c.z); if (d < bd && g.builds.reunat(q.id)[2] >= 0.5) { bd = d; b = q; } }
+    const S = b ? { x: b.x, z: b.z, rot: b.rot } : { x: 0, z: 0, rot: 0 }, r = vapaa ? 0 : RUUDUT[AS.lapioRuutu];
+    let [u, v] = sisaan(S, c.x, c.z); if (r) { u = Math.round(u / r) * r; v = Math.round(v / r) * r; }
+    const [x, z] = ulos(S, u, v); return { x, z, rot: S.rot, vapaa };
+  }
+  asetukset(inp) {
+    if (inp.consume('Rakas')) this.nayta(!this.ikkuna);
+    if (!this.ikkuna) return;
+    if (inp.consume('Escape')) return this.nayta(false);
+    ASETUKSET.forEach(([k, , V], i) => { if (inp.consume('Digit' + (i + 1))) { aseta(k, V[(V.findIndex((q) => q[0] === AS[k]) + 1) % V.length][0]); this.vanha = null; this.g.sfx.uiSound?.('klikkaus', 0.3); this.nayta(true); } });
+  }
+  nayta(on) {
+    this.ikkuna = on; const el = document.getElementById('rakas'); if (!el) return; el.classList.toggle('hidden', !on); el.classList.toggle('lapio', on); if (!on) return;
+    el.innerHTML = `<h3>Lapion asetukset</h3>${ASETUKSET.map(([k, nimi, V], i) => `<div class="r"><kbd>${i + 1}</kbd><span>${nimi}</span><span class="a">${V.map(([a, n]) => `<b class="${a === AS[k] ? 'on' : ''}">${n}</b>`).join('')}</span></div>`).join('')}<div class="r"><kbd>${vihjeSana('rakas')}</kbd><span>Sulje</span></div>`;
+  }
+
   // Vihollinen lähellä: lapio on hätäase, ja hiiren napit lyövät ja suojaavat tavalliseen tapaan
   vihollinen() {
     const g = this.g, p = g.player.pos;
@@ -94,16 +127,17 @@ export class Lapiotyo {
     this.k += ((this.paalla ? 1 : 0) - this.k) * Math.min(1, dt * 7); if (this.k < 0.004) this.k = 0;
     const viivat = AS.korkeusviivat ? this.k : 0;
     MAA_U.uKorkeus.value.set(p.pos.x, p.pos.z, NAKYY, viivat); MAA_U.uMatala.value.set(p.pos.x, p.pos.z, AS.korkeusviivat ? NAKYY : 6.5, this.k);
-    if (!this.paalla) { this.kohta = null; this.este = ''; this.keha.visible = false; return; }
+    if (!this.paalla) { if (this.ikkuna) this.nayta(false); this.kohta = null; this.este = ''; this.keha.visible = false; return; }
     if (inp.consume('Korkeus')) { aseta('korkeusviivat', !AS.korkeusviivat); g.sfx.uiSound?.('naps', 0.3); }
-    const c = this.kohta = this.tahtaa();
+    this.asetukset(inp);
+    const c = this.kohta = this.tartu(this.tahtaa());
     const nosta = inp.lmb || inp.keys.has('Attack'), laske = inp.rmb || inp.keys.has('Attack2') || inp.keys.has('Block'), polku = inp.keys.has('Polku');
     const tapa = polku ? 'polku' : laske ? 'laske' : nosta ? 'nosta' : null; if (tapa) this.tapa = tapa;
     inp.consume('Attack2'); inp.consume('Polku'); inp.consume('Attack');
     const v = this.vanha, tp = this.tapa || 'nosta'; this.vt = (this.vt || 0) + dt;   // esteet lasketaan uudestaan vain, kun kohta tai tapa vaihtuu
-    if (!v || v.tapa !== tp || Math.hypot(v.x - c.x, v.z - c.z) > 0.06 || this.vt > 0.4) { this.este = this.estaa(tp, c.x, c.z); this.vanha = { tapa: tp, x: c.x, z: c.z }; this.vt = 0; }
-    if (tapa && !this.este) p.maapyynto = { tapa, x: c.x, z: c.z };
-    this.piirra(c, this.tapa === 'polku' ? RP : R, !!this.este);
+    if (!v || v.tapa !== tp || Math.hypot(v.x - c.x, v.z - c.z) > 0.06 || v.rot !== c.rot || v.vapaa !== c.vapaa || this.vt > 0.4) { this.este = this.estaa(tp, c); this.vanha = { tapa: tp, ...c }; this.vt = 0; }
+    if (tapa && !this.este) p.maapyynto = { tapa, ...c };
+    this.piirra(c, this.sade(tp), !!this.este);
   }
 
   // Kohta maassa katseen suunnassa, enintään YLTTO metrin päässä pelaajasta
@@ -117,16 +151,16 @@ export class Lapiotyo {
   }
 
   // Miksi tähän ei voi kaivaa ('' = voi)
-  estaa(tapa, x, z) {
-    const g = this.g, W = g.world, T = W.terrain, h = T.height(x, z), polku = tapa === 'polku';
+  estaa(tapa, c) {
+    const { x, z } = c, R = this.sade(tapa), g = this.g, W = g.world, T = W.terrain, h = T.height(x, z), polku = tapa === 'polku';
     if (h < VESI) return 'Maa on liian märkää';
     if (W.caves.near(x, z, polku ? 5 : 9).length) return 'Luolan suu on liian lähellä';
     if (!polku && W.caves.near(x, z, 130).some((c) => { const s = c.sample(x, z); return s && s.t > -1 && s.c > h - RAJA - 1.5; })) return 'Alla on luola';
     if (W.crags(x, z, 0.3).some((S) => { const c = column(S, x, z, polku ? 0.2 : R * 0.8); return c && c.h > h - 0.4; })) return 'Kallio on tiellä';
     if (polku) return '';
-    const Q = this.lasketaan(tapa, x, z); if (Q.este) return Q.este;
+    const Q = this.lasketaan(tapa, c); if (Q.este) return Q.este;
     const muuttuu = (ax, az, r) => Q.muutos.some(([i, j, u, d]) => Math.abs(u - d) > 0.03 && (i * G - ax) ** 2 + (j * G - az) ** 2 < r * r);
-    for (const it of W.nearbyItems(x, z, 5.5)) {
+    for (const it of W.nearbyItems(x, z, 7)) {
       const def = this.TYPES[it.type];
       if (it.type === 'seita') { if (muuttuu(it.x, it.z, 3)) return 'Seidan maata ei kaiveta'; continue; }
       if (it.log) { const o = it.log; for (let t = 0; t <= 1; t += 0.125) if (muuttuu(o.ax + (o.bx - o.ax) * t, o.az + (o.bz - o.az) * t, 0.55)) return 'Maapuu on tiellä'; continue; }
@@ -134,24 +168,24 @@ export class Lapiotyo {
     }
     for (const f of g.campfires.list) if (Math.abs(f.y - h) < 3 && muuttuu(f.x, f.z, 1)) return 'Nuotio on tiellä';
     for (const b of g.builds.list) {
-      if (Math.abs(b.x - x) > 9 || Math.abs(b.z - z) > 9 || b.y > h + 3.5 || b.y < h - 5) continue;
+      if (Math.abs(b.x - x) > 10 || Math.abs(b.z - z) > 10 || b.y > h + 3.5 || b.y < h - 5) continue;
       const [ax, az, bx, bz] = g.builds.reunat(b.id), e = 0.35;
       if (Q.muutos.some(([i, j, u, d]) => { if (Math.abs(u - d) < 0.03 || b.y > Math.max(this.M.alku(i, j) + u, this.M.alku(i, j) + d) + 0.6) return false; const [p, q] = sisaan(b, i * G, j * G); return p > ax - e && p < bx + e && q > az - e && q < bz + e; })) return 'Rakennus on tiellä';
     }
     return '';
   }
 
-  // Maa nousee ja laskee 25 cm:n tasoille korkeusviivojen väliin, joten vierekkäisistä iskuista tulee tasainen pinta
-  taso(h, s) { const q = (h - ASKEL / 2) / ASKEL; return ((s > 0 ? Math.floor(q + 1.4) : Math.ceil(q - 1.4)) + 0.5) * ASKEL; }
+  // Maa nousee ja laskee tasoille, jotka ovat korkeusviivojen puolivälissä (tai iskun korkeuden välein), joten vierekkäisistä iskuista tulee tasainen pinta
+  taso(h, s, as) { const o = VIIVA / 2, q = (h - o) / as; return (s > 0 ? Math.floor(q + 1.4) : Math.ceil(q - 1.4)) * as + o; }
 
   // Uudet korkeudet siveltimen alla ja ympärillä: { muutos: [i, j, uusi ero, vanha ero], este }. Liian jyrkkä reuna valuu loivemmaksi.
-  lasketaan(tapa, x, z) {
-    const M = this.M, nosta = tapa === 'nosta', s = nosta ? 1 : -1, taso = this.taso(M.T.height(x, z), s), ci = Math.round(x / G), cj = Math.round(z / G), W = ALA * 2 + 1, N = W * W, B = new Float32Array(N), V = new Float32Array(N), H = new Float32Array(N), jono = [];
+  lasketaan(tapa, c) {
+    const { x, z } = c, R = this.sade(tapa), as = AS.lapioAskel / 100, M = this.M, nosta = tapa === 'nosta', s = nosta ? 1 : -1, taso = AS.lapioTaso && !c.vapaa ? this.taso(M.T.height(x, z), s, as) : null, ci = Math.round(x / G), cj = Math.round(z / G), W = ALA * 2 + 1, N = W * W, B = new Float32Array(N), V = new Float32Array(N), H = new Float32Array(N), jono = [];
     for (let j = 0; j < W; j++) for (let i = 0; i < W; i++) {
-      const n = j * W + i, a = ci + i - ALA, b = cj + j - ALA, d = M.arvo(a, b, 0), w = 1 - ss(0.7, R, Math.hypot(a * G - x, b * G - z)); B[n] = M.alku(a, b); V[n] = H[n] = B[n] + d;
-      if (w > 0) { let u = d + s * w * Math.min(ASKEL * 1.4, Math.max(0, (taso - V[n]) * s)); if (Math.abs(u) > RAJA && Math.abs(u) > Math.abs(d)) u = Math.sign(u) * Math.max(RAJA, Math.abs(d)); if (s < 0 && B[n] + u < VESI) u = Math.min(d, VESI - B[n]); H[n] = B[n] + u; if (Math.abs(u - d) > 0.004) jono.push(n); }
+      const n = j * W + i, a = ci + i - ALA, b = cj + j - ALA, d = M.arvo(a, b, 0), w = 1 - ss(R * 0.52, R, this.matka(c, a * G, b * G)); B[n] = M.alku(a, b); V[n] = H[n] = B[n] + d;
+      if (w > 0) { let u = d + s * w * (taso === null ? as : Math.min(as * 1.4, Math.max(0, (taso - V[n]) * s))); if (Math.abs(u) > RAJA && Math.abs(u) > Math.abs(d)) u = Math.sign(u) * Math.max(RAJA, Math.abs(d)); if (s < 0 && B[n] + u < VESI) u = Math.min(d, VESI - B[n]); H[n] = B[n] + u; if (Math.abs(u - d) > 0.004) jono.push(n); }
     }
-    if (!jono.some((n) => Math.abs(H[n] - V[n]) > 0.06)) return { este: nosta ? 'Korkeammalle ei voi kasata' : V[ALA * W + ALA] < VESI + 0.1 ? 'Vesi tulee vastaan' : 'Syvemmälle ei voi kaivaa' };
+    if (!jono.some((n) => Math.abs(H[n] - V[n]) > Math.min(0.05, as * 0.3))) return { este: nosta ? 'Korkeammalle ei voi kasata' : V[ALA * W + ALA] < VESI + 0.1 ? 'Vesi tulee vastaan' : 'Syvemmälle ei voi kaivaa' };
     for (let k = 0; k < jono.length && k < 6000; k++) {
       const n = jono[k], i = n % W, j = (n - i) / W;
       for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) {
@@ -169,15 +203,16 @@ export class Lapiotyo {
   }
 
   // Lapio osui maahan (main.js resolveSwing)
-  tee({ tapa, x, z }) {
-    const g = this.g, W = g.world, M = this.M; if (this.estaa(tapa, x, z)) return;
-    const polku = tapa === 'polku', rb = (polku ? RP : R) + 0.2, muutos = polku ? [] : this.lasketaan(tapa, x, z).muutos;
-    let r = rb + 0.8; for (const [i, j] of muutos) r = Math.max(r, Math.hypot(i * G - x, j * G - z) + 0.75);
+  tee(c) {
+    const { tapa, x, z } = c;
+    const g = this.g, W = g.world, M = this.M; if (this.estaa(tapa, c)) return;
+    const polku = tapa === 'polku', rb = this.sade(tapa) + 0.2, rk = rb * (AS.lapioMuoto === 'nelio' ? 1.45 : 1), muutos = polku ? [] : this.lasketaan(tapa, c).muutos;
+    let r = rk + 0.8; for (const [i, j] of muutos) r = Math.max(r, Math.hypot(i * G - x, j * G - z) + 0.75);
     // ennen muutosta: pienet esineet, jotka nousevat tai laskevat maan mukana
     const mukana = polku ? [] : W.nearbyItems(x, z, r).filter((it) => it.mesh && !it.r && !it.log && !it.onRock).map((it) => [it, M.ero(it.x, it.z)]);
     const tavarat = polku ? [] : g.drops.list.filter((d) => !d.vel && Math.hypot(d.pos.x - x, d.pos.z - z) < r).map((d) => [d, M.ero(d.pos.x, d.pos.z)]);
     for (const [i, j, u, d] of muutos) { M.pane(i, j, 0, u); const p = ss(0.03, 0.12, Math.abs(u - d)); if (p > M.arvo(i, j, 1)) M.pane(i, j, 1, p); }
-    for (let j = Math.ceil((z - rb - 0.3) / G); j <= (z + rb + 0.3) / G; j++) for (let i = Math.ceil((x - rb - 0.3) / G); i <= (x + rb + 0.3) / G; i++) { const p = 1 - ss(rb - 0.35, rb + 0.25, Math.hypot(i * G - x, j * G - z)); if (p > M.arvo(i, j, 1)) M.pane(i, j, 1, p); }
+    for (let j = Math.ceil((z - rk - 0.3) / G); j <= (z + rk + 0.3) / G; j++) for (let i = Math.ceil((x - rk - 0.3) / G); i <= (x + rk + 0.3) / G; i++) { const p = 1 - ss(rb - 0.35, rb + 0.25, this.matka(c, i * G, j * G)); if (p > M.arvo(i, j, 1)) M.pane(i, j, 1, p); }
     for (const [it, e] of mukana) this.siirra(it, M.ero(it.x, it.z) - e);
     for (const [d, e] of tavarat) { const q = M.ero(d.pos.x, d.pos.z) - e; d.pos.y += q; d.g.position.y += q; }
     for (const it of W.nearbyItems(x, z, r)) if (it.mesh && it.alive && lahtee(this.TYPES[it.type] || { hp: 1 }) && M.lue(it.x, it.z, 1) > 0.3) { it.alive = false; it.mesh.setMatrixAt(it.index, NOLLA); it.mesh.instanceMatrix.needsUpdate = true; }
@@ -192,9 +227,9 @@ export class Lapiotyo {
 
   piirra(c, r, huono) {
     const T = this.g.world.terrain, a = this.keha.geometry.attributes.position, n = a.count / 2;
-    for (let i = 0; i < n; i++) { const w = i / (n - 1) * Math.PI * 2, s = Math.sin(w), k = Math.cos(w); for (const [q, e] of [[0, -0.022], [1, 0.022]]) { const x = c.x + s * (r + e), z = c.z + k * (r + e); a.setXYZ(i * 2 + q, x, T.height(x, z) + 0.13, z); } }
+    for (let i = 0; i < n; i++) { const w = i / (n - 1) * Math.PI * 2, m = AS.lapioMuoto === 'nelio' ? 1 / Math.max(Math.abs(Math.sin(w)), Math.abs(Math.cos(w))) : 1, s = Math.sin(w) * m, k = Math.cos(w) * m; for (const [q, e] of [[0, -0.022], [1, 0.022]]) { const [x, z] = ulos({ x: c.x, z: c.z, rot: c.rot || 0 }, s * (r + e), k * (r + e)); a.setXYZ(i * 2 + q, x, T.height(x, z) + 0.13, z); } }
     a.needsUpdate = true; this.keha.visible = true; this.keha.material.color.setHex(huono ? 0xb8452e : 0xe8dfc6); this.keha.material.opacity = 0.75 * this.k;
   }
 
-  vihjeet(vihje) { return [['Nosta maata', vihje('lyo')], ['Laske maata', vihje('suojaa')], ['Tee polkua', vihje('polku')], [AS.korkeusviivat ? 'Piilota korkeusviivat' : 'Näytä korkeusviivat', vihje('korkeus')]]; }
+  vihjeet(vihje) { return [['Nosta maata', vihje('lyo')], ['Laske maata', vihje('suojaa')], ['Tee polkua', vihje('polku')], [AS.korkeusviivat ? 'Piilota korkeusviivat' : 'Näytä korkeusviivat', vihje('korkeus')], ['Asetukset', vihje('rakas')]]; }
 }

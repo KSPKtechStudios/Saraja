@@ -719,7 +719,7 @@ export class Player {
     const B = this.bow, ok = this.heldItem === 'jousi' && !this.swimming && !this.blocking && !this.dodge && !this.stumble && !this.punch && this.alive && !(this.knockT > 0) && !this.getup;
     this.bowPitch = (this.bowPitch || 0) + (Math.max(-0.6, Math.min(0.75, game.aimPitch?.() || 0)) - (this.bowPitch || 0)) * Math.min(1, dt * 14);
     if (!B) {
-      if (ok && want && (held ? !this.bowEmpty : true)) { if (game.canDraw?.() ?? true) { this.bow = { t: 0, loose: -1 }; this.fightT = 0; this.atkQ = -9; if (this.sneak) this.setSneak(false); } else this.bowEmpty = true; }
+      if (ok && want && (held ? !this.bowEmpty : true)) { if (game.canDraw?.() ?? true) { this.bow = { t: 0, loose: -1, tuli: game.nuoliNyt?.() === 'tulinuoli' }; if (this.bow.tuli) game.sfx.syty(); this.fightT = 0; this.atkQ = -9; if (this.sneak) this.setSneak(false); } else this.bowEmpty = true; }
       if (!held) this.bowEmpty = false;
       return;
     }
@@ -1922,7 +1922,7 @@ export class Player {
         if (w > 0.005 && rp.bowB) { m.root.updateMatrixWorld(true); bowArms(rp, this.facing, w, rp.bowB, this.bowPitch || 0, this.time); }
         if (igW > 0.005 && rp.itemGuard === 'jousi') { m.root.updateMatrixWorld(true); bowBlock(rp, this.facing, igW, rp.hitS || 0, this.time); }
         rp.bowM.updateWorldMatrix(true, false);
-        const h = rp.fHand[1]; updateBow(rp.bowM, this.bow ? h.localToWorld(new THREE.Vector3(-8.6, -3.2, 0.2)) : null, this.bow ? rp.bowD : 0, !!this.bow && !!rp.bowB?.arrow, dt);
+        const h = rp.fHand[1]; updateBow(rp.bowM, this.bow ? h.localToWorld(new THREE.Vector3(-8.6, -3.2, 0.2)) : null, this.bow ? rp.bowD : 0, !!this.bow && !!rp.bowB?.arrow, dt, !!this.bow?.tuli);
       }
     }
     if (ham && ham.w > 0.01) { m.root.updateMatrixWorld(true); carryArm(rp, this.facing, ham.w * dry, rp.tools?.vasara, ham.P); }

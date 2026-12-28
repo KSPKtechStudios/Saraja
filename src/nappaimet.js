@@ -20,6 +20,7 @@ export const RYHMAT = [
     ['vaisto', 'Väistä', 'Vaisto', ['Space'], 'Kun väistöllä on sama näppäin kuin hypyllä, väistö tapahtuu vain suoja ylhäällä.'],
     ['kayta', 'Poimi ja käytä', 'KeyE', ['KeyE']],
     ['vasenkasi', 'Syö tai ota vasempaan käteen', 'KeyF', ['KeyF'], 'Syö valitun ruoan. Muuten kilpi tai soihtu siirtyy vasempaan käteen.'],
+    ['nuoli', 'Vaihda nuoli', 'Nuoli', ['KeyR'], 'Jousi kädessä: puunuoli tai tulinuoli.'],
     ['polku', 'Tee polkua', 'Polku', ['Mouse1'], 'Lapio kädessä. Lyönnin näppäin nostaa maata ja suojan näppäin laskee sitä.'],
     ['korkeus', 'Korkeusviivat', 'Korkeus', ['KeyV'], 'Lapio kädessä: maan korkeus viivoina 25 cm:n välein.'],
     ['pudota', 'Pudota esine', 'KeyQ', ['KeyQ'], 'Repussa Shift ja tämä näppäin pudottavat koko pinon.'],
@@ -33,8 +34,8 @@ export const RYHMAT = [
     ['irrota', 'Laske pala kädestä', 'Irrota', ['KeyL'], 'Poistaa valinnan, ja vasara jää käteen purkamista ja korjaamista varten.'],
     ['korjaa', 'Korjaa laho pala', 'Korjaa', ['KeyH']],
     ['kohta', 'Seuraava liitoskohta', 'Kohta', ['KeyZ'], 'Kun pala sopii useaan kohtaan, tämä vaihtaa seuraavaan.'],
-    ['vapaa', 'Sijoita vapaasti', 'Vapaa', ['ControlLeft'], 'Pala seuraa tähtäystä tarttumatta muihin paloihin niin kauan kuin näppäin on pohjassa.'],
-    ['rakas', 'Rakennusasetukset', 'Rakas', ['KeyJ'], 'Kiinnittyminen, kiertoaskel ja kantavuusvärit pienessä ikkunassa rakentaessa.'],
+    ['vapaa', 'Sijoita vapaasti', 'Vapaa', ['ControlLeft'], 'Pala tai lapio seuraa tähtäystä tarttumatta mihinkään niin kauan kuin näppäin on pohjassa.'],
+    ['rakas', 'Rakennusasetukset', 'Rakas', ['KeyJ'], 'Kiinnittyminen, kiertoaskel ja kantavuusvärit rakentaessa. Lapio kädessä tarttuminen sekä jäljen muoto ja koko.'],
   ]],
   ['Näkymät', [
     ['reppu', 'Reppu', 'Tab', ['Tab']],
@@ -63,7 +64,7 @@ export const TOIMINNOT = {};
 for (const [, l] of RYHMAT) for (const [id, nimi, koodi, oletus, selite] of l) TOIMINNOT[id] = { id, nimi, koodi, oletus, selite };
 const KOODIT = new Set(Object.values(TOIMINNOT).map((t) => t.koodi));
 // parit, joilla saa olla sama näppäin: ne eivät ole käytössä samassa tilanteessa
-const YHTEISET = [['hyppy', 'vaisto'], ['hiivi', 'vapaa'], ['laulu', 'tutki'], ['korkeus', 'mitta']];
+const YHTEISET = [['hyppy', 'vaisto'], ['hiivi', 'vapaa'], ['laulu', 'tutki'], ['korkeus', 'mitta'], ['nuoli', 'kierra']];
 const yhteinen = (a, b) => YHTEISET.some((p) => p.includes(a) && p.includes(b));
 // selaimen ja pelin omat näppäimet, joita ei voi ottaa käyttöön
 export const VARATUT = new Set(['Escape', 'F5', 'F11', 'F12', 'MetaLeft', 'MetaRight', 'ContextMenu', 'PrintScreen']);

@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { shieldArm, faceFrame, leftAxes } from './axe.js';
 import { clavicle, bodyFrame } from './fight.js';
-import { bowParts, makeArrow, BOW_X } from './bow.js';
+import { bowParts, makeArrow, makeFireArrow, BOW_X } from './bow.js';
 
 export const DRAW_T = 0.54, LOOSE_T = 0.34;   // jännitys täyteen ja laukaisun jälkeinen pito (s)
 const cl = (x) => Math.min(1, Math.max(0, x)), ease = (x) => { const t = cl(x); return t * t * (3 - 2 * t); }, m1 = (a, b, k) => a + (b - a) * k;
@@ -16,14 +16,16 @@ export function attachBow(rp, hand) {
   m.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, ax.k, V().crossVectors(x, ax.k)));
   m.scale.setScalar(1 / s); m.position.copy(ax.grip).addScaledVector(x, -BOW_X / s);
   const arrow = makeArrow(); arrow.visible = false;
-  m.add(P.limbs, ...P.strings, arrow); m.traverse((o) => { if (o.isMesh) o.castShadow = true; });
-  m.userData = { ...P, arrow, ring: 0, nock: V() };
+  const tuli = makeFireArrow(); tuli.visible = false;
+  m.add(P.limbs, ...P.strings, arrow, tuli); m.traverse((o) => { if (o.isMesh && o.name !== 'liekki') o.castShadow = true; });
+  m.userData = { ...P, arrow, puu: arrow, tuli, ring: 0, nock: V() };
   hand.add(m); return m;
 }
 // Jänne kulkee kärjestä nuolen kannan kautta toiseen kärkeen; kaaret taipuvat vedon mukana.
 // hand = oikean nyrkin paikka maailmassa tai null, k = veto 0-1, arrow = nuoli jänteellä
-export function updateBow(m, hand, k, arrow, dt) {
-  const U = m.userData, flex = 1 + 0.42 * k;
+export function updateBow(m, hand, k, arrow, dt, palava = false) {
+  const U = m.userData; U.arrow = palava ? U.tuli : U.puu; (palava ? U.puu : U.tuli).visible = false;
+  const flex = 1 + 0.42 * k;
   U.limbs.scale.set(flex, 1 - 0.05 * k, 1); U.limbs.position.x = BOW_X * (1 - flex);
   const tip = (T) => V().set(T[0] * flex + U.limbs.position.x, T[1] * (1 - 0.05 * k), T[2]), A = tip(U.A), B = tip(U.B), rest = _a.copy(A).lerp(B, 0.5);
   if (hand && k > 0.01) { _n.copy(hand); m.worldToLocal(_n); _n.y = m1(rest.y, _n.y, cl(k * 3)); if (_n.x < rest.x) _n.copy(rest); U.nock.lerpVectors(rest, _n, cl(k * 6)); U.ring = 1; U.t = 0; }

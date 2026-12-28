@@ -18,7 +18,7 @@ import { ITEM_MODELS } from './itemmodels.js';
 import { BERRY_MODELS } from './berrymodels.js';
 import { makeSpear } from './spear.js';
 import { makeHammer } from './hammer.js';
-import { makeBow, makeArrow } from './bow.js';
+import { makeBow, makeArrow, makeFireArrow } from './bow.js';
 import { makeTorch } from './torch.js';
 import { makeKnife } from './knife.js';
 
@@ -237,6 +237,7 @@ MODELS.vasara = () => makeHammer();
 // v0.91.1: jousi omana mallinaan (bow.js)
 MODELS.jousi = () => makeBow();
 MODELS.puunuoli = () => makeArrow();
+MODELS.tulinuoli = () => makeFireArrow();
 // v0.91.2: soihtu omana mallinaan (torch.js)
 MODELS.soihtu = () => makeTorch();
 MODELS.sammunutsoihtu = () => makeTorch(false);
@@ -253,11 +254,11 @@ export const ASENTO = {
   nahkahattu: [0.25, 0.5, 0], tuohihattu: [0.35, 0.5, 0], nahkatakki: [0.1, 0.45, 0], nahkasaappaat: [0.3, 0.8, 0], nahkahousut: [0.05, 0.4, 0], tuohivirsut: [0.55, 0.75, 0],
   puu: [0.55, 0.3, -1.05], ydinpuu: [0.5, 0.45, -1.1], jalopuu: [0.45, -1.2, -1.0],
   puumiekka: [0, 0.5, -0.75], puukilpi: [0.1, 0.35, 0], sarvikilpi: [0.05, 0.3, 0], kivilapio: [0, -1.0, -0.75], kivikuokka: [0, 0.5, -0.75],
-  keihas: [0, 0.3, -0.785], puunuoli: [0, 0.3, -0.785], jousi: [0, 0.2, -0.6],
+  keihas: [0, 0.3, -0.785], puunuoli: [0, 0.3, -0.785], tulinuoli: [0, 0.3, -0.785], jousi: [0, 0.2, -0.6],
 };
 
 // ohuet pitkät esineet paksunnetaan kuvakkeessa, muuten ne jäisivät yhden pikselin viivoiksi
-const THICK = { puumiekka: 1.15, kivilapio: 1.4, kivikuokka: 1.35, kivipuukko: 1.25, keihas: 1.5, puunuoli: 1.7, jousi: 1.8 };
+const THICK = { puumiekka: 1.15, kivilapio: 1.4, kivikuokka: 1.35, kivipuukko: 1.25, keihas: 1.5, puunuoli: 1.7, tulinuoli: 1.6, jousi: 1.8 };
 
 let R = null, scene, cam, holder;
 function setup() {

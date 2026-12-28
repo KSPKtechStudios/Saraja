@@ -8,7 +8,7 @@
 // Mallilla on oma pieni piirtäjä, joka luodaan ensimmäisellä avauksella ja pyörii vain ikkunan ollessa auki.
 import { onVaate } from './vaatteet.js';
 import * as THREE from 'three';
-import { ITEMS, RECIPES, WEAPONS, INV_N, HOTBAR_N, ANY_WOOD, itemStats, itemInfo, vkey } from './inventory.js';
+import { ITEMS, RECIPES, WEAPONS, INV_N, HOTBAR_N, ANY_WOOD, itemStats, itemInfo, vkey, NUOLET } from './inventory.js';
 import { TYOKALUT } from './tyokalut.js';
 import { FOODS, COOKS, FOOD_MAX, foodTime } from './food.js';
 import { LEFT_ITEMS, KILVET } from './kilpi.js';
@@ -114,7 +114,8 @@ export class Tutki {
     const paa = omat.filter((r) => r[2] !== 'valtti' && r[0] !== 'Pinoutuu').map(([a, b, p]) => [a, b, p, typeof p === 'number' ? muu?.get(a) : undefined]);
     if (LEFT_ITEMS.includes(k) && !KILVET.includes(k) && k === 'soihtu') paa.push(['Valaisee', '20 m']);
     if (COOKS[k]) { paa.push(['Paistoaika', COOKS[k][1] + ' s']); if (g.inv.found.has(COOKS[k][0])) paa.push(['Kypsänä', pieni(ITEMS[COOKS[k][0]].name)]); }
-    if (k === 'puunuoli') paa.push(['Vahinko', String(WEAPONS.jousi.dmg), WEAPONS.jousi.dmg / 36]);
+    if (NUOLET[k]) paa.push(['Vahinko', String(NUOLET[k].dmg), NUOLET[k].dmg / 36]);
+    if (NUOLET[k]?.palo) paa.push(['Sytyttää', 'olennot ja soihdut'], ['Valaisee', `${NUOLET[k].palo} s maassa`]);
     if (ANY_WOOD.includes(k)) paa.push(['Palaa nuotiossa', aika(FIRE_WOOD)]);
     if (WOOD[k] && PUUN_KESTO[k]) paa.push(['Kestää ulkona', `noin ${PUUN_KESTO[k]} päivää`]);
     if (Y?.kesto) paa.push(W.axe ? ['Kaataa', (W.tier || 1) > 1 ? 'kaikki puut' : 'pienet puut'] : ['Louhii', W.pry ? 'kiven ja kvartsin' : 'kiven']);
