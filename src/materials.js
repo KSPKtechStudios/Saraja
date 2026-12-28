@@ -483,15 +483,17 @@ export function makeVegetationMaterials() {
 
 // Maasto: verteksiväri (biomi) x sekoitetut pikselitekstuurit (ruoho / kivi / maa).
 // Kivitekstuuri projisoidaan kolmesta suunnasta (triplanar), jotta jyrkänteet eivät veny.
+// Lapion korkeusviivat (maasto.js): keskipiste x, z, säde ja voimakkuus
+export const MAA_U = { uKorkeus: { value: new THREE.Vector4(0, 0, 1, 0) }, uMatala: { value: new THREE.Vector4(0, 0, 1, 0) } };   // uMatala: ruoho matalana lapion ympärillä
 export function makeTerrainMaterial() {
   const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
   const tex = { tGrass: TX.terrainGrassTexture(), tRock: TX.terrainRockTexture(), tSoil: TX.terrainSoilTexture() };
   mat.onBeforeCompile = (sh) => {
-    for (const k in tex) sh.uniforms[k] = { value: tex[k] };
+    for (const k in tex) sh.uniforms[k] = { value: tex[k] }; sh.uniforms.uKorkeus = MAA_U.uKorkeus;
     sh.vertexShader = 'attribute vec3 splat;\nvarying vec3 vSplat;\nvarying vec3 vWPos;\nvarying vec3 vWNrm;\n' +
       sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
         vSplat = splat; vWPos = (modelMatrix * vec4(position, 1.0)).xyz; vWNrm = normal;`);
-    sh.fragmentShader = 'uniform sampler2D tGrass;\nuniform sampler2D tRock;\nuniform sampler2D tSoil;\nvarying vec3 vSplat;\nvarying vec3 vWPos;\nvarying vec3 vWNrm;\n' +
+    sh.fragmentShader = 'uniform vec4 uKorkeus;\nuniform sampler2D tGrass;\nuniform sampler2D tRock;\nuniform sampler2D tSoil;\nvarying vec3 vSplat;\nvarying vec3 vWPos;\nvarying vec3 vWNrm;\n' +
       sh.fragmentShader.replace('#include <map_fragment>', `
         vec2 tuv = vWPos.xz * 0.4;
         vec3 tg = texture2D(tGrass, tuv).rgb;
@@ -499,8 +501,14 @@ export function makeTerrainMaterial() {
         vec3 an = abs(normalize(vWNrm)); an = pow(an, vec3(4.0)); an /= (an.x + an.y + an.z);
         vec3 tr = texture2D(tRock, vWPos.zy * 0.3).rgb * an.x + texture2D(tRock, vWPos.xz * 0.3).rgb * an.y + texture2D(tRock, vWPos.xy * 0.3).rgb * an.z;
         vec3 w = vSplat / max(vSplat.x + vSplat.y + vSplat.z, 0.001);
-        diffuseColor.rgb *= (tg * w.x + tr * w.y + ts * w.z) * 1.65;`);
+        diffuseColor.rgb *= (tg * w.x + tr * w.y + ts * w.z) * 1.65;`).replace('#include <color_fragment>', `#include <color_fragment>
+        if (uKorkeus.w > 0.0) {   // korkeusviivat: ohut 25 cm:n ja vahva metrin välein
+          float kf = max(fwidth(vWPos.y), 1e-5), ka = abs(fract(vWPos.y * 4.0 + 0.5) - 0.5) / (kf * 4.0), kb = abs(fract(vWPos.y + 0.5) - 0.5) / kf;
+          float kv = max((1.0 - smoothstep(0.5, 1.3, ka)) * 0.45 * (1.0 - smoothstep(0.03, 0.08, kf)), (1.0 - smoothstep(0.9, 1.7, kb)) * 0.8);
+          kv *= uKorkeus.w * (1.0 - smoothstep(uKorkeus.z * 0.6, uKorkeus.z, distance(vWPos.xz, uKorkeus.xy)));
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.95, 0.86, 0.62), kv);
+        }`);
   };
-  mat.customProgramCacheKey = () => 'terrain';
+  mat.customProgramCacheKey = () => 'terrain2';
   return mat;
 }

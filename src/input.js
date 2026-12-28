@@ -30,7 +30,7 @@ export class Input {
     addEventListener('blur', () => { for (const k of [...this.fyys]) this.ylos(k); this.keys.clear(); this.lmb = this.rmb = this.veto = false; });
     canvas.addEventListener('mousedown', (e) => {
       game.sfx.init();
-      if (e.button > 2) e.preventDefault();   // sivupainikkeet: ei selaimen edellinen ja seuraava sivu
+      if (e.button > 2 || e.button === 1) e.preventDefault();   // sivupainikkeet: ei selaimen edellinen ja seuraava sivu; rulla: ei automaattista vieritystä
       if (e.button === 2) this.veto = true;
       if (game.state !== 'play') return;
       if (!this.locked && !this.noLock) { if (e.button === 0) this.requestLock(); return; }

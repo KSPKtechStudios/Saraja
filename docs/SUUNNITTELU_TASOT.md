@@ -641,3 +641,8 @@ Nukkuessa on 7 sekuntia pimeää, jonka aikana nurkassa pyörii hannunvaakuna. S
 - Kaluste, joka seisoo kolmella jalalla maassa tai lattialla. Pystytetään sammuneena, ja tuli kannetaan siihen palavalla käsisoihdulla.
 - Palaa ilman polttoainetta. Tavallinen sade pienentää liekkiä, ja vain myrsky taivasalla sammuttaa sen, joten katon alla se palaa aina.
 - Sammunut käsisoihtu syttyy maasoihdusta. Maasoihtu ei suojaa hiisiltä eikä lämmitä niin kuin nuotio.
+
+## Lapio ja maaston muokkaus (ohje 562)
+- Lapion virka on maaston muokkaus: vasen nostaa, oikea laskee, rullan painallus tekee polkua. Omaa valikkoa ei ole, koska kolme nappia riittää.
+- Muokattu maa jää paljaaksi mullaksi. Korkeusviivat saa näkyviin ja pois.
+- Nosto ei maksa multaa eikä lasku anna sitä.

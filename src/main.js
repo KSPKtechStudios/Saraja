@@ -3,6 +3,7 @@ import { VAATTEET, onVaate, luePuku, pukuOn } from './vaatteet.js';
 import { Plates, osuma } from './plates.js';
 import * as THREE from 'three';
 import { World, TYPES, CRACKED } from './world.js';
+import { Lapiotyo } from './maasto.js';
 import { WATER_LEVEL, BIOME_NAMES, BIOME } from './terrain.js';
 import { Player } from './player.js';
 import { Palo } from './palo.js';
@@ -232,7 +233,7 @@ class Game {
       t: this.sky.t, day: this.sky.day, respawn: this.respawn, won: this.won,
       buffs: (p.buffs || []).map((b) => [b.k, Math.round(b.t)]), markers: this.map?.markers || [], builds: this.builds?.toJSON() || [], koneet: this.builds?.koneet.toJSON(), kaato: this.kaato?.toJSON(),
       valve: [this.valvottaja?.valve || 0, this.valvottaja?.ohi || 0],
-      biomit: this.biomit?.toJSON(), aarnisoitto: this.biomit?.kuultu ? 1 : 0, ilmestykset: this.ilmestykset?.toJSON(), drops: this.drops?.toJSON() || [], stash: [...(this.maahiset?.stash || []), ...(this.maahiset?.list || []).flatMap((m) => m.loot || [])],
+      maa: this.world.maasto.toJSON(), biomit: this.biomit?.toJSON(), aarnisoitto: this.biomit?.kuultu ? 1 : 0, ilmestykset: this.ilmestykset?.toJSON(), drops: this.drops?.toJSON() || [], stash: [...(this.maahiset?.stash || []), ...(this.maahiset?.list || []).flatMap((m) => m.loot || [])],
     };
     try { localStorage.setItem(SAVE_KEY, JSON.stringify(data)); } catch { /* tallennustila täynnä */ }
   }
@@ -259,7 +260,7 @@ class Game {
     this.weather = new Weather(this.scene);
     this.sky.weather = this.weather.cur;
     this.debris = new Particles(this.scene, 500, 0.17); // tuulessa lentävät lehdet ja roskat
-    this.world = new World(this.scene, seed, new Set(save?.removed || []), new Set(save?.cracked || []), save ? save.gen || 1 : GEN);
+    this.world = new World(this.scene, seed, new Set(save?.removed || []), new Set(save?.cracked || []), save ? save.gen || 1 : GEN, save?.maa);
     this.kaato = new Puunkaato(this);   // uusi jokaiselle maailmalle
     this.world.aika = save?.aika || 0; for (const [id, x, z, t, m] of save?.poimitut || []) this.world.poimitut.set(id, { x, z, t, it: null, marja: !!m });
     if (save && Array.isArray(save.vanhat)) this.world.vanhat = save.vanhat;
@@ -644,6 +645,7 @@ class Game {
   // Palauttaa 'osuma' (elävä kohde), 'huti' (horjahdus, player.js) tai ei mitään (puu, kivi, ruho: sarja ei jatku eikä horjahda)
   // other: ase, joka ei ole pikavalikossa valittuna (kilven työntö)
   resolveSwing(fist = false, other = null) {   // nyrkin osumat soivat omilla äänillään (audio.js lyonti)
+    if (!fist && !other && this.player.maakohde) { const k = this.player.maakohde; this.player.maakohde = null; this.lapio.tee(k); return; }
     this.sfx.nyrkki = fist;
     try { return this.swingHits(fist, other); } finally { this.sfx.nyrkki = false; }
   }
@@ -1232,6 +1234,7 @@ class Game {
     this.building = this.builds.update(dt, inp, hammer && !this.buildOpen && !p.swimming);
     document.body.classList.toggle('building', !!hammer);
     document.body.classList.toggle('bow', this.ui.selectedItem() === 'jousi' && !this.invOpen && !this.buildOpen && !this.mapOpen);
+    (this.lapio ||= new Lapiotyo(this, TYPES)).update(dt, inp, this.ui.selectedItem() === 'kivilapio' && !this.invOpen && !this.buildOpen && !this.mapOpen && this.uni.t < 0);
     const open = this.invOpen || this.buildOpen || this.mapOpen, ci = open || this.uni.t >= 0 ? NULL_INPUT : inp;
     p.update(dt, ci, this.camYaw, this); p.karvat(dt);
     (this.askeleet ||= new Askeleet(this.sfx)).update(dt, p, this.world);
@@ -1299,7 +1302,7 @@ class Game {
     else if (focus?.kind === 'fill') prompt = `${E_} Täytä tuohiastia vedellä`;
     else if (focus?.kind === 'chop') prompt = `${H_} ${focus.target.type === 'runko' ? 'Pilko runko' : focus.target.type === 'kaatokanto' ? 'Hakkaa kanto' : 'Kaada puu'}`;
     else if (focus?.kind === 'mine') prompt = `${H_} Louhi kiveä`;
-    if (!this.building) this.ui.prompt(prompt);
+    if (!this.building) this.ui.prompt(prompt || (this.lapio.paalla ? this.lapio.este : ''));
 
     // Sade kastelee pelaajan ja syö nuotioita; katto ja luola suojaavat
     const rain = this.weather.cur.rain, dry = (x, y, z) => !!this.builds?.roofed(x, y, z);
@@ -1374,6 +1377,8 @@ class Game {
     const buildTool = !this.invOpen && !this.buildOpen && !this.mapOpen && this.ui.selectedItem() === 'vasara';
     if (buildTool) {
       // valitun palan ohjeet näkyvät rakennus-HUDissa (builds.showHud)
+    } else if (this.lapio.paalla) {
+      K.push(...this.lapio.vihjeet(vihje), ['Reppu', vihje('reppu')]);
     } else {
       K.push([this.ui.selectedItem() === 'jousi' ? 'Jännitä ja ammu' : focus?.kind === 'chop' ? (focus.target.type === 'runko' ? 'Pilko' : 'Kaada') : focus?.kind === 'mine' ? 'Louhi' : 'Lyö', vihje('lyo')]);
       if (!p.swimming) K.push(['Suojaa', vihje('suojaa')]);

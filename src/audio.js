@@ -370,6 +370,11 @@ export class Sfx {
     s.buffer = this.arkkuB; s.connect(g); g.connect(this.uiV); s.start(t, alku, kesto);
   }
   stone() { if (this.nyrkki && this.lyonti('kivi')) return; this.noise(0.09, 2600, 2, 0.36); this.tone(900, 0.05, 'square', 0.035); }
+  // lapio: terä suhahtaa multaan, ja multa putoaa (nosto) tai polku tamppautuu
+  lapio(tapa) {
+    const v = 0.9 + Math.random() * 0.2; this.noise(0.16, 1500 * v, 0.7, 0.2, 'bandpass'); this.noise(0.12, 260 * v, 0.8, 0.5, 'lowpass', 0.02);
+    if (tapa === 'polku') this.noise(0.1, 190 * v, 0.8, 0.5, 'lowpass', 0.14); else for (let i = 0; i < 3; i++) this.noise(0.09, (700 - i * 130) * v, 0.7, 0.16 - i * 0.03, 'lowpass', 0.2 + i * 0.06 + Math.random() * 0.03);
+  }
   // tulenteko: vesi kuumalle kivelle sihisee höyrynä, ja kallio halkeaa ritisten ja paukahtaen
   hiss() { this.noise(1.6, 4200, 0.5, 0.55, 'highpass'); this.noise(0.5, 600, 0.6, 0.4, 'lowpass'); }
   crack() { for (let i = 0; i < 5; i++) this.noise(0.05 + i * 0.01, 1800 - i * 220, 2.5, 0.7 - i * 0.08, 'bandpass', 0.25 + i * 0.09 + Math.random() * 0.05); this.tone(70, 0.5, 'triangle', 0.35, 35, 0.3); }

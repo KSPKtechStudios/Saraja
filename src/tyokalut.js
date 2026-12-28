@@ -8,7 +8,7 @@ export const TYOKALUT = {
   kivikirves: { kesto: 120, hoito: 'kivi', valtti: ['Puree nuoreen puuhun', '+1', 'kaataa taimet ja nuoret puut nopeammin'], lisa: (it, def) => (it.small || def.soft || it.type === 'ohutkoivu' ? 1 : 0) },
   hiottukirves: { kesto: 300, hoito: 'kvartsi', valtti: ['Puree hirsipuuhun', '+1', 'kaataa hongat ja kelot nopeammin'], lisa: (it) => (HIRSI.includes(it.type) ? 1 : 0) },
   sarvikuokka: { kesto: 160, hoito: 'kivi', valtti: ['Puree kvartsiin', '', 'muilla se ei irtoa'] },
-  kivilapio: { valtti: ['Puree pehmeään maahan', '', 'kaivaminen tulee myöhemmin'] },
+  kivilapio: { valtti: ['Puree pehmeään maahan', '', 'nostaa ja laskee maata ja tekee polkua'] },
   kivikuokka: { valtti: ['Puree peltomaahan', '', 'viljely tulee myöhemmin'] },
   vasara: { valtti: ['Rakentaminen', '', 'rakentaa ja purkaa'] },
   soihtu: { valtti: ['Sytyttää', '', 'kohde syttyy osumasta'] },

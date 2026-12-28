@@ -2,6 +2,11 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
+## [Julkaisematon]
+### Lisätty
+- **Kivilapio muokkaa maastoa:** hiiren vasen nostaa maata, oikea laskee sitä ja rullan painallus tekee polkua. Muokattu kohta paljastuu mullalle.
+- **Korkeusviivat** näkyvät maassa 25 cm:n välein, kun lapio on kädessä. Ne saa pois V:llä.
+
 ## [0.121.0] — 2026-12-28
 ### Lisätty
 - **Uuden biomin löytäminen:** kun astut ensimmäistä kertaa uuteen biomiin, ruudulle tulee sen nimi, joka on veistetty biomin omasta aineesta ja hehkuu, ja kuuluu ääni.

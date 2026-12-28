@@ -83,7 +83,7 @@ export class Caves {
   // ---------- Haku ----------
   cellCaves(i, j) {
     const k = i * 65536 + j; let L = this.cells.get(k);
-    if (!L) { const c = this.T.cell(i, j); this.cells.set(k, L = c.biome === BIOME.VAARA ? caveSites(this.T, { x: c.x, z: c.z, i, j }, this.world.seed) : []); }
+    if (!L) { const c = this.T.cell(i, j); this.cells.set(k, L = c.biome === BIOME.VAARA ? caveSites(this.world.pohja, { x: c.x, z: c.z, i, j }, this.world.seed) : []); }
     return L;
   }
   near(x, z, r) {   // luolat, joiden suuaukko on alle r metrin päässä

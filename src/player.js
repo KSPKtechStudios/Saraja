@@ -876,7 +876,7 @@ export class Player {
     this.loysa = this.stamina < (this.loysa ? LOYSA_ST + 12 : LOYSA_ST);   // väsyneenä suoja roikkuu
     const wasBlock = this.blocking;
     const suojaan = !!((input.rmb && (input.locked || input.noLock)) || input.down('Block'));
-    this.blocking = suojaan && held !== 'vasara' && !this.swimming && this.alive && !busy
+    this.blocking = suojaan && held !== 'vasara' && !this.maatyo && !this.swimming && this.alive && !busy
       && !(this.knockT > 0) && !game.invOpen && !game.buildOpen && !game.mapOpen
       && this.irrotettavissa   // itse iskua ei voi keskeyttää, nostoa ja palautusta voi
       && !(this.stumble && this.stumble.t < this.stumble.dur * 0.45) && !this.dodge;
@@ -885,7 +885,7 @@ export class Player {
     if (this.blocking || this.dodge) this.blockEnd = this.time;
     // Väistö: suoja pohjassa + hyppy (kosketuksella VÄISTÖ), tai oma väistönäppäin. Suunta liikenapeista, muuten taaksepäin.
     // Liian aikainen painallus jää jonoon. Suoja pohjassa kesken iskun tai horjahduksen: välilyönti on väistö eikä hyppy.
-    const vkesken = suojaan && (this.swingT >= 0 || !!this.stumble) && held !== 'vasara';
+    const vkesken = suojaan && (this.swingT >= 0 || !!this.stumble) && held !== 'vasara' && !this.maatyo;
     if (((this.blocking || vkesken) && input.consume('Vaisto')) || input.consume('Dodge')) { if (this.blocking || vkesken) input.consume('Space'); this.dodgeQ = this.time + JONO; }
     if (this.time < (this.dodgeQ ?? -9)) this.startDodge(mx, mz, len, game);
     if (!len) input.juoksu = false;   // pysähtyminen päättää kytkimellä aloitetun juoksun
@@ -999,7 +999,7 @@ export class Player {
     // Aloitettu lyönti viedään loppuun, vaikka esine vaihtuisi kesken (ei nykäystä); uidessa ja kaatuessa se katkeaa.
     // Hiiren vasen pohjassa: iskut toistuvat perätysten (ei kombo), kunnes kestävyys loppuu. Kun kestävyys loppuu,
     // nappi pitää päästää ylös ennen seuraavaa sarjaa, ettei hahmo huitaise aina heti kun kestävyyttä palautuu.
-    const atkHeld = !!(input.lmb || (input.down && input.down('Attack')));
+    const atkHeld = this.maatyo ? !!this.maapyynto : !!(input.lmb || (input.down && input.down('Attack')));   // lapio: maasto.js
     if (!atkHeld) this.atkTired = false;
     if (input.consume('Attack')) this.atkQ = this.time + JONO;
     // Sarja on enintään kolme iskua, sitten hengähdys (ohje 426): työiskut ja kiveen tai puuhun hakkaaminen eivät laske sarjaa
@@ -1050,6 +1050,7 @@ export class Player {
         const work = heavy && !K?.vihu && !!game.workTarget?.(Math.atan2(fx, fz)); if (work) { this.maali = null; this.swingDir = this.camDir; }   // puu tai kivi edessä: hidas työisku olan takaa, muuten taisteluisku
         this.swingTorch = flowing(this.heldItem) || (heavy && !work); this.swingKind = bash ? 'kilpi' : isDig(this.heldItem) || spear ? this.heldItem : work && isPick(this.heldItem) ? 'louhinta' : null;   // louhinta.js
         if (this.swingKind) this.swingMir = false;
+        this.maakohde = this.maatyo && this.maapyynto || null; if (this.maakohde) { this.maali = null; this.swingDir = Math.atan2(this.maakohde.x - pos.x, this.maakohde.z - pos.z); }
         if (spear) { this.torchN = this.time - (this.torchLast ?? -9) < 1 ? 1 - ((this.torchN || 0) % 2) : 0; this.torchLast = this.time + (W.t || 1); }
         if (this.swingTorch) {   // oikealta, takaisin vasemmalta, ylhäältä; tauon jälkeen taas oikealta
           this.swingMir = false; this.torchId = (this.torchId || 0) + 1;

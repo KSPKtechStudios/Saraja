@@ -7,7 +7,7 @@ import { BIOME } from './terrain.js';
 import { Caves } from './caves.js';
 import { hash2 } from './noise.js';
 import { grassBladeTexture, fernTexture, cottonGrassTexture } from './textures.js';
-import { wind, windState, cameraFade, grassPhase, grassTrampleGLSL, trampleMap, TRAMPLE_UNIFORMS } from './materials.js';
+import { wind, windState, cameraFade, grassPhase, grassTrampleGLSL, trampleMap, TRAMPLE_UNIFORMS, MAA_U } from './materials.js';
 import { surface } from './world.js';
 
 const PATCH = 16, CELL = 0.8;
@@ -47,9 +47,9 @@ function cardMaterial(tex, key, sway, flat = 0.92) {
   mat.onBeforeCompile = (sh) => {
     sh.uniforms.uTime = wind;
     sh.uniforms.uWind = windState;
-    sh.uniforms.uPhase = grassPhase;
+    sh.uniforms.uPhase = grassPhase; sh.uniforms.uMatala = MAA_U.uMatala;
     sh.uniforms.uTrampleTex = trampleMap.tex; sh.uniforms.uTrampleOrigin = trampleMap.origin; sh.uniforms.uTrampleSize = trampleMap.size; sh.uniforms.uTrampleMove = trampleMap.move;
-    sh.vertexShader = 'uniform float uTime;\nuniform vec4 uWind;\nuniform float uPhase;\n' + TRAMPLE_UNIFORMS + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+    sh.vertexShader = 'uniform float uTime;\nuniform vec4 uWind;\nuniform float uPhase;\nuniform vec4 uMatala;\n' + TRAMPLE_UNIFORMS + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
       vec3 ip = instanceMatrix[3].xyz;
       vec3 wLocal = normalize(transpose(mat3(instanceMatrix)) * vec3(uWind.x, 0.0, uWind.y));
       float k = uv.y * uv.y * ${sway.toFixed(3)};
@@ -60,7 +60,8 @@ function cardMaterial(tex, key, sway, flat = 0.92) {
       float wave = 0.7 + 0.3 * sin(uTime * 3.0 - dot(ip.xz, vec2(uWind.x, uWind.y)) * 0.25);
       transformed += wLocal * uWind.z * 0.5 * k * wave;
       transformed.y -= uWind.z * 0.15 * k * wave;
-      ${flat > 0 ? grassTrampleGLSL(1.4 * flat) : ''}`);
+      ${flat > 0 ? grassTrampleGLSL(1.4 * flat) : ''}
+      transformed.y *= 1.0 - 0.72 * uMatala.w * (1.0 - smoothstep(uMatala.z * 0.55, uMatala.z, distance(ip.xz, uMatala.xy)));   // lapio kädessä matala ruoho, jotta korkeusviivat näkyvät`);
     sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_begin>', THREE.ShaderChunk.normal_fragment_begin.replace('normal *= faceDirection;', ''));
   };
   mat.customProgramCacheKey = () => key;
@@ -95,10 +96,10 @@ export class Grass {
     this.radius = 46;
     this.last = null;
     this.geo = makeCard();
-    const mat = cardMaterial(grassBladeTexture(), 'grass', 1);
+    const mat = cardMaterial(grassBladeTexture(), 'grass2', 1);
     this.fernGeo = makeFern();
-    this.fernMat = cardMaterial(fernTexture(), 'fern3', 0.35, 0);   // saniainen ei lyty jalkoihin
-    this.cottonMat = cardMaterial(cottonGrassTexture(), 'cotton', 0.8, 0.6);
+    this.fernMat = cardMaterial(fernTexture(), 'fern4', 0.35, 0);   // saniainen ei lyty jalkoihin
+    this.cottonMat = cardMaterial(cottonGrassTexture(), 'cotton2', 0.8, 0.6);
     this.mat = mat;
   }
 
@@ -157,6 +158,22 @@ export class Grass {
     if (lisaa.length) this.poista((x, y, z) => lattialla(lisaa, x, y, z));
     if (this.job) this.job.g = this.gen(this.job.cx, this.job.cz);   // kesken oleva laikku alusta
   }
+  // Lapio paljasti maata: ruoho pois mullan kohdalta, ja reunan korret siirtyvät maan uuteen korkeuteen
+  paljasta(x, z, r) {
+    const T = this.world.terrain, m = new THREE.Matrix4(), O = new THREE.Matrix4().makeScale(0, 0, 0);
+    for (const p of this.patches.values()) {
+      if (Math.abs((p.cx + 0.5) * PATCH - x) > PATCH / 2 + r + 1 || Math.abs((p.cz + 0.5) * PATCH - z) > PATCH / 2 + r + 1) continue;
+      for (const im of [p.mesh, p.fern, p.cotton]) {
+        if (!im) continue; let muuttui = false;
+        for (let i = 0; i < im.count; i++) {
+          im.getMatrixAt(i, m); const e = m.elements; if (!e[5] || (e[12] - x) ** 2 + (e[14] - z) ** 2 > r * r) continue; muuttui = true;
+          if (T.paljas(e[12], e[14]) > 0.3) im.setMatrixAt(i, O); else { e[13] = T.height(e[12], e[14]) - 0.05; im.setMatrixAt(i, m); }
+        }
+        if (muuttui) im.instanceMatrix.needsUpdate = true;
+      }
+    }
+    if (this.job) this.job.g = this.gen(this.job.cx, this.job.cz);
+  }
   poista(ehto) {
     const m = new THREE.Matrix4(), O = new THREE.Matrix4().makeScale(0, 0, 0);
     this.scene.traverse((o) => {
@@ -187,6 +204,7 @@ export class Grass {
       const h = T.height(x, z);
       if (fires.some((f) => (f.x - x) ** 2 + (f.z - z) ** 2 < BARE * BARE)) continue;   // nuotion ympärys on paljas
       if (lattiat.length && lattialla(lattiat, x, h, z)) continue;
+      if (T.paljas(x, z) > 0.3) continue;   // lapiolla paljastettu maa
       if (h < -0.32 || (mouths.length && Caves.clear(mouths, x, z, -0.2))) continue;
       let b = T.biome(x, z, h);
       if (h < 0.25 && b !== BIOME.SUO) continue;               // suolla sara kasvaa myös matalasta vedestä (rimmet)

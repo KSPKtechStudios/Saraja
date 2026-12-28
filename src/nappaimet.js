@@ -20,6 +20,8 @@ export const RYHMAT = [
     ['vaisto', 'Väistä', 'Vaisto', ['Space'], 'Kun väistöllä on sama näppäin kuin hypyllä, väistö tapahtuu vain suoja ylhäällä.'],
     ['kayta', 'Poimi ja käytä', 'KeyE', ['KeyE']],
     ['vasenkasi', 'Syö tai ota vasempaan käteen', 'KeyF', ['KeyF'], 'Syö valitun ruoan. Muuten kilpi tai soihtu siirtyy vasempaan käteen.'],
+    ['polku', 'Tee polkua', 'Polku', ['Mouse1'], 'Lapio kädessä. Lyönnin näppäin nostaa maata ja suojan näppäin laskee sitä.'],
+    ['korkeus', 'Korkeusviivat', 'Korkeus', ['KeyV'], 'Lapio kädessä: maan korkeus viivoina 25 cm:n välein.'],
     ['pudota', 'Pudota esine', 'KeyQ', ['KeyQ'], 'Repussa Shift ja tämä näppäin pudottavat koko pinon.'],
     ['laulu', 'Laula', 'KeyT', ['KeyT'], 'Laulu toimii, kun Väinämöisen seita on herätetty.'],
   ]],
@@ -61,7 +63,7 @@ export const TOIMINNOT = {};
 for (const [, l] of RYHMAT) for (const [id, nimi, koodi, oletus, selite] of l) TOIMINNOT[id] = { id, nimi, koodi, oletus, selite };
 const KOODIT = new Set(Object.values(TOIMINNOT).map((t) => t.koodi));
 // parit, joilla saa olla sama näppäin: ne eivät ole käytössä samassa tilanteessa
-const YHTEISET = [['hyppy', 'vaisto'], ['hiivi', 'vapaa'], ['laulu', 'tutki']];
+const YHTEISET = [['hyppy', 'vaisto'], ['hiivi', 'vapaa'], ['laulu', 'tutki'], ['korkeus', 'mitta']];
 const yhteinen = (a, b) => YHTEISET.some((p) => p.includes(a) && p.includes(b));
 // selaimen ja pelin omat näppäimet, joita ei voi ottaa käyttöön
 export const VARATUT = new Set(['Escape', 'F5', 'F11', 'F12', 'MetaLeft', 'MetaRight', 'ContextMenu', 'PrintScreen']);

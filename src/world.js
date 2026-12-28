@@ -12,6 +12,7 @@ import * as M from './models.js';
 import { waterNormalTexture, runeTexture, rockArtTexture } from './textures.js';
 import { makeVegetationMaterials, makeTerrainMaterial } from './materials.js';
 import { GODS } from './lore.js';
+import { Maasto, sovitaLohko } from './maasto.js';
 import { makeMustikka, makeVadelma, makeLakka, makeLumme } from './marjapensaat.js';
 
 export const CHUNK = 48;
@@ -124,7 +125,7 @@ const C = (hex) => new THREE.Color(hex), _vr = new THREE.Color();
 const COL = {
   sand: C(0xcdb98a), wetsand: C(0x8a7c5c), grass: C(0x6a9636), grass2: C(0x93ab46), dry: C(0xa8a050),
   forest: C(0x4c5a2c), lehto: C(0x6aa032), lehto2: C(0x88b040), needles: C(0x6e5a38), moss: C(0x6f8236), peat: C(0x5a4630),
-  granite: C(0xa08c84), reindeer: C(0xc8c8a8), rock: C(0x8a8884), deepMoss: C(0x48662a), lichen: C(0x9a9670), snow: C(0xf0f4f8), under: C(0x5e5442),
+  granite: C(0xa08c84), reindeer: C(0xc8c8a8), rock: C(0x8a8884), deepMoss: C(0x48662a), lichen: C(0x9a9670), snow: C(0xf0f4f8), under: C(0x5e5442), multa: C(0x8c7053), multa2: C(0xa38663),
   // suo: rahkasammalen vihreä, okra ja ruosteenpunainen, märkä tumma turve lampien reunoilla
   sphGreen: C(0x7a9234), sphOchre: C(0xa88e3e), sphRed: C(0x8e4428), wetPeat: C(0x3e3422), bogIsle: C(0x5a6a2e),
 };
@@ -189,6 +190,8 @@ export function surface(T, x, z, h, ny, out) {
     if (rw > 0) { out.lerp(COL.rock, rw); r = r + (1 - r) * rw; g *= 1 - rw; s *= 1 - rw; }
     if (rw > 0 && !snow) out.lerp(COL.granite, rw * 0.6);                                     // jyrkänteiden punertava graniitti
   }
+  const pal = T.paljas ? T.paljas(x, z) : 0;   // lapiolla paljastettu maa: multaa, suolla turvetta
+  if (pal > 0) { out.lerp(_vr.copy(COL.multa).lerp(COL.multa2, n1).lerp(COL.wetPeat, suo * 0.6), pal); g *= 1 - pal; r *= 1 - pal; s = s * (1 - pal) + pal; }
   out.multiplyScalar(0.92 + n2 * 0.14);
   return [g, r, s];
 }
@@ -199,14 +202,15 @@ const UUSI_PELAAJA = 32, UUSI_RAKENNUS = 10;   // m: ei pelaajan silmien eteen e
 const BODY = [0.6, 1.2];   // korkeudet jaloista, joilla vartalo törmää kallioon
 
 export class World {
-  constructor(scene, seed, removed = new Set(), cracked = new Set(), gen = 2) {
+  constructor(scene, seed, removed = new Set(), cracked = new Set(), gen = 2, maa = null) {
     this.scene = scene;
     this.cracked = cracked;   // tulella haljaistut kvartsisuonet (tallessa)
     this.veinHeat = new Map();   // suonen kuumuus (s tulen vieressä), ei tallenneta
     this.seed = seed;
     this.gen = gen;                         // maailmangeneraattorin versio: 1 = ennen v0.100.0 tehdyt tallennukset
     this.terrain = gen === 1 ? new Terrain1(seed) : new Terrain(seed);
-    this.terrain.reuna = new Reuna(this.terrain); this.vanhat = [];   // vanhat: paikat, joiden ympärillä puut pysyvät ennallaan (reunaPuut)
+    this.maasto = new Maasto(this.terrain); this.maasto.load(maa); this.pohja = this.maasto.pohja;   // pohja: maasto ilman lapion jälkiä, siitä maailma luodaan
+    this.terrain.reuna = this.pohja.reuna = new Reuna(this.pohja); this.vanhat = [];   // vanhat: paikat, joiden ympärillä puut pysyvät ennallaan (reunaPuut)
     this.removed = removed; this.poimitut = new Map(); this.aika = 0;   // poimitut: tunnus -> { x, z, t, it }, aika: pelattu aika (s)
     this.chunks = new Map();
     this.queue = []; this.resQueue = []; this.job = null;
@@ -262,7 +266,7 @@ export class World {
 
   // ---------- Seitakivet ----------
   makeSeitas() {
-    const T = this.terrain;
+    const T = this.pohja;
     const rng = makeRng(this.seed * 7 + 13);
     const stones = M.makeSeitaStones(), riimut = M.makeSeitaRunes(stones), g2 = this.gen !== 1;   // g2: biomit laajempina kokonaisuuksina, joten haku on laajempi
     this.seitas = [];
@@ -312,7 +316,7 @@ export class World {
 
   // Jättipuu 8 m ruudussa (deterministinen, laskettavissa mistä tahansa)
   giantAt(ggx, ggz) {
-    const T = this.terrain, seed = this.seed + 777;
+    const T = this.pohja, seed = this.seed + 777;
     const x = (ggx + 0.25 + hash2(ggx, ggz, seed + 1) * 0.5) * GIANT_CELL;
     const z = (ggz + 0.25 + hash2(ggx, ggz, seed + 2) * 0.5) * GIANT_CELL;
     const h = T.height(x, z);
@@ -364,6 +368,22 @@ export class World {
       const m = yield* this.genTerrain(ch.cx, ch.cz, res);
       if (this.chunks.get(this.key(ch.cx, ch.cz)) !== ch) { this.scene.remove(m); m.geometry.dispose(); return; }
       this.scene.remove(ch.mesh); ch.mesh.geometry.dispose(); ch.mesh = m;
+    }
+  }
+
+  // Lapio muutti maata alueella (maasto.js): lohkojen verkoista päivitetään vain alueen pisteet
+  maaMuuttui(x0, z0, x1, z1) {
+    if (this.job) (this.maaJono ||= []).push([x0, z0, x1, z1]);   // kesken oleva verkko on voinut jo lukea vanhat korkeudet
+    const T = this.terrain, c = new THREE.Color();
+    for (let cz = Math.floor(z0 / CHUNK); cz <= Math.floor(z1 / CHUNK); cz++) for (let cx = Math.floor(x0 / CHUNK); cx <= Math.floor(x1 / CHUNK); cx++) {
+      const ch = this.chunks.get(this.key(cx, cz)); if (!ch) continue;
+      const g = ch.mesh.geometry, r = ch.mesh.userData.res, W = CHUNK / r + 1, ox = cx * CHUNK, oz = cz * CHUNK, { position: P, normal: N, color: C2, splat: S } = g.attributes;
+      for (let j = Math.max(0, Math.ceil((z0 - oz) / r)); j <= Math.min(W - 1, (z1 - oz) / r); j++) for (let i = Math.max(0, Math.ceil((x0 - ox) / r)); i <= Math.min(W - 1, (x1 - ox) / r); i++) {
+        const k = j * W + i, x = ox + i * r, z = oz + j * r, h = T.height(x, z);
+        let nx = T.height(x - r, z) - T.height(x + r, z), ny = 2 * r, nz = T.height(x, z - r) - T.height(x, z + r); const l = Math.hypot(nx, ny, nz); nx /= l; ny /= l; nz /= l;
+        const w = surface(T, x, z, h, ny, c); P.setY(k, h); N.setXYZ(k, nx, ny, nz); C2.setXYZ(k, c.r, c.g, c.b); S.setXYZ(k, w[0], w[1], w[2]);
+      }
+      P.needsUpdate = N.needsUpdate = C2.needsUpdate = S.needsUpdate = true; g.boundingSphere.radius += 0.3;
     }
   }
 
@@ -435,7 +455,7 @@ export class World {
         else if (this.resQueue.length) this.job = this.genSwap(this.resQueue.shift());
         else break;
       }
-      if (this.job.next().done) this.job = null;
+      if (this.job.next().done) { this.job = null; if (this.maaJono?.length) for (const q of this.maaJono.splice(0)) this.maaMuuttui(...q); }
     } while (performance.now() < until);
     // Vesi seuraa pelaajaa tekstuurin jakson verran pyöristettynä, jolloin kuvio pysyy paikallaan
     const P = this.waterPeriod;
@@ -523,7 +543,7 @@ export class World {
   }
 
   *genChunk(cx, cz) {
-    const T = this.terrain;
+    const T = this.pohja;
     const mesh = yield* this.genTerrain(cx, cz, this.terrainRes(cx, cz));
 
     // Kasvillisuus
@@ -816,6 +836,7 @@ export class World {
       }
       for (let i = items.length - 1; i >= 0; i--) if (!items[i].alive) items.splice(i, 1);
     }
+    sovitaLohko(this.maasto, TYPES, lists, items);
     const inst = [];
     for (const type in lists) {
       yield;
@@ -884,7 +905,7 @@ export class World {
   // Lohkareiden päällä sammalta. Alarinteeseen vierinyt louhikko (louhittavia lohkareita), irtokiviä,
   // sammalmättäitä, välillä iso siirtolohkare ja reunoilla kitukasvuisia puita. Lohkareet ovat törmäyslaatikoita.
   *genCliffs(cx, cz, lists, items, meshOnly = false) {
-    const T = this.terrain, seed = this.seed, x0 = cx * CHUNK, z0 = cz * CHUNK;
+    const T = this.pohja, seed = this.seed, x0 = cx * CHUNK, z0 = cz * CHUNK;
     const inChunk = (x, z) => Math.floor(x / CHUNK) === cx && Math.floor(z / CHUNK) === cz;
     const GRANITE = [0xf2e6e0, 0xe8e0dc, 0xe2e0de, 0xf4e4d8, 0xdcdad8, 0xece0d6, 0xe6d8d0];
     // muotoperheet: pyöreät (siirtolohkaremaiset), kantikkaat särmiöt, laakeat laatat ja välimuodot.

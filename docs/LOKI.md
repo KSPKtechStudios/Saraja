@@ -2,6 +2,13 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
+## 2026-12-28 — Lapio muokkaa maastoa (julkaisematta, ohje 562)
+- `src/maasto.js`: korkeusero ja paljaus 0,5 m:n ruudukossa, tallennus kentässä `maa`. `terrain.height` palauttaa muokatun korkeuden kaikille. **Maailman luonti (lohkot, jyrkänteet, jättipuut, seidat, luolat) käyttää aina `world.pohja`a eli muokkaamatonta maata**, jotta puut, kivet ja niiden tunnukset eivät vaihdu.
+- Isku nostaa tai laskee 25 cm. Korkeus osuu viivojen puoliväliin, joten vierekkäisistä iskuista tulee tasainen pinta. Yli 1,1 jyrkkä reuna valuu loivemmaksi, eli kuopasta pääsee aina ylös. Enintään 3 m alkuperäisestä, ei vedenpinnan alle.
+- Ei kaiveta puun, kiven, kannon, rakennuksen, nuotion, seidan, kallion eikä luolan kohdalla; syy lukee ruudulla. Pienet poimittavat ja pudonneet tavarat liikkuvat maan mukana, ruoho ja varvut lähtevät paljaalta maalta.
+- Kun vihollinen on alle 8 m päässä, lapiolla lyödään ja suojataan tavalliseen tapaan.
+- `world.maaMuuttui` päivittää lohkojen verkoista vain muuttuneen alueen (noin 2 ms / isku). Viivat piirtää maaston varjostin (`MAA_U.uKorkeus`), ja ruoho on lapion ympärillä matala (`uMatala`).
+
 ## 2026-12-27 — Biomin löytäminen ja aarnimetsän musiikki (v0.121.0, ohjeet 553–560)
 - `src/biomit.js`: merkki tulee, kun uudessa biomissa on oltu 1,5 s. Ei niitystä eikä vesistä. Löydetyt tallentuvat (`biomit`); vanhassa tallennuksessa nykyinen biomi lasketaan tutuksi. Merkki on pelkkä nimikyltti (`src/biomimerkki.js`): jokaisella biomilla on oma aine ja väri: tuohi, havu, ikipuu, suovesi ja kallio (ohjeet 554 ja 557). Kirjain on kaikissa sama, Spectral SC (ohjeet 558 ja 559). Kyltit piirtää `tools/piirra_biomikyltit.cjs` kansioon `assets/biomit/`; kirjaimet ovat avoimesti lisensoituja (SIL OFL). Taustaa ei ole, vain musta sumennus kirjainten ympärillä (ohje 556) ja takana biomin sävyinen hehkuva soikio (ohje 560), ja kyltin mukana soi `uusi_alue.mp3` (ohje 555). Ensimmäinen versio, pyöreät maisemakuvat, hylättiin, ja toinen, värikkäät kirjaimet ja pikkupuut reunoilla, oli liian arkinen.
 - Musiikki: ensimmäinen soitto 7 s:n jälkeen ja kiertää, kunnes metsästä poistutaan yli 4 s:ksi. Sen jälkeen kappale soi kerran läpi 5–14 minuutin välein; vain aarnimetsässä vietetty aika lasketaan.

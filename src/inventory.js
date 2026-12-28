@@ -80,7 +80,7 @@ export const WEAPONS = {
   // hirvensarvikilpi: raskas ja hidas; piikit = vahinko lyöjälle, kun isku osuu kilpeen; sivu = kuinka sivulta kilpi vielä peittää
   sarvikilpi: { dmg: 14, paino: 46, reach: 2.3, chop: 1, mine: 1, t: 0.8, st: 17, tree: 0.02, huti: 0.55, push: 1.5, suoja: 0.1, suojaSt: 11, parry: 0.18, piikit: 10, sivu: -0.35 },
   // dig = maan työkalu: isku maahan ei ole huti
-  kivilapio: { dmg: 14, paino: 26, reach: 2.6, suoja: 0.72, chop: 1, mine: 1, t: 0.86, huti: 0.6, st: 12, tree: 0.02, dig: true },
+  kivilapio: { dmg: 14, paino: 26, reach: 2.6, suoja: 0.72, chop: 1, mine: 1, t: 0.86, huti: 0.6, st: 7, tree: 0.02, dig: true },
   kivikuokka: { dmg: 18, paino: 28, reach: 2.5, suoja: 0.75, chop: 1, mine: 1, t: 0.88, huti: 0.6, st: 14, tree: 0.03, dig: true },
   keihas: { dmg: 28, paino: 26, reach: 3.3, suoja: 0.68, chop: 1, mine: 1, t: 0.8, huti: 0.55, st: 17, tree: 0.02 },
   // soihtu ei ole ase: pieni vahinko ja nopea huitominen, mutta palava soihtu sytyttää osuman saaneen (palo.js)
