@@ -927,7 +927,7 @@ export class BuildSystem {
     this.t += dt; this.koneet.tick(dt); this.soihdut(dt);
     for (const a of this.anims) { a.t += dt; const u = Math.min(1, a.t / 0.2), k = 1 + 2.2 * Math.pow(u - 1, 3) + 1.2 * Math.pow(u - 1, 2); a.b.obj.scale.setScalar(0.86 + 0.14 * k); }
     this.anims = this.anims.filter((a) => a.t < 0.2 || (a.b.obj.scale.setScalar(1), false));
-    if (this.sovittu !== this.list || this.sovittuja !== this.list.length) { this.sovittu = this.list; this.sovittuja = this.list.length; this.sovita(); this.g.grass?.asetaLattiat(this.list.filter((b) => LATTIAT.has(b.id) && (b.ala ||= BP[b.id].cols.reduce((a, c) => [Math.min(a[0], c[0]), Math.max(a[1], c[3]), Math.min(a[2], c[2]), Math.max(a[3], c[5])], [9, -9, 9, -9])))); }
+    if (this.sovittu !== this.list || this.sovittuja !== this.list.length) { this.sovittu = this.list; this.sovittuja = this.list.length; this.sovita(); const La = this.list.filter((b) => LATTIAT.has(b.id) && (b.ala ||= BP[b.id].cols.reduce((a, c) => [Math.min(a[0], c[0]), Math.max(a[1], c[3]), Math.min(a[2], c[2]), Math.max(a[3], c[5])], [9, -9, 9, -9]))); this.g.grass?.asetaLattiat(La); this.g.world.pellot.lattiat(La); }
     for (const b of this.ovet) {
       b.kaanto = Math.max(0, Math.min(1, b.kaanto + (b.open ? dt : -dt) / 0.55)); if (b.kaanto || b.lehti) this.asetaOvi(b);
       b.tila = b.kaanto ? 1 : Math.max(0, b.tila - dt / 0.35); if (b.open ? b.kaanto === 1 : !b.tila) this.ovet.delete(b);   // tila: collide

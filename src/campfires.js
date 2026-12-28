@@ -90,7 +90,7 @@ export class Campfires {
     const fire = { x, y, z, group, hearth, seed, flame: f, fuel, popT: 1 + Math.random() * 3 };
     f.visible = fuel > 0;
     this.list.push(fire);
-    if (Math.abs(y - this.world.terrain.height(x, z)) < 1.5) this.grass?.clearAt(x, z);
+    if (Math.abs(y - this.world.terrain.height(x, z)) < 1.5) { this.grass?.clearAt(x, z); this.world.pellot?.poista((p) => Math.hypot(p.x - x, p.z - z) < 1); }
     return fire;
   }
 

@@ -104,6 +104,7 @@ export class Grass {
   }
 
   update(px, pz) {
+    if (this.kasvut?.length) this.nouse();
     const cx = Math.floor(px / PATCH), cz = Math.floor(pz / PATCH);
     const key = cx + ',' + cz;
     const R = Math.ceil(this.radius / PATCH);
@@ -173,6 +174,28 @@ export class Grass {
       }
     }
     if (this.job) this.job.g = this.gen(this.job.cx, this.job.cz);
+  }
+  // Kuokka palautti ruohon: laikut luodaan uudestaan, ja uudet tuppaat nousevat maasta muutamassa sekunnissa
+  kasvata(x, z, r) {
+    const m = new THREE.Matrix4(), K = (e) => Math.round(e[12] * 50) + ':' + Math.round(e[14] * 50);
+    for (const [k, p] of [...this.patches]) {
+      if (Math.abs((p.cx + 0.5) * PATCH - x) > PATCH / 2 + r || Math.abs((p.cz + 0.5) * PATCH - z) > PATCH / 2 + r) continue;
+      const oli = new Map(); for (const im of [p.mesh, p.fern, p.cotton]) if (im) for (let i = 0; i < im.count; i++) { im.getMatrixAt(i, m); if (m.elements[5]) oli.set(K(m.elements), m.elements[5]); }
+      const u = this.build(p.cx, p.cz), uudet = []; this.drop(p); this.patches.set(k, u);
+      for (const im of [u.mesh, u.fern, u.cotton]) if (im) for (let i = 0; i < im.count; i++) {
+        im.getMatrixAt(i, m); const e = m.elements, v = oli.get(K(e)); if (v >= e[5] * 0.98) continue;
+        uudet.push({ im, i, m: m.clone(), a: v ? v / e[5] : 0.02, d: Math.random() * 1.6, t: 2.2 + Math.random() * 1.6 });
+      }
+      if (uudet.length) { this.kasvut = (this.kasvut || []).filter((q) => q.p !== p); this.kasvut.push({ k, p: u, t0: performance.now(), uudet }); this.nouse(); }
+    }
+  }
+  nouse() {
+    const T = this.world.terrain, m = new THREE.Matrix4(), nyt = performance.now();
+    this.kasvut = this.kasvut.filter((K) => {
+      if (this.patches.get(K.k) !== K.p) return false; const t = (nyt - K.t0) / 1000;
+      K.uudet = K.uudet.filter((q) => { const e = q.m.elements; if (T.paljas(e[12], e[14]) > 0.3) return false; const s = Math.min(1, Math.max(0, (t - q.d) / q.t)), y = q.a + (1 - q.a) * s * s * (3 - 2 * s), l = 0.45 + 0.55 * y; m.copy(q.m); const f = m.elements; for (const n of [0, 1, 2, 8, 9, 10]) f[n] *= l; f[5] *= y; q.im.setMatrixAt(q.i, m); q.im.instanceMatrix.needsUpdate = true; return s < 1; });
+      return K.uudet.length > 0;
+    });
   }
   polta(x, z, r) {   // tulinuoli maassa: ruoho palaa pois sen ympäriltä ja kasvaa takaisin, kun ruutu luodaan uudestaan
     const m = new THREE.Matrix4(), O = new THREE.Matrix4().makeScale(0, 0, 0);

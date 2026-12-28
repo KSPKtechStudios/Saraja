@@ -2,6 +2,13 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
+## 2026-12-28 — Kuokka: viljelymaa ja ruoho takaisin (julkaisematta, ohjeet 567 ja 568)
+- `src/pelto.js` `Pellot`: ruudut { x, z, rot } listassa (tallennus `pellot`), verkko 16 m:n lohkoittain. Vaot ovat oikeaa mallia (8,5 cm) ja jatkuvat naapuriin, jos suunta on sama. Lapio, uusi lattia ja nuotio poistavat ruudun.
+- `Lapiotyo` hoitaa myös kuokan (`this.kuokka`): tavat `pelto` ja `ruoho`. Ruutu tarttuu viereiseen ruutuun, sitten rakennukseen, muuten vaot kulkevat katseen suuntaan. Ctrl pohjassa ei tartu.
+- Ruohotus: tieto paljaudesta muuttuu heti, väri haipuu 4 s (`Maasto.haipyy`, `terrain.paljasVari`) ja tuppaat nousevat (`Grass.kasvata`).
+- `raivaa`: lapio ja kuokka vievät myös risut, pikkukivet, sienet ja kannot. Lehtipensaat ja pajut jäävät lapiolta (ennen lähtivät). Kuokka nostaa pensaan pellon alta, mutta marjapensas pysäyttää sen. Uusia risuja ei synny mullalle.
+- Kuokan kestävyyskulutus 14 -> 8.
+
 ## 2026-12-28 — Tulinuoli ja lapion asetukset (v0.122.0, ohje 563)
 - Lapion asetukset ovat samassa pienessä ikkunassa kuin vasaran (J, numerot vaihtavat). `Maasto.tartu`: ruudukko lähtee lähimmästä palasta (9 m) ja on sen suunnassa, muuten maailman akseleissa. Ctrl pohjassa ei tartu mihinkään.
 - `NUOLET` (inventory.js): puunuoli 30 vahinkoa ja 36 m/s, tulinuoli 22 ja 32 m/s, minkä lisäksi palaminen (palo.js) tekee 4 vahinkoa sekunnissa 6 s ajan. Valittu nuoli tallentuu (`nuoli`).

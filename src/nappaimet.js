@@ -34,8 +34,8 @@ export const RYHMAT = [
     ['irrota', 'Laske pala kädestä', 'Irrota', ['KeyL'], 'Poistaa valinnan, ja vasara jää käteen purkamista ja korjaamista varten.'],
     ['korjaa', 'Korjaa laho pala', 'Korjaa', ['KeyH']],
     ['kohta', 'Seuraava liitoskohta', 'Kohta', ['KeyZ'], 'Kun pala sopii useaan kohtaan, tämä vaihtaa seuraavaan.'],
-    ['vapaa', 'Sijoita vapaasti', 'Vapaa', ['ControlLeft'], 'Pala tai lapio seuraa tähtäystä tarttumatta mihinkään niin kauan kuin näppäin on pohjassa.'],
-    ['rakas', 'Rakennusasetukset', 'Rakas', ['KeyJ'], 'Kiinnittyminen, kiertoaskel ja kantavuusvärit rakentaessa. Lapio kädessä tarttuminen sekä jäljen muoto ja koko.'],
+    ['vapaa', 'Sijoita vapaasti', 'Vapaa', ['ControlLeft'], 'Pala, lapio tai kuokka seuraa tähtäystä tarttumatta mihinkään niin kauan kuin näppäin on pohjassa.'],
+    ['rakas', 'Rakennusasetukset', 'Rakas', ['KeyJ'], 'Kiinnittyminen, kiertoaskel ja kantavuusvärit rakentaessa. Lapio tai kuokka kädessä tarttuminen ja jäljen koko.'],
   ]],
   ['Näkymät', [
     ['reppu', 'Reppu', 'Tab', ['Tab']],

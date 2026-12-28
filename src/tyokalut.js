@@ -9,7 +9,7 @@ export const TYOKALUT = {
   hiottukirves: { kesto: 300, hoito: 'kvartsi', valtti: ['Puree hirsipuuhun', '+1', 'kaataa hongat ja kelot nopeammin'], lisa: (it) => (HIRSI.includes(it.type) ? 1 : 0) },
   sarvikuokka: { kesto: 160, hoito: 'kivi', valtti: ['Puree kvartsiin', '', 'muilla se ei irtoa'] },
   kivilapio: { valtti: ['Puree pehmeään maahan', '', 'nostaa ja laskee maata ja tekee polkua'] },
-  kivikuokka: { valtti: ['Puree peltomaahan', '', 'viljely tulee myöhemmin'] },
+  kivikuokka: { valtti: ['Puree peltomaahan', '', 'tekee viljelymaata ja kasvattaa ruohon takaisin'] },
   vasara: { valtti: ['Rakentaminen', '', 'rakentaa ja purkaa'] },
   soihtu: { valtti: ['Sytyttää', '', 'kohde syttyy osumasta'] },
   sammunutsoihtu: { valtti: ['Syttyy uudelleen', '', 'nuotiolla'] },

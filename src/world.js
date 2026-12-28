@@ -13,6 +13,7 @@ import { waterNormalTexture, runeTexture, rockArtTexture } from './textures.js';
 import { makeVegetationMaterials, makeTerrainMaterial } from './materials.js';
 import { GODS } from './lore.js';
 import { Maasto, sovitaLohko } from './maasto.js';
+import { Pellot } from './pelto.js';
 import { makeMustikka, makeVadelma, makeLakka, makeLumme } from './marjapensaat.js';
 
 export const CHUNK = 48;
@@ -190,7 +191,7 @@ export function surface(T, x, z, h, ny, out) {
     if (rw > 0) { out.lerp(COL.rock, rw); r = r + (1 - r) * rw; g *= 1 - rw; s *= 1 - rw; }
     if (rw > 0 && !snow) out.lerp(COL.granite, rw * 0.6);                                     // jyrkänteiden punertava graniitti
   }
-  const pal = T.paljas ? T.paljas(x, z) : 0;   // lapiolla paljastettu maa: multaa, suolla turvetta
+  const pal = T.paljas ? T.paljasVari(x, z) : 0;   // lapiolla paljastettu maa: multaa, suolla turvetta
   if (pal > 0) { out.lerp(_vr.copy(COL.multa).lerp(COL.multa2, n1).lerp(COL.wetPeat, suo * 0.6), pal); g *= 1 - pal; r *= 1 - pal; s = s * (1 - pal) + pal; }
   out.multiplyScalar(0.92 + n2 * 0.14);
   return [g, r, s];
@@ -202,14 +203,14 @@ const UUSI_PELAAJA = 32, UUSI_RAKENNUS = 10;   // m: ei pelaajan silmien eteen e
 const BODY = [0.6, 1.2];   // korkeudet jaloista, joilla vartalo törmää kallioon
 
 export class World {
-  constructor(scene, seed, removed = new Set(), cracked = new Set(), gen = 2, maa = null) {
+  constructor(scene, seed, removed = new Set(), cracked = new Set(), gen = 2, maa = null, pellot = null) {
     this.scene = scene;
     this.cracked = cracked;   // tulella haljaistut kvartsisuonet (tallessa)
     this.veinHeat = new Map();   // suonen kuumuus (s tulen vieressä), ei tallenneta
     this.seed = seed;
     this.gen = gen;                         // maailmangeneraattorin versio: 1 = ennen v0.100.0 tehdyt tallennukset
     this.terrain = gen === 1 ? new Terrain1(seed) : new Terrain(seed);
-    this.maasto = new Maasto(this.terrain); this.maasto.load(maa); this.pohja = this.maasto.pohja;   // pohja: maasto ilman lapion jälkiä, siitä maailma luodaan
+    this.maasto = new Maasto(this.terrain); this.maasto.load(maa); this.pohja = this.maasto.pohja; this.pellot = new Pellot(scene, this.terrain, pellot);   // pohja: maasto ilman lapion jälkiä, siitä maailma luodaan
     this.terrain.reuna = this.pohja.reuna = new Reuna(this.pohja); this.vanhat = [];   // vanhat: paikat, joiden ympärillä puut pysyvät ennallaan (reunaPuut)
     this.removed = removed; this.poimitut = new Map(); this.aika = 0;   // poimitut: tunnus -> { x, z, t, it }, aika: pelattu aika (s)
     this.chunks = new Map();
@@ -420,6 +421,7 @@ export class World {
   }
 
   update(px, pz, dt) {
+    this.pellot.update(px, pz);
     if (dt) { this.aika += dt; if ((this.uusiT = (this.uusiT ?? 4) - dt) <= 0) { this.uusiT = 4; this.uusiudu(px, pz); } }
     const pcx = Math.floor(px / CHUNK), pcz = Math.floor(pz / CHUNK);
     const center = this.key(pcx, pcz);
@@ -1398,7 +1400,7 @@ export class World {
         const it = q.it; if (it?.marja) { it.tyhja = false; it.marja.mesh.setMatrixAt(it.marja.i, it.marja.m); it.marja.mesh.instanceMatrix.needsUpdate = true; }
         continue;
       }
-      if (Math.hypot(q.x - px, q.z - pz) < UUSI_PELAAJA || this.rakennettu?.(q.x, q.z, UUSI_RAKENNUS)) continue;
+      if (Math.hypot(q.x - px, q.z - pz) < UUSI_PELAAJA || this.rakennettu?.(q.x, q.z, UUSI_RAKENNUS) || this.maasto.lue(q.x, q.z, 1) > 0.3) continue;
       this.poimitut.delete(id); this.removed.delete(id);
       const it = q.it, ch = it && this.chunks.get(this.key(Math.floor(it.x / CHUNK), Math.floor(it.z / CHUNK)));
       if (ch?.items.includes(it) && it.paikka) { it.alive = true; it.mesh.setMatrixAt(it.index, it.paikka); it.mesh.instanceMatrix.needsUpdate = true; }   // lohko on yhä ladattuna

@@ -651,3 +651,7 @@ Nukkuessa on 7 sekuntia pimeää, jonka aikana nurkassa pyörii hannunvaakuna. S
 ## Tulinuoli (ohje 563)
 - Virka: valo ja tuli kauas. Osuma itsessään on puunuolta heikompi, ja nuoli maksaa tuohta ja pihkaa.
 - Nuolta vaihdetaan jousi kädessä, eikä sitä tarvitse pitää pikavalikossa.
+
+## Kuokka ja viljely (ohjeet 565–568)
+- Työnjako: kirves kaataa puut, lapio muotoilee ja raivaa maan, kuokka tekee viljelymaan ja palauttaa ruohon.
+- Kuokassa on nyt vain nämä kaksi toimintoa. Istutus tulee myöhemmin: ehdotus on, että siemen otetaan käteen ja istutetaan osoitettuun kohtaan ilman ikkunaa (ei vielä päätetty).

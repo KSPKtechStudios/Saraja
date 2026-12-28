@@ -234,7 +234,7 @@ class Game {
       t: this.sky.t, day: this.sky.day, respawn: this.respawn, won: this.won,
       buffs: (p.buffs || []).map((b) => [b.k, Math.round(b.t)]), markers: this.map?.markers || [], builds: this.builds?.toJSON() || [], koneet: this.builds?.koneet.toJSON(), kaato: this.kaato?.toJSON(),
       valve: [this.valvottaja?.valve || 0, this.valvottaja?.ohi || 0],
-      maa: this.world.maasto.toJSON(), nuoli: this.nuoli, biomit: this.biomit?.toJSON(), aarnisoitto: this.biomit?.kuultu ? 1 : 0, ilmestykset: this.ilmestykset?.toJSON(), drops: this.drops?.toJSON() || [], stash: [...(this.maahiset?.stash || []), ...(this.maahiset?.list || []).flatMap((m) => m.loot || [])],
+      maa: this.world.maasto.toJSON(), pellot: this.world.pellot.toJSON(), nuoli: this.nuoli, biomit: this.biomit?.toJSON(), aarnisoitto: this.biomit?.kuultu ? 1 : 0, ilmestykset: this.ilmestykset?.toJSON(), drops: this.drops?.toJSON() || [], stash: [...(this.maahiset?.stash || []), ...(this.maahiset?.list || []).flatMap((m) => m.loot || [])],
     };
     try { localStorage.setItem(SAVE_KEY, JSON.stringify(data)); } catch { /* tallennustila täynnä */ }
   }
@@ -261,7 +261,7 @@ class Game {
     this.weather = new Weather(this.scene);
     this.sky.weather = this.weather.cur;
     this.debris = new Particles(this.scene, 500, 0.17); // tuulessa lentävät lehdet ja roskat
-    this.world = new World(this.scene, seed, new Set(save?.removed || []), new Set(save?.cracked || []), save ? save.gen || 1 : GEN, save?.maa);
+    this.world = new World(this.scene, seed, new Set(save?.removed || []), new Set(save?.cracked || []), save ? save.gen || 1 : GEN, save?.maa, save?.pellot);
     this.kaato = new Puunkaato(this);   // uusi jokaiselle maailmalle
     this.world.aika = save?.aika || 0; for (const [id, x, z, t, m] of save?.poimitut || []) this.world.poimitut.set(id, { x, z, t, it: null, marja: !!m });
     if (save && Array.isArray(save.vanhat)) this.world.vanhat = save.vanhat;
@@ -1240,7 +1240,7 @@ class Game {
     this.building = this.builds.update(dt, inp, hammer && !this.buildOpen && !p.swimming);
     document.body.classList.toggle('building', !!hammer);
     document.body.classList.toggle('bow', this.ui.selectedItem() === 'jousi' && !this.invOpen && !this.buildOpen && !this.mapOpen);
-    (this.lapio ||= new Lapiotyo(this, TYPES)).update(dt, inp, this.ui.selectedItem() === 'kivilapio' && !this.invOpen && !this.buildOpen && !this.mapOpen && this.uni.t < 0);
+    (this.lapio ||= new Lapiotyo(this, TYPES)).update(dt, inp, !this.invOpen && !this.buildOpen && !this.mapOpen && this.uni.t < 0 ? this.ui.selectedItem() : null);
     const open = this.invOpen || this.buildOpen || this.mapOpen, ci = open || this.uni.t >= 0 ? NULL_INPUT : inp;
     p.update(dt, ci, this.camYaw, this); p.karvat(dt);
     (this.askeleet ||= new Askeleet(this.sfx)).update(dt, p, this.world);

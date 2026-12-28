@@ -987,3 +987,4 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
 565. "Pitäskö kuokalle tehä jokin funktio, joka olis se että sillä saa käännettyä maan viljamaaksi ja sitte mite se tehää että istutettaisko esim kasveja ja puita kuokalla UI ikkunasta vai otettaisko siemenet erikseen käteen ne itemit ja ne pläntättäisi mihin halutaan"
 566. "En tekisi vielä muuta kuin kuokan toiminnot. Viljamaaksi kääntäminen olis yksi, mikä olisi toinen funktio?"
 567. "Mutta ei järkeä koska lapiolla tasoittaminen vie jo pois kaiken paitsi puut & pensaat, vai viekö? Niin sen pitäisi musta toimia."
+568. "Joo korjaa lapio ja tee kuokalle niin että sillä saa tehtyä viljelymaata ja sillä saa kasvatettua ruohon takaisin esin polulle tai muuten vaan myllätylle alueelle"
