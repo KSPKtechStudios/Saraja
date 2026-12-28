@@ -2,7 +2,7 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
-## [Julkaisematon]
+## [0.124.0] — 2026-12-28
 ### Lisätty
 - **Aarnimetsän korpit:** korppeja ja variksia raakkuu metsässä usein, ja ääni kaikuu runkojen välistä. Linnut istuvat oksilla, lentävät pään yli ja kaartelevat latvojen päällä.
 - **Kaksi saavutusta:** Ensimmäinen pelto (16 ruutua viljelymaata) ja Saaren tuntija (kaikki biomit löydetty).

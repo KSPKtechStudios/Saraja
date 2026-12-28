@@ -2,7 +2,7 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
-## 2026-12-28 — Portaat, korpit ja kehittäjän kartta (julkaisematta, ohjeet 571–577)
+## 2026-12-28 — Portaat, korpit ja kehittäjän kartta (v0.124.0, ohjeet 571–577)
 - Portaiden nykäyksen syy: ylin törmäyslaatikko on 17 cm askelmaansa syvempi, joten seuraavalta palalta katsottuna alempi jalka nousi hetkessä askelman verran. `Porraskavely.pinta` laskee nyt viereisen portaan korkeuden askelmasta. Askeltahti jatkuu palasta toiseen (`siirto`). Jalan suurin nopeus vartaloon nähden putosi 39:stä alle 8 m/s:iin.
 - Ylös harpataan yhä joka toiselle askelmalle, alas tullaan askelma kerrallaan (`KIERTO`). Vauhti hidastui samalla.
 - `estaaPelto`: märkyys- ja hiekkarajat pois, vain vesi estää.

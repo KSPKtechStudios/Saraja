@@ -999,3 +999,4 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
 577. "ja paljasta koko kartta asetus devtooleihin!"
 578. "Mitäs sitten"
 579. "Pistä yks tai pari uutta achievemrnttua vaikka"
+580. "julkaise 0.124.0 ja vaihda linkki"
