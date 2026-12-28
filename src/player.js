@@ -46,9 +46,10 @@ import { osuma } from './plates.js';
 import { makeShovel, makeHoe } from './digtools.js';
 import { spearMotion, spearLegs } from './spearfight.js';
 import { isKaksin, kaksinMotion } from './kaksin.js';
-import { mineMotion, hoeMotion, mineLegs } from './louhinta.js';
+import { mineMotion, mineLegs } from './louhinta.js';
+import { tyokesto, poljenta, lapaTaysi, kaivuAsento, kaivuJalat, kaivuOte } from './kaivu.js';
 import { attachBow, updateBow, bowPose, bowArms, bowBlock, bowLegs, DRAW_T, LOOSE_T } from './bowfight.js';
-import { curve, isDig, isKilpi, TWO_HANDED, bashMotion, bashLegs, kilpiLegs, shieldPose, digMotion, digLegs, torchPoseL } from './kilpi.js';
+import { curve, isDig, isKilpi, TWO_HANDED, bashMotion, bashLegs, kilpiLegs, shieldPose, torchPoseL } from './kilpi.js';
 import { isAxe, isPick, KIND, isTwo, isTorch, isSword, oneHand, isClub, flowing, CLUB_CHAIN, clubLegs, knifeReady, knifeBlock, torchMotion, torchLegs, torchBlock, torchLeft, mixArm, TORCH_CHAIN } from './torchfight.js';
 // v0.89: keihäs, soihtu ja vasara näkyvät nyt kädessä (itemmodels.js: varsi +Y, ote origossa kuten kirveessä)
 const held = (k) => () => { const g = ITEM_MODELS[k](); g.traverse((o) => { if (o.isMesh) o.castShadow = true; }); g.name = k; return g; };
@@ -1047,16 +1048,17 @@ export class Player {
         const K = this.tahtaa(game, Math.atan2(fx, fz), W.reach || 2.4);   // vihollinen tähtäimessä: aina taisteluisku
         this.turnHold = 0; this.turnV = 0;
         this.swingMir = Math.random() < 0.5;   // vaihtelua: isku oikean tai vasemman olan yli
+        const maa = this.maatyo && this.maapyynto || null, dig = isDig(this.heldItem);
         const work = heavy && !K?.vihu && !!game.workTarget?.(Math.atan2(fx, fz)); if (work) { this.maali = null; this.swingDir = this.camDir; }   // puu tai kivi edessä: hidas työisku olan takaa, muuten taisteluisku
-        this.swingTorch = flowing(this.heldItem) || (heavy && !work); this.swingKind = bash ? 'kilpi' : isDig(this.heldItem) || spear ? this.heldItem : work && isPick(this.heldItem) ? 'louhinta' : null;   // louhinta.js
+        this.swingTorch = flowing(this.heldItem) || (heavy && !work) || (dig && !maa); this.swingKind = bash ? 'kilpi' : (dig && maa) || spear ? this.heldItem : work && isPick(this.heldItem) ? 'louhinta' : null;   // louhinta.js
         if (this.swingKind) this.swingMir = false;
-        this.maakohde = this.maatyo && this.maapyynto || null; if (this.maakohde) { this.maali = null; this.swingDir = Math.atan2(this.maakohde.x - pos.x, this.maakohde.z - pos.z); }
+        this.maakohde = maa; if (maa) { this.maatapa = maa.tapa; this.maali = null; this.swingDir = Math.atan2(this.maakohde.x - pos.x, this.maakohde.z - pos.z); }
         if (spear) { this.torchN = this.time - (this.torchLast ?? -9) < 1 ? 1 - ((this.torchN || 0) % 2) : 0; this.torchLast = this.time + (W.t || 1); }
         if (this.swingTorch) {   // oikealta, takaisin vasemmalta, ylhäältä; tauon jälkeen taas oikealta
           this.swingMir = false; this.torchId = (this.torchId || 0) + 1;
           this.torchN = this.swingKind ? 0 : chain || this.time - (this.torchLast ?? -9) < 1 ? ((this.torchN || 0) + 1) % (isPick(this.heldItem) ? 2 : 3) : 0; this.torchLast = this.time + (W.t || 1);
         }
-        this.swingLen = W.t || 1; this.swingRate = swingPace(0, this.swingLen);   // jokaisella aseella oma iskunopeus
+        this.swingLen = maa ? tyokesto(maa.tapa) : W.t || 1; this.swingRate = swingPace(0, this.swingLen);   // jokaisella aseella oma iskunopeus
         this.louhi = work && W.louhi ? W.louhi : 0;
         this.stamina -= cost; this.stDelay = 0.55;   // lyöntisuuntaan käännytään nostovaiheen aikana (ei hetkessä)
         game.sfx.swish();
@@ -1089,14 +1091,15 @@ export class Player {
         // louhinta: raskas nosto ja palautus ovat hitaita, itse isku on täysivauhtinen (vauhti vaihtuu, kun hakku on ylhäällä tai kivessä paikallaan)
         this.swingRate = (this.swingTorch ? vetoPace : swingPace)(this.swingT, this.swingLen);
         if (this.kiinni > 0) { this.kiinni -= dt; this.swingRate *= 0.35; }   // ase tarttuu hetkeksi kohteeseen
+        if (isDig(this.swingKind)) this.swingRate = SWING_T / this.swingLen;   // maatyössä tasainen vauhti, rytmi on liikkeessä itsessään (kaivu.js)
         if (this.louhi) this.swingRate = this.swingT > 0.66 && this.swingT < 1.2 ? 1.2 : 0.96 / (this.louhi - 0.45);
         this.swingT += dt * this.swingRate;
       }
       if (!this.hitDone && this.swingT > SWING_HIT) { this.hitDone = true; const kb = this.swingKind === 'kilpi' ? this.shieldK : null; this.struck(game.resolveSwing(false, kb), WEAPONS[kb || this.heldItem] || {}, kb ? 0 : this.swingTorch ? [1, -1, 0][this.torchN] : this.swingKind ? 0 : this.swingMir ? -1 : 1); }
       // Hakkaaminen jatkuu (ohje 349): ote pysyy varressa ja terä nousee osumasta suoraan seuraavaan iskuun
-      if (!this.swingTorch && (!this.swingKind || this.swingKind === 'louhinta' || isDig(this.swingKind))) {
+      if (!this.swingTorch && (!this.swingKind || this.swingKind === 'louhinta')) {
         this.hakItem = this.heldItem; this.hakKind = this.swingKind; this.hakP = 1;
-        const more = this.swingT > 1 && atkWant && this.stamina >= (WEAPONS[this.heldItem]?.st || SWING_ST) * this.weak() && (isDig(this.swingKind) || !!game.workTarget?.(this.swingDir));
+        const more = this.swingT > 1 && atkWant && this.stamina >= (WEAPONS[this.heldItem]?.st || SWING_ST) * this.weak() && !!game.workTarget?.(this.swingDir);
         if (this.swingT > 1) this.hakC = Math.min(1, Math.max(0, this.hakC + (more ? dt : -dt) / 0.1));
       } else this.hakP = 0;
       if (this.swingT > SWING_T || this.swimming || this.knockT > 0) this.swingT = -1;
@@ -1224,6 +1227,10 @@ export class Player {
     }
     this.nyl = nyl;
     this.calmRate = game.invOpen ? 0.4 : 1;   // repussa hahmo on lähikuvassa: joutilaat pikkuliikkeet rauhallisemmin
+    if (isDig(this.heldItem) && this.model?.rp) {   // maan pinta terän kohdalla: iskun jäljiltä se nousee tai laskee, joten seurataan pehmeästi
+      const rp = this.model.rp, y = game.world.terrain.height(pos.x + Math.sin(this.facing) * 0.95, pos.z + Math.cos(this.facing) * 0.95) - pos.y;
+      rp.maaY = (rp.maaY || 0) + (Math.max(-0.3, Math.min(0.35, y)) - (rp.maaY || 0)) * Math.min(1, dt * 7);
+    }
     this.animate(dt, this.dodge ? 0 : hs, sprinting);
   }
 
@@ -1309,9 +1316,14 @@ export class Player {
     rp.skP = Math.min(1, Math.max(0, (rp.skP || 0) + (this.nyl?.job?.phase === 'work' ? dt / 0.85 : -dt / 0.7)));
     rp.skW = rp.skP * rp.skP * (3 - 2 * rp.skP);
     const skn = rp.skW > 0.001 && this.nyl?.last ? this.nyl.dims(this) : null;
+    // maatyö lapiolla ja kuokalla (kaivu.js): paino 0-1 nousee iskussa ja laskee hetken päästä sen jälkeen, joten toistuvat iskut jatkuvat katkotta
+    const kaivaa = this.swingT >= 0 && isDig(this.swingKind); if (kaivaa) rp.kaivuT = this.time;
+    rp.kaivuP = isDig(this.heldItem) && !this.swimming ? Math.min(1, Math.max(0, (rp.kaivuP || 0) + (kaivaa || this.time - (rp.kaivuT ?? -9) < 0.15 ? dt / 0.26 : -dt / 0.5))) : 0;
+    const kaiv = { tapa: this.maatapa, t: kaivaa ? this.swingT : -1, paino: sstep01(rp.kaivuP) };
+    const kLean = kaiv.paino > 0 ? kaivuAsento(rp, this.heldItem, kaiv)[12] * 0.5 * kaiv.paino * (this.onGround ? 1 : 0) : 0; const kL0 = rp.kaivuL || 0; rp.kaivuL = kL0 + (kLean - kL0) * Math.min(1, dt * 14);   // kumarrus lantiosta, jalat pysyvät pystyssä
     const lean = 0.12 * run + (skn ? skn.lean * rp.skW : 0) + sLean * (rp.sneakW || 0) + (rp.accL || 0) * 0.45 + THREE.MathUtils.clamp(-this.vel.y * 0.012, -0.07, 0.07) * (this.swimming || this.fallMode ? 0 : rp.airW || 0);
-    const dryPitch = m.inner.rotation.x + (lean - m.inner.rotation.x) * Math.min(1, dt * 8);
-    m.inner.rotation.x = SB ? THREE.MathUtils.lerp(dryPitch, SB.pitch, rp.swimW) : dryPitch;
+    const ip = m.inner.rotation.x - kL0, dryPitch = ip + (lean - ip) * Math.min(1, dt * 8);
+    m.inner.rotation.x = (SB ? THREE.MathUtils.lerp(dryPitch, SB.pitch, rp.swimW) : dryPitch) + rp.kaivuL;
     rp.sneakW = (rp.sneakW || 0) + ((this.sneak && !this.swimming ? 1 : 0) - (rp.sneakW || 0)) * Math.min(1, dt * 7);
 
     // Kävelyklipin tahti: kierros (neljä askelta) vastaa 5,6 m:ä (3,2 m/s -> noin 2,3 askelta/s, rauhallinen ja raskas). Pysähtyessä klippi hidastuu (ei kelausta taaksepäin),
@@ -1452,10 +1464,11 @@ export class Player {
     let fgw = (rp.guardW || 0) * (1 - (rp.blockW || 0)), drv = 0, ps = -1, amp = 0.07;
     if (this.punch) { drv = Math.max(0, punchDrive(this.punch.t)); ps = this.punch.side; fgw = Math.max(fgw, Math.min(1, this.punch.t / 0.08)); }
     const hC = this.hakC || 0, h0 = this.hak0 || 0, hW = this.swingT < 0 && this.hakP > 0 ? this.hakP * this.hakP * (3 - 2 * this.hakP) * hC : 0;   // hakkaamisen jatko, alkupaino ja jälkipaino
-    const sPh = this.swingT >= 0 ? swingPhase(this.swingT, hC, h0) : null, sLeg = sPh && (this.swingKind === 'kilpi' ? bashLegs(this.swingT) : this.swingKind === 'keihas' ? spearLegs(this.swingT) : this.swingKind === 'louhinta' ? mineLegs(this.swingT, hC, h0) : this.swingKind ? digLegs(this.swingT, this.swingKind, hC, h0) : this.swingTorch ? isClub(this.heldItem) || isAxe(this.heldItem) || isPick(this.heldItem) ? clubLegs(this.swingT, this.torchN) : torchLegs(this.swingT) : [sPh.w, sPh.drive, sPh.dip]);
+    const sPh = this.swingT >= 0 ? swingPhase(this.swingT, hC, h0) : null, sLeg = sPh && (this.swingKind === 'kilpi' ? bashLegs(this.swingT) : this.swingKind === 'keihas' ? spearLegs(this.swingT) : this.swingKind === 'louhinta' ? mineLegs(this.swingT, hC, h0) : this.swingKind ? kaivuJalat(rp, this.heldItem, kaiv) : this.swingTorch ? isClub(this.heldItem) || isAxe(this.heldItem) || isPick(this.heldItem) || isDig(this.heldItem) ? clubLegs(this.swingT, this.torchN) : torchLegs(this.swingT) : [sPh.w, sPh.drive, sPh.dip]);
     if (sLeg && !(this.swingKind && isDig(this.swingKind)) && this.swingKind !== 'louhinta') sLeg[2] *= 0.55;   // sarjassa lantio ei pumppaa
     const jal = taisteluJalat(rp, sLeg || (this.punch ? [1, drv, 0] : null), this.pos, this.facing, this.vel, iw * legFree, rp.leg, dt);
     if (hW > 0.005) fgw = Math.max(fgw, hW);
+    const polje = poljenta(kaiv.tapa, kaiv.t); if (polje > 0) { const o = jal.leg[1], k = polje * kaiv.paino, y = kaivuAsento(rp, this.heldItem, kaiv)[2]; o.z += (0.52 - o.z) * k; o.y += (0.3 + y - o.y) * k; o.kp *= 1 - k; }   // jalka lavan olalle
     if (jal.w > 0.01) { fgw = Math.max(fgw, jal.w * (1 - (rp.blockW || 0))); if (!this.punch) { drv = jal.drive; ps = 1; amp = 0.08; } }   // takajalan kantapää nousee iskun mukana
     if ((rp.bowW || 0) > 0.005 && !sPh) { const b = bowLegs(rp.bowW, rp.bowD || 0); fgw = Math.max(fgw, b[0]); drv = b[1]; }   // jousella haara-asento, paino takajalalla
     if (this.shieldUp && this.shieldK === 'sarvikilpi' && (rp.blockW || 0) > 0.005) { const b = kilpiLegs(rp.blockW); fgw = Math.max(fgw, b[0]); if (!sPh) drv = b[1]; dip += b[2] * iw * legFree; }
@@ -1468,7 +1481,7 @@ export class Player {
       const leg = [0, 1].map((sd) => {
         const heel = sd === ps ? (this.punch ? Math.max(0, drv) : 0.6 * jal.kanta) : 0, J = jal.leg[sd];
         const [th, kn] = legIK(L, -shift / Math.max(fgw, 0.01) + J.z, 0.04 * heel + J.y, hipH);
-        return [th, kn, 0.45 * heel + 0.5 * J.kp, J.ab];
+        return [th - rp.kaivuL, kn, 0.45 * heel + 0.5 * J.kp - rp.kaivuL, J.ab];
       });
       applyPose(rp, m.root, fgw, { leg });
       if (rp.runBones[2]) rotateBoneAboutSide(rp.runBones[2], m.root, -jal.leg[0].ab * fgw, 0, 0, 1);
@@ -1797,9 +1810,9 @@ export class Player {
     // Kirveen (ja muiden varrellisten) heilautus: vartalo, oikea käsi kaarella ja vasen tasapainona (src/axe.js)
     const kaksin = isKaksin(this.heldItem) && this.swingTorch && this.swingT >= 0;   // kahden käden taisteluisku (kaksin.js)
     const tSwing = this.swingT >= 0 && !!this.swingTorch && !kaksin;   // soihdulla huitominen omalla liikkeellään (torchfight.js)
-    const kSwing = this.swingT >= 0 && dry > 0.01 ? (kaksin ? 'kaksin' : this.swingKind) : null; let kM = kSwing === 'kilpi' ? bashMotion(this.swingT, this.shieldK) : kSwing === 'kivilapio' ? digMotion(this.swingT, hC, h0) : kSwing === 'louhinta' ? mineMotion(this.swingT, hC, h0) : kSwing === 'kivikuokka' ? hoeMotion(this.swingT, hC, h0) : null;
+    const kSwing = this.swingT >= 0 && dry > 0.01 ? (kaksin ? 'kaksin' : this.swingKind) : null; let kM = kSwing === 'kilpi' ? bashMotion(this.swingT, this.shieldK) : kSwing === 'louhinta' ? mineMotion(this.swingT, hC, h0) : null;
     let kItem = kSwing === 'kilpi' ? null : kSwing === 'louhinta' ? 'sarvikuokka' : kSwing;
-    if (hW > 0.005 && this.hakKind) { kM = (this.hakKind === 'louhinta' ? mineMotion : this.hakKind === 'kivikuokka' ? hoeMotion : digMotion)(1.5, 1); kM.w = hW; kItem = this.hakItem; }   // viimeisen iskun jälkeen
+    if (hW > 0.005 && this.hakKind) { kM = mineMotion(1.5, 1); kM.w = hW; kItem = this.hakItem; }   // viimeisen iskun jälkeen
     // keihäs: pistojen välillä varsi jää hetkeksi valmiiksi eikä laske joka iskun jälkeen
     if (kSwing === 'keihas') { rp.spT = this.time; rp.spN = this.torchN; }
     rp.spearP = this.heldItem === 'keihas' && !this.swimming ? ramp(rp.spearP, kSwing === 'keihas' || this.time - (rp.spT ?? -9) < 0.3, 0.26, 0.42) : 0;
@@ -1808,6 +1821,16 @@ export class Player {
     if (kaksin) rp.kaT = this.time;
     rp.kaksinP = isKaksin(this.heldItem) && !this.swimming && (kaksin || this.swingT < 0) ? ramp(rp.kaksinP, kaksin || this.time - (rp.kaT ?? -9) < 0.12, 0.24, 0.42) : 0;
     if (rp.kaksinP > 0.005 || kaksin) { kM = kaksinMotion(rp, this.heldItem, kaksin ? { id: this.torchId, n: this.torchN, t: this.swingT } : null); kM.w = sm(rp.kaksinP); kItem = this.heldItem; }
+    // lapio on aina kahdessa kädessä, kuokka työn ajan; terä seuraa maan pintaa (kaivu.js)
+    const lapio = this.heldItem === 'kivilapio';
+    rp.lapioP = ramp(rp.lapioP, lapio && !this.swimming && !this.punch && !(this.knockT > 0) && !this.getup && this.alive, 0.25, 0.2);
+    const kaivuW = lapio ? sm(rp.lapioP) : isDig(this.heldItem) ? kaiv.paino : 0; let kaivuX = null;
+    const lapK = lapio && kM?.K; if (lapK) kM.w = kaivuW;   // isku lähtee suoraan kanto-otteesta
+    if (kaivuW > 0.005 && (lapio || !(rp.kaksinP > 0.995))) {
+      const x = kaivuX = kaivuAsento(rp, this.heldItem, kaiv);
+      if (!(rp.kaksinP > 0.005)) { kM = { G: null, tw: x[11] * kaiv.paino, ln: x[12] * kaiv.paino, w: kaivuW }; kItem = this.heldItem; }
+    }
+    if (lapio && rp.tools?.kivilapio) { const mu = rp.tools.kivilapio.getObjectByName('multa'); if (mu) mu.visible = lapaTaysi(kaiv.tapa, kaiv.t); }
     // jousi: vartalo kylki edellä, pää kohti maalia
     rp.bowP = ramp(rp.bowP, !!this.bow, 0.2, 0.55); rp.bowW = (this.bow ? sm(rp.bowP) : sm(Math.min(1, rp.bowP / 0.5))) * dry;
     if (this.bow) { rp.bowB = bowPose(this.bow.t, this.bow.loose); rp.bowL = this.bow; }
@@ -1822,9 +1845,9 @@ export class Player {
     }
     if (kM) {   // kilven työntö, lapio ja kuokka: vartalo mukaan (kilpi.js)
       const tw = kM.tw * kM.w * dry * (kSwing === 'kilpi' && this.shieldSd ? -1 : 1), ln = kM.ln * kM.w * dry;
-      if (rp.runBones[10] && kSwing !== 'kilpi') { rot(rp.runBones[10], ln * 0.3); rp.runBones[10].updateMatrixWorld(true); }
-      if (rp.sp2) { rot(rp.sp2, tw * 0.45, 0, 1, 0); rot(rp.sp2, ln * 0.55); rp.sp2.updateMatrixWorld(true); }
-      if (rp.sp3) { rot(rp.sp3, tw * 0.55, 0, 1, 0); rot(rp.sp3, ln * 0.45); rp.sp3.updateMatrixWorld(true); }
+      if (rp.runBones[10] && kSwing !== 'kilpi') { rot(rp.runBones[10], ln * (kM.G ? 0.3 : 0.1)); rp.runBones[10].updateMatrixWorld(true); }
+      if (rp.sp2) { rot(rp.sp2, tw * 0.45, 0, 1, 0); rot(rp.sp2, ln * (kM.G ? 0.55 : 0.32)); rp.sp2.updateMatrixWorld(true); }
+      if (rp.sp3) { rot(rp.sp3, tw * 0.55, 0, 1, 0); rot(rp.sp3, ln * (kM.G ? 0.45 : 0.13)); rp.sp3.updateMatrixWorld(true); }
       if (rp.neck) { rot(rp.neck, -tw * 0.8, 0, 1, 0); rot(rp.neck, -ln * 0.45); rp.neck.updateMatrixWorld(true); }
     }
     const hak = hW > 0.005 && !this.hakKind;
@@ -1906,12 +1929,16 @@ export class Player {
     }
     rp.torchLP = ramp(rp.torchLP, !!this.torchL, 0.3, 0.2);
     if (rp.torchLP > 0.01 && bones(rp)) { m.root.updateMatrixWorld(true); torchPoseL(rp, this.facing, sm(rp.torchLP) * dry, rp.blockW, rp.hitS || 0, this.time); }
-    if (kM && kItem && bones(rp) && rp.tools?.[kItem]) { m.root.updateMatrixWorld(true); rp.slid = rp.tools[kItem]; guardArms(rp, this.facing, kM.w * dry, rp.tools[kItem], kM.G, 0, this.time); }
+    if (kaivuX && bones(rp) && rp.tools?.[this.heldItem]) {
+      m.root.updateMatrixWorld(true); const t = rp.tools[this.heldItem]; rp.slid = t;
+      guardArms(rp, this.facing, kaivuW * dry * (lapio ? 1 : 1 - igW), t, kaivuOte(rp, this.heldItem, kaivuX, kaiv.paino, this.pos, this.facing, this.pos.y + (rp.maaY || 0), Math.sin(this.time * 2) * 0.004, lapio ? { K: lapK, iskuP: sm(rp.kaksinP), torju: igW, osuma: rp.hitS || 0 } : undefined), 0, this.time);
+    }
+    if (kM?.G && kItem && bones(rp) && rp.tools?.[kItem]) { m.root.updateMatrixWorld(true); rp.slid = rp.tools[kItem]; guardArms(rp, this.facing, kM.w * dry, rp.tools[kItem], kM.G, 0, this.time); }
     const clubW = sm(rp.clubP) * dry * (1 - (rp.wipeR || 0));
     if (clubW > 0.01 && !torch) { m.root.updateMatrixWorld(true); carryArm(rp, this.facing, clubW, rp.tools?.nuija, clubPose(rp.carry, sm(rp.clubLow))); }
     if (rp.slid && !(kM && kItem) && (igW <= 0.005 || rp.slid !== rp.tools?.[rp.itemGuard])) { slideGrip(rp.slid, 0); rp.slid = null; }   // torjunta ohi: ote takaisin paikalleen
     if (igW > 0.005 && GUARDS[rp.itemGuard]?.gripR != null) rp.slid = rp.tools?.[rp.itemGuard] || null;
-    if (igW > 0.005 && GUARDS[rp.itemGuard] && bones(rp) && rp.tools?.[rp.itemGuard]) { m.root.updateMatrixWorld(true); guardArms(rp, this.facing, igW, rp.tools[rp.itemGuard], GUARDS[rp.itemGuard], rp.hitS, this.time); }
+    if (igW > 0.005 && GUARDS[rp.itemGuard] && !(lapio && kaivuX) && bones(rp) && rp.tools?.[rp.itemGuard]) { m.root.updateMatrixWorld(true); guardArms(rp, this.facing, igW, rp.tools[rp.itemGuard], GUARDS[rp.itemGuard], rp.hitS, this.time); }
     // jousi vasemmassa kädessä: tähtäys, torjunta, jänne ja nuoli
     const bowOn = held === 'jousi' && !this.swimming;
     if (bowOn && !rp.bowM && bones(rp)) { rp.fHand[0].updateWorldMatrix(true, false); rp.bowM = attachBow(rp, rp.fHand[0]); }

@@ -29,7 +29,7 @@ const KUOKKA_ASETUKSET = [
 const KASVU = 4;                               // s, jossa multa peittyy ruohoon
 const RAJA = 3, JYRKKA = 1.1, VESI = 0.4;      // suurin muutos (m), suurin nousu metrillä (multa valuu loivemmaksi, joten rinnettä pääsee aina ylös), alin korkeus
 const ALA = 13;                                // muutosalueen säde ruutuina (6,5 m): sivellin ja sen ympärille valunut maa
-const YLTTO = 3.2, NAKYY = 11;                 // kuinka kauas lapio yltää, korkeusviivojen säde
+const YLTTO = 1.35, NAKYY = 11;                 // jäljen lähireuna on enintään näin kaukana (m), jotta terä osuu siihen; korkeusviivojen säde
 const ss = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const avain = (a, b) => a * 65536 + b;
 
@@ -152,13 +152,13 @@ export class Lapiotyo {
     if (tp === 'ruoho' && !tapa) this.este = '';   // ruohon kohdalla ei huomauteta turhaan
   }
 
-  // Kohta maassa katseen suunnassa, enintään YLTTO metrin päässä pelaajasta
+  // Kohta maassa katseen suunnassa, jäljen reuna enintään YLTTO metrin päässä pelaajasta
   tahtaa() {
     const g = this.g, T = g.world.terrain, p = g.player.pos, o = g.camera.position; g.camera.getWorldDirection(kd);
     let x = p.x + kd.x * 40, z = p.z + kd.z * 40;
     const t0 = Math.max(0, (p.x - o.x) * kd.x + (p.y + 1.3 - o.y) * kd.y + (p.z - o.z) * kd.z - 0.5);
     for (let t = t0; t < t0 + 14; t += 0.12) { const a = o.x + kd.x * t, b = o.z + kd.z * t; if (o.y + kd.y * t < T.height(a, b)) { x = a; z = b; break; } }
-    const dx = x - p.x, dz = z - p.z, d = Math.hypot(dx, dz) || 1, q = Math.min(YLTTO, Math.max(1.1, d)), l = d < 0.3 ? [Math.sin(g.player.facing), Math.cos(g.player.facing)] : [dx / d, dz / d];
+    const dx = x - p.x, dz = z - p.z, d = Math.hypot(dx, dz) || 1, q = Math.min(YLTTO + this.sade(this.tapa || (this.kuokka ? 'pelto' : 'nosta')), Math.max(1.1, d)), l = d < 0.3 ? [Math.sin(g.player.facing), Math.cos(g.player.facing)] : [dx / d, dz / d];
     return { x: p.x + l[0] * q, z: p.z + l[1] * q };
   }
 

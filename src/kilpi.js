@@ -1,4 +1,4 @@
-// Kilpi kädessä (valittuna oikeassa, F:llä vasemmassa) sekä lapion ja kuokan kahden käden isku. Asennot kuten axe.js GUARDS: vartalon suunnissa
+// Kilpi kädessä (valittuna oikeassa, F:llä vasemmassa) ja soihtu vasemmassa kädessä. Asennot kuten axe.js GUARDS: vartalon suunnissa
 // [eteen, oikealle, ylös] hartioiden keskeltä. Aika t on player.js:n swingT (0-1,5, osuma 0,92).
 import { shieldArm } from './axe.js';
 
@@ -77,23 +77,4 @@ export function torchPoseL(rp, facing, w, block, hit, clock) {
   S.p = [S.p[0] - 0.12 * c1(C.f, 0.5) * k - 0.1 * hit * block, S.p[1] + 0.05 * s, S.p[2] + 0.06 * c1(C.u, 0.5) * k + 0.02 * z + Math.sin(clock * 2) * 0.004];
   S.h = [S.h[0] + 0.03 * c1(C.vf, 3) * k - 0.35 * hit * block, S.h[1] + 0.22 * s, S.h[2]];
   shieldArm(rp, facing, w, S, clock);
-}
-
-// ---------- Lapio (kuokan isku on torchfight.js:ssä) ----------
-// [t, c eteen, c oikealle, c ylös, varsi eteen, oikealle, ylös, terä eteen, oikealle, ylös, vartalon kierto, kumarrus]
-const LAPIO = [
-  [0, 0.32, 0.14, -0.46, 0.85, -0.35, -0.38, 0.45, 0, 0.88, 0, 0],
-  [0.5, 0.31, 0.16, -0.4, 0.7, -0.3, -0.65, 0.68, 0, 0.72, -0.22, 0.12],       // vedetään taakse, kärki maata kohti
-  [0.92, 0.4, 0.08, -0.43, 0.52, -0.12, -0.84, 0.85, 0, 0.52, 0.04, 0.46],          // lapa painuu maahan
-  [1.02, 0.41, 0.08, -0.45, 0.55, -0.12, -0.82, 0.83, 0, 0.55, 0.06, 0.5],
-  [1.26, 0.35, 0.11, -0.44, 0.93, -0.25, -0.2, 0.22, 0, 0.98, 0.2, 0.26],                // väännetään ja nostetaan
-  [1.5, 0.32, 0.14, -0.46, 0.9, -0.3, -0.24, 0.28, 0, 0.94, 0, 0],
-];
-export function digMotion(t, jatko = 0, w0 = 0) {   // jatko ja w0 kuten louhinnassa
-  const n = LAPIO.length - 1, x = curve(jatko > 0 ? [...LAPIO.slice(0, n), LAPIO[n].map((v, i) => i ? v + (LAPIO[0][i] - v) * jatko : v)] : LAPIO, t);
-  return { G: { c: x.slice(0, 3), dir: x.slice(3, 6), e: x.slice(6, 9), gripR: -0.505, gripL: -0.265, thumb: 1, roll: 1, kahva: true }, tw: x[9], ln: x[10], w: Math.max(w0, ease(t / 0.28)) * (1 - ease((t - 1.2) / 0.3) * (1 - jatko)) };
-}
-export function digLegs(t, held, jatko = 0, w0 = 0) {
-  const go = ease((t - 0.5) / 0.45), back = held === 'kivikuokka' ? ease(t / 0.55) * 0.4 : 0.15 * ease(t / 0.5), off = ease((t - 1.1) / 0.4);
-  return [Math.max(w0, ease(t / 0.3)) * (1 - off * (1 - jatko)), (-back + 1.1 * go) * (1 - off), (held === 'kivikuokka' ? 0.32 : 0.13) * go * (1 - off)];
 }

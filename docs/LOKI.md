@@ -2,6 +2,15 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
+## 2026-12-28 — Lapion ja kuokan liikkeet (julkaisematta, ohje 581)
+- Vanhat viat mitattuna: isku kesti 0,86 s, nivelet hyppäsivät 70° kuvassa, vasen käsi oli 0,6 m irti kuokan varresta ja kuokan terä jäi 27 cm ilmaan.
+- `src/kaivu.js`: viisi liikettä (`laske`, `nosta`, `polku`, `pelto`, `ruoho`) avainasentoina. Terän kärki annetaan maan pinnasta (`rp.maaY`), ja kädet, vartalo ja jalat seuraavat sitä. Maa muuttuu kohdassa 0,92, kun terä on maassa.
+- Lapiossa oikea nyrkki on poikkikapulassa ja vasen keskellä vartta myös kannettaessa, lyödessä ja torjuttaessa. Kaikki lapion asennot menevät saman `kaivuOte`-kutsun läpi: kun kanto ja torjunta ohjasivat käsiä erikseen, kyynärvarsi värisi.
+- `guardArms`: `maailma` (paikka ja suunnat valmiina), `napa` (kyynärpään suunta annettuna) ja `vino` (käsi vinossa varressa). Suunnat haettiin mittaamalla. `rollSearch` käsittelee täyden kierroksen ympyränä, joten nyrkki kiertyy lyhyempää reittiä.
+- Tulos: nivelen suurin liike 22° kuvassa ja kyynärvarren kierto alle 65° työssä.
+- `maasto.js` `YLTTO` 1,35 m mitataan merkin lähireunaan (ennen 3,2 m keskelle).
+- Kuokan ja lapion isku viholliseen: `kaksin.js`. Osumahetki ei muuttunut.
+
 ## 2026-12-28 — Portaat, korpit ja kehittäjän kartta (v0.124.0, ohjeet 571–577)
 - Portaiden nykäyksen syy: ylin törmäyslaatikko on 17 cm askelmaansa syvempi, joten seuraavalta palalta katsottuna alempi jalka nousi hetkessä askelman verran. `Porraskavely.pinta` laskee nyt viereisen portaan korkeuden askelmasta. Askeltahti jatkuu palasta toiseen (`siirto`). Jalan suurin nopeus vartaloon nähden putosi 39:stä alle 8 m/s:iin.
 - Ylös harpataan yhä joka toiselle askelmalle, alas tullaan askelma kerrallaan (`KIERTO`). Vauhti hidastui samalla.

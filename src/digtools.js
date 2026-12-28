@@ -67,7 +67,10 @@ export function makeShovel() {
       return [[-1, 0], [-0.5, 1], [0.12, 1.1], [0.55, 0.9], [1, 0], [0.5, -1], [-0.08, -1.1], [-0.55, -0.9]].map(([u, s]) => { const z = u * (u < 0 ? j(1) : j(2)); return [c(z) + s * t, y + (Math.abs(u) === 1 ? (hash(i, 9) - 0.5) * 0.008 : 0), z]; });
     }), (p) => [47.5 + p[2] / 0.111 * 15.3, (p[1] - 0.36) / 0.32 * 31.5]);
     for (const [y, rz, rx] of [[0.425, 0, 0.75], [0.425, 0, -0.75], [0.462, 0, 0.1], [0.365, 0, 0.06], [0.348, 0, -0.08]]) wood.push(...lash(y, y > 0.4 ? 0.0295 : 0.0268, rz, rx));
-    _sh = pack(wood, stone, 'kivilapio', -0.03);
+    // lapallinen multaa: näkyy vain kaivaessa (player.js)
+    const kasa = loft([[0.44, 0.03, 0.012], [0.47, 0.068, 0.036], [0.54, 0.078, 0.052], [0.6, 0.06, 0.034], [0.63, 0.026, 0.01]].map(([y, w, h], i) => [[-1, 0], [-0.55, 0.8], [0.1, 1], [0.6, 0.7], [1, 0], [0, -0.3]].map(([u, s], j) => [0.006 + s * h * (0.85 + hash(i, j) * 0.3), y, u * w])), (p) => [36 + (p[2] + 0.08) * 150, 50 + (p[1] - 0.44) * 60]);
+    const mu = new THREE.Mesh(flatGeo(kasa), mats()[0]); mu.name = 'multa'; mu.visible = false;
+    const tee = pack(wood, stone, 'kivilapio', -0.03); _sh = () => { const g = tee(); g.add(mu.clone()); return g; };
   }
   return _sh();
 }

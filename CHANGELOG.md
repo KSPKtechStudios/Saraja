@@ -2,6 +2,15 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
+## [Julkaisematon]
+### Muutettu
+- **Lapion ja kuokan liikkeet** on tehty uusiksi. Lapio on aina kahdessa kädessä: jalka painaa lavan maahan, varrella väännetään ja multa heitetään sivuun. Kuokka nousee hartioiden tasolle, iskeytyy maahan ja vetää multaa kohti. Polun teolla ja ruohottamisella on omat liikkeensä.
+- **Työtahti:** yksi lapionpisto tai kuokanisku kestää 1,2–1,5 sekuntia (ennen 0,9).
+- **Lapion ja kuokan merkki** pysyy lähempänä hahmoa, jotta terä osuu merkittyyn kohtaan.
+- **Lapiolla lyödään** vihollista leveästi sivulta ja kuokalla ylhäältä alas.
+### Korjattu
+- Lapion ja kuokan terät osuvat maan pintaan myös rinteessä, eivätkä kädet enää irtoa varresta tai nytkähdä.
+
 ## [0.124.0] — 2026-12-28
 ### Lisätty
 - **Aarnimetsän korpit:** korppeja ja variksia raakkuu metsässä usein, ja ääni kaikuu runkojen välistä. Linnut istuvat oksilla, lentävät pään yli ja kaartelevat latvojen päällä.
