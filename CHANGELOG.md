@@ -2,6 +2,19 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
+## [Julkaisematon]
+### Lisätty
+- **Aarnimetsän korpit:** korppeja ja variksia raakkuu metsässä usein, ja ääni kaikuu runkojen välistä. Linnut istuvat oksilla, lentävät pään yli ja kaartelevat latvojen päällä.
+- **Kehittäjätyökalut:** koko kartan voi paljastaa ja biomilöydöt nollata Paikat-osiossa.
+### Muutettu
+- **Viljelymaata** saa tehdä kaikkeen maahan, myös märkään ja hiekkaan. Vain vesi ei kelpaa.
+- **Portaissa** liike on uusittu: vartalo nojaa nousuun, ja alas tullaan askelma kerrallaan.
+- **Järvi** ei ole enää oma biominsa, vaan kuuluu ympäröivään biomiin.
+- **Biomin nimen** ympärillä oleva hehku on himmeämpi.
+- **Hiiren rulla** näkyy asetuksissa kuvana.
+### Korjattu
+- Jalat eivät enää hyppää portaissa, kun porraspala vaihtuu seuraavaan.
+
 ## [0.123.0] — 2026-12-28
 ### Lisätty
 - **Kivikuokka tekee viljelymaata:** hiiren vasen kääntää maata metrin ruutu kerrallaan. Ruudut sulavat yhteen rosoreunaiseksi pelloksi, ja se asettuu rakennuksen suuntaan.

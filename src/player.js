@@ -901,7 +901,7 @@ export class Player {
       speed = (ahti ? 5 : 2.3) * swimSurge(this.model?.rp);
       if (!ahti && len > 0) { this.stamina -= 6 * this.weak() * dt; this.stDelay = 1; }
     }
-    if (this.porras?.w) speed *= 1 - (sprinting ? 0.64 : 0.55) * this.porras.paino;   // portaissa noustaan joka toiselle askelmalle, ei juosta tasamaan vauhtia
+    if (this.porras?.w) speed *= 1 - (this.porras.d > 0 ? (sprinting ? 0.74 : 0.64) : sprinting ? 0.82 : 0.71) * this.porras.paino;   // portaissa noustaan joka toiselle askelmalle ja tullaan alas askelma kerrallaan
     speed *= analog * (this.bogSlow ?? 1);   // suolla rimmessä kahlataan hitaasti
     if (this.bow || (this.swingT >= 0 && !this.irti)) speed *= this.bow || !(this.swingTorch || this.swingKind === 'keihas' || this.swingKind === 'kilpi') ? 0.5 : 0.75;   // taistelussa voi astua iskun mukana
     if (this.model?.rp?.skW > 0) speed *= 1 - 0.85 * this.model.rp.skW;   // polvilta noustessa ei liu'uta

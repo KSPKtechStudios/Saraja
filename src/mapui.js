@@ -78,6 +78,7 @@ export class InkLayer {
   paint(m) {
     const { g, c } = this, map = this.map, w = c.width, h = c.height, side = map.tileSide, nt = map.tileCount;
     g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, w, h); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+    map.koko?.piirra(g, this.x, this.z, w, h, m);
     map.tiles.forEach((T, t) => {
       if (!T) return;
       const X = ((t % nt) * side - WORLD_RADIUS) / m - this.x, Z = (((t / nt) | 0) * side - WORLD_RADIUS) / m - this.z, s = side / m;

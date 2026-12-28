@@ -14,6 +14,7 @@ import { artSprite, ART_SIZE, compassRose } from './mapart.js';
 import { installSkin, onSkin, fitUnit, skinVars, dprOf, blit, IMG, K, keyRow, keyCap, ikkuna, nappi } from './uiskin.js';
 import { rivi } from './valikko/rivi.js';
 import { PAL, InkLayer, stretch } from './mapui.js';
+import { KokoKartta } from './kokokartta.js';
 
 const CELL = 6;                                    // m / kartan solu
 const N = Math.ceil(WORLD_RADIUS * 2 / CELL);      // 2000 x 2000 solua
@@ -119,7 +120,7 @@ export class GameMap {
   key() { return (this.g.world.gen === 1 ? 'saraja-kartta2-' : 'saraja-kartta3-') + this.g.world.seed; }   // sama siemen, eri generaattori = eri kartta
   load(markers) {
     this.markers = Array.isArray(markers) ? markers.filter((m) => m && isFinite(m.x)).map((m) => ({ ...m, type: OLD_TYPES[m.type] || (MARKS[m.type] ? m.type : 'risti') })) : [];
-    this.fog.fill(0); this.tiles.fill(null); this.queue = [];
+    this.fog.fill(0); this.tiles.fill(null); this.queue = []; if (this.koko) this.koko = new KokoKartta(this);
     const decode = (s, len, put) => {
       const b = atob(s); let i = 0, o = 0;
       while (i + 2 < b.length && o < len) {
@@ -145,6 +146,8 @@ export class GameMap {
     for (let k = 0; k < this.fog.length; k++) if (this.fog[k]) this.queue.push(k);
     this.queue.sort((a, b) => ((b % N - pcx) ** 2 + ((b / N | 0) - pcz) ** 2) - ((a % N - pcx) ** 2 + ((a / N | 0) - pcz) ** 2));
   }
+  // kehittäjätyökalut: koko maailma näkyviin tai takaisin omiin löytöihin
+  naytaKoko(on) { this.koko = on ? new KokoKartta(this) : null; this.inkDirty = true; }
   tile(t) {
     if (!this.tiles[t]) { const cv = document.createElement('canvas'); cv.width = cv.height = TILE; const ctx = cv.getContext('2d'); this.tiles[t] = { cv, ctx, data: ctx.createImageData(TILE, TILE), dirty: false }; }
     return this.tiles[t];
@@ -456,6 +459,7 @@ export class GameMap {
     const cr = this.sc * 15, rc = { x: this.sc * 38, y: H - this.sc * 30 };   // tuuliruusun paikka
     // paperi ja maasto taidepikseleinä, näkymä pikseliruudukkoon kohdistettuna
     const m = ap / z, ax = Math.round(this.view.x / m - aw / 2), az = Math.round(this.view.z / m - ah / 2), q = this.art_.getContext('2d');
+    if (this.koko?.tyosta(ax * m, az * m, (ax + aw) * m, (az + ah) * m, m)) this.inkDirty = dirty = true;
     if (this.ink.ensure(ax, az, aw, ah, m, dirty)) this.inkDirty = false;
     q.globalCompositeOperation = 'copy'; q.drawImage(this.sheet, 0, 0);
     q.globalCompositeOperation = 'multiply'; q.drawImage(this.ink.c, this.ink.x - ax, this.ink.z - az);
@@ -556,10 +560,10 @@ export class GameMap {
   }
   fogAt(x, z) {
     const cx = Math.floor((x + WORLD_RADIUS) / CELL), cz = Math.floor((z + WORLD_RADIUS) / CELL);
-    return cx >= 0 && cz >= 0 && cx < N && cz < N ? this.fog[cz * N + cx] : 0;
+    return cx >= 0 && cz >= 0 && cx < N && cz < N ? (this.koko ? 255 : this.fog[cz * N + cx]) : 0;
   }
   isKnown(x, z) {
     const cx = Math.floor((x + WORLD_RADIUS) / CELL), cz = Math.floor((z + WORLD_RADIUS) / CELL);
-    return cx >= 0 && cz >= 0 && cx < N && cz < N && this.fog[cz * N + cx] > 0;
+    return cx >= 0 && cz >= 0 && cx < N && cz < N && (!!this.koko || this.fog[cz * N + cx] > 0);
   }
 }

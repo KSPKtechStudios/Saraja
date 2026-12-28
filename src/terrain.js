@@ -341,10 +341,10 @@ export class Terrain {
     return shore + n * 0.35 > 0.34;
   }
 
-  // Pelaajalle ranta on osa viereistä biomia (ohje 553); RANTA jää maailman pinnan (hiekka, kasvit) laskentaan
+  // Pelaajalle ranta ja järvi ovat osa ympäröivää biomia (ohjeet 553 ja 576); RANTA ja JARVI jäävät maailman pinnan (hiekka, kasvit) laskentaan
   alue(x, z, h) { return this.biome(x, z, h, false); }
   biome(x, z, h = this.height(x, z), ranta = true) {
-    if (h < -1.5) return Math.hypot(x, z) < WORLD_RADIUS * 0.8 ? BIOME.JARVI : BIOME.MERI;
+    if (h < -1.5) { if (Math.hypot(x, z) >= WORLD_RADIUS * 0.8) return BIOME.MERI; if (ranta) return BIOME.JARVI; }
     if (h >= 1.4 && this.safe(x, z) > 0.5) return BIOME.NIITTY;                             // aloitusniitty
     if (this.bogMask(x, z) > 0.5) return BIOME.SUO;
     if (ranta && h < 1.4 && this.river(x, z).near < 0.3 && this.isBeach(x, z)) return BIOME.RANTA;    // muut rannat ruohoa/metsää

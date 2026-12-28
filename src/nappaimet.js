@@ -117,12 +117,12 @@ export function asetaNappi(id, paikka, fyys) {
 const NIMET = { Space: 'Väli', ShiftLeft: 'Shift', ShiftRight: 'Oikea Shift', ControlLeft: 'Ctrl', ControlRight: 'Oikea Ctrl', AltLeft: 'Alt', AltRight: 'Alt Gr',
   Tab: 'Tab', Enter: 'Enter', NumpadEnter: 'Num Enter', Backspace: 'Askelpalautin', Delete: 'Del', Insert: 'Ins', Home: 'Home', End: 'End', PageUp: 'Pg Up', PageDown: 'Pg Dn', CapsLock: 'Caps',
   ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→', NumpadAdd: 'Num +', NumpadSubtract: 'Num -', NumpadMultiply: 'Num *', NumpadDivide: 'Num /', NumpadDecimal: 'Num ,',
-  Mouse0: 'LMB', Mouse1: 'Hiiren rulla', Mouse2: 'RMB', Mouse3: 'Hiiri 4', Mouse4: 'Hiiri 5',
+  Mouse0: 'LMB', Mouse1: 'WHEEL', Mouse2: 'RMB', Mouse3: 'Hiiri 4', Mouse4: 'Hiiri 5',
   // suomalainen näppäimistö, jos selain ei kerro merkkejä
   Backquote: '§', Minus: '+', Equal: '´', BracketLeft: 'Å', BracketRight: '¨', Semicolon: 'Ö', Quote: 'Ä', Backslash: "'", IntlBackslash: '‹', Comma: ',', Period: '.', Slash: '-' };
 let merkit = null;
 try { navigator.keyboard?.getLayoutMap?.().then((m) => { merkit = m; }).catch(() => {}); } catch { /* upotuksessa ei sallittu */ }
-// lyhyt nimi näppäinruutuun; LMB ja RMB piirretään hiirenä (uiskin.js keyCap)
+// lyhyt nimi näppäinruutuun; LMB, RMB ja WHEEL piirretään hiirenä (uiskin.js keyCap)
 export function tunnus(fyys) {
   if (!fyys) return '';
   const m = merkit?.get(fyys);

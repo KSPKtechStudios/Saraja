@@ -16,6 +16,8 @@ export class Biomit {
     this.kuultu = !!save?.aarnisoitto; this.t = 0; this.metsassa = 0; this.poissa = 0; this.seuraava = odotus(3, 9);
   }
   toJSON() { return [...this.tunnetut]; }
+  // kehittäjätyökalut: biomit ovat taas löytämättä, ja aarnimetsän kappale soi kuin ensikäynnillä (ohje 575)
+  nollaa() { this.tunnetut = new Set([BIOME.NIITTY]); this.vanha = this.kuultu = false; this.t = this.metsassa = 0; this.merkki.piilota(); this.g.save(); }
   update(dt, biomi, luolassa, valikko) {
     const g = this.g, sfx = g.sfx;
     if (this.vanha) { this.vanha = false; this.tunnetut.add(BIOME.NIITTY); this.tunnetut.add(biomi); }

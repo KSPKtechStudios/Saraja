@@ -1,6 +1,7 @@
 // Taivaan linnut (ohje 281): silloin tällöin yksittäinen lintu, pari tai parvi, harvemmin kurkien tai joutsenten aura.
 // Vain koristeeksi korkealla: ei törmäyksiä eikä osumia. Kaikki linnut ovat yhdessä verkossa (yksi piirtokutsu),
-// jonka kärjet lasketaan joka ruudussa: siipi taipuu kahdesta nivelestä. Aarnimetsän yllä ei lennä mitään.
+// jonka kärjet lasketaan joka ruudussa: siipi taipuu kahdesta nivelestä. Aarnimetsän yllä
+// lentää vain korppeja, jotka kaartelevat latvojen päällä (ohje 573).
 import * as THREE from 'three';
 import { BIOME } from './terrain.js';
 
@@ -94,7 +95,7 @@ export class SkyBirds {
   spawn(type, p, force = false) {
     const T = this.world.terrain, R = Math.random;
     let kind, n = 1, circle = false, H, side;
-    if (type === 'aura') { kind = R() < 0.65 ? 'kurki' : 'joutsen'; n = kind === 'kurki' ? 9 + (R() * 10 | 0) : 5 + (R() * 5 | 0); H = 48 + R() * 26; side = 20 + R() * 70; } else {
+    if (type === 'korpit') { kind = 'korppi'; n = 2 + (R() * 3 | 0); circle = true; H = 30 + R() * 6; side = 8 + R() * 22; } else if (type === 'aura') { kind = R() < 0.65 ? 'kurki' : 'joutsen'; n = kind === 'kurki' ? 9 + (R() * 10 | 0) : 5 + (R() * 5 | 0); H = 48 + R() * 26; side = 20 + R() * 70; } else {
       let water = 0;
       for (let k = 0; k < 8; k++) if (T.height(p.x + Math.cos(k * 0.785) * 60, p.z + Math.sin(k * 0.785) * 60) < 0) water++;
       const q = R();
@@ -107,13 +108,13 @@ export class SkyBirds {
       const cx = p.x + dz * s, cz = p.z - dx * s, L = circle ? 0 : 380;
       let dark = false;
       for (let u = -160; u <= 160 && !dark; u += 40) dark = T.biome(cx + dx * u, cz + dz * u) === BIOME.AARNI;
-      if (dark && !force) continue;
-      const K = this.kinds[kind], f = { kind, K, type, circle, x: cx - dx * L, z: cz - dz * L, cx, cz, dir: a, turn: 0, turnT: 0, age: 0, dist: 0, len: circle ? 1e9 : L * 2, life: circle ? 35 + R() * 30 : 1e9, y: null, H, swapT: 14 + R() * 16, birds: [], rad: 20 + R() * 16, ang: a, spin: R() < 0.5 ? -1 : 1 };
+      if (dark && !force && type !== 'korpit') continue;
+      const K = this.kinds[kind], f = { kind, K, type, circle, x: cx - dx * L, z: cz - dz * L, cx, cz, dir: a, turn: 0, turnT: 0, age: 0, dist: 0, len: circle ? 1e9 : L * 2, life: circle ? 35 + R() * 30 : 1e9, y: null, H, swapT: 14 + R() * 16, birds: [], rad: type === 'korpit' ? 12 + R() * 10 : 20 + R() * 16, ang: a, spin: R() < 0.5 ? -1 : 1 };
       const left = Math.round((n - 1) * (0.35 + R() * 0.3));      // auran haarat ovat eri pituiset
       for (let i = 0; i < n; i++) {
         const b = { ph: R() * 6.28, gT: R() * 5, g: 0, fold: 0, j: R() * 6.28, ox: 0, oy: 0, oz: 0, tx: 0, tz: 0, s: 0.92 + R() * 0.16 };
         if (type === 'aura') b.slot = i;
-        else if (kind === 'rastas') { b.tx = (R() - 0.5) * 13; b.oy = (R() - 0.5) * 6; b.tz = (R() - 0.5) * 17; } else { b.tx = i * (2.5 + R() * 3) * (i % 2 ? 1 : -1); b.oy = (R() - 0.5) * 3; b.tz = -i * (3 + R() * 4); }
+        else if (type === 'korpit') { b.tx = (R() - 0.5) * 16; b.oy = (R() - 0.5) * 6; b.tz = (R() - 0.5) * 22; } else if (kind === 'rastas') { b.tx = (R() - 0.5) * 13; b.oy = (R() - 0.5) * 6; b.tz = (R() - 0.5) * 17; } else { b.tx = i * (2.5 + R() * 3) * (i % 2 ? 1 : -1); b.oy = (R() - 0.5) * 3; b.tz = -i * (3 + R() * 4); }
         f.birds.push(b);
       }
       f.left = left; if (type === 'aura') this.formation(f);
@@ -135,8 +136,11 @@ export class SkyBirds {
 
   update(dt, player, sky, weather, biome) {
     const p = player.pos, W = weather || { rain: 0, cloud: 0, wind: 0 };
-    const calm = !sky.isNight && sky.night < 0.75 && W.rain < 0.4 && biome !== BIOME.AARNI;
-    if (calm) {
+    const calm = !sky.isNight && sky.night < 0.75 && W.rain < 0.4, aarni = biome === BIOME.AARNI;
+    if (aarni !== this.aarni) { this.aarni = aarni; if (aarni) this.nextT = Math.min(this.nextT, 6 + Math.random() * 10); }
+    if (calm && aarni) {
+      if ((this.nextT -= dt) <= 0) this.nextT = this.flocks.length < 2 && this.spawn('korpit', p) ? 40 + Math.random() * 50 : 12;
+    } else if (calm) {
       this.nextT -= dt; this.auraT -= dt;
       if (this.auraT <= 0) this.auraT = this.spawn('aura', p) ? 360 + Math.random() * 420 : 20;
       else if (this.nextT <= 0) this.nextT = this.flocks.length < 2 && this.spawn('pieni', p) ? 90 + Math.random() * 130 : 15;

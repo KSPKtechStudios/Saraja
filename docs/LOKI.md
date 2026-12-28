@@ -2,6 +2,14 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
+## 2026-12-28 — Portaat, korpit ja kehittäjän kartta (julkaisematta, ohjeet 571–577)
+- Portaiden nykäyksen syy: ylin törmäyslaatikko on 17 cm askelmaansa syvempi, joten seuraavalta palalta katsottuna alempi jalka nousi hetkessä askelman verran. `Porraskavely.pinta` laskee nyt viereisen portaan korkeuden askelmasta. Askeltahti jatkuu palasta toiseen (`siirto`). Jalan suurin nopeus vartaloon nähden putosi 39:stä alle 8 m/s:iin.
+- Ylös harpataan yhä joka toiselle askelmalle, alas tullaan askelma kerrallaan (`KIERTO`). Vauhti hidastui samalla.
+- `estaaPelto`: märkyys- ja hiekkarajat pois, vain vesi estää.
+- Aarnimetsä: `HOME`, `ALUE` ja `SkyBirds.spawn('korpit')`. Linnut syntyvät kameran taakse, lentävät noin 6 m:n korkeudella latvusten alla ja usein pelaajan yli. Ennen metsä oli tarkoituksella hiljainen. Hiiden lähellä kaukaiset huudot loppuvat edelleen.
+- `alue()` ei palauta enää järveä; `biome()` palauttaa sen yhä maan pinnan laskentaan. Meri maailman reunalla on ennallaan.
+- `src/kokokartta.js`: kartta lasketaan näkymän tarkkuudella vain näkyvältä alueelta, ensin karkeana. `map.fog` ei muutu.
+
 ## 2026-12-28 — Kuokka: viljelymaa ja ruoho takaisin (v0.123.0, ohjeet 567 ja 568)
 - `src/pelto.js` `Pellot`: ruudut { x, z, rot } listassa (tallennus `pellot`), verkko 4 m:n lohkoittain. Ruutuja ei näe: samansuuntaiset vierekkäiset ruudut ovat yksi alue, jonka reunaviiva kaartuilee, vaot mutkittelevat ja madaltuvat, ja multa hajoaa pikseleinä ruohoon (ohje 569). Lapio, uusi lattia ja nuotio poistavat ruudun.
 - `Lapiotyo` hoitaa myös kuokan (`this.kuokka`): tavat `pelto` ja `ruoho`. Ruutu tarttuu viereiseen ruutuun, sitten rakennukseen, muuten vaot kulkevat katseen suuntaan. Ctrl pohjassa ei tartu.

@@ -102,6 +102,8 @@ const SIVUT = [
   ] },
 ];
 
+// asetuksen nimen paikalla: hiiri, jonka rulla on korostettu ja nuolet näyttävät pyörityksen (ohje 572)
+const RULLA = `<svg viewBox="0 0 22 20" role="img" aria-label="Hiiren rulla"><rect x="1" y="1" width="13" height="18" rx="6.5" fill="none" stroke="currentColor" stroke-width="1.4"/><rect class="ru" x="5.9" y="4" width="3.2" height="6" rx="1.6"/><path class="ru" d="M19 2.5l2.6 3.8h-5.2zM19 12.5l2.6-3.8h-5.2z"/></svg>`;
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 
 export class AsetusUI {
@@ -188,6 +190,7 @@ export class AsetusUI {
   rivi(d) {
     if (d.t === 'koko' && !document.fullscreenEnabled) return null;
     const e = el('div', 'r'), L = el('span', 'l', d.nm); e.append(L);
+    if (d.k === 'rulla') { L.innerHTML = RULLA; L.classList.add('hiiri'); }
     let nayta;
     if (d.t === 'valinta' || d.t === 'taso') {   // arvo on sana, ja sen vieressä on pätkä jokaista vaihtoehtoa kohden
       const taso = d.t === 'taso', a = el('button', 'a'), v = this.ryhma(d, d.v, (x) => (taso ? asetaMonta(TASOT[x]) : aseta(d.k, x)));
@@ -221,7 +224,7 @@ export class AsetusUI {
         ruudut.forEach((b, p) => {
           if (this.kuulee?.b === b) return;
           b.classList.toggle('tyhja', !n[p]); const t = tunnus(n[p]);
-          b.innerHTML = !t ? '–' : t === 'LMB' || t === 'RMB' ? keyCap(t).replace(/<\/?kbd[^>]*>/g, '') : t;
+          b.innerHTML = !t ? '–' : t === 'LMB' || t === 'RMB' || t === 'WHEEL' ? keyCap(t).replace(/<\/?kbd[^>]*>/g, '') : t;
           b.setAttribute('aria-label', `${d.nm}, ${p ? 'toinen' : 'ensimmäinen'} näppäin: ${n[p] ? nimi(n[p]) : 'ei mitään'}`);
         });
       };

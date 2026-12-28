@@ -28,10 +28,11 @@ export const SPECIES = {
   teeri: { size: 1.42, tex: tTeeri, beak: [0.5, 1.15], tail: [0.6, 1.15, 0.03], head: 0.92, fat: 1.4, v: 12, glide: 0.4, n: [2, 4], ground: 0.6, feather: [0x1b2338, 0xe4e0d4] },
   rastas: { size: 0.62, tex: tRastas, beak: [0.68, 0.7], tail: [0.62, 0.85, 0], head: 1.05, fat: 1.15, v: 9, glide: 0.1, n: [3, 5], ground: 0.75, feather: [0x6b4530, 0xddcfae] },
 };
-// Lajit elinympäristöittäin (painot). Aarnimetsässä ei ole lintuja: sen hiljaisuus on osa pelottavuutta.
+// Lajit elinympäristöittäin (painot). Aarnimetsässä elää vain korppeja ja variksia (ohje 573).
 const HOME = {
   [BIOME.NIITTY]: { harakka: 4, varis: 3, rastas: 3 }, [BIOME.LEHTO]: { rastas: 4, harakka: 2, teeri: 1 }, [BIOME.HAVU]: { kuukkeli: 4, teeri: 2, korppi: 1.5, harakka: 1 },
   [BIOME.SUO]: { teeri: 4, korppi: 1.5, varis: 1 }, [BIOME.RANTA]: { varis: 4, harakka: 2 }, [BIOME.TUNTURI]: { korppi: 3 }, [BIOME.VAARA]: { kuukkeli: 3, teeri: 2, korppi: 2 },
+  [BIOME.AARNI]: { korppi: 5, varis: 2 },
 };
 const MAX = 8, FEET = 0.004, LAND_T = 0.8, LAND_CLIP = 0.56;   // LAND_CLIP = hetki, jolloin jalat osuvat maahan Land-animaatiossa
 const LOOP = new Set(['Idle', 'Walk', 'Fly', 'Glide', 'Hop']);
@@ -147,7 +148,7 @@ export class WildBirds {
         p.local = L[(Math.random() * L.length) | 0];
       }
       this.perchPos(p, p);
-      if (p.y < this.T.height(p.x, p.z) + 0.3 || this.T.biome(p.x, p.z) === BIOME.AARNI) continue;
+      if (p.y < this.T.height(p.x, p.z) + 0.3) continue;
       if (this.list.some((b) => !b.dead && ((b.perch && Math.hypot(b.perch.x - p.x, b.perch.y - p.y, b.perch.z - p.z) < 0.7) || (b.goal && Math.hypot(b.goal.x - p.x, b.goal.z - p.z) < 0.7)))) continue;
       if (okFn && !okFn(p)) continue;
       return p;
@@ -168,7 +169,7 @@ export class WildBirds {
   tall(x, z, h) { const b = this.T.biome(x, z, h); return b === BIOME.SUO || (h > 0.27 && (b === BIOME.NIITTY || b === BIOME.LEHTO)); }
   okGround(x, z) {
     const h = this.T.height(x, z);
-    return h > 0.12 && this.T.normal(x, z).y > 0.86 && this.T.biome(x, z, h) !== BIOME.AARNI && !this.tall(x, z, h) && !this.world.nearbyItems(x, z, 0.5).some((i) => i.r > 0.1);
+    return h > 0.12 && this.T.normal(x, z).y > 0.86 && !this.tall(x, z, h) && !this.world.nearbyItems(x, z, 0.5).some((i) => i.r > 0.1);
   }
 
   spawnFlock(kind, x, z, n) {
@@ -190,8 +191,10 @@ export class WildBirds {
 
   trySpawn(player, sky) {
     if (sky.isNight || this.list.filter((b) => !b.dead).length > MAX - 3) return;
+    // aarnimetsässä puut peittävät, joten linnut ilmestyvät lähemmäs mutta aina kameran taakse
+    const aarni = this.T.biome(player.pos.x, player.pos.z) === BIOME.AARNI;
     for (let k = 0; k < 8; k++) {
-      const a = Math.random() * 6.283, d = rnd(38, 70), x = player.pos.x + Math.cos(a) * d, z = player.pos.z + Math.sin(a) * d;
+      const a = aarni ? Math.PI / 2 - this.cam + rnd(-1.6, 1.6) : Math.random() * 6.283, d = aarni ? rnd(24, 48) : rnd(38, 70), x = player.pos.x + Math.cos(a) * d, z = player.pos.z + Math.sin(a) * d;
       const H = HOME[this.T.biome(x, z)]; if (!H || this.T.height(x, z) < 0.4) continue;
       let q = Math.random() * Object.values(H).reduce((s, v) => s + v, 0);
       for (const kind in H) if ((q -= H[kind]) <= 0) { if (this.spawnFlock(kind, x, z)) return; break; }
@@ -252,7 +255,8 @@ export class WildBirds {
     if (!b.perch.it.alive) { this.takeOff(b, true); return; }                // puu kaadettiin alta
     this.perchPos(b.perch, b.pos);
     if (b.t > 0) return;
-    const q = Math.random();
+    const q = Math.random(), aarni = this.T.biome(b.pos.x, b.pos.z) === BIOME.AARNI;   // aarnimetsän linnut ovat levottomampia
+    if (aarni && q > 0.75) { this.takeOff(b, false); return; }
     if (b.perch.fix && q > 0.6) { play(b, 'Peck'); b.t = 3.2; } else if (q < 0.25) { play(b, 'Call'); this.huuda(b); b.t = 1.5; b.back = true; } else if (q < 0.4) { this.takeOff(b, false); } else { play(b, 'Idle', 0.3); b.t = rnd(4, 11); if (q > 0.8) b.yaw += rnd(-1.4, 1.4); }
   }
 
@@ -273,6 +277,9 @@ export class WildBirds {
   takeOff(b, scared) {
     b.state = 'fly'; b.perch = null; b.goal = null; b.landing = undefined; b.scared = scared; b.air = 0; b.t = 0; b.gl = false; b.glT = rnd(2, 4); b.leave = false;
     if (!scared) b.away = rnd(-3.14, 3.14);
+    // aarnimetsässä lintu lentää usein pelaajan yli runkojen välistä puolelta toiselle (ohje 573)
+    b.yli = 0; const px = this.px - b.pos.x, pz = this.pz - b.pos.z;
+    if (!scared && Math.random() < 0.65 && this.T.biome(b.pos.x, b.pos.z) === BIOME.AARNI) { b.away = Math.atan2(px, pz); b.yli = Math.hypot(px, pz); }
     play(b, 'Takeoff', 0.06, scared ? 1.7 : 1.2);
     b.vel.set(Math.sin(b.away) * 1.5, scared ? 3.4 : 2.4, Math.cos(b.away) * 1.5);
     if (scared) { this.huuda(b, true); this.sfx.flap?.(1); this.particles.emit(b.pos.x, b.pos.y + 0.2, b.pos.z, 2, b.sp.feather[0], { speed: 0.8, up: 0.8, grav: -0.8, life: 1.6 }); }
@@ -280,9 +287,9 @@ export class WildBirds {
 
   // Uusi laskeutumispaikka: säikähtäneenä kaukaa pakosuunnasta, mieluiten oksalta
   pickGoal(b, player) {
-    const far = b.scared, ok = (p) => Math.hypot(p.x - player.pos.x, p.z - player.pos.z) > (far ? 42 : 22);
+    const far = b.scared, ok = (p) => Math.hypot(p.x - player.pos.x, p.z - player.pos.z) > (far ? 42 : this.T.biome(b.pos.x, b.pos.z) === BIOME.AARNI ? 15 : 22);
     for (let k = 0; k < 6; k++) {
-      const a = b.away + rnd(-0.6, 0.6) * (1 + k * 0.35), r = far ? rnd(38, 70) : rnd(12, 32), x = b.pos.x + Math.sin(a) * r, z = b.pos.z + Math.cos(a) * r;
+      const a = b.away + rnd(-0.6, 0.6) * (1 + k * 0.35), r = far ? rnd(38, 70) : b.yli ? b.yli + rnd(16, 30) : rnd(12, 32), x = b.pos.x + Math.sin(a) * r, z = b.pos.z + Math.cos(a) * r;
       const p = Math.random() < (far ? 0.85 : 1 - b.sp.ground) ? this.findPerch(x, z, 9, ok) : Math.random() < 0.5 || k > 2 ? this.findPerch(x, z, 12, ok, k < 4) : null;
       if (p) return p;
       if ((!far || k > 3) && this.okGround(x, z) && ok({ x, z })) return { x, y: this.T.height(x, z), z, ground: true };
@@ -300,7 +307,7 @@ export class WildBirds {
     const T = this.T, g = b.goal; let dir = b.away, dist = 1e9;
     if (g) { dist = Math.hypot(g.x - b.pos.x, g.z - b.pos.z); dir = Math.atan2(g.x - b.pos.x, g.z - b.pos.z); if (Math.hypot(g.x - player.pos.x, g.z - player.pos.z) < 14) { b.goal = null; b.away = Math.atan2(b.pos.x - player.pos.x, b.pos.z - player.pos.z); b.t = 0; } }
     // korkeus: noustaan ensin, kaukana perillä lasketaan kohti paikkaa
-    const ground = Math.max(0, T.height(b.pos.x + b.vel.x, b.pos.z + b.vel.z), T.height(b.pos.x, b.pos.z)), cruise = ground + (b.leave ? 22 : 7 + b.s * 2.5);
+    const ground = Math.max(0, T.height(b.pos.x + b.vel.x, b.pos.z + b.vel.z), T.height(b.pos.x, b.pos.z)), cruise = ground + (b.leave ? 22 : T.biome(b.pos.x, b.pos.z) === BIOME.AARNI ? 3.5 + b.s * 1.5 : 7 + b.s * 2.5);   // aarnimetsässä latvusten alla
     let ty = cruise; if (g) ty = Math.max(g.y + Math.min(3, dist * 0.12), cruise + (g.y - cruise) * clamp(1 - (dist - 6) / 22, 0, 1));
     // rungot väistetään sivulta
     const hv = Math.hypot(b.vel.x, b.vel.z) || 1; let dodge = 0;

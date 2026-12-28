@@ -7,7 +7,7 @@ import { sisaan, ulos } from './liitos.js';
 import { vihjeSana } from './nappaimet.js';
 import { column } from './kivet.js';
 import { MAA_U } from './materials.js';
-import { BIOME } from './terrain.js';
+import { WATER_LEVEL } from './terrain.js';
 
 const G = 0.5, L = 32;                         // ruudun koko (m), laatan sivu ruutuina
 const VIIVA = 0.25;                            // korkeusviivojen väli (m)
@@ -265,8 +265,7 @@ export class Lapiotyo {
   estaaPelto(c) {
     const g = this.g, W = g.world, T = W.terrain, { x, z } = c, h = T.height(x, z), P = []; for (const u of [-0.45, 0, 0.45]) for (const v of [-0.45, 0, 0.45]) P.push(ulos(c, u, v));
     const H = P.map(([a, b]) => T.height(a, b)), ala = (it, r) => { const [u, v] = sisaan(c, it.x, it.z); return Math.hypot(Math.max(0, Math.abs(u) - 0.5), Math.max(0, Math.abs(v) - 0.5)) < r; };
-    if (Math.min(...H) < VESI) return 'Maa on liian märkää';
-    if (T.biome(x, z, h) === BIOME.RANTA) return 'Hiekka ei kelpaa viljelymaaksi';
+    if (Math.min(...H) < WATER_LEVEL + 0.02) return 'Vedessä ei voi viljellä';   // kaikki maa kelpaa, märkäkin (ohje 571)
     if (P.some(([a, b]) => W.pellot.kohdassa(a, b, -0.06))) return 'Tämä on jo viljelymaata';
     if (Math.max(...H) - Math.min(...H) > 0.55) return 'Rinne on liian jyrkkä';
     if (W.caves.near(x, z, 5).length) return 'Luolan suu on liian lähellä';
