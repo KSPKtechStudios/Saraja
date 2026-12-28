@@ -2,7 +2,7 @@
 
 ![Saraja-pelin banner](assets/saraja_banner.jpg)
 
-**[▶ PELAA SARAJAA SELAIMESSA](https://rawcdn.githack.com/KSPKtechStudios/Saraja/7bcb93d4d7c052de970f339fbe3a4ebea56d17ee/dist/saraja.html)**
+**[▶ PELAA SARAJAA SELAIMESSA](https://rawcdn.githack.com/KSPKtechStudios/Saraja/f0cd53e37e8cd854d7ffaf1e1172aa35a30075be/dist/saraja.html)**
 
 Saraja on muinaissuomalaisesta mytologiasta ammentava kolmannen persoonan seikkailu- ja selviytymispeli. Astu saarelle, jossa vanhat jumalat, villi luonto ja yön hiidet kohtaavat. Kerää ruokaa ja materiaaleja, rakenna suojaa ja etsi seitakivet, joiden kautta voit herättää muinaiset voimat.
 
