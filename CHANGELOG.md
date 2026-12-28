@@ -5,6 +5,7 @@ Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytä
 ## [Julkaisematon]
 ### Lisätty
 - **Aarnimetsän korpit:** korppeja ja variksia raakkuu metsässä usein, ja ääni kaikuu runkojen välistä. Linnut istuvat oksilla, lentävät pään yli ja kaartelevat latvojen päällä.
+- **Kaksi saavutusta:** Ensimmäinen pelto (16 ruutua viljelymaata) ja Saaren tuntija (kaikki biomit löydetty).
 - **Kehittäjätyökalut:** koko kartan voi paljastaa ja biomilöydöt nollata Paikat-osiossa.
 ### Muutettu
 - **Viljelymaata** saa tehdä kaikkeen maahan, myös märkään ja hiekkaan. Vain vesi ei kelpaa.

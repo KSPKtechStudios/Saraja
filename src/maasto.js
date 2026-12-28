@@ -9,6 +9,7 @@ import { column } from './kivet.js';
 import { MAA_U } from './materials.js';
 import { WATER_LEVEL } from './terrain.js';
 
+const PELTO_VALMIS = 16;   // ruutua: saavutus ensimmäisestä pellosta
 const G = 0.5, L = 32;                         // ruudun koko (m), laatan sivu ruutuina
 const VIIVA = 0.25;                            // korkeusviivojen väli (m)
 const KOOT = { pieni: 0.85, keski: 1.35, iso: 2 }, POLKU = 0.7;   // siveltimen säde (m), polku on kapeampi
@@ -289,7 +290,7 @@ export class Lapiotyo {
     const g = this.g, W = g.world, M = this.M, { x, z, rot } = c; if (this.estaaPelto(c)) return;
     for (let j = Math.ceil((z - 1.2) / G); j <= (z + 1.2) / G; j++) for (let i = Math.ceil((x - 1.2) / G); i <= (x + 1.2) / G; i++) { const n = Math.max(0, W.terrain.nDetail(i * 0.33 + 13, j * 0.33 - 7) + 0.6) * 0.3, p = 1 - ss(0.44 + n, 0.9 + n, this.matka(c, i * G, j * G)); if (p > M.arvo(i, j, 1)) M.pane(i, j, 1, p); this.M.haipyy.delete(avain(i, j)); }
     for (const it of W.nearbyItems(x, z, 2)) if (PENSAAT.has(it.type) && it.alive && sisaan(c, it.x, it.z).every((q) => Math.abs(q) < 0.65)) { W.removeItem(it); if (it.type === 'kataja') g.gain('puu', 1); g.particles.emit(it.x, it.y + 0.5, it.z, 14, 0x5b7a34, { speed: 2, up: 2, spread: 0.5 }); }   // pensas nousee juurineen
-    this.raivaa(x, z, 2, (it) => sisaan(c, it.x, it.z).every((q) => Math.abs(q) < 0.5 + it.r)); W.pellot.lisaa({ x, z, rot });
+    this.raivaa(x, z, 2, (it) => sisaan(c, it.x, it.z).every((q) => Math.abs(q) < 0.5 + it.r)); W.pellot.lisaa({ x, z, rot }); if (W.pellot.list.length >= PELTO_VALMIS) g.ach?.unlock('pelto');
     W.maaMuuttui(x - 2, z - 2, x + 2, z + 2); g.grass?.paljasta(x, z, 1.8); this.vanha = null;
     g.sfx.lapio('pelto'); g.particles.emit(x, W.terrain.height(x, z) + 0.12, z, 16, 0x4e3826, { speed: 1.8, up: 2.2, spread: 0.45 });
   }

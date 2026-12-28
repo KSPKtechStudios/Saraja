@@ -8,6 +8,7 @@ Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi
 - `estaaPelto`: märkyys- ja hiekkarajat pois, vain vesi estää.
 - Aarnimetsä: `HOME`, `ALUE` ja `SkyBirds.spawn('korpit')`. Linnut syntyvät kameran taakse, lentävät noin 6 m:n korkeudella latvusten alla ja usein pelaajan yli. Ennen metsä oli tarkoituksella hiljainen. Hiiden lähellä kaukaiset huudot loppuvat edelleen.
 - `alue()` ei palauta enää järveä; `biome()` palauttaa sen yhä maan pinnan laskentaan. Meri maailman reunalla on ennallaan.
+- Saavutukset `pelto` (16 ruutua, `teePelto`) ja `saarenkiertaja` (viisi löydettävää biomia, `biomit.js`). Kuvat: kuokkija ja hirvenpäinen vene (ohje 579).
 - `src/kokokartta.js`: kartta lasketaan näkymän tarkkuudella vain näkyvältä alueelta, ensin karkeana. `map.fog` ei muutu.
 
 ## 2026-12-28 — Kuokka: viljelymaa ja ruoho takaisin (v0.123.0, ohjeet 567 ja 568)

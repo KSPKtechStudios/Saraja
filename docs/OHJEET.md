@@ -997,3 +997,5 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
 575. "tee kans devtooleihin sellane asetus että nollaa biomi löydöt"
 576. "ja järven vois biomina poistaa, se on mun mielestä vaan osa sitä ympärlöivää biomia"
 577. "ja paljasta koko kartta asetus devtooleihin!"
+578. "Mitäs sitten"
+579. "Pistä yks tai pari uutta achievemrnttua vaikka"
