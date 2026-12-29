@@ -192,7 +192,7 @@ export class Sky {
     const mat = new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: this.uniforms, side: THREE.BackSide, depthWrite: false, fog: false });
     this.dome = new THREE.Mesh(new THREE.SphereGeometry(500, 32, 16), mat);
     this.dome.frustumCulled = false;
-    this.dome.renderOrder = -1;
+    this.dome.renderOrder = 100;   // vasta maailman jälkeen: metsän ja maan peittämää taivasta ei lasketa
     scene.add(this.dome);
     this.pillar = new WorldPillar(scene, this.uniforms);   // maailmanpylväs pohjoisessa, yläpää Pohjannaulassa
 

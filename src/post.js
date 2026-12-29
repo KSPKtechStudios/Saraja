@@ -69,7 +69,7 @@ const VOL_FS = COMMON + `
   #include <packing>
   uniform sampler2D tDepth; uniform sampler2D tShadow; uniform mat4 shadowMatrix;
   uniform vec3 lightDir; uniform vec3 lightColor; uniform float density; uniform float maxDist; uniform float gAniso;
-  #define STEPS 40
+  #define STEPS 24
   float hg(float c, float g){ float g2 = g * g; return (1.0 - g2) / (12.566 * pow(1.0 + g2 - 2.0 * g * c, 1.5)); }
   void main(){
     float z = textureLod(tDepth, vUv, 0.0).x;
@@ -134,10 +134,11 @@ const COMP_FS = COMMON + `
     return mix(step(1.0 - amt * 0.75, v), amt * 0.6, smoothstep(10.0, 28.0, dist));
   }
   uniform vec3 lightDir; uniform vec3 lightColor; uniform vec3 skyTop; uniform float sunSpread;
-  uniform vec2 halfRes; uniform float near; uniform float far;
+  uniform float near; uniform float far;
   float linZ(vec2 uv){ float z = textureLod(tDepth, uv, 0.0).x; return near * far / (far - z * (far - near)); }
   // Bilateraalinen ylösskaalaus: puolikkaan resoluution AO/valo ei vuoda runkojen reunojen yli
   vec4 upsample(sampler2D t, vec2 uv){
+    vec2 halfRes = vec2(textureSize(t, 0));
     vec2 p = uv * halfRes - 0.5; vec2 f = fract(p); vec2 base = (floor(p) + 0.5) / halfRes;
     float dc = linZ(uv);
     vec4 acc = vec4(0.0); float ws = 0.0;
@@ -145,7 +146,7 @@ const COMP_FS = COMMON + `
       vec2 o = vec2(float(i), float(j));
       vec2 suv = base + o / halfRes;
       float bw = (i == 0 ? 1.0 - f.x : f.x) * (j == 0 ? 1.0 - f.y : f.y);
-      float w = (bw + 1e-3) * exp(-abs(linZ(suv) - dc) / (0.03 * dc + 0.05));
+      float w = (bw + 1e-3) * (exp(-abs(linZ(suv) - dc) / (0.03 * dc + 0.05)) + 1e-3);   // aina jokin paino: ohuet kaukaiset oksat eivät jää mustiksi pisteiksi
       acc += textureLod(t, suv, 0.0) * w; ws += w;
     }
     return acc / max(ws, 1e-5);
@@ -515,7 +516,7 @@ export class Post {
       fogColor: { value: new THREE.Color() }, fogSun: { value: new THREE.Color() }, fogDensity: { value: 0.005 }, mist: { value: 0.2 }, bog: { value: 0 }, heat: { value: 0 }, kauko: { value: 0 }, ilme: TYYLI.uIlme, pilvi: { value: new THREE.Vector3() }, bogTex: { value: null }, bogOrigin: { value: new THREE.Vector2(1e9, 1e9) }, bogSize: { value: 384 },
       windAmt: { value: 0 }, windDir: { value: new THREE.Vector2(1, 0) }, waveDir: { value: new THREE.Vector2(0.94, 0.34) }, foamOff: { value: new THREE.Vector2() }, algaeOff: { value: new THREE.Vector2() }, waveTex: { value: null }, waveOrigin: { value: new THREE.Vector2(1e9, 1e9) }, waveSize: { value: 25.6 }, waveActive: { value: 0 },
       lightDir: { value: new THREE.Vector3() }, lightColor: { value: new THREE.Color() }, skyTop: { value: new THREE.Color() }, sunSpread: { value: 5 },
-      halfRes: { value: new THREE.Vector2(hw, hh) }, near: { value: 0.1 }, far: { value: 800 },
+      near: { value: 0.1 }, far: { value: 800 },
     });
     this.dofMat = mk(DOF_FS, { tInput: { value: this.rtComp.texture }, res: { value: new THREE.Vector2(W, H) }, focus: { value: 7 }, maxR: { value: 5 }, enabled: { value: 1 } });
     this.quad = new FullScreenQuad(null);
@@ -547,9 +548,11 @@ export class Post {
     const pr = this.renderer.getPixelRatio();
     const W = Math.floor(w * pr), H = Math.floor(h * pr), hw = Math.max(1, W >> 1), hh = Math.max(1, H >> 1);
     this.rtScene.setSize(W, H); this.rtComp.setSize(W, H);
-    for (const t of [this.rtAO, this.rtAO2, this.rtVol, this.rtVol2, this.rtRefl]) t.setSize(hw, hh);
-    this.aoMat.uniforms.res.value.set(hw, hh);
-    this.compMat.uniforms.halfRes.value.set(hw, hh);
+    this.rtRefl.setSize(hw, hh);
+    // Usvan valo ja kulmien varjo ovat pehmeitä: isolla näytöllä 600 riviä riittää, reunat tulevat syvyydestä
+    const k = Math.min(1, 600 / hh), aw = Math.max(1, Math.round(hw * k)), ah = Math.max(1, Math.round(hh * k));
+    for (const t of [this.rtAO, this.rtAO2, this.rtVol, this.rtVol2]) t.setSize(aw, ah);
+    this.aoMat.uniforms.res.value.set(aw, ah);
     this.dofMat.uniforms.res.value.set(W, H);
     this.composer.setPixelRatio(pr);
     this.composer.setSize(w, h);
@@ -576,8 +579,8 @@ export class Post {
       this.pass(this.volMat, this.rtVol); this.blur(this.rtVol, this.rtVol2, hw, hh); this.compMat.uniforms.tVol.value = this.rtVol.texture;
     } else this.compMat.uniforms.tVol.value = this.black;
     this.compMat.uniforms.ssr.value = g.ssr ? 1 : 0;
+    if (!g.dof) { this.pass(this.compMat, writeBuffer); return; }   // ilman syväterävyyttä ei tarvita kopiota
     this.pass(this.compMat, this.rtComp);
-    this.dofMat.uniforms.enabled.value = g.dof ? 1 : 0;
     this.pass(this.dofMat, writeBuffer);
   }
 
@@ -623,6 +626,23 @@ export class Post {
     cu.reflViewProj.value.multiplyMatrices(P, vc.matrixWorldInverse);
     cu.reflProjInv.value.copy(vc.projectionMatrixInverse); cu.reflCamWorld.value.copy(vc.matrixWorld); cu.reflCamPos.value.copy(vc.position);
     return 1;
+  }
+
+  // Näkyykö vettä oikeasti: vedenpinnan taso piirretään näkymättömänä syvyyttä vasten, ja näytönohjain kertoo, jäikö siitä mitään
+  // maaston ja puiden eteen. Vastaus tulee kuvan tai kaksi myöhässä; peilikuva jätetään pois vasta, kun vettä ei ole näkynyt hetkeen.
+  vesiKysely(camera) {
+    const gl = this.renderer.getContext(), nyt = performance.now();
+    if (!this.vesi) {
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(3000, 3000), new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, side: THREE.DoubleSide, fog: false }));
+      m.rotation.x = -Math.PI / 2; m.frustumCulled = false; this.vesi = { m, s: new THREE.Scene(), q: null, nahty: nyt }; this.vesi.s.add(m); this.vesi.s.matrixWorldAutoUpdate = true;
+    }
+    const V = this.vesi;
+    if (V.q && gl.getQueryParameter(V.q, gl.QUERY_RESULT_AVAILABLE)) { if (gl.getQueryParameter(V.q, gl.QUERY_RESULT)) V.nahty = nyt; gl.deleteQuery(V.q); V.q = null; }
+    if (V.q) return;
+    V.m.position.set(camera.position.x, WATER_LEVEL, camera.position.z); V.q = gl.createQuery();
+    const R = this.renderer, ac = R.autoClear, sm = R.shadowMap.autoUpdate; R.autoClear = false; R.shadowMap.autoUpdate = false;
+    gl.beginQuery(gl.ANY_SAMPLES_PASSED_CONSERVATIVE, V.q); R.render(V.s, camera); gl.endQuery(gl.ANY_SAMPLES_PASSED_CONSERVATIVE);
+    R.autoClear = ac; R.shadowMap.autoUpdate = sm;
   }
 
   liikesumennus(camera) {
@@ -687,7 +707,8 @@ export class Post {
     this.renderer.setRenderTarget(this.rtScene);
     this.renderer.render(scene, camera);
     this.sceneTris = this.renderer.info.render.triangles;
-    cu.planar.value = this.gfx.ssr && this.waterVisible(camera) ? this.renderReflection(scene, camera) : 0;
+    const vetta = this.gfx.ssr && this.waterVisible(camera); if (vetta) this.vesiKysely(camera); else if (this.vesi) this.vesi.nahty = performance.now();
+    cu.planar.value = vetta && performance.now() - this.vesi.nahty < 400 ? this.renderReflection(scene, camera) : 0;
     // Varjokartta on päivitetty nyt; volumetriikka lukee sen
     vu.tShadow.value = L.shadow.map ? L.shadow.map.texture : null;
     vu.shadowMatrix.value.copy(L.shadow.matrix);

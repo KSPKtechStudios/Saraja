@@ -2,6 +2,15 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
+## 2026-12-29 — Näytönohjaimen kuorma (julkaisematta, ohjeet 614–615)
+- Lähtötilanne: RTX 3050, ultra ja iso tarkkuus 40–50 kuvaa/s, aarnissa vähemmän.
+- `src/nopeus.js`: PCFSoft lukee ensin 5 näytettä 16:sta ja loput vain varjon reunassa. Oma piirtojärjestys (3 etäisyysvyöhykettä, maasto viimeisenä). `Kello` mittaa GPU-ajan (`EXT_disjoint_timer_query_webgl2`).
+- Taivas ja maailmanpylväs piirretään maailman jälkeen (`renderOrder` 100+).
+- Säteet 24 askelta (oli 40). Säteiden ja AO:n puskurit enintään 600 riviä. Ilman syväterävyyttä yksi täyden kuvan kopio vähemmän.
+- `post.vesiKysely`: näkyvyyskysely vedenpinnasta, peilikuva jää pois 0,4 s sen jälkeen, kun vettä ei näy.
+- Ultran lohkot 7 → 5. Kolmioita kuvassa: aarni 3,7 → 2,8 milj., havu 3,6 → 2,4 milj., niitty 0,82 → 0,61 milj.
+- Ohjelmallisella piirrolla (1600 × 900) kuvan kesto: aarni −17 %, havu −32 %. Oikealla näytönohjaimella mittaamatta.
+
 ## 2026-12-28 — Vaatteet, hakku, eläimet ja osumahehku (v0.125.0, ohjeet 588–612)
 - **Optimointi (603):** valmistelu.js piirtää latauksessa kaiken kerran (kesken pelin kääntyi ennen noin 65 varjostinta, mikä oli nykimisen pääsyy). varjomuisti.js piirtää maiseman varjot takakarttaan muutaman kuvan aikana ja vain liikkuvat joka kuvassa. Puiden LOD oikean etäisyyden mukaan (22 m lohkon reunaan). terrain.regions ilman turhia taulukoita. Laskenta-aika testikoneella juostessa: havumetsä 17,2 → 10,0 ms, niitty 10,5 → 6,1 ms; roskaa 3,6 → 2,0 ja 1,1 → 0,7 Mt/kuva. Luvut ilman oikeaa näytönohjainta.
 - **Kaukomaisema ja usva (606–607):** kaukomaisema.js, 384 m laatat, 24 m pisteväli, puut kuvina pelin omista malleista. Lohkokartta piilottaa sen siltä alueelta, jossa oikea maasto on valmis. Usva hidastuu 160 m:n jälkeen (post.js applyFog). Taivas ja pilari piirtyvät syvyyteen 0.99999, jotta kaukainen maa jää niiden eteen.

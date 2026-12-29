@@ -338,7 +338,7 @@
   .vihjeet { display:flex; flex-direction:column; align-items:flex-end; gap:calc(var(--hv) * 6); font:600 calc(var(--hv) * 20)/1 var(--kirja); color:var(--luu); text-shadow:var(--hvarjo); }
   .kh.new { animation:khIn .32s ease-out; }
   @keyframes khIn { 0% { opacity:0; transform:translateX(8px); } 100% { opacity:1; transform:none; } }
-  #fps { position:absolute; left:14px; top:12px; font:400 calc(var(--v) * 19)/1 var(--kirja); font-variant-numeric:lining-nums tabular-nums; color:var(--luu); text-shadow:var(--hvarjo); }
+  #fps { white-space:pre-line; position:absolute; left:14px; top:12px; font:400 calc(var(--v) * 19)/1.25 var(--kirja); font-variant-numeric:lining-nums tabular-nums; color:var(--luu); text-shadow:var(--hvarjo); }
   body.touch #fps { top:62px; }
   #minimap.poissa canvas.mm { visibility:hidden; }
   #vignette { position:absolute; inset:0; pointer-events:none; opacity:0; background:radial-gradient(ellipse 74% 78% at 50% 50%, rgba(190,24,14,0) 58%, rgba(190,24,14,.32) 82%, rgba(176,14,8,.72) 100%); }

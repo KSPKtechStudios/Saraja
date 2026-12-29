@@ -445,7 +445,7 @@ function sparks(U) {
     blending: THREE.AdditiveBlending, depthWrite: false, transparent: false, fog: false,
   });
   const p = new THREE.Points(g, m);
-  p.frustumCulled = false; p.renderOrder = -0.4;
+  p.frustumCulled = false; p.renderOrder = 100.6;
   return p;
 }
 
@@ -541,7 +541,7 @@ function rocks(U) {
     side: THREE.FrontSide, depthWrite: false, fog: false,
   });
   const r = new THREE.Mesh(g, m);
-  r.frustumCulled = false; r.renderOrder = -0.45;
+  r.frustumCulled = false; r.renderOrder = 100.55;
   // piirtojärjestys: kaukaisin lohkare ensin (kamera on aina origossa)
   const order = list.map((_, i) => i), dist = new Float32Array(NR);
   r.userData.sort = (time) => {
@@ -568,7 +568,7 @@ export class WorldPillar {
     });
     this.mesh = new THREE.Mesh(buildPillar(), mat);
     this.mesh.frustumCulled = false;
-    this.mesh.renderOrder = -0.5;   // taivaskuvun jälkeen, ennen maailmaa
+    this.mesh.renderOrder = 100.5;   // taivaskuvun jälkeen
     this.mesh.name = 'maailmanpylväs';
     scene.add(this.mesh);
     this.sparks = sparks(U);

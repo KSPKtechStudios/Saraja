@@ -217,7 +217,7 @@ export class World {
     this.queue = []; this.resQueue = []; this.job = null;
     this.viewRadius = 5;
     this.lastCenter = null;
-    this.terrainMat = makeTerrainMaterial();
+    this.terrainMat = makeTerrainMaterial(); this.terrainMat.userData.alla = true;
     this.mats = makeVegetationMaterials();
     this.geos = {
       spruce: M.treeModels.kuusi || M.makeSpruce(), birch: M.treeModels.koivu || M.makeBirch(), birchLod: M.treeModels.koivu_lod || M.makeBirch(),

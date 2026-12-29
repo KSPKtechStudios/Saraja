@@ -31,7 +31,7 @@ const SIVUT = [
       liuku('nakokentta', 'Näkökenttä', [50, 85, 1], '°', 'Kuinka laajasti maisemaa mahtuu kuvaan. Leveä kuva saa kaukaiset kohteet näyttämään pienemmiltä.'),
       liuku('kirkkaus', 'Kirkkaus', [70, 150, 5], ' %', 'Koko kuvan valoisuus. Yöt ovat pimeitä myös kirkkaalla kuvalla.'),
       valinta('katto', 'Kuvataajuus enintään', [[30, '30'], [60, '60'], [120, '120'], [0, 'Ei rajaa']], 'Raja vähentää lämpöä ja tuulettimen ääntä. Selain ei ylitä näytön omaa taajuutta.'),
-      kytkin('fps', 'Näytä kuvataajuus', 'Kuvien määrä sekunnissa vasempaan yläkulmaan.'),
+      kytkin('fps', 'Näytä kuvataajuus', 'Kuvien määrä sekunnissa vasempaan yläkulmaan sekä näytönohjaimen ja prosessorin aika kuvaa kohden.'),
     ]],
     ['Tarkkuus', [
       liuku('tarkkuus', 'Piirtotarkkuus', [50, 150, 5], ' %', (ui) => `Kuva piirtyy nyt ${ui.koko()} pikselin kokoisena. Pienempi arvo auttaa eniten, kun peli nykii.`),

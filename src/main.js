@@ -3,6 +3,7 @@ import { VAATTEET, onVaate, luePuku, pukuOn } from './vaatteet.js';
 import { Plates, osuma } from './plates.js';
 import * as THREE from 'three';
 import { World, TYPES, CRACKED } from './world.js';
+import { jarjesta, Kello } from './nopeus.js';
 import { paivitaTyyli } from './tyyli.js';
 import { Valmistelu } from './valmistelu.js';
 import { Kaukomaisema } from './kaukomaisema.js';
@@ -117,6 +118,7 @@ class Game {
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.varjomuisti = new Varjomuisti(this, this.renderer.shadowMap.render); this.renderer.shadowMap.render = (...a) => this.varjomuisti.render(...a);
+    this.renderer.setOpaqueSort(jarjesta); this.kello = new Kello(this.renderer);
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.05;
     this.exposure = 1.05;   // valotus ennen kirkkausasetusta
@@ -1569,7 +1571,11 @@ class Game {
     }
     const rawDt = this.clock.getDelta(), dt = Math.min(rawDt, 0.05);
     this.kuvia = (this.kuvia || 0) + 1; this.kuvaAika = (this.kuvaAika || 0) + rawDt;
-    if (this.kuvaAika > 0.5) { this.fps = this.kuvia / this.kuvaAika; this.kuvia = this.kuvaAika = 0; if (AS.fps) this.fpsEl.textContent = `${Math.round(this.fps)} kuvaa/s`; }
+    if (this.kuvaAika > 0.5) { this.fps = this.kuvia / this.kuvaAika; this.kuvia = this.kuvaAika = 0; if (AS.fps) this.fpsEl.textContent = `${Math.round(this.fps)} kuvaa/s\n${this.kello.teksti()}`; }
+    this.kello.alku(AS.fps); try { this.ruutu(rawDt, dt); } finally { this.kello.loppu(); }
+  }
+
+  ruutu(rawDt, dt) {
     this.adaptRes(rawDt);
     const inp = this.input;
     if (inp.consume('KeyP')) { aseta('pikselit', AS.pikselit % 4 + 1); this.ui.toast(`Pikselikoko: ${AS.pikselit}`); }

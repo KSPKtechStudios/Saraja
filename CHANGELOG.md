@@ -2,6 +2,15 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
+## [Julkaisematon]
+### Lisätty
+- Kuvataajuuden alla näkyvät näytönohjaimen nimi sekä näytönohjaimen ja prosessorin aika kuvaa kohden.
+### Muutettu
+- **Peli pyörii kevyemmin isolla tarkkuudella ja metsissä.** Pehmeät varjot luetaan vähemmillä hauilla, taivas lasketaan vain sieltä, mistä se näkyy, ja veden peilikuva piirretään vain, kun vettä on näkyvissä.
+- **Ultra** piirtää tarkat puut yhtä kauas kuin korkea. Sen takana jatkuu kaukomaisema 2,4 kilometriin.
+### Korjattu
+- Kaukaisissa puissa ei enää ole mustia pisteitä valonsäteiden kohdalla.
+
 ## [0.125.0] — 2026-12-29
 ### Lisätty
 - **Kuvan ilme:** asetuksista voi valita alkuperäisen, kiillotetun tai dramaattisen kuvan. Dramaattinen kuuluu tasoihin korkea ja ultra, kiillotettu kevyempiin.
