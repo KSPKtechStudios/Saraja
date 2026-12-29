@@ -633,6 +633,7 @@ Kuu on kalevalainen tulkinta: kultainen tai hopeinen, "kumottava" elävä kiekko
 5. Väinämöinen: muut neljä hereillä ja oma kantele tehty. Tämän jälkeen Louhi.
 
 ## Unet (ohje 492, MYÖHEMMIN)
+**Unet kertovat tarinaa (ohje 641):** järjestys on kohdassa "Tarinan kulku ja pomot".
 Nukkuessa on 7 sekuntia pimeää, jonka aikana nurkassa pyörii hannunvaakuna. Siihen voi myöhemmin tulla unia: esimerkiksi vilaus valkoisesta porosta ja suunnasta, josta sen löytää.
 
 ## Hahmon ulkonäkö (ohje 495)
@@ -689,6 +690,18 @@ Nukkuessa on 7 sekuntia pimeää, jonka aikana nurkassa pyörii hannunvaakuna. S
 - [EHDOTUS] Iku-Turso taistellaan Sarajan rannikolla ennen pitkää yötä, jolloin se on toiseksi viimeinen pomo. Sen kaatuminen avaa meren ja herättää Louhen huomion.
 - [EHDOTUS] Pitkän yön eteneminen: 1) hiidet tulevat niitylle asti, 2) ne hakeutuvat nuotioille ja rakennuksille, 3) laumat, pakkanen ja ensimmäinen lumi pohjoisrannalla. Paineella on katto, ja herätetyt seidat ovat turvapaikkoja, jottei tallennus jää umpikujaan. Valona revontulet ja tähdet, ei pelkkä musta. Marjat eivät kasva. Louhen jälkeen aurinko nousee.
 - **[PÄÄTETTY, ohje 640] Entiset asukkaat:** kalliomaalaukset ovat heidän. Myöhemmin myös vanhoja kiviraunioita, kivijalkoja ja temppeleitä.
-- [EHDOTUS] Miten halla syntyy: Louhi lukitsi Sammon kivimäkeen yhdeksän lukon taakse, jotta sen onni jää Pohjolaan. Sammon juuret imevät lämmön muilta mailta, pohjoisesta alkaen. Halla vei ensin Sarajan väen, ja nyt se on ehtinyt pelaajan kotiin. Rauniot näyttävät siis, mitä kotona on tulossa.
-- [EHDOTUS] Alun välianimaatio (noin minuutti, kertoja on pelaaja itse): paleltunut pelto, lähtö, laiva merellä, sumu ja kylmä, jokin iso liikkuu laivan alla, isku, musta ruutu, herääminen rannalla. Pelaaja tietää, miksi lähti, mutta ei, mikä laivan upotti.
-- [EHDOTUS] Vihjeet järjestyksessä: 1) hylyn palat aloitusrannalla ja niissä oudot jäljet, 2) unet, 3) raunioiden kuvat merihirviöstä ja hallasta, 4) Vipunen kertoo Sammosta, 5) Iku-Turson kyljessä roikkuu pelaajan laivan masto ja köysi, 6) se vartioi merta Louhen puolesta.
+- **[HYVÄKSYTTY, ohje 641]** Miten halla syntyy: Louhi lukitsi Sammon kivimäkeen yhdeksän lukon taakse, jotta sen onni jää Pohjolaan. Sammon juuret imevät lämmön muilta mailta, pohjoisesta alkaen. Halla vei ensin Sarajan väen, ja nyt se on ehtinyt pelaajan kotiin. Rauniot näyttävät siis, mitä kotona on tulossa.
+- **[HYVÄKSYTTY, ohje 641]** Alun välianimaatio (noin minuutti, kertoja on pelaaja itse): paleltunut pelto, lähtö, laiva merellä, sumu ja kylmä, jokin iso liikkuu laivan alla, isku, musta ruutu, herääminen rannalla. Pelaaja tietää, miksi lähti, mutta ei, mikä laivan upotti.
+- **[HYVÄKSYTTY, ohje 641]** Vihjeet järjestyksessä: 1) hylyn palat aloitusrannalla ja niissä oudot jäljet, 2) unet, 3) raunioiden kuvat merihirviöstä ja hallasta, 4) Vipunen kertoo Sammosta, 5) Iku-Turson kyljessä roikkuu pelaajan laivan masto ja köysi, 6) se vartioi merta Louhen puolesta.
+- **[PÄÄTETTY, ohje 641] Unet kuuluvat tarinaan.** Ne ovat pelaajan omia muistoja laivamatkasta ja kodista, ja ne täydentävät alun välianimaation musta ruutu -kohdan. Paikka on nukkumisen 7 sekunnin pimeä (ks. "Unet", ohje 492).
+- [EHDOTUS] Unien järjestys. Uni vaihtuu tarinan edetessä, ei pelkän öiden määrän mukaan, ja sama uni voi toistua hieman pidempänä:
+  1. Ensimmäiset yöt: aaltojen ääni, laivan narina, kylmä hengitys.
+  2. Hylyn palat löydetty: isku, kaatuva masto, vettä kaikkialla.
+  3. Valkoinen poro nähty: poro seisoo lumessa ja katsoo pohjoiseen (vihje seidan suunnasta).
+  4. Rauniot löydetty: kotipelto huurteessa, ja sen paikalla hetken Sarajan rauniot.
+  5. Iso tammi kaadettu: juuret kulkevat meren pohjassa kohti pohjoista.
+  6. Vipunen kohdattu: valtava silmä tai kylki aukeaa vedessä laivan alla. Hahmo jää vielä epäselväksi.
+  7. Iku-Turso voitettu: uni upotuksesta kokonaan.
+  8. Pitkä yö: ei unta lainkaan, vain pimeä ja siipien ääni.
+  9. Louhi voitettu: kotipelto vihreänä.
+- **[AUKI]** Mitä Sarajan väelle kävi: kuolivat hallaan, lähtivät etelään vai muuttuivat hiisiksi?
