@@ -82,7 +82,7 @@ export function tyokalut(dev) {
         { t: 'laatta', nm: 'Lintuaura', ku: 'lintuaura', sel: 'Muuttolinnut lentävät yli aurana.', haku: 'joutsen kurki kutsu', tee: () => { g.birds.spawn('aura', P().pos, true); return 'Lintuaura lentää yli.'; } },
       ]],
       ['Ilmestykset', [
-        { t: 'laatta', nm: 'Valkoinen poro', el: 'valkoporo', sel: 'Seisoo kaukana ja haihtuu, kun lähestyt.', haku: 'kutsu haltija', tee: () => { const I = g.ilmestykset; if (I.poro) g.animals.poista(I.poro.a); return I.poroTulee(true) === false ? 'Porolle ei löytynyt paikkaa. Kokeile avoimemmassa kohdassa.' : 'Valkoinen poro seisoo kaukana edessä.'; } },
+        { t: 'laatta', nm: 'Valkoinen poro', el: 'valkoporo', sel: 'Hohtaa kaukana ja pakenee, kun olet katsonut sitä hetken.', haku: 'kutsu haltija', tee: () => { const I = g.ilmestykset; if (I.poro) g.animals.poista(I.poro.a); return I.poroTulee(true) === false ? 'Porolle ei löytynyt paikkaa. Kokeile avoimemmassa kohdassa.' : 'Valkoinen poro seisoo kaukana edessä.'; } },
         { t: 'laatta', nm: 'Ahti', ku: 'ahti', sel: 'Kohoaa vedestä. Katso isolle vedelle päin.', haku: 'kutsu haltija', tee: ilm('ahti', 'Ahti', 'Mene rannalle ja katso vedelle päin.') },
         { t: 'laatta', nm: 'Ukko', ku: 'ukko', sel: 'Näkyy taivaalla salamoiden välähtäessä.', haku: 'kutsu haltija', tee: ilm('ukko', 'Ukko', '') },
       ]],

@@ -6,6 +6,7 @@ Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytä
 ### Lisätty
 - Kuvataajuuden alla näkyvät näytönohjaimen nimi sekä näytönohjaimen ja prosessorin aika kuvaa kohden.
 ### Muutettu
+- **Valkoinen poro** liikkuu vain öisin. Ensikohtaamisella se laukkaa pakoon.
 - **Peli pyörii kevyemmin isolla tarkkuudella ja metsissä.** Pehmeät varjot luetaan vähemmillä hauilla, taivas lasketaan vain sieltä, mistä se näkyy, ja veden peilikuva piirretään vain, kun vettä on näkyvissä.
 - **Ultra** piirtää tarkat puut yhtä kauas kuin korkea. Sen takana jatkuu kaukomaisema 2,4 kilometriin.
 ### Korjattu

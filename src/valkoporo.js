@@ -88,8 +88,10 @@ export function lisaaHohto(group, M) {
 /** pimeys 0 (päivä) .. 1 (yö). Hohto hengittää hitaasti. */
 export function hohda(h, dt, pimeys) {
   h.t += dt; const h01 = Math.sqrt(pimeys), k = 0.05 + 0.95 * h01, henki = 1 + 0.16 * Math.sin(h.t * 0.9) + 0.05 * Math.sin(h.t * 2.3), M = h.M, P = h.g.attributes.position, C = h.g.attributes.color;
-  const f = h.f ?? 1; M.mat.opacity = M.harjaMat.opacity = f;   // haihtuminen (ilmestykset.js)
-  M.mat.emissive.copy(VALO).multiplyScalar(1.5 * k * henki); M.harjaMat.emissive.copy(VALO).multiplyScalar(0.3 * k * henki); M.kehaMat.opacity = (0.03 + 0.2 * h01) * henki * f;
+  const f = h.f ?? 1, kk = (h.kauko ?? 0) * h01;   // kaukana hohto on hillitympi, jotta poron muoto ei huku siihen
+  M.pisteMat.size = 0.035 + 0.02 * kk;
+  M.mat.opacity = M.harjaMat.opacity = f;   // haihtuminen (ilmestykset.js)
+  M.mat.emissive.copy(VALO).multiplyScalar(1.5 * k * henki * (1 - 0.35 * kk)); M.harjaMat.emissive.copy(VALO).multiplyScalar(0.3 * k * henki * (1 - 0.35 * kk)); M.kehaMat.opacity = (0.03 + 0.2 * h01 - 0.1 * kk) * henki * f;
   h.S.forEach(([a, b, c, d], i) => { const u = (h.t * (0.05 + 0.05 * d) + a) % 1, w = b * 6.283 + h.t * (0.12 + 0.15 * c) * (i & 1 ? 1 : -1), r = 0.45 + 0.75 * c, v = Math.sin(u * Math.PI) * (0.25 + 0.75 * h01) * (0.7 + 0.3 * Math.sin(h.t * 2 + i)) * Math.min(1, f * 2); P.setXYZ(i, Math.sin(w) * r, 0.15 + u * 1.9, Math.cos(w) * r * 1.2); C.setXYZ(i, VALO.r * v, VALO.g * v, VALO.b * v); });
   P.needsUpdate = C.needsUpdate = true;
 }

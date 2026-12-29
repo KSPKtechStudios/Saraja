@@ -1,5 +1,5 @@
-// Valkoisen poron ensikohtaaminen ja haltijoiden ilmestykset (ohjeet 513-516).
-// Poro näyttäytyy ensimmäisen kerran 2.-5. päivänä aamun tai illan hämärässä: seisoo kaukana, katsoo pelaajaa ja haihtuu. Vasta sen jälkeen
+// Valkoisen poron ensikohtaaminen ja haltijoiden ilmestykset (ohjeet 513-516 ja 616).
+// Poro näkyy vain yöllä. Ensimmäisen kerran se näyttäytyy 2.-5. yönä: hohtaa kaukana, huomaa pelaajan ja pakenee pimeään. Vasta sen jälkeen
 // haltijat alkavat joskus näkyä kaukana: Ahti kohoaa aamulla vedestä, ja Ukko näkyy myrskyn pilvissä salaman välähtäessä.
 // Peli ei ilmoita näistä mitään. Hahmot ovat valmiiksi asetettuja siluetteja pelaajan mallista, joten mitään ei luoda kesken pelin.
 import * as THREE from 'three';
@@ -97,8 +97,8 @@ export class Ilmestykset {
     if (this.nyt) { this.nyt.t += dt; if (this[this.nyt.k](this.nyt, dt)) this.lopeta(); }
     if (dt <= 0 || (this.t -= dt) > 0) return; this.t = 4;
     if (this.poro || this.nyt || g.uni.t >= 0 || g.world.caves?.inside || g.sky.cave > 0.05 || !g.player.alive) return;
-    const pv = g.sky.day, t = g.sky.t, hamara = (t > 0.2 && t < 0.33) || (t > 0.68 && t < 0.82);
-    if (!this.nahty) { if (hamara && pv >= 2 && pv > this.vihainen && random() < (pv >= 5 ? 0.35 : 0.04)) this.poroTulee(); return; }
+    const pv = g.sky.day, t = g.sky.t, yo = g.sky.night > 0.8;
+    if (!this.nahty) { if (yo && pv >= 2 && pv > this.vihainen && random() < (pv >= 5 ? 0.35 : 0.04)) this.poroTulee(); return; }
     const w = g.weather, vali = (k) => pv - (this.viime[k] ?? -9) >= 3;
     if (t > 0.225 && t < 0.33 && w.cur.rain < 0.1 && vali('ahti') && random() < (w.cur.mist > 0.2 ? 0.12 : 0.05)) this.alkaa('ahti');
     else if (w.cur.rain > 0.75 && w.target === 'myrsky' && vali('ukko') && random() < 0.05) this.alkaa('ukko');
@@ -109,9 +109,9 @@ export class Ilmestykset {
   // ---------- Valkoinen poro ----------
   poroTulee(pakko = false) {
     const g = this.g, T = g.world.terrain, A = g.animals, P = g.player.pos, d0 = this.katse(), a0 = Math.atan2(d0.x, d0.z); let paras = null, pp = -1e9;
-    for (let i = 0; i < 26; i++) { const a = a0 + rnd(-0.75, 0.75), r = rnd(38, 62), x = P.x + sin(a) * r, z = P.z + cos(a) * r, y = T.height(x, z); if (y < 0.7 || T.normal(x, z).y < 0.85 || g.world.nearbyItems(x, z, 1.4).some((q) => q.r > 0.1)) continue; const nak = A.los({ pos: V(x, y, z), S: { legLen: 0.8 }, s: 1.2, graze: 0 }, g.player), p = nak * 3 + clamp((y - P.y) * 0.12, -1, 1) - abs(a - a0) * 0.6; if ((nak > 0.6 || pakko) && p > pp) { pp = p; paras = [x, z]; } }
+    for (let i = 0; i < 26; i++) { const a = a0 + rnd(-0.75, 0.75), r = rnd(22, 32), x = P.x + sin(a) * r, z = P.z + cos(a) * r, y = T.height(x, z); if (y < 0.7 || T.normal(x, z).y < 0.85 || g.world.nearbyItems(x, z, 1.4).some((q) => q.r > 0.1)) continue; const nak = A.los({ pos: V(x, y, z), S: { legLen: 0.8 }, s: 1.2, graze: 0 }, g.player), p = nak * 3 + clamp((y - P.y) * 0.12, -1, 1) - abs(a - a0) * 0.6; if ((nak > 0.6 || pakko) && p > pp) { pp = p; paras = [x, z]; } }
     if (!paras) return false;
-    const a = A.luo('valkoporo', paras[0], paras[1]); a.facing = Math.atan2(P.x - a.pos.x, P.z - a.pos.z) + (random() < 0.5 ? 1 : -1) * rnd(0.7, 1.2); a.ohjattu = this; this.poro = { a, t: 0, nakyi: 0, f: 0, vaihe: 'katsoo' }; return true;
+    const a = A.luo('valkoporo', paras[0], paras[1]); a.facing = Math.atan2(P.x - a.pos.x, P.z - a.pos.z) + (random() < 0.5 ? 1 : -1) * rnd(0.7, 1.2); a.ohjattu = this; this.poro = { a, pakko, t: 0, nakyi: 0, f: 0, vaihe: 'katsoo', ensi: !this.nahty || pakko }; return true;
   }
   poroAskel(dt) {
     const g = this.g, q = this.poro, a = q.a, P = g.player.pos; if (!g.animals.list.includes(a)) { this.poro = null; return; }
@@ -120,12 +120,13 @@ export class Ilmestykset {
       q.f = min(1, q.f + dt / 3); a.state = 'alert'; a.seen = true; a.aw = 1; a.graze = 0; a.tgtSpeed = 0; a.tx = P.x; a.tz = P.z; a.t = 5;
       if (osuu && q.f > 0.5 && (a.vis = g.animals.los(a, g.player)) > 0.3) q.nakyi += dt;
       if (q.nakyi > 1.2 && !this.nahty) { this.nahty = g.sky.day; g.save(); }
-      if (q.nakyi > 6 || d < 24 || q.saikahti || q.t > 70) { q.vaihe = 'lahtee'; q.t = 0; q.kiire = d < 24 || q.saikahti; const s = Math.atan2(dx, dz) + rnd(-0.5, 0.5); a.target = { x: a.pos.x + sin(s) * 60, z: a.pos.z + cos(s) * 60 }; }
+      const lahi = d < 15, aamu = g.sky.night < 0.6 && !q.pakko;
+      if (q.nakyi > (q.ensi ? 2.2 : 6) || lahi || q.saikahti || q.t > 70 || aamu) { q.vaihe = 'lahtee'; q.t = 0; q.pako = q.ensi && q.nakyi > 0.6; q.kiire = lahi || q.saikahti; const s = Math.atan2(dx, dz) + rnd(-0.5, 0.5); const m = q.pako ? 160 : 60; a.target = { x: a.pos.x + sin(s) * m, z: a.pos.z + cos(s) * m }; }
     } else {
-      a.state = 'walk'; a.leaving = true; a.seen = false; a.aw = 0; a.tgtSpeed = q.kiire ? 4.2 : 1.1; const alku = q.kiire ? 0.8 : 4; if (q.t > alku) q.f -= dt / (q.kiire ? 1.6 : 3.5);
+      a.state = 'walk'; a.leaving = true; a.seen = false; a.aw = 0; a.tgtSpeed = q.pako ? a.S.flee : q.kiire ? 4.2 : 1.1; const alku = q.pako ? 3.2 : q.kiire ? 0.8 : 4; if (q.t > alku) q.f -= dt / (q.pako ? 2.4 : q.kiire ? 1.6 : 3.5);   // ensi kerralla laukkaa pois ja hohto katoaa pimeään
       if (q.f <= 0) { g.animals.poista(a); this.poro = null; this.t = 60; return; }
     }
-    a.hohto.f = clamp(q.f, 0, 1);
+    a.hohto.f = clamp(q.f, 0, 1); a.hohto.kauko = clamp((d - 10) / 30, 0, 1);
   }
   /** Poroa ei voi satuttaa: se haihtuu, eikä näyttäydy moneen päivään. */
   osui(a) { const g = this.g; g.particles.emit(a.pos.x, a.pos.y + 1, a.pos.z, 60, 0xa8ccff, { speed: 1.6, up: 1.8, grav: -0.4, life: 2, spread: 0.9 }); g.animals.poista(a); this.poro = null; this.vihainen = g.sky.day + 4; g.save(); }

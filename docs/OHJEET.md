@@ -1035,3 +1035,4 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
 613. "Ja sit ku valmis ni julkaisua vaa"
 614. "HMMM en tiiä tietenkää saaks tota selaimessa ilman pelimoottoria yhtään paremmaksi mut huomaan ongelman mikä mua hieman huolestuttaa et vaikkei pelissä ole paljon edes tavaraa ni ultragrafiikoilla ja suurella resoluutiolla mulla pyörittäää hyvälläkin koneella ja rtx 3050 ni aika huonosti, puhutaan 40-50fps ja aarniemtsässä vielä huonommasta. Voiks tota fixata vai onks toi vaan max grafiikoilla nyt noin? ymmärrän toki selaimeen suoraan pelin koodaamisen rajoitteet, en oo iha niin ymmärtämätön vibekoodaaja kuitenkaa, et mietin vaa et tuleeko nyt pikkuhiljaa seinä vastaa"
 615. "voisin veikata et puut & säteet?"
+616. "Ok no tuota niinnii mitäs sitte, palataanko seitakiviin. Olisko se valkoinen peura sittenkin sellainen,  että se näkyisi vaan yöllä ja se lähtis sit ekalla kerralla vaa pakoo"
