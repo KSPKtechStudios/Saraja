@@ -18,12 +18,14 @@ export const kosketus = isTouchDevice();
 // ---------- grafiikan tasot ----------
 export const EFEKTIT = ['volumetric', 'ssao', 'ssr', 'dof', 'bloom', 'smaa', 'grain'];
 const taso = (jalki, ef, muut) => ({ jalki, ...Object.fromEntries(EFEKTIT.map((k) => [k, ef.includes(k)])), tarkkuus: 100, ...muut });
+// Kuvan ilme kuuluu tasoon (ohje 610): korkea ja ultra dramaattisia, kevyemmät hillittyjä
+const HILLITTY = { ilme: 'kiillotettu', pilvivarjot: 'hennot', sadevoima: 'tavalliset' }, DRAAMA = { ilme: 'dramaattinen', pilvivarjot: 'vahvat', sadevoima: 'vahvat' };
 export const TASOT = {
-  kevyt: taso(false, [], { tarkkuus: 80, varjot: 'matala', ruoho: 'vahan', nakyvyys: 'lyhyt', kauko: 'pois' }),
-  matala: taso(true, [], { varjot: 'keski', ruoho: 'normaali', nakyvyys: 'pitka', kauko: 'lyhyt' }),
-  keski: taso(true, ['ssr', 'bloom', 'smaa'], { varjot: 'keski', ruoho: 'normaali', nakyvyys: 'pitka', kauko: 'keski' }),
-  korkea: taso(true, ['volumetric', 'ssao', 'ssr', 'bloom', 'smaa'], { varjot: 'korkea', ruoho: 'normaali', nakyvyys: 'pitka', kauko: 'keski' }),
-  ultra: taso(true, ['volumetric', 'ssao', 'ssr', 'bloom', 'smaa'], { varjot: 'korkea', ruoho: 'paljon', nakyvyys: 'kaukas', kauko: 'pitka' }),
+  kevyt: taso(false, [], { ...HILLITTY, tarkkuus: 80, varjot: 'matala', ruoho: 'vahan', nakyvyys: 'lyhyt', kauko: 'pois' }),
+  matala: taso(true, [], { ...HILLITTY, varjot: 'keski', ruoho: 'normaali', nakyvyys: 'pitka', kauko: 'lyhyt' }),
+  keski: taso(true, ['ssr', 'bloom', 'smaa'], { ...HILLITTY, varjot: 'keski', ruoho: 'normaali', nakyvyys: 'pitka', kauko: 'keski' }),
+  korkea: taso(true, ['volumetric', 'ssao', 'ssr', 'bloom', 'smaa'], { ...DRAAMA, varjot: 'korkea', ruoho: 'normaali', nakyvyys: 'pitka', kauko: 'keski' }),
+  ultra: taso(true, ['volumetric', 'ssao', 'ssr', 'bloom', 'smaa'], { ...DRAAMA, varjot: 'korkea', ruoho: 'paljon', nakyvyys: 'kaukas', kauko: 'pitka' }),
 };
 export const VARJOT = { pois: 0, matala: 1024, keski: 2048, korkea: 4096 };
 export const RUOHO = { pois: -100, vahan: 26, normaali: 46, paljon: 66 };        // säde (m)
@@ -32,7 +34,7 @@ export const KAUKO = { pois: 0, lyhyt: 1000, keski: 1600, pitka: 2400 };        
 
 const RAUHA = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; } })();
 export const OLETUS = {
-  kuva: { ...TASOT[kosketus ? 'matala' : 'korkea'], ilme: 'kiillotettu', pilvivarjot: 'hennot', sadevoima: 'tavalliset', nakokentta: 60, kirkkaus: 100, katto: 0, fps: false, autotarkkuus: true, pikselit: 1 },
+  kuva: { ...TASOT[kosketus ? 'matala' : 'korkea'], liikesumu: false, nakokentta: 60, kirkkaus: 100, katto: 0, fps: false, autotarkkuus: true, pikselit: 1 },
   ohjaus: { tahtaysapu: true, herkkyys: 100, kaanteinen: false, rulla: 'kamera', rakkamera: 'oikea', korkeusviivat: true, lapioTaso: true, lapioRuutu: 'pois', lapioMuoto: 'pyorea', lapioKoko: 'keski', lapioAskel: 25, kuokkaTartu: true, kuokkaKoko: 'keski', hiivi: 'kytkin', juoksu: 'pito', napkoko: 100, napnak: 100, napit: {} },
   aani: { aanet: true, paa: 100, musiikki: 70, tehosteet: 70, ymparisto: 70, valikot: 70, tausta: true },
   peli: { hud: 100, vihjeet: true, minikartta: true, kyltit: true, luvut: true, tarahdys: !RAUHA, rauha: RAUHA, kehittaja: false },
@@ -58,14 +60,19 @@ export const onAsetus = (f) => kuulijat.push(f);
   if (!(A.varjot in VARJOT)) A.varjot = 'korkea';
   if (!(A.ruoho in RUOHO)) A.ruoho = 'normaali';
   if (!(A.nakyvyys in NAKYVYYS)) A.nakyvyys = 'pitka';
-  if (!['ennallaan', 'kiillotettu', 'dramaattinen'].includes(A.ilme)) A.ilme = 'kiillotettu';
-  if (!['pois', 'hennot', 'vahvat'].includes(A.pilvivarjot)) A.pilvivarjot = 'hennot';
-  if (!['hennot', 'tavalliset', 'vahvat'].includes(A.sadevoima)) A.sadevoima = 'tavalliset';
+  if (!['ennallaan', 'kiillotettu', 'dramaattinen'].includes(A.ilme)) A.ilme = KAIKKI.ilme;
+  if (!['pois', 'hennot', 'vahvat'].includes(A.pilvivarjot)) A.pilvivarjot = KAIKKI.pilvivarjot;
+  if (!['hennot', 'tavalliset', 'vahvat'].includes(A.sadevoima)) A.sadevoima = KAIKKI.sadevoima;
   if (!(A.kauko in KAUKO)) A.kauko = 'keski';
+  // vanhassa tallennuksessa ei ole kaukomaisemaa eikä ilmettä: ne otetaan siitä tasosta, joka pelaajalla oli käytössä
+  if (d.versio !== 2) {
+    const uudet = ['kauko', 'ilme', 'pilvivarjot', 'sadevoima'], t = Object.values(TASOT).find((q) => Object.keys(q).every((k) => uudet.includes(k) || q[k] === A[k]));
+    if (t) for (const k of uudet) if (!(k in d)) A[k] = t[k];
+  }
 })();
 
 function talteen() {
-  const d = {};
+  const d = { versio: 2 };
   for (const k in KAIKKI) if (JSON.stringify(A[k]) !== JSON.stringify(KAIKKI[k])) d[k] = A[k];   // vain oletuksesta poikkeavat
   try { localStorage.setItem(AVAIN, JSON.stringify(d)); } catch { /* ei tallennustilaa */ }
 }

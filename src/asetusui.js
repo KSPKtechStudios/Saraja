@@ -18,7 +18,7 @@ const TASO_SEL = {
   kevyt: 'Ei jälkikäsittelyä, harva ruoho ja lyhyt näkyvyys. Vanhoille ja kannettaville koneille.',
   matala: 'Vesi, sumu ja koko kasvillisuus ilman raskaita tehosteita.',
   keski: 'Veden heijastukset, hehku ja sileät reunat.',
-  korkea: 'Valonsäteet, heijastukset, kulmien varjostus ja tarkat varjot.',
+  korkea: 'Valonsäteet, heijastukset, kulmien varjostus ja tarkat varjot. Voimakas rusko ja pilvien varjot.',
   ultra: 'Ruoho ja maisema ulottuvat kauemmas. Vaatii tehokkaan näytönohjaimen.',
   oma: 'Omat valinnat alla olevista asetuksista.',
 };
@@ -57,6 +57,7 @@ const SIVUT = [
       kytkin('bloom', 'Hehku', 'Tuli, aurinko ja seitojen valo loistavat ympärilleen.', { ku: 1, kun: post }),
       kytkin('smaa', 'Reunanpehmennys', 'Poistaa sahalaidat oksista ja rakennusten reunoista.', { ku: 1, kun: post }),
       kytkin('dof', 'Syväterävyys', 'Kaukainen maisema sumenee niin kuin kameran kuvassa.', { ku: 2, kun: post }),
+      kytkin('liikesumu', 'Liikesumennus', 'Maisema sumenee, kun kamera kääntyy tai liikkuu nopeasti. Oma hahmo pysyy terävänä.', { ku: 1, kun: post }),
       kytkin('grain', 'Filmirae', 'Kevyt rakeisuus ja värien hajonta kuvan reunoilla.', { ku: 1, kun: post }),
     ]],
   ] },

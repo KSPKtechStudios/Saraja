@@ -1029,3 +1029,6 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
 607. "joo no hienoa kaukaisuususvaa voipi tehö"
 608. "tota noi olisko pieni grafiikkaupdate; MUISTA! älä hävitä pelin tänhetkistä grafiikkatyyliä, se on tosi hyvä nyt. Mutta voisiko sitä hieman kiilotella ja twiikata, niin et olis ehkä enemmän tunnelmaa, hienommat gragiikat ylipäätään tms? katoppas saatko asialla jotakin et parantelisit graffoja"
 609. "tai noh, voi dramaattisempiakin muutoksia toki tehdä, mut ne pitää olla sitten asetuksista vaihtoehtoisia säätöjä."
+610. "Maahan, en nyt tiiä, mitä tuumit voisiko toi dramaattinenkin olla käytännössä se "normi". Sillee et noi menis vaa presettien mukaan että ultra tai korkea voisi olla sit tuo"
+611. "Taisiis heitä nyt mp onks toi överi vai olisko toi ihan asiallinen koska eikai toi sinänsä hullummalta näytä"
+612. "Ja voisko asetuksiin tehä togletettabaksi kans motionblur"

@@ -4,9 +4,10 @@ Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytä
 
 ## [Julkaisematon]
 ### Lisätty
-- **Kuvan ilme:** asetuksista voi valita alkuperäisen, kiillotetun tai dramaattisen kuvan. Kiillotettu on oletus.
+- **Kuvan ilme:** asetuksista voi valita alkuperäisen, kiillotetun tai dramaattisen kuvan. Dramaattinen kuuluu tasoihin korkea ja ultra, kiillotettu kevyempiin.
 - **Pilvien varjot** kulkevat maiseman yli tuulen mukana. Voimakkuuden voi valita asetuksista tai kytkeä varjot pois.
 - **Valonsäteiden voimakkuus** on oma säätönsä.
+- **Liikesumennus** löytyy asetuksista ja on oletuksena pois päältä. Oma hahmo pysyy terävänä.
 - **Kaukomaisema:** maasto, järvet ja metsät jatkuvat nyt 1,6 kilometriin asti aiemman 240 metrin sijaan. Etäisyyden voi valita asetuksista (pois, 1, 1,6 tai 2,4 km).
 - **Etäisyysusva:** kaukaiset metsät ja mäet haalistuvat kerroksittain, ja taivaanranta sulaa samaan usvaan.
 - **Osumasta hehkuu punaista** näytön reunoilla hetken ajan, isommasta osumasta enemmän.

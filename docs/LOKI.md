@@ -2,7 +2,7 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
-## 2026-12-28 — Vaatteet, hakku, eläimet ja osumahehku (julkaisematta, ohjeet 588–609)
+## 2026-12-28 — Vaatteet, hakku, eläimet ja osumahehku (julkaisematta, ohjeet 588–612)
 - **Optimointi (603):** valmistelu.js piirtää latauksessa kaiken kerran (kesken pelin kääntyi ennen noin 65 varjostinta, mikä oli nykimisen pääsyy). varjomuisti.js piirtää maiseman varjot takakarttaan muutaman kuvan aikana ja vain liikkuvat joka kuvassa. Puiden LOD oikean etäisyyden mukaan (22 m lohkon reunaan). terrain.regions ilman turhia taulukoita. Laskenta-aika testikoneella juostessa: havumetsä 17,2 → 10,0 ms, niitty 10,5 → 6,1 ms; roskaa 3,6 → 2,0 ja 1,1 → 0,7 Mt/kuva. Luvut ilman oikeaa näytönohjainta.
 - **Kaukomaisema ja usva (606–607):** kaukomaisema.js, 384 m laatat, 24 m pisteväli, puut kuvina pelin omista malleista. Lohkokartta piilottaa sen siltä alueelta, jossa oikea maasto on valmis. Usva hidastuu 160 m:n jälkeen (post.js applyFog). Taivas ja pilari piirtyvät syvyyteen 0.99999, jotta kaukainen maa jää niiden eteen.
 - **Nahkahattu (603):** TIUKKA-kertoimet vaatteet.js:ssä; tukka painuu saman mukaan.
@@ -13,10 +13,11 @@ Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi
 - `audio.js` `paikasta(pos, kanto)`: maailman äänet kulkevat oman suuntaväylän (StereoPanner + alipäästö) läpi. Jo aiemmin etäisyydestä laskettu voimakkuus säilyy, `kanto` vaimentaa ne äänet, joilta se puuttui. Pelaajan omat äänet soivat keskeltä.
 - `arrows.js`: hehkusprite pois. Liekki piirtyy kaukaa enintään 2,6-kertaisena, jotta nuolen erottaa.
 - Eläinmäärät 70 s simulaatiossa, viisi paikkaa biomia kohti (ennen → nyt): niitty linnut 1,8 → 5 ja jänikset 7 → 11, havumetsä hirvet 4 → 6,8. Lintujen katto laskettiin mittauksen jälkeen 18:sta 15:een.
-- Kuvan ilme (608–609), `src/tyyli.js`: `uIlme` 0 ennallaan, 1 kiillotettu (oletus), 2 dramaattinen. Arvo on uniform, joten vaihto ei käännä varjostimia. Ilman jälkikäsittelyä ilme on aina 0.
+- Kuvan ilme (608–609), `src/tyyli.js`: `uIlme` 0 ennallaan, 1 kiillotettu, 2 dramaattinen. Ilme, pilvien varjot ja säteiden voima kuuluvat grafiikan tasoihin (610): korkea ja ultra dramaattisia, muut hillittyjä. Vanha tallennus saa ne tasonsa mukaan (`versio: 2`). Arvo on uniform, joten vaihto ei käännä varjostimia. Ilman jälkikäsittelyä ilme on aina 0.
   - `lapivalo(sh)` lisää Lambertiin vastavalon (lehdet, ruoho, kaukopuut). Se kertautuu varjolla, joten varjossa oleva lehti ei hehku;
   - `GRADE_FS`: kontrasti kirkkauden mukaan, haaleiden värien vahvistus, viileät varjot ja lämpimät valot. Yöllä vaikutus on 15 %, aarnissa tummennus neljäsosa;
   - taivas: `ilta` ohjaa ruskoa ja `syvyys` pilvien tummia keskustoja sekä pylvään siluettia;
+  - liikesumennus (`LIIKE_FS`, asetus `liikesumu`): kameran liike syvyydestä, 9 näytettä, hahmon ympärys rajattu pois. Ei kuulu tasoihin;
   - pilvien varjot lasketaan koostevaiheessa maailman paikasta. Kuvio on oma kohinansa eikä sama kuin taivaan pilvillä.
 
 ## 2026-12-28 — Lapio ja kuokka nopeiksi (v0.124.2, ohjeet 583–586)

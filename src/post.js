@@ -418,6 +418,25 @@ const DOF_FS = `
     gl_FragColor = vec4(clamp(acc / w, 0.0, 60.0), 1.0);
   }`;
 
+// Liikesumennus (ohje 612): kuvapisteen edellinen paikka lasketaan syvyydestä ja kameran liikkeestä. Oma hahmo pysyy terävänä,
+// koska kamera kulkee sen mukana. Pituus on sama kaikilla ruutunopeuksilla.
+const LIIKE_FS = `
+  uniform sampler2D tDiffuse; uniform sampler2D tDepth; uniform mat4 ennen; uniform mat4 projInv; uniform vec3 hahmo; uniform vec3 ylos; uniform float voima;
+  varying vec2 vUv;
+  float irti(vec2 uv, float z){   // 0 = hahmon kohdalla, 1 = muualla
+    vec4 v = projInv * vec4(uv * 2.0 - 1.0, z * 2.0 - 1.0, 1.0); vec3 p = v.xyz / v.w - hahmo; float h = dot(p, ylos);
+    return max(smoothstep(0.75, 1.15, length(p - ylos * h)), smoothstep(1.15, 1.4, abs(h)));
+  }
+  void main(){
+    vec4 c0 = texture2D(tDiffuse, vUv); gl_FragColor = c0;
+    float z = texture2D(tDepth, vUv).x, k = irti(vUv, z) * voima; if (k <= 0.0) return;
+    vec4 e = ennen * vec4(vUv * 2.0 - 1.0, z * 2.0 - 1.0, 1.0); if (e.w <= 0.0) return;
+    vec2 v = (vUv - (e.xy / e.w * 0.5 + 0.5)) * k; float l = length(v); if (l < 0.0006) return; v *= min(1.0, 0.04 / l);
+    float d = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) - 0.5, n = 1.0; vec3 s = c0.rgb;
+    for (int i = 0; i < 9; i++) { vec2 q = clamp(vUv + v * ((float(i) + 0.5 + d) / 9.0 - 0.5), 0.001, 0.999); float w = irti(q, texture2D(tDepth, q).x); s += texture2D(tDiffuse, q).rgb * w; n += w; }
+    gl_FragColor = vec4(s / n, c0.a);
+  }`;
+
 const GRADE_FS = `
   uniform sampler2D tDiffuse; uniform sampler2D tDepth; uniform float night; uniform float forest; uniform float lehto; uniform float time; uniform float grain; uniform float ca; uniform float ilme;
   varying vec2 vUv;
@@ -438,8 +457,8 @@ const GRADE_FS = `
       float v = ilme > 1.5 ? 2.8 : ilme, pv = 1.0 - night * 0.85, y = max(dot(c, vec3(0.2126, 0.7152, 0.0722)), 1e-4);
       float kk = ilme > 1.5 ? 0.42 : 0.28; c *= pow(clamp(y / kk, 0.05, 8.0), (y < kk ? 0.055 * (1.0 - 0.75 * forest) : 0.09) * v * pv);   // pimeät kohdat syvenevät vähemmän, ettei metsä mene mustaksi
       float hi = max(c.r, max(c.g, c.b)), lo = min(c.r, min(c.g, c.b)), ky = (hi - lo) / max(hi, 1e-4);
-      c = max(mix(vec3(dot(c, vec3(0.2126, 0.7152, 0.0722))), c, 1.0 + 0.2 * v * (1.0 - ky)), 0.0);
-      c *= mix(vec3(1.0), mix(vec3(0.93, 0.99, 1.09), vec3(1.05, 1.0, 0.93), smoothstep(0.03, 0.7, y)), 0.55 * min(v, 2.0) * pv);
+      c = max(mix(vec3(dot(c, vec3(0.2126, 0.7152, 0.0722))), c, 1.0 + 0.2 * v * (1.0 - ky) * (1.0 - 0.5 * lehto)), 0.0);
+      c *= mix(vec3(1.0), mix(vec3(0.93, 0.99, 1.09), vec3(1.05, 1.0, 0.93), smoothstep(0.03, 0.7, y)), 0.55 * min(v, 2.0) * pv * (1.0 - 0.6 * lehto));
     }
     c *= 1.0 - (0.22 + 0.07 * max(ilme - 1.0, 0.0)) * pow(length(dc * vec2(1.1, 1.3)), 2.4);
     float n = fract(sin(dot(vUv * 1000.0 + time, vec2(12.9898, 78.233))) * 43758.5453) - 0.5;
@@ -508,6 +527,9 @@ export class Post {
     this.grade.uniforms.tDepth.value = depth;   // ei kloonattuna
     this.smaa = new SMAAPass(W, H);
     this.composer.addPass(this.bloom);
+    this.liike = new ShaderPass({ uniforms: { tDiffuse: { value: null }, tDepth: { value: null }, ennen: { value: new THREE.Matrix4() }, projInv: { value: new THREE.Matrix4() }, hahmo: { value: new THREE.Vector3() }, ylos: { value: new THREE.Vector3() }, voima: { value: 0 } }, vertexShader: VS, fragmentShader: LIIKE_FS });
+    this.liike.enabled = false; this.edVP = new THREE.Matrix4(); this.edPos = new THREE.Vector3(1e9, 0, 0);
+    this.composer.addPass(this.liike);
     this.composer.addPass(this.grade);
     this.composer.addPass(new OutputPass());
     this.composer.addPass(this.smaa);
@@ -603,6 +625,19 @@ export class Post {
     return 1;
   }
 
+  liikesumennus(camera) {
+    const u = this.liike.uniforms, nyt = performance.now(), dt = Math.max(0.004, (nyt - (this._lT || 0)) / 1000); this._lT = nyt;
+    this.liike.enabled = !!AS.liikesumu;
+    if (AS.liikesumu) {
+      u.tDepth.value = this.rtScene.depthTexture; u.projInv.value.copy(camera.projectionMatrixInverse);
+      u.ennen.value.copy(this.edVP).multiply(camera.matrixWorld).multiply(camera.projectionMatrixInverse);   // tarkkuus säilyy: maailman koordinaatit kumoutuvat jo täällä
+      u.voima.value = this.edPos.distanceTo(camera.position) > 4 || dt > 0.25 ? 0 : 0.6 * Math.min(1.5, 1 / 60 / dt);   // ei sumennusta kuvan hypätessä
+      u.ylos.value.set(0, 1, 0).transformDirection(camera.matrixWorldInverse);
+      if (this.hahmo) u.hahmo.value.copy(this.hahmo).setY(this.hahmo.y + 0.95).applyMatrix4(camera.matrixWorldInverse); else u.hahmo.value.set(0, 0, 1e6);
+    }
+    this.edVP.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); this.edPos.copy(camera.position);
+  }
+
   render(scene, camera, sky) {
     const cam = (u) => { u.projInv.value.copy(camera.projectionMatrixInverse); u.camWorld.value.copy(camera.matrixWorld); u.camPos.value.copy(camera.position); u.noWater = u.noWater || { value: 0 }; u.noWater.value = this.cave > 0.5 ? 1 : 0; };
     camera.updateMatrixWorld();
@@ -657,6 +692,7 @@ export class Post {
     vu.tShadow.value = L.shadow.map ? L.shadow.map.texture : null;
     vu.shadowMatrix.value.copy(L.shadow.matrix);
     this.renderer.setRenderTarget(null);
+    this.liikesumennus(camera);
     this.composer.render();
   }
 }

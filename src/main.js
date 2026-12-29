@@ -1640,6 +1640,7 @@ class Game {
     if (this.invOpen && this.ui.invui.page === 0) this.player?.model?.root.traverse((o) => { if (!o.isLight && o.layers.isEnabled(0)) { o.layers.disable(0); oma.push(o); } });
     if (!this.valmistelu.valmis && this.valmistelu.kierros && this.player?.model) this.renderPreview(true);   // repun valaistus tuo omat varjostimensa; maailma piirretään päälle
     if (this.quality) {
+      this.post.hahmo = this.player.pos;
       try { this.post.render(this.scene, this.camera, this.sky); this.renderStats = this.post.sceneTris; }
       catch (e) {
         // Jos raskas renderöinti kaatuu tällä näytönohjaimella, vaihdetaan kevyeen tilaan eikä jäädä mustaan ruutuun
