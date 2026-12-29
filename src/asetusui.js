@@ -44,6 +44,11 @@ const SIVUT = [
       valinta('ruoho', 'Ruoho', [['pois', 'Pois'], ['vahan', 'Vähän'], ['normaali', 'Normaali'], ['paljon', 'Paljon']], 'Kuinka kauas ruoho ja saniaiset kasvavat hahmon ympärillä.', { ku: 2 }),
       valinta('varjot', 'Varjot', [['pois', 'Pois'], ['matala', 'Karkeat'], ['keski', 'Tavalliset'], ['korkea', 'Tarkat']], 'Auringon ja kuun heittämien varjojen tarkkuus.', { ku: 3 }),
     ]],
+    ['Tunnelma', [
+      valinta('ilme', 'Kuvan ilme', [['ennallaan', 'Alkuperäinen'], ['kiillotettu', 'Kiillotettu'], ['dramaattinen', 'Dramaattinen']], 'Valon ja värien voima: vastavalo lehdissä, iltarusko, kuutamo ja varjojen syvyys. Tarvitsee jälkikäsittelyn.', { ku: 1, kun: post }),
+      valinta('pilvivarjot', 'Pilvien varjot', [['pois', 'Pois'], ['hennot', 'Hennot'], ['vahvat', 'Vahvat']], 'Pilvien varjot kulkevat maiseman yli tuulen mukana.', { ku: 1, kun: post }),
+      valinta('sadevoima', 'Valonsäteiden voimakkuus', [['hennot', 'Hennot'], ['tavalliset', 'Tavalliset'], ['vahvat', 'Vahvat']], 'Kuinka selvästi auringon säteet erottuvat ilmassa.', { ku: 1, kun: () => post() && A.volumetric }),
+    ]],
     ['Tehosteet', [
       kytkin('jalki', 'Jälkikäsittely', 'Aaltoileva vesi, sumu ja värien viimeistely. Muut tehosteet toimivat vain tämän kanssa.', { ku: 2 }),
       kytkin('volumetric', 'Valonsäteet', 'Auringon säteet erottuvat usvassa ja latvusten välissä. Vaatii varjot.', { ku: 3, kun: () => A.jalki && A.varjot !== 'pois' }),

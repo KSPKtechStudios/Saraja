@@ -8,6 +8,7 @@
 // pilvet, pilvivyö, revontulet ja naula lasketaan yhteisillä funktioilla (SKY_COMMON), jotta ne kulkevat pylvään edestä.
 import * as THREE from 'three';
 import { smooth } from './terrain.js';
+import { TYYLI } from './tyyli.js';
 import { moonTexture } from './moon.js';
 import { WorldPillar, SKY_COMMON, POLE_EL } from './worldpillar.js';
 
@@ -64,13 +65,15 @@ void main(){
   float cloudC = 0.0;
   col = mix(col, vec3(dot(col, vec3(0.3, 0.4, 0.3))) * 0.92, cloud * 0.55);   // pilvisellä harmaampi taivas
   float sunVis = 1.0 - cloud * 0.85;
-  col += vec3(1.0,0.75,0.45) * pow(s, 8.0) * 0.6 * (1.0-night) * sunVis;
-  col += vec3(1.0,0.9,0.7) * pow(s, 64.0) * 1.5 * (1.0-night) * sunVis;
+  vec3 rusko = mix(vec3(1.0), vec3(0.8, 0.42, 0.2), ilta);   // matala aurinko hehkuu oranssina, ei pala valkoiseksi
+  col += vec3(1.0,0.75,0.45) * pow(s, 8.0) * 0.6 * (1.0-night) * sunVis * rusko;
+  col += vec3(1.0,0.9,0.7) * pow(s, 64.0) * 1.5 * (1.0-night) * sunVis * rusko;
   col += vec3(1.0,0.96,0.85) * smoothstep(0.9975, 0.999, s) * 12.0 * (1.0-night) * sunVis;
+  col = mix(col, col * vec3(0.92, 0.6, 0.38), ilta * smoothstep(0.35, 1.0, s) * 0.8);
   // Pilvet
   if (d.y > 0.0) {
     float c = cloudAt(d);                                   // sisältää maailmanpylvään pilvivyön
-    col = mix(col, cloudCol(s), c * 0.75);
+    col = mix(col, cloudCol(s, c), c * 0.75);
     cloudC = c * (0.6 + cloud * 0.4);
   }
   // Kuu (moon.js): hopeankultainen kiekko "kumottaa" hitaasti; pehmeä reuna; vaihe (mPhase 0 = uusikuu,
@@ -164,6 +167,7 @@ void main(){
 
 const DAY_TOP = new THREE.Color(0x4f86c6), DAY_HOR = new THREE.Color(0xc4d6df);
 const DUSK_TOP = new THREE.Color(0x3a4a80), DUSK_HOR = new THREE.Color(0xf0905a);
+const _rusko = new THREE.Color(0xe8743a), _hehku = new THREE.Color(0.95, 0.42, 0.14);
 const NIGHT_TOP = new THREE.Color(0x010207), NIGHT_HOR = new THREE.Color(0x060c18);
 
 const _dark = new THREE.Color();
@@ -178,7 +182,7 @@ export class Sky {
     this.elapsed = 0;
     this.uniforms = {
       top: { value: new THREE.Color() }, hor: { value: new THREE.Color() }, sunDir: { value: new THREE.Vector3() },
-      night: { value: 0 }, time: { value: 0 }, aurora: { value: 0 }, cloud: { value: 0 },
+      night: { value: 0 }, time: { value: 0 }, aurora: { value: 0 }, cloud: { value: 0 }, ilta: { value: 0 }, syvyys: { value: 0 },
       starRot: { value: new THREE.Matrix3() }, moonTex: { value: moonTexture() }, mPhase: { value: 0.5 }, mHead: { value: new THREE.Vector3() }, mTail: { value: new THREE.Vector3() }, mA: { value: 0 },
       pole: { value: new THREE.Vector3(0, Math.sin(POLE_EL), -Math.cos(POLE_EL)) },   // Pohjannaula: napa pohjoisessa 62° korkeudella
     };
@@ -236,13 +240,17 @@ export class Sky {
 
     const top = this.uniforms.top.value.copy(DAY_TOP).lerp(NIGHT_TOP, night).lerp(DUSK_TOP, dusk * 0.6);
     const hor = this.uniforms.hor.value.copy(DAY_HOR).lerp(NIGHT_HOR, night).lerp(DUSK_HOR, dusk * 0.7);
+    // Kuvan ilme (tyyli.js): iltaruskossa syvempi taivas, yöllä täysikuu valaisee enemmän kuin uusikuu
+    const ilme = TYYLI.uIlme.value, rusko = ilme * dusk * (1 - night) * smooth(-0.12, 0.02, sd.y);
+    this.uniforms.ilta.value = Math.min(1, rusko * 0.75); this.uniforms.syvyys.value = [0, 0.16, 0.42][ilme] * (1 - night);
+    top.multiplyScalar((1 - rusko * 0.2) * (1 - [0, 0.07, 0.24][ilme] * (1 - night))); hor.lerp(_rusko, Math.min(0.5, rusko * 0.32)).multiplyScalar(1 - rusko * 0.08);
     this.uniforms.sunDir.value.copy(sd);
     this.uniforms.night.value = night;
     this.uniforms.time.value = this.elapsed;
     this.updateNightSky(dt, night);
     // Sumu: horisontin väri, sinertävä varjopuolella; auringon puolella lämmin hehku
     this.fogColor.copy(hor).lerp(new THREE.Color(0.32, 0.45, 0.55), 0.35 * (1 - night)).lerp(top, 0.1);
-    this.fogSun.setRGB(1.0, 0.78 - dusk * 0.2, 0.5 - dusk * 0.25).multiplyScalar((1 - night) * 1.3).lerp(this.fogColor, night);
+    this.fogSun.setRGB(1.0, 0.78 - dusk * 0.2, 0.5 - dusk * 0.25).multiplyScalar((1 - night) * 1.3).lerp(_hehku, Math.min(1, rusko * 0.6)).lerp(this.fogColor, night);
     this.fogDensity = 0.0019 + night * 0.0025 + dusk * 0.0012;
     this.mist = 0.02 + dusk * 0.18 + night * 0.1;
     if (sd.y > 0) this.rayColor.setRGB(1.0, 0.82 - dusk * 0.2, 0.55 - dusk * 0.25).multiplyScalar(2.6);
@@ -280,13 +288,13 @@ export class Sky {
     const cx = Math.round(center.x / 2) * 2, cz = Math.round(center.z / 2) * 2;
     if (sd.y > 0) {
       this.sun.position.set(cx + sd.x * 170, center.y + sd.y * 170, cz + sd.z * 170);
-      this.sun.color.setRGB(1, 0.92 - dusk * 0.25, 0.8 - dusk * 0.4);
+      this.sun.color.setRGB(1, 0.92 - dusk * 0.25 - rusko * 0.07, 0.8 - dusk * 0.4 - rusko * 0.1);
       this.sun.intensity = 3.2 * smooth(0, 0.35, sd.y) * (1 - this.deep * 0.25) * (1 - W.cloud * 0.6) * (1 + this.lehto * 0.22);
       if (this.lehto > 0) this.sun.color.r = Math.min(1, this.sun.color.r), this.sun.color.b *= 1 - this.lehto * 0.12;
     } else {
       this.sun.position.set(cx - sd.x * 170, center.y - sd.y * 170, cz - sd.z * 170);
       this.sun.color.setRGB(0.55, 0.65, 1.0);
-      this.sun.intensity = 0.45 * smooth(0.04, 0.4, -sd.y);
+      this.sun.intensity = 0.45 * smooth(0.04, 0.4, -sd.y) * (1 + ilme * (0.5 * (0.5 - 0.5 * Math.cos(this.uniforms.mPhase.value * Math.PI * 2)) - 0.1)) * (ilme > 1 ? 1.5 : 1);
     }
     this.sun.target.position.set(cx, center.y, cz);
     this.flash = Math.max(0, this.flash - dt * 4);

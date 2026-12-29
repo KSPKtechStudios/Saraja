@@ -2,6 +2,7 @@
 // Ruoho rakennetaan 16 m laikkuina ja puretaan, kun pelaaja liikkuu kauemmas.
 import { sisaan } from './liitos.js';
 import * as THREE from 'three';
+import { lapivalo } from './tyyli.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { BIOME } from './terrain.js';
 import { Caves } from './caves.js';
@@ -63,6 +64,7 @@ function cardMaterial(tex, key, sway, flat = 0.92) {
       ${flat > 0 ? grassTrampleGLSL(1.4 * flat) : ''}
       transformed.y *= 1.0 - 0.72 * uMatala.w * (1.0 - smoothstep(uMatala.z * 0.55, uMatala.z, distance(ip.xz, uMatala.xy)));   // lapio kädessä matala ruoho, jotta korkeusviivat näkyvät`);
     sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_begin>', THREE.ShaderChunk.normal_fragment_begin.replace('normal *= faceDirection;', ''));
+    lapivalo(sh);
   };
   mat.customProgramCacheKey = () => key;
   return mat;

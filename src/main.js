@@ -3,6 +3,7 @@ import { VAATTEET, onVaate, luePuku, pukuOn } from './vaatteet.js';
 import { Plates, osuma } from './plates.js';
 import * as THREE from 'three';
 import { World, TYPES, CRACKED } from './world.js';
+import { paivitaTyyli } from './tyyli.js';
 import { Valmistelu } from './valmistelu.js';
 import { Kaukomaisema } from './kaukomaisema.js';
 import { Varjomuisti } from './varjomuisti.js';
@@ -204,6 +205,7 @@ class Game {
     const on = (...l) => !k || l.includes(k);
     if (on('tarkkuus', 'pikselit', 'autotarkkuus')) { if (!AS.autotarkkuus) this.resScale = 1; if (this.sky) this.varjot(); this.resize(); }
     if (on('nakokentta')) { this.camera.fov = AS.nakokentta; this.camera.updateProjectionMatrix(); }
+    if (on('ilme', 'jalki')) { paivitaTyyli(); this.post.setGfx(this.gfx); }
     if (on(...EFEKTIT)) { for (const e of EFEKTIT) this.gfx[e] = AS[e]; this.post.setGfx(this.gfx); }
     if (on('jalki', 'nakyvyys')) this.quality = AS.jalki;
     if (on('fps')) this.fpsEl.classList.toggle('hidden', !AS.fps);

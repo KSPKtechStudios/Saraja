@@ -10,6 +10,8 @@ import * as THREE from 'three';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { Pass, FullScreenQuad } from 'three/examples/jsm/postprocessing/Pass.js';
 import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
+import { TYYLI, PILVET, SATEET } from './tyyli.js';
+import { A as AS } from './asetukset.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { SMAAPass } from 'three/examples/jsm/postprocessing/SMAAPass.js';
@@ -117,7 +119,7 @@ const COMP_FS = COMMON + `
   uniform sampler2D tScene; uniform sampler2D tDepth; uniform sampler2D tAO; uniform sampler2D tVol;
   uniform mat4 viewProj; uniform float time; uniform float aoStrength; uniform float ssr;
   uniform sampler2D tRefl; uniform sampler2D tReflDepth; uniform mat4 reflViewProj; uniform mat4 reflProjInv; uniform mat4 reflCamWorld; uniform vec3 reflCamPos; uniform float planar;
-  uniform vec3 fogColor; uniform vec3 fogSun; uniform float fogDensity; uniform float mist; uniform float bog; uniform float heat; uniform float kauko;
+  uniform vec3 fogColor; uniform vec3 fogSun; uniform float fogDensity; uniform float mist; uniform float bog; uniform float heat; uniform float kauko; uniform float ilme; uniform vec3 pilvi;   // pilvi: varjojen voima ja kuvion siirtymä
   uniform sampler2D waveTex; uniform vec2 waveOrigin; uniform float waveSize; uniform float waveActive; uniform float windAmt; uniform vec2 windDir; uniform vec2 waveDir; uniform vec2 foamOff; uniform vec2 algaeOff;
   uniform sampler2D bogTex; uniform vec2 bogOrigin; uniform float bogSize;
   float hash12(vec2 p){ vec3 p3 = fract(vec3(p.xyx) * 0.1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
@@ -187,7 +189,7 @@ const COMP_FS = COMMON + `
     if (kauko > 0.0 && dist > 160.0) { reuna = smoothstep(kauko * 0.6, kauko * 0.97, dist); dist = 160.0 + (dist - 160.0) * 0.36; }
     float fog = (1.0 - exp(-dist * fogDensity * (1.0 + heat * 0.35))) * mix(0.6, 1.0, exp(-max(wp.y, 0.0) * 0.015));
     float wave = 0.75 + 0.25 * sin(wp.x * 0.05 + time * 0.2) * sin(wp.z * 0.04 - time * 0.15);
-    float m = (1.0 - exp(-dist * 0.035)) * exp(-max(wp.y - 0.6, 0.0) * 0.38) * mist * wave;
+    float m = (1.0 - exp(-dist * 0.035)) * mix(1.0, smoothstep(3.0, 45.0, dist), min(ilme, 1.0) * 0.75) * exp(-max(wp.y - 0.6, 0.0) * 0.38) * mist * wave;
     fog = mix(clamp(fog + m * (1.0 - fog), 0.0, 0.97), 1.0, reuna);
     return mix(col, fc, fog);
   }
@@ -375,6 +377,12 @@ const COMP_FS = COMMON + `
       }
       wp = P; dist = tw; sky = false;
     }
+    // Pilvien varjot: laikut kulkevat tuulen mukana ja venyvät auringon suuntaan, valoisat aukot pysyvät lämpiminä
+    if (!sky && pilvi.x > 0.0) {
+      vec2 pp = (wp.xz - lightDir.xz / max(lightDir.y, 0.25) * wp.y + pilvi.yz) / 120.0;
+      float pn = vnoise(pp) * 0.62 + vnoise(pp * 2.3 + 17.0) * 0.28 + vnoise(pp * 5.1 + 5.0) * 0.1;
+      col *= mix(vec3(1.04, 1.02, 0.98), vec3(0.38, 0.45, 0.58), smoothstep(0.46, 0.62, pn) * pilvi.x);
+    }
     if (!sky) col = applyFog(col, wp, dist, rd);
     else if (kauko > 0.0 && rd.y > -0.02) col = mix(col, mix(fogColor, fogSun, pow(max(dot(rd, lightDir), 0.0), sunSpread)), 0.92 * exp(-max(rd.y, 0.0) * 26.0));   // taivaanranta sulaa samaan usvaan kuin maa
     col *= mix(vec3(1.0), vec3(1.05, 1.01, 0.92), heat);   // helteen paahtava, lämmin valo
@@ -411,7 +419,7 @@ const DOF_FS = `
   }`;
 
 const GRADE_FS = `
-  uniform sampler2D tDiffuse; uniform sampler2D tDepth; uniform float night; uniform float forest; uniform float lehto; uniform float time; uniform float grain; uniform float ca;
+  uniform sampler2D tDiffuse; uniform sampler2D tDepth; uniform float night; uniform float forest; uniform float lehto; uniform float time; uniform float grain; uniform float ca; uniform float ilme;
   varying vec2 vUv;
   void main(){
     vec2 dc = vUv - 0.5;
@@ -425,7 +433,15 @@ const GRADE_FS = `
     // yö: pimeät kohdat viilenevät hieman, mutta värit säilyvät (ohje 352: ei mustavalkoista)
     float sc = night * (1.0 - smoothstep(0.02, 0.13, l)) * step(textureLod(tDepth, vUv, 0.0).x, 0.99999);   // taivas säilyttää värinsä
     c = mix(c, vec3(l) * vec3(0.78, 0.9, 1.22) * 0.85, sc * 0.22);
-    c *= 1.0 - 0.22 * pow(length(dc * vec2(1.1, 1.3)), 2.4);
+    // Kuvan ilme: kontrasti kirkkauden mukaan (sävy ei muutu), haaleat värit vahvistuvat enemmän kuin jo kylläiset, varjot viileinä ja valot lämpiminä
+    if (ilme > 0.0) {
+      float v = ilme > 1.5 ? 2.8 : ilme, pv = 1.0 - night * 0.85, y = max(dot(c, vec3(0.2126, 0.7152, 0.0722)), 1e-4);
+      float kk = ilme > 1.5 ? 0.42 : 0.28; c *= pow(clamp(y / kk, 0.05, 8.0), (y < kk ? 0.055 * (1.0 - 0.75 * forest) : 0.09) * v * pv);   // pimeät kohdat syvenevät vähemmän, ettei metsä mene mustaksi
+      float hi = max(c.r, max(c.g, c.b)), lo = min(c.r, min(c.g, c.b)), ky = (hi - lo) / max(hi, 1e-4);
+      c = max(mix(vec3(dot(c, vec3(0.2126, 0.7152, 0.0722))), c, 1.0 + 0.2 * v * (1.0 - ky)), 0.0);
+      c *= mix(vec3(1.0), mix(vec3(0.93, 0.99, 1.09), vec3(1.05, 1.0, 0.93), smoothstep(0.03, 0.7, y)), 0.55 * min(v, 2.0) * pv);
+    }
+    c *= 1.0 - (0.22 + 0.07 * max(ilme - 1.0, 0.0)) * pow(length(dc * vec2(1.1, 1.3)), 2.4);
     float n = fract(sin(dot(vUv * 1000.0 + time, vec2(12.9898, 78.233))) * 43758.5453) - 0.5;
     c += n * grain * 0.018 * (0.4 + l);
     gl_FragColor = vec4(max(c, 0.0), 1.0);
@@ -477,7 +493,7 @@ export class Post {
       ...cu(), tScene: { value: this.rtScene.texture }, tDepth: { value: depth }, tAO: { value: this.white }, tVol: { value: this.black },
       viewProj: { value: new THREE.Matrix4() }, time: { value: 0 }, aoStrength: { value: 0.35 }, ssr: { value: 1 },
       tRefl: { value: this.rtRefl.texture }, tReflDepth: { value: this.rtRefl.depthTexture }, reflViewProj: { value: new THREE.Matrix4() }, reflProjInv: { value: new THREE.Matrix4() }, reflCamWorld: { value: new THREE.Matrix4() }, reflCamPos: { value: new THREE.Vector3() }, planar: { value: 0 },
-      fogColor: { value: new THREE.Color() }, fogSun: { value: new THREE.Color() }, fogDensity: { value: 0.005 }, mist: { value: 0.2 }, bog: { value: 0 }, heat: { value: 0 }, kauko: { value: 0 }, bogTex: { value: null }, bogOrigin: { value: new THREE.Vector2(1e9, 1e9) }, bogSize: { value: 384 },
+      fogColor: { value: new THREE.Color() }, fogSun: { value: new THREE.Color() }, fogDensity: { value: 0.005 }, mist: { value: 0.2 }, bog: { value: 0 }, heat: { value: 0 }, kauko: { value: 0 }, ilme: TYYLI.uIlme, pilvi: { value: new THREE.Vector3() }, bogTex: { value: null }, bogOrigin: { value: new THREE.Vector2(1e9, 1e9) }, bogSize: { value: 384 },
       windAmt: { value: 0 }, windDir: { value: new THREE.Vector2(1, 0) }, waveDir: { value: new THREE.Vector2(0.94, 0.34) }, foamOff: { value: new THREE.Vector2() }, algaeOff: { value: new THREE.Vector2() }, waveTex: { value: null }, waveOrigin: { value: new THREE.Vector2(1e9, 1e9) }, waveSize: { value: 25.6 }, waveActive: { value: 0 },
       lightDir: { value: new THREE.Vector3() }, lightColor: { value: new THREE.Color() }, skyTop: { value: new THREE.Color() }, sunSpread: { value: 5 },
       halfRes: { value: new THREE.Vector2(hw, hh) }, near: { value: 0.1 }, far: { value: 800 },
@@ -488,7 +504,7 @@ export class Post {
     this.composer = new EffectComposer(renderer);
     this.composer.addPass(new FramePass(this));
     this.bloom = new UnrealBloomPass(new THREE.Vector2(W, H), 0.07, 0.35, 1.8);
-    this.grade = new ShaderPass({ uniforms: { tDiffuse: { value: null }, night: { value: 0 }, forest: { value: 0 }, lehto: { value: 0 }, time: { value: 0 }, grain: { value: 1 }, ca: { value: 1 }, tDepth: { value: null } }, vertexShader: VS, fragmentShader: GRADE_FS });
+    this.grade = new ShaderPass({ uniforms: { tDiffuse: { value: null }, night: { value: 0 }, forest: { value: 0 }, lehto: { value: 0 }, time: { value: 0 }, grain: { value: 1 }, ca: { value: 1 }, tDepth: { value: null }, ilme: { value: 1 } }, vertexShader: VS, fragmentShader: GRADE_FS });
     this.grade.uniforms.tDepth.value = depth;   // ei kloonattuna
     this.smaa = new SMAAPass(W, H);
     this.composer.addPass(this.bloom);
@@ -501,7 +517,7 @@ export class Post {
 
   setGfx(g) {
     Object.assign(this.gfx, g);
-    this.bloom.enabled = this.gfx.bloom;
+    this.bloom.enabled = this.gfx.bloom; const d = TYYLI.uIlme.value; this.bloom.strength = [0.07, 0.1, 0.2][d]; this.bloom.threshold = [1.8, 1.6, 1.25][d]; this.bloom.radius = [0.35, 0.4, 0.55][d];
     this.smaa.enabled = this.gfx.smaa;
   }
 
@@ -602,7 +618,7 @@ export class Post {
     const vu = this.volMat.uniforms;
     cam(vu);
     vu.lightDir.value.copy(lightDir);
-    vu.lightColor.value.copy(lightCol).multiplyScalar(sky.sunDir.y > 0 ? 1 : 0.1); // kuu: vain aavistus säteitä
+    vu.lightColor.value.copy(lightCol).multiplyScalar(SATEET[AS.sadevoima] || 1).multiplyScalar(sky.sunDir.y > 0 ? 1 : 0.1); // kuu: vain aavistus säteitä
     // Avoimessa maastossa vain häivähdys sirontaa; metsässä latvuston varjot piirtävät säteet näkyviin
     vu.density.value = (0.00014 + sky.forest * 0.0007 + sky.deep * 0.0026) * (1 + sky.mist * 0.3) * (1 - (sky.cave || 0));
     vu.gAniso.value = 0.5 + sky.deep * 0.2;
@@ -613,6 +629,8 @@ export class Post {
     cu.time.value = sky.elapsed;
     cu.fogColor.value.copy(sky.fogColor); cu.fogSun.value.copy(sky.fogSun);
     cu.fogDensity.value = sky.fogDensity; cu.mist.value = sky.mist; cu.bog.value = sky.bog || 0; cu.heat.value = sky.heat || 0; cu.kauko.value = this.kauko || 0;
+    { const p = cu.pilvi.value, sd = sky.sunDir.y, c = sky.uniforms.cloud.value, kt = Math.min(0.1, Math.max(0, sky.elapsed - (this._pT ?? sky.elapsed))) * (3 + windState.value.z * 9); this._pT = sky.elapsed;
+      p.x = (PILVET[AS.pilvivarjot] || 0) * Math.min(1, Math.max(0, (sd - 0.12) / 0.3)) * Math.max(0, 1 - c * 1.3) * (1 - (sky.cave || 0)) * (1 - (sky.deep || 0) * 0.6); p.y = (p.y - windState.value.x * kt) % 15000; p.z = (p.z - windState.value.y * kt) % 15000; }
     const wv = this.waves;
     cu.windAmt.value = windState.value.z; cu.windDir.value.set(windState.value.x, windState.value.y);
     const fdt = Math.min(0.1, Math.max(0, sky.elapsed - (this._fT ?? sky.elapsed))); this._fT = sky.elapsed;
@@ -628,7 +646,7 @@ export class Post {
     this.dofMat.uniforms.focus.value = this.focus;
     this.dofMat.uniforms.maxR.value = 2.5 * this.renderer.getPixelRatio() * (1 - (this.skyLook || 0));   // taivaalle katsottaessa terävä
     const gr = this.grade.uniforms;
-    gr.night.value = sky.night; gr.forest.value = sky.forest; gr.lehto.value = sky.lehto || 0; gr.time.value = sky.elapsed % 100;
+    gr.ilme.value = TYYLI.uIlme.value; gr.night.value = sky.night; gr.forest.value = sky.forest; gr.lehto.value = sky.lehto || 0; gr.time.value = sky.elapsed % 100;
     gr.grain.value = this.gfx.grain ? 1 : 0; gr.ca.value = this.gfx.grain ? 1 : 0;
 
     this.renderer.setRenderTarget(this.rtScene);

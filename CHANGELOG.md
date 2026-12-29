@@ -4,6 +4,9 @@ Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytä
 
 ## [Julkaisematon]
 ### Lisätty
+- **Kuvan ilme:** asetuksista voi valita alkuperäisen, kiillotetun tai dramaattisen kuvan. Kiillotettu on oletus.
+- **Pilvien varjot** kulkevat maiseman yli tuulen mukana. Voimakkuuden voi valita asetuksista tai kytkeä varjot pois.
+- **Valonsäteiden voimakkuus** on oma säätönsä.
 - **Kaukomaisema:** maasto, järvet ja metsät jatkuvat nyt 1,6 kilometriin asti aiemman 240 metrin sijaan. Etäisyyden voi valita asetuksista (pois, 1, 1,6 tai 2,4 km).
 - **Etäisyysusva:** kaukaiset metsät ja mäet haalistuvat kerroksittain, ja taivaanranta sulaa samaan usvaan.
 - **Osumasta hehkuu punaista** näytön reunoilla hetken ajan, isommasta osumasta enemmän.
@@ -12,6 +15,10 @@ Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytä
 - **Shift + Q pudottaa koko pinon** myös pikapalkista, ei vain repusta.
 - **Kehittäjän työkalujen valinnat tallentuvat** maailman mukana.
 ### Muutettu
+- **Valo kulkee lehtien ja ruohon läpi**, kun katsoo vasta-aurinkoon.
+- **Ilta- ja aamurusko** värjää taivaan, pilvet ja usvan. Aurinko ei enää pala valkoiseksi läiskäksi.
+- **Maailmanpylväs** erottuu päivällä siniharmaana siluettina eikä sekoitu pilviin.
+- **Kuutamo** on kirkkaampi täysikuulla ja himmeämpi uudenkuun aikaan.
 - **Peli pyörii kevyemmin.** Varjostimet valmistellaan latausnäytön takana, joten uuteen maastoon tulo ei enää pysäytä kuvaa. Maiseman varjot piirretään muistista, puut kevenevät todellisen etäisyyden mukaan ja maaston laskenta on nopeampaa.
 - **Eläimiä on enemmän:** niityillä liikkuu enemmän peuroja, jäniksiä ja lintuja, ja havumetsässä on enemmän hirviä ja lintuja.
 - **Sarvekkaalta hirveltä saa aina sarvet.** Aiemmin ne sai 38 prosentilla hirvistä riippumatta siitä, oliko eläimellä sarvia.

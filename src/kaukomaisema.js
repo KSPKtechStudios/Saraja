@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { BIOME } from './terrain.js';
 import { CHUNK, pinta } from './world.js';
+import { lapivalo } from './tyyli.js';
 import { makeTerrainMaterial } from './materials.js';
 
 // Kaukomaisema (ohjeet 606–607): lähilohkojen takana maasto jatkuu karkeana (piste 24 m välein) ja metsät litteinä puukuvina.
@@ -74,7 +75,7 @@ export class Kaukomaisema {
         .replace('#include <begin_vertex>', `float koko = aPaikka.w * (1.0 - texelFetch(uLohkot, ivec2(floor(aPaikka.xz / ${CHUNK.toFixed(1)})) & ${KARTTA - 1}, 0).r);
           vec2 wh = uKoot[laji] * koko; vSavy = 0.8 + 0.3 * fract(aLaji.y * 7.31);
           vec3 transformed = aPaikka.xyz + vec3(kh.y, 0.0, -kh.x) * position.x * wh.x + vec3(0.0, position.y * wh.y, 0.0);`);
-      sh.fragmentShader = 'varying float vSavy;\n' + sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n diffuseColor.rgb *= vSavy;');
+      sh.fragmentShader = 'varying float vSavy;\n' + sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n diffuseColor.rgb *= vSavy;'); lapivalo(sh);
     };
     m.customProgramCacheKey = () => 'kaukopuu'; return m;
   }

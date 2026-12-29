@@ -1,6 +1,7 @@
 // Jaetut materiaalit: tuulessa heiluva kasvillisuus ja teksturoitu maasto.
 import { suoniTex } from './kvartsi.js';
 import * as THREE from 'three';
+import { lapivalo } from './tyyli.js';
 import * as TX from './textures.js';
 
 export const wind = { value: 0 };
@@ -283,6 +284,7 @@ function windify(mat, sway, flutter, key, bush = 0, bend = null) {
       ${bush ? bushTrampleGLSL(bend ? bend.ang || 0 : 0.45, 0.06, bend ? bend.maxS || 0 : 0, !!(bend && bend.swayOnly)) : ''}`);
     // Kaksipuolinen kortti: ei käännetä normaalia takapuolella, muuten takaa katsottu kasvi jää mustaksi
     sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_begin>', THREE.ShaderChunk.normal_fragment_begin.replace('normal *= faceDirection;', ''));
+    if (mat.side === THREE.DoubleSide) lapivalo(sh);
   };
   mat.customProgramCacheKey = () => 'wind-' + key;
   return mat;

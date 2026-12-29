@@ -32,7 +32,7 @@ export const KAUKO = { pois: 0, lyhyt: 1000, keski: 1600, pitka: 2400 };        
 
 const RAUHA = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; } })();
 export const OLETUS = {
-  kuva: { ...TASOT[kosketus ? 'matala' : 'korkea'], nakokentta: 60, kirkkaus: 100, katto: 0, fps: false, autotarkkuus: true, pikselit: 1 },
+  kuva: { ...TASOT[kosketus ? 'matala' : 'korkea'], ilme: 'kiillotettu', pilvivarjot: 'hennot', sadevoima: 'tavalliset', nakokentta: 60, kirkkaus: 100, katto: 0, fps: false, autotarkkuus: true, pikselit: 1 },
   ohjaus: { tahtaysapu: true, herkkyys: 100, kaanteinen: false, rulla: 'kamera', rakkamera: 'oikea', korkeusviivat: true, lapioTaso: true, lapioRuutu: 'pois', lapioMuoto: 'pyorea', lapioKoko: 'keski', lapioAskel: 25, kuokkaTartu: true, kuokkaKoko: 'keski', hiivi: 'kytkin', juoksu: 'pito', napkoko: 100, napnak: 100, napit: {} },
   aani: { aanet: true, paa: 100, musiikki: 70, tehosteet: 70, ymparisto: 70, valikot: 70, tausta: true },
   peli: { hud: 100, vihjeet: true, minikartta: true, kyltit: true, luvut: true, tarahdys: !RAUHA, rauha: RAUHA, kehittaja: false },
@@ -58,6 +58,9 @@ export const onAsetus = (f) => kuulijat.push(f);
   if (!(A.varjot in VARJOT)) A.varjot = 'korkea';
   if (!(A.ruoho in RUOHO)) A.ruoho = 'normaali';
   if (!(A.nakyvyys in NAKYVYYS)) A.nakyvyys = 'pitka';
+  if (!['ennallaan', 'kiillotettu', 'dramaattinen'].includes(A.ilme)) A.ilme = 'kiillotettu';
+  if (!['pois', 'hennot', 'vahvat'].includes(A.pilvivarjot)) A.pilvivarjot = 'hennot';
+  if (!['hennot', 'tavalliset', 'vahvat'].includes(A.sadevoima)) A.sadevoima = 'tavalliset';
   if (!(A.kauko in KAUKO)) A.kauko = 'keski';
 })();
 

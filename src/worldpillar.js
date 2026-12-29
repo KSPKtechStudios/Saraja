@@ -27,6 +27,7 @@ const Y0 = -30;                // tyven maanpinta (hieman taivaanrannan alla)
 // ---------- taivaan yhteiset GLSL-funktiot (taivaskupu ja pylväs) ----------
 // Vaatii uniformit: hor, night, time, cloud, aurora, pole.
 export const SKY_COMMON = `
+uniform float ilta; uniform float syvyys;
 float hash(vec3 p){ p = fract(p*0.3183099 + 0.1); p *= 17.0; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
 float vnoise(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f);
   float a=hash(vec3(i,0.0)), b=hash(vec3(i+vec2(1,0),0.0)), c=hash(vec3(i+vec2(0,1),0.0)), d=hash(vec3(i+vec2(1,1),0.0));
@@ -59,8 +60,11 @@ float cloudAt(vec3 d){
 }
 vec3 cloudCol(float s){
   vec3 cc = mix(hor * 1.15, vec3(1.0, 0.98, 0.95), 0.55 * (1.0 - night)) * (1.0 - night * 0.85) * (1.0 - cloud * 0.45);
-  return cc + vec3(1.0, 0.7, 0.4) * pow(s, 4.0) * 0.8 * (1.0 - night);
+  cc = mix(cc, mix(vec3(0.42, 0.3, 0.42), vec3(1.05, 0.5, 0.26), smoothstep(0.2, 0.95, s)), ilta * (1.0 - cloud * 0.6));   // iltarusko: pilvet palavat auringon puolella ja jäävät muualla violeteiksi
+  return cc + vec3(1.0, 0.7, 0.4) * pow(s, 4.0) * 0.8 * (1.0 - night) * mix(vec3(1.0), vec3(0.75, 0.42, 0.22), ilta);
 }
+// paksu pilvi tummuu keskeltä, reunat jäävät valoisiksi (c = pilven paksuus)
+vec3 cloudCol(float s, float c){ return cloudCol(s) * mix(vec3(1.0), vec3(0.62, 0.68, 0.8), syvyys * smoothstep(0.55, 1.0, c)); }
 // revontulet: pystysuorat verhot korkeuskerroksina (kaksi verhoa pohjoisessa)
 vec3 auroraAt(vec3 d, float cloudC){
   if (aurora <= 0.001 || d.y <= 0.02) return vec3(0.0);
@@ -380,10 +384,11 @@ void main(){
   float haze = mix(0.86, 0.1, smoothstep(-0.02, 0.6, el));
   haze = mix(haze, haze * 0.55, night);
   haze = min(1.0, haze + cloud * 0.3);
-  col = mix(col, skyAt(d, s), haze);
+  float selva = min(1.0, syvyys * 6.0) * (1.0 - cloud * 0.7);   // päivällä pylväs erottuu siniharmaana siluettina, ei repaleisena pilvenä
+  col = mix(col, skyAt(d, s) * mix(vec3(1.0), vec3(0.66, 0.76, 0.87), selva * smoothstep(0.0, 0.1, el)), haze);
   // pilvet ja pilvivyö kulkevat pylvään edestä, revontulet ja Pohjannaula myös
-  float c = cloudAt(d);
-  col = mix(col, cloudCol(s), c * 0.75);
+  float c = cloudAt(d) * (1.0 - 0.5 * selva);
+  col = mix(col, cloudCol(s, c), c * 0.75);
   float cloudC = c * (0.6 + cloud * 0.4);
   col += auroraAt(d, cloudC);
   col += pillarGlowAt(d) * (1.0 - cloudC * 0.6);
@@ -495,7 +500,7 @@ void main(){
   vec3 sky = mix(hor, top, pow(max(d.y, 0.0), 0.55));
   col = mix(col, sky, min(1.0, haze + cloud * 0.3));
   float c = cloudAt(d);
-  col = mix(col, cloudCol(s), c * 0.75);
+  col = mix(col, cloudCol(s, c), c * 0.75);
   col += pillarGlowAt(d) * 0.5;
   gl_FragColor = vec4(col, 1.0);
   #include <colorspace_fragment>
@@ -532,7 +537,7 @@ function rocks(U) {
   g.setIndex(idx);
   const m = new THREE.ShaderMaterial({
     vertexShader: ROCK_VERT, fragmentShader: ROCK_FRAG,
-    uniforms: { top: U.top, hor: U.hor, sunDir: U.sunDir, pole: U.pole, night: U.night, time: U.time, cloud: U.cloud, aurora: U.aurora },
+    uniforms: { top: U.top, hor: U.hor, sunDir: U.sunDir, pole: U.pole, night: U.night, time: U.time, cloud: U.cloud, aurora: U.aurora, ilta: U.ilta, syvyys: U.syvyys },
     side: THREE.FrontSide, depthWrite: false, fog: false,
   });
   const r = new THREE.Mesh(g, m);
@@ -558,7 +563,7 @@ export class WorldPillar {
   constructor(scene, U) {
     const mat = new THREE.ShaderMaterial({
       vertexShader: VERT, fragmentShader: FRAG,
-      uniforms: { top: U.top, hor: U.hor, sunDir: U.sunDir, pole: U.pole, night: U.night, time: U.time, cloud: U.cloud, aurora: U.aurora },
+      uniforms: { top: U.top, hor: U.hor, sunDir: U.sunDir, pole: U.pole, night: U.night, time: U.time, cloud: U.cloud, aurora: U.aurora, ilta: U.ilta, syvyys: U.syvyys },
       side: THREE.DoubleSide, depthWrite: false, fog: false,
     });
     this.mesh = new THREE.Mesh(buildPillar(), mat);

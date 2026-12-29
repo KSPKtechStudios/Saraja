@@ -1027,3 +1027,5 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
 605. "onko pelissä kunnolliset LOD btw"
 606. "btw voiks samalla tehä niin et jotenki renderöintietäisyys olis kauemmaksi ilman et se oikein hidastaisi konetta, olis kiva sillee gta6 tyylii nähä tosi kauaksikin mutta et se ei hidastaisi peliö"
 607. "joo no hienoa kaukaisuususvaa voipi tehö"
+608. "tota noi olisko pieni grafiikkaupdate; MUISTA! älä hävitä pelin tänhetkistä grafiikkatyyliä, se on tosi hyvä nyt. Mutta voisiko sitä hieman kiilotella ja twiikata, niin et olis ehkä enemmän tunnelmaa, hienommat gragiikat ylipäätään tms? katoppas saatko asialla jotakin et parantelisit graffoja"
+609. "tai noh, voi dramaattisempiakin muutoksia toki tehdä, mut ne pitää olla sitten asetuksista vaihtoehtoisia säätöjä."
