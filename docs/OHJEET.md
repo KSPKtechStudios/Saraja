@@ -1048,3 +1048,4 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
 626. "1. Susilla ja hiisillä ainakin hohtaa pimeässä silmät ja luonnon äänet hiljenee yöksi minimiin, vaan tuuli kuuluu ja susien ulvonnat silloin tällöin ja joskus todella harvoin voi yölläkin kuulua pari korpin satunnaista huutoa. Lähetän pian pelottavia rasahduksia taakse"
 627. (kolme ääntä: lehtien kahina, kaksi risujen napsahdusta) "pientä lehtien kahinaa, ja toisessa on vähä risujen napsuntaa.. kato ettei noi soi liian lujaa"
 628. "tuuli saa kyl olla taustalla vaikka hiisikin on, ja korpit sais kyl esiintyä kerran tai pari yössä ja susien ulvomine ja joskus haukkuminen sais olla kyl yleisempää"
+629. "publish" = julkaistaan 0.127.0 (uhkaava yö, silmät, yön äänet, poron katoaminen, lampikorjaus) ja vaihdetaan etusivun pelauslinkki

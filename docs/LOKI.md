@@ -2,7 +2,7 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
-## Uhkaava yö ja lampikorjaus (julkaisematta, ohjeet 620–627)
+## Uhkaava yö ja lampikorjaus (v0.127.0, ohjeet 620–627)
 - Usvan väri on yöllä taivaanrantaa tummempi (`src/sky.js`), metsissä vähemmän. Keskimatka tummuu siluetiksi, valaistu säilyy (`applyFog`, `src/post.js`). Vihreä viilenee vain 32 %, ettei kuva mene mustavalkoiseksi.
 - Kaukomaiseman `discard` ei koskaan päätynyt varjostimeen, koska perusmateriaali oli jo korvannut `map_fragment`-kohdan. Karkea maa jäi yli 3 m syvien notkojen päälle.
 - `src/silmat.js`: silmän paikka haetaan mallin hehkukartasta, ja kaikki silmät piirretään yhtenä pisteparvena, jonka piste ei kutistu alle noin 2,5 kuvapisteen. Räpäys 2,5–8,5 s välein.

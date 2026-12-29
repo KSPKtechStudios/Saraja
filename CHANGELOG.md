@@ -2,7 +2,7 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
-## [Julkaisematon]
+## [0.127.0] — 2026-12-29
 ### Muutettu
 - **Yö on uhkaavampi.** Tumma usva nielee metsän muutaman kymmenen metrin päästä, ja puista erottuu vain ääriviiva taivasta vasten. Värit säilyvät.
 - **Susien ja hiisien silmät** kiiluvat pimeässä kauas. Ne näkyvät vain, kun peto katsoo sinuun päin.
