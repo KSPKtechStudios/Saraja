@@ -2,7 +2,7 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
-## [Julkaisematon]
+## [0.128.0] — 2026-12-29
 ### Lisätty
 - **Sade tulee vaiheittain:** tihku, sade, rankkasade, ukkonen ja ukkosmyrsky.
 - **Rankkasade** peittää maiseman vesiverhoihin. Maasta nousee vesihöyryä, jota tuuli ajaa niityn yli, ja maa kiiltää märkänä.

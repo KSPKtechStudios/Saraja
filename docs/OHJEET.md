@@ -1055,3 +1055,4 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
 633. "pitäs kato olla sellasia pelottavia, yhtäkkisiä rasahuksia ja ääniä että luuloo et joku yllättää"
 634. "miks yöllä hiisiä ja vihuja on nii vähä? aarnimetsässäkin yöllä aattelis et olis oikee hankala ni ei oikeestaan mitöö"
 635. "Voisko ton pelin sateen ja ukonilman nyt tehä oikeesti hienoksi ja immersiiviseksi, äänet voin laittaa perästä sitte mutta tosiaan ni oikee eri sade-stageja, perus sadesää ei ole kauheen paha mut ukkonen ja rankkasade ni valtavat sade ja oikee sellasta ihmeen vesi höyryä niinku kovalla sateella on ja sitten katsos rajuja salamoita ja ukonilmaa & tuulta. No kyllä sää osaat"
+636. "julkase vaan 0.128.0 ja vaiha etusivun linkki"

@@ -2,7 +2,7 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
-## Sade ja ukonilma (julkaisematta, ohje 635)
+## Sade ja ukonilma (v0.128.0, ohje 635)
 - `src/weather.js`: säätilat `tihku`, `sade`, `rankka`, `enne`, `ukkonen` ja `myrsky`. Automaattisää ajaa ne jaksoina (`JAKSOT`). Uudet arvot `rankka`, `synk`, `ukko`, `marka` ja `hoyry`. `cur.rain` on yhä 0–1, joten nuotiot, laho ja eläimet toimivat ennallaan.
 - Pisarat laskee varjostin (enintään 11 000 juovaa), prosessori vain siirtää neljää lukua. Katot menevät varjostimille kuvana (`kattoU`), joten sisälle ei sada.
 - `src/post.js`: höyry omana pienenä vaiheenaan (`HOY_FS`), kaukaiset juovat (`juovat`), pisaroiden renkaat ja pärske (`pisarat`), märkä maa ja lätäköt. Maan korkeus tulee `BogMap`-karttaan.
@@ -11,7 +11,7 @@ Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi
 - Jyrinä on toistaiseksi kohinasta tehty (`audio.js jyrina`). Käyttäjä tuo äänet myöhemmin.
 - Testit: 20 min myrskyjaksoja: 130 salamaa, joista 13 lähellä ja 3 kaatoi puun. Uusia varjostinohjelmia myrskyn alkaessa 0.
 
-## Yön vaarat ja säikäytykset (julkaisematta, ohjeet 630–634)
+## Yön vaarat ja säikäytykset (v0.128.0, ohjeet 630–634)
 - Ajoitettu torjunta vain kilvellä; puumiekan vastaisku myös väistöstä.
 - Soihtu näkyy pedoille: `main.js valoNakyy()`.
 - Rasahdukset jäivät noin 18 dB aarnimetsän musiikin alle, ja jokainen lähellä vaaniva hiisi esti ne. Tasot nostettiin, ja vain jahti estää ne. Säikäytykset: `src/rasahdukset.js saikayta`, musiikki ja tuuli painuvat ensin (`sfx.hiljenna`).
