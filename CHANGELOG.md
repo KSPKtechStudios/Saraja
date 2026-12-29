@@ -5,6 +5,7 @@ Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytä
 ## [Julkaisematon]
 ### Muutettu
 - **Ajoitettu torjunta** onnistuu vain kilvellä. Aseella, työkalulla ja nyrkeillä suojaus vain vaimentaa iskua.
+- **Soihtu näkyy yössä kauas.** Sudet ja hiidet huomaavat sen paljon kauempaa, eikä hiipiminen auta. Lähellä ne kuitenkin varovat tulta pidempään.
 - **Puumiekan vastaisku** tulee nyt myös, kun väistät iskun viime hetkellä.
 
 ## [0.127.0] — 2026-12-29

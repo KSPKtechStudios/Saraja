@@ -1116,6 +1116,8 @@ class Game {
     if (this.player.left === 'sammunutsoihtu') { this.setLeft('soihtu'); this.sfx.fire(); }
   }
   setLeft(k) { const i = this.leftSlot(); if (i >= 0) { this.inv.slots[i].k = this.player.left = k; this.inv.changed(); this.ui.inv(this.inv); } }   // soihtu syttyi tai sammui
+  // Kuinka kauas pelaajan kantama tuli näkyy pedoille yöllä (m, 0 = ei tulta). Puut peittävät sitä metsässä. Hiipiminen ei auta, soihdun laittaminen pois auttaa (ohje 631).
+  valoNakyy() { return this.valokas && this.sky.isNight && !this.world.caves?.inside ? 62 - 24 * Math.min(1, this.sky.forest) : 0; }
   torchLit() { return this.ui.selectedItem() === 'soihtu' || this.player.torchL === 'soihtu'; }
 
   // Paistettava liha: kädessä valittu, muuten COOKS-järjestyksessä ensimmäinen repussa oleva
@@ -1367,7 +1369,7 @@ class Game {
     // soihtu kädessä: lämmin lepattava valo ja kipinöitä
     // tulinuoli jousella: sama valo kuin soihdulla (jousi ja soihtu eivät ole kädessä yhtä aikaa), mutta pienempi
     const nt = p.bow?.tuli && p.model?.rp?.bowM?.userData.tuli, nuoliT = nt?.visible ? nt : null;
-    const torch = ((this.torchLit() || !!this.nylky.torch) || !!nuoliT) && !p.swimming && p.alive;
+    const torch = ((this.torchLit() || !!this.nylky.torch) || !!nuoliT) && !p.swimming && p.alive; this.valokas = torch;
     if (this.lammitys && --this.lammitys.n < 0) { this.scene.remove(this.lammitys.m); this.lammitys = null; }
     if (this.torchLight) {
       const fl = 0.85 + Math.sin(this.sky.elapsed * 13) * 0.08 + Math.sin(this.sky.elapsed * 31) * 0.05;

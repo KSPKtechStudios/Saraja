@@ -27,7 +27,7 @@ export const ITEMS = {
   sieni: { kind: 'Ruoka', name: 'Sieni', stack: 30, desc: 'Metsän antimia. Tämä on niitä syötäviä, luultavasti.' },
   tuohi: { kind: 'Materiaali', name: 'Tuohi', stack: 40, desc: 'Koivun kuorta, joka syttyy vaikka sateessa.' },
   pihka: { kind: 'Materiaali', name: 'Pihka', stack: 30, desc: 'Tahmeaa havupuun pihkaa. Lähtee käsistä ehkä ensi viikolla.' },
-  soihtu: { kind: 'Työkalu', name: 'Soihtu', stack: 1, desc: 'Tuohta ja pihkaa kepin nokassa. Näyttää tien ja pitää sudet kauempana.' },
+  soihtu: { kind: 'Työkalu', name: 'Soihtu', stack: 1, desc: 'Tuohta ja pihkaa kepin nokassa. Näyttää tien ja pitää sudet loitolla, mutta pimeässä sen näkee kaukaa.' },
   sammunutsoihtu: { kind: 'Työkalu', name: 'Sammunut soihtu', stack: 1, desc: 'Märkä keppi. Nuotiolla siitä saa taas soihdun.' },
   keihas: { kind: 'Ase', name: 'Keihäs', stack: 1, desc: 'Pitkä varsi ja terävä kivikärki. Mitä kauempana peto pysyy, sitä parempi.' },
   jousi: { kind: 'Ase', name: 'Jousi', stack: 1, desc: 'Taipuisaa puuta ja nahkajänne. Hiljainen metsästäjän ase.' },

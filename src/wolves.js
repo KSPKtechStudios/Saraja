@@ -193,7 +193,7 @@ export class WolfManager {
     let d = 1e9; for (const w of W) d = Math.min(d, Math.hypot(w.pos.x - p.x, w.pos.z - p.z));
     const hs = Math.hypot(player.vel.x, player.vel.z), torch = game.torchLit(), camp = fires.some((f) => Math.hypot(f.x - p.x, f.z - p.z) < 10);
     const off = !player.alive || !!game.world.caves.inside || this.T.height(p.x, p.z) < -0.7;   // ei tavoitettavissa
-    const sense = (night ? 34 : 27) * (player.sneak ? 0.45 : hs > 4.5 ? 1.15 : 1);
+    const valo = game.valoNakyy(), sense = Math.max(valo, (night ? 34 : 27) * (player.sneak ? 0.45 : hs > 4.5 ? 1.15 : 1));
     if (P.mood === 'roam') {
       if (!off && d < sense && !(P.t > 0)) { P.mood = night ? 'stalk' : 'watch'; P.t = night ? 0 : rnd(7, 13); P.nerve = 0; }
       if (night && (P.howlT -= dt) <= 0) { P.howlT = rnd(45, 95) * (1 - 0.55 * this.fullMoon(game.sky)); if (d > 16) W.forEach((w, i) => { w.howl = i * rnd(0.5, 1.1) + 0.01; }); }
@@ -202,7 +202,7 @@ export class WolfManager {
       else if (d < 9 || (d < 15 && hs > 4.5)) this.flee(P, 9);
       else if (P.t <= 0 || off || d > 45) { P.mood = 'roam'; P.t = 25; const l = W[0]; if (l) P.dir = Math.atan2(l.pos.x - p.x, l.pos.z - p.z) + rnd(-0.5, 0.5); }
     } else if (P.mood === 'stalk') {                                            // yöllä: saartaa ja rohkaistuu
-      if (off || d > 52 || !night) { P.mood = 'roam'; P.t = 20; }
+      if (off || d > (valo ? 72 : 52) || !night) { P.mood = 'roam'; P.t = 20; }
       else {
         const brave = (W.length > 1 ? 1 : 0.6) * (hs > 4.5 ? 2 : player.sneak ? 0.6 : 1) * (player.hp < player.maxHp * 0.5 ? 1.5 : 1);
         P.nerve = camp ? Math.max(0, P.nerve - dt / 14) : P.nerve + dt / 17 * brave * (torch ? 0.4 : 1);
@@ -210,7 +210,7 @@ export class WolfManager {
         else if (P.nerve >= 1 && d < 22) this.hunt(P);
       }
     } else if (P.mood === 'hunt') {
-      P.tired += dt * (d > 7 ? 1.3 : 0.45); P.lost = d > 27 ? P.lost + dt : 0;
+      P.tired += dt * (d > 7 ? 1.3 : 0.45); P.lost = d > (valo ? 42 : 27) ? P.lost + dt : 0;
       if (off || P.tired > 24 || P.lost > 2.5) { P.mood = 'roam'; P.t = 40; P.nerve = 0; P.turn = null; const l = W[0]; if (l) P.dir = Math.atan2(l.pos.x - p.x, l.pos.z - p.z); }
       else if (camp) { P.mood = 'stalk'; P.nerve = 0.4; P.turn = null; }
       else if ((P.wait = (P.wait || 0) - dt) <= 0 && (!P.turn || P.turn.dead || P.turn.run > 0)) {
@@ -231,7 +231,7 @@ export class WolfManager {
     }
     if (P.mood === 'watch') { o.look = true; if (d < 17) { o.a = to + Math.PI + w.dir * 0.7; o.v = 1.5; } else o.a = Math.abs(wrap(to - w.facing)) > 0.9 ? to : w.facing; return o; }
     if (P.mood === 'stalk') {
-      const R = (I.camp ? 15 : 14 - 6 * Math.min(1, P.nerve)) + w.slot * 1.2 + (I.torch ? 2 : 0), k = clamp((d - R) / 4, -1, 1);
+      const R = (I.camp ? 15 : 14 - 6 * Math.min(1, P.nerve)) + w.slot * 1.2 + (I.torch ? 4 : 0), k = clamp((d - R) / 4, -1, 1);
       if (Math.random() < dt * 0.09) w.dir = -w.dir;
       o.a = to + w.dir * (Math.PI / 2) * (1 - Math.max(0, k)) + w.dir * (Math.PI / 2.2) * Math.max(0, -k); o.v = d > R + 9 ? Math.max(3.1, Math.min(6.4, I.hs + 0.8)) : d > R + 3 ? 1.7 : d < R - 3 ? 1.9 : 0.75; o.look = true; o.low = 1;
       return o;

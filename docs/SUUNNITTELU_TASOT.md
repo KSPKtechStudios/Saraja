@@ -469,6 +469,7 @@ Kuu on kalevalainen tulkinta: kultainen tai hopeinen, "kumottava" elävä kiekko
 - Piirtotarkkuus laskee itsestään, kun peli jää alle noin 38 kuvaan sekunnissa, ja palaa, jos laskusta ei ole apua.
 
 ## Soihtu lyödessä ja palavat olennot (ohje 309)
+- **[PÄÄTETTY]** Tuli kädessä on yöllä vaihtokauppa (ohje 631): sudet ja hiidet näkevät sen 62 m päästä aukealla ja 38 m päästä metsässä (ilman tulta 34 ja 20 m), eikä hiipiminen auta. Vastineeksi ne pysyvät valopiirin reunalla ja rohkaistuvat hitaammin. Soihdun laittaminen pois auttaa karistamaan ne. Uusi yöllinen peto käyttää samaa `game.valoNakyy()`-etäisyyttä.
 - Soihtu ei ole ase. Oma vahinko on pieni (8), mutta palavan soihdun osuma sytyttää: noin 6 s paloa, 4 vahinkoa sekunnissa. Sammunut soihtu vain kolhii.
 - Huitominen (`src/torchfight.js`): yhdellä kädellä oikealta, takaisin vasemmalta ja ylhäältä. Pohjassa pidetty nappi jatkaa edellisen asennosta. Tauon jälkeen alkaa taas oikealta.
 - Käden rajat kaikissa lyönneissä (ohje 311): kyynärpää ei mene hartian taakse, kyynärvarsi kiertyy alle 90° ja ranne taittuu alle 30°. Varsi on noin 50° kulmassa kyynärvarteen. Sivuttaisliike tehdään vartalon kierrolla. Mitataan jokaisesta uudesta lyönnistä.
