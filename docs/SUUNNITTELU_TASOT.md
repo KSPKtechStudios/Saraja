@@ -670,6 +670,10 @@ Nukkuessa on 7 sekuntia pimeää, jonka aikana nurkassa pyörii hannunvaakuna. S
 - **Salama** voi kaataa puun mutta ei koske pelaajaan, rakennuksiin eikä nuotioon.
 
 ## Tarinan kulku ja pomot (ohje 638) [EHDOTUS, käyttäjä ei ole vielä hyväksynyt]
+
+### Juonen kooste (ohje 643)
+Halla vie sadot pelaajan kotona etelässä. Hän lähtee laivalla pohjoiseen ottamaan selvää, jokin upottaa laivan, ja hän herää Sarajassa, autiolla saarella maailman pohjoislaidalla. Raunioista, unista ja hylyn paloista selviää, että Louhi on lukinnut Sammon Pohjolan kivimäkeen ja sen juuret imevät lämmön muilta mailta: ensin Sarajasta, nyt pelaajan kotoa. Valkoinen poro johdattaa seidoille, joista saa haltijoiden voimat. Isosta tammesta saa laivan puun ja Vipuselta puuttuvat sanat. Laivan upottanut Iku-Turso kaatuu ja meri aukeaa, mutta Louhi vie auringon ja kuun. Pitkä yö pakottaa Pohjolaan. Louhen kaaduttua aurinko nousee, Sampo särkyy ja sen muruset elvyttävät maat.
+**Auki:** ensimmäinen pomo (Näkki vai Hiiden hirvi; hirvi muistuttaa Valheimin ensimmäistä pomoa), Ison tammen taistelu puunkaatona eikä puujättinä (Valheimin toinen pomo), Sarajan väen kohtalo, Pohjolan esivastus, jääkö pelaaja lopuksi Sarajaan.
 **Käyttäjän rajat:** monta pomoa, ei yhtä loppupomoa, ei pomoa joka biomiin. Aarnimetsään puupomo, jonka juuret nousevat maasta (ensimmäinen tai toinen). Luolaan pomo. Pohjola luminen, kuolleita henkiä, lumimyrskyt, tykkylumi, jäljet lumessa, Louhi. Kalevala pohjana, fiktio sallittu.
 **Punainen lanka:** Louhi vei Sammon Pohjolan kivimäkeen. Sampo juurtui, ja sen juuret kasvavat meren ali Sarajaan ja imevät saarelta elämän (juuret Kalevalasta, meren alitus omaa). Pelaaja tarvitsee veneen Pohjolaan: tammi antaa puun, Vipunen puuttuvat sanat.
 **Ero Valheimiin:** pomoja ei kutsuta alttarilla, vaan ne tulevat vastaan tapahtumina. Pomo muuttaa maailmaa pysyvästi ja avaa tien, voima tulee seidalta.
