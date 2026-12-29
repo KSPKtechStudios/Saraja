@@ -667,3 +667,17 @@ Nukkuessa on 7 sekuntia pimeää, jonka aikana nurkassa pyörii hannunvaakuna. S
 - **Myrskyllä on kaari:** taivas tummuu ja tyyntyy, kaukana välkkyy, puuska ja sade iskevät kerralla, lopuksi sade hiipuu tihkuksi ja maa jää höyryämään.
 - **Kaatosade** nostaa maasta vesihöyryä, jota tuuli ajaa. Katon alla ilma on kirkas.
 - **Salama** voi kaataa puun mutta ei koske pelaajaan, rakennuksiin eikä nuotioon.
+
+## Tarinan kulku ja pomot (ohje 638) [EHDOTUS, käyttäjä ei ole vielä hyväksynyt]
+**Käyttäjän rajat:** monta pomoa, ei yhtä loppupomoa, ei pomoa joka biomiin. Aarnimetsään puupomo, jonka juuret nousevat maasta (ensimmäinen tai toinen). Luolaan pomo. Pohjola luminen, kuolleita henkiä, lumimyrskyt, tykkylumi, jäljet lumessa, Louhi. Kalevala pohjana, fiktio sallittu.
+**Punainen lanka:** Louhi vei Sammon Pohjolan kivimäkeen. Sampo juurtui, ja sen juuret kasvavat meren ali Sarajaan ja imevät saarelta elämän (juuret Kalevalasta, meren alitus omaa). Pelaaja tarvitsee veneen Pohjolaan: tammi antaa puun, Vipunen puuttuvat sanat.
+**Ero Valheimiin:** pomoja ei kutsuta alttarilla, vaan ne tulevat vastaan tapahtumina. Pomo muuttaa maailmaa pysyvästi ja avaa tien, voima tulee seidalta.
+1. **Hiiden hirvi** (havumetsä ja suo, kivikausi): hiisien lahopuusta ja oksista kyhäämä jättihirvi. Jahti, ei areena. Jälkeen valvottaja alkaa liikkua.
+2. **Näkki** (järvi, yö): avaa Ahdin seidan. Malli valmiina.
+3. **Iso tammi** (aarnimetsän sydän, hiottu kirves): peittää auringon. Juuret iskevät maasta, juuret poikki kirveellä ja polttaen, lopuksi kaato. Jälkeen valo pääsee aarnimetsään. Pudottaa veneen puun.
+4. **Antero Vipunen** (suurin luola): suuaukko on jättiläisen suu, taistelu vatsassa. Antaa sanat, ei kuole. Jälkeen Louhi piilottaa auringon ja kuun muutamaksi päiväksi.
+5. **Iku-Turso** (meri, venematka).
+6. **Louhi** (Pohjola): kyhäytyy laivan hylystä kokoksi. Vaiheet mallin animaatioista. Ensin Pohjolan esivastus, esim. Tuonelan väki tai Pakkanen.
+**Loppu:** Sampo särkyy mereen, ja muruset ajautuvat Sarajan rantoihin. Saari elpyy, peli jatkuu.
+**Valinnaiset:** Otso (kunnioitettava karhu, ei pahis), Surma (Tuonelan hurtta), Ukon koetus ilman pomoa.
+**Auki:** Hiiden hirvi vai Näkki ensin, tammi toisena vai kolmantena, auringon katoaminen, kuka pelaaja on (ehdotus: runon mereltä noussut pikku mies).
