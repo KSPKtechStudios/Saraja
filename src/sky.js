@@ -168,7 +168,7 @@ void main(){
 const DAY_TOP = new THREE.Color(0x4f86c6), DAY_HOR = new THREE.Color(0xc4d6df);
 const DUSK_TOP = new THREE.Color(0x3a4a80), DUSK_HOR = new THREE.Color(0xf0905a);
 const _rusko = new THREE.Color(0xe8743a), _hehku = new THREE.Color(0.95, 0.42, 0.14);
-const NIGHT_TOP = new THREE.Color(0x010207), NIGHT_HOR = new THREE.Color(0x060c18);
+const NIGHT_TOP = new THREE.Color(0x010207), NIGHT_HOR = new THREE.Color(0x141f2b);
 
 const _dark = new THREE.Color();
 export class Sky {
@@ -251,7 +251,7 @@ export class Sky {
     // Sumu: horisontin väri, sinertävä varjopuolella; auringon puolella lämmin hehku
     this.fogColor.copy(hor).lerp(new THREE.Color(0.32, 0.45, 0.55), 0.35 * (1 - night)).lerp(top, 0.1);
     this.fogSun.setRGB(1.0, 0.78 - dusk * 0.2, 0.5 - dusk * 0.25).multiplyScalar((1 - night) * 1.3).lerp(_hehku, Math.min(1, rusko * 0.6)).lerp(this.fogColor, night);
-    this.fogDensity = 0.0019 + night * 0.0025 + dusk * 0.0012;
+    this.fogDensity = 0.0019 + night * 0.0105 + dusk * 0.0012;
     this.mist = 0.02 + dusk * 0.18 + night * 0.1;
     if (sd.y > 0) this.rayColor.setRGB(1.0, 0.82 - dusk * 0.2, 0.55 - dusk * 0.25).multiplyScalar(2.6);
     else this.rayColor.setRGB(0.35, 0.45, 0.75).multiplyScalar(0.5 * night);
@@ -283,6 +283,8 @@ export class Sky {
     this.fogSun.lerp(this.fogColor, W.cloud * 0.7);
     this.rayColor.multiplyScalar(1 - W.cloud * 0.8);
     this.rayColor.multiplyScalar(1 + F * 0.8 + D * 1.2);
+    // Yön tumma usva (ohje 620): usva on taivaanrantaa tummempi, joten metsä katoaa siihen ja latvat piirtyvät taivasta vasten
+    this.fogColor.multiplyScalar(1 - night * (0.72 - 0.4 * Math.max(F * 0.6, D))); this.fogSun.multiplyScalar(1 - night * (0.72 - 0.4 * Math.max(F * 0.6, D)));
     if (this.scene.fog) this.scene.fog.color.copy(this.fogColor);
 
     const cx = Math.round(center.x / 2) * 2, cz = Math.round(center.z / 2) * 2;
@@ -294,12 +296,12 @@ export class Sky {
     } else {
       this.sun.position.set(cx - sd.x * 170, center.y - sd.y * 170, cz - sd.z * 170);
       this.sun.color.setRGB(0.55, 0.65, 1.0);
-      this.sun.intensity = 0.45 * smooth(0.04, 0.4, -sd.y) * (1 + ilme * (0.5 * (0.5 - 0.5 * Math.cos(this.uniforms.mPhase.value * Math.PI * 2)) - 0.1)) * (ilme > 1 ? 1.5 : 1);
+      this.sun.intensity = 0.36 * smooth(0.04, 0.4, -sd.y) * (1 + ilme * (0.5 * (0.5 - 0.5 * Math.cos(this.uniforms.mPhase.value * Math.PI * 2)) - 0.1)) * (ilme > 1 ? 1.5 : 1);
     }
     this.sun.target.position.set(cx, center.y, cz);
     this.flash = Math.max(0, this.flash - dt * 4);
-    this.hemi.intensity = (1.0 - night * 0.72) * (1 - this.forest * 0.2 - this.deep * 0.5) * (1 - W.cloud * 0.2) * (1 + this.lehto * 0.18) + this.flash * 3;
-    this.hemi.color.setRGB(0.75, 0.84, 1.0).lerp(new THREE.Color(0.26, 0.34, 0.72), night);
+    this.hemi.intensity = (1.0 - night * 0.82) * (1 - this.forest * 0.2 - this.deep * 0.5) * (1 - W.cloud * 0.2) * (1 + this.lehto * 0.18) + this.flash * 3;
+    this.hemi.color.setRGB(0.75, 0.84, 1.0).lerp(new THREE.Color(0.3, 0.38, 0.62), night);
     this.hemi.groundColor.setRGB(0.3, 0.26, 0.18).lerp(new THREE.Color(0.05, 0.06, 0.1), night);
     // Luolassa (ohje 294): ei päivänvaloa, vain aavistus hajavaloa, ja kauempana pimeys nielee kaiken
     const K = this.cave || 0;

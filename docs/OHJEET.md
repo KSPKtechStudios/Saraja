@@ -1039,3 +1039,9 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
 617. "joo tee Tapion seita noilla ja julkaise 0.125.1" = julkaisu 0.125.1 (nopeutus ja yöllinen peura) hyväksytty; Tapion seita neljällä ehdotetulla kohdalla: nukkuva kivi, peura johdattaa, herääminen, eläimet säikkyvät vähemmän hiipiessä
 618. "Tapio ei saa ola noin selkeä vaa sellane pieni näky kaukana metsässä joka voi saada uuden pelaajan jopa säikähtämään, se on siinä vaan jonku aikaa ja sit se katoaa savuksi ilmaan (katoaa myös heti jos sitä aletaan liikaa lähestymää)"
 619. "no julkaise" = Tapion seita julkaistaan versiona 0.126.0 ja etusivun pelauslinkki vaihdetaan
+620. (kuva yöstä järven rannalla, RTX 3060, näytönohjain 21 ms, prosessori 24 ms) "miksei yö näytä niin pelottavalta / uhkaavalta ku haluasiin"
+621. "nyt on fiilis että pelaaja vois ihan olla ulkona yölläkin"
+622. "valkoisen poron katoaminen on vähä lame"
+623. "tummaa suvaa yöhö?" (= tummaa usvaa yöhön)
+624. (kuva vihreästä läntistä lammen päällä) "mikähä tää on"
+625. "katso toi sit ettei mustavalkoefektiä tule liikaa..."

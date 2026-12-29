@@ -2,6 +2,13 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
+## [Julkaisematon]
+### Muutettu
+- **Yö on uhkaavampi.** Tumma usva nielee metsän muutaman kymmenen metrin päästä, ja puista erottuu vain ääriviiva taivasta vasten. Värit säilyvät.
+- **Valkoinen poro** hajoaa kadotessaan usvaksi, joka jää hetkeksi leijumaan ruohon ylle.
+### Korjattu
+- Lampien päälle ei enää ilmesty vihreää maata.
+
 ## [0.126.0] — 2026-12-29
 ### Lisätty
 - **Valkoinen poro johdattaa seidalle.** Se kulkee edellä öisin ja odottaa, jos jäät jälkeen. Päälle juokseva karkottaa sen siksi yöksi.

@@ -132,13 +132,18 @@ export class Ilmestykset {
       const lahi = d < 15, aamu = g.sky.night < 0.6 && !q.pakko;
       if (q.nakyi > (q.ensi ? 2.2 : 6) || lahi || q.saikahti || q.t > 70 || aamu) { q.vaihe = 'lahtee'; q.t = 0; q.pako = q.ensi && q.nakyi > 0.6; q.kiire = lahi || q.saikahti; const s = Math.atan2(dx, dz) + rnd(-0.5, 0.5); const m = q.pako ? 160 : 60; a.target = { x: a.pos.x + sin(s) * m, z: a.pos.z + cos(s) * m }; }
     } else {
-      a.state = 'walk'; a.leaving = true; a.seen = false; a.aw = 0; a.tgtSpeed = q.pako ? a.S.flee : q.kiire ? 4.2 : 1.1; const alku = q.pako ? 3.2 : q.kiire ? 0.8 : 4; if (q.t > alku) q.f -= dt / (q.pako ? 2.4 : q.kiire ? 1.6 : 3.5);   // ensi kerralla laukkaa pois ja hohto katoaa pimeään
+      a.state = 'walk'; a.leaving = true; a.seen = false; a.aw = 0; a.tgtSpeed = q.pako ? a.S.flee : q.kiire ? 4.2 : 1.1; const alku = q.pako ? 3.2 : q.kiire ? 0.8 : 4; if (q.t > alku) { q.f -= dt / (q.pako ? 1.1 : q.kiire ? 0.9 : 1.6); this.usvaksi(a, dt); }   // ensi kerralla laukkaa pois ja hohto katoaa pimeään
       if (q.f <= 0) { g.animals.poista(a); this.poro = null; this.t = 60; return; }
     }
     a.hohto.f = clamp(q.f, 0, 1); a.hohto.kauko = clamp((d - 10) / 30, 0, 1);
   }
+  /** Poro hajoaa usvaksi (ohje 622): kiehkurat irtoavat koko kehosta, jatkavat hetken sen liikettä ja jäävät leijumaan maan ylle. */
+  usvaksi(a, dt, k = 1) {
+    this.uk = (this.uk || 0) + dt * 75 * k; const S = this.g.campfires.smoke, sx = sin(a.facing), sz = cos(a.facing), v = a.speed || 0;
+    for (; this.uk > 1; this.uk--) { const u = rnd(-0.85, 0.85), h = random(), w = rnd(-0.22, 0.22), e = 0.5 + 0.5 * random(); S.emit(a.pos.x + sx * u + sz * w, a.pos.y + 0.1 + h * 1.25, a.pos.z + sz * u - sx * w, { size: 0.35, grow: 1.7 + random(), life: 4.5 + random() * 3, heat: 0, alpha: 0.2, color: h > 0.7 ? 0x8099b2 : 0x4a5f76, vel: [sx * v * e, -0.35 - h * 0.5, sz * v * e], drag: 1.1 }); }
+  }
   /** Poroa ei voi satuttaa: se haihtuu, eikä näyttäydy moneen päivään. */
-  osui(a) { const g = this.g; g.particles.emit(a.pos.x, a.pos.y + 1, a.pos.z, 60, 0xa8ccff, { speed: 1.6, up: 1.8, grav: -0.4, life: 2, spread: 0.9 }); g.animals.poista(a); this.poro = null; this.vihainen = g.sky.day + 4; g.save(); }
+  osui(a) { const g = this.g; this.usvaksi(a, 0.9); g.animals.poista(a); this.poro = null; this.vihainen = g.sky.day + 4; g.save(); }
 
   /** Onko eläin keskellä kuvaa ja näkyvissä. */
   osuu(a) { const c = this.g.camera, v = V(a.pos.x, a.pos.y + 1, a.pos.z).sub(c.position).normalize(); return v.dot(c.getWorldDirection(V())) > 0.93 && (a.vis = this.g.animals.los(a, this.g.player)) > 0.3; }
@@ -151,7 +156,7 @@ export class Ilmestykset {
   }
   johtaa(dt) {
     const g = this.g, q = this.poro, a = q.a, P = g.player.pos; if (!g.animals.list.includes(a)) { this.poro = null; return; }
-    const loppu = johda(this, q, dt); a.hohto.f = q.f; a.hohto.kauko = clamp((hypot(a.pos.x - P.x, a.pos.z - P.z) - 10) / 30, 0, 1);
+    const loppu = johda(this, q, dt); if (q.pois && q.f > 0) this.usvaksi(a, dt, min(1, 1.3 / q.pois)); a.hohto.f = q.f; a.hohto.kauko = clamp((hypot(a.pos.x - P.x, a.pos.z - P.z) - 10) / 30, 0, 1);
     if (loppu) { g.animals.poista(a); this.poro = null; this.t = 25; }
   }
   /** Poro on astunut kiveen: maalaus syttyy, ja haltija näyttäytyy. */
@@ -205,7 +210,7 @@ export class Ilmestykset {
     if (V(n.x - c.position.x, n.y + 2 - c.position.y, n.z - c.position.z).normalize().dot(c.getWorldDirection(V())) > 0.86) n.nahty += dt;
     if (n.savu == null && (d < n.d0 - 8 || d < 24 || n.nahty > 13 || n.t > (this.herays ? 17 : 45))) { n.savu = 0; g.sfx.paikasta(V(n.x, n.y + 2, n.z)).noise(1.1, 420, 0.5, 0.05); }
     if (n.savu != null) {
-      n.savu += dt; if (n.savu < 0.9) for (let i = random() < dt * 70 - 1 ? 3 : 2; i--;) { const h = random(); g.campfires.smoke.emit(n.x + rnd(-0.7, 0.7) * (1.1 - h * 0.6), n.y + 0.3 + h * 3.1, n.z + rnd(-0.5, 0.5), { size: 0.5, grow: 2.3, life: 3.2, heat: 0.5, alpha: 0.34, color: yo > 0.5 ? 0x1c2422 : 0x7c8682, drag: 1.4 }); }
+      n.savu += dt; if (n.savu < 0.9) for (let i = random() < dt * 70 - 1 ? 3 : 2; i--;) { const h = random(); g.campfires.smoke.emit(n.x + rnd(-0.7, 0.7) * (1.1 - h * 0.6), n.y + 0.3 + h * 3.1, n.z + rnd(-0.5, 0.5), { size: 0.5, grow: 2.3, life: 3.2, heat: 0.5, alpha: 0.34, color: yo > 0.5 ? 0x5a6e70 : 0x7c8682, drag: 1.4 }); }
     }
     const f = min(ss(0, 3, n.t), n.savu == null ? 1 : 1 - ss(0.1, 1.1, n.savu)), e = n.nahty;
     m.visible = us.visible = true; m.scale.setScalar(S); m.position.set(n.x, n.y - 0.1, n.z); m.rotation.y = Math.atan2(P.x - n.x, P.z - n.z);

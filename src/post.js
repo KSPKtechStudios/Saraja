@@ -119,7 +119,7 @@ const COMP_FS = COMMON + `
   uniform sampler2D tScene; uniform sampler2D tDepth; uniform sampler2D tAO; uniform sampler2D tVol;
   uniform mat4 viewProj; uniform float time; uniform float aoStrength; uniform float ssr;
   uniform sampler2D tRefl; uniform sampler2D tReflDepth; uniform mat4 reflViewProj; uniform mat4 reflProjInv; uniform mat4 reflCamWorld; uniform vec3 reflCamPos; uniform float planar;
-  uniform vec3 fogColor; uniform vec3 fogSun; uniform float fogDensity; uniform float mist; uniform float bog; uniform float heat; uniform float kauko; uniform float ilme; uniform vec3 pilvi;   // pilvi: varjojen voima ja kuvion siirtymä
+  uniform vec3 fogColor; uniform vec3 fogSun; uniform float fogDensity; uniform float mist; uniform float bog; uniform float heat; uniform float kauko; uniform float yo; uniform float ilme; uniform vec3 pilvi;   // pilvi: varjojen voima ja kuvion siirtymä
   uniform sampler2D waveTex; uniform vec2 waveOrigin; uniform float waveSize; uniform float waveActive; uniform float windAmt; uniform vec2 windDir; uniform vec2 waveDir; uniform vec2 foamOff; uniform vec2 algaeOff;
   uniform sampler2D bogTex; uniform vec2 bogOrigin; uniform float bogSize;
   float hash12(vec2 p){ vec3 p3 = fract(vec3(p.xyx) * 0.1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
@@ -188,6 +188,8 @@ const COMP_FS = COMMON + `
     // Kaukomaiseman kanssa usva sakenee 160 m:n jälkeen hitaammin, joten mäet haalistuvat kerroksittain; reunalla kaikki sulaa taivaaseen
     float reuna = 0.0;
     if (kauko > 0.0 && dist > 160.0) { reuna = smoothstep(kauko * 0.6, kauko * 0.97, dist); dist = 160.0 + (dist - 160.0) * 0.36; }
+    // Yö (ohje 620): keskimatkan maa ja puut tummuvat siluetiksi vaaleampaa usvaa vasten. Valaistu (tuli, soihtu) säilyy.
+    if (yo > 0.0) col *= 1.0 - 0.78 * yo * smoothstep(5.0, 34.0, dist) * (1.0 - smoothstep(0.05, 0.2, max(col.r, max(col.g, col.b))));
     float fog = (1.0 - exp(-dist * fogDensity * (1.0 + heat * 0.35))) * mix(0.6, 1.0, exp(-max(wp.y, 0.0) * 0.015));
     float wave = 0.75 + 0.25 * sin(wp.x * 0.05 + time * 0.2) * sin(wp.z * 0.04 - time * 0.15);
     float m = (1.0 - exp(-dist * 0.035)) * mix(1.0, smoothstep(3.0, 45.0, dist), min(ilme, 1.0) * 0.75) * exp(-max(wp.y - 0.6, 0.0) * 0.38) * mist * wave;
@@ -453,6 +455,8 @@ const GRADE_FS = `
     // yö: pimeät kohdat viilenevät hieman, mutta värit säilyvät (ohje 352: ei mustavalkoista)
     float sc = night * (1.0 - smoothstep(0.02, 0.13, l)) * step(textureLod(tDepth, vUv, 0.0).x, 0.99999);   // taivas säilyttää värinsä
     c = mix(c, vec3(l) * vec3(0.78, 0.9, 1.22) * 0.85, sc * 0.22);
+    // kuunvalossa kirkas vihreä viilenee hieman, mutta ei harmaannu (ohjeet 352 ja 625)
+    c = mix(c, vec3(l) * vec3(0.62, 1.08, 1.0), 0.32 * night * smoothstep(0.1, 0.5, (c.g - max(c.r, c.b)) / max(c.g, 1e-4)));
     // Kuvan ilme: kontrasti kirkkauden mukaan (sävy ei muutu), haaleat värit vahvistuvat enemmän kuin jo kylläiset, varjot viileinä ja valot lämpiminä
     if (ilme > 0.0) {
       float v = ilme > 1.5 ? 2.8 : ilme, pv = 1.0 - night * 0.85, y = max(dot(c, vec3(0.2126, 0.7152, 0.0722)), 1e-4);
@@ -513,7 +517,7 @@ export class Post {
       ...cu(), tScene: { value: this.rtScene.texture }, tDepth: { value: depth }, tAO: { value: this.white }, tVol: { value: this.black },
       viewProj: { value: new THREE.Matrix4() }, time: { value: 0 }, aoStrength: { value: 0.35 }, ssr: { value: 1 },
       tRefl: { value: this.rtRefl.texture }, tReflDepth: { value: this.rtRefl.depthTexture }, reflViewProj: { value: new THREE.Matrix4() }, reflProjInv: { value: new THREE.Matrix4() }, reflCamWorld: { value: new THREE.Matrix4() }, reflCamPos: { value: new THREE.Vector3() }, planar: { value: 0 },
-      fogColor: { value: new THREE.Color() }, fogSun: { value: new THREE.Color() }, fogDensity: { value: 0.005 }, mist: { value: 0.2 }, bog: { value: 0 }, heat: { value: 0 }, kauko: { value: 0 }, ilme: TYYLI.uIlme, pilvi: { value: new THREE.Vector3() }, bogTex: { value: null }, bogOrigin: { value: new THREE.Vector2(1e9, 1e9) }, bogSize: { value: 384 },
+      fogColor: { value: new THREE.Color() }, fogSun: { value: new THREE.Color() }, fogDensity: { value: 0.005 }, mist: { value: 0.2 }, bog: { value: 0 }, heat: { value: 0 }, kauko: { value: 0 }, yo: { value: 0 }, ilme: TYYLI.uIlme, pilvi: { value: new THREE.Vector3() }, bogTex: { value: null }, bogOrigin: { value: new THREE.Vector2(1e9, 1e9) }, bogSize: { value: 384 },
       windAmt: { value: 0 }, windDir: { value: new THREE.Vector2(1, 0) }, waveDir: { value: new THREE.Vector2(0.94, 0.34) }, foamOff: { value: new THREE.Vector2() }, algaeOff: { value: new THREE.Vector2() }, waveTex: { value: null }, waveOrigin: { value: new THREE.Vector2(1e9, 1e9) }, waveSize: { value: 25.6 }, waveActive: { value: 0 },
       lightDir: { value: new THREE.Vector3() }, lightColor: { value: new THREE.Color() }, skyTop: { value: new THREE.Color() }, sunSpread: { value: 5 },
       near: { value: 0.1 }, far: { value: 800 },
@@ -683,7 +687,7 @@ export class Post {
     cu.viewProj.value.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
     cu.time.value = sky.elapsed;
     cu.fogColor.value.copy(sky.fogColor); cu.fogSun.value.copy(sky.fogSun);
-    cu.fogDensity.value = sky.fogDensity; cu.mist.value = sky.mist; cu.bog.value = sky.bog || 0; cu.heat.value = sky.heat || 0; cu.kauko.value = this.kauko || 0;
+    cu.fogDensity.value = sky.fogDensity; cu.mist.value = sky.mist; cu.bog.value = sky.bog || 0; cu.heat.value = sky.heat || 0; cu.kauko.value = this.kauko || 0; cu.yo.value = sky.night * (1 - (sky.cave || 0));
     { const p = cu.pilvi.value, sd = sky.sunDir.y, c = sky.uniforms.cloud.value, kt = Math.min(0.1, Math.max(0, sky.elapsed - (this._pT ?? sky.elapsed))) * (3 + windState.value.z * 9); this._pT = sky.elapsed;
       p.x = (PILVET[AS.pilvivarjot] || 0) * Math.min(1, Math.max(0, (sd - 0.12) / 0.3)) * Math.max(0, 1 - c * 1.3) * (1 - (sky.cave || 0)) * (1 - (sky.deep || 0) * 0.6); p.y = (p.y - windState.value.x * kt) % 15000; p.z = (p.z - windState.value.y * kt) % 15000; }
     const wv = this.waves;

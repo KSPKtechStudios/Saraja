@@ -57,7 +57,7 @@ export class Kaukomaisema {
     m.onBeforeCompile = (sh) => {
       alku(sh); sh.uniforms.uLohkot = kartta;
       sh.vertexShader = 'uniform sampler2D uLohkot;\n' + sh.vertexShader.replace('vSplat = splat;', `transformed.y -= 3.0 * textureLod(uLohkot, position.xz / ${(CHUNK * KARTTA).toFixed(1)}, 0.0).r; vSplat = splat;`);
-      sh.fragmentShader = 'uniform sampler2D uLohkot;\n' + sh.fragmentShader.replace('#include <map_fragment>', `if (textureLod(uLohkot, vWPos.xz / ${(CHUNK * KARTTA).toFixed(1)}, 0.0).r > 0.95) discard;\n#include <map_fragment>`);
+      sh.fragmentShader = 'uniform sampler2D uLohkot;\n' + sh.fragmentShader.replace('vec2 tuv = vWPos.xz * 0.4;', `if (textureLod(uLohkot, vWPos.xz / ${(CHUNK * KARTTA).toFixed(1)}, 0.0).r > 0.95) discard;\nvec2 tuv = vWPos.xz * 0.4;`);   // perusmateriaali on jo korvannut map_fragmentin
     };
     m.customProgramCacheKey = () => 'kaukomaa'; return m;
   }
