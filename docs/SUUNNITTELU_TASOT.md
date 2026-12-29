@@ -683,9 +683,12 @@ Nukkuessa on 7 sekuntia pimeää, jonka aikana nurkassa pyörii hannunvaakuna. S
 **Auki:** Hiiden hirvi vai Näkki ensin, tammi toisena vai kolmantena, auringon katoaminen, kuka pelaaja on (ehdotus: runon mereltä noussut pikku mies).
 
 ### Tarkennukset (ohje 639)
-- **[PÄÄTETTY] Saraja on tavallista maailmaa,** sen pohjoinen laita. Ei rinnakkaismaailma, tuonpuoleinen eikä jumalien lähettämä sankari (liian lähellä Valheimia). Pohjoisessa on meri ja sen takana Pohjola. Pelaaja herää Sarajassa, eikä siellä ole ennen häntä ollut ketään.
+- **[PÄÄTETTY] Saraja on tavallista maailmaa,** sen pohjoinen laita. Ei rinnakkaismaailma, tuonpuoleinen eikä jumalien lähettämä sankari (liian lähellä Valheimia). Pohjoisessa on meri ja sen takana Pohjola. Pelaaja herää Sarajassa. Siellä on joskus ollut vähän ihmisiä, mutta nyt ei ketään (ohje 640 korjasi ohjetta 639).
 - **[PÄÄTETTY] Pitkä yö:** kun toiseksi viimeinen pomo on voitettu, Louhi vie auringon ja kuun. Oma välianimaatio. Yö jatkuu, kunnes Louhi on voitettu. Hiisiä tulee paljon enemmän ja paine kasvaa, joten pelaajan on lähdettävä.
-- [EHDOTUS] Pelaajan tausta: kotona etelässä kesät loppuivat ja vilja paleltui. Hän lähti veneellä pohjoiseen etsimään syytä, Iku-Turso upotti veneen, ja hän ajautui Sarajan rantaan muistamatta kaikkea. Kerrotaan hylyn paloilla ja unilla, ei tekstillä.
+- **[PÄÄTETTY, ohje 640] Pelaajan tausta:** kotona etelässä halla vie sadot, ja hän lähtee laivalla pohjoiseen ottamaan selvää miksi. Syypää on Pohjolan emäntä Louhi. Laivan upottaa Iku-Turso.
 - [EHDOTUS] Iku-Turso taistellaan Sarajan rannikolla ennen pitkää yötä, jolloin se on toiseksi viimeinen pomo. Sen kaatuminen avaa meren ja herättää Louhen huomion.
 - [EHDOTUS] Pitkän yön eteneminen: 1) hiidet tulevat niitylle asti, 2) ne hakeutuvat nuotioille ja rakennuksille, 3) laumat, pakkanen ja ensimmäinen lumi pohjoisrannalla. Paineella on katto, ja herätetyt seidat ovat turvapaikkoja, jottei tallennus jää umpikujaan. Valona revontulet ja tähdet, ei pelkkä musta. Marjat eivät kasva. Louhen jälkeen aurinko nousee.
-- [AUKI] Kalliomaalaukset: kuka ne teki, jos Sarajassa ei ole ollut ihmisiä? Ehdotus: haltijat tai maahiset.
+- **[PÄÄTETTY, ohje 640] Entiset asukkaat:** kalliomaalaukset ovat heidän. Myöhemmin myös vanhoja kiviraunioita, kivijalkoja ja temppeleitä.
+- [EHDOTUS] Miten halla syntyy: Louhi lukitsi Sammon kivimäkeen yhdeksän lukon taakse, jotta sen onni jää Pohjolaan. Sammon juuret imevät lämmön muilta mailta, pohjoisesta alkaen. Halla vei ensin Sarajan väen, ja nyt se on ehtinyt pelaajan kotiin. Rauniot näyttävät siis, mitä kotona on tulossa.
+- [EHDOTUS] Alun välianimaatio (noin minuutti, kertoja on pelaaja itse): paleltunut pelto, lähtö, laiva merellä, sumu ja kylmä, jokin iso liikkuu laivan alla, isku, musta ruutu, herääminen rannalla. Pelaaja tietää, miksi lähti, mutta ei, mikä laivan upotti.
+- [EHDOTUS] Vihjeet järjestyksessä: 1) hylyn palat aloitusrannalla ja niissä oudot jäljet, 2) unet, 3) raunioiden kuvat merihirviöstä ja hallasta, 4) Vipunen kertoo Sammosta, 5) Iku-Turson kyljessä roikkuu pelaajan laivan masto ja köysi, 6) se vartioi merta Louhen puolesta.
