@@ -1032,3 +1032,4 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
 610. "Maahan, en nyt tiiä, mitä tuumit voisiko toi dramaattinenkin olla käytännössä se "normi". Sillee et noi menis vaa presettien mukaan että ultra tai korkea voisi olla sit tuo"
 611. "Taisiis heitä nyt mp onks toi överi vai olisko toi ihan asiallinen koska eikai toi sinänsä hullummalta näytä"
 612. "Ja voisko asetuksiin tehä togletettabaksi kans motionblur"
+613. "Ja sit ku valmis ni julkaisua vaa"

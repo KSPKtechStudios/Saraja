@@ -2,7 +2,7 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
-## 2026-12-28 — Vaatteet, hakku, eläimet ja osumahehku (julkaisematta, ohjeet 588–612)
+## 2026-12-28 — Vaatteet, hakku, eläimet ja osumahehku (v0.125.0, ohjeet 588–612)
 - **Optimointi (603):** valmistelu.js piirtää latauksessa kaiken kerran (kesken pelin kääntyi ennen noin 65 varjostinta, mikä oli nykimisen pääsyy). varjomuisti.js piirtää maiseman varjot takakarttaan muutaman kuvan aikana ja vain liikkuvat joka kuvassa. Puiden LOD oikean etäisyyden mukaan (22 m lohkon reunaan). terrain.regions ilman turhia taulukoita. Laskenta-aika testikoneella juostessa: havumetsä 17,2 → 10,0 ms, niitty 10,5 → 6,1 ms; roskaa 3,6 → 2,0 ja 1,1 → 0,7 Mt/kuva. Luvut ilman oikeaa näytönohjainta.
 - **Kaukomaisema ja usva (606–607):** kaukomaisema.js, 384 m laatat, 24 m pisteväli, puut kuvina pelin omista malleista. Lohkokartta piilottaa sen siltä alueelta, jossa oikea maasto on valmis. Usva hidastuu 160 m:n jälkeen (post.js applyFog). Taivas ja pilari piirtyvät syvyyteen 0.99999, jotta kaukainen maa jää niiden eteen.
 - **Nahkahattu (603):** TIUKKA-kertoimet vaatteet.js:ssä; tukka painuu saman mukaan.

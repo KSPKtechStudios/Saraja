@@ -2,7 +2,7 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
-## [Julkaisematon]
+## [0.125.0] — 2026-12-29
 ### Lisätty
 - **Kuvan ilme:** asetuksista voi valita alkuperäisen, kiillotetun tai dramaattisen kuvan. Dramaattinen kuuluu tasoihin korkea ja ultra, kiillotettu kevyempiin.
 - **Pilvien varjot** kulkevat maiseman yli tuulen mukana. Voimakkuuden voi valita asetuksista tai kytkeä varjot pois.
