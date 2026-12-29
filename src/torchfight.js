@@ -130,8 +130,8 @@ export function torchMotion(rp, sw, base, baseW, dt) {
   if (dt > 0) M.v = M.x ? x.map((a, i) => (a - M.x[i]) / dt) : new Array(11).fill(0);
   M.x = w > 0.3 ? x : null; M.l = l;
   const two = !!sw && ((sw.kind === 8 && !sw.kilpi && sw.t < 1.22) || isTwo(sw.kind));   // vasen käsi mukaan varteen vain murskaavassa iskussa
-  M.two = cl((M.two || 0) + dt / (two ? 0.2 : -0.24));
-  return { P: pose(x), tw: x[9], ln: x[10], w, l, two: ease(M.two) };
+  M.two = cl((M.two || 0) + dt / (two ? 0.34 : -0.36));   // rauhallinen tarttuminen: 0,2 s näytti siltä, että käsi viuhahti varteen (ohje 644)
+  return { P: pose(x), tw: x[9], ln: x[10], w, l, two: ease(M.two), irti: !two };
 }
 
 // Huitaisun jalat: kevyempi ja pehmeämpi painonsiirto kuin kirveellä. [asennon paino, painonsiirto, notkahdus]

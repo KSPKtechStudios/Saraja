@@ -1063,3 +1063,4 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
 641. "Ok kirjaa ylös, ja etenkin nuo unet pitää olla yhteydessä siihen!! Kirjaa, kirjaa..." (= hallan synty, alun välianimaatio ja vihjeet hyväksytty; unet osaksi tarinaa)
 642. "oo rehellinen, mitä mieltä olet että onko tää suora valheimin kopio ? [...] tää on lähinnä mulle itselleni vaa mukava et saan toteuttaa itteeni. Mut tuloo vaa huono omatunto ku tietää et ei mitään originaalia"
 643. "tees nyt tiivistettynä vielä juoni tähän asti ni tehää tällane viimene 'kooste' et mitä tähän asti tehty."
+644. "btw muuten tossa kirveellä lyönnissä viel toinen käsi hieman oudosti muljahtaa, sitten julkaiset,"
