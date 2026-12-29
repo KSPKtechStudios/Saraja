@@ -117,7 +117,7 @@ const COMP_FS = COMMON + `
   uniform sampler2D tScene; uniform sampler2D tDepth; uniform sampler2D tAO; uniform sampler2D tVol;
   uniform mat4 viewProj; uniform float time; uniform float aoStrength; uniform float ssr;
   uniform sampler2D tRefl; uniform sampler2D tReflDepth; uniform mat4 reflViewProj; uniform mat4 reflProjInv; uniform mat4 reflCamWorld; uniform vec3 reflCamPos; uniform float planar;
-  uniform vec3 fogColor; uniform vec3 fogSun; uniform float fogDensity; uniform float mist; uniform float bog; uniform float heat;
+  uniform vec3 fogColor; uniform vec3 fogSun; uniform float fogDensity; uniform float mist; uniform float bog; uniform float heat; uniform float kauko;
   uniform sampler2D waveTex; uniform vec2 waveOrigin; uniform float waveSize; uniform float waveActive; uniform float windAmt; uniform vec2 windDir; uniform vec2 waveDir; uniform vec2 foamOff; uniform vec2 algaeOff;
   uniform sampler2D bogTex; uniform vec2 bogOrigin; uniform float bogSize;
   float hash12(vec2 p){ vec3 p3 = fract(vec3(p.xyx) * 0.1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
@@ -182,10 +182,13 @@ const COMP_FS = COMMON + `
   }
   vec3 applyFog(vec3 col, vec3 wp, float dist, vec3 rd){
     vec3 fc = mix(fogColor, fogSun, pow(max(dot(rd, lightDir), 0.0), sunSpread)) * mix(vec3(1.0), vec3(1.07, 1.0, 0.84), heat);   // helteessä lämmin auer
+    // Kaukomaiseman kanssa usva sakenee 160 m:n jälkeen hitaammin, joten mäet haalistuvat kerroksittain; reunalla kaikki sulaa taivaaseen
+    float reuna = 0.0;
+    if (kauko > 0.0 && dist > 160.0) { reuna = smoothstep(kauko * 0.6, kauko * 0.97, dist); dist = 160.0 + (dist - 160.0) * 0.36; }
     float fog = (1.0 - exp(-dist * fogDensity * (1.0 + heat * 0.35))) * mix(0.6, 1.0, exp(-max(wp.y, 0.0) * 0.015));
     float wave = 0.75 + 0.25 * sin(wp.x * 0.05 + time * 0.2) * sin(wp.z * 0.04 - time * 0.15);
     float m = (1.0 - exp(-dist * 0.035)) * exp(-max(wp.y - 0.6, 0.0) * 0.38) * mist * wave;
-    fog = clamp(fog + m * (1.0 - fog), 0.0, 0.97);
+    fog = mix(clamp(fog + m * (1.0 - fog), 0.0, 0.97), 1.0, reuna);
     return mix(col, fc, fog);
   }
   // Peiliheijastus suuntaan r pisteestä P: peilikameran kuvasta otetaan kohta, johon heijastunut säde osuu
@@ -373,6 +376,7 @@ const COMP_FS = COMMON + `
       wp = P; dist = tw; sky = false;
     }
     if (!sky) col = applyFog(col, wp, dist, rd);
+    else if (kauko > 0.0 && rd.y > -0.02) col = mix(col, mix(fogColor, fogSun, pow(max(dot(rd, lightDir), 0.0), sunSpread)), 0.92 * exp(-max(rd.y, 0.0) * 26.0));   // taivaanranta sulaa samaan usvaan kuin maa
     col *= mix(vec3(1.0), vec3(1.05, 1.01, 0.92), heat);   // helteen paahtava, lämmin valo
     vec3 vol = upsample(tVol, vUv).rgb;
     col += vol / (1.0 + 0.6 * vol);   // pehmeä kompressio: sironta ei koskaan puhkaise kuvaa valkoiseksi
@@ -419,7 +423,7 @@ const GRADE_FS = `
     c = mix(vec3(l), c, 1.06 - night * 0.04 - forest * 0.1 + lehto * 0.16);
     c = mix(c, c * vec3(0.92, 1.0, 0.97), forest * 0.4);
     // yö: pimeät kohdat viilenevät hieman, mutta värit säilyvät (ohje 352: ei mustavalkoista)
-    float sc = night * (1.0 - smoothstep(0.02, 0.13, l)) * step(textureLod(tDepth, vUv, 0.0).x, 0.99992);   // taivas säilyttää värinsä
+    float sc = night * (1.0 - smoothstep(0.02, 0.13, l)) * step(textureLod(tDepth, vUv, 0.0).x, 0.99999);   // taivas säilyttää värinsä
     c = mix(c, vec3(l) * vec3(0.78, 0.9, 1.22) * 0.85, sc * 0.22);
     c *= 1.0 - 0.22 * pow(length(dc * vec2(1.1, 1.3)), 2.4);
     float n = fract(sin(dot(vUv * 1000.0 + time, vec2(12.9898, 78.233))) * 43758.5453) - 0.5;
@@ -473,7 +477,7 @@ export class Post {
       ...cu(), tScene: { value: this.rtScene.texture }, tDepth: { value: depth }, tAO: { value: this.white }, tVol: { value: this.black },
       viewProj: { value: new THREE.Matrix4() }, time: { value: 0 }, aoStrength: { value: 0.35 }, ssr: { value: 1 },
       tRefl: { value: this.rtRefl.texture }, tReflDepth: { value: this.rtRefl.depthTexture }, reflViewProj: { value: new THREE.Matrix4() }, reflProjInv: { value: new THREE.Matrix4() }, reflCamWorld: { value: new THREE.Matrix4() }, reflCamPos: { value: new THREE.Vector3() }, planar: { value: 0 },
-      fogColor: { value: new THREE.Color() }, fogSun: { value: new THREE.Color() }, fogDensity: { value: 0.005 }, mist: { value: 0.2 }, bog: { value: 0 }, heat: { value: 0 }, bogTex: { value: null }, bogOrigin: { value: new THREE.Vector2(1e9, 1e9) }, bogSize: { value: 384 },
+      fogColor: { value: new THREE.Color() }, fogSun: { value: new THREE.Color() }, fogDensity: { value: 0.005 }, mist: { value: 0.2 }, bog: { value: 0 }, heat: { value: 0 }, kauko: { value: 0 }, bogTex: { value: null }, bogOrigin: { value: new THREE.Vector2(1e9, 1e9) }, bogSize: { value: 384 },
       windAmt: { value: 0 }, windDir: { value: new THREE.Vector2(1, 0) }, waveDir: { value: new THREE.Vector2(0.94, 0.34) }, foamOff: { value: new THREE.Vector2() }, algaeOff: { value: new THREE.Vector2() }, waveTex: { value: null }, waveOrigin: { value: new THREE.Vector2(1e9, 1e9) }, waveSize: { value: 25.6 }, waveActive: { value: 0 },
       lightDir: { value: new THREE.Vector3() }, lightColor: { value: new THREE.Color() }, skyTop: { value: new THREE.Color() }, sunSpread: { value: 5 },
       halfRes: { value: new THREE.Vector2(hw, hh) }, near: { value: 0.1 }, far: { value: 800 },
@@ -608,7 +612,7 @@ export class Post {
     cu.viewProj.value.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
     cu.time.value = sky.elapsed;
     cu.fogColor.value.copy(sky.fogColor); cu.fogSun.value.copy(sky.fogSun);
-    cu.fogDensity.value = sky.fogDensity; cu.mist.value = sky.mist; cu.bog.value = sky.bog || 0; cu.heat.value = sky.heat || 0;
+    cu.fogDensity.value = sky.fogDensity; cu.mist.value = sky.mist; cu.bog.value = sky.bog || 0; cu.heat.value = sky.heat || 0; cu.kauko.value = this.kauko || 0;
     const wv = this.waves;
     cu.windAmt.value = windState.value.z; cu.windDir.value.set(windState.value.x, windState.value.y);
     const fdt = Math.min(0.1, Math.max(0, sky.elapsed - (this._fT ?? sky.elapsed))); this._fT = sky.elapsed;

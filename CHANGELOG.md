@@ -4,15 +4,18 @@ Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytä
 
 ## [Julkaisematon]
 ### Lisätty
+- **Kaukomaisema:** maasto, järvet ja metsät jatkuvat nyt 1,6 kilometriin asti aiemman 240 metrin sijaan. Etäisyyden voi valita asetuksista (pois, 1, 1,6 tai 2,4 km).
+- **Etäisyysusva:** kaukaiset metsät ja mäet haalistuvat kerroksittain, ja taivaanranta sulaa samaan usvaan.
 - **Osumasta hehkuu punaista** näytön reunoilla hetken ajan, isommasta osumasta enemmän.
 - **Tyhjä staminapalkki välkkyy** ja hohtaa hennosti, kunnes staminaa on taas viidennes.
 - **Äänet kuuluvat oikeasta suunnasta:** sudet, hiidet, muut olennot, eläimet, kaatuvat puut, ovet, nuolten osumat ja tuli kuuluvat stereona siltä puolelta, missä ne ovat. Takaa ja kaukaa tuleva ääni on tummempi.
 - **Shift + Q pudottaa koko pinon** myös pikapalkista, ei vain repusta.
 - **Kehittäjän työkalujen valinnat tallentuvat** maailman mukana.
 ### Muutettu
+- **Peli pyörii kevyemmin.** Varjostimet valmistellaan latausnäytön takana, joten uuteen maastoon tulo ei enää pysäytä kuvaa. Maiseman varjot piirretään muistista, puut kevenevät todellisen etäisyyden mukaan ja maaston laskenta on nopeampaa.
 - **Eläimiä on enemmän:** niityillä liikkuu enemmän peuroja, jäniksiä ja lintuja, ja havumetsässä on enemmän hirviä ja lintuja.
 - **Sarvekkaalta hirveltä saa aina sarvet.** Aiemmin ne sai 38 prosentilla hirvistä riippumatta siitä, oliko eläimellä sarvia.
-- **Nahkahattu on nyt nahkakypärä:** tumma kupu, harjahihna, kulmalevy nenäsuojineen, poskiläpät ja niskasuoja.
+- **Nahkahattu on nyt nahkakypärä**, joka istuu päätä myöten: tumma kupu, harjahihna, kulmalevy nenäsuojineen, poskiläpät ja niskasuoja.
 - **Tuohihattu** on matalampi ja tummempi kulkijan hattu, jonka lieri laskee edestä ja takaa. Sade ei edelleenkään kastele.
 - **Nahkahousut** on tehty kokonaan uudelleen: vyö, tikattu sivusauma, polvipaikat ja säärinauhat.
 - **Hakku** nousee louhiessa syvemmälle olan taakse ennen iskua.

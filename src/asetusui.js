@@ -39,7 +39,8 @@ const SIVUT = [
       valinta('pikselit', 'Pikselikoko', [[1, '1'], [2, '2'], [3, '3'], [4, '4']], 'Suurempi pikseli tekee kuvasta karkeampaa pikselitaidetta ja keventää piirtämistä.'),
     ]],
     ['Maisema', [
-      valinta('nakyvyys', 'Näkyvyys', [['lyhyt', '140 m'], ['keski', '190 m'], ['pitka', '240 m'], ['kaukas', '340 m']], 'Kuinka kauas maa ja puut piirretään. Sumu peittää sen, mikä jää kauemmas.', { ku: 3 }),
+      valinta('nakyvyys', 'Näkyvyys', [['lyhyt', '140 m'], ['keski', '190 m'], ['pitka', '240 m'], ['kaukas', '340 m']], 'Kuinka kauas maa ja puut piirretään tarkasti.', { ku: 3 }),
+      valinta('kauko', 'Kaukomaisema', [['pois', 'Pois'], ['lyhyt', '1 km'], ['keski', '1,6 km'], ['pitka', '2,4 km']], 'Karkeampi maasto ja metsä tarkan alueen takana. Kevyt piirtää. Tarvitsee jälkikäsittelyn.', { ku: 1, kun: () => A.jalki }),
       valinta('ruoho', 'Ruoho', [['pois', 'Pois'], ['vahan', 'Vähän'], ['normaali', 'Normaali'], ['paljon', 'Paljon']], 'Kuinka kauas ruoho ja saniaiset kasvavat hahmon ympärillä.', { ku: 2 }),
       valinta('varjot', 'Varjot', [['pois', 'Pois'], ['matala', 'Karkeat'], ['keski', 'Tavalliset'], ['korkea', 'Tarkat']], 'Auringon ja kuun heittämien varjojen tarkkuus.', { ku: 3 }),
     ]],

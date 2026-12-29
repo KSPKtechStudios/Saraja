@@ -3,6 +3,9 @@ import { VAATTEET, onVaate, luePuku, pukuOn } from './vaatteet.js';
 import { Plates, osuma } from './plates.js';
 import * as THREE from 'three';
 import { World, TYPES, CRACKED } from './world.js';
+import { Valmistelu } from './valmistelu.js';
+import { Kaukomaisema } from './kaukomaisema.js';
+import { Varjomuisti } from './varjomuisti.js';
 import { Lapiotyo } from './maasto.js';
 import { WATER_LEVEL, BIOME_NAMES, BIOME } from './terrain.js';
 import { Player } from './player.js';
@@ -83,7 +86,7 @@ const LOAD_TIPS = [
 ];
 import { Post } from './post.js';
 import { Tuntuma } from './tuntuma.js';
-import { A as AS, aseta, onAsetus, vaihdaKevyt, EFEKTIT, VARJOT, RUOHO, NAKYVYYS } from './asetukset.js';
+import { A as AS, aseta, onAsetus, vaihdaKevyt, EFEKTIT, VARJOT, RUOHO, NAKYVYYS, KAUKO } from './asetukset.js';
 import { vihje, vihjeSana, tayta } from './nappaimet.js';
 import { keyCap } from './uiskin.js';
 import { Grass } from './grass.js';
@@ -112,9 +115,7 @@ class Game {
     this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: false, powerPreference: 'high-performance' });
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-    // varjokartta kevyillä puilla (sama varjo, neljäsosa kolmioista)
-    const sm = this.renderer.shadowMap, drawShadow = sm.render;
-    sm.render = (...a) => { if (this.world && (sm.autoUpdate || sm.needsUpdate)) this.world.withLod(() => drawShadow.apply(sm, a)); else drawShadow.apply(sm, a); };
+    this.varjomuisti = new Varjomuisti(this, this.renderer.shadowMap.render); this.renderer.shadowMap.render = (...a) => this.varjomuisti.render(...a);
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.05;
     this.exposure = 1.05;   // valotus ennen kirkkausasetusta
@@ -303,6 +304,7 @@ class Game {
     if (!this.torchLight) this.torchLight = new THREE.PointLight(0xffa24a, 0, 20, 1.3);
     this.scene.add(this.torchLight);
     this.lammitys = { m: makeTorch(true), n: 4 }; this.lammitys.m.add((this.kaato ||= new Puunkaato(this)).lammitin()); this.lammitys.m.add(this.animals.lammitin()); this.lammitys.m.traverse((o) => { o.frustumCulled = false; }); this.lammitys.m.scale.setScalar(1e-4); this.scene.add(this.lammitys.m);
+    this.kauko?.dispose(); this.kauko = new Kaukomaisema(this, this.world); this.valmistelu = new Valmistelu(this);
     this.campfires.grass = this.grass; this.grass.fires = this.campfires;
     this.inv = new Inventory();
     if (this.invOpen) this.toggleInventory(false);
@@ -413,8 +415,8 @@ class Game {
       if (fromMenu) this.ui.hideMenu();
       this.introCover = false;
       const poll = setInterval(() => {
-        const el2 = performance.now() - t0, ready = !this.world.busy;
-        if (!((ready && el2 > (fromMenu ? 3800 : 4500)) || el2 > 20000)) return;
+        const el2 = performance.now() - t0, ready = !this.world.busy && this.valmistelu.valmis && this.kauko.valmis;
+        if (!((ready && el2 > (fromMenu ? 3800 : 4500)) || el2 > 40000)) return;
         clearInterval(poll);
         el.classList.add('dark');                                   // logo ja kuva himmenevät pimeään
         setTimeout(() => {
@@ -1353,8 +1355,6 @@ class Game {
     const nt = p.bow?.tuli && p.model?.rp?.bowM?.userData.tuli, nuoliT = nt?.visible ? nt : null;
     const torch = ((this.torchLit() || !!this.nylky.torch) || !!nuoliT) && !p.swimming && p.alive;
     if (this.lammitys && --this.lammitys.n < 0) { this.scene.remove(this.lammitys.m); this.lammitys = null; }
-    // Vaatteiden varjostimet valmiiksi jo latausruudun aikana, ettei pukeminen pysäytä peliä (ohje 592)
-    p.sovitus = this.lammitys && this.lammitys.n > 0 ? { paa: 'nahkahattu', rinta: 'nahkatakki', jalat: 'nahkahousut', jalkaterat: 'nahkasaappaat' } : null;
     if (this.torchLight) {
       const fl = 0.85 + Math.sin(this.sky.elapsed * 13) * 0.08 + Math.sin(this.sky.elapsed * 31) * 0.05;
       this.torchLight.intensity += ((torch ? (nuoliT ? 7.5 : 11) * fl : 0) - this.torchLight.intensity) * Math.min(1, dt * 8);
@@ -1592,10 +1592,10 @@ class Game {
     const cave = this.world.caves;
     cave.update(seis ? 0 : dt, this.player.pos, this.particles);
     this.sky.cave = this.post.cave = cave.k;
-    const far = cave.k === 1 ? 90 : 800;   // syvällä luolassa maanpinnan maisemaa ei piirretä
+    const far = cave.k === 1 ? 90 : 3000;   // syvällä luolassa maanpinnan maisemaa ei piirretä
     if (this.camera.far !== far) { this.camera.far = far; this.camera.updateProjectionMatrix(); }
     this.sky.sun.shadow.autoUpdate = cave.k < 1;
-    const nk = NAKYVYYS[AS.nakyvyys] / 5;
+    const kR = this.quality ? KAUKO[AS.kauko] : 0, nk = kR ? 1 : NAKYVYYS[AS.nakyvyys] / 5; this.post.kauko = kR;
     this.sky.fogMul = this.dev.fogMul * (nk < 1 ? Math.pow(nk, -1.5) : Math.pow(nk, -0.5));   // lyhyemmällä näkyvyydellä sumu peittää maiseman reunan
     this.sky.update(seis ? 0 : dt * this.dev.timeScale, this.player.pos, this.camera);
     this.weather.update(seis ? 0 : dt, this.sky, this.camera.position, windState.value, this.builds?.sadekatto(this.camera.position.x, this.camera.position.z));
@@ -1606,6 +1606,7 @@ class Game {
     this.dev.update(dt);
     this.world.rauhassa = this.valikossa;   // valikon kuva liikkuu tasaisesti: maailma rakentuu pienin askelin
     this.world.update(this.player.pos.x, this.player.pos.z, seis ? 0 : dt);
+    this.kauko.update(this.player.pos.x, this.player.pos.z, kR, dt, !this.valmistelu.valmis); if (cave.k === 1) this.kauko.ryhma.visible = false;
     this.grass.update(this.player.pos.x, this.player.pos.z);
     this.updateCamera(dt);
     this.particles.update(dt);
@@ -1629,12 +1630,13 @@ class Game {
     // päävalikko: maailma latautuu taustalla, ja ruudulle piirtyy valikon elävä kuva
     if (this.valikossa || (this.state === 'menu' && this.bootFrames > 4)) { if (this.valikossa && !(this.bootFrames === -1 && window.sarajaSplash?.soi)) this.menu.piirra(dt, rawDt); inp.endFrame(); return; }
     if (this.state === 'intro' && this.introCover) { inp.endFrame(); return; }   // video peittää: ei piirretä
+    if (this.valmistelu && !this.valmistelu.valmis) this.valmistelu.askel();
     this.renderer.toneMappingExposure = this.exposure * AS.kirkkaus / 100;
     if (this.tutki.auki && this.tutki.t > 0.25) { this.sfx.setMuffle(true); inp.endFrame(); return; }   // tarkasteluikkuna peittää koko ruudun: maailmaa ei piirretä turhaan
     // repussa hahmo piirretään erikseen (renderPreview), joten maailmasta sen pinnat ovat sillä aikaa piilossa
     const oma = [];
     if (this.invOpen && this.ui.invui.page === 0) this.player?.model?.root.traverse((o) => { if (!o.isLight && o.layers.isEnabled(0)) { o.layers.disable(0); oma.push(o); } });
-    if (this.lammitys && this.player?.model) this.renderPreview(true);   // maailma piirretään päälle
+    if (!this.valmistelu.valmis && this.valmistelu.kierros && this.player?.model) this.renderPreview(true);   // repun valaistus tuo omat varjostimensa; maailma piirretään päälle
     if (this.quality) {
       try { this.post.render(this.scene, this.camera, this.sky); this.renderStats = this.post.sceneTris; }
       catch (e) {
@@ -1646,7 +1648,7 @@ class Game {
     for (const o of oma) o.layers.enable(0);
     this.sfx.setMuffle(this.isUiOpen());
     if (this.invOpen) { this.ui.invui.frame(dt); this.renderPreview(); }
-    else if (this.state === 'play' && !this.invWarm) { this.invWarm = true; setTimeout(() => this.ui.invui.warm(), 1200); setTimeout(() => this.tutki.lammita(), 5000); }
+    else if (this.state === 'play' && !this.invWarm) { this.invWarm = true; setTimeout(() => this.ui.invui.warm(), 1200); }
     inp.endFrame();
   }
 }

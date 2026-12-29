@@ -169,6 +169,7 @@ export class Puunkaato {
       for (const h of this.lovet.values()) if (h.im) { const c = this.W.chunks.get(this.W.key(Math.floor(h.it.x / CHUNK), Math.floor(h.it.z / CHUNK))); if (!c?.items.includes(h.it)) { this.pois(h.im); h.im = null; } }
     }
   }
+  liikkeessa() { return this.rungot.filter((b) => b.hereilla).map((b) => b.im); }   // varjo joka kuvassa (varjomuisti.js)
   heraa(b) { b.hereilla = true; b.lepo = 0; b.t = 0; b.esteet = null; }
 
   // ---------- pilkkominen ----------

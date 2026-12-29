@@ -28,8 +28,8 @@ export const karvat = (t, p, v = p === 'ei' ? 'ei' : 'tuuheat') => teeKarvat(t, 
 // Kaikilla hahmoilla on sama tukan geometria, joten sen taulukot vaihdetaan paikallaan
 let hatussa = false;
 /** Hattu päähän tai pois: tukka painuu hatun sisään (vaatteet.js) */
-export function asetaHattu(on) { if (hatussa === !!on || !tukka) return; hatussa = !!on; muotoile(); }
-function muotoile() { const g = tukka.geometry, u = karvat(U.tukka, U.parta, U.viikset); if (hatussa) u.attributes.position.array.set(painaTukka(u.attributes.position.array)); g.dispose(); g.setIndex(null); for (const k in u.attributes) g.setAttribute(k, u.attributes[k]); for (const k in g.attributes) if (!u.attributes[k]) g.deleteAttribute(k); g.boundingSphere = g.boundingBox = null; asetaKetjut(tukka, ketjut = u.userData.ketjut); }
+export function asetaHattu(on) { if (hatussa === (on || false) || !tukka) return; hatussa = on || false; muotoile(); }
+function muotoile() { const g = tukka.geometry, u = karvat(U.tukka, U.parta, U.viikset); if (hatussa) u.attributes.position.array.set(painaTukka(u.attributes.position.array, hatussa)); g.dispose(); g.setIndex(null); for (const k in u.attributes) g.setAttribute(k, u.attributes[k]); for (const k in g.attributes) if (!u.attributes[k]) g.deleteAttribute(k); g.boundingSphere = g.boundingBox = null; asetaKetjut(tukka, ketjut = u.userData.ketjut); }
 export let ketjut = [];   // nykyisen tukan ja parran ketjut (karvat.js)
 const pinta = (kuva) => { const cv = Object.assign(document.createElement('canvas'), { width: kuva.width, height: kuva.height }), g = cv.getContext('2d', { willReadFrequently: true }); g.drawImage(kuva, 0, 0); return { cv, g, alku: g.getImageData(0, 0, cv.width, cv.height) }; };
 

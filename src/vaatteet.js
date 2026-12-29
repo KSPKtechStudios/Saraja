@@ -275,9 +275,9 @@ function tuohihattu(o, L, luu) {
   hattu(o, luu, { teravyys: 0, lieri: true, nojaa: 0.022, muoto: (h) => (1 - cl(h) ** 2.6) ** 0.62 * (1 - 0.1 * h), korkeus: 0.158, vanne: 96, vk: 14.5, uv: (a, h) => [a * 128, 95 - h * 36] });
 }
 // Hatun alla tukka painuu lakin sisään. A = tukan paikat lepoasennossa, palauttaa uudet.
-export function painaTukka(A) {
-  const B = A.slice(); for (let i = 0; i < B.length; i += 3) { const x = B[i], y = B[i + 1], z = B[i + 2] - HK, y0 = suuY(z), h = (y - y0) / (HY + HH - y0); if (h < -0.03) continue;
-    const s = hypot(x / HX, z / HZ), raja = prof(min(h, 0.8)) * 0.9; if (s > raja) { B[i] = x * raja / s; B[i + 2] = HK + z * raja / s; } B[i + 1] = min(y, HY + 0.124); } return B;
+export function painaTukka(A, hattu) {
+  const [kx, ky, kz] = hattu === 'nahkahattu' ? TIUKKA : [1, 1, 1], B = A.slice(); for (let i = 0; i < B.length; i += 3) { const x = B[i], y = B[i + 1], z = B[i + 2] - HK, y0 = suuY(z), h = (y - y0) / (HY + HH - y0); if (h < -0.03) continue;
+    const s = hypot(x / HX / kx, z / HZ / kz), raja = prof(min(h, 0.8)) * 0.9; if (s > raja) { B[i] = x * raja / s; B[i + 2] = HK + z * raja / s; } B[i + 1] = min(y, HY + 0.124 * ky); } return B;
 }
 
 // ---------- Alkupelin nahka-asu: karkeita vuotia, harvoja pistoja ja narua ----------
@@ -370,7 +370,12 @@ function nahkasaappaat(o, L, luu) {
   for (const [y, v, d] of [[0.112, 0.012, 0.006], [0.165, -0.014, 0.006], [0.215, 0.01, 0.006]]) { const f = (q) => q.p[1] - y - v * cos(a(q.p)); o.kuori(L, { rajat: [f, (q) => 0.017 - f(q), (q) => 0.08 - q.p[2]], mukana: t, irti: (p) => irti(p) + d, reuna: 112, uv: (p) => [64 + a(p) / PI * 40, 112.5 + (0.017 - f({ p })) / 0.017 * 6] }); }
 }
 // Nahkakypärä (ohje 593): tumma kupu, päälaen yli kulkeva harjahihna, otsavanne, kulmalevy ja nenäsuoja paksuin pistoin, posket ja niska suojassa
+const TIUKKA = [0.84, 0.85, 0.89];   // nahkahattu istuu päätä myöten (ohje 603): leveys, korkeus ja pituus tuohihattuun verrattuna
 function nahkahattu(o, L, luu) {
+  const alku = o.P.length; nahkahatunOsat(o, L, luu);
+  for (let i = alku; i < o.P.length; i += 3) { o.P[i] *= TIUKKA[0]; o.P[i + 1] = HY + (o.P[i + 1] - HY) * TIUKKA[1]; o.P[i + 2] = HK + (o.P[i + 2] - HK) * TIUKKA[2]; }
+}
+function nahkahatunOsat(o, L, luu) {
   const w = { [luu('head')]: 1 }, KO = HH * 0.9, suu = (z) => HY - 0.004 + (z - HK) * 0.05, MU = (h) => (1 - cl(h) ** 2.3) ** 0.6;
   hattu(o, luu, { teravyys: 0, vanne: 232, vk: 14.5, korkeus: KO, suu, muoto: MU, uv: (a, h) => [a * 128, 212 - h * 48] });
   const no = (p) => yks([p[0] / HX ** 2, (p[1] - HY) / KO ** 2, (p[2] - HK) / HZ ** 2]), vyo = (u, t, k) => [t * k, 232.5 + u * 14.5];
@@ -380,7 +385,7 @@ function nahkahattu(o, L, luu) {
   const M = [[0, 0.004], [0.1, 0.017], [0.27, 0.034], [0.4, 0.062], [0.47, 0.06], [0.54, 0.034], [0.62, 0.02], [0.8, 0.0165], [0.92, 0.021], [1, 0.006]], lev = (t) => { let i = 0; while (i < M.length - 2 && t > M[i + 1][0]) i++; const a = M[i], b = M[i + 1]; return a[1] + (b[1] - a[1]) * cl((t - a[0]) / (b[0] - a[0])); };
   levy(o, (u, t) => { const x = u * lev(t), y0 = suu(HZ), y = y0 + 0.062 - t * 0.146, h = cl((y - y0) / (HY + KO - y0)), k = cl(1 - (x / HX) ** 2) ** 0.5, z = HK + HZ * MU(h) * k * 1.035 + (y < y0 ? (y0 - y) * 0.06 : 0) - 0.016 * h * h; return { p: [x, y - abs(u) ** 2 * 0.012 * ss(0.3, 0.42, t) * ss(0.62, 0.5, t), z], n: yks([x * 5, h * 0.6, 1]), w }; }, { a0: -1, a1: 1, ala: () => 1, irti: 0.011, paksu: 0.012, na: 4, nt: 18, uv: (u, t) => vyo(u, t, 60) });
   // poskiläpät ja niskasuoja
-  for (const s of [1, -1]) levy(o, (u, t) => { const a = s * (0.262 - 0.052 * t + u * 0.066 * (1 - 0.35 * t)) * 2 * PI, r = 1.045 - 0.14 * t, x = sin(a) * HX * r, z = cos(a) * HZ * r; return { p: [x, suu(z) + 0.004 - t * 0.118, HK + z], n: yks([x, 0, z * 0.7]), w }; }, { a0: s > 0 ? -1 : 1, a1: s > 0 ? 1 : -1, ala: (u) => 1 - 0.24 * u * u, irti: 0.004, paksu: 0.007, na: 4, nt: 5, uv: (u, t) => vyo(u, t, 50) });
+  for (const s of [1, -1]) levy(o, (u, t) => { const a = s * (0.262 - 0.052 * t + u * 0.066 * (1 - 0.35 * t)) * 2 * PI, r = 1.045 - 0.21 * t, x = sin(a) * HX * r, z = cos(a) * HZ * r; return { p: [x, suu(z) + 0.004 - t * 0.118, HK + z], n: yks([x, 0, z * 0.7]), w }; }, { a0: s > 0 ? -1 : 1, a1: s > 0 ? 1 : -1, ala: (u) => 1 - 0.24 * u * u, irti: 0.004, paksu: 0.007, na: 4, nt: 5, uv: (u, t) => vyo(u, t, 50) });
   levy(o, (u, t) => { const a = PI + u * 1.02, r = 1.05 + 0.13 * t, x = sin(a) * HX * r, z = cos(a) * HZ * r; return { p: [x, suu(z) + 0.004 - t * 0.085, HK + z], n: yks([x, 0.35, z]), w }; }, { a0: -1, a1: 1, ala: (u) => 1 - 0.12 * u * u, irti: 0.002, paksu: 0.007, na: 6, nt: 3, uv: (u, t) => [u * 40, 166 + t * 34] });
 }
 const TEKIJAT = { nahkahattu, nahkatakki, nahkahousut, nahkasaappaat, tuohihattu, tuohivirsut: virsut };

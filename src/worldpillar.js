@@ -251,7 +251,7 @@ varying vec3 vW; varying float vU; varying float vMat; varying float vSt; varyin
 void main(){
   vW = position; vU = aU; vMat = aMat; vSt = aStreak; vS = aS; vB = aB;
   gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-  gl_Position.z = gl_Position.w * 0.99995;
+  gl_Position.z = gl_Position.w * 0.999995;
 }`;
 
 const FRAG = `
@@ -412,7 +412,7 @@ void main(){
   vA = behind * smoothstep(0.0, 0.06, t) * smoothstep(1.0, 0.88, t) * tw * smoothstep(-0.02, 0.15, el);
   vC = heatCol(tt * 0.8);
   gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
-  gl_Position.z = gl_Position.w * 0.99995;
+  gl_Position.z = gl_Position.w * 0.999995;
   gl_PointSize = pxr * (aSeed.w > 0.9 ? 2.0 : 1.0);
 }`;
 const SPARK_FRAG = `
@@ -463,7 +463,7 @@ void main(){
   vec3 lp = rotY(time * aR.x + aR.z * 9.0) * rotX(time * aR.x * 0.6 + aR.z * 4.0) * position;
   vW = c + lp; vL = c; vT = (y + 30.0) / 2089.0;
   gl_Position = projectionMatrix * modelViewMatrix * vec4(vW, 1.0);
-  gl_Position.z = gl_Position.w * 0.99995;
+  gl_Position.z = gl_Position.w * 0.999995;
 }`;
 const ROCK_FRAG = `
 uniform vec3 top; uniform vec3 hor; uniform vec3 sunDir; uniform vec3 pole;

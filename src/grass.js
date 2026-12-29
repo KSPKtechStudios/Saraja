@@ -283,24 +283,25 @@ export class Grass {
     const im = new THREE.InstancedMesh(this.geo, this.mat, Math.max(1, mats.length));
     im.count = mats.length;
     mats.forEach((m, k) => { im.setMatrixAt(k, m); im.setColorAt(k, cols[k]); });
+    if (!mats.length) { im.setColorAt(0, col); im.visible = false; }
     im.receiveShadow = true;
     im.castShadow = false;
     im.computeBoundingSphere();
-    this.scene.add(im);
+    im.matrixAutoUpdate = false; this.scene.add(im);
     let fern = null;
     if (fmats.length) {
       fern = new THREE.InstancedMesh(this.fernGeo, this.fernMat, fmats.length);
       fmats.forEach((m, k) => { fern.setMatrixAt(k, m); fern.setColorAt(k, fcols[k]); });
       fern.receiveShadow = true;
       fern.computeBoundingSphere();
-      this.scene.add(fern);
+      fern.matrixAutoUpdate = false; this.scene.add(fern);
     }
     let cotton = null;
     if (cmats.length) {
       cotton = new THREE.InstancedMesh(this.geo, this.cottonMat, cmats.length);
       cmats.forEach((m, k) => cotton.setMatrixAt(k, m));
       cotton.computeBoundingSphere();
-      this.scene.add(cotton);
+      cotton.matrixAutoUpdate = false; this.scene.add(cotton);
     }
     return { cx, cz, mesh: im, fern, cotton };
   }

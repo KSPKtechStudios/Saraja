@@ -1022,3 +1022,8 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
 600. "ja nahkahousut näyttää vähä typeriltä esim ku T inspectaa ni tosi oudot läheltä!! ei hyvälaatunen malliu..."
 601. "peliukko ei voi asia kädessään tehä tota naaman pyyhkimistä vedeestä tullessa, vaan sillon ku kädessä on jo jotaki ni se vaa ravistelee päätä"
 602. "kai täs pelis on muute 3d äänimoottori että kuuluu stereona oikeesta suunnasta ja vaimenee kauempana"
+603. "tuo nahkahattu on jotenki vähä ruhan suuren näköne potta päässä. No anyways nyt teet tähän väliin kans optimoinnin koska havaitsen ettei peli oikeen pyöri aina ja vähä tökkii ni nyt benchamrkkailet ja optimoit systeemit"
+604. "onko tässä dynaaminen valaistus"
+605. "onko pelissä kunnolliset LOD btw"
+606. "btw voiks samalla tehä niin et jotenki renderöintietäisyys olis kauemmaksi ilman et se oikein hidastaisi konetta, olis kiva sillee gta6 tyylii nähä tosi kauaksikin mutta et se ei hidastaisi peliö"
+607. "joo no hienoa kaukaisuususvaa voipi tehö"

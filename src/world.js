@@ -99,7 +99,7 @@ export const TYPES = {
 
 // Ruoho hoidetaan grass.js:ssä, joten taulukossa on vain esineet
 // Jättipuut (honka, aarnikuusi) omassa 8 m ruudukossaan: väljä metsä, rungot eivät kasva toistensa läpi
-const GIANT_CELL = 6.5;
+const GIANT_CELL = 6.5, LAHI = 22;
 const GIANT_P = { [BIOME.AARNI]: 0.82, [BIOME.HAVU]: 0.07, [BIOME.VAARA]: 0.05 };
 
 // Risuja löytyy puiden alta (ohje 458): todennäköisyys puuta kohti
@@ -132,7 +132,7 @@ const COL = {
 };
 
 // Pinnan väri (palautetaan out-parametrissa) ja tekstuurien sekoituspainot [ruoho, kivi, maa]
-function pinta(T, b, x, z, h, n1, n2, out) {   // yhden biomin väri ja painot
+export function pinta(T, b, x, z, h, n1, n2, out) {   // yhden biomin väri ja painot
   let g = 1, r = 0, s = 0, snow = false;
   if (h < 0.2 && b === BIOME.SUO) {
     out.copy(COL.wetPeat).lerp(COL.sphGreen, smooth(-0.1, 0.2, h) * 0.35); g = 0.8; s = 0.2;   // suolammen ranta: märkä turve, ei vaaleaa hiekkaa
@@ -197,7 +197,7 @@ export function surface(T, x, z, h, ny, out) {
   return [g, r, s];
 }
 
-const THIN = new Set(['horsma', 'mustikka', 'vadelma', 'ruoko', 'kataja']);   // harvennettu malli kauas, varjoon ja heijastukseen
+export const THIN = new Set(['horsma', 'mustikka', 'vadelma', 'ruoko', 'kataja']);   // harvennettu malli kauas, varjoon ja heijastukseen
 const UUSIUTUU = new Set(['risu', 'kelorisu', 'pikkukivi', 'irtokivi']), UUSI_AIKA = 1200, MARJA_AIKA = 1800;   // poimitut risut ja kivet palaavat 1-1,5 vuorokauden päästä (ohje 459)
 const UUSI_PELAAJA = 32, UUSI_RAKENNUS = 10;   // m: ei pelaajan silmien eteen eikä rakennusten tai nuotion lähelle
 const BODY = [0.6, 1.2];   // korkeudet jaloista, joilla vartalo törmää kallioon
@@ -397,9 +397,20 @@ export class World {
     for (const im of ch.inst) {
       if (im.userData.near) { im.visible = cd <= im.userData.near; im.castShadow = cd <= 1 && im.userData.near > 1; }   // pienet kasvit vain lähilohkoissa
       if (!im.userData.lo) continue;
-      const g = (im.userData.near ? cd > 1 : lo) ? im.userData.lo : im.userData.hi;
+      const g = (im.userData.near ? cd > 1 : ch.puuLo) ? im.userData.lo : im.userData.hi;
       if (im.geometry !== g) { im.geometry = g; im.computeBoundingSphere(); }
     }
+  }
+
+  // Puiden malli vaihtuu oikean etäisyyden mukaan, ei lohkoittain (ohje 605): tarkka malli, kun lohkon lähin reuna on alle LAHI metrin
+  // päässä. Kevyeksi vaihdetaan vasta vähän kauempana, ettei rajalla kävellessä malli vaihtuisi edestakaisin.
+  puidenLod(px, pz) {
+    const L = this.lodP; if (L && Math.hypot(px - L[0], pz - L[1]) < 3) return; this.lodP = [px, pz];
+    for (const ch of this.chunks.values()) { const lo = this.puuLo(ch.cx, ch.cz, ch.puuLo); if (lo !== ch.puuLo) { ch.puuLo = lo; for (const im of ch.inst) if (im.userData.lo && !im.userData.near) { im.geometry = lo ? im.userData.lo : im.userData.hi; im.computeBoundingSphere(); } } }
+  }
+  puuLo(cx, cz, nyt = false) {
+    if (!this.lodP) return false; const [x, z] = this.lodP, dx = Math.max(cx * CHUNK - x, 0, x - (cx + 1) * CHUNK), dz = Math.max(cz * CHUNK - z, 0, z - (cz + 1) * CHUNK);
+    return Math.hypot(dx, dz) > (nyt ? LAHI : LAHI + 6);
   }
 
   // Varjokartta ja veden heijastus piirretään kevyillä malleilla: ajetaan draw() niin, että lähipuutkin ovat LOD-malleja.
@@ -412,7 +423,7 @@ export class World {
   get busy() { return !!(this.queue.length || this.job); }
 
   preload(px, pz, R) {
-    this.finishJob();
+    this.finishJob(); this.puidenLod(px, pz);
     const pcx = Math.floor(px / CHUNK), pcz = Math.floor(pz / CHUNK);
     for (let dz = -R; dz <= R; dz++) for (let dx = -R; dx <= R; dx++) {
       const k = this.key(pcx + dx, pcz + dz);
@@ -421,7 +432,7 @@ export class World {
   }
 
   update(px, pz, dt) {
-    this.pellot.update(px, pz);
+    this.pellot.update(px, pz); this.puidenLod(px, pz);
     if (dt) { this.aika += dt; if ((this.uusiT = (this.uusiT ?? 4) - dt) <= 0) { this.uusiT = 4; this.uusiudu(px, pz); } }
     const pcx = Math.floor(px / CHUNK), pcz = Math.floor(pz / CHUNK);
     const center = this.key(pcx, pcz);
@@ -539,7 +550,7 @@ export class World {
     const mesh = new THREE.Mesh(geo, this.terrainMat);
     mesh.receiveShadow = true;
     mesh.castShadow = true;
-    mesh.userData.res = RES;
+    mesh.userData.res = RES; mesh.matrixAutoUpdate = false;   // paikallaan pysyvien matriiseja ei lasketa joka kuvassa
     this.scene.add(mesh);
     return mesh;
   }
@@ -839,13 +850,13 @@ export class World {
       for (let i = items.length - 1; i >= 0; i--) if (!items[i].alive) items.splice(i, 1);
     }
     sovitaLohko(this.maasto, TYPES, lists, items);
-    const inst = [];
+    const inst = [], puuLo = this.puuLo(cx, cz);
     for (const type in lists) {
       yield;
-      const arr = lists[type], def = TYPES[type];
+      const arr = lists[type], def = TYPES[type]; if (!arr.length) continue;
       const mats = def.mats.map((m) => this.mats[m]);
       const im = new THREE.InstancedMesh(this.geos[def.geo], mats.length > 1 ? mats : mats[0], arr.length);
-      if (def.lod) { im.userData.hi = this.geos[def.geo]; im.userData.lo = this.geos[def.lod]; if (this.lodFor(cx, cz)) im.geometry = im.userData.lo; }
+      if (def.lod) { im.userData.hi = this.geos[def.geo]; im.userData.lo = this.geos[def.lod]; if (puuLo) im.geometry = im.userData.lo; }
       if (def.near) {
         // pienet kasvit: vain lähilohkoissa, varjo vain lähimmissä (varjokartta oli puolet kuvan hinnasta), ja ne ovat
         // kerroksessa 1, jota vesiheijastuksen kamera ei piirrä (pääkamera piirtää kerrokset 0 ja 1)
@@ -862,11 +873,11 @@ export class World {
       im.castShadow = !im.userData.noShadow || this.chunkDist(cx, cz) <= 1;
       im.receiveShadow = true;
       im.computeBoundingSphere();
-      this.scene.add(im);
+      im.matrixAutoUpdate = false; this.scene.add(im);
       inst.push(im);
       if (def.marja) this.marjat(def, arr, im, inst);
     }
-    return { cx, cz, mesh, inst, items, cliff };
+    return { cx, cz, mesh, inst, items, cliff, puuLo };
   }
 
   // Marjat ovat oma mallinsa pensaan päällä (ohje 467). Poimittu pensas jää paikalleen, ja marjat palaavat ajan kuluttua (uusiudu).
@@ -878,7 +889,7 @@ export class World {
       if (it.tyhja) { this.muista(it.id, it.x, it.z, it, true); this.poimitut.get(it.id).it = it; }
     });
     im.userData.near = 1; im.userData.noShadow = true; im.visible = pensas.visible && pensas.castShadow; im.castShadow = false; im.receiveShadow = true; im.layers.set(1);
-    im.computeBoundingSphere(); this.scene.add(im); inst.push(im);
+    im.matrixAutoUpdate = false; im.computeBoundingSphere(); this.scene.add(im); inst.push(im);
   }
   poimiMarjat(it) {
     it.tyhja = true; it.marja.mesh.setMatrixAt(it.marja.i, ZERO); it.marja.mesh.instanceMatrix.needsUpdate = true;

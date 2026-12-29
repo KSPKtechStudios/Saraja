@@ -440,7 +440,7 @@ export function makeVegetationMaterials() {
     bogShrub: windify(lam({ map: TX.bogShrubTexture(), alphaTest: 0.5, side: THREE.DoubleSide }), 0.06, 0.008, 'bogshrub', 0.7),
     cattailHead: windify(lam({ color: 0x5c3a1e }), 0.12, 0, 'cattailh', 1.0, { swayOnly: true }),   // sama huojunta kuin varrella
     reedStalk: windify(lam({ color: 0x9c9a5a }), 0.1, 0, 'reedstalk', 1.2, { swayOnly: true }),
-    reedLeaf: windify(lam({ color: 0x86964e, side: THREE.DoubleSide }), 0.1, 0.012, 'reedleaf', 1.2, { swayOnly: true }),
+    reedLeaf: windify(lam({ color: 0x86964e, side: THREE.DoubleSide, alphaTest: 0.01 }), 0.1, 0.012, 'reedleaf', 1.2, { swayOnly: true }),   // alphaTest: oma varjomateriaali, joten kaksipuolisuus ei käännä yhteistä varjo-ohjelmaa uudelleen
     reedHead: windify(lam({ color: 0x8a6a62 }), 0.1, 0, 'reedhead', 1.2, { swayOnly: true }),
     lily: lam({ map: TX.lummePinta(), side: THREE.DoubleSide }),
     cattailStalk: windify(lam({ color: 0x6e7c3a }), 0.12, 0, 'cattail', 1.0, { swayOnly: true }),

@@ -54,6 +54,7 @@ function lahoAine(pohja, v) {
   m.customProgramCacheKey = () => 'laho' + v;
   aineet.set(key, m); return m;
 }
+export const lahoAineet = (pohja) => [1, 2, 3].map((v) => lahoAine(pohja, v));   // varjostimet valmiiksi latauksessa (valmistelu.js)
 // Vääntyminen: jatkuva kenttä maailman koordinaateissa, joten liitokset pysyvät yhdessä. Pala saa oman muotonsa ensimmäisellä kerralla.
 const VAANTO = [0, 0, 0.007, 0.015];
 function vaanna(m, v) {

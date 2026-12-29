@@ -41,7 +41,7 @@ export class Terrain {
     this.raws = new Map(); this.bmemo = { x: NaN, z: NaN, h: 0 };
     this.seed = seed | 0;
     this.rmemo = { x: NaN, z: NaN, c: 0, on: 0, d: 1e9, hw: 0 };
-    this.cells = new Map();
+    this.cells = new Map(); this.solut25 = new Map(); this.dd = new Float64Array(25); this.lci = this.lcj = NaN;
     this.memo = { x: NaN, z: NaN, r: null };
   }
 
@@ -104,6 +104,13 @@ export class Terrain {
     this.cells.set(key, c);
     return c;
   }
+  // 25 lähintä solua valmiina listana: tämä on maailman luonnin kuumin kohta (tuhansia kutsuja joka lohkossa)
+  lahisolut(ci, cj) {
+    if (this.lci === ci && this.lcj === cj) return this.lsolut;
+    const key = ci * 100003 + cj; let L = this.solut25.get(key);
+    if (!L) { L = []; for (let dj = -2; dj <= 2; dj++) for (let di = -2; di <= 2; di++) L.push(this.cell(ci + di, cj + dj)); this.solut25.set(key, L); }
+    this.lci = ci; this.lcj = cj; return (this.lsolut = L);
+  }
   regions(x, z) {
     const m = this.memo;
     if (m.x === x && m.z === z) return m.r;
@@ -112,19 +119,18 @@ export class Terrain {
     const ci = Math.floor(wx / REGION), cj = Math.floor(wz / REGION);
     // Kaikki lähisolut painotetaan jatkuvasti (lähin = 1, muut putoavat nollaan 110 m matkalla): kahden lähimmän
     // sekoitus hyppäisi kolmen solun risteyksissä ja tekisi maastoon portaita.
-    const near = [];
+    const near = this.lahisolut(ci, cj), D = this.dd;
     let a = null, da = 1e9, op = 1e9, dv = 1e9, dn = 1e9;
-    for (let dj = -2; dj <= 2; dj++) for (let di = -2; di <= 2; di++) {
-      const c = this.cell(ci + di, cj + dj);
-      const dd = Math.hypot(wx - c.x, wz - c.z) - c.wgt;
-      near.push(c, dd);
+    for (let k = 0; k < 25; k++) {
+      const c = near[k], ex = wx - c.x, ez = wz - c.z, dd = Math.sqrt(ex * ex + ez * ez) - c.wgt;
+      D[k] = dd;
       if (dd < op && (c.biome === BIOME.NIITTY || c.biome === BIOME.LEHTO)) op = dd;
-      if (c.biome === BIOME.VAARA) dv = Math.min(dv, dd); else dn = Math.min(dn, dd);
+      if (c.biome === BIOME.VAARA) { if (dd < dv) dv = dd; } else if (dd < dn) dn = dd;
       if (dd < da) { a = c; da = dd; }
     }
     const list = []; let tot = 0;
-    for (let k = 0; k < near.length; k += 2) {
-      const w = 1 - smooth(0, 110, near[k + 1] - da);
+    for (let k = 0; k < 25; k++) if (D[k] - da < 110) {
+      const w = 1 - smooth(0, 110, D[k] - da);
       if (w > 0) { list.push({ c: near[k], w }); tot += w; }
     }
     for (const e of list) e.w /= tot;

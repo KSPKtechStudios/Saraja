@@ -19,15 +19,16 @@ export const kosketus = isTouchDevice();
 export const EFEKTIT = ['volumetric', 'ssao', 'ssr', 'dof', 'bloom', 'smaa', 'grain'];
 const taso = (jalki, ef, muut) => ({ jalki, ...Object.fromEntries(EFEKTIT.map((k) => [k, ef.includes(k)])), tarkkuus: 100, ...muut });
 export const TASOT = {
-  kevyt: taso(false, [], { tarkkuus: 80, varjot: 'matala', ruoho: 'vahan', nakyvyys: 'lyhyt' }),
-  matala: taso(true, [], { varjot: 'keski', ruoho: 'normaali', nakyvyys: 'pitka' }),
-  keski: taso(true, ['ssr', 'bloom', 'smaa'], { varjot: 'keski', ruoho: 'normaali', nakyvyys: 'pitka' }),
-  korkea: taso(true, ['volumetric', 'ssao', 'ssr', 'bloom', 'smaa'], { varjot: 'korkea', ruoho: 'normaali', nakyvyys: 'pitka' }),
-  ultra: taso(true, ['volumetric', 'ssao', 'ssr', 'bloom', 'smaa'], { varjot: 'korkea', ruoho: 'paljon', nakyvyys: 'kaukas' }),
+  kevyt: taso(false, [], { tarkkuus: 80, varjot: 'matala', ruoho: 'vahan', nakyvyys: 'lyhyt', kauko: 'pois' }),
+  matala: taso(true, [], { varjot: 'keski', ruoho: 'normaali', nakyvyys: 'pitka', kauko: 'lyhyt' }),
+  keski: taso(true, ['ssr', 'bloom', 'smaa'], { varjot: 'keski', ruoho: 'normaali', nakyvyys: 'pitka', kauko: 'keski' }),
+  korkea: taso(true, ['volumetric', 'ssao', 'ssr', 'bloom', 'smaa'], { varjot: 'korkea', ruoho: 'normaali', nakyvyys: 'pitka', kauko: 'keski' }),
+  ultra: taso(true, ['volumetric', 'ssao', 'ssr', 'bloom', 'smaa'], { varjot: 'korkea', ruoho: 'paljon', nakyvyys: 'kaukas', kauko: 'pitka' }),
 };
 export const VARJOT = { pois: 0, matala: 1024, keski: 2048, korkea: 4096 };
 export const RUOHO = { pois: -100, vahan: 26, normaali: 46, paljon: 66 };        // säde (m)
 export const NAKYVYYS = { lyhyt: 3, keski: 4, pitka: 5, kaukas: 7 };              // lohkoja (48 m)
+export const KAUKO = { pois: 0, lyhyt: 1000, keski: 1600, pitka: 2400 };         // kaukomaiseman säde (m)
 
 const RAUHA = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; } })();
 export const OLETUS = {
@@ -57,6 +58,7 @@ export const onAsetus = (f) => kuulijat.push(f);
   if (!(A.varjot in VARJOT)) A.varjot = 'korkea';
   if (!(A.ruoho in RUOHO)) A.ruoho = 'normaali';
   if (!(A.nakyvyys in NAKYVYYS)) A.nakyvyys = 'pitka';
+  if (!(A.kauko in KAUKO)) A.kauko = 'keski';
 })();
 
 function talteen() {
