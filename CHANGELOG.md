@@ -3,6 +3,12 @@
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
 ## [Julkaisematon]
+### Lisätty
+- **Sade tulee vaiheittain:** tihku, sade, rankkasade, ukkonen ja ukkosmyrsky.
+- **Rankkasade** peittää maiseman vesiverhoihin. Maasta nousee vesihöyryä, jota tuuli ajaa niityn yli, ja maa kiiltää märkänä.
+- **Ukkosmyrsky:** taivas mustuu, ilma tyyntyy, ja sitten puuska ja kaatosade iskevät kerralla. Tuuli lennättää lehtiä myös avomaalla.
+- **Salamat** haarautuvat pilvestä maahan ja valaisevat koko maiseman. Jyrinä tulee sitä myöhemmin, mitä kauempana salama löi. Joskus salama iskee puuhun ja kaataa sen.
+- **Asetukset:** sateen määrä ja kirkkaat salamat.
 ### Muutettu
 - **Ajoitettu torjunta** onnistuu vain kilvellä. Aseella, työkalulla ja nyrkeillä suojaus vain vaimentaa iskua.
 - **Soihtu näkyy yössä kauas.** Sudet ja hiidet huomaavat sen paljon kauempaa, eikä hiipiminen auta. Lähellä ne kuitenkin varovat tulta pidempään.

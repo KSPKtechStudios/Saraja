@@ -78,9 +78,10 @@ export class Valmistelu {
       g.tutki?.lammita(); const jatka = () => { this.vaihe = 'piirra'; }; p.then(jatka, jatka); setTimeout(() => { if (this.vaihe === 'kaanna') jatka(); }, 12000);
     } else if (this.vaihe === 'piirra') {
       for (const o of this.osat.slice(Math.max(0, this.i - ERA), this.i)) o.visible = false;
+      const S = g.weather.rain; S.lines.visible = true; S.geo.instanceCount = Math.max(1, S.geo.instanceCount); g.ukkonen.lammita(true); g.post.lammitys = true;   // sade, höyry ja salama
       this.pue(this.i / ERA);
       if (this.i >= this.osat.length && !this.kierros) { this.kierros = 1; this.i = 0; return; }
-      if (this.i >= this.osat.length) { this.pue(-1); this.vaihe = 'valmis'; g.scene.remove(this.ryhma); tehty = this.ryhma; this.osat = this.tyot = []; return; }
+      if (this.i >= this.osat.length) { this.pue(-1); g.ukkonen.lammita(false); g.post.lammitys = false; this.vaihe = 'valmis'; g.scene.remove(this.ryhma); tehty = this.ryhma; this.osat = this.tyot = []; return; }
       for (const o of this.osat.slice(this.i, this.i + ERA)) o.visible = true;
       this.i += ERA;
     }

@@ -58,15 +58,15 @@ export class WetDrips {
     g.setAttribute('position', this.pa); g.setAttribute('size', this.sa);
     this.mat = new THREE.ShaderMaterial({
       transparent: true, depthWrite: false,
-      uniforms: { scale: { value: 400 } },
+      uniforms: { scale: { value: 400 }, valo: { value: 1 } },
       vertexShader: `attribute float size; uniform float scale; varying float vA;
         void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * mv;
           gl_PointSize = max(1.5, size * scale / -mv.z); vA = size > 0.0 ? 1.0 : 0.0; }`,
-      fragmentShader: `varying float vA;
+      fragmentShader: `varying float vA; uniform float valo;
         void main(){ vec2 q = gl_PointCoord - 0.5; q.y *= 0.8; float d = length(q); if (d > 0.5 || vA < 0.5) discard;
           float hl = 1.0 - smoothstep(0.0, 0.16, length(q - vec2(-0.14, -0.16)));
           vec3 c = mix(vec3(0.62, 0.76, 0.86), vec3(1.0), hl);
-          gl_FragColor = vec4(c, (0.55 + 0.4 * hl) * (1.0 - smoothstep(0.38, 0.5, d))); }`,
+          gl_FragColor = vec4(c * valo, (0.55 + 0.4 * hl) * (1.0 - smoothstep(0.38, 0.5, d))); }`,
     });
     this.points = new THREE.Points(g, this.mat); this.points.frustumCulled = false;
     scene.add(this.points);

@@ -285,12 +285,12 @@ export class WaterFX {
 // värjää vain suon vedet humusvedeksi (ruskeanvihreä, sameaa, levää ja limaskaa pinnalla); järvet pysyvät
 // järvivetenä, vaikka pelaaja seisoisi suon laidalla. Kartta lasketaan uudelleen taustalla muutama rivi kerrallaan,
 // kun pelaaja on siirtynyt 64 m, ettei peli nyki.
-const BN = 96, BCELL = 4;
+const BN = 96, BCELL = 4, half = THREE.DataUtils.toHalfFloat;
 export class BogMap {
   constructor() {
-    this.data = new Uint8Array(BN * BN);
-    this.back = new Uint8Array(BN * BN);
-    this.tex = new THREE.DataTexture(this.data, BN, BN, THREE.RedFormat, THREE.UnsignedByteType);
+    this.data = new Uint16Array(BN * BN * 2);   // suo 0..1 ja maan korkeus (sateen höyry myötäilee maata)
+    this.back = new Uint16Array(BN * BN * 2);
+    this.tex = new THREE.DataTexture(this.data, BN, BN, THREE.RGFormat, THREE.HalfFloatType);
     this.tex.magFilter = this.tex.minFilter = THREE.LinearFilter;
     this.tex.wrapS = this.tex.wrapT = THREE.ClampToEdgeWrapping;
     this.tex.needsUpdate = true;
@@ -311,7 +311,8 @@ export class BogMap {
     const [ox, oz] = this.next;
     const end = all ? BN : Math.min(BN, this.row + 6);
     for (; this.row < end; this.row++) for (let i = 0; i < BN; i++) {
-      this.back[this.row * BN + i] = Math.round(Math.min(1, T.bogMask(ox + (i + 0.5) * BCELL, oz + (this.row + 0.5) * BCELL)) * 255);
+      const x = ox + (i + 0.5) * BCELL, z = oz + (this.row + 0.5) * BCELL, j = (this.row * BN + i) * 2;
+      this.back[j] = half(Math.min(1, T.bogMask(x, z))); this.back[j + 1] = half(T.height(x, z));
     }
     if (this.row >= BN) {
       [this.data, this.back] = [this.back, this.data];

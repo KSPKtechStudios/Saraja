@@ -27,7 +27,7 @@ const Y0 = -30;                // tyven maanpinta (hieman taivaanrannan alla)
 // ---------- taivaan yhteiset GLSL-funktiot (taivaskupu ja pylväs) ----------
 // Vaatii uniformit: hor, night, time, cloud, aurora, pole.
 export const SKY_COMMON = `
-uniform float ilta; uniform float syvyys;
+uniform float ilta; uniform float syvyys; uniform float synk; uniform vec4 salama;
 float hash(vec3 p){ p = fract(p*0.3183099 + 0.1); p *= 17.0; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
 float vnoise(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f);
   float a=hash(vec3(i,0.0)), b=hash(vec3(i+vec2(1,0),0.0)), c=hash(vec3(i+vec2(0,1),0.0)), d=hash(vec3(i+vec2(1,1),0.0));
@@ -62,6 +62,24 @@ vec3 cloudCol(float s){
   vec3 cc = mix(hor * 1.15, vec3(1.0, 0.98, 0.95), 0.55 * (1.0 - night)) * (1.0 - night * 0.85) * (1.0 - cloud * 0.45);
   cc = mix(cc, mix(vec3(0.42, 0.3, 0.42), vec3(1.05, 0.5, 0.26), smoothstep(0.2, 0.95, s)), ilta * (1.0 - cloud * 0.6));   // iltarusko: pilvet palavat auringon puolella ja jäävät muualla violeteiksi
   return cc + vec3(1.0, 0.7, 0.4) * pow(s, 4.0) * 0.8 * (1.0 - night) * mix(vec3(1.0), vec3(0.75, 0.42, 0.22), ilta);
+}
+// Myrskytaivas (sää: synk 0..1) ja salaman välähdys pilvissä (salama = suunta ja voima)
+vec3 myrsky(vec3 col, vec3 d){
+  if (synk < 0.01 && salama.w < 0.01) return col;
+  float n = 0.5;
+  if (d.y > 0.0) {
+    vec2 p = d.xz / (d.y + 0.17) * 0.85 + vec2(time * 0.011, time * 0.004); float w = vnoise(p * 0.8 + 9.0);
+    p += vec2(w, vnoise(p * 0.9 + 31.0)) * 1.1;
+    n = vnoise(p * 1.1) * 0.5 + vnoise(p * 2.6 + time * 0.01) * 0.28 + vnoise(p * 5.6 - time * 0.013) * 0.15 + vnoise(p * 12.0) * 0.07;
+  }
+  float k = smoothstep(0.3, 0.72, n), up = smoothstep(-0.02, 0.14, d.y);
+  vec3 tumma = mix(vec3(0.028, 0.038, 0.052), vec3(0.005, 0.0075, 0.0125), night), vaalea = mix(vec3(0.15, 0.185, 0.22), vec3(0.022, 0.03, 0.046), night);
+  vec3 m = mix(tumma, vaalea, k * k * (0.55 + 0.45 * smoothstep(0.75, 0.1, d.y)));
+  m = mix(m, hor * mix(0.8, 1.0, night), 0.5 * exp(-max(d.y, 0.0) * 13.0));   // taivaanrannassa valoisampi rako
+  col = mix(col, m, min(1.0, synk * 1.5) * mix(0.5, 0.97, up));
+  float s = max(dot(d, salama.xyz), 0.0);
+  col += vec3(0.62, 0.7, 1.0) * salama.w * (0.05 + 0.22 * pow(s, 3.0) + 0.85 * pow(s, 26.0)) * (0.12 + 1.5 * k * k) * mix(0.35, 1.0, up);
+  return col;
 }
 // paksu pilvi tummuu keskeltä, reunat jäävät valoisiksi (c = pilven paksuus)
 vec3 cloudCol(float s, float c){ return cloudCol(s) * mix(vec3(1.0), vec3(0.62, 0.68, 0.8), syvyys * smoothstep(0.55, 1.0, c)); }
@@ -393,7 +411,7 @@ void main(){
   col += auroraAt(d, cloudC);
   col += pillarGlowAt(d) * (1.0 - cloudC * 0.6);
   col += vec3(1.0, 0.95, 0.82) * nailAt(d) * (1.0 - cloudC * 0.9);
-  gl_FragColor = vec4(col, 1.0);
+  gl_FragColor = vec4(myrsky(col, d), 1.0);
   #include <colorspace_fragment>
 }`;
 
@@ -502,7 +520,7 @@ void main(){
   float c = cloudAt(d);
   col = mix(col, cloudCol(s, c), c * 0.75);
   col += pillarGlowAt(d) * 0.5;
-  gl_FragColor = vec4(col, 1.0);
+  gl_FragColor = vec4(myrsky(col, d), 1.0);
   #include <colorspace_fragment>
 }`;
 function rocks(U) {
@@ -537,7 +555,7 @@ function rocks(U) {
   g.setIndex(idx);
   const m = new THREE.ShaderMaterial({
     vertexShader: ROCK_VERT, fragmentShader: ROCK_FRAG,
-    uniforms: { top: U.top, hor: U.hor, sunDir: U.sunDir, pole: U.pole, night: U.night, time: U.time, cloud: U.cloud, aurora: U.aurora, ilta: U.ilta, syvyys: U.syvyys },
+    uniforms: { top: U.top, hor: U.hor, sunDir: U.sunDir, pole: U.pole, night: U.night, time: U.time, cloud: U.cloud, aurora: U.aurora, ilta: U.ilta, syvyys: U.syvyys, synk: U.synk, salama: U.salama },
     side: THREE.FrontSide, depthWrite: false, fog: false,
   });
   const r = new THREE.Mesh(g, m);
@@ -563,7 +581,7 @@ export class WorldPillar {
   constructor(scene, U) {
     const mat = new THREE.ShaderMaterial({
       vertexShader: VERT, fragmentShader: FRAG,
-      uniforms: { top: U.top, hor: U.hor, sunDir: U.sunDir, pole: U.pole, night: U.night, time: U.time, cloud: U.cloud, aurora: U.aurora, ilta: U.ilta, syvyys: U.syvyys },
+      uniforms: { top: U.top, hor: U.hor, sunDir: U.sunDir, pole: U.pole, night: U.night, time: U.time, cloud: U.cloud, aurora: U.aurora, ilta: U.ilta, syvyys: U.syvyys, synk: U.synk, salama: U.salama },
       side: THREE.DoubleSide, depthWrite: false, fog: false,
     });
     this.mesh = new THREE.Mesh(buildPillar(), mat);

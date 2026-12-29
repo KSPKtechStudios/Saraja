@@ -42,6 +42,7 @@ const SIVUT = [
       valinta('nakyvyys', 'Näkyvyys', [['lyhyt', '140 m'], ['keski', '190 m'], ['pitka', '240 m'], ['kaukas', '340 m']], 'Kuinka kauas maa ja puut piirretään tarkasti.', { ku: 3 }),
       valinta('kauko', 'Kaukomaisema', [['pois', 'Pois'], ['lyhyt', '1 km'], ['keski', '1,6 km'], ['pitka', '2,4 km']], 'Karkeampi maasto ja metsä tarkan alueen takana. Kevyt piirtää. Tarvitsee jälkikäsittelyn.', { ku: 1, kun: () => A.jalki }),
       valinta('ruoho', 'Ruoho', [['pois', 'Pois'], ['vahan', 'Vähän'], ['normaali', 'Normaali'], ['paljon', 'Paljon']], 'Kuinka kauas ruoho ja saniaiset kasvavat hahmon ympärillä.', { ku: 2 }),
+      valinta('sadetaso', 'Sade', [['vahan', 'Vähän'], ['normaali', 'Tavallinen'], ['runsas', 'Runsas']], 'Pisaroiden määrä. Vähäisellä sateella myös kaatosateen höyry jää pois.', { ku: 1 }),
       valinta('varjot', 'Varjot', [['pois', 'Pois'], ['matala', 'Karkeat'], ['keski', 'Tavalliset'], ['korkea', 'Tarkat']], 'Auringon ja kuun heittämien varjojen tarkkuus.', { ku: 3 }),
     ]],
     ['Tunnelma', [
@@ -103,7 +104,7 @@ const SIVUT = [
       kytkin('kyltit', 'Olentojen nimet', 'Nimi, elinvoima ja havainnon silmä katsotun olennon päällä.'),
       kytkin('luvut', 'Vahinkoluvut', 'Iskun voima lukuna osumakohdassa.'),
     ]],
-    ['Liike', [kytkin('tarahdys', 'Kameran tärähdys', 'Kamera heilahtaa hieman, kun isku osuu.'), kytkin('rauha', 'Vähennä liikettä', 'Päävalikon kuvat pysyvät paikallaan, eikä kamera hätkähdä iskuista tai maahisen pelästyttäessä.')]],
+    ['Liike', [kytkin('tarahdys', 'Kameran tärähdys', 'Kamera heilahtaa hieman, kun isku osuu.'), kytkin('rauha', 'Vähennä liikettä', 'Päävalikon kuvat pysyvät paikallaan, eikä kamera hätkähdä iskuista tai maahisen pelästyttäessä.'), kytkin('valahdykset', 'Kirkkaat salamat', 'Ukkosella taivas välähtää monta kertaa peräkkäin. Pois päältä jokainen salama on yksi himmeä leimahdus.')]],
     ['Maailma', [{ t: 'siemen', k: 'siemen', nm: 'Maailman siemen', sel: 'Samalla siemenellä syntyy sama maailma. Sen voi kirjoittaa uuden pelin alussa.' }]],
     ['Kehittäjätyökalut', [kytkin('kehittaja', 'Kehittäjätyökalut', 'Testaamiseen: esineet, sää, olennot ja lentotila. Aukeavat pelissä näppäimellä § tai F2. Pois kytkettynä näppäin ei tee mitään.')]],
   ] },

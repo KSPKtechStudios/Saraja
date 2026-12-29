@@ -537,6 +537,17 @@ export class Sfx {
   fire() { this.noise(0.6, 500, 0.5, 0.5, 'lowpass'); this.tone(200, 0.4, 'triangle', 0.1, 400); }
   syty() { this.noise(0.28, 900, 0.6, 0.22, 'lowpass'); this.noise(0.18, 2600, 0.7, 0.06, 'bandpass', 0.05); }   // tulinuolen kääre leimahtaa jousella
   tulilento() { this.noise(0.45, 420, 0.7, 0.3, 'lowpass'); this.noise(0.3, 1500, 0.8, 0.07, 'bandpass'); }
+  // Ukkosen jyrinä etäisyydestä d (m): lähellä terävä räsähdys ja pamahdus, kaukana pitkä matala kumu, joka vyöryy aaltoina.
+  // Väliaikainen kohinasta tehty ääni, kunnes omat nauhoitukset tulevat (ohje 635).
+  jyrina(d, sulku = 0) {
+    if (!this.ctx) return;
+    const T = this.ctx.currentTime, k = Math.max(0, 1 - d / 2200), lahi = Math.max(0, 1 - d / 260), v = (0.16 + 0.75 * k * k) * (1 - 0.7 * sulku), kesto = 3.2 + Math.random() * 2;
+    if (lahi > 0) { for (let i = 0; i < 4; i++) this.noise(0.09 + 0.1 * i, 2600 - 500 * i, 0.5, 0.65 * lahi * (1 - i * 0.15), 'highpass', i * 0.045 + Math.random() * 0.02); this.noise(0.9, 300, 0.4, 1.3 * lahi, 'lowpass', 0.05); }
+    const s = this.ctx.createBufferSource(), f = this.ctx.createBiquadFilter(), g = this.ctx.createGain(); s.buffer = this.noiseBuf; s.loop = true; s.playbackRate.value = 0.55; f.type = 'lowpass'; f.Q.value = 0.5;
+    f.frequency.setValueAtTime(120 + 260 * k, T); f.frequency.exponentialRampToValueAtTime(70, T + kesto); g.gain.setValueAtTime(0.0001, T);
+    let t = T + 0.05 + 0.5 * (1 - k); g.gain.exponentialRampToValueAtTime(v, t); while (t < T + kesto - 0.6) { t += 0.18 + Math.random() * 0.4; g.gain.exponentialRampToValueAtTime(Math.max(0.002, v * (0.35 + Math.random() * 0.65) * (1 - (t - T) / kesto)), t); }
+    g.gain.exponentialRampToValueAtTime(0.0005, T + kesto); s.connect(f); f.connect(g); g.connect(this.out); s.start(T, Math.random()); s.stop(T + kesto + 0.05);
+  }
   thunder() { this.noise(2.2, 160, 0.4, 1.2, 'lowpass'); this.noise(0.25, 2000, 0.5, 0.5, 'highpass'); }
   // Kanteleen näppäilyä: D-molli-pentatoniikka
   kantele(n = 6) {

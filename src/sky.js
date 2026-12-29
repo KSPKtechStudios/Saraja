@@ -161,7 +161,7 @@ void main(){
   col += vec3(1.0, 0.95, 0.82) * nailAt(d) * (1.0 - cloudC * 0.9);
   // Revontulet (SKY_COMMON): pystysuorat verhot korkeuskerroksina, täysin sileä valo
   col += auroraAt(d, cloudC);
-  gl_FragColor = vec4(col, 1.0);
+  gl_FragColor = vec4(myrsky(col, d), 1.0);
   #include <colorspace_fragment>
 }`;
 
@@ -177,12 +177,12 @@ export class Sky {
     this.t = 0.3;
     this.day = 1;
     this.dayLength = 1200;   // vuorokausi 20 min: aurinko taivaalla 10 min (t 0,25-0,75), yö 10 min
-    this.flash = 0;
+    this.flash = 0; this.valahdys = 0; this.salama = null;   // salama = { k, dir, valo } (ukkonen.js)
     this.auroraBoost = 0;
     this.elapsed = 0;
     this.uniforms = {
       top: { value: new THREE.Color() }, hor: { value: new THREE.Color() }, sunDir: { value: new THREE.Vector3() },
-      night: { value: 0 }, time: { value: 0 }, aurora: { value: 0 }, cloud: { value: 0 }, ilta: { value: 0 }, syvyys: { value: 0 },
+      night: { value: 0 }, time: { value: 0 }, aurora: { value: 0 }, cloud: { value: 0 }, ilta: { value: 0 }, syvyys: { value: 0 }, synk: { value: 0 }, salama: { value: new THREE.Vector4(0, 1, 0, 0) },
       starRot: { value: new THREE.Matrix3() }, moonTex: { value: moonTexture() }, mPhase: { value: 0.5 }, mHead: { value: new THREE.Vector3() }, mTail: { value: new THREE.Vector3() }, mA: { value: 0 },
       pole: { value: new THREE.Vector3(0, Math.sin(POLE_EL), -Math.cos(POLE_EL)) },   // Pohjannaula: napa pohjoisessa 62° korkeudella
     };
@@ -285,13 +285,18 @@ export class Sky {
     this.rayColor.multiplyScalar(1 + F * 0.8 + D * 1.2);
     // Yön tumma usva (ohje 620): usva on taivaanrantaa tummempi, joten metsä katoaa siihen ja latvat piirtyvät taivasta vasten
     this.fogColor.multiplyScalar(1 - night * (0.72 - 0.4 * Math.max(F * 0.6, D))); this.fogSun.multiplyScalar(1 - night * (0.72 - 0.4 * Math.max(F * 0.6, D)));
+    // Myrskypilvien alla on hämärää; salama valaisee hetkeksi usvan ja sateen
+    const S = this.salama, sk = S ? S.k : 0, sy = W.synk || 0; this.valahdys = Math.max(this.flash, sk);
+    this.uniforms.synk.value = sy; if (S) this.uniforms.salama.value.set(S.dir.x, S.dir.y, S.dir.z, sk); else this.uniforms.salama.value.w = 0;
+    this.fogColor.multiplyScalar(1 - 0.6 * sy * (1 - night * 0.8)); this.fogSun.lerp(this.fogColor, sy);
+    if (sk > 0) { const v = sk * (0.35 + 0.65 * S.valo) * 0.34; this.fogColor.r += v * 0.66; this.fogColor.g += v * 0.76; this.fogColor.b += v; this.fogSun.copy(this.fogColor); }
     if (this.scene.fog) this.scene.fog.color.copy(this.fogColor);
 
     const cx = Math.round(center.x / 2) * 2, cz = Math.round(center.z / 2) * 2;
     if (sd.y > 0) {
       this.sun.position.set(cx + sd.x * 170, center.y + sd.y * 170, cz + sd.z * 170);
       this.sun.color.setRGB(1, 0.92 - dusk * 0.25 - rusko * 0.07, 0.8 - dusk * 0.4 - rusko * 0.1);
-      this.sun.intensity = 3.2 * smooth(0, 0.35, sd.y) * (1 - this.deep * 0.25) * (1 - W.cloud * 0.6) * (1 + this.lehto * 0.22);
+      this.sun.intensity = 3.2 * smooth(0, 0.35, sd.y) * (1 - this.deep * 0.25) * (1 - W.cloud * 0.6) * (1 - sy * 0.62) * (1 + this.lehto * 0.22);
       if (this.lehto > 0) this.sun.color.r = Math.min(1, this.sun.color.r), this.sun.color.b *= 1 - this.lehto * 0.12;
     } else {
       this.sun.position.set(cx - sd.x * 170, center.y - sd.y * 170, cz - sd.z * 170);
@@ -300,7 +305,7 @@ export class Sky {
     }
     this.sun.target.position.set(cx, center.y, cz);
     this.flash = Math.max(0, this.flash - dt * 4);
-    this.hemi.intensity = (1.0 - night * 0.82) * (1 - this.forest * 0.2 - this.deep * 0.5) * (1 - W.cloud * 0.2) * (1 + this.lehto * 0.18) + this.flash * 3;
+    this.hemi.intensity = (1.0 - night * 0.82) * (1 - this.forest * 0.2 - this.deep * 0.5) * (1 - W.cloud * 0.2) * (1 - sy * 0.46 * (1 - night)) * (1 + this.lehto * 0.18) + this.flash * 3 + (S ? sk * (0.6 + 3.4 * S.valo) : 0);
     this.hemi.color.setRGB(0.75, 0.84, 1.0).lerp(new THREE.Color(0.3, 0.38, 0.62), night);
     this.hemi.groundColor.setRGB(0.3, 0.26, 0.18).lerp(new THREE.Color(0.05, 0.06, 0.1), night);
     // Luolassa (ohje 294): ei päivänvaloa, vain aavistus hajavaloa, ja kauempana pimeys nielee kaiken

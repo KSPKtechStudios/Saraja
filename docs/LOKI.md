@@ -2,6 +2,15 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
+## Sade ja ukonilma (julkaisematta, ohje 635)
+- `src/weather.js`: säätilat `tihku`, `sade`, `rankka`, `enne`, `ukkonen` ja `myrsky`. Automaattisää ajaa ne jaksoina (`JAKSOT`). Uudet arvot `rankka`, `synk`, `ukko`, `marka` ja `hoyry`. `cur.rain` on yhä 0–1, joten nuotiot, laho ja eläimet toimivat ennallaan.
+- Pisarat laskee varjostin (enintään 11 000 juovaa), prosessori vain siirtää neljää lukua. Katot menevät varjostimille kuvana (`kattoU`), joten sisälle ei sada.
+- `src/post.js`: höyry omana pienenä vaiheenaan (`HOY_FS`), kaukaiset juovat (`juovat`), pisaroiden renkaat ja pärske (`pisarat`), märkä maa ja lätäköt. Maan korkeus tulee `BogMap`-karttaan.
+- `src/ukkonen.js`: pilvileimahdus, kaukainen salama ja lähisalama. Jyrinä 340 m/s. Salama kaataa puun enintään kerran 4 minuutissa, ei alle 24 m päässä pelaajasta eikä rakennusten tai nuotioiden vieressä. Ukon siunaus käyttää samaa salamaa.
+- Asetus "Sade" kuuluu grafiikan tasoon (`sadetaso`). "Kirkkaat salamat" pois: yksi himmeä leimahdus.
+- Jyrinä on toistaiseksi kohinasta tehty (`audio.js jyrina`). Käyttäjä tuo äänet myöhemmin.
+- Testit: 20 min myrskyjaksoja: 130 salamaa, joista 13 lähellä ja 3 kaatoi puun. Uusia varjostinohjelmia myrskyn alkaessa 0.
+
 ## Yön vaarat ja säikäytykset (julkaisematta, ohjeet 630–634)
 - Ajoitettu torjunta vain kilvellä; puumiekan vastaisku myös väistöstä.
 - Soihtu näkyy pedoille: `main.js valoNakyy()`.

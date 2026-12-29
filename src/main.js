@@ -98,6 +98,7 @@ import { Askeleet } from './askeleet.js';
 import { wind, windState, grassPhase, updateTrail, trail, updateTrample, trampleMap } from './materials.js';
 import { loadTreeModels } from './models.js';
 import { Weather } from './weather.js';
+import { Ukkonen } from './ukkonen.js';
 import { DevTools } from './devtools.js';
 import { Menu } from './valikko/valikko.js';
 import { makeLogo } from './logo.js';
@@ -266,7 +267,7 @@ class Game {
     this.gore = null;
     this.waterfx = new WaterFX(this.scene, this.particles, null);
     this.weather = new Weather(this.scene);
-    this.sky.weather = this.weather.cur;
+    this.sky.weather = this.weather.cur; this.ukkonen = new Ukkonen(this);
     this.debris = new Particles(this.scene, 500, 0.17); // tuulessa lentävät lehdet ja roskat
     this.world = new World(this.scene, seed, new Set(save?.removed || []), new Set(save?.cracked || []), save ? save.gen || 1 : GEN, save?.maa, save?.pellot);
     this.kaato = new Puunkaato(this);   // uusi jokaiselle maailmalle
@@ -609,11 +610,11 @@ class Game {
     // Tuulessa lentävät hiukkaset vain metsässä (määrä metsän tiheyden mukaan):
     //  - pieni pöly/siitepöly: yleisempää, jo kevyessä tuulessa
     //  - kunnon roskat (lehdet, neulaset, kaarna): harvoin, vain kovissa puuskissa
-    const forest = this.sky.forest;
+    const forest = Math.max(this.sky.forest, (this.weather?.cur.synk || 0) * 0.8 * (1 - (this.sky.cave || 0)));   // ukonilmalla roskaa lentää avomaallakin
     if (this.state === 'play' && forest > 0.15) {
       const misty = this.biome === BIOME.AARNI || this.biome === BIOME.SUO;   // vaalea pöly vain aarnimetsässä ja suolla
       W.dust = misty ? (W.dust || 0) + dt * Math.max(0, W.strength - 0.12) * 10 * forest : 0;
-      W.debris += dt * Math.max(0, W.strength - 0.45) * 14 * forest;
+      W.debris += dt * Math.max(0, W.strength - 0.45) * (14 + 26 * (this.weather?.cur.synk || 0)) * forest;
       const c = this.camera.position, T = this.world.terrain;
       const spawn = (sys, color, size) => {
         const side = (Math.random() - 0.5) * 30, back = 4 + Math.random() * 22;
@@ -1194,19 +1195,8 @@ class Game {
   }
 
   lightning(x, z) {
-    const T = this.world.terrain;
-    const y0 = T.height(x, z);
-    const pts = [];
-    let px = x, pz = z;
-    for (let i = 0; i <= 12; i++) {
-      const y = y0 + 70 - i * (70 / 12);
-      pts.push(new THREE.Vector3(px, y, pz));
-      px = x + (Math.random() - 0.5) * 3 * (1 - i / 12); pz = z + (Math.random() - 0.5) * 3 * (1 - i / 12);
-    }
-    const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: 0xdfe8ff, fog: false }));
-    this.scene.add(line);
-    this.effects.push({ obj: line, t: 0.3 });
-    this.sky.flash = 1;
+    const y0 = this.world.terrain.height(x, z);
+    this.ukkonen.salamoi('lahi', x, z, true);
     this.sfx.thunder();
     this.particles.emit(x, y0 + 0.5, z, 40, 0xbcd0ff, { speed: 6, up: 5, life: 0.8 });
   }
@@ -1392,7 +1382,7 @@ class Game {
       if (this.cook.t >= this.cook.dur) { const out = this.cook.out; this.cook = null; T.lopeta(); this.gain(out, 1); this.sfx.pick(); }
     }
     // märästä hahmosta tippuu vettä tukasta, leuasta, sormista ja lahkeista (wet.js)
-    (this.wetFx ||= new WetDrips(this.scene)).update(dt, p, this);
+    (this.wetFx ||= new WetDrips(this.scene)).update(dt, p, this); this.wetFx.mat.uniforms.valo.value = (0.1 + 0.9 * (1 - this.sky.night)) * (1 - 0.55 * Math.max(this.sky.deep, this.weather.cur.synk)) + this.sky.valahdys * 0.5;   // pisarat eivät hehku hämärässä
     const fx = [];
     if (p.wetT > 0) fx.push({ icon: 'drop', name: 'Märkä', t: p.wetT, tip: 'Kestävyys palautuu hitaammin. Mitä lähempänä nuotiota, sitä nopeammin kuivut.' });
     if (warm) fx.push({ icon: 'fire', name: 'Tulen lämpö' });
@@ -1617,8 +1607,10 @@ class Game {
     this.sky.sun.shadow.autoUpdate = cave.k < 1;
     const kR = this.quality ? KAUKO[AS.kauko] : 0, nk = kR ? 1 : NAKYVYYS[AS.nakyvyys] / 5; this.post.kauko = kR;
     this.sky.fogMul = this.dev.fogMul * (nk < 1 ? Math.pow(nk, -1.5) : Math.pow(nk, -0.5));   // lyhyemmällä näkyvyydellä sumu peittää maiseman reunan
+    this.ukkonen.update(seis ? 0 : dt, this.weather.cur, cave.k);
     this.sky.update(seis ? 0 : dt * this.dev.timeScale, this.player.pos, this.camera);
-    this.weather.update(seis ? 0 : dt, this.sky, this.camera.position, windState.value, this.builds?.sadekatto(this.camera.position.x, this.camera.position.z));
+    this.weather.rain.korkeus = this.renderer.domElement.height; this.weather.update(seis ? 0 : dt, this.sky, this.camera, windState.value, this.builds?.sadekatto(this.camera.position.x, this.camera.position.z));
+    if (this.weather.puuska) { this.weather.puuska = false; this.forceGust(); }
     if (cave.k > 0.6 && this.weather.rain) this.weather.rain.lines.visible = false;
     { const c = this.camera.position; this.sfx.setRain(this.weather.cur.rain * (1 - cave.k), !!this.builds?.roofed(c.x, c.y - 0.6, c.z)); }
     if (!this.valikossa) this.avaus.update(dt);

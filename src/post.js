@@ -17,6 +17,7 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { SMAAPass } from 'three/examples/jsm/postprocessing/SMAAPass.js';
 import { WATER_LEVEL } from './terrain.js';
 import { windState } from './materials.js';
+import { kattoU, KATTO_GLSL } from './weather.js';
 
 const VS = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }';
 
@@ -95,6 +96,29 @@ const VOL_FS = COMMON + `
     gl_FragColor = vec4(clamp(lightColor * acc * stepL * density * phase * 12.566, 0.0, 20.0), 1.0);
   }`;
 
+// ---------- Sateen höyry (ohje 635) ----------
+// Kaatosateessa pisarat hajoavat maahan osuessaan, ja pärske nousee polven korkeudelle valkoisena höyrynä, jota tuuli ajaa lauttoina.
+// Lisäksi sade kulkee maiseman yli tiheinä verhoina. Laskenta kulkee katseen suunnassa pienellä kuvalla; katon alla ilma on kirkas.
+const HOY_FS = COMMON + `
+  uniform sampler2D tDepth; uniform sampler2D bogTex; uniform vec2 bogOrigin; uniform float bogSize; uniform vec3 sade; uniform vec2 ajo; uniform float time;
+  ${KATTO_GLSL}
+  float h12(vec2 p){ vec3 p3 = fract(vec3(p.xyx) * 0.1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
+  float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h12(i), h12(i + vec2(1.0, 0.0)), f.x), mix(h12(i + vec2(0.0, 1.0)), h12(i + 1.0), f.x), f.y); }
+  void main(){
+    float z = textureLod(tDepth, vUv, 0.0).x; vec3 rd = worldAt(vUv, z) - camPos; float L = length(rd); rd /= L; if (z >= 0.99999) L = 130.0;
+    L = min(min(L, 130.0), waterT(camPos, rd)); float tau = 0.0, j = ign(gl_FragCoord.xy), t0 = 0.0; const int N = 16;
+    for (int i = 0; i < N; i++) {
+      float u = float(i + 1) / float(N), t1 = L * u * sqrt(u), t = mix(t0, t1, j); vec3 p = camPos + rd * t; float dt = t1 - t0; t0 = t1;
+      vec2 b = (p.xz - bogOrigin) / bogSize; if (b.x < 0.0 || b.y < 0.0 || b.x > 1.0 || b.y > 1.0) continue;
+      float h = max(p.y - max(textureLod(bogTex, b, 0.0).g, ${WATER_LEVEL.toFixed(1)}), 0.0); if (kattoY(p.xz) > p.y) continue;
+      vec2 q = p.xz - ajo; float a = vn(q * 0.17), c = vn(q * 0.55 + vec2(3.0, h * 0.9 - time * 0.5)), lautta = smoothstep(0.34, 0.78, a * 0.62 + c * 0.38);
+      float verho = smoothstep(0.38, 0.8, vn(p.xz * 0.028 - ajo * 0.022 + 7.0) * 0.7 + vn(q * 0.075) * 0.3);
+      float par = exp(-h * 2.4) * 0.07 + exp(-h * (0.8 - 0.45 * a)) * lautta * 0.15;
+      tau += dt * smoothstep(0.4, 3.0, t) * (par * sade.x + (0.0025 + 0.02 * verho) * sade.y * exp(-h * 0.03));
+    }
+    gl_FragColor = vec4(1.0 - exp(-tau), 0.0, 0.0, 1.0);
+  }`;
+
 // Erotettava 9-näytteen gaussinen sumennus (AO / volumetriikka)
 // Syvyyttä kunnioittava (bilateraalinen) erotettava sumennus: AO ja volumetrinen valo eivät vuoda
 // runkojen ja muiden etualan kohteiden reunojen yli (ei hehkuvia "haloja").
@@ -121,6 +145,8 @@ const COMP_FS = COMMON + `
   uniform sampler2D tRefl; uniform sampler2D tReflDepth; uniform mat4 reflViewProj; uniform mat4 reflProjInv; uniform mat4 reflCamWorld; uniform vec3 reflCamPos; uniform float planar;
   uniform vec3 fogColor; uniform vec3 fogSun; uniform float fogDensity; uniform float mist; uniform float bog; uniform float heat; uniform float kauko; uniform float yo; uniform float ilme; uniform vec3 pilvi;   // pilvi: varjojen voima ja kuvion siirtymä
   uniform sampler2D waveTex; uniform vec2 waveOrigin; uniform float waveSize; uniform float waveActive; uniform float windAmt; uniform vec2 windDir; uniform vec2 waveDir; uniform vec2 foamOff; uniform vec2 algaeOff;
+  uniform sampler2D tHoy; uniform vec4 sade; uniform vec4 salama; uniform float salamaV;   // sade: pisarat, rankka, märkyys, höyry
+  ${KATTO_GLSL}
   uniform sampler2D bogTex; uniform vec2 bogOrigin; uniform float bogSize;
   float hash12(vec2 p){ vec3 p3 = fract(vec3(p.xyx) * 0.1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
   float vnoise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
@@ -216,6 +242,30 @@ const COMP_FS = COMMON + `
     float v = hash12(c) * 0.6 + hash12(floor(c / 2.0) + 7.0) * 0.4;
     return mix(step(1.0 - amt, v), amt, smoothstep(0.03, 0.1, foot));
   }
+  // Pisaran jälki pinnalla: laajeneva rengas (kallistus xy) ja pärskähdys (z). Ruutu 0,3 m, kaksi kerrosta.
+  vec3 pisarat(vec2 p, float maara){
+    vec3 s = vec3(0.0);
+    for (int i = 0; i < 2; i++) {
+      vec2 q = p / 0.3 + float(i) * 13.7, c = floor(q); float h = hash12(c + float(i) * 57.0), t = time * 2.3 + h * 9.0, n = floor(t), f = t - n; vec2 k = c + n * vec2(3.17, 7.31);
+      if (hash12(k + 5.0) > maara) continue;
+      vec2 d = q - c - 0.3 - 0.4 * vec2(hash12(k), hash12(k + 11.0)); float r = length(d), e = r - 0.04 - f * 0.25;
+      s.xy += d / max(r, 0.02) * sin(clamp(e * 34.0, -3.14, 3.14)) * (1.0 - f) * (1.0 - f);
+      vec2 g = (floor((d * 0.3) * 70.0) + 0.5) / 21.0; s.z += step(length(g), 0.07 + f * 0.1) * step(0.45, hash12(floor(d * 21.0) + k)) * step(f, 0.3);
+    }
+    return s;
+  }
+  // Etäämmällä putoava sade: kolme kuorta kameran ympärillä, juovat kallistuvat tuulen mukaan
+  float juovat(vec3 rd, float dist){
+    float el = rd.y / max(length(rd.xz), 0.05), a = 0.0, az = atan(rd.x, rd.z), siv = dot(windDir, vec2(rd.z, -rd.x)) * windAmt * 0.62;
+    float peitto = 1.0 - smoothstep(0.7, 1.5, abs(el)); if (peitto <= 0.0) return 0.0;
+    for (int i = 0; i < 3; i++) {
+      float fi = float(i), R = 13.0 + fi * 11.0; if (dist < R) break;
+      float K = 230.0 + fi * 70.0, y = el * R, x = (az + siv * el) * K, c = floor(x), u = fract(x) - 0.5; c = mod(c, floor(6.2831853 * K));
+      float h = hash12(vec2(c, 3.0 + fi)), v = y / (2.6 + h) + time * (7.0 + h * 2.4) + h * 40.0, n = floor(v), f = v - n;
+      a += step(hash12(vec2(c + 0.5, n)), 0.42) * (1.0 - 4.0 * u * u) * smoothstep(0.0, 0.12, f) * smoothstep(0.75, 0.2, f) * (0.5 - fi * 0.1);
+    }
+    return a * peitto;
+  }
   void main(){
     float z = textureLod(tDepth, vUv, 0.0).x;
     vec3 col = textureLod(tScene, vUv, 0.0).rgb;
@@ -224,12 +274,23 @@ const COMP_FS = COMMON + `
     vec3 rd = normalize(wp - camPos);
     float dist = sky ? 1e5 : length(wp - camPos);
     if (!sky) col *= mix(1.0, upsample(tAO, vUv).r, aoStrength);
+    vec3 nG = cross(dFdx(wp), dFdy(wp)); float nl = length(nG); nG = nl > 1e-9 ? nG / nl : vec3(0.0, 1.0, 0.0); if (dot(nG, rd) > 0.0) nG = -nG;   // pinnan suunta syvyydestä
+    if (!sky && salama.w > 0.01) col *= mix(1.0, 0.45 + 1.15 * max(dot(nG, salama.xyz), 0.0), min(1.0, salama.w * salamaV) * smoothstep(300.0, 60.0, dist));   // salaman puoli kirkastuu
 
     float tw = waterT(camPos, rd);
     // veden pinnan pikselikoko maailmassa (derivaatat lasketaan yhtenäisessä ohjausvuossa, ennen haaraa);
     // vinosti katsottaessa jalanjälki venyy katseen suuntaan, mikä tulee derivaatoista suoraan
     vec2 Pw = camPos.xz + rd.xz * min(tw, 2000.0);
     float foot = max(length(dFdx(Pw)), length(dFdy(Pw)));
+    // Märkä maa: pinnat tummuvat, tasaisille kohdille kertyy kiiltäviä lätäköitä ja pisarat iskevät niihin
+    if (sade.z > 0.01 && !sky && tw >= dist && dist < 120.0 && kattoY(wp.xz) < wp.y + 0.35) {
+      float up = smoothstep(0.5, 0.9, nG.y), m = sade.z * smoothstep(120.0, 60.0, dist), lat = smoothstep(0.52, 0.66, vnoise(wp.xz * 0.45) * 0.6 + vnoise(wp.xz * 1.6 + 5.0) * 0.4) * smoothstep(0.95, 0.99, nG.y);
+      col *= 1.0 - m * (0.1 + 0.2 * up);
+      vec3 s = sade.x > 0.03 && dist < 17.0 ? pisarat(wp.xz, sade.x * 0.75) * up * smoothstep(17.0, 7.0, dist) : vec3(0.0);
+      float F = pow(1.0 - max(dot(nG, -rd), 0.0), 4.0) * up;
+      col += mix(fogColor, skyTop, 0.35) * m * F * (0.08 + 0.55 * lat) * (1.0 + s.x + s.y);
+      col += (fogColor * 0.75 + lightColor * 0.05) * s.z * 0.55;
+    }
     if (tw < dist) {
       // ---- Vesi ----
       vec3 P = camPos + rd * tw;
@@ -258,6 +319,7 @@ const COMP_FS = COMMON + `
         fm = textureLod(waveTex, wuv, 0.0).g * edge * waveActive;
         g += gw;
       }
+      vec3 ps = sade.x > 0.03 && tw < 30.0 ? pisarat(Pq, sade.x * 0.9) * smoothstep(30.0, 10.0, tw) : vec3(0.0); g += ps.xy * 0.16; rough += sade.x * 0.03;
       vec3 n = normalize(vec3(-g.x, 1.0, -g.y));
       vec2 ruv = vUv + n.xz * 0.025 * min(under, 1.0);
       vec3 refr = distAt(ruv) > tw ? textureLod(tScene, ruv, 0.0).rgb : col;
@@ -378,6 +440,7 @@ const COMP_FS = COMMON + `
         vec3 algae = (fogColor * 0.22 + lightColor * 0.08) * mix(vec3(0.3, 0.42, 0.1), vec3(0.42, 0.46, 0.14), hash12(floor(ap * 28.0) + 41.0));
         col = mix(col, algae, apx * 0.85 * edgeW);
       }
+      col += (fogColor * 0.8 + lightColor * 0.05) * ps.z * 0.6;
       wp = P; dist = tw; sky = false;
     }
     // Pilvien varjot: laikut kulkevat tuulen mukana ja venyvät auringon suuntaan, valoisat aukot pysyvät lämpiminä
@@ -388,6 +451,11 @@ const COMP_FS = COMMON + `
     }
     if (!sky) col = applyFog(col, wp, dist, rd);
     else if (kauko > 0.0 && rd.y > -0.02) col = mix(col, mix(fogColor, fogSun, pow(max(dot(rd, lightDir), 0.0), sunSpread)), 0.92 * exp(-max(rd.y, 0.0) * 26.0));   // taivaanranta sulaa samaan usvaan kuin maa
+    if (sade.w > 0.004 || sade.y > 0.01) {
+      vec3 hc = fogColor * mix(1.32, 1.7, yo) + mix(vec3(0.02, 0.023, 0.026), vec3(0.006, 0.0085, 0.013), yo);
+      if (sade.y > 0.01) col = mix(col, hc * 1.12, min(0.5, juovat(rd, sky ? 1e4 : dist) * sade.y * 0.42));
+      col = mix(col, hc, upsample(tHoy, vUv).r * 0.94);
+    }
     col *= mix(vec3(1.0), vec3(1.05, 1.01, 0.92), heat);   // helteen paahtava, lämmin valo
     vec3 vol = upsample(tVol, vUv).rgb;
     col += vol / (1.0 + 0.6 * vol);   // pehmeä kompressio: sironta ei koskaan puhkaise kuvaa valkoiseksi
@@ -502,6 +570,7 @@ export class Post {
     this.rtScene = rt(W, H, { depthTexture: new THREE.DepthTexture(W, H) });
     this.rtAO = rt(hw, hh); this.rtAO2 = rt(hw, hh);
     this.rtVol = rt(hw, hh); this.rtVol2 = rt(hw, hh);
+    this.rtHoy = rt(hw, hh); this.rtHoy2 = rt(hw, hh);
     this.rtComp = rt(W, H);
     // peiliheijastus puolella resoluutiolla (vesi sumentaa sen joka tapauksessa)
     this.rtRefl = rt(hw, hh, { depthTexture: new THREE.DepthTexture(hw, hh) });
@@ -512,12 +581,14 @@ export class Post {
     const depth = this.rtScene.depthTexture;
     this.aoMat = mk(AO_FS, { ...cu(), tDepth: { value: depth }, proj: { value: new THREE.Matrix4() }, res: { value: new THREE.Vector2(hw, hh) }, kernel: { value: kernel() }, radius: { value: 0.45 } });
     this.volMat = mk(VOL_FS, { ...cu(), tDepth: { value: depth }, tShadow: { value: null }, shadowMatrix: { value: new THREE.Matrix4() }, lightDir: { value: new THREE.Vector3() }, lightColor: { value: new THREE.Color() }, density: { value: 0.02 }, maxDist: { value: 90 }, gAniso: { value: 0.55 } });
+    this.hoyMat = mk(HOY_FS, { ...cu(), tDepth: { value: depth }, bogTex: { value: null }, bogOrigin: { value: new THREE.Vector2(1e9, 1e9) }, bogSize: { value: 384 }, sade: { value: new THREE.Vector3() }, ajo: { value: new THREE.Vector2() }, time: { value: 0 }, ...kattoU });
     this.blurMat = mk(BLUR_FS, { tInput: { value: null }, tDepth: { value: depth }, dir: { value: new THREE.Vector2() }, near: { value: 0.1 }, far: { value: 800 } });
     this.compMat = mk(COMP_FS, {
       ...cu(), tScene: { value: this.rtScene.texture }, tDepth: { value: depth }, tAO: { value: this.white }, tVol: { value: this.black },
       viewProj: { value: new THREE.Matrix4() }, time: { value: 0 }, aoStrength: { value: 0.35 }, ssr: { value: 1 },
       tRefl: { value: this.rtRefl.texture }, tReflDepth: { value: this.rtRefl.depthTexture }, reflViewProj: { value: new THREE.Matrix4() }, reflProjInv: { value: new THREE.Matrix4() }, reflCamWorld: { value: new THREE.Matrix4() }, reflCamPos: { value: new THREE.Vector3() }, planar: { value: 0 },
       fogColor: { value: new THREE.Color() }, fogSun: { value: new THREE.Color() }, fogDensity: { value: 0.005 }, mist: { value: 0.2 }, bog: { value: 0 }, heat: { value: 0 }, kauko: { value: 0 }, yo: { value: 0 }, ilme: TYYLI.uIlme, pilvi: { value: new THREE.Vector3() }, bogTex: { value: null }, bogOrigin: { value: new THREE.Vector2(1e9, 1e9) }, bogSize: { value: 384 },
+      tHoy: { value: this.black }, sade: { value: new THREE.Vector4() }, salama: { value: new THREE.Vector4(0, 1, 0, 0) }, salamaV: { value: 0 }, ...kattoU,
       windAmt: { value: 0 }, windDir: { value: new THREE.Vector2(1, 0) }, waveDir: { value: new THREE.Vector2(0.94, 0.34) }, foamOff: { value: new THREE.Vector2() }, algaeOff: { value: new THREE.Vector2() }, waveTex: { value: null }, waveOrigin: { value: new THREE.Vector2(1e9, 1e9) }, waveSize: { value: 25.6 }, waveActive: { value: 0 },
       lightDir: { value: new THREE.Vector3() }, lightColor: { value: new THREE.Color() }, skyTop: { value: new THREE.Color() }, sunSpread: { value: 5 },
       near: { value: 0.1 }, far: { value: 800 },
@@ -555,7 +626,7 @@ export class Post {
     this.rtRefl.setSize(hw, hh);
     // Usvan valo ja kulmien varjo ovat pehmeitä: isolla näytöllä 600 riviä riittää, reunat tulevat syvyydestä
     const k = Math.min(1, 600 / hh), aw = Math.max(1, Math.round(hw * k)), ah = Math.max(1, Math.round(hh * k));
-    for (const t of [this.rtAO, this.rtAO2, this.rtVol, this.rtVol2]) t.setSize(aw, ah);
+    for (const t of [this.rtAO, this.rtAO2, this.rtVol, this.rtVol2, this.rtHoy, this.rtHoy2]) t.setSize(aw, ah);
     this.aoMat.uniforms.res.value.set(aw, ah);
     this.dofMat.uniforms.res.value.set(W, H);
     this.composer.setPixelRatio(pr);
@@ -582,6 +653,9 @@ export class Post {
     if (g.volumetric && this.volMat.uniforms.tShadow.value) {
       this.pass(this.volMat, this.rtVol); this.blur(this.rtVol, this.rtVol2, hw, hh); this.compMat.uniforms.tVol.value = this.rtVol.texture;
     } else this.compMat.uniforms.tVol.value = this.black;
+    const hoy = this.hoyMat.uniforms;
+    if ((hoy.sade.value.x > 0.004 || this.lammitys) && hoy.bogTex.value) { this.pass(this.hoyMat, this.rtHoy); this.blur(this.rtHoy, this.rtHoy2, hw, hh); this.compMat.uniforms.tHoy.value = this.rtHoy.texture; }
+    else this.compMat.uniforms.tHoy.value = this.black;
     this.compMat.uniforms.ssr.value = g.ssr ? 1 : 0;
     if (!g.dof) { this.pass(this.compMat, writeBuffer); return; }   // ilman syväterävyyttä ei tarvita kopiota
     this.pass(this.compMat, this.rtComp);
@@ -695,6 +769,13 @@ export class Post {
     const fdt = Math.min(0.1, Math.max(0, sky.elapsed - (this._fT ?? sky.elapsed))); this._fT = sky.elapsed;
     cu.foamOff.value.x = (cu.foamOff.value.x + windState.value.x * 0.45 * fdt) % 1000; cu.foamOff.value.y = (cu.foamOff.value.y + windState.value.y * 0.45 * fdt) % 1000;
     cu.algaeOff.value.x = (cu.algaeOff.value.x + windState.value.x * 0.02 * fdt) % 1000; cu.algaeOff.value.y = (cu.algaeOff.value.y + windState.value.y * 0.02 * fdt) % 1000;
+    // Sade, märkyys, höyry ja salama
+    { const w = sky.weather || {}, ulos = 1 - (sky.cave || 0), H = this.hoyMat.uniforms, ko = AS.sadetaso === 'vahan' ? 0 : 1, S = sky.salama;
+      cu.sade.value.set((w.rain || 0) * ulos, (w.rankka || 0) * ulos * ko, (w.marka || 0) * ulos, (w.hoyry || 0) * ulos * ko);
+      cam(H); H.time.value = sky.elapsed; H.sade.value.set(cu.sade.value.w, Math.max(w.rankka || 0, (w.rain || 0) * 0.25) * ulos * ko, 0);
+      const v = (0.8 + windState.value.z * 9) * fdt; H.ajo.value.x = (H.ajo.value.x + windState.value.x * v) % 5000; H.ajo.value.y = (H.ajo.value.y + windState.value.y * v) % 5000;
+      if (this.bogMap) { H.bogTex.value = this.bogMap.tex; H.bogOrigin.value.copy(this.bogMap.origin); H.bogSize.value = this.bogMap.size; }
+      if (S) cu.salama.value.set(S.dir.x, S.dir.y, S.dir.z, S.k * ulos); else cu.salama.value.w = 0; cu.salamaV.value = S ? S.valo : 0; }
     if (this.bogMap) { cu.bogTex.value = this.bogMap.tex; cu.bogOrigin.value.copy(this.bogMap.origin); cu.bogSize.value = this.bogMap.size; }
     if (wv) { cu.waveTex.value = wv.tex; cu.waveOrigin.value.copy(wv.origin); cu.waveSize.value = wv.size; cu.waveActive.value = wv.active; }
     cu.lightDir.value.copy(lightDir); cu.lightColor.value.copy(lightCol);

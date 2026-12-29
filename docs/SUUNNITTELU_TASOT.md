@@ -661,3 +661,9 @@ Nukkuessa on 7 sekuntia pimeää, jonka aikana nurkassa pyörii hannunvaakuna. S
 - Työnjako: kirves kaataa puut, lapio muotoilee ja raivaa maan, kuokka tekee viljelymaan ja palauttaa ruohon.
 - Pelto ei saa näyttää laatoitetulta (ohje 569): muoto voi olla neliömäinen, mutta reuna on rosoinen ja haalistuu maahan.
 - Kuokassa on nyt vain nämä kaksi toimintoa. Istutus tulee myöhemmin: ehdotus on, että siemen otetaan käteen ja istutetaan osoitettuun kohtaan ilman ikkunaa (ei vielä päätetty).
+
+## Sää (ohje 635)
+- **Sateella on vaiheet:** tihku, sade, rankkasade, ukkonen, ukkosmyrsky. Tavallinen sade pysyy hillittynä, jotta kaatosade ja myrsky tuntuvat.
+- **Myrskyllä on kaari:** taivas tummuu ja tyyntyy, kaukana välkkyy, puuska ja sade iskevät kerralla, lopuksi sade hiipuu tihkuksi ja maa jää höyryämään.
+- **Kaatosade** nostaa maasta vesihöyryä, jota tuuli ajaa. Katon alla ilma on kirkas.
+- **Salama** voi kaataa puun mutta ei koske pelaajaan, rakennuksiin eikä nuotioon.
