@@ -1099,8 +1099,7 @@ export class Player {
       // Hakkaaminen jatkuu (ohje 349): ote pysyy varressa ja terä nousee osumasta suoraan seuraavaan iskuun
       if (!this.swingTorch && (!this.swingKind || this.swingKind === 'louhinta')) {
         this.hakItem = this.heldItem; this.hakKind = this.swingKind; this.hakP = 1;
-        const more = this.swingT > 1 && atkWant && this.stamina >= (WEAPONS[this.heldItem]?.st || SWING_ST) * this.weak() && !!game.workTarget?.(this.swingDir);
-        if (this.swingT > 1) this.hakC = Math.min(1, Math.max(0, this.hakC + (more ? dt : -dt) / 0.1));
+        if (this.swingT > 1) this.hakC = Math.min(1, this.hakC + dt / 0.1);   // myös viimeinen isku nousee valmiuteen, ja kädet laskeutuvat siitä rauhassa (hakP)
       } else this.hakP = 0;
       if (this.swingT > SWING_T || this.swimming || this.knockT > 0) this.swingT = -1;
     } else if (this.hakP > 0) this.hakP = this.heldItem !== this.hakItem || this.swimming || this.knockT > 0 || this.blocking ? 0 : Math.max(0, this.hakP - dt / 0.45);   // lopetettiin: kädet laskeutuvat

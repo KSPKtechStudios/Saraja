@@ -16,11 +16,21 @@ const LOUHI = [
   [1.2, 0.36, -0.02, -0.4, 0.98, 0.02, -0.1, 0.11, -0.1, 0, -0.98, 0.16, 0.52],
   [1.5, 0.32, 0.02, -0.4, 0.8, 0.25, 0.1, 0.14, 0.1, 0, -0.95, 0, 0.12],
 ];
+// kyynärpäiden suunta ja nyrkkien kierto varren ympäri avaimittain, [vasen 4, oikea 4]: valmiina, jotta kyynärpää ei hyppää nostossa (ennen 15 cm)
+const RATA = [[-0.31, -0.7, -0.65, -1.35, 0.29, 0.03, -0.96, 0.63],
+  [0.03, -0.43, -0.9, -1.41, -0.41, 0.34, -0.85, 0.63],
+  [0.79, -0.53, -0.29, -2.1, 0.16, 0.24, -0.96, 0.85],
+  [0.15, -0.61, -0.78, -0.72, 0.55, 0.37, -0.75, 0.3],
+  [0.13, -0.43, -0.89, -0.89, 0.15, 0.2, -0.97, 0.39],
+  [0.28, -0.16, -0.94, -1.24, -0.51, 0.09, -0.86, 0.69],
+  [-0.72, -0.65, 0.25, -1.22, 0.45, -0.26, -0.85, 0.72],
+  [-0.31, -0.7, -0.65, -1.35, 0.29, 0.03, -0.96, 0.63]];
+RATA.forEach((q, i) => LOUHI[i].push(...q));
 // jatko = jatkuuko louhinta (0-1): hakku nousee kivestä suoraan alkuasentoon ja ote pysyy; w0 = paino iskun alkaessa
 export function mineMotion(t, jatko = 0, w0 = 0) {
   const K = LOUHI, n = K.length - 1, KK = jatko > 0 ? [...K.slice(0, n), K[n].map((v, i) => i ? v + (K[0][i] - v) * jatko : v)] : K;
   const [a, b, c, d, e, f, g, ...r] = curve(KK, t), q = g / 2 / Math.hypot(d, e, f);
-  return { G: { c: [a + d * q, b + e * q, c + f * q], dir: [d, e, f], e: r.slice(0, 3), gripR: TYVI + g, gripL: TYVI, thumb: 1, roll: 1.4 }, tw: r[3], ln: r[4], w: Math.max(w0, ease(t / 0.26)) * (1 - ease((t - 1.2) / 0.3) * (1 - jatko)) };
+  return { G: { c: [a + d * q, b + e * q, c + f * q], dir: [d, e, f], e: r.slice(0, 3), gripR: TYVI + g, gripL: TYVI, thumb: 1, roll: 1.4, rata: [r.slice(5, 9), r.slice(9)] }, tw: r[3], ln: r[4], w: Math.max(w0, ease(t / 0.26)) * (1 - ease((t - 1.2) / 0.3) * (1 - jatko)) };
 }
 // Jalat: paino taakse nostossa, polvet joustavat iskussa
 export function mineLegs(t, jatko = 0, w0 = 0) {

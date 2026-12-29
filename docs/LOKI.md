@@ -2,6 +2,14 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
+## Hakkuun muljahdus (julkaisematta, ohje 637)
+- Mitattu kuva kuvalta 60 kuvaa/s. Syyt: (1) vasemman olan yli lyödessä (`swingMir`) kädet vaihtoivat paikkaa varressa toistensa läpi, (2) kyynärpää haettiin joka kuvassa uudelleen, ja vasen kyynärvarsi hyppäsi osumassa 34° yhdessä kuvassa, (3) terän suunta vaihtui iskun alussa kerralla, jolloin molemmat kädet pyörähtivät 34°.
+- Korjaus: ote on sama kummaltakin olalta (ohjeen 204 vaihtelu säilyy), terä kääntyy vähitellen (`pose`, `k`), ja kyynärpään suunta sekä nyrkin kierto tulevat valmiista avaimista: `RADAT` (`src/axe.js`, `src/kaksin.js`) ja `RATA` (`src/louhinta.js`). `placeArm(…, rata = true)` ohittaa haun, ja `guardArms` ottaa radan kentästä `G.rata`.
+- Avaimet haettiin selaimessa minimoimalla ranteen ylitys, kyynärvarren kierto, vartalon läpäisy ja nivelten nopeus. Jos avainasentoja (`KEYS`, `ISKUT`, `LOUHI`) muutetaan, radat pitää hakea uudelleen.
+- Viimeinenkin hakkuuisku nousee valmiuteen (`hakC` aina 1), ja kädet laskeutuvat siitä 0,45 s.
+- Pahin olka- tai kyynärvarren liike yhdessä kuvassa: hakkuu 34° -> 19°, hakun taisteluisku 46° -> 19°, louhinnan kyynärpää 15 cm -> 11 cm. Yhden käden aseet, keihäs ja lapio mitattiin: liike on tasainen, ei muutoksia.
+- Jää: kyynärvarren kierto on vasemman olan yli hakatessa noin 100° ja hiotun kirveen iskuissa enintään 111° (tavoite alle 90°).
+
 ## Sade ja ukonilma (v0.128.0, ohje 635)
 - `src/weather.js`: säätilat `tihku`, `sade`, `rankka`, `enne`, `ukkonen` ja `myrsky`. Automaattisää ajaa ne jaksoina (`JAKSOT`). Uudet arvot `rankka`, `synk`, `ukko`, `marka` ja `hoyry`. `cur.rain` on yhä 0–1, joten nuotiot, laho ja eläimet toimivat ennallaan.
 - Pisarat laskee varjostin (enintään 11 000 juovaa), prosessori vain siirtää neljää lukua. Katot menevät varjostimille kuvana (`kattoU`), joten sisälle ei sada.

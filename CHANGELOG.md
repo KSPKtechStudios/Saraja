@@ -2,6 +2,14 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
+## [Julkaisematon]
+
+### Korjattu
+- Kirveellä hakatessa toinen käsi ei enää muljahda. Vasemman olan yli lyödessä kädet vaihtoivat paikkaa varressa toistensa läpi, ja vasen kyynärvarsi pyörähti osumassa. Nyt ote pysyy samana iskusta toiseen.
+- Hakulla louhiessa oikea kyynärpää ei hyppää nostossa, ja hakun sivuisku palautuu tasaisesti.
+- Hiotun kirveen taisteluiskuissa kädet liikkuvat tasaisemmin.
+- Hakkaamisen lopuksi kädet laskeutuvat rauhassa eivätkä putoa heti viimeisen iskun jälkeen.
+
 ## [0.128.0] — 2026-12-29
 ### Lisätty
 - **Sade tulee vaiheittain:** tihku, sade, rankkasade, ukkonen ja ukkosmyrsky.
