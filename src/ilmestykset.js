@@ -7,18 +7,22 @@ import * as SkeletonUtils from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { playerRP } from './models.js';
 import { karvat } from './ulkonako.js';
 
+import { tapionHahmo } from './tapio.js';
+import { Reitti, vuorossa, johda, VUORO } from './johdatus.js';
+
 const { sin, cos, min, max, abs, PI, hypot, random } = Math, V = (x, y, z) => new THREE.Vector3(x, y, z);
-const clamp = (x, a, b) => min(b, max(a, x)), ss = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }, rnd = (a, b) => a + random() * (b - a), hash = (n) => { const h = sin(n * 91.7 + 4.1) * 43758.5453; return h - Math.floor(h); };
+const clamp = (x, a, b) => min(b, max(a, x)), ss = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }, rnd = (a, b) => a + random() * (b - a);
+export const hash = (n) => { const h = sin(n * 91.7 + 4.1) * 43758.5453; return h - Math.floor(h); };
 export const YOT_TAPIO = 8;   // Tapion seita: näin monta yötä selvittävä ennen kuin se voi herätä (ohje 516)
 
 // ---------- Siluetit ----------
 // Luun suunta maailmassa: luu käännetään niin, että se osoittaa lapsensa kautta annettuun suuntaan.
-function osoita(luut, luu, lapsi, x, y, z) {
+export function osoita(luut, luu, lapsi, x, y, z) {
   const a = luut(luu), b = luut(lapsi), p = a.getWorldPosition(V()), d = b.getWorldPosition(V()).sub(p).normalize(), q = new THREE.Quaternion().setFromUnitVectors(d, V(x, y, z).normalize()), w = a.getWorldQuaternion(new THREE.Quaternion()), v = a.parent.getWorldQuaternion(new THREE.Quaternion()).invert();
   a.quaternion.copy(v.multiply(q.multiply(w))); a.updateMatrixWorld(true);
 }
 // Vartalo ja karvat yhdeksi pistejoukoksi annetussa asennossa. L = kuinka paljon kohta hulmuaa (0..1).
-function asento(aseta) {
+export function asento(aseta) {
   const m = SkeletonUtils.clone(playerRP.scene || playerRP), P = [], L = [], v = V(); m.updateMatrixWorld(true); const luut = (n) => { let f = null; m.traverse((o) => { if (o.isBone && o.name.endsWith('_' + n)) f = o; }); return f; };
   aseta(luut); m.updateMatrixWorld(true);
   m.traverse((o) => {
@@ -29,9 +33,9 @@ function asento(aseta) {
   });
   const kohta = (n) => luut(n).getWorldPosition(V()); return { P, L, kohta };
 }
-const kolmio = (o, a, b, c, l) => { for (const [p, q] of [[a, l[0]], [b, l[1]], [c, l[2]]]) { o.P.push(p.x, p.y, p.z); o.L.push(q); } };
+export const kolmio = (o, a, b, c, l) => { for (const [p, q] of [[a, l[0]], [b, l[1]], [c, l[2]]]) { o.P.push(p.x, p.y, p.z); o.L.push(q); } };
 // Suippo sauva a -> b, säteet r0 ja r1 (kolme sivua riittää siluetille)
-function sauva(o, a, b, r0, r1, l0 = 0, l1 = l0) { const d = b.clone().sub(a).normalize(), s = V(0, 0, 1).cross(d); if (s.lengthSq() < 1e-4) s.set(1, 0, 0); s.normalize(); const t = d.clone().cross(s), k = (p, r, i) => p.clone().addScaledVector(s, cos(i * 2.094) * r).addScaledVector(t, sin(i * 2.094) * r); for (let i = 0; i < 3; i++) { const p = k(a, r0, i), q = k(a, r0, i + 1), u = k(b, r1, i), w = k(b, r1, i + 1); kolmio(o, p, q, u, [l0, l0, l1]); kolmio(o, q, w, u, [l0, l1, l1]); } }
+export function sauva(o, a, b, r0, r1, l0 = 0, l1 = l0) { const d = b.clone().sub(a).normalize(), s = V(0, 0, 1).cross(d); if (s.lengthSq() < 1e-4) s.set(1, 0, 0); s.normalize(); const t = d.clone().cross(s), k = (p, r, i) => p.clone().addScaledVector(s, cos(i * 2.094) * r).addScaledVector(t, sin(i * 2.094) * r); for (let i = 0; i < 3; i++) { const p = k(a, r0, i), q = k(a, r0, i + 1), u = k(b, r1, i), w = k(b, r1, i + 1); kolmio(o, p, q, u, [l0, l0, l1]); kolmio(o, q, w, u, [l0, l1, l1]); } }
 // Pitkä parta: leuasta alas ja vähän eteen lähtevät suipot suortuvat
 function parta(o, pituus) { const h = o.kohta('head'); for (let i = 0; i < 15; i++) { const x = (i / 14 - 0.5) * 0.17, l = pituus * (1 - abs(x) * 5) * (0.8 + hash(i) * 0.35), a = V(h.x + x, h.y + 0.02 - abs(x) * 0.1, h.z + 0.09); sauva(o, a, a.clone().add(V(x * 0.5, -l, 0.05 + hash(i + 9) * 0.05)), 0.028, 0.003, 0.05, 0.9); } }
 
@@ -82,23 +86,26 @@ export class Ilmestykset {
   constructor(game, save) {
     this.g = game; const d = save?.ilmestykset || {}; this.nahty = d.nahty || 0; this.yot = d.yot ?? max(0, (save?.day || 1) - 1); this.viime = d.viime || {}; this.vihainen = d.vihainen || 0;
     this.poro = null; this.nyt = null; this.t = rnd(15, 30); this.kuoli = false;
-    siluetit ||= (() => { const ahti = hahmo(teeAhti()), ukko = hahmo(teeUkko(false), teeUkko(true)), pilvi = new THREE.Sprite(new THREE.SpriteMaterial({ map: pilviKuva(), color: 0xbcd2ff, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })); pilvi.renderOrder = 5; const salama = new THREE.Mesh(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array(14 * 6 * 3), 3)), new THREE.MeshBasicMaterial({ color: new THREE.Color(3, 3.4, 4), side: THREE.DoubleSide, fog: false, transparent: true, depthWrite: false })); salama.frustumCulled = false; salama.renderOrder = 7; return { ahti, ukko, pilvi, salama }; })();
+    this.heratty = d.heratty || 0; this.yoNro = 0; this.eiYona = -1; this.valmiina = 0;
+    siluetit ||= (() => { const ahti = hahmo(teeAhti()), ukko = hahmo(teeUkko(false), teeUkko(true)), pilvi = new THREE.Sprite(new THREE.SpriteMaterial({ map: pilviKuva(), color: 0xbcd2ff, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })); pilvi.renderOrder = 5; const salama = new THREE.Mesh(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array(14 * 6 * 3), 3)), new THREE.MeshBasicMaterial({ color: new THREE.Color(3, 3.4, 4), side: THREE.DoubleSide, fog: false, transparent: true, depthWrite: false })); salama.frustumCulled = false; salama.renderOrder = 7; return { ahti, ukko, pilvi, salama, tapio: tapionHahmo() }; })();
     // Kaikki ovat mukana alusta asti ja piirtyvät hetken latauksessa, jotta varjostimet ovat valmiina
     for (const k in siluetit) { const m = siluetit[k]; m.scale.setScalar(1e-4); m.position.set(game.player.pos.x, game.player.pos.y, game.player.pos.z); m.visible = true; game.scene.add(m); } this.lammin = 6;
   }
-  toJSON() { return { nahty: this.nahty, yot: this.yot, viime: this.viime, vihainen: this.vihainen }; }
+  toJSON() { return { nahty: this.nahty, yot: this.yot, viime: this.viime, vihainen: this.vihainen, heratty: this.heratty }; }
   /** Tapion seita voi herätä vasta, kun poro on nähty ja öitä on selvitty tarpeeksi. */
   get tapio() { return this.nahty > 0 && this.yot >= YOT_TAPIO; }
-  yoVaihtui(yo) { if (yo) this.kuoli = false; else if (!this.kuoli) this.yot++; }
+  yoVaihtui(yo) { if (yo) { this.kuoli = false; this.yoNro++; } else if (!this.kuoli) this.yot++; }
 
   update(dt) {
     const g = this.g; if (this.lammin > 0 && --this.lammin === 0) for (const k in siluetit) siluetit[k].visible = false;
-    if (this.poro) this.poroAskel(dt);
-    if (this.nyt) { this.nyt.t += dt; if (this[this.nyt.k](this.nyt, dt)) this.lopeta(); }
+    if (this.poro) { if (this.poro.reitti) this.johtaa(dt); else this.poroAskel(dt); }
+    if (this.herays) this.hehkuu(dt);
+    if (this.nyt) { this.nyt.t += dt; if (this[this.nyt.k === 'tapio' ? 'tapio_' : this.nyt.k](this.nyt, dt)) this.lopeta(); }
     if (dt <= 0 || (this.t -= dt) > 0) return; this.t = 4;
     if (this.poro || this.nyt || g.uni.t >= 0 || g.world.caves?.inside || g.sky.cave > 0.05 || !g.player.alive) return;
     const pv = g.sky.day, t = g.sky.t, yo = g.sky.night > 0.8;
     if (!this.nahty) { if (yo && pv >= 2 && pv > this.vihainen && random() < (pv >= 5 ? 0.35 : 0.04)) this.poroTulee(); return; }
+    if (yo && this.eiYona !== this.yoNro && pv > this.vihainen && random() < 0.16) { const s = vuorossa(this); if (s && this.kutsu(s)) return; }
     const w = g.weather, vali = (k) => pv - (this.viime[k] ?? -9) >= 3;
     if (t > 0.225 && t < 0.33 && w.cur.rain < 0.1 && vali('ahti') && random() < (w.cur.mist > 0.2 ? 0.12 : 0.05)) this.alkaa('ahti');
     else if (w.cur.rain > 0.75 && w.target === 'myrsky' && vali('ukko') && random() < 0.05) this.alkaa('ukko');
@@ -131,17 +138,58 @@ export class Ilmestykset {
   /** Poroa ei voi satuttaa: se haihtuu, eikä näyttäydy moneen päivään. */
   osui(a) { const g = this.g; g.particles.emit(a.pos.x, a.pos.y + 1, a.pos.z, 60, 0xa8ccff, { speed: 1.6, up: 1.8, grav: -0.4, life: 2, spread: 0.9 }); g.animals.poista(a); this.poro = null; this.vihainen = g.sky.day + 4; g.save(); }
 
+  /** Onko eläin keskellä kuvaa ja näkyvissä. */
+  osuu(a) { const c = this.g.camera, v = V(a.pos.x, a.pos.y + 1, a.pos.z).sub(c.position).normalize(); return v.dot(c.getWorldDirection(V())) > 0.93 && (a.vis = this.g.animals.los(a, this.g.player)) > 0.3; }
+
+  // ---------- Johdattaminen seidalle (johdatus.js) ----------
+  seuraava() { return VUORO.map((id) => this.g.world.seitas.find((s) => s.god.id === id)).find((s) => s && !s.awake); }
+  kutsu(s, pakko = false) {
+    if (!this.poroTulee(pakko)) return false; const a = this.poro.a;
+    this.poro = { a, seita: s, t: 0, f: 0, nakyi: 0, jumi: 0, vaihe: 'kutsuu', reitti: new Reitti(this.g.world.terrain, a.pos.x, a.pos.z, s.x, s.z) }; return true;
+  }
+  johtaa(dt) {
+    const g = this.g, q = this.poro, a = q.a, P = g.player.pos; if (!g.animals.list.includes(a)) { this.poro = null; return; }
+    const loppu = johda(this, q, dt); a.hohto.f = q.f; a.hohto.kauko = clamp((hypot(a.pos.x - P.x, a.pos.z - P.z) - 10) / 30, 0, 1);
+    if (loppu) { g.animals.poista(a); this.poro = null; this.t = 25; }
+  }
+  /** Poro on astunut kiveen: maalaus syttyy, ja haltija näyttäytyy. */
+  heraa(s) { this.herays = { s, t: 0 }; this.heratty = this.g.sky.day; if (s.god.id === 'tapio') { this.lopeta(); this.alkaa('tapio'); } }
+  hehkuu(dt) {
+    const g = this.g, h = this.herays, s = h.s; h.t += dt; g.world.seidanHehku(s, ss(1.6, 6, h.t));
+    if (h.t > 3.4 && !h.tehty) { h.tehty = true; g.awaken(s, true); }
+    if (h.t > (s.god.id === 'tapio' ? 19 : 8)) { this.herays = null; g.ui.rune(s.god); }
+  }
+
   // ---------- Haltijat ----------
   alkaa(k, pakko = false) {
     const g = this.g, T = g.world.terrain, P = g.player.pos, d = this.katse(), a0 = Math.atan2(d.x, d.z), n = { k, t: 0 };
     if (k === 'ahti') {   // avovettä pelaajan katseen suunnassa
       let ok = false; for (let i = 0; i < 26 && !ok; i++) for (const r of [190, 150, 115]) { const a = a0 + (i & 1 ? 1 : -1) * Math.ceil(i / 2) * (pakko ? 0.24 : 0.07), x = P.x + sin(a) * r, z = P.z + cos(a) * r; let vetta = 0, maata = false; for (let q = r + 12; q > 26; q -= 9) { const h = T.height(P.x + sin(a) * q, P.z + cos(a) * q); if (h < -0.4) vetta++; else if (q > r * 0.45 || h > P.y + 1.2) { maata = true; break; } } if (maata || vetta < 5 || T.height(x, z) > -0.8) continue; Object.assign(n, { x, z, r, a }); ok = true; break; }
       if (!ok) return false; n.puoli = random() < 0.5 ? 1 : -1;
+    } else if (k === 'tapio') { if (!this.tapioPaikka(n, pakko)) return false;
     } else { Object.assign(n, { a: a0 + rnd(-0.3, 0.3), puoli: random() < 0.5 ? 1 : -1, iskut: [1, 3.6, 5.1, 8.2, 9.9, 12.6], i: 0, f: 0 }); }
     this.nyt = n; this.viime[k] = g.sky.day; return true;
   }
   lopeta() { this.nyt = null; for (const k in siluetit) siluetit[k].visible = false; this.t = 30; }
 
+  // Tapio seisoo kiven takana puiden joukossa. Silmät syttyvät vasta, kun maalaus hehkuu.
+  tapioPaikka(n, pakko) {
+    const g = this.g, T = g.world.terrain, P = g.player.pos, s = this.herays?.s, d0 = s ? V(s.x - P.x, 0, s.z - P.z).normalize() : this.katse(), a0 = Math.atan2(d0.x, d0.z); let pp = -1e9;
+    for (let i = 0; i < 40; i++) {
+      const a = a0 + (random() < 0.5 ? 1 : -1) * rnd(s ? 0.35 : 0.15, s ? 0.85 : 0.5), r = s ? rnd(9.5, 12) : rnd(15, 22), o = s || P, x = o.x + sin(a) * r, z = o.z + cos(a) * r, y = T.height(x, z); if (y < 0.5 || T.normal(x, z).y < 0.75) continue;
+      const L = g.world.nearbyItems(x, z, 5), umpi = L.some((q) => q.r > 0.1 && hypot(q.x - x, q.z - z) < q.r + 0.8); if (umpi) continue;
+      const nak = g.animals.los({ pos: V(x, y + 1.6, z), S: { legLen: 0.8 }, s: 1.2, graze: 0 }, g.player), p = nak * 3 + min(3, L.filter((q) => q.r > 0.15).length) * 0.3 - abs(y - P.y) * 0.08; if (p > pp) { pp = p; n.x = x; n.z = z; n.y = y; }
+    }
+    n.s = s; return pp > -1e8;
+  }
+  tapio_(n, dt) {
+    const g = this.g, m = siluetit.tapio, u = m.material.uniforms, P = g.player.pos, S = 2.75, d = hypot(P.x - n.x, P.z - n.z); if (d < 10 && n.t < 15.5) n.t = 15.5;   // lähelle ei pääse
+    m.visible = true; m.scale.setScalar(S); m.position.set(n.x, n.y - 0.1 * S - 0.9 * ss(15.5, 19, n.t), n.z); const k = n.s || P; m.rotation.y = Math.atan2((k.x + P.x) / 2 - n.x, (k.z + P.z) / 2 - n.z);
+    u.siirto.value = ss(7.5, 11.5, n.t); u.aika.value = n.t; u.nakyy.value = min(ss(0, 2.5, n.t), 1 - ss(15.5, 19, n.t)); const r = 1 - (abs(n.t - 9.2) < 0.09 || abs(n.t - 12.6) < 0.09 ? 1 : 0); u.silma.value = ss(6, 7.2, n.t) * (1 - ss(15, 16.2, n.t)) * r;
+    if (n.s) u.valo.value.set(n.s.x, n.s.y + 1.6, n.s.z); else u.valo.value.set(P.x, P.y + 1, P.z); u.hehku.value = (n.s ? n.s.hehku || 0 : 0.6) * 1.05; const yo = g.sky.night; u.yla.value.setRGB(0.95 - 0.72 * yo, 1 - 0.72 * yo, 1 - 0.62 * yo); u.usva.value.copy(g.sky.fogColor); u.usvaa.value = clamp((d - 12) / 160, 0, 0.3);
+    if (n.t > 6 && !n.aani) { n.aani = true; g.sfx.paikasta(V(n.x, n.y + 3, n.z)).noise(1.6, 160, 0.8, 0.14); }
+    return n.t > 19;
+  }
   ahti(n, dt) {
     const g = this.g, m = siluetit.ahti, u = m.material.uniforms, S = n.r * 0.15, P = g.player.pos, d = hypot(P.x - n.x, P.z - n.z); if (d < n.r * 0.62) n.pois = true;   // haihtuu, kun lähestyy
     n.h = clamp((n.h || 0) + (n.pois ? -dt / 2.5 : dt / 5), 0, 1); const nousu = ss(0, 6.5, n.t) * (1 - ss(17, 24, n.t)), kohti = Math.atan2(P.x - n.x, P.z - n.z);

@@ -2,6 +2,15 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
+## [Julkaisematon]
+### Lisätty
+- **Valkoinen poro johdattaa seidalle.** Se kulkee edellä öisin ja odottaa, jos jäät jälkeen. Päälle juokseva karkottaa sen siksi yöksi.
+- **Tapio** näyttäytyy, kun hänen seitansa herää.
+### Muutettu
+- **Seitakivet** ovat nukkuessaan tavallisia vanhoja kiviä, joissa on haalistunut punamultamaalaus. Valopatsaat poistuivat, ja kiven ympärillä on pieni aukio.
+- Nukkuva seita ei näy kartalla.
+- **Tapion siunaus:** hirvet ja peurat eivät säiky hiipijää. Entinen kestävyyslisä poistui.
+
 ## [0.125.1] — 2026-12-29
 ### Lisätty
 - Kuvataajuuden alla näkyvät näytönohjaimen nimi sekä näytönohjaimen ja prosessorin aika kuvaa kohden.

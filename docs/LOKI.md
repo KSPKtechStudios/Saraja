@@ -2,6 +2,13 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
+## 2026-12-29 — Tapion seita (julkaisematta, ohje 617)
+- `src/johdatus.js`: seitojen vuorojärjestys, reitinhaku (A*, 12 m ruudut, vesi ja jyrkänteet kalliita, 260 solmua kuvaa kohden) ja poron johdattaminen. Veden yli poro siirtyy haihtumalla ja odottaa toisella rannalla.
+- `src/tapio.js`: hahmo kahtena asentona (kuusi ja mies), siirtymä varjostimessa. Valo tulee seidan hehkusta.
+- `world.seidanHehku`, `textures.seitaMaalaus` (kaksi maalausta haltijaa kohti), 11 m aukio kiven ympärillä (`AUKIO`).
+- Tapion ehto: poro nähty ja 8 yötä. Muut neljä aukeavat toistaiseksi poron johdattamina vähintään 3 päivän välein, kunnes niiden omat ehdot tehdään.
+- Testit: matkat 640–1400 m kestivät 160–365 s. Hiipijän huomaa peura keskimäärin 8,2 m päästä, Tapion kanssa pääsee 2 metriin (24/24). Uusia varjostinohjelmia herätessä 0.
+
 ## 2026-12-29 — Valkoinen poro vain yöllä (v0.125.1, ohje 616)
 - Ensikohtaaminen 2. yöstä alkaen, `sky.night > 0.8`, 22–32 m päässä (oli hämärässä 38–62 m). Kun poroa on katsonut noin 2 s, se laukkaa pois (7,4 m/s) ja hohto katoaa pimeään.
 - Hohto himmenee kaukana, jotta eläimen muoto erottuu.

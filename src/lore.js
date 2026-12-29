@@ -15,7 +15,7 @@ export const GODS = [
   {
     id: 'tapio', name: 'Tapio', title: 'Salon isäntä, metsän kuningas', color: 0x7fe08a,
     verse: ['Tapio, salon isäntä,', 'korven kuulu kuningas,', 'anna askel ahavainen,', 'jalka kevyt kuusikossa.'],
-    blessing: 'Kestävyys +30. Havumetsässä hengityskin kulkee kevyemmin.',
+    blessing: 'Metsän eläimet eivät säiky hiipijää. Pääset niiden viereen, jos et juokse.',
   },
   {
     id: 'ahti', name: 'Ahti', title: 'Aaltojen valtias', color: 0x6fd6e8,

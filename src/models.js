@@ -553,8 +553,9 @@ export function makeSeitaRunes(stones, y = 1.05, koko = 1.0) {
       if (T.dot(n) < 0.15) continue;
       for (let k = t; k < t + 3; k++) { pos.push(P.getX(k) + n.x * 0.015, P.getY(k) + n.y * 0.015, P.getZ(k) + n.z * 0.015); uv.push(U.getX(k), U.getY(k)); }
     }
-    const r = new THREE.BufferGeometry(); r.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); r.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); return r;
+    const r = new THREE.BufferGeometry(); r.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); r.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); r.computeVertexNormals(); return r;
   });
+  osat.forEach((g, i) => { const U = g.attributes.uv; for (let k = 0; k < U.count; k++) U.setX(k, (U.getX(k) + (i & 1)) / 2); });   // kaksi eri maalausta vuorotellen
   return mergeGeometries(osat);
 }
 

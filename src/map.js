@@ -483,7 +483,7 @@ export class GameMap {
       const p = this.toScreen(f.x, f.z); drawMark(g, 'nuotio', '#e07b2a', p.x, p.y, Math.max(1, P - 1));
     }
     for (const s of this.g.world.seitas || []) {
-      if (!this.isKnown(s.x, s.z)) continue;
+      if (!this.isKnown(s.x, s.z) || !(s.awake || this.koko)) continue;   // nukkuva seita on pelkkä vanha kivi
       const p = this.toScreen(s.x, s.z);
       this.art(g, 'rune', 0, p.x, p.y + 12, 1); g.globalAlpha = 1;
       if (z > 0.1) this.label(g, s.god.name, p.x, p.y + 24, '#3b2a18');

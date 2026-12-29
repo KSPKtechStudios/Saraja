@@ -9,7 +9,7 @@ import { Reuna, MAA, NB } from './reuna.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { hash2, makeRng } from './noise.js';
 import * as M from './models.js';
-import { waterNormalTexture, runeTexture, rockArtTexture } from './textures.js';
+import { waterNormalTexture, seitaMaalaus, hehkuKuva, rockArtTexture } from './textures.js';
 import { makeVegetationMaterials, makeTerrainMaterial } from './materials.js';
 import { GODS } from './lore.js';
 import { Maasto, sovitaLohko } from './maasto.js';
@@ -99,7 +99,7 @@ export const TYPES = {
 
 // Ruoho hoidetaan grass.js:ssä, joten taulukossa on vain esineet
 // Jättipuut (honka, aarnikuusi) omassa 8 m ruudukossaan: väljä metsä, rungot eivät kasva toistensa läpi
-const GIANT_CELL = 6.5, LAHI = 22;
+const AUKIO = 11, GIANT_CELL = 6.5, LAHI = 22;
 const GIANT_P = { [BIOME.AARNI]: 0.82, [BIOME.HAVU]: 0.07, [BIOME.VAARA]: 0.05 };
 
 // Risuja löytyy puiden alta (ohje 458): todennäköisyys puuta kohti
@@ -269,7 +269,7 @@ export class World {
   makeSeitas() {
     const T = this.pohja;
     const rng = makeRng(this.seed * 7 + 13);
-    const stones = M.makeSeitaStones(), riimut = M.makeSeitaRunes(stones), g2 = this.gen !== 1;   // g2: biomit laajempina kokonaisuuksina, joten haku on laajempi
+    const stones = M.makeSeitaStones(), riimut = M.makeSeitaRunes(stones, 1.1, 1.15), g2 = this.gen !== 1;   // g2: biomit laajempina kokonaisuuksina, joten haku on laajempi
     this.seitas = [];
     GODS.forEach((god, k) => {
       let best = null;
@@ -289,28 +289,26 @@ export class World {
         best = { x, z, h };
       }
       if (!best) best = { x: 20 + k * 6, z: 20, h: T.height(20 + k * 6, 20) };
+      const kiviMat = this.mats.rock.clone(); kiviMat.onBeforeCompile = this.mats.rock.onBeforeCompile; kiviMat.customProgramCacheKey = this.mats.rock.customProgramCacheKey;
       const group = new THREE.Group();
       group.position.set(best.x, best.h - 0.2, best.z);
-      const rock = new THREE.Mesh(stones, this.mats.rock);
+      const rock = new THREE.Mesh(stones, kiviMat);
       rock.castShadow = rock.receiveShadow = true;
       group.add(rock);
-      const runeMat = new THREE.MeshBasicMaterial({ map: runeTexture(god.id), transparent: true, color: new THREE.Color(god.color).multiplyScalar(2.5), fog: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
+      // nukkuvan seidan haalistunut punamultamaalaus; herätessä se hehkuu (seidanHehku)
+      const runeMat = new THREE.MeshLambertMaterial({ map: seitaMaalaus(god.id), transparent: true, emissive: 0x000000, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
       group.add(new THREE.Mesh(riimut, runeMat));
-      const beamMat = new THREE.MeshBasicMaterial({ color: god.color, transparent: true, opacity: 0.22, blending: THREE.AdditiveBlending, depthWrite: false, fog: false });
-      const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 160, 6, 1, true), beamMat);
-      beam.position.y = 82;
-      group.add(beam);
+      const valo = new THREE.Sprite(new THREE.SpriteMaterial({ map: hehkuKuva(), color: 0xff8a40, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending })); valo.scale.set(9, 7, 1); valo.position.y = 1.6; valo.visible = false; group.add(valo);
       this.scene.add(group);
-      this.seitas.push({ god, x: best.x, y: best.h, z: best.z, r: 1.5, awake: false, group, beam, runeMat, type: 'seita' });
+      this.seitas.push({ god, valo, x: best.x, y: best.h, z: best.z, r: 1.5, awake: false, group, kiviMat, runeMat, hehku: 0, type: 'seita' });
     });
   }
 
   awakenSeita(s) {
-    s.awake = true;
-    s.beam.material.color.set(0xffd27a);
-    s.beam.material.opacity = 0.45;
-    s.runeMat.color.set(0xffd27a).multiplyScalar(3);
+    s.awake = true; this.seidanHehku(s, Math.max(s.hehku, 1));
   }
+  /** Maalauksen hehku 0..1 ja sen mukana kiven kajo. */
+  seidanHehku(s, k) { if (s.awake) k = Math.max(k, s.hehku); s.hehku = k; s.runeMat.emissive.setRGB(1, 0.34, 0.1).multiplyScalar(1.25 * k); s.kiviMat.emissive.setRGB(0.016, 0.006, 0.0025).multiplyScalar(k); s.valo.visible = k > 0.01; s.valo.material.opacity = 0.2 * k; }
 
   // Kasvavatko biomien puut tässä sekaisin (ohje 464)? Ennen sitä rakennettujen paikkojen ympärillä puut pysyvät ennallaan.
   reunaPuut(x, z) { return this.gen !== 1 && !this.vanhat.some((v) => Math.hypot(v[0] - x, v[1] - z) < 16); }
@@ -846,6 +844,14 @@ export class World {
           return true;
         });
         if (!lists[type].length) delete lists[type];
+      }
+      for (let i = items.length - 1; i >= 0; i--) if (!items[i].alive) items.splice(i, 1);
+    }
+    // Seitakiven ympärillä on pieni aukio: 11 metrin säteellä ei kasva puita, eikä kiveen nojaa mitään
+    for (const s of this.seitas) {
+      if (Math.abs(s.x - (cx + 0.5) * CHUNK) > CHUNK / 2 + 16 || Math.abs(s.z - (cz + 0.5) * CHUNK) > CHUNK / 2 + 16) continue;
+      for (const type in lists) {
+        const def = TYPES[type], puu = def.tree || type === 'taimi' || type === 'kataja'; lists[type] = lists[type].filter(({ item: it }) => { const d = Math.hypot(it.x - s.x, it.z - s.z) - (it.log ? 3.5 : 0); if (d < (puu || it.log ? AUKIO : it.r > 0.1 ? 4.5 : 2)) it.alive = false; return it.alive; }); if (!lists[type].length) delete lists[type];
       }
       for (let i = items.length - 1; i >= 0; i--) if (!items[i].alive) items.splice(i, 1);
     }

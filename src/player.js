@@ -1196,7 +1196,6 @@ export class Player {
       if (this.blocking) regen *= 0.6;
       if (this.heng > 0) regen *= 1.6;   // torjunnan jälkeen saa vedettyä henkeä (ohje 429)
       if (this.wetT > 0 && !pukuOn(this, 'lammin')) regen *= 0.85;   // märkänä epämukava olo: kestävyys palautuu hieman hitaammin
-      if (game.blessed.has('tapio') && game.biome === 2) regen *= 1.5;
       this.stamina += regen * dt;
     }
     this.stamina = Math.min(this.maxSt, Math.max(0, this.stamina));

@@ -1030,19 +1030,35 @@ export function waterNormalTexture() {
   }, { srgb: false });
 }
 
-// Riimut seitakiville (7x7 pikselikuviot)
-const RUNES = {
-  ukko: ['...#...', '..##...', '.##....', '#######', '....##.', '...##..', '...#...'],
-  tapio: ['...#...', '..###..', '.#####.', '...#...', '.#####.', '#######', '...#...'],
-  ahti: ['.......', '##...##', '.##.##.', '..###..', '##...##', '.##.##.', '..###..'],
-  mielikki: ['..#.#..', '.#####.', '#..#..#', '.#####.', '..#.#..', '...#...', '..###..'],
-  vainamoinen: ['#.....#', '.#...#.', '..#.#..', '...#...', '..#.#..', '.#...#.', '#######'],
-};
-export function runeTexture(id) {
-  const pat = RUNES[id] || RUNES.ukko;
-  return canvasTex(9, 9, (g) => {
-    g.clearRect(0, 0, 9, 9);
-    pat.forEach((row, y) => [...row].forEach((ch, x) => { if (ch === '#') { g.fillStyle = '#fff'; g.fillRect(x + 1, y + 1, 1, 1); } }));
+// Pehmeä valokehä (herännyt seita)
+export function hehkuKuva() {
+  const t = canvasTex(48, 48, (g) => { const D = g.createImageData(48, 48); for (let y = 0; y < 48; y++) for (let x = 0; x < 48; x++) { const a = Math.max(0, 1 - Math.hypot(x - 23.5, y - 23.5) / 24) ** 2; D.data.set([255, 255, 255, a * 255], (y * 48 + x) * 4); } g.putImageData(D, 0, 0); }, { mip: false }); t.magFilter = THREE.LinearFilter; return t;
+}
+
+// Seitakivien punamultamaalaukset: kaksi 48 × 48 px kuvaa vierekkäin haltijaa kohti. Kulunut ja laikukas väri, reunoilta haalistunut.
+export function seitaMaalaus(id) {
+  const N = 48, A = new Float32Array(2 * N * N); let ox = 0;
+  const px = (x, y) => { x = Math.round(x); y = Math.round(y); if (x >= 0 && x < N && y >= 0 && y < N) A[y * 2 * N + x + ox] = 1; };
+  const v = (x0, y0, x1, y1, t = 2) => { const n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) * 2) + 1; for (let k = 0; k <= n; k++) for (let a = 0; a < t; a++) for (let b = 0; b < t; b++) px(x0 + (x1 - x0) * k / n + a, y0 + (y1 - y0) * k / n + b); };
+  const J = (L, t) => { for (let k = 2; k < L.length; k += 2) v(L[k - 2], L[k - 1], L[k], L[k + 1], t); }, pallo = (x, y, r, r2 = -1) => { for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) { const q = Math.hypot(i, j); if (q <= r + 0.2 && q > r2) px(x + i, y + j); } };
+  const ihminen = (x, y, k = 1) => { pallo(x, y, 3 * k); J([x, y + 3, x, y + 17 * k], 3); J([x - 9 * k, y + 1, x - 7 * k, y + 8 * k, x, y + 7 * k, x + 8 * k, y + 8 * k, x + 10 * k, y + 1]); J([x - 6 * k, y + 29 * k, x - 4 * k, y + 22 * k, x, y + 16 * k, x + 5 * k, y + 22 * k, x + 7 * k, y + 29 * k]); };
+  const elain = (x, y, k = 1, sarvet = 0) => { for (let j = 0; j < 8 * k; j++) v(x - (j < 2 ? 10 : 11) * k, y + j, x + 9 * k, y + j - 2 * k, 1); for (const q of [-10, -6, 5, 8]) J([x + q * k, y + 6 * k, x + (q - 1) * k, y + 12 * k, x + q * k, y + 18 * k]); J([x + 8 * k, y, x + 13 * k, y - 8 * k], 4 * k); J([x + 13 * k, y - 8 * k, x + 18 * k, y - 6 * k], 3 * k); if (sarvet) { J([x + 13 * k, y - 9 * k, x + 9 * k, y - 15 * k, x + 11 * k, y - 21 * k]); J([x + 14 * k, y - 9 * k, x + 17 * k, y - 15 * k, x + 15 * k, y - 21 * k]); v(x + 10 * k, y - 15 * k, x + 5 * k, y - 18 * k); v(x + 16 * k, y - 15 * k, x + 21 * k, y - 18 * k); } };
+  const vene = (x, y) => { J([x - 18, y - 5, x - 13, y, x + 13, y, x + 18, y - 6]); J([x - 12, y + 2, x + 12, y + 2]); for (let i = -10; i <= 10; i += 5) v(x + i, y - 7, x + i, y); };
+  const K = {
+    tapio: [() => { ihminen(24, 17); J([22, 14, 17, 9, 15, 3]); J([26, 14, 31, 9, 33, 3]); v(17, 9, 12, 8); v(31, 9, 36, 8); v(18, 6, 20, 2); v(30, 6, 28, 2); }, () => elain(20, 24, 1, 1)],
+    mielikki: [() => { elain(18, 14, 1); elain(26, 32, 0.6); }, () => { pallo(24, 29, 8); for (const [x, y] of [[13, 19], [20, 14], [28, 14], [35, 19]]) pallo(x, y, 3); }],
+    ahti: [() => { vene(24, 17); J([6, 30, 12, 27, 18, 30, 24, 27, 30, 30, 36, 27, 42, 30]); J([6, 37, 12, 34, 18, 37, 24, 34, 30, 37, 36, 34, 42, 37]); }, () => { J([8, 24, 17, 16, 28, 18, 35, 24, 28, 30, 17, 32, 8, 24]); J([35, 24, 42, 17]); J([35, 24, 42, 31]); pallo(15, 23, 1); v(22, 18, 22, 30); }],
+    ukko: [() => { pallo(24, 24, 9, 7); pallo(24, 24, 3); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; v(24 + Math.cos(a) * 12, 24 + Math.sin(a) * 12, 24 + Math.cos(a) * 18, 24 + Math.sin(a) * 18); } }, () => { ihminen(18, 15); J([27, 14, 32, 5], 2); J([27, 4, 38, 9], 4); J([36, 18, 31, 26, 38, 28, 32, 40]); }],
+    vainamoinen: [() => { vene(24, 36); ihminen(24, 7, 0.8); }, () => { J([12, 34, 18, 12, 32, 12, 38, 34, 12, 34]); for (let i = 0; i < 4; i++) v(19 + i * 3.6, 15, 17 + i * 5, 32, 1); }],
+  }[id];
+  K.forEach((f, i) => { ox = i * N; f(); });
+  return canvasTex(2 * N, N, (g) => {
+    const D = g.createImageData(2 * N, N);
+    for (let y = 0; y < N; y++) for (let x = 0; x < 2 * N; x++) {
+      const i = y * 2 * N + x, q = i * 4, kul = 0.5 + 0.5 * Math.sin(x * 0.31 + 1.7 * Math.sin(y * 0.23)) * Math.cos(y * 0.27 + x * 0.09), t = kul < 0.14 ? 0.2 : kul < 0.42 ? 0.5 : 0.74;
+      D.data[q] = 128 - 12 * t; D.data[q + 1] = 72 - 10 * t; D.data[q + 2] = 54 - 8 * t; D.data[q + 3] = A[i] ? 255 * t : 0;
+    }
+    g.putImageData(D, 0, 0);
   }, { mip: false });
 }
 

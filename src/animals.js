@@ -257,21 +257,23 @@ export class AnimalManager {
       if ((a.losT -= dt) <= 0 || a.vis == null) { a.losT = 0.2 + Math.random() * 0.1; a.vis = d < 80 ? this.los(a, player) : 0; }
       const toP = Math.atan2(dx, dz), off = Math.abs(wrap(toP - (a.facing + a.lookYaw)));
       const motion = hs < 0.15 ? 0.14 : hs < 1.3 ? 0.38 + 0.2 * hs : hs < 3.6 ? 0.72 : 1;      // paikallaan / hiipien / kävellen / juosten
+      const tapio = player.sneak && game?.blessed?.has('tapio');   // Tapion suoma askel: hiipijää ei huomata kuin läheltä
       let sight = off < 2.55 ? S.sight * motion * (player.sneak ? 0.75 : 1) * a.vis : 0;
       sight *= (1 - 0.45 * a.graze) * (night ? 0.5 : 1) * (off > 1.6 ? 0.6 : 1);
       // kuulo: askelten ääni nopeuden mukaan; hiipien hidas liike tuskin kuuluu. Esteet vaimentavat hieman.
       let hear = hs > 5 ? 40 : hs > 2.6 ? 26 : hs > 0.3 ? (player.sneak ? 3 + hs * 1.5 : 12) : 0; hear *= pukuKerroin(player, 'kahina');
       hear *= S.hear * (0.75 + 0.25 * a.vis);
       if (player.swimming) hear = Math.max(hear, 14);    // loiskinta
+      if (tapio) { sight *= 0.5; hear *= 0.35; }
       // haju: tuuli kuljettaa hajun myötätuuleen. Kun eläin on pelaajasta tuulen alapuolella, se haistaa kaukaa.
       const W = windState.value, wl = Math.hypot(W.x, W.y) || 1, align = -(dx * W.x + dz * W.y) / (d * wl);
       const smell = S.smell * (align > 0.55 ? (0.45 + 0.55 * Math.min(1, W.z * 3)) * (align - 0.55) / 0.45 : 0) + 7;
       const stim = (R, k) => (d < R ? (0.15 + 2.6 * (1 - d / R) ** 2) * k : 0);
-      const gs = stim(sight, 1), gh = stim(hear, 0.8), gm = stim(smell, 0.7);
+      const gs = stim(sight, 1), gh = stim(hear, 0.8), gm = stim(tapio ? smell * 0.45 : smell, 0.7);
       const gain = Math.max(gs, gh, gm);
       if (gain > 0) { a.aw += gain * dt; a.sense = gs >= gh && gs >= gm ? 1 : gm > gh ? 3 : 2; a.tx = player.pos.x; a.tz = player.pos.z; a.lostT = 0; }
       else { a.aw -= (a.state === 'flee' ? 0.04 : a.state === 'alert' ? 0.07 : 0.1) * dt; a.lostT = (a.lostT || 0) + dt; }
-      if (d < (player.sneak ? 2.2 : 4.5)) { a.aw += 3 * dt; a.tx = player.pos.x; a.tz = player.pos.z; }
+      if (d < (tapio ? 1.3 : player.sneak ? 2.2 : 4.5)) { a.aw += 3 * dt; a.tx = player.pos.x; a.tz = player.pos.z; }
       if (a.sense === 3 && a.aw > 0.6) a.smelled = true;
     } else a.aw -= 0.2 * dt;
     a.aw = Math.max(0, Math.min(1.2, a.aw));
@@ -283,7 +285,7 @@ export class AnimalManager {
     a.t -= dt;
     // Pakoetäisyys: kasvaa, kun pelaaja lähestyy nopeasti, ja pienenee hitaasti hiipien (tutkimuksissa peura
     // pakenee, kun uhka on noin 4-5 s päässä). Tuoksu ilman näköä riittää peuralle pakoon, hirvi poistuu ravaten.
-    const fid = S.fleeDist * (0.45 + 0.55 * Math.min(1, hs / 3.2)) + (approaching ? hs * 4.5 : 0) + (a.wary > 0 ? 6 : 0);   // osuman jälkeen varuillaan
+    const fid = (player.sneak && game?.blessed?.has('tapio') ? 0.5 : 1) * S.fleeDist * (0.45 + 0.55 * Math.min(1, hs / 3.2)) + (approaching ? hs * 4.5 : 0) + (a.wary > 0 ? 6 : 0);   // osuman jälkeen varuillaan
     const threat = a.seen && (a.sense === 1 || a.sense === 2 || d < 6);
     const src = { x: a.tx ?? player.pos.x, z: a.tz ?? player.pos.z };
     switch (a.state) {

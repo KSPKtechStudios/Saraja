@@ -71,7 +71,7 @@ const LOAD_TIPS = [
   'Rannoilta löytyy eniten pikkukiviä.',
   'Nuotio rakennetaan vasaralla. Siihen menee 5 puuta ja 3 kiveä.',
   'Nuotio palaa yhden yön. Tee päälle katto, niin sade ei sammuta sitä.',
-  'Seitakivien valo näkyy kauas. Niitä on viisi.',
+  'Vanhoissa seitakivissä on punamultamaalauksia. Kiviä on viisi.',
   'Lakkoja kasvaa soilla. Ne antavat eniten kestävyyttä.',
   'Yksinkertaiset esineet syntyvät repussa ({reppu}), muut työpöydällä.',
   'Hiidet liikkuvat öisin eivätkä pidä tulesta.',
@@ -361,7 +361,7 @@ class Game {
     const wake = () => { this.state = 'play'; this.input.pressed.clear(); if (!this.touch && navigator.userActivation?.isActive !== false) this.input.requestLock(); };
     if (!cont) { this.ui.hideMenu(); this.playIntro(() => this.showLoading(false, wake)); }
     else this.showLoading(true, wake);
-    this.ui.toast(cont ? `Tervetuloa takaisin. Päivä ${this.sky.day}.` : `Etsi viisi seitakiveä. Niiden valo näkyy kauas. (Siemen ${this.world.seed})`, 'myth');
+    this.ui.toast(cont ? `Tervetuloa takaisin. Päivä ${this.sky.day}.` : `Etsi viisi seitakiveä. (Siemen ${this.world.seed})`, 'myth');
     if (!cont) setTimeout(() => this.ui.toast('Kerää puuta ja kiveä. Tee vasara ja rakenna nuotio ennen yötä.'), 1500);
     this.welcomeT = 0;   // Tervetuloa-saavutus, kun peliä on pyörinyt 1,5 s (ei seinäkellolla: maailman luonti voi viedä sen ajan)
     this.save();
@@ -633,7 +633,7 @@ class Game {
   applyBlessings() {
     const p = this.player;
     p.blessHp = this.blessed.has('mielikki') ? 30 : 0;
-    p.blessSt = this.blessed.has('tapio') ? 30 : 0;
+    p.blessSt = 0;
     this.updateFood(0);
     this.ui.blessings(GODS.filter((g) => this.blessed.has(g.id)));
   }
@@ -872,7 +872,7 @@ class Game {
     const inCave = !!this.world.caves.inside;   // maan päällä olevat kohteet eivät ole luolassa ulottuvilla
     for (const s of inCave ? [] : this.world.seitas) {
       const d = Math.hypot(s.x - p.pos.x, s.z - p.pos.z);
-      if (d < 4.5 && d < bd) { bd = d; best = { kind: 'seita', target: s }; }
+      if (s.awake && d < 4.5 && d < bd) { bd = d; best = { kind: 'seita', target: s }; }
     }
     if (best) return best;
     {
@@ -924,8 +924,7 @@ class Game {
     if (!focus) return;
     if (focus.kind === 'seita') {
       const s = focus.target;
-      if (s.awake) { this.ui.rune(s.god); return; }
-      this.awaken(s);
+      if (s.awake) this.ui.rune(s.god);
     } else if (focus.kind === 'build') {
       this.builds.use(focus.target);
     } else if (focus.kind === 'carcass') {
@@ -975,14 +974,15 @@ class Game {
     }
   }
 
-  awaken(s) {
+  // hiljaa: säkeet näytetään vasta, kun haltija on poistunut (ilmestykset.js)
+  awaken(s, hiljaa = false) {
     this.world.awakenSeita(s);
     this.blessed.add(s.god.id);
     this.applyBlessings();
     this.player.hp = this.player.maxHp;
     this.sfx.kantele(8);
-    this.ui.rune(s.god);
-    this.particles.emit(s.x, s.y + 2, s.z, 80, 0xffd27a, { speed: 5, up: 6, grav: -2, life: 2, spread: 2 });
+    if (!hiljaa) this.ui.rune(s.god);
+    this.particles.emit(s.x, s.y + 1.4, s.z, 70, 0xff9a50, { speed: 2.2, up: 2.6, grav: -0.6, life: 2.6, spread: 1.7 });
     if (s.god.id === 'ukko') { this.sfx.thunder(); this.sky.flash = 1; }
     const count = this.world.seitas.filter((x) => x.awake).length;
     this.ui.toast(`${s.god.name} heräsi (${count}/5).`, 'myth');
@@ -1292,7 +1292,7 @@ class Game {
     let prompt = '';
     const E_ = keyCap(vihje('kayta')), H_ = keyCap(vihje('lyo'));
     if (nylj) { const n = Math.round(this.nylky.progress * 100); prompt = `${nylj.bird ? 'Kynitään' : 'Nyljetään'}: ${nylj.o.S ? nylj.o.S.name.toLowerCase() : 'jänis'}<i class="pbar" style="--p:${n}%"></i>`; }
-    else if (focus?.kind === 'seita') prompt = focus.target.awake ? `${E_} Kuuntele: ${focus.target.god.name}` : `${E_} Herätä seita: <span style="color:${hex(focus.target.god.color)}">${focus.target.god.name}</span>`;
+    else if (focus?.kind === 'seita') prompt = `${E_} Kuuntele: ${focus.target.god.name}`;
     else if (focus?.kind === 'pick') prompt = `${E_} Poimi ${{ lakka: 'lakat', mustikka: 'mustikat', vadelma: 'vadelmat', sieni: 'sienet', risu: 'risu', kelorisu: 'risu', pikkukivi: 'kivi', irtokivi: 'kivi' }[focus.target.type] || 'esine'}`;
     else if (focus?.kind === 'build') prompt = `${this.builds.vainTieto(focus.target) ? '' : `${E_} `}${this.builds.label(focus.target)}`;
     else if (focus?.kind === 'carcass' && !this.inv.count('kivipuukko')) prompt = `${focus.target.S?.bird ? 'Kynimiseen' : 'Nylkemiseen'} tarvitaan kivipuukko`;
