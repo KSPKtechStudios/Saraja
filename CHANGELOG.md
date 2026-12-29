@@ -2,7 +2,7 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
-## [Julkaisematon]
+## [0.125.1] — 2026-12-29
 ### Lisätty
 - Kuvataajuuden alla näkyvät näytönohjaimen nimi sekä näytönohjaimen ja prosessorin aika kuvaa kohden.
 ### Muutettu

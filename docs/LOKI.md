@@ -2,11 +2,11 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
-## 2026-12-29 — Valkoinen poro vain yöllä (julkaisematta, ohje 616)
+## 2026-12-29 — Valkoinen poro vain yöllä (v0.125.1, ohje 616)
 - Ensikohtaaminen 2. yöstä alkaen, `sky.night > 0.8`, 22–32 m päässä (oli hämärässä 38–62 m). Kun poroa on katsonut noin 2 s, se laukkaa pois (7,4 m/s) ja hohto katoaa pimeään.
 - Hohto himmenee kaukana, jotta eläimen muoto erottuu.
 
-## 2026-12-29 — Näytönohjaimen kuorma (julkaisematta, ohjeet 614–615)
+## 2026-12-29 — Näytönohjaimen kuorma (v0.125.1, ohjeet 614–615)
 - Lähtötilanne: RTX 3050, ultra ja iso tarkkuus 40–50 kuvaa/s, aarnissa vähemmän.
 - `src/nopeus.js`: PCFSoft lukee ensin 5 näytettä 16:sta ja loput vain varjon reunassa. Oma piirtojärjestys (3 etäisyysvyöhykettä, maasto viimeisenä). `Kello` mittaa GPU-ajan (`EXT_disjoint_timer_query_webgl2`).
 - Taivas ja maailmanpylväs piirretään maailman jälkeen (`renderOrder` 100+).
