@@ -2,6 +2,11 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
+## [Julkaisematon]
+### Muutettu
+- **Ajoitettu torjunta** onnistuu vain kilvellä. Aseella, työkalulla ja nyrkeillä suojaus vain vaimentaa iskua.
+- **Puumiekan vastaisku** tulee nyt myös, kun väistät iskun viime hetkellä.
+
 ## [0.127.0] — 2026-12-29
 ### Muutettu
 - **Yö on uhkaavampi.** Tumma usva nielee metsän muutaman kymmenen metrin päästä, ja puista erottuu vain ääriviiva taivasta vasten. Värit säilyvät.

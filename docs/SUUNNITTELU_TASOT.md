@@ -45,13 +45,14 @@ raaka-aineen saaminen vaatii edellisen tason työkaluilla tehtyä työtä, ei pe
 | Ase | Vahinko | Nopeus | Ulottuvuus | Torjunta | Valtti |
 |---|---|---|---|---|---|
 | kivipuukko | 11 | 1,8/s | 2,0 m | 45 % | Selkäisku +7: kohde on selin |
-| puumiekka | 17 | 1,4/s | 2,7 m | 80 % | Vastaisku +12: heti ajoitetun torjunnan jälkeen |
+| puumiekka | 17 | 1,4/s | 2,7 m | 80 % | Vastaisku +12: heti väistön tai kilven ajoitetun torjunnan jälkeen |
 | nuija | 25 | 1,1/s | 2,4 m | 75 % | Kolmas isku +12: joka kolmas perättäinen osuma |
 | keihäs | 34 | 0,8/s | 3,3 m | 75 % | Pitkä varsi +9: kohde yli 2,2 m päässä |
 | jousi | 30 | 1,0/s | kauas | 50 % | Yllätys +15: kohde ei ole huomannut |
 | puukilpi | 8 | 1,3/s | 2,2 m | 92 % | Tönäisy ×2,4 |
 | hirvensarvikilpi | 14 | 1,0/s | 2,3 m | 90 % | Sarvet vastassa +10: lyöjä saa sarvista, kun torjut |
 
+- **[PÄÄTETTY]** Ajoitettu torjunta (parry) onnistuu vain kilvellä (ohje 630). Aseella, työkalulla ja nyrkeillä suojaus vain vaimentaa iskua.
 - Kilpien ero: puukilpi on kevyt (torjuttu isku vie kestävyyttä 7) ja työntää kauas. Hirvensarvikilpi on raskas (11), peittää myös kyljen, ja ajoitettuun torjuntaan on vähemmän aikaa (0,18 s, puukilvellä 0,22 s).
 
 ## Työkalujen speksit ja valtit (ohje 335)

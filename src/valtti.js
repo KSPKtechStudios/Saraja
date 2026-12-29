@@ -1,12 +1,12 @@
 // Aseiden valttikortit (ohjeet 333 ja 335; työkalujen omat: tyokalut.js): kaikilla aseilla on samat neljä mittaria (vahinko, nopeus, ulottuvuus, torjunta),
 // ja jokaisella on lisäksi yksi oma etu, jota muilla ei ole. n = lisävahinko, ehto = milloin se tulee, arvo = teksti
 // luvun sijaan silloin, kun etu on muuta kuin lisävahinkoa.
-const COMBO = 3, COUNTER = 2.5;   // nuija: joka kolmas osuma; puumiekka: aika (s) onnistuneesta torjunnasta
+const COMBO = 3, COUNTER = 2.5;   // nuija: joka kolmas osuma; puumiekka: aika (s) väistöstä tai kilven ajoitetusta torjunnasta
 
 export const VALTIT = {
   kivipuukko: { nimi: 'Selkäisku', n: 7, ehto: 'kohde on selin sinuun' },
   nuija: { nimi: 'Kolmas isku', n: 12, ehto: 'joka kolmas osuma putkeen' },
-  puumiekka: { nimi: 'Vastaisku', n: 12, ehto: 'heti ajoitetun torjunnan jälkeen' },
+  puumiekka: { nimi: 'Vastaisku', n: 12, ehto: 'heti väistön tai kilven ajoitetun torjunnan jälkeen' },
   keihas: { nimi: 'Pitkä varsi', n: 9, ehto: 'kohde yli 2,2 m päässä' },
   jousi: { nimi: 'Yllätys', n: 15, ehto: 'kohde ei ole huomannut sinua' },
   sarvikilpi: { nimi: 'Sarvet vastassa', n: 10, ehto: 'lyöjä saa sarvista, kun torjut' },
@@ -28,7 +28,7 @@ export function valtti(wpn, kind, o, player, d) {
   const ok = {
     kivipuukko: () => away(o, p),
     nuija: () => player.time <= (player.comboEnd ?? -9) && (player.combo || 0) % COMBO === COMBO - 1,
-    puumiekka: () => (player.parryT ?? 9) < COUNTER,
+    puumiekka: () => (player.parryT ?? 9) < COUNTER || player.time - (player.vaistoT ?? -9) < COUNTER,
     keihas: () => d > 2.2,
     jousi: () => unaware(kind, o),
   }[wpn];

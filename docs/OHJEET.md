@@ -1049,3 +1049,4 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
 627. (kolme ääntä: lehtien kahina, kaksi risujen napsahdusta) "pientä lehtien kahinaa, ja toisessa on vähä risujen napsuntaa.. kato ettei noi soi liian lujaa"
 628. "tuuli saa kyl olla taustalla vaikka hiisikin on, ja korpit sais kyl esiintyä kerran tai pari yössä ja susien ulvomine ja joskus haukkuminen sais olla kyl yleisempää"
 629. "publish" = julkaistaan 0.127.0 (uhkaava yö, silmät, yön äänet, poron katoaminen, lampikorjaus) ja vaihdetaan etusivun pelauslinkki
+630. "olisko niin et vaa kilvellä voi parryttaa ja ei millää aseella tai työkalulla koska se on kierää"

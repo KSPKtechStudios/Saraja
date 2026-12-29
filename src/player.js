@@ -755,17 +755,17 @@ export class Player {
   // by = (vahinko, x, z) satuttaa hyökkääjää: hirvensarvikilven sarvet (WEAPONS.piikit)
   damage(amount, game, from = null, parried = null, by = null) {
     this.torjuttu = 0; if (!this.alive || game.dev?.god) return;
-    if (from && this.dodge && this.dodge.t < DODGE_SAFE) return;   // väistetty
+    if (from && this.dodge && this.dodge.t < DODGE_SAFE) { this.vaistoT = this.time; return; }   // väistetty: puumiekan vastaisku (valtti.js)
     if (this.blocking && from) {
       const dx = from.x - this.pos.x, dz = from.z - this.pos.z, d = Math.hypot(dx, dz) || 1;
       const kilpi = this.shieldUp, W = WEAPONS[kilpi ? this.shieldK : this.heldItem] || WEAPONS._nyrkki;
       if ((dx * Math.sin(this.facing) + dz * Math.cos(this.facing)) / d > (kilpi ? W.sivu ?? -0.15 : 0.1)) {   // kilpi peittää myös kyljen
         if (W.piikit && by) this.sarvet = () => { osuma.valtti = true; try { by(W.piikit, dx / d * 2.4, dz / d * 2.4); } finally { osuma.valtti = false; } };   // seuraavassa kuvassa, kun hyökkääjän oma vuoro on ohi
-        if (this.time - this.blockT <= (W.parry || PARRY_T)) {
+        if (kilpi && this.time - this.blockT <= (W.parry || PARRY_T)) {   // vain kilvellä (ohje 630)
           this.parryT = 0; this.stamina = Math.min(this.maxSt, this.stamina + TORJUNTA_ST); this.stDelay = 0; this.heng = 2;   // onnistunut torjunta palkitsee
-          this.torjuttu = kilpi ? 5.4 : 4;
+          this.torjuttu = 5.4;
           const hx = this.pos.x + dx / d * 0.75, hz = this.pos.z + dz / d * 0.75;
-          game.sfx.torju(); if (kilpi) game.sfx.kilpeen(0.8); game.particles.emit(hx, this.pos.y + 1.35, hz, 12, 0xffe6b0, { speed: 3.2, up: 1.6, life: 0.3, glow: 0.8 });
+          game.sfx.torju(); game.sfx.kilpeen(0.8); game.particles.emit(hx, this.pos.y + 1.35, hz, 12, 0xffe6b0, { speed: 3.2, up: 1.6, life: 0.3, glow: 0.8 });
           parried?.(); game.tuntuma?.torjunta();
           return;
         }
