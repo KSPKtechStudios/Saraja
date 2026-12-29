@@ -5,7 +5,7 @@ Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytä
 ## [Julkaisematon]
 ### Lisätty
 - **Valkoinen poro johdattaa seidalle.** Se kulkee edellä öisin ja odottaa, jos jäät jälkeen. Päälle juokseva karkottaa sen siksi yöksi.
-- **Tapio** näyttäytyy, kun hänen seitansa herää.
+- **Tapio** näkyy joskus kaukana metsässä hämärällä ja yöllä, ja aina kun hänen seitansa herää.
 ### Muutettu
 - **Seitakivet** ovat nukkuessaan tavallisia vanhoja kiviä, joissa on haalistunut punamultamaalaus. Valopatsaat poistuivat, ja kiven ympärillä on pieni aukio.
 - Nukkuva seita ei näy kartalla.

@@ -84,7 +84,7 @@ export function tyokalut(dev) {
       ['Ilmestykset', [
         { t: 'laatta', nm: 'Valkoinen poro', el: 'valkoporo', sel: 'Hohtaa kaukana ja pakenee, kun olet katsonut sitä hetken.', haku: 'kutsu haltija', tee: () => { const I = g.ilmestykset; if (I.poro) g.animals.poista(I.poro.a); return I.poroTulee(true) === false ? 'Porolle ei löytynyt paikkaa. Kokeile avoimemmassa kohdassa.' : 'Valkoinen poro seisoo kaukana edessä.'; } },
         { t: 'laatta', nm: 'Poro johdattaa', el: 'valkoporo', sel: 'Vie seuraavalle nukkuvalle seidalle. Vaihtaa päivän yöksi.', haku: 'kutsu haltija seita tapio', tee: () => { const I = g.ilmestykset; if (I.poro) g.animals.poista(I.poro.a); I.poro = null; const s = I.seuraava(); if (!s) return 'Kaikki seidat ovat hereillä.'; if (g.sky.t > 0.2 && g.sky.t < 0.84) g.sky.t = 0.84; return I.kutsu(s, true) ? `Poro johdattaa seidalle: ${s.god.name}.` : 'Porolle ei löytynyt paikkaa. Kokeile avoimemmassa kohdassa.'; } },
-        { t: 'laatta', nm: 'Tapio', ku: 'aarni', sel: 'Seisoo puiden joukossa edessäsi.', haku: 'kutsu haltija', tee: ilm('tapio', 'Tapio', 'Mene metsään.') },
+        { t: 'laatta', nm: 'Tapio', ku: 'aarni', sel: 'Seisoo kaukana puiden välissä. Yö sopii parhaiten.', haku: 'kutsu haltija', tee: ilm('tapio', 'Tapio', 'Kokeile metsässä toista suuntaa.') },
         { t: 'laatta', nm: 'Ahti', ku: 'ahti', sel: 'Kohoaa vedestä. Katso isolle vedelle päin.', haku: 'kutsu haltija', tee: ilm('ahti', 'Ahti', 'Mene rannalle ja katso vedelle päin.') },
         { t: 'laatta', nm: 'Ukko', ku: 'ukko', sel: 'Näkyy taivaalla salamoiden välähtäessä.', haku: 'kutsu haltija', tee: ilm('ukko', 'Ukko', '') },
       ]],

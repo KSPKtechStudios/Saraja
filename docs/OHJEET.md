@@ -1037,3 +1037,4 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
 615. "voisin veikata et puut & säteet?"
 616. "Ok no tuota niinnii mitäs sitte, palataanko seitakiviin. Olisko se valkoinen peura sittenkin sellainen,  että se näkyisi vaan yöllä ja se lähtis sit ekalla kerralla vaa pakoo"
 617. "joo tee Tapion seita noilla ja julkaise 0.125.1" = julkaisu 0.125.1 (nopeutus ja yöllinen peura) hyväksytty; Tapion seita neljällä ehdotetulla kohdalla: nukkuva kivi, peura johdattaa, herääminen, eläimet säikkyvät vähemmän hiipiessä
+618. "Tapio ei saa ola noin selkeä vaa sellane pieni näky kaukana metsässä joka voi saada uuden pelaajan jopa säikähtämään, se on siinä vaan jonku aikaa ja sit se katoaa savuksi ilmaan (katoaa myös heti jos sitä aletaan liikaa lähestymää)"

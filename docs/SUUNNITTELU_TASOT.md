@@ -615,6 +615,7 @@ Kuu on kalevalainen tulkinta: kultainen tai hopeinen, "kumottava" elävä kiekko
 **Poro näkyy vain yöllä (ohje 616, tehty).** Ensimmäisellä kerralla se vain pakenee. Kun Tapion ehto täyttyy, poro ei enää pakene vaan odottaa ja johdattaa seidalle (ohje 617, tehty). Nukkuva seita on pelkkä kivi, jossa on punamultamaalaus. Mielikin, Ahdin, Ukon ja Väinämöisen omat ehdot ja ilmestykset puuttuvat vielä; siihen asti poro vie niille järjestyksessä vähintään 3 päivän välein. Luolakoetukset myöhemmin.
 **Ehdotus ilmestyksiksi (hyväksytty, ohje 514):**
 - Ahti: aamu-usvassa kaukana merellä, vajoaa veteen. Ukko: ukonilmalla pilvien takana, näkyy salaman välähdyksessä. Tapio: hämärässä metsänrajassa, luullaan ensin puuksi. Mielikki: yöttömän yön tai aamun niityllä eläinten keskellä. Väinämöinen: tyynellä järvellä tai suolla revontulten aikaan, kantele kuuluu ennen kuin hahmo näkyy.
+- Tapio on pieni näky kaukana metsässä, joka voi jopa säikäyttää. Se katoaa savuksi, heti jos sitä lähestyy (ohje 618). Sama periaate sopii muihinkin haltijoihin: ei koskaan läheltä eikä selkeästi.
 - Harvinaisia ja lyhyitä. Ei ilmoitusta, merkkiä eikä ääntä, joka paljastaa ne. Haihtuvat, kun lähestyy. Pelaaja voi jäädä epävarmaksi näkemästään.
 - Ilmestys näkyy oman seidan suunnassa, joten se on samalla vihje. Seidan herättyä sama haltija voi näyttäytyä lähempänä.
 - Ehdotus: nukkuva seita ei hehku; punamultamaalaus riimujen tilalle; voimat muuttavat pelaamista eivätkä vain lukuja.

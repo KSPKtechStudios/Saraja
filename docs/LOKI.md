@@ -4,7 +4,8 @@ Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi
 
 ## 2026-12-29 — Tapion seita (julkaisematta, ohje 617)
 - `src/johdatus.js`: seitojen vuorojärjestys, reitinhaku (A*, 12 m ruudut, vesi ja jyrkänteet kalliita, 260 solmua kuvaa kohden) ja poron johdattaminen. Veden yli poro siirtyy haihtumalla ja odottaa toisella rannalla.
-- `src/tapio.js`: hahmo kahtena asentona (kuusi ja mies), siirtymä varjostimessa. Valo tulee seidan hehkusta.
+- `src/tapio.js`: hahmo kahtena asentona (kuusi ja mies), siirtymä varjostimessa.
+- Ohje 618: Tapio on pieni tumma hahmo 30–54 m päässä himmeää usvaa vasten. Hajoaa savuksi noin 13 s katselun jälkeen tai heti, kun pelaaja tulee 8 m lähemmäs. Näkyy myös itsekseen havu- ja aarnimetsässä pimeällä, vähintään 3 päivän välein. Paikka varmistetaan säteillä kamerasta, yksi ehdokas kuvaa kohden.
 - `world.seidanHehku`, `textures.seitaMaalaus` (kaksi maalausta haltijaa kohti), 11 m aukio kiven ympärillä (`AUKIO`).
 - Tapion ehto: poro nähty ja 8 yötä. Muut neljä aukeavat toistaiseksi poron johdattamina vähintään 3 päivän välein, kunnes niiden omat ehdot tehdään.
 - Testit: matkat 640–1400 m kestivät 160–365 s. Hiipijän huomaa peura keskimäärin 8,2 m päästä, Tapion kanssa pääsee 2 metriin (24/24). Uusia varjostinohjelmia herätessä 0.

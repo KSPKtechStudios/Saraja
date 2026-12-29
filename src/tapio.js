@@ -43,7 +43,7 @@ function tee(puu) {
     for (let i = 0; i < 34; i++) { const u = (i + 0.5) / 34 * 2, q = u < 1 ? a.clone().lerp(b, u) : b.clone().lerp(c, u - 1), z = [1, -1, 0.35, -0.35][i & 3], q2 = q.clone().add(V(0, 0.035, z * 0.03)); havu(o, q2, V(e * 0.45, 0, z * 0.8).normalize(), 0.24 + 0.14 * hash(i + (e > 0 ? 60 : 20)) - 0.05 * u, 0.06, 0.95, i * 5 + e); }
     for (let i = 0; i < 4; i++) { const d = V(e * (0.5 + 0.2 * i), puu ? 0.35 - 0.2 * i : -0.6, 0.3 * (i - 1.5)).normalize(); sauva(o, c, c.clone().addScaledVector(d, puu ? 0.3 - 0.03 * i : 0.17), 0.012, 0.002); } }
   savy(HAVU);
-  for (const e of [-1, 1]) { const c = h.clone().add(V(e * 0.034, 0.075 - n * 0.5, 0.108 + n)), r = 0.0135; for (const [x, y] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) kolmio(o, c.clone().add(V(x * r, 0, 0)), c.clone().add(V(0, y * r * 0.7, 0)), c.clone().add(V(0, 0, r)), [0, 0, 0]); }
+  for (const e of [-1, 1]) { const c = h.clone().add(V(e * 0.034, 0.075 - n * 0.5, 0.108 + n)), r = 0.021; for (const [x, y] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) kolmio(o, c.clone().add(V(x * r, 0, 0)), c.clone().add(V(0, y * r * 0.7, 0)), c.clone().add(V(0, 0, r)), [0, 0, 0]); }
   savy(SILMA); o.S = S; return o;
 }
 
