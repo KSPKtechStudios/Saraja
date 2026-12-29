@@ -2,7 +2,7 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
-## [Julkaisematon]
+## [0.126.0] — 2026-12-29
 ### Lisätty
 - **Valkoinen poro johdattaa seidalle.** Se kulkee edellä öisin ja odottaa, jos jäät jälkeen. Päälle juokseva karkottaa sen siksi yöksi.
 - **Tapio** näkyy joskus kaukana metsässä hämärällä ja yöllä, ja aina kun hänen seitansa herää.

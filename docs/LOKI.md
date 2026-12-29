@@ -2,7 +2,7 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
-## 2026-12-29 — Tapion seita (julkaisematta, ohje 617)
+## 2026-12-29 — Tapion seita (v0.126.0, ohje 617)
 - `src/johdatus.js`: seitojen vuorojärjestys, reitinhaku (A*, 12 m ruudut, vesi ja jyrkänteet kalliita, 260 solmua kuvaa kohden) ja poron johdattaminen. Veden yli poro siirtyy haihtumalla ja odottaa toisella rannalla.
 - `src/tapio.js`: hahmo kahtena asentona (kuusi ja mies), siirtymä varjostimessa.
 - Ohje 618: Tapio on pieni tumma hahmo 30–54 m päässä himmeää usvaa vasten. Hajoaa savuksi noin 13 s katselun jälkeen tai heti, kun pelaaja tulee 8 m lähemmäs. Näkyy myös itsekseen havu- ja aarnimetsässä pimeällä, vähintään 3 päivän välein. Paikka varmistetaan säteillä kamerasta, yksi ehdokas kuvaa kohden.
