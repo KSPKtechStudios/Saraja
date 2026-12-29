@@ -196,7 +196,7 @@ export class WolfManager {
     const sense = (night ? 34 : 27) * (player.sneak ? 0.45 : hs > 4.5 ? 1.15 : 1);
     if (P.mood === 'roam') {
       if (!off && d < sense && !(P.t > 0)) { P.mood = night ? 'stalk' : 'watch'; P.t = night ? 0 : rnd(7, 13); P.nerve = 0; }
-      if (night && (P.howlT -= dt) <= 0) { P.howlT = rnd(70, 140) * (1 - 0.55 * this.fullMoon(game.sky)); if (d > 16) W.forEach((w, i) => { w.howl = i * rnd(0.5, 1.1) + 0.01; }); }
+      if (night && (P.howlT -= dt) <= 0) { P.howlT = rnd(45, 95) * (1 - 0.55 * this.fullMoon(game.sky)); if (d > 16) W.forEach((w, i) => { w.howl = i * rnd(0.5, 1.1) + 0.01; }); }
     } else if (P.mood === 'watch') {                                            // päivällä: katsoo ja väistyy
       if (night) P.mood = 'stalk';
       else if (d < 9 || (d < 15 && hs > 4.5)) this.flee(P, 9);

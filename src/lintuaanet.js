@@ -1,6 +1,6 @@
 // Lintujen äänimaisema (ohje 471): hiljainen taustasilmukka sekä silloin tällöin kauempaa yksi säe tai jonkin alueen linnun ääni.
-// Näkyvät linnut ääntelevät itse (wildbirds.js). Rankkasateella ja luolassa on hiljaista. Yöllä kuuluu vain tuuli, silloin tällöin susien
-// ulvonta kaukaa ja hyvin harvoin korppi (ohje 626).
+// Näkyvät linnut ääntelevät itse (wildbirds.js). Rankkasateella ja luolassa on hiljaista. Yöllä kuuluu vain tuuli, susien ulvonta ja haukunta
+// kaukaa ja korppi kerran tai pari yössä (ohjeet 626 ja 628).
 // Aarnimetsässä ei ole linnunlaulua, vain korppien ja varisten raakuntaa kaukaa ja kaikuen (ohje 573). Hiiden lähellä sekin loppuu.
 import { BIOME } from './terrain.js';
 
@@ -13,24 +13,26 @@ const ALUE = {
 const TAUSTA = 0.16, rnd = (a, b) => a + Math.random() * (b - a);
 
 export class LintuAanet {
-  constructor(sfx) { this.sfx = sfx; this.t = 8; this.tH = 14; this.vanha = null; this.tU = 60; this.tK = rnd(300, 1300); }
-  /** Yö alkaa: ensimmäinen ulvonta kuuluu pian. */
-  iltaan() { this.tU = rnd(15, 50); }
-  yo(dt, rauha, sade, P, lauma) {
-    const v = rauha * (1 - 0.6 * sade); if (v < 0.4) return;   // hiiden lähellä on aivan hiljaista
-    if ((this.tU -= dt) <= 0) {
-      this.tU = rnd(100, 230); if (lauma) return;   // lähellä oleva lauma ulvoo itse (wolves.js)
-      const a = rnd(0, 6.28), d = rnd(70, 110), pos = { x: P.x + Math.sin(a) * d, y: P.y, z: P.z + Math.cos(a) * d }, n = (Math.random() * 4) | 0, S = this.sfx.paikasta(pos); S.ulvonta(rnd(0.3, 0.55) * v, n);
-      if (Math.random() < 0.4) this.vastaus = [rnd(2.5, 5), pos, n + 1, rnd(0.2, 0.4) * v];
+  constructor(sfx) { this.sfx = sfx; this.t = 8; this.tH = 14; this.vanha = null; this.tB = rnd(40, 120); this.iltaan(); }
+  /** Yö alkaa: ensimmäinen ulvonta kuuluu pian, ja korpin huudoille arvotaan hetket (yksi tai kaksi kertaa yössä). */
+  iltaan() { this.tU = rnd(12, 35); this.korpit = [rnd(40, 270)]; if (Math.random() < 0.5) this.korpit.push(this.korpit[0] + rnd(70, 210)); this.yoT = 0; }
+  // Yön äänet kuuluvat myös silloin, kun hiisi on lähellä (ohje 628)
+  yo(dt, luola, sade, P, lauma) {
+    const v = (1 - luola) * (1 - 0.5 * sade), S = this.sfx; if (v < 0.3) return;
+    const kaukaa = () => { const a = rnd(0, 6.28), d = rnd(70, 110); return { x: P.x + Math.sin(a) * d, y: P.y, z: P.z + Math.cos(a) * d }; }, n = (Math.random() * 4) | 0;
+    this.jono = (this.jono || []).filter((q) => (q[0] -= dt) > 0 || q[1]());
+    if ((this.tU -= dt) <= 0) {   // lähellä oleva lauma ulvoo ja haukkuu myös itse (wolves.js)
+      this.tU = lauma ? rnd(80, 150) : rnd(45, 105); const pos = kaukaa(); S.paikasta(pos).ulvonta(rnd(0.3, 0.55) * v, n);
+      if (Math.random() < 0.45) this.jono.push([rnd(2.5, 5), () => { S.paikasta(pos).ulvonta(rnd(0.2, 0.4) * v, n + 1); }]);
     }
-    const V = this.vastaus; if (V && (V[0] -= dt) <= 0) { this.vastaus = null; this.sfx.paikasta(V[1]).ulvonta(V[3], V[2]); }
-    if ((this.tK -= dt) <= 0) { this.tK = rnd(600, 1700); this.sfx.lintu('korppi', rnd(0.3, 0.5) * v, rnd(-1, 1), true, true); }
+    if ((this.tB -= dt) <= 0) { this.tB = rnd(90, 220); const pos = kaukaa(); let t = 0.01; for (let k = 2 + ((Math.random() * 4) | 0); k--; t += rnd(0.38, 0.8)) this.jono.push([t, () => { S.paikasta(pos).haukku(rnd(0.3, 0.5) * v, n); }]); }
+    this.yoT += dt; if (this.korpit.length && this.yoT > this.korpit[0]) { this.korpit.shift(); S.lintu('korppi', rnd(0.35, 0.55) * v, rnd(-1, 1), true, true); }
   }
   // paiva 0-1, sade 0-1, rauha 0-1 (hiisi lähellä tai luola = 0)
-  update(dt, biome, paiva, sade, rauha, P, lauma) {
+  update(dt, biome, paiva, sade, rauha, P, lauma, luola = 0) {
     const [taso, laulu, huudot] = ALUE[biome] || [0, 0, null], olot = paiva * rauha * (1 - Math.min(1, sade * 1.4));
     this.sfx.setLinnut(taso * olot * TAUSTA);
-    if (dt > 0 && paiva < 0.3 && P) this.yo(dt, rauha, sade, P, lauma);
+    if (dt > 0 && paiva < 0.3 && P) this.yo(dt, luola, sade, P, lauma);
     if (biome !== this.vanha) { this.vanha = biome; if (biome === BIOME.AARNI) this.tH = Math.min(this.tH, rnd(3, 7)); }   // metsään astuttaessa kuuluu pian ensimmäinen raakaisu
     if (dt <= 0 || !huudot || olot < 0.25) return;
     if ((this.t -= dt) <= 0) { this.t = rnd(18, 45); if (Math.random() < laulu) this.sfx.lintu('laulu', rnd(0.3, 0.5) * olot, rnd(-1, 1), true); }

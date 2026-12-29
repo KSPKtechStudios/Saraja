@@ -2,11 +2,11 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
-## Uhkaava yö ja lampikorjaus (julkaisematta, ohjeet 620–626)
+## Uhkaava yö ja lampikorjaus (julkaisematta, ohjeet 620–627)
 - Usvan väri on yöllä taivaanrantaa tummempi (`src/sky.js`), metsissä vähemmän. Keskimatka tummuu siluetiksi, valaistu säilyy (`applyFog`, `src/post.js`). Vihreä viilenee vain 32 %, ettei kuva mene mustavalkoiseksi.
 - Kaukomaiseman `discard` ei koskaan päätynyt varjostimeen, koska perusmateriaali oli jo korvannut `map_fragment`-kohdan. Karkea maa jäi yli 3 m syvien notkojen päälle.
 - `src/silmat.js`: silmän paikka haetaan mallin hehkukartasta, ja kaikki silmät piirretään yhtenä pisteparvena, jonka piste ei kutistu alle noin 2,5 kuvapisteen. Räpäys 2,5–8,5 s välein.
-- Yön äänet: `yo` tiedostossa `src/lintuaanet.js`. Mitattu 10 yön keskiarvo: noin 5 ulvontaa yössä ja korppi joka toinen yö. Synteettinen murahdus yön alussa poistui. Hiiden askeleen risahdus on `sfx.twig` (`src/hiisi.js`, `twigT`), johon käyttäjän tulevat rasahdukset vaihdetaan.
+- Yön äänet: `yo` tiedostossa `src/lintuaanet.js`. Ulvonta 45–105 s välein, haukunta 90–220 s välein, korppi 1–2 kertaa yössä. Tuuli ei enää vaimene hiiden lähellä kuin viidenneksen (ohje 628). Synteettinen murahdus yön alussa poistui. Käyttäjän rasahdukset ja kahina (`tools/leikkaa_rasahdus.py`) korvasivat hiiden synteettisen risahduksen, ja `src/rasahdukset.js` soittaa niitä myös hiipiville susille ja 100–280 s välein tyhjästä selän takaa.
 - Poro katoaa `usvaksi`-kutsulla (`src/ilmestykset.js`).
 
 ## 2026-12-29 — Tapion seita (v0.126.0, ohje 617)

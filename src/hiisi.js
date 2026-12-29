@@ -246,7 +246,7 @@ export class HiisiManager {
     // rasahdus tai hengitys, kun hiisi liikkuu näkymättömissä
     if ((h.twigT -= dt) <= 0) {
       h.twigT = 4 + Math.random() * 7;
-      if (d < 30 && !h.look) { const v = Math.max(0.15, 1 - d / 34); if (h.speed > 0.4) this.sfx.paikasta(h.pos).twig(v); else if (d < 17) { if (Math.random() < 0.4) h.mur = this.sfx.paikasta(h.pos).hiisimurina(v * 0.45, h.s); else this.sfx.paikasta(h.pos).breath(v); } }
+      if (d < 30 && !h.look) { const v = Math.max(0.15, 1 - d / 34); if (h.speed > 0.4) this.sfx.paikasta(h.pos)[Math.random() < 0.6 ? 'rasahdus' : 'kahina'](v); else if (d < 17) { if (Math.random() < 0.4) h.mur = this.sfx.paikasta(h.pos).hiisimurina(v * 0.45, h.s); else this.sfx.paikasta(h.pos).breath(v); } }
     }
     if (h.look && h.flee <= 0) {
       if ((h.watchT += dt) < 2.2 + h.s * 1.2) return stop;     // tuijottaa takaisin

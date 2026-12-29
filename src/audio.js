@@ -38,6 +38,8 @@ import varisMp3 from '../assets/audio/varis.mp3';
 import korppiMp3 from '../assets/audio/korppi.mp3';
 import harakkaMp3 from '../assets/audio/harakka.mp3';
 import kuukkeliMp3 from '../assets/audio/kuukkeli.mp3';
+import rasahdusMp3 from '../assets/audio/rasahdus.mp3';   // käyttäjän antamat napsahdukset ja lehtien kahina: tools/leikkaa_rasahdus.py
+import kahinaMp3 from '../assets/audio/kahina.mp3';
 import ulvontaMp3 from '../assets/audio/susi_ulvonta.mp3';   // käyttäjän antamat ulvonnat: tools/leikkaa_ulvonta.py
 import karttaWav from '../assets/audio/kartta.wav';             // käyttäjän antamat paperiäänet, leikattu: tools/leikkaa_kartta.py
 import valmSahaMp3 from '../assets/audio/valmistus_saha.mp3'; // ja lopun vetoketju (leikattu kahtia, v0.36.0)
@@ -89,9 +91,9 @@ export class Sfx {
       this.tasot(0.001);
       this.out = this.tehV; this.muffled = false;
       this.ui = {};
-      for (const [k, bin] of [['naps', napsWav], ['vasara', vasaraWav], ['hajoaminen', hajoaminenWav], ['kartta', karttaWav], ['ovi', oviWav], ['arkku', arkkuMp3], ['risu', risuWav], ['murikka', murikkaWav], ['syonti', syontiWav], ['murina', hiisiMurinaMp3], ['ulvonta', ulvontaMp3], ['haukku', haukkuWav], ['askelRuoho', askelRuohoWav], ['askelVesi', askelVesiMp3], ['askelSuo', askelSuoWav], ['askelPuu', askelPuuMp3], ['askelKivi', askelKiviMp3], ['uinti', uintiMp3], ['rapinat', rapinaWav], ['loiske', loiskeMp3], ['susimur', susiMurinaMp3], ['arahdys', arahdysWav], ['saavutus', saavutusMp3], ['uusiAlue', uusiAlueMp3], ['reppuAuki', reppuAukiMp3], ['reppuKiinni', reppuKiinniMp3], ['valmRasahdus', valmRasahdusMp3], ['valmSaha', valmSahaMp3], ['iskut', iskutWav], ['huitaisu', huitaisuWav]]) {
+      for (const [k, bin] of [['naps', napsWav], ['vasara', vasaraWav], ['hajoaminen', hajoaminenWav], ['kartta', karttaWav], ['ovi', oviWav], ['arkku', arkkuMp3], ['risu', risuWav], ['murikka', murikkaWav], ['syonti', syontiWav], ['murina', hiisiMurinaMp3], ['rasahdus', rasahdusMp3], ['kahina', kahinaMp3], ['ulvonta', ulvontaMp3], ['haukku', haukkuWav], ['askelRuoho', askelRuohoWav], ['askelVesi', askelVesiMp3], ['askelSuo', askelSuoWav], ['askelPuu', askelPuuMp3], ['askelKivi', askelKiviMp3], ['uinti', uintiMp3], ['rapinat', rapinaWav], ['loiske', loiskeMp3], ['susimur', susiMurinaMp3], ['arahdys', arahdysWav], ['saavutus', saavutusMp3], ['uusiAlue', uusiAlueMp3], ['reppuAuki', reppuAukiMp3], ['reppuKiinni', reppuKiinniMp3], ['valmRasahdus', valmRasahdusMp3], ['valmSaha', valmSahaMp3], ['iskut', iskutWav], ['huitaisu', huitaisuWav]]) {
         this.ui[k] = this.ctx.decodeAudioData(bin.buffer.slice(bin.byteOffset, bin.byteOffset + bin.byteLength)).catch(() => null);
-        if (['iskut', 'huitaisu', 'vasara', 'hajoaminen', 'kartta', 'ovi', 'arkku', 'risu', 'murikka', 'syonti', 'murina', 'ulvonta', 'haukku', 'susimur', 'arahdys', 'askelRuoho', 'askelVesi', 'askelSuo', 'askelPuu', 'askelKivi', 'uinti', 'rapinat', 'loiske'].includes(k)) this.ui[k].then((b) => { this[['vasara', 'hajoaminen', 'kartta', 'ovi', 'arkku', 'risu', 'murikka', 'syonti', 'murina', 'ulvonta', 'haukku', 'susimur', 'arahdys', 'askelRuoho', 'askelVesi', 'askelSuo', 'askelPuu', 'askelKivi', 'uinti', 'rapinat', 'loiske'].includes(k) ? k + 'B' : k] = b; });   // valmiina heti osumahetkellä
+        if (['iskut', 'huitaisu', 'vasara', 'hajoaminen', 'kartta', 'ovi', 'arkku', 'risu', 'murikka', 'syonti', 'murina', 'rasahdus', 'kahina', 'ulvonta', 'haukku', 'susimur', 'arahdys', 'askelRuoho', 'askelVesi', 'askelSuo', 'askelPuu', 'askelKivi', 'uinti', 'rapinat', 'loiske'].includes(k)) this.ui[k].then((b) => { this[['vasara', 'hajoaminen', 'kartta', 'ovi', 'arkku', 'risu', 'murikka', 'syonti', 'murina', 'rasahdus', 'kahina', 'ulvonta', 'haukku', 'susimur', 'arahdys', 'askelRuoho', 'askelVesi', 'askelSuo', 'askelPuu', 'askelKivi', 'uinti', 'rapinat', 'loiske'].includes(k) ? k + 'B' : k] = b; });   // valmiina heti osumahetkellä
       }
     }
     if (this.ctx.state === 'suspended') this.ctx.resume();
@@ -416,8 +418,11 @@ export class Sfx {
     this.tone(88, 1.5, 'sawtooth', 0.2 * v, 44); this.tone(131, 1.3, 'sawtooth', 0.12 * v, 58, 0.05); this.tone(61, 1.7, 'square', 0.08 * v, 36, 0.05);
     this.noise(1.4, 520, 0.9, 0.4 * v, 'bandpass'); this.noise(1.1, 1300, 1.4, 0.16 * v, 'bandpass', 0.1); this.noise(0.9, 240, 0.7, 0.35 * v, 'lowpass', 0.6);
   }
-  // aarnimetsän vaanija: oksan rasahdus ja matala hengitys
+  // varusteen vaihdon naksahdus ja vaanijan matala hengitys
   twig(v) { this.noise(0.05, 2300, 1.6, 0.5 * v); this.noise(0.09, 900, 1.2, 0.4 * v, 'bandpass', 0.03); if (Math.random() < 0.5) this.noise(0.05, 1700, 1.5, 0.3 * v, 'bandpass', 0.16); this.noise(0.4, 500, 0.6, 0.1 * v, 'lowpass', 0.05); }
+  // Pimeän metsän rasahdus ja lehtien kahina: huippu omien askelten tasolla, ei säikäytä voimakkuudella (ohje 627)
+  rasahdus(v) { this.pala('rasahdusB', 0, 0.8, 7, 0.15 * v, 'rasahdus'); }
+  kahina(v) { this.pala('kahinaB', 0, 2.2, 2, 0.13 * v, 'kahina'); }
   breath(v) { this.noise(0.9, 420, 1.6, 0.22 * v); this.noise(1.2, 300, 1.4, 0.2 * v, 'bandpass', 1.0); this.tone(54, 1.0, 'sawtooth', 0.035 * v, 46, 1.0); }
   // hiiden rauhallinen murina: kuusi versiota, sama ei soi kahdesti peräkkäin. v = läheisyys 0..1 (kaukaa tummempi), koko = hiiden koko.
   // Palauttaa funktion, joka vaimentaa murinan (hiisi huomasi pelaajan tai kuoli).
