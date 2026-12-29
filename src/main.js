@@ -228,13 +228,24 @@ class Game {
   }
 
   hasSave() { try { return !!localStorage.getItem(SAVE_KEY); } catch { return false; } }
+  // Pelaajan paikka ei saa rikkoutua (ohje 646): rikkinäinen paikka tallentui tyhjänä, eikä peliin enää päässyt.
+  // Palataan viimeiseen kelvolliseen paikkaan, ja tilanne jää talteen selaimeen (saraja-vika), jotta syy löytyy.
+  vartioiPaikka() {
+    const p = this.player, q = p.pos, v = p.vel, h = this.hyvaPaikka ||= new THREE.Vector3(), ok = Number.isFinite(q.x + q.y + q.z + v.x + v.y + v.z + p.facing);
+    if (ok) { h.copy(q); this.hyvaSuunta = p.facing; return; }
+    const tila = { x: q.x, y: q.y, z: q.z, v: [v.x, v.y, v.z].map(String), suunta: String(p.facing), hyva: h.toArray(), ase: p.heldItem, isku: p.swingKind, t: p.swingT, vaisto: !!p.dodge, uinti: !!p.swimming, nukke: !!p.rag, uni: this.uni?.vaihe, portaat: p.porras?.w, luola: !!this.world.caves.inside };
+    if (Number.isFinite(h.x)) q.copy(h);
+    v.set(0, 0, 0); if (!Number.isFinite(p.facing)) p.facing = this.hyvaSuunta || 0; if (!Number.isFinite(p.visY)) p.visY = q.y; p.porras = null; p.dodge = null;
+    console.warn('Pelaajan paikka palautettiin', tila); try { localStorage.setItem('saraja-vika', JSON.stringify(tila, (k, x) => typeof x === 'number' && !Number.isFinite(x) ? String(x) : x)); } catch { /* ei tallennustilaa */ }
+  }
+
   loadSave() {
     try { const d = JSON.parse(localStorage.getItem(SAVE_KEY)); return d && d.v === 1 ? d : null; } catch { return null; }
   }
 
   save() {
     if (!this.world) return;
-    const p = this.player;
+    const p = this.player; this.vartioiPaikka();
     const data = {
       v: 1, gen: this.world.gen, seed: this.world.seed, pos: [p.pos.x, p.pos.y, p.pos.z], hp: p.hp, inv: this.inv.toJSON(), vasen: p.left || 0, puku: Object.values(p.puku || {}).filter(Boolean),
       removed: [...this.world.removed], vanhat: this.world.vanhat, aika: Math.round(this.world.aika), poimitut: [...this.world.poimitut].map(([id, q]) => [id, +q.x.toFixed(1), +q.z.toFixed(1), Math.round(q.t), ...(q.marja ? [1] : [])]), cracked: [...this.world.cracked], fires: this.campfires.list.map((f) => [f.x, f.z, f.y, Math.round(f.fuel)]),
@@ -325,7 +336,10 @@ class Game {
     const p = this.player;
     p.pos.set(sp.x, T.height(sp.x, sp.z), sp.z);
     if (save) {
-      p.pos.set(save.pos[0], save.pos[1], save.pos[2]);
+      const ehja = (...a) => a.every((x) => typeof x === 'number' && Number.isFinite(x));
+      if (save.respawn && !ehja(save.respawn.x, save.respawn.z)) save.respawn = null;
+      if (Array.isArray(save.pos) && ehja(...save.pos) && save.pos.length === 3) p.pos.set(...save.pos);
+      else { const L = save.respawn || sp; p.pos.set(L.x, (L.y ?? T.height(L.x, L.z)) + 0.5, L.z); }   // paikka hävinnyt: laverin tai nuotion viereen, muuten alkuun
       this.inv.load(save.inv); p.left = this.inv.count(save.vasen) ? save.vasen : null; p.puku = luePuku(save.puku, this.inv);
       (save.fires || []).forEach(([x, z, y, fuel]) => this.campfires.add(x, z, y, fuel));
       for (const s of this.world.seitas) if ((save.awake || []).includes(s.god.id)) { this.world.awakenSeita(s); this.blessed.add(s.god.id); }
@@ -339,7 +353,7 @@ class Game {
     p.buffs = (Array.isArray(save?.buffs) ? save.buffs : []).filter((b) => FOODS[b[0]] && b[1] > 0).slice(0, FOOD_MAX).map(([k, t]) => ({ k, t }));
     this.updateFood(0);
     if (save) p.hp = clamp(save.hp ?? p.maxHp, 1, p.maxHp);
-    p.facing = this.camYaw + Math.PI;
+    p.facing = this.camYaw + Math.PI; (this.hyvaPaikka ||= new THREE.Vector3()).copy(p.pos);
     p.animate(0, 0, false);
     this.world.caves.prime(p.pos);
     this.world.preload(p.pos.x, p.pos.z, 2);
@@ -1252,7 +1266,7 @@ class Game {
     document.body.classList.toggle('bow', this.ui.selectedItem() === 'jousi' && !this.invOpen && !this.buildOpen && !this.mapOpen);
     (this.lapio ||= new Lapiotyo(this, TYPES)).update(dt, inp, !this.invOpen && !this.buildOpen && !this.mapOpen && this.uni.t < 0 ? this.ui.selectedItem() : null);
     const open = this.invOpen || this.buildOpen || this.mapOpen, ci = open || this.uni.t >= 0 ? NULL_INPUT : inp;
-    p.update(dt, ci, this.camYaw, this); p.karvat(dt);
+    p.update(dt, ci, this.camYaw, this); this.vartioiPaikka(); p.karvat(dt);
     (this.askeleet ||= new Askeleet(this.sfx)).update(dt, p, this.world);
     if (this.dev?.noFoes) { this.hiisi.clearAll(); this.hiisi.spawnT = 1e9; }   // kehittäjätyökalut: ei vihollisia
     else if (this.hiisi.spawnT > 1e8) this.hiisi.spawnT = 3;
@@ -1598,7 +1612,7 @@ class Game {
     if (this.buildOpen && !playing) this.toggleBuild(false);
     if (this.mapOpen && !playing) this.toggleMap(false);
     if (playing) this.updateGame(dt);
-    else if (this.state === 'dead') { this.player.ragdollTick(dt, this); this.hiisi.update(dt, this.player, this.sky.isNight, this.campfires.lit, this); this.wolves.update(dt, this.player, this); this.animals.update(dt, this.player, this.camera, this); this.palo.update(dt); }
+    else if (this.state === 'dead') { this.player.ragdollTick(dt, this); this.vartioiPaikka(); this.hiisi.update(dt, this.player, this.sky.isNight, this.campfires.lit, this); this.wolves.update(dt, this.player, this); this.animals.update(dt, this.player, this.camera, this); this.palo.update(dt); }
     const cave = this.world.caves;
     cave.update(seis ? 0 : dt, this.player.pos, this.particles);
     this.sky.cave = this.post.cave = cave.k;

@@ -2,6 +2,11 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
+## Rikkinäinen tallennus (julkaisematta, ohjeet 645 ja 646)
+- Virhe `Cannot read properties of null (reading 'isVector3')`: tallennuksessa `pos` oli `[null, null, null]`, ja `renderPreview` kutsui esilämmityksessä `cam.lookAt(null, ...)`. JSON tallentaa NaN-luvun nullina, joten paikka oli mennyt pelissä rikki ennen tallennusta.
+- Lataus tarkistaa paikan ja heräämispaikan. `vartioiPaikka` (main.js) palauttaa viimeisen kelvollisen paikan ennen tallennusta ja joka kuvassa ja kirjoittaa tilanteen selaimen muistiin avaimella `saraja-vika`.
+- Alkusyytä ei löydetty: noin 36 000 satunnaista kuvaa kaikilla välineillä ja 8 000 kuvaa rakennusten ja nukkumisen kanssa eivät rikkoneet paikkaa. Jos se toistuu, `saraja-vika` kertoo tilanteen.
+
 ## Hakkuun muljahdus (v0.128.1, ohjeet 637 ja 644)
 - Mitattu kuva kuvalta 60 kuvaa/s. Syyt: (1) vasemman olan yli lyödessä (`swingMir`) kädet vaihtoivat paikkaa varressa toistensa läpi, (2) kyynärpää haettiin joka kuvassa uudelleen, ja vasen kyynärvarsi hyppäsi osumassa 34° yhdessä kuvassa, (3) terän suunta vaihtui iskun alussa kerralla, jolloin molemmat kädet pyörähtivät 34°.
 - Korjaus: ote on sama kummaltakin olalta (ohjeen 204 vaihtelu säilyy), terä kääntyy vähitellen (`pose`, `k`), ja kyynärpään suunta sekä nyrkin kierto tulevat valmiista avaimista: `RADAT` (`src/axe.js`, `src/kaksin.js`) ja `RATA` (`src/louhinta.js`). `placeArm(…, rata = true)` ohittaa haun, ja `guardArms` ottaa radan kentästä `G.rata`.

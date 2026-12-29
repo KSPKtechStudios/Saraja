@@ -1064,3 +1064,5 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
 642. "oo rehellinen, mitä mieltä olet että onko tää suora valheimin kopio ? [...] tää on lähinnä mulle itselleni vaa mukava et saan toteuttaa itteeni. Mut tuloo vaa huono omatunto ku tietää et ei mitään originaalia"
 643. "tees nyt tiivistettynä vielä juoni tähän asti ni tehää tällane viimene 'kooste' et mitä tähän asti tehty."
 644. "btw muuten tossa kirveellä lyönnissä viel toinen käsi hieman oudosti muljahtaa, sitten julkaiset,"
+645. (kuva: "Uncaught TypeError: Cannot read properties of null (reading 'isVector3')", taustalla Tauko)
+646. "en päässyt edes pelii"

@@ -2,6 +2,12 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
+## [Julkaisematon]
+
+### Korjattu
+- Peliin pääsee taas, vaikka pelaajan paikka olisi kadonnut tallennuksesta. Rakennukset ja tavarat säilyvät, ja peli jatkuu laverin tai nuotion vierestä.
+- Pelaajan paikka ei voi enää rikkoutua tallennukseen.
+
 ## [0.128.1] — 2026-12-29
 
 ### Korjattu
