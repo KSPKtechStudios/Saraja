@@ -25,8 +25,8 @@ const VALMIS = 0.68, AUKKO = [0.05, 0.75], RAJA = 80, LOIKKA = 3.5;   // LOIKKA 
 const GAIT = { Walk: 0.68, Trot: 1.5, Lope: LOPE.v, Gallop: GALLOP.v };                      // m/s, kun mallin koko = 1
 const LOOP = { Idle: 1, Walk: 1, Trot: 1, Lope: 1, Gallop: 1 };
 // Missä sudet elävät: [todennäköisyys päivällä, yöllä, lauman koko enintään]. Niitylle eksytään vain yöllä.
-const HOME = { [BIOME.HAVU]: [1, 1, 4], [BIOME.VAARA]: [1, 1, 4], [BIOME.TUNTURI]: [0.5, 0.6, 3], [BIOME.AARNI]: [0.15, 0.3, 3], [BIOME.LEHTO]: [0.25, 0.5, 3], [BIOME.NIITTY]: [0, 0.3, 3] };
-const DAY_GAP = [240, 420], NIGHT_GAP = [110, 210];                            // tauko laumojen välissä (s)
+const HOME = { [BIOME.HAVU]: [1, 1, 4], [BIOME.VAARA]: [1, 1, 4], [BIOME.TUNTURI]: [0.5, 0.6, 3], [BIOME.AARNI]: [0.15, 0.55, 3], [BIOME.LEHTO]: [0.25, 0.5, 3], [BIOME.NIITTY]: [0, 0.3, 3] };
+const DAY_GAP = [240, 420], NIGHT_GAP = [70, 150];                            // tauko laumojen välissä (s)
 const _v = new THREE.Vector3(), _e = new THREE.Euler(), _q = new THREE.Quaternion();
 
 let model = null;

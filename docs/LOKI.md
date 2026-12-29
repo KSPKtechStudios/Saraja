@@ -2,6 +2,12 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
+## Yön vaarat ja säikäytykset (julkaisematta, ohjeet 630–634)
+- Ajoitettu torjunta vain kilvellä; puumiekan vastaisku myös väistöstä.
+- Soihtu näkyy pedoille: `main.js valoNakyy()`.
+- Rasahdukset jäivät noin 18 dB aarnimetsän musiikin alle, ja jokainen lähellä vaaniva hiisi esti ne. Tasot nostettiin, ja vain jahti estää ne. Säikäytykset: `src/rasahdukset.js saikayta`, musiikki ja tuuli painuvat ensin (`sfx.hiljenna`).
+- Aarnimetsässä hiisi ei ennen saavuttanut kävelevää pelaajaa lainkaan (vaanija 1 m/s, luovutti 36 m päässä, luovuttaneet veivät paikat uusilta). Korjattu.
+
 ## Uhkaava yö ja lampikorjaus (v0.127.0, ohjeet 620–627)
 - Usvan väri on yöllä taivaanrantaa tummempi (`src/sky.js`), metsissä vähemmän. Keskimatka tummuu siluetiksi, valaistu säilyy (`applyFog`, `src/post.js`). Vihreä viilenee vain 32 %, ettei kuva mene mustavalkoiseksi.
 - Kaukomaiseman `discard` ei koskaan päätynyt varjostimeen, koska perusmateriaali oli jo korvannut `map_fragment`-kohdan. Karkea maa jäi yli 3 m syvien notkojen päälle.

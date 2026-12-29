@@ -630,7 +630,7 @@ class Game {
       while (W.debris >= 1) { W.debris -= 1; spawn(this.debris, new THREE.Color(cols[(Math.random() * cols.length) | 0]).multiplyScalar(light), 1); }
     }
     // Humina: hiljainen pohja, metsässä voimakkaampi (aarnimetsässä eniten), puuskassa hieman lisää
-    const hush = 1 - 0.2 * this.hiisi.dread;   // tuuli jää taustalle myös hiiden lähellä (ohje 628)
+    const hush = (1 - 0.2 * this.hiisi.dread) * (0.3 + 0.7 * (this.sfx.hilj ?? 1));   // tuuli jää taustalle myös hiiden lähellä (ohje 628)
     this.sfx.setWind((0.03 + this.sky.forest * 0.1 + this.sky.deep * 0.12 + W.strength * 0.1) * hush * (1 - 0.35 * this.sky.night), W.strength * hush);
   }
 

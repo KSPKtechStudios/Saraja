@@ -22,6 +22,8 @@ const NOTICE = 20, NOTICE_SNEAK = 10, LOSE = 23, LOSE_T = 2, STALK_LOSE = 36;
 // Pelaajan kantama tuli yöllä: hiisi huomaa sen kaukaa (main.js valoNakyy), jää hetkeksi tuijottamaan ja tulee kohti. Karjaisu ja jahti alkavat VALO_NOTICE m päässä,
 // jälki pitää VALO_LOSE m. Vaanija pysyy valopiirin reunalla ja rohkaistuu hitaammin (ohje 631).
 const VALO_NOTICE = 27, VALO_LOSE = 38;
+// Aarnimetsän yö (ohje 634): hiisiä on enemmän, ne pysyvät kävelevän pelaajan perässä, rohkaistuvat nopeammin ja käyvät päälle pareittain
+const AARNI_YO = { enint: 7, nerve: 17, lose: 52, vauhti: 4.6, rynta: 4.5 };
 // Raskas liike (ohje 322): rate = iskun nopeus mallin omaan verrattuna, TURN = suurin kääntymisnopeus (rad/s)
 const TURN = 2.6, TURN_ATK = 2.4, TURN_PANIC = 4.5;
 // hit = osumahetki (s mallin omaa aikaa, mitattu kynsien radasta), reach = ulottuvuus, arc = osumakeilan kosini
@@ -90,13 +92,14 @@ export class HiisiManager {
     this.dread = 0;   // 0..1: kuinka lähellä vaanija on hyökkäystä (metsä hiljenee ja hämärtyy, main.js)
   }
 
-  alive() { return this.list.filter((h) => !h.dead).length; }
+  // luovuttaneet eivät vie paikkaa uusilta
+  alive() { return this.list.filter((h) => !h.dead && !(h.lost > 0)).length; }
 
-  spawn(px, pz, fires, deepOnly = false, cam = null) {
+  spawn(px, pz, fires, deepOnly = false, cam = null, vel = null) {
     if (!model) return;
     const T = this.world.terrain;
     for (let tries = 0; tries < 12; tries++) {
-      const a = Math.random() * Math.PI * 2, d = 32 + Math.random() * 20;
+      const eteen = vel && Math.hypot(vel.x, vel.z) > 1.5 && Math.random() < 0.6, a = eteen ? Math.atan2(vel.z, vel.x) + (Math.random() - 0.5) * 2.6 : Math.random() * Math.PI * 2, d = (this.syva ? 26 : 32) + Math.random() * (this.syva ? 16 : 20);   // kulkijaa vastaan tulee myös edestä sivuilta
       const x = px + Math.cos(a) * d, z = pz + Math.sin(a) * d;
       if (T.height(x, z) < 0.5) continue;
       if (deepOnly && T.biome(x, z) !== BIOME.AARNI) continue;
@@ -179,7 +182,7 @@ export class HiisiManager {
   giveUp(h, d, roar) {
     Object.assign(h, { lost: 50 + Math.random() * 20, lostT: 0, stalk: false, noticed: false, tac: null, tired: 0, nerve: 0, spot: null, hunt: false, near: false, calmT: 9 });
     h.wanderA = Math.atan2(h.pos.x - this.px, h.pos.z - this.pz) + (Math.random() - 0.5) * 0.8;
-    this.spawnT = Math.max(this.spawnT, 40);          // uusi ei ilmesty heti tilalle
+    this.spawnT = Math.max(this.spawnT, this.syva ? 8 : 40);          // uusi ei ilmesty heti tilalle
     if (roar && d < 40) { h.busy = 1.9; h.roarT = 0.65; play(h, 'Roar', 0.25); }   // turhautunut karjaisu
   }
 
@@ -201,7 +204,7 @@ export class HiisiManager {
     const pace = 1 - 0.38 * Math.max(0, Math.min(1, (h.tired - 6) / 9));
     // enintään yksi hyökkää kerrallaan (isossa joukossa kaksi), muut kiertävät
     const busy = this.list.filter((o) => o !== h && !o.dead && !o.stalk && (o.atk || o.tac === 'charge')).length;
-    const full = busy >= (this.list.length > 4 ? 2 : 1);
+    const full = busy >= (this.list.length > (this.syva ? 2 : 4) ? 2 : 1);
     if (!h.tac || (h.tacT -= dt) <= 0) {
       const q = Math.random(), run = Math.hypot(player.vel.x, player.vel.z) > 2.5;
       this.pick(h, safe || full ? 'circle' : d > 9 ? (q < 0.45 && run ? 'flank' : q < 0.6 ? 'flank' : 'charge') : q < 0.5 ? 'charge' : q < 0.72 ? 'circle' : q < 0.88 ? 'feint' : 'flank');
@@ -218,7 +221,7 @@ export class HiisiManager {
       const vx = player.vel.x, vz = player.vel.z, t = Math.min(2, d / 5), gx = p.x + vx * t + dz * h.dir * Math.min(6, d * 0.45), gz = p.z + vz * t - dx * h.dir * Math.min(6, d * 0.45);
       const x = gx - h.pos.x, z = gz - h.pos.z, l = Math.hypot(x, z) || 1;
       if (l < 2 || d < 3.5) this.pick(h, full ? 'circle' : 'charge');
-      return { x: x / l, z: z / l, v: 3.8 * pace, mix: 1 };
+      return { x: x / l, z: z / l, v: (this.syva ? AARNI_YO.rynta : 3.8) * pace, mix: 1 };
     }
     if (h.tac === 'feint') {
       if (h.tacT > 1.5 && d > 3.4) return { x: dx, z: dz, v: 3.5 * pace };
@@ -226,7 +229,7 @@ export class HiisiManager {
       if (h.tacT > 1.1) return { x: 0, z: 0, v: 0 };
       return { x: -dx, z: -dz, v: 0.9, rev: true };
     }
-    return { x: dx, z: dz, v: 3.7 * pace };
+    return { x: dx, z: dz, v: (this.syva ? AARNI_YO.rynta : 3.7) * pace };
   }
 
   // Vaaniminen. nerve 0..1 = rohkeus: kasvaa ajan myötä, nopeammin kun pelaaja juoksee tai on haavoittunut ja hitaammin kun hän
@@ -236,16 +239,20 @@ export class HiisiManager {
     const p = player.pos, stop = { x: 0, z: 0, v: 0 };
     // pelaaja pääsi pois vaanijan luota: ei seuraa perässä
     if (d < 30) h.near = true;
-    h.lostT = h.near && d > Math.max(STALK_LOSE, this.valo) ? h.lostT + dt : 0;
+    h.lostT = h.near && d > Math.max(this.syva ? AARNI_YO.lose : STALK_LOSE, this.valo) ? h.lostT + dt : 0;
     if (h.lostT > 3) { this.giveUp(h, d, false); return stop; }
     const safe = fires.some((f) => Math.hypot(f.x - p.x, f.z - p.z) < 12);
     if ((h.lookT -= dt) <= 0) { h.lookT = 0.2; h.look = this.seen(h, d, game.camera) ? 1 : 0; }
     const hs = Math.hypot(player.vel.x, player.vel.z);
     if (inWoods && d < 45 && !safe && player.alive) {
-      h.nerve += dt / (isNight ? 35 : 55) * (hs > 4.5 ? 1.8 : player.sneak ? 0.5 : 1) * (player.hp < player.maxHp * 0.5 ? 1.5 : 1) * (h.look ? 0.4 : 1) * (this.valo ? 0.6 : 1);
+      h.nerve += dt / (this.syva ? AARNI_YO.nerve : isNight ? 35 : 55) * (hs > 4.5 ? 1.8 : player.sneak ? 0.5 : 1) * (player.hp < player.maxHp * 0.5 ? 1.5 : 1) * (h.look ? 0.4 : 1) * (this.valo ? 0.6 : 1);
     } else h.nerve = Math.max(0, h.nerve - dt / 30);
     // hyökkäys: rohkeus täynnä ja selkä käännettynä, tai pelaaja tulee liian lähelle
-    if (player.alive && !safe && ((h.nerve >= 1 && (!h.look || h.nerve > 1.25) && d < 24) || (d < 6.5 && h.flee <= 0))) { h.stalk = false; h.noticed = false; return stop; }
+    if (player.alive && !safe && ((h.nerve >= 1 && (!h.look || h.nerve > 1.25) && d < 24) || (d < 6.5 && h.flee <= 0))) {
+      h.stalk = false; h.noticed = false;
+      if (this.syva) for (const o of this.list) if (o !== h && !o.dead && o.stalk && Math.hypot(o.pos.x - p.x, o.pos.z - p.z) < 26) o.nerve += 0.35;   // muutkin rohkaistuvat
+      return stop;
+    }
     // rasahdus tai hengitys, kun hiisi liikkuu näkymättömissä
     if ((h.twigT -= dt) <= 0) {
       h.twigT = 4 + Math.random() * 7;
@@ -257,14 +264,16 @@ export class HiisiManager {
     } else if (!h.look) h.watchT = Math.max(0, h.watchT - dt);
     h.flee -= dt;
     const ring = (safe ? 24 : 27 - (this.valo ? 13 : 16) * Math.min(1, h.nerve)) + (h.flee > 0 ? 9 : 0);
-    if (!h.spot || (h.spotT -= dt) <= 0) { h.spot = this.hide(h, p, ring); h.spotT = h.flee > 0 ? 3.5 : 5 + Math.random() * 5; }
+    if (!h.spot || (h.spotT -= dt) <= 0) {   // kulkevaa pelaajaa ennakoidaan: piilo etsitään sieltä, missä hän on parin sekunnin päästä
+      const kulkee = this.syva && hs > 1.5, e = kulkee ? 2.5 : 0; h.spot = this.hide(h, { x: p.x + player.vel.x * e, z: p.z + player.vel.z * e }, ring); h.spotT = kulkee ? 1.5 + Math.random() : h.flee > 0 ? 3.5 : 5 + Math.random() * 5;
+    }
     const sx = h.spot.x - h.pos.x, sz = h.spot.z - h.pos.z, sd = Math.hypot(sx, sz);
     if (sd < 0.5) return stop;
     let x = sx / sd, z = sz / sd;
     // kiertää pelaajan, ei kulje tämän läpi
     if (d < ring * 0.75) { x += (h.pos.x - p.x) / d * 0.9; z += (h.pos.z - p.z) / d * 0.9; }
     const l = Math.hypot(x, z) || 1, k = Math.min(1, sd / 1.2);
-    return { x: x / l * k, z: z / l * k, v: h.flee > 0 ? 1.9 : !h.near && d > ring + 8 ? (this.valo > d ? 2.2 : 1) : WALK };
+    return { x: x / l * k, z: z / l * k, v: h.flee > 0 ? 1.9 : !h.near && d > ring + 8 ? (this.syva && !h.look ? AARNI_YO.vauhti : this.valo > d ? 2.2 : 1) : this.syva && !h.look && d > ring + 4 ? AARNI_YO.vauhti : WALK };
   }
 
   // Näkeekö pelaaja hiiden: keskellä kuvaa eikä puunrunko ole välissä
@@ -310,13 +319,13 @@ export class HiisiManager {
     this.px = player.pos.x; this.pz = player.pos.z;
     const T = this.world.terrain;
     // Aarnimetsän hämärässä hiidet liikkuvat myös päivällä (harvemmin)
-    const deepWoods = !isNight && game.biome === BIOME.AARNI;
+    const deepWoods = !isNight && game.biome === BIOME.AARNI, syva = this.syva = isNight && game.biome === BIOME.AARNI;
     if (isNight || deepWoods) {
       this.spawnT -= dt * (deepWoods ? 0.5 : 1);
-      const max = deepWoods ? 2 : Math.min(2 + game.sky.day, 8);
+      const max = deepWoods ? 2 : Math.min(3 + game.sky.day, syva ? AARNI_YO.enint : 8);
       if (this.spawnT <= 0) {
-        this.spawnT = 6 + Math.random() * 6;
-        if (this.alive() < max) this.spawn(player.pos.x, player.pos.z, fires, deepWoods, game.camera);
+        this.spawnT = (syva ? 3 : 6) + Math.random() * (syva ? 4 : 6);
+        if (this.alive() < max && this.list.length < 10) this.spawn(player.pos.x, player.pos.z, fires, deepWoods, game.camera, player.vel);
       }
     } else {
       this.spawnT = 3;
@@ -397,7 +406,7 @@ export class HiisiManager {
       } else {
         h.wanderA += (Math.random() - 0.5) * dt * 2;
         mx = Math.sin(h.wanderA); mz = Math.cos(h.wanderA); h.noticed = false;
-        if (h.hunt && player.alive) { mx = mx * 0.7 + dx / d; mz = mz * 0.7 + dz / d; top = d > 26 ? 1.7 : 0.9; }   // uusi hiisi hakeutuu pelaajaa kohti
+        if (h.hunt && player.alive) { mx = mx * 0.7 + dx / d; mz = mz * 0.7 + dz / d; top = d > 26 ? 2.6 : 1.4; }   // uusi hiisi hakeutuu pelaajaa kohti
         if (player.alive && d < this.valo) {   // näkee tulen: pysähtyy, kääntyy katsomaan ja lähtee sitten sitä kohti
           h.valoT = (h.valoT || 0) + dt; mx = dx / d; mz = dz / d; top = h.valoT < 1.8 ? 0.05 : 2.4;
         } else h.valoT = 0;

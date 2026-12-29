@@ -1051,3 +1051,6 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
 629. "publish" = julkaistaan 0.127.0 (uhkaava yö, silmät, yön äänet, poron katoaminen, lampikorjaus) ja vaihdetaan etusivun pelauslinkki
 630. "olisko niin et vaa kilvellä voi parryttaa ja ei millää aseella tai työkalulla koska se on kierää"
 631. "pitäskö peliin tehä sellane vai onks jo että vaikka toki vihut ei tykkää valosta ni kuitenki jos sytytät soihdun yhätkkii keskellä yötä palamaa ni ne vihuthan heti näköö sut paljon kauemoaa"
+632. "miks en yöllä kuule niitä rapinoita vai tuleeks ne liianki hiljaa & vaikuttakohan ku mulla soi nyt tää aarnimetsän biisi"
+633. "pitäs kato olla sellasia pelottavia, yhtäkkisiä rasahuksia ja ääniä että luuloo et joku yllättää"
+634. "miks yöllä hiisiä ja vihuja on nii vähä? aarnimetsässäkin yöllä aattelis et olis oikee hankala ni ei oikeestaan mitöö"

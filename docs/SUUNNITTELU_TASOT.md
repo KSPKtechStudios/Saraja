@@ -272,6 +272,7 @@ Kuu on kalevalainen tulkinta: kultainen tai hopeinen, "kumottava" elävä kiekko
 - **Käyttäjän idea:** aarnimetsä ei ole rauhallinen alkubiomi, vaan pelottava ja vaarallinen.
 - **Vaaniminen** (`stalk`, src/hiisi.js): aarnimetsässä hiisi piileskelee puiden takana ja lähestyy, kun pelaaja ei katso. Katsottaessa se jähmettyy tuijottamaan ja vetäytyy noin kolmen sekunnin päästä. Vaanijalla ei ole nimikylttiä.
 - **Rohkeus** kasvaa päivällä noin 55 sekunnissa ja yöllä 35 sekunnissa. Juokseminen ja haavoittuminen nopeuttavat, hiipiminen ja katsominen hidastavat. Hiisi hyökkää rohkeuden täytyttyä mieluiten selän takaa, tai heti alle 6,5 metrin päässä.
+- **[PÄÄTETTY] Aarnimetsän yö on hankala (ohje 634):** hiisiä on 4–7, rohkeus kasvaa 17 sekunnissa, vaanija ennakoi kulkijan reitin ja pysyy kävelevän perässä, ja kaksi saa hyökätä yhtä aikaa. Juoksemalla (6,2 m/s) pääsee karkuun (ryntäys 4,5 m/s). Luvut: `AARNI_YO`.
 - **Turva:** nuotion äärellä hiisi pysyy loitolla. Päivällä vaaniva hiisi ei astu metsän reunan yli. Karannut pelaaja pääsee rauhaan, ja hiisi alkaa vaania alusta.
 - **Tunnelma:** oksien rasahduksia ja hengitystä, metsä hiljenee vaanijan lähestyessä, ja metsän sydämessä on hämärämpää.
 - **Jahdin taktiikat** (`tactic`): rynnäkkö, kiertely, pakoreitin katkaisu sivulta, harhautus ja perääntyminen iskun jälkeen. Useasta hiidestä vain yksi hyökkää kerrallaan (yli neljän joukossa kaksi), muut kiertävät.

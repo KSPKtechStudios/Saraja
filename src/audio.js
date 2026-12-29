@@ -166,7 +166,7 @@ export class Sfx {
   }
   taustaTaso() {
     if (!this.tauEl) return; const k = (v, n) => Math.pow(v / n, 1.7), pois = !A.aanet || (A.tausta && this.taustalla);
-    this.tauEl.volume = pois ? 0 : Math.min(1, 0.5 * k(A.paa, 100) * k(A.musiikki, 70) * MENU_VOL.tausta * (this.tauW || 0));
+    this.tauEl.volume = pois ? 0 : Math.min(1, 0.5 * k(A.paa, 100) * k(A.musiikki, 70) * MENU_VOL.tausta * (this.tauW || 0) * (this.hilj ?? 1));
   }
   ramp(gain, v, sec) {
     const t = this.ctx.currentTime, g = gain.gain;
@@ -420,9 +420,17 @@ export class Sfx {
   }
   // varusteen vaihdon naksahdus ja vaanijan matala hengitys
   twig(v) { this.noise(0.05, 2300, 1.6, 0.5 * v); this.noise(0.09, 900, 1.2, 0.4 * v, 'bandpass', 0.03); if (Math.random() < 0.5) this.noise(0.05, 1700, 1.5, 0.3 * v, 'bandpass', 0.16); this.noise(0.4, 500, 0.6, 0.1 * v, 'lowpass', 0.05); }
-  // Pimeän metsän rasahdus ja lehtien kahina: huippu omien askelten tasolla, ei säikäytä voimakkuudella (ohje 627)
-  rasahdus(v) { this.pala('rasahdusB', 0, 0.8, 7, 0.15 * v, 'rasahdus'); }
-  kahina(v) { this.pala('kahinaB', 0, 2.2, 2, 0.13 * v, 'kahina'); }
+  // Pimeän metsän rasahdus ja lehtien kahina. Mitattu aarnimetsän musiikkia vasten: napsahduksen kärki nousee sen yli, muuten jäädään alle (ohjeet 627 ja 632)
+  rasahdus(v) { this.pala('rasahdusB', 0, 0.8, 7, 0.5 * v, 'rasahdus'); }
+  kahina(v) { this.pala('kahinaB', 0, 2.2, 2, 0.36 * v, 'kahina'); }
+  // Säikäytykset (rasahdukset.js): paksu oksa katkeaa, ja nopeat askeleet pensaikossa
+  katkeaa(v) { this.pala('rasahdusB', 0, 0.8, 7, 1.0 * v, 'rasahdus', 0.72); this.pala('rasahdusB', 0, 0.8, 7, 0.7 * v, 'rasahdus', 0.9, 0.8, 0.06); this.pala('rasahdusB', 0, 0.8, 7, 0.45 * v, 'rasahdus', 1.05, 0.8, 0.15); this.noise(0.16, 190, 0.8, 0.5 * v, 'lowpass'); }
+  ryntays(v) { this.pala('kahinaB', 0.5, 2.2, 2, 1.15 * v, 'kahina', 1.25, 0.26); this.noise(0.1, 150, 0.8, 0.55 * v, 'lowpass'); }
+  // Musiikki ja tuuli painuvat hetkeksi lähes kuulumattomiin ja palaavat hitaasti
+  hiljenna(sek) {
+    this.hiljT = performance.now(); this.hiljS = sek * 1000; if (this.hiljI) return;
+    this.hiljI = setInterval(() => { const t = performance.now() - this.hiljT, u = t < this.hiljS ? Math.max(0.12, (this.hilj ?? 1) - 0.05) : (this.hilj ?? 1) + 0.012; this.hilj = Math.min(1, u); this.taustaTaso(); if (this.hilj >= 1) { clearInterval(this.hiljI); this.hiljI = 0; } }, 50);
+  }
   breath(v) { this.noise(0.9, 420, 1.6, 0.22 * v); this.noise(1.2, 300, 1.4, 0.2 * v, 'bandpass', 1.0); this.tone(54, 1.0, 'sawtooth', 0.035 * v, 46, 1.0); }
   // hiiden rauhallinen murina: kuusi versiota, sama ei soi kahdesti peräkkäin. v = läheisyys 0..1 (kaukaa tummempi), koko = hiiden koko.
   // Palauttaa funktion, joka vaimentaa murinan (hiisi huomasi pelaajan tai kuoli).
@@ -490,11 +498,12 @@ export class Sfx {
     s.connect(f); f.connect(g); g.connect(this.out); s.start(c.currentTime, i * 1.8, 1.78);
   }
   rapina(v) { this.pala('rapinatB', 0, 0.75, 3, 0.2 * v, 'rapina'); }
-  pala(k, a, jako, n, v, nimi) {
+  pala(k, a, jako, n, v, nimi, r = 1, kesto = jako, viive = 0) {
     if (!this.ctx || !this[k]) return;
     const M = this.palaI || (this.palaI = {}), i = M[nimi] = ((M[nimi] ?? (Math.random() * n) | 0) + 1 + ((Math.random() * (n - 1)) | 0)) % n, s = this.ctx.createBufferSource(), g = this.ctx.createGain();
-    s.buffer = this[k]; s.playbackRate.value = 0.91 + Math.random() * 0.18; g.gain.value = v * (0.8 + Math.random() * 0.35);
-    s.connect(g); g.connect(this.out); s.start(this.ctx.currentTime, a + i * jako, jako - 0.01);
+    s.buffer = this[k]; s.playbackRate.value = r * (0.91 + Math.random() * 0.18); g.gain.value = v * (0.8 + Math.random() * 0.35);
+    if (kesto < jako) { const t = this.ctx.currentTime + viive, l = kesto / s.playbackRate.value, h = g.gain.value; g.gain.setValueAtTime(0.001, t); g.gain.linearRampToValueAtTime(h, t + 0.02); g.gain.setValueAtTime(h, t + l * 0.5); g.gain.linearRampToValueAtTime(0.001, t + l); }
+    s.connect(g); g.connect(this.out); s.start(this.ctx.currentTime + viive, a + i * jako, kesto - 0.01);
   }
   // Risu tai kivi maasta: kaksi ääntä vuorotellen, korkeus ja voimakkuus vaihtelevat, joten peräkkäiset eivät kuulosta samalta
   poimi(k) {   // k = 'risu' tai 'murikka'
