@@ -681,3 +681,11 @@ Nukkuessa on 7 sekuntia pimeää, jonka aikana nurkassa pyörii hannunvaakuna. S
 **Loppu:** Sampo särkyy mereen, ja muruset ajautuvat Sarajan rantoihin. Saari elpyy, peli jatkuu.
 **Valinnaiset:** Otso (kunnioitettava karhu, ei pahis), Surma (Tuonelan hurtta), Ukon koetus ilman pomoa.
 **Auki:** Hiiden hirvi vai Näkki ensin, tammi toisena vai kolmantena, auringon katoaminen, kuka pelaaja on (ehdotus: runon mereltä noussut pikku mies).
+
+### Tarkennukset (ohje 639)
+- **[PÄÄTETTY] Saraja on tavallista maailmaa,** sen pohjoinen laita. Ei rinnakkaismaailma, tuonpuoleinen eikä jumalien lähettämä sankari (liian lähellä Valheimia). Pohjoisessa on meri ja sen takana Pohjola. Pelaaja herää Sarajassa, eikä siellä ole ennen häntä ollut ketään.
+- **[PÄÄTETTY] Pitkä yö:** kun toiseksi viimeinen pomo on voitettu, Louhi vie auringon ja kuun. Oma välianimaatio. Yö jatkuu, kunnes Louhi on voitettu. Hiisiä tulee paljon enemmän ja paine kasvaa, joten pelaajan on lähdettävä.
+- [EHDOTUS] Pelaajan tausta: kotona etelässä kesät loppuivat ja vilja paleltui. Hän lähti veneellä pohjoiseen etsimään syytä, Iku-Turso upotti veneen, ja hän ajautui Sarajan rantaan muistamatta kaikkea. Kerrotaan hylyn paloilla ja unilla, ei tekstillä.
+- [EHDOTUS] Iku-Turso taistellaan Sarajan rannikolla ennen pitkää yötä, jolloin se on toiseksi viimeinen pomo. Sen kaatuminen avaa meren ja herättää Louhen huomion.
+- [EHDOTUS] Pitkän yön eteneminen: 1) hiidet tulevat niitylle asti, 2) ne hakeutuvat nuotioille ja rakennuksille, 3) laumat, pakkanen ja ensimmäinen lumi pohjoisrannalla. Paineella on katto, ja herätetyt seidat ovat turvapaikkoja, jottei tallennus jää umpikujaan. Valona revontulet ja tähdet, ei pelkkä musta. Marjat eivät kasva. Louhen jälkeen aurinko nousee.
+- [AUKI] Kalliomaalaukset: kuka ne teki, jos Sarajassa ei ole ollut ihmisiä? Ehdotus: haltijat tai maahiset.
