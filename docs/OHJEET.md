@@ -1045,3 +1045,4 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
 623. "tummaa suvaa yöhö?" (= tummaa usvaa yöhön)
 624. (kuva vihreästä läntistä lammen päällä) "mikähä tää on"
 625. "katso toi sit ettei mustavalkoefektiä tule liikaa..."
+626. "1. Susilla ja hiisillä ainakin hohtaa pimeässä silmät ja luonnon äänet hiljenee yöksi minimiin, vaan tuuli kuuluu ja susien ulvonnat silloin tällöin ja joskus todella harvoin voi yölläkin kuulua pari korpin satunnaista huutoa. Lähetän pian pelottavia rasahduksia taakse"

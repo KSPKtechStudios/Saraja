@@ -4,6 +4,7 @@
 // Malli ja animaatiot: assets/models/hiisi_kauhu.glb (käyttäjän oma). Hiisi karjaisee huomatessaan pelaajan, juoksee kohti ja
 // lyö kynsillä tai molemmin käsin maahan. Vahinko tulee vasta, kun kynnet osuvat, joten iskun ehtii väistää tai torjua.
 import * as THREE from 'three';
+import { etsiSilmat } from './silmat.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import * as SkeletonUtils from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { floatDamage, osuma } from './plates.js';
@@ -40,7 +41,7 @@ export async function loadHiisiModel() {
   for (const t of [src.map, src.emissiveMap]) if (t) { t.magFilter = THREE.NearestFilter; t.minFilter = THREE.NearestMipmapLinearFilter; t.needsUpdate = true; }
   const clips = Object.fromEntries(g.animations.map((a) => [a.name, a]));
   Object.assign(clips, bakeHiisiGaits(g.scene, clips.Idle));   // omat askellukset mallin kävelyn ja juoksun tilalle
-  model = { scene: g.scene, clips, mat: new THREE.MeshLambertMaterial({ map: src.map, emissiveMap: src.emissiveMap, emissive: 0xffc25a, emissiveIntensity: EYE }) };
+  model = { scene: g.scene, clips, mat: new THREE.MeshLambertMaterial({ map: src.map, emissiveMap: src.emissiveMap, emissive: 0xffc25a, emissiveIntensity: EYE }), silmat: etsiSilmat(g.scene, src.emissiveMap) };
 }
 
 export function makeHiisi() {
@@ -58,7 +59,7 @@ export function makeHiisi() {
   }
   act.Idle.play(); act.Idle.time = Math.random() * 2;
   const look = ['neck', 'head'].map((n) => root.getObjectByName(n)).filter(Boolean).map((b) => ({ b, q: b.quaternion.clone(), on: false }));
-  return { group, root, mixer, act, cur: 'Idle', skin, lookB: look, lookYaw: 0 };
+  return { group, root, mixer, act, cur: 'Idle', skin, lookB: look, lookYaw: 0, silmat: model.silmat };
 }
 // Pää kääntyy pelaajaa kohti, vaikka keho kulkee muualle (yaw = suunta kehon suhteen). Edellisen kuvan kierto puretaan ennen
 // animaatiota, koska mikseri ei kirjoita luuta, jonka arvo ei muutu.

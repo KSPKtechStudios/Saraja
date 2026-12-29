@@ -5,6 +5,7 @@
 // Aloitusniitty on samanlainen niitty kuin muutkin (ohje 302). Susi ei toistaiseksi pudota mitään: se on yön pelote ja kiusa (ohje 300).
 // Laumassa on yleensä 2-4 sutta. Yöllä ne ulvovat silloin tällöin, täysikuun aikaan noin kaksi kertaa useammin (ohje 301).
 import * as THREE from 'three';
+import { etsiSilmat } from './silmat.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import * as SkeletonUtils from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { floatDamage } from './plates.js';
@@ -43,7 +44,7 @@ export async function loadWolfModel() {
   const glow = new THREE.CanvasTexture(c); glow.flipY = map.flipY; glow.colorSpace = map.colorSpace; glow.magFilter = glow.minFilter = THREE.NearestFilter; glow.generateMipmaps = false;
   const clips = Object.fromEntries(g.animations.map((a) => [a.name, a]));
   Object.assign(clips, bakeWolf(g.scene, clips.Idle));
-  model = { scene: g.scene, clips, mat: new THREE.MeshLambertMaterial({ map, vertexColors: true, side: THREE.DoubleSide, emissiveMap: glow, emissive: 0xffd070, emissiveIntensity: 0 }) };
+  model = { scene: g.scene, clips, mat: new THREE.MeshLambertMaterial({ map, vertexColors: true, side: THREE.DoubleSide, emissiveMap: glow, emissive: 0xffd070, emissiveIntensity: 0 }), silmat: etsiSilmat(g.scene, glow) };
 }
 
 export function makeWolf() {
@@ -54,7 +55,7 @@ export function makeWolf() {
   for (const n in model.clips) { const a = act[n] = mixer.clipAction(model.clips[n]); if (!LOOP[n]) { a.setLoop(THREE.LoopOnce); a.clampWhenFinished = true; } }
   act.Idle.play(); act.Idle.time = Math.random() * 3;
   const bone = (n) => { const b = root.getObjectByName(n); return { b, q: b.quaternion.clone(), on: false }; };
-  return { group, root, mixer, act, cur: 'Idle', skin, neck: bone('Neck'), head: bone('Head'), jaw: bone('Jaw'), lookYaw: 0, low: 0 };
+  return { group, root, mixer, act, cur: 'Idle', skin, neck: bone('Neck'), head: bone('Head'), jaw: bone('Jaw'), lookYaw: 0, low: 0, silmat: model.silmat };
 }
 
 export class WolfManager {
@@ -353,7 +354,7 @@ export class WolfManager {
       if (d < 45) pressGrass(w.pos.x, w.pos.z, 0.85, dt, Math.sin(w.facing) * Math.min(1, v), Math.cos(w.facing) * Math.min(1, v));
       if (v > 1.4 && (w.scT = (w.scT || 0) - dt) <= 0) { w.scT = 1.2; game.hares.scare(w.pos.x, w.pos.z, 13); game.animals.scare(w.pos.x, w.pos.z, 13); game.wild.scare(w.pos.x, w.pos.z); }   // muut eläimet pelkäävät sutta
       if (w.flash > 0) { w.flash -= dt; w.skin.color.setRGB(2.2, 0.8, 0.7); } else w.skin.color.setScalar(charK(w));
-      w.skin.emissiveIntensity = game.sky.night * 1.6;
+      w.skin.emissiveIntensity = game.sky.night * 3;
     }
   }
 

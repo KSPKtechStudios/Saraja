@@ -5,6 +5,8 @@ Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytä
 ## [Julkaisematon]
 ### Muutettu
 - **Yö on uhkaavampi.** Tumma usva nielee metsän muutaman kymmenen metrin päästä, ja puista erottuu vain ääriviiva taivasta vasten. Värit säilyvät.
+- **Susien ja hiisien silmät** kiiluvat pimeässä kauas. Ne näkyvät vain, kun peto katsoo sinuun päin.
+- **Yöllä on hiljaista:** kuuluu tuuli, silloin tällöin susien ulvonta kaukaa ja hyvin harvoin korppi.
 - **Valkoinen poro** hajoaa kadotessaan usvaksi, joka jää hetkeksi leijumaan ruohon ylle.
 ### Korjattu
 - Lampien päälle ei enää ilmesty vihreää maata.
