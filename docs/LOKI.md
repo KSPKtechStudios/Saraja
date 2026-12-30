@@ -5,6 +5,7 @@ Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi
 ## Torjunta kilpi ylhäältä (julkaisematta, ohje 651)
 - Suojan piti olla alhaalla 0,7 s ennen kuin uusi nosto kelpasi torjunnaksi, mutta hiiden isku osuu noin 0,7 s alkamisestaan. Kilpi ylhäällä odottava ei siis ehtinyt torjua. Nyt edellisestä nostosta on oltava 0,9 s (`PARRY_VALI`).
 - Näpyttelijälle ikkuna on auki 0-1 % ajasta. Kahden käden aseella kilpi on selässä, joten torjunta vaatii yhden käden aseen.
+- Torjuntaikkuna: puukilpi 0,22 -> 0,27 s, sarvikilpi 0,18 -> 0,24 s (ohje 652). Sarvikilpi torjui jo ennen tätä kummassakin kädessä, mutta ikkuna oli liian tiukka.
 
 ## Rikkinäinen tallennus (v0.128.2, ohjeet 645 ja 646)
 - Virhe `Cannot read properties of null (reading 'isVector3')`: tallennuksessa `pos` oli `[null, null, null]`, ja `renderPreview` kutsui esilämmityksessä `cam.lookAt(null, ...)`. JSON tallentaa NaN-luvun nullina, joten paikka oli mennyt pelissä rikki ennen tallennusta.

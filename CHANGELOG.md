@@ -6,6 +6,7 @@ Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytä
 
 ### Korjattu
 - Ajoitettu torjunta onnistuu, vaikka kilpi olisi ollut jo ylhäällä: sen voi laskea ja nostaa heti uudestaan iskun osuessa.
+- Torjunnan ajoitus on hieman väljempi molemmilla kilvillä, sarvikilvellä eniten.
 
 ## [0.128.2] — 2026-12-30
 
