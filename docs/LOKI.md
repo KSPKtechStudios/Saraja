@@ -9,6 +9,11 @@ Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi
 
 - Kehittäjätyökalujen säähän (ohje 647) lisättiin 0.128.0:ssa neljä säätä ilman kuvaketta, ja `KUVAT[n].forEach` kaatoi koko sivun (`Cannot read properties of undefined (reading 'forEach')`). Kuvakkeet piirrettiin, ja puuttuva kuva jää jatkossa tyhjäksi.
 
+## Leijuva lintu ja synkempi myrsky-yö (julkaisematta, ohjeet 648 ja 649)
+- Lintu istui mallin ylimmässä kulmassa, joka on lehtikuvan läpinäkyvä reuna, ja kaukana piirretään noin 0,7 m matalampi malli. `latva()` (wildbirds.js) etsii ylimmän näkyvän kohdan lehtikuvan läpinäkyvyydestä erikseen kummallekin mallille.
+- `sky.myrskyYo` (0..1) = myrskyn synkkyys x yö. Se tummentaa usvaa, heikentää salaman hajavaloa (puut jäävät siluetiksi) ja kalventaa vihreää (post.js). Tuuli, rasahdukset ja säikäytykset voimistuvat samasta arvosta.
+- `src/vilahdus.js`: hiisi näkyy vain salaman ajan 21, 14 ja 9 metrissä. Pelkkä näky, ei hyökkää. Ei näy tulen vieressä, katon alla eikä taistelussa. Väli 70-170 s.
+
 ## Hakkuun muljahdus (v0.128.1, ohjeet 637 ja 644)
 - Mitattu kuva kuvalta 60 kuvaa/s. Syyt: (1) vasemman olan yli lyödessä (`swingMir`) kädet vaihtoivat paikkaa varressa toistensa läpi, (2) kyynärpää haettiin joka kuvassa uudelleen, ja vasen kyynärvarsi hyppäsi osumassa 34° yhdessä kuvassa, (3) terän suunta vaihtui iskun alussa kerralla, jolloin molemmat kädet pyörähtivät 34°.
 - Korjaus: ote on sama kummaltakin olalta (ohjeen 204 vaihtelu säilyy), terä kääntyy vähitellen (`pose`, `k`), ja kyynärpään suunta sekä nyrkin kierto tulevat valmiista avaimista: `RADAT` (`src/axe.js`, `src/kaksin.js`) ja `RATA` (`src/louhinta.js`). `placeArm(…, rata = true)` ohittaa haun, ja `guardArms` ottaa radan kentästä `G.rata`.

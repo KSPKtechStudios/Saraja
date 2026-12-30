@@ -509,7 +509,7 @@ const LIIKE_FS = `
   }`;
 
 const GRADE_FS = `
-  uniform sampler2D tDiffuse; uniform sampler2D tDepth; uniform float night; uniform float forest; uniform float lehto; uniform float time; uniform float grain; uniform float ca; uniform float ilme;
+  uniform sampler2D tDiffuse; uniform sampler2D tDepth; uniform float night; uniform float forest; uniform float lehto; uniform float time; uniform float grain; uniform float ca; uniform float ilme; uniform float myrskyYo;
   varying vec2 vUv;
   void main(){
     vec2 dc = vUv - 0.5;
@@ -525,6 +525,8 @@ const GRADE_FS = `
     c = mix(c, vec3(l) * vec3(0.78, 0.9, 1.22) * 0.85, sc * 0.22);
     // kuunvalossa kirkas vihreä viilenee hieman, mutta ei harmaannu (ohjeet 352 ja 625)
     c = mix(c, vec3(l) * vec3(0.62, 1.08, 1.0), 0.32 * night * smoothstep(0.1, 0.5, (c.g - max(c.r, c.b)) / max(c.g, 1e-4)));
+    // myrsky-yö: nurmi ja lehdet kalpenevat ja viilenevät, tulen ja veren värit säilyvät (ohje 649)
+    c = mix(c, vec3(l) * vec3(0.72, 0.9, 1.0), 0.62 * myrskyYo * smoothstep(0.05, 0.4, (c.g - max(c.r, c.b)) / max(c.g, 1e-4)));
     // Kuvan ilme: kontrasti kirkkauden mukaan (sävy ei muutu), haaleat värit vahvistuvat enemmän kuin jo kylläiset, varjot viileinä ja valot lämpiminä
     if (ilme > 0.0) {
       float v = ilme > 1.5 ? 2.8 : ilme, pv = 1.0 - night * 0.85, y = max(dot(c, vec3(0.2126, 0.7152, 0.0722)), 1e-4);
@@ -599,7 +601,7 @@ export class Post {
     this.composer = new EffectComposer(renderer);
     this.composer.addPass(new FramePass(this));
     this.bloom = new UnrealBloomPass(new THREE.Vector2(W, H), 0.07, 0.35, 1.8);
-    this.grade = new ShaderPass({ uniforms: { tDiffuse: { value: null }, night: { value: 0 }, forest: { value: 0 }, lehto: { value: 0 }, time: { value: 0 }, grain: { value: 1 }, ca: { value: 1 }, tDepth: { value: null }, ilme: { value: 1 } }, vertexShader: VS, fragmentShader: GRADE_FS });
+    this.grade = new ShaderPass({ uniforms: { tDiffuse: { value: null }, night: { value: 0 }, forest: { value: 0 }, lehto: { value: 0 }, time: { value: 0 }, grain: { value: 1 }, ca: { value: 1 }, tDepth: { value: null }, ilme: { value: 1 }, myrskyYo: { value: 0 } }, vertexShader: VS, fragmentShader: GRADE_FS });
     this.grade.uniforms.tDepth.value = depth;   // ei kloonattuna
     this.smaa = new SMAAPass(W, H);
     this.composer.addPass(this.bloom);
@@ -786,7 +788,7 @@ export class Post {
     this.dofMat.uniforms.focus.value = this.focus;
     this.dofMat.uniforms.maxR.value = 2.5 * this.renderer.getPixelRatio() * (1 - (this.skyLook || 0));   // taivaalle katsottaessa terävä
     const gr = this.grade.uniforms;
-    gr.ilme.value = TYYLI.uIlme.value; gr.night.value = sky.night; gr.forest.value = sky.forest; gr.lehto.value = sky.lehto || 0; gr.time.value = sky.elapsed % 100;
+    gr.ilme.value = TYYLI.uIlme.value; gr.night.value = sky.night; gr.forest.value = sky.forest; gr.lehto.value = sky.lehto || 0; gr.time.value = sky.elapsed % 100; gr.myrskyYo.value = sky.myrskyYo || 0;
     gr.grain.value = this.gfx.grain ? 1 : 0; gr.ca.value = this.gfx.grain ? 1 : 0;
 
     this.renderer.setRenderTarget(this.rtScene);

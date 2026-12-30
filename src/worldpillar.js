@@ -77,7 +77,7 @@ vec3 myrsky(vec3 col, vec3 d){
   vec3 m = mix(tumma, vaalea, k * k * (0.55 + 0.45 * smoothstep(0.75, 0.1, d.y)));
   m = mix(m, hor * mix(0.8, 1.0, night), 0.5 * exp(-max(d.y, 0.0) * 13.0));   // taivaanrannassa valoisampi rako
   col = mix(col, m, min(1.0, synk * 1.5) * mix(0.5, 0.97, up));
-  float s = max(dot(d, salama.xyz), 0.0);
+  float s = max(dot(d, salama.xyz), 0.0); k = mix(k, k * k * 1.15, night);   // yöllä pilvien aukot jäävät välähdyksessä mustiksi
   col += vec3(0.62, 0.7, 1.0) * salama.w * (0.05 + 0.22 * pow(s, 3.0) + 0.85 * pow(s, 26.0)) * (0.12 + 1.5 * k * k) * mix(0.35, 1.0, up);
   return col;
 }

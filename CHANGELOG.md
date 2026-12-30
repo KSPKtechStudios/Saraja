@@ -4,7 +4,12 @@ Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytä
 
 ## [Julkaisematon]
 
+### Muutettu
+- Ukkosmyrsky yöllä on synkempi: nurmi kalpenee, kaukaisuus katoaa pimeään ja salama jättää puut tummiksi siluiteiksi. Tuuli ujeltaa kovempaa, ja rasahduksia kuuluu useammin, myös niityllä.
+- Myrsky-yönä salama voi paljastaa sarvipäisen hahmon, joka seisoo paikallaan. Seuraavassa salamassa se on lähempänä.
+
 ### Korjattu
+- Linnut eivät enää leiju puun latvan yläpuolella.
 - Peliin pääsee taas, vaikka pelaajan paikka olisi kadonnut tallennuksesta. Rakennukset ja tavarat säilyvät, ja peli jatkuu laverin tai nuotion vierestä.
 - Pelaajan paikka ei voi enää rikkoutua tallennukseen.
 - Kehittäjätyökalujen sivu Aika ja sää aukeaa taas, ja ukkosen, rankkasateen, tihkun ja nousevan myrskyn saa päälle. Niillä on omat kuvakkeet.

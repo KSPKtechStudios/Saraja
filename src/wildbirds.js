@@ -93,16 +93,43 @@ function play(b, name, fade = 0.15, speed = 1) {
 
 // Istumapaikat puun mallista: rungon ja oksien ylöspäin olevat pinnat, joiden ympärillä on vähän lehtiä. Lasketaan kerran mallia kohti.
 const perchCache = new Map();
-export function perches(geo) {
+// Lehtikuvan näkyvät kohdat latvassa: mallin ylin kulma on usein lehtikuvan läpinäkyvä reuna, ja lintu jäi leijumaan (ohje 648).
+const alfat = new Map();
+function alfa(m) {
+  if (!m?.map?.image) return null; let a = alfat.get(m.map); if (a) return a;
+  const i = m.map.image, w = i.width, h = i.height; let d = i.data;
+  if (!d) { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(i, 0, 0); d = x.getImageData(0, 0, w, h).data; }
+  alfat.set(m.map, a = { d, w, h, k: m.map.flipY }); return a;
+}
+const latvat = new Map();
+export function latva(geo, mats) {   // ylin kohta, jossa on oikeasti lehti tai oksa
+  let t = latvat.get(geo); if (t) return t;
+  const P = geo.attributes.position, U = geo.attributes.uv, I = geo.index; if (!geo.boundingBox) geo.computeBoundingBox();
+  const raja = geo.boundingBox.max.y - 1.6; t = { x: 0, y: 0, z: 0 };
+  for (const q of geo.groups.length ? geo.groups : [{ start: 0, count: (I || P).count, materialIndex: 0 }]) {
+    const T = q.materialIndex ? alfa(mats?.[q.materialIndex]) : null;
+    for (let k = q.start; k < q.start + q.count; k += 3) {
+      const v = [0, 1, 2].map((j) => (I ? I.getX(k + j) : k + j)); if (Math.max(P.getY(v[0]), P.getY(v[1]), P.getY(v[2])) < Math.max(raja, t.y)) continue;
+      const N = T ? 12 : 1;
+      for (let a = 0; a <= N; a++) for (let b = 0; b <= N - a; b++) {
+        const s = [a / N, b / N, 1 - (a + b) / N], F = (A, f) => s[0] * A[f](v[0]) + s[1] * A[f](v[1]) + s[2] * A[f](v[2]), y = F(P, 'getY'); if (y <= t.y) continue;
+        if (T) { let u = F(U, 'getX'), w = F(U, 'getY'); u -= Math.floor(u); w -= Math.floor(w); if (T.k) w = 1 - w; if (T.d[(Math.min(T.h - 1, (w * T.h) | 0) * T.w + Math.min(T.w - 1, (u * T.w) | 0)) * 4 + 3] < 128) continue; }
+        t = { x: F(P, 'getX'), y, z: F(P, 'getZ') };
+      }
+    }
+  }
+  t.y -= 0.12; latvat.set(geo, t); return t;
+}
+export function perches(geo, mats = null) {
   let out = perchCache.get(geo);
   if (out) return out;
   out = []; perchCache.set(geo, out);
   const P = geo.attributes.position, I = geo.index, gr = geo.groups.length ? geo.groups : [{ start: 0, count: (I || P).count, materialIndex: 0 }];
   const at = (k) => (I ? I.getX(k) : k), a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), n = new THREE.Vector3(), leaf = [], cand = [];
-  let top = 0; const tip = new THREE.Vector3();
+  let top = 0;
   for (const q of gr) for (let k = q.start; k < q.start + q.count; k += 3) {
     a.fromBufferAttribute(P, at(k)); b.fromBufferAttribute(P, at(k + 1)); c.fromBufferAttribute(P, at(k + 2));
-    for (const v of [a, b, c]) if (v.y > top) { top = v.y; tip.copy(v); }
+    for (const v of [a, b, c]) if (v.y > top) top = v.y;
     if (q.materialIndex) { leaf.push((a.x + b.x + c.x) / 3, (a.y + b.y + c.y) / 3, (a.z + b.z + c.z) / 3); continue; }
     n.copy(b).sub(a).cross(c.sub(a)); c.add(a); const l = n.length() || 1;
     const x = (a.x + b.x + c.x) / 3, y = (a.y + b.y + c.y) / 3, z = (a.z + b.z + c.z) / 3, r = Math.hypot(x, z);
@@ -122,7 +149,7 @@ export function perches(geo) {
   // avoimimmat oksat ja latvan huippu: linnun pitää näkyä
   out = out.filter((q) => q.m < 4).slice(0, 10);                          // tuuheassa latvuksessa vain huippu kelpaa
   const tips = Math.max(1, Math.round(out.length * 0.35));   // huipun osuus istumapaikoista
-  if (top > 3) for (let k = 0; k < tips; k++) out.push({ x: tip.x, y: top - 0.1, z: tip.z, tip: true, m: 0 });
+  if (top > 3) { const h = latva(geo, mats); for (let k = 0; k < tips; k++) out.push({ x: h.x, y: h.y, z: h.z, tip: true, m: 0 }); }
   perchCache.set(geo, out);
   return out;
 }
@@ -144,7 +171,7 @@ export class WildBirds {
       if (it.type === 'kanto') { if (!it.cyl) continue; p.fix = [it.x, it.cyl.top, it.z]; }
       else if (it.s) p.fix = [it.x, it.y - 0.15 + it.sy, it.z];
       else if (it.log) { const L = it.log, k = rnd(0.15, 0.85); p.fix = [L.ax + (L.bx - L.ax) * k, L.ay + (L.by - L.ay) * k + L.rad * (1 - k * L.taper), L.az + (L.bz - L.az) * k]; } else {
-        const L = perches(it.mesh.userData.hi || it.mesh.geometry); if (!L.length) continue;
+        const L = perches(it.mesh.userData.hi || it.mesh.geometry, it.mesh.material); if (!L.length) continue;
         p.local = L[(Math.random() * L.length) | 0];
       }
       this.perchPos(p, p);
@@ -160,7 +187,8 @@ export class WildBirds {
   perchPos(p, out) {
     if (p.fix) { out.x = p.fix[0]; out.y = p.fix[1]; out.z = p.fix[2]; return out; }
     p.it.mesh.getMatrixAt(p.it.index, _m);
-    _v.set(p.local.x, p.local.y, p.local.z);
+    const L = p.local.tip ? latva(p.it.mesh.geometry, p.it.mesh.material) : p.local;   // kaukana puu on kevyempi ja matalampi malli
+    _v.set(L.x, L.y, L.z);
     windOffset(_v, _m, !!TYPES[p.it.type].birch || !!TYPES[p.it.type].dark);
     _v.applyMatrix4(_m); out.x = _v.x; out.y = _v.y; out.z = _v.z; return out;
   }

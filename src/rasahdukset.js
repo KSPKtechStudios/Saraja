@@ -16,11 +16,12 @@ export class Rasahdukset {
       if ((this.tS -= dt) <= 0) { this.tS = rnd(5, 13); if (lahin.pack.mood === 'stalk' && lahin.speed > 0.3 && ld > 6) g.sfx.paikasta(lahin.pos)[Math.random() < 0.7 ? 'kahina' : 'rasahdus'](Math.max(0.25, 0.9 - ld / 40)); }
       return;
     }
-    if (g.sky.forest < 0.15 || g.hiisi.list.some((h) => !h.dead && h.noticed && !(h.lost > 0) && vali(h) < 30)) return;   // jahti käynnissä: ei tekaistuja. Vaaniva hiisi ei estä.
+    const my = g.sky.myrskyYo || 0; dt *= 1 + 0.9 * my;   // ukkosmyrskyn yönä useammin ja myös avomaalla (ohje 649)
+    if ((g.sky.forest < 0.15 && my < 0.5) || g.hiisi.list.some((h) => !h.dead && h.noticed && !(h.lost > 0) && vali(h) < 30)) return;   // jahti käynnissä: ei tekaistuja. Vaaniva hiisi ei estä.
     if (g.campfires.lit.some((f) => Math.hypot(f.x - p.x, f.z - p.z) < 9) || g.builds?.roofed(p.x, p.y + 1, p.z)) return;   // tulen ääressä ja katon alla on rauha
     if ((this.tY -= dt) <= 0) { this.tY = rnd(170, 420); this.t = Math.max(this.t, rnd(30, 60)); this.saikayta(); return; }
     if ((this.t -= dt) > 0) return; this.t = rnd(40, 120);
-    const pos = this.takana(rnd(7, 13)), v = rnd(0.55, 0.9);
+    const pos = this.takana(rnd(7, 13)), v = rnd(0.55, 0.9) * (1 + 0.3 * my);
     if (Math.random() < 0.5) g.sfx.paikasta(pos).rasahdus(v); else { g.sfx.paikasta(pos).kahina(v); if (Math.random() < 0.5) this.jono.push([rnd(1, 2.4), () => { g.sfx.paikasta(pos).rasahdus(v); }]); }
   }
   // 0 = paksu oksa katkeaa aivan takana, 1 = jokin ryntää kohti pensaikossa ja pysähtyy, 2 = napsahdus ja murahdus. Sama ei tule kahdesti peräkkäin.

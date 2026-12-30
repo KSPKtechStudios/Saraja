@@ -286,10 +286,11 @@ export class Sky {
     // Yön tumma usva (ohje 620): usva on taivaanrantaa tummempi, joten metsä katoaa siihen ja latvat piirtyvät taivasta vasten
     this.fogColor.multiplyScalar(1 - night * (0.72 - 0.4 * Math.max(F * 0.6, D))); this.fogSun.multiplyScalar(1 - night * (0.72 - 0.4 * Math.max(F * 0.6, D)));
     // Myrskypilvien alla on hämärää; salama valaisee hetkeksi usvan ja sateen
-    const S = this.salama, sk = S ? S.k : 0, sy = W.synk || 0; this.valahdys = Math.max(this.flash, sk);
+    const S = this.salama, sk = S ? S.k : 0, sy = W.synk || 0, my = this.myrskyYo = sy * night * (1 - (this.cave || 0)); this.valahdys = Math.max(this.flash, sk);
     this.uniforms.synk.value = sy; if (S) this.uniforms.salama.value.set(S.dir.x, S.dir.y, S.dir.z, sk); else this.uniforms.salama.value.w = 0;
-    this.fogColor.multiplyScalar(1 - 0.6 * sy * (1 - night * 0.8)); this.fogSun.lerp(this.fogColor, sy);
-    if (sk > 0) { const v = sk * (0.35 + 0.65 * S.valo) * 0.34; this.fogColor.r += v * 0.66; this.fogColor.g += v * 0.76; this.fogColor.b += v; this.fogSun.copy(this.fogColor); }
+    this.fogColor.multiplyScalar((1 - 0.6 * sy * (1 - night * 0.8)) * (1 - 0.3 * my)); this.fogDensity += 0.006 * my;   // myrsky-yönä kaukaisuus katoaa (ohje 649)
+    this.fogSun.lerp(this.fogColor, sy);
+    if (sk > 0) { const v = sk * (0.35 + 0.65 * S.valo) * 0.34 * (1 - 0.5 * my); this.fogColor.r += v * (0.66 + 0.1 * my); this.fogColor.g += v * (0.76 + 0.08 * my); this.fogColor.b += v; this.fogSun.copy(this.fogColor); }
     if (this.scene.fog) this.scene.fog.color.copy(this.fogColor);
 
     const cx = Math.round(center.x / 2) * 2, cz = Math.round(center.z / 2) * 2;
@@ -305,7 +306,7 @@ export class Sky {
     }
     this.sun.target.position.set(cx, center.y, cz);
     this.flash = Math.max(0, this.flash - dt * 4);
-    this.hemi.intensity = (1.0 - night * 0.82) * (1 - this.forest * 0.2 - this.deep * 0.5) * (1 - W.cloud * 0.2) * (1 - sy * 0.46 * (1 - night)) * (1 + this.lehto * 0.18) + this.flash * 3 + (S ? sk * (0.6 + 3.4 * S.valo) : 0);
+    this.hemi.intensity = (1.0 - night * 0.82) * (1 - this.forest * 0.2 - this.deep * 0.5) * (1 - W.cloud * 0.2) * (1 - sy * 0.46 * (1 - night)) * (1 + this.lehto * 0.18) + this.flash * 3 + (S ? sk * (0.6 + 3.4 * S.valo) * (1 - 0.6 * my) : 0);   // yöllä salama jättää puut mustiksi siluiteiksi
     this.hemi.color.setRGB(0.75, 0.84, 1.0).lerp(new THREE.Color(0.3, 0.38, 0.62), night);
     this.hemi.groundColor.setRGB(0.3, 0.26, 0.18).lerp(new THREE.Color(0.05, 0.06, 0.1), night);
     // Luolassa (ohje 294): ei päivänvaloa, vain aavistus hajavaloa, ja kauempana pimeys nielee kaiken

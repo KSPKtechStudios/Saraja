@@ -9,6 +9,7 @@ import { Valmistelu } from './valmistelu.js';
 import { Kaukomaisema } from './kaukomaisema.js';
 import { Silmat } from './silmat.js';
 import { Rasahdukset } from './rasahdukset.js';
+import { Vilahdus } from './vilahdus.js';
 import { Varjomuisti } from './varjomuisti.js';
 import { Lapiotyo } from './maasto.js';
 import { WATER_LEVEL, BIOME_NAMES, BIOME } from './terrain.js';
@@ -317,7 +318,7 @@ class Game {
     this.minimap ||= new MiniMap(this, fxIcon);
     this.builds?.clear(); this.builds = new BuildSystem(this); this.builds.load(save?.builds); this.builds.koneet.load(save?.koneet); this.kaato.load(save?.kaato);
     this.ilmestykset = new Ilmestykset(this, save); this.biomit = new Biomit(this, save);
-    this.campfires = new Campfires(this.scene, this.world, this.particles); this.silmat = new Silmat(this.scene); this.rasahdukset = new Rasahdukset(this);
+    this.campfires = new Campfires(this.scene, this.world, this.particles); this.silmat = new Silmat(this.scene); this.rasahdukset = new Rasahdukset(this); this.vilahdus = new Vilahdus(this);
     // Soihdun valo ja liekki ovat mukana alusta asti: valojen määrän muutos kesken pelin kääntäisi kaikki varjostimet uudelleen (ohje 479)
     if (!this.torchLight) this.torchLight = new THREE.PointLight(0xffa24a, 0, 20, 1.3);
     this.scene.add(this.torchLight);
@@ -646,7 +647,8 @@ class Game {
     }
     // Humina: hiljainen pohja, metsässä voimakkaampi (aarnimetsässä eniten), puuskassa hieman lisää
     const hush = (1 - 0.2 * this.hiisi.dread) * (0.3 + 0.7 * (this.sfx.hilj ?? 1));   // tuuli jää taustalle myös hiiden lähellä (ohje 628)
-    this.sfx.setWind((0.03 + this.sky.forest * 0.1 + this.sky.deep * 0.12 + W.strength * 0.1) * hush * (1 - 0.35 * this.sky.night), W.strength * hush);
+    const my = this.sky.myrskyYo || 0;   // myrsky-yönä tuuli ujeltaa kovempaa (ohje 649)
+    this.sfx.setWind((0.03 + this.sky.forest * 0.1 + this.sky.deep * 0.12 + W.strength * 0.1) * hush * (1 - 0.35 * this.sky.night * (1 - my)) + 0.05 * my * hush, W.strength * hush * (1 + 0.6 * my));
   }
 
   forceGust() {
@@ -1634,7 +1636,7 @@ class Game {
     this.world.update(this.player.pos.x, this.player.pos.z, seis ? 0 : dt);
     this.kauko.update(this.player.pos.x, this.player.pos.z, kR, dt, !this.valmistelu.valmis); if (cave.k === 1) this.kauko.ryhma.visible = false;
     this.grass.update(this.player.pos.x, this.player.pos.z);
-    this.updateCamera(dt); this.petojenSilmat(seis ? 0 : dt); this.rasahdukset.update(seis || this.state !== 'play' ? 0 : dt);
+    this.updateCamera(dt); this.petojenSilmat(seis ? 0 : dt); this.rasahdukset.update(seis || this.state !== 'play' ? 0 : dt); this.vilahdus.update(seis || this.state !== 'play' ? 0 : dt);
     this.particles.update(dt);
     this.gore?.update(this.paused && this.state !== 'dead' ? 0 : dt);
     if (!seis) this.kaato.update(dt);
