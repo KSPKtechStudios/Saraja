@@ -1070,3 +1070,4 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
 648. (kuva linnusta koivun yläpuolella) "lintu leijuu koivun pääl"
 649. "vois ukksomyrsky yö olla vielä synkempi ja karmivampi"
 650. "julkista'" (0.128.2)
+651. "en pysty parrytaa?"

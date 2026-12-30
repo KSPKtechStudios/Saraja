@@ -22,12 +22,12 @@ import { kohde } from './tahtays.js';
 import { nytkayta, horjuAika } from './horjahdus.js';
 // Kirves on raskas työkalu: heilautus 1,5 s / 1,2 = 1,25 s, ja yksi isku vie 8 kestävyyttä (nyrkki 3).
 // Oikea-aikainen torjunta ja väistö (ohje 325): suoja nostettu enintään PARRY_T ennen osumaa torjuu iskun kokonaan;
-// näpyttely ei auta, koska suojan on pitänyt olla alhaalla PARRY_GAP. Väistön alussa (DODGE_SAFE) isku menee ohi.
+// näpyttely ei auta, koska edellisestä nostosta on oltava PARRY_VALI. Pitkään ylhäällä olleen suojan voi laskea ja nostaa heti uudestaan (ohje 651). Väistön alussa (DODGE_SAFE) isku menee ohi.
 // Ohjaus (ohje 422): JONO = kuinka kauan liian aikainen painallus muistetaan (s), PERU_T = mihin asti iskun noston voi perua (swingT),
 // PALUU = palautuksen vauhti, kun osuman jälkeen suojataan tai väistetään; TORJUNTA_ST = torjunnan antama kestävyys
 const JONO = 0.35, PERU_T = 0.5, PALUU = 2.2, TORJUNTA_ST = 28;
 const SUOJA_ST = 10, LOYSA_ST = 12, LOYSA = [0.55, 0.92];   // torjutun iskun hinta, väsyneen suojan raja ja sen läpi tuleva osuus [kilpi, muu]
-const PARRY_T = 0.17, PARRY_GAP = 0.7, DODGE_T = 0.44, DODGE_SAFE = 0.3, DODGE_ST = 13, DODGE_V = 7.4;
+const PARRY_T = 0.17, PARRY_VALI = 0.9, DODGE_T = 0.44, DODGE_SAFE = 0.3, DODGE_ST = 13, DODGE_V = 7.4;
 const ss01 = (x) => { const t = Math.min(1, Math.max(0, x)); return t * t * (3 - 2 * t); };
 const SWING_ST = 18, PUNCH_ST = 9;   // kestävyyden hinta: kirveen huitaisu raskas, nyrkkilyönti kohtalainen
 
@@ -882,7 +882,7 @@ export class Player {
       && this.irrotettavissa   // itse iskua ei voi keskeyttää, nostoa ja palautusta voi
       && !(this.stumble && this.stumble.t < this.stumble.dur * 0.45) && !this.dodge;
     if (this.blocking) this.irrota();
-    if (this.blocking && !wasBlock) this.blockT = this.time - (this.blockEnd ?? -9) > PARRY_GAP ? this.time : -9;
+    if (this.blocking && !wasBlock) { this.blockT = this.time - (this.nostoT ?? -9) > PARRY_VALI && this.time - (this.blockEnd ?? -9) > 0.08 ? this.time : -9; this.nostoT = this.time; }
     if (this.blocking || this.dodge) this.blockEnd = this.time;
     // Väistö: suoja pohjassa + hyppy (kosketuksella VÄISTÖ), tai oma väistönäppäin. Suunta liikenapeista, muuten taaksepäin.
     // Liian aikainen painallus jää jonoon. Suoja pohjassa kesken iskun tai horjahduksen: välilyönti on väistö eikä hyppy.
