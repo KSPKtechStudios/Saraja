@@ -1066,3 +1066,4 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
 644. "btw muuten tossa kirveellä lyönnissä viel toinen käsi hieman oudosti muljahtaa, sitten julkaiset,"
 645. (kuva: "Uncaught TypeError: Cannot read properties of null (reading 'isVector3')", taustalla Tauko)
 646. "en päässyt edes pelii"
+647. (kuva: "Uncaught TypeError: Cannot read properties of undefined (reading 'forEach')") "kul se nyt pyörii mut sanoo noin (ja btw devtoolseista ei saa ukkosta päälle?)"

@@ -7,6 +7,8 @@ Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi
 - Lataus tarkistaa paikan ja heräämispaikan. `vartioiPaikka` (main.js) palauttaa viimeisen kelvollisen paikan ennen tallennusta ja joka kuvassa ja kirjoittaa tilanteen selaimen muistiin avaimella `saraja-vika`.
 - Alkusyytä ei löydetty: noin 36 000 satunnaista kuvaa kaikilla välineillä ja 8 000 kuvaa rakennusten ja nukkumisen kanssa eivät rikkoneet paikkaa. Jos se toistuu, `saraja-vika` kertoo tilanteen.
 
+- Kehittäjätyökalujen säähän (ohje 647) lisättiin 0.128.0:ssa neljä säätä ilman kuvaketta, ja `KUVAT[n].forEach` kaatoi koko sivun (`Cannot read properties of undefined (reading 'forEach')`). Kuvakkeet piirrettiin, ja puuttuva kuva jää jatkossa tyhjäksi.
+
 ## Hakkuun muljahdus (v0.128.1, ohjeet 637 ja 644)
 - Mitattu kuva kuvalta 60 kuvaa/s. Syyt: (1) vasemman olan yli lyödessä (`swingMir`) kädet vaihtoivat paikkaa varressa toistensa läpi, (2) kyynärpää haettiin joka kuvassa uudelleen, ja vasen kyynärvarsi hyppäsi osumassa 34° yhdessä kuvassa, (3) terän suunta vaihtui iskun alussa kerralla, jolloin molemmat kädet pyörähtivät 34°.
 - Korjaus: ote on sama kummaltakin olalta (ohjeen 204 vaihtelu säilyy), terä kääntyy vähitellen (`pose`, `k`), ja kyynärpään suunta sekä nyrkin kierto tulevat valmiista avaimista: `RADAT` (`src/axe.js`, `src/kaksin.js`) ja `RATA` (`src/louhinta.js`). `placeArm(…, rata = true)` ohittaa haun, ja `guardArms` ottaa radan kentästä `G.rata`.
