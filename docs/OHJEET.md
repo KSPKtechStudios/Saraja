@@ -1069,3 +1069,4 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
 647. (kuva: "Uncaught TypeError: Cannot read properties of undefined (reading 'forEach')") "kul se nyt pyörii mut sanoo noin (ja btw devtoolseista ei saa ukkosta päälle?)"
 648. (kuva linnusta koivun yläpuolella) "lintu leijuu koivun pääl"
 649. "vois ukksomyrsky yö olla vielä synkempi ja karmivampi"
+650. "julkista'" (0.128.2)

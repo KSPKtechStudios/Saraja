@@ -2,14 +2,14 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
-## Rikkinäinen tallennus (julkaisematta, ohjeet 645 ja 646)
+## Rikkinäinen tallennus (v0.128.2, ohjeet 645 ja 646)
 - Virhe `Cannot read properties of null (reading 'isVector3')`: tallennuksessa `pos` oli `[null, null, null]`, ja `renderPreview` kutsui esilämmityksessä `cam.lookAt(null, ...)`. JSON tallentaa NaN-luvun nullina, joten paikka oli mennyt pelissä rikki ennen tallennusta.
 - Lataus tarkistaa paikan ja heräämispaikan. `vartioiPaikka` (main.js) palauttaa viimeisen kelvollisen paikan ennen tallennusta ja joka kuvassa ja kirjoittaa tilanteen selaimen muistiin avaimella `saraja-vika`.
 - Alkusyytä ei löydetty: noin 36 000 satunnaista kuvaa kaikilla välineillä ja 8 000 kuvaa rakennusten ja nukkumisen kanssa eivät rikkoneet paikkaa. Jos se toistuu, `saraja-vika` kertoo tilanteen.
 
 - Kehittäjätyökalujen säähän (ohje 647) lisättiin 0.128.0:ssa neljä säätä ilman kuvaketta, ja `KUVAT[n].forEach` kaatoi koko sivun (`Cannot read properties of undefined (reading 'forEach')`). Kuvakkeet piirrettiin, ja puuttuva kuva jää jatkossa tyhjäksi.
 
-## Leijuva lintu ja synkempi myrsky-yö (julkaisematta, ohjeet 648 ja 649)
+## Leijuva lintu ja synkempi myrsky-yö (v0.128.2, ohjeet 648 ja 649)
 - Lintu istui mallin ylimmässä kulmassa, joka on lehtikuvan läpinäkyvä reuna, ja kaukana piirretään noin 0,7 m matalampi malli. `latva()` (wildbirds.js) etsii ylimmän näkyvän kohdan lehtikuvan läpinäkyvyydestä erikseen kummallekin mallille.
 - `sky.myrskyYo` (0..1) = myrskyn synkkyys x yö. Se tummentaa usvaa, heikentää salaman hajavaloa (puut jäävät siluetiksi) ja kalventaa vihreää (post.js). Tuuli, rasahdukset ja säikäytykset voimistuvat samasta arvosta.
 - `src/vilahdus.js`: hiisi näkyy vain salaman ajan 21, 14 ja 9 metrissä. Pelkkä näky, ei hyökkää. Ei näy tulen vieressä, katon alla eikä taistelussa. Väli 70-170 s.

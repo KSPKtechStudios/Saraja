@@ -2,7 +2,7 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
-## [Julkaisematon]
+## [0.128.2] — 2026-12-30
 
 ### Muutettu
 - Ukkosmyrsky yöllä on synkempi: nurmi kalpenee, kaukaisuus katoaa pimeään ja salama jättää puut tummiksi siluiteiksi. Tuuli ujeltaa kovempaa, ja rasahduksia kuuluu useammin, myös niityllä.
