@@ -118,10 +118,10 @@ def scrawl(w=1024, h=512):
     im = Image.new('L', (w, h), 0); d = ImageDraw.Draw(im)
     r = np.random.default_rng(4)
     for row, word in enumerate(['ÄLÄ', 'PYSÄHDY']):
-        n = len(word); cw = 118; x0 = 60 + row * 25; y0 = 215 + row * 220
+        cw = 118; adv = 0.0; x0 = 60 + row * 25; y0 = 215 + row * 220
         for i, ch in enumerate(word):
             g = {'Ä': 'A'}.get(ch, ch)
-            ox = x0 + i * cw * 1.08 + r.uniform(-8, 8); oy = y0 + r.uniform(-14, 14)
+            ox = x0 + adv * cw * 1.08 + r.uniform(-8, 8); adv += .80 if ch == 'L' else 1.0; oy = y0 + r.uniform(-14, 14)
             sc = r.uniform(.9, 1.12)
             for st in GLYPH[g]:
                 for rep in range(3):

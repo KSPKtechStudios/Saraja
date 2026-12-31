@@ -163,13 +163,13 @@ def at(t, cam):
         tw = 9 * math.sin(t * 2.1) + (6 * math.sin(t * 31) if 40.6 < t < 41.3 else 0)
         return pose(x, y, yaw, hip=1.34, pitch=10, lean=-40 * a * (1 - b), hands=hn, look=cam, neck_pitch=10,
                     tilt=-24 * a + tw, spread=.6, curl=.3)
-    if 52.2 <= t < 55.2:                               # takaa-ajo: mutkan takaa esiin
+    if 52.2 <= t < 54.4:                               # takaa-ajo: mutkan takaa esiin
         d = (t - 52.2) * 6.3
         if d < 4.6: x, y, yaw = -9.6 - d, 9.9, 90
         else:
             e = d - 4.6; k = min(e / 1.2, 1); x = -14.2 - .45 * k; y = 9.9 - e; yaw = 90 + 90 * k
         return gait(x, y, yaw, d, cam)
-    if 56.5 <= t < 60.9:                               # ensimmäinen välähdys: kaukana, liikkumatta
+    if 58.9 <= t < 60.9:                               # ilmestyy pimeässä: kaukana, liikkumatta
         return pose(-14.62, 6.4, 180, hip=1.40, pitch=5, look=cam, neck_pitch=16, tilt=3 * math.sin(t * 1.3), spread=.4)
     if 60.9 <= t < 62.8:                               # toinen: puolimatkassa, pää kallellaan
         x, y = -14.75, .6
