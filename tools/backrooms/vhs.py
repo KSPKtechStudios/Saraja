@@ -191,8 +191,9 @@ if __name__ == '__main__':
             while len(ims) % c: ims.append(ims[0] * 0)
             cv2.imwrite(sys.argv[k + 2], np.vstack([np.hstack(ims[i:i + c]) for i in range(0, len(ims), c)])); sys.exit()
         wav, out = sys.argv[2:4]; a, b = (int(sys.argv[4]), int(sys.argv[5])) if len(sys.argv) > 5 else (0, E.TOTAL)
-        ff = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', '1440x1080', '-r', str(T.FPS), '-i', '-',
+        ST = int(os.environ.get('STEP', 1))         # esikatseluun joka n:s ruutu
+        ff = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', '1440x1080', '-r', str(T.FPS / ST), '-i', '-',
                                '-ss', str(a / T.FPS), '-i', wav, '-c:v', 'libx264', '-preset', 'medium', '-crf', os.environ.get('CRF', '22'), '-pix_fmt', 'yuv420p',
                                '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', out], stdin=subprocess.PIPE)
-        for im in p.imap(frame, range(a, b), chunksize=4): ff.stdin.write(im.tobytes())
+        for im in p.imap(frame, range(a, b, ST), chunksize=4): ff.stdin.write(im.tobytes())
         ff.stdin.close(); ff.wait(); print(out, os.path.getsize(out) // 1024, 'kt')
