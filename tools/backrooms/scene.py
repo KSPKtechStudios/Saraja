@@ -6,8 +6,9 @@ import bpy
 from mathutils import Matrix, Vector, Quaternion
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import textures, creature as CR, timeline as T
-from level import Level, X0, X1, Y0, Y1, H, LINT, C
+from level import Level, Extra, X0, X1, Y0, Y1, H, LINT, C
 
+EX = 'extra' in sys.argv[2:]          # lisäotokset omaan .blendiin
 OUT = os.path.abspath(sys.argv[1]); TEX = os.path.join(os.path.dirname(OUT), 'tex')
 textures.make_all(TEX)
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -135,7 +136,7 @@ class Quads:
 
 
 # ---------------------------------------------------------------- takahuoneet
-L = Level(); q = Quads(); bb = Quads()
+L = Extra() if EX else Level(); q = Quads(); bb = Quads()
 
 
 def wallquad(q, p0, p1, z0, z1):
@@ -162,15 +163,15 @@ f = Quads(); f.quad([(X0, Y1, H), (X1, Y1, H), (X1, Y0, H), (X0, Y0, H)],
                     [(0, Y1 - Y0), (X1 - X0, Y1 - Y0), (X1 - X0, 0), (0, 0)]); f.make('Katto', CEIL)
 
 # valaisimet
-path = T.camera()[1][0]
+path = np.concatenate([c[0] for c in T.camera_extra()]) if EX else T.camera()[1][0]
 spots = []
-for i in range(1, 9): spots.append((12.6 + 2.4 * (i - 1), 17.1, 1))
-for y in np.arange(-7.2, 9, 2.4): spots.append((-14.7, y, 0))
-for x in (-9.6, -12.0): spots.append((x, 9.9, 1))
+for i in range(1, 9 if not EX else 1): spots.append((12.6 + 2.4 * (i - 1), 17.1, 1))
+for y in np.arange(-7.2, 9 if not EX else -9, 2.4): spots.append((-14.7, y, 0))
+for x in (-9.6, -12.0) if not EX else (): spots.append((x, 9.9, 1))
 for i in range(1, 29):
     for j in range(1, 21):
         x, y = X0 + .3 + 2.4 * i, Y0 + 2.4 * j
-        if 11 < x < 31.8 and 15.6 < y < 18.8 or -16.5 < x < -13 and y < 11.4 or -16.5 < x < -8 and 8.2 < y < 11.4: continue
+        if not EX and (11 < x < 31.8 and 15.6 < y < 18.8 or -16.5 < x < -13 and y < 11.4 or -16.5 < x < -8 and 8.2 < y < 11.4): continue
         if rng.random() < .13: continue
         spots.append((x, y, 0))
 LIGHTS = []
@@ -179,7 +180,7 @@ for idx, (x, y, rot) in enumerate(spots):
     r = (.6, .3) if rot else (.3, .6)
     a, b = L.ix(x - r[0], y - r[1], x + r[0], y + r[1])
     if L.occ[a, b].any() or L.lin[a, b].any(): continue
-    d = np.hypot(path[::10, 0] - x, path[::10, 1] - y).min(); special = 11 < x < 31.8 and 15.6 < y < 18.8 or x < -13
+    d = np.hypot(path[::10, 0] - x, path[::10, 1] - y).min(); special = (abs(x - 17.7) < .5 and abs(y - 1.2) < .5 or x > 22.8) if EX else (11 < x < 31.8 and 15.6 < y < 18.8 or x < -13)
     if d > 17 and not special: continue
     vv = [((py, px, 0) if rot else (px, py, 0)) for px, py in qv]
     if rot: vv = vv[::-1]
@@ -197,14 +198,14 @@ print('valaisimia', len(LIGHTS), 'joista valaisee', sum(1 for l in LIGHTS if l[5
 
 # puuttuvat kattolevyt, ilmaventtiilit, pistorasiat
 bk = Quads(); pl = Quads()
-for x, y in [(2.1, 9.3), (-2.7, 12.9), (6.3, 15.9), (-.9, 1.5), (21.3, 17.7), (-15.3, 3.3)]:
+for x, y in [(2.1, 9.3), (-2.7, 12.9), (6.3, 15.9), (-.9, 1.5), (21.3, 17.7), (-15.3, 3.3)] if not EX else [(-1.5, -7.5), (1.5, 1.5), (-3.3, 13.5), (12.3, 2.7)]:
     x = X0 + round((x - X0) / .6 - .5) * .6 + .3; y = Y0 + round((y - Y0) / .6 - .5) * .6 + .3
     bk.box(x - .28, y - .28, H - .006, x + .28, y + .28, H, 'z')
-for x, y in [(.9, 13.5), (-3.3, 9.9), (3.9, 1.5), (15.9, 16.5)]:
+for x, y in [(.9, 13.5), (-3.3, 9.9), (3.9, 1.5), (15.9, 16.5)] if not EX else [(.3, -9.3), (-2.7, 3.3), (2.1, 11.1)]:
     x = X0 + round((x - X0) / .6 - .5) * .6 + .3; y = Y0 + round((y - Y0) / .6 - .5) * .6 + .3
     pl.box(x - .27, y - .27, H - .02, x + .27, y + .27, H, 'zxXyY')
     for k in range(9): bk.box(x - .22, y - .23 + k * .052, H - .0215, x + .22, y - .205 + k * .052, H - .02, 'z')
-for x, y, n in [(-2.1, 2.9, 'X'), (-5.1, 12.0, 'X'), (14.1, 18.3, 'y'), (.0, 5.1, 'y'), (-13.5, 1.6, 'x'), (-1.8, 7.8, 'x')]:
+for x, y, n in [(-2.1, 2.9, 'X'), (-5.1, 12.0, 'X'), (14.1, 18.3, 'y'), (.0, 5.1, 'y'), (-13.5, 1.6, 'x'), (-1.8, 7.8, 'x')] if not EX else [(-2.6, -4.5, 'y'), (2.0, 8.1, 'y'), (-5.6, 17.4, 'y')]:
     if n in 'xX':
         s = -1 if n == 'x' else 1; pl.box(min(x, x + s * .012), y - .042, .27, max(x, x + s * .012), y + .042, .39)
         for z in (.30, .35): bk.box(min(x, x + s * .014), y - .012, z, max(x, x + s * .014), y + .012, z + .012)
@@ -213,10 +214,11 @@ for x, y, n in [(-2.1, 2.9, 'X'), (-5.1, 12.0, 'X'), (14.1, 18.3, 'y'), (.0, 5.1
         for z in (.30, .35): bk.box(x - .012, y - .014, z, x + .012, y, z + .012)
 bk.make('Mustat', BLK); pl.make('Muoviosat', PLA)
 
-# ovi väärässä paikassa (irti lattiasta, uppoaa kattoon)
-d = Quads(); d.box(-2.1, 3.1, .82, -2.075, 3.95, H); d.make('OviVäärässä', DOORM)
-d = Quads(); d.box(-2.1, 3.04, .76, -2.05, 3.10, H); d.box(-2.1, 3.95, .76, -2.05, 4.01, H); d.box(-2.1, 3.04, .76, -2.05, 4.01, .82); d.make('OviKarmi', BASE)
-d = Quads(); d.box(-2.075, 3.82, 1.78, -2.02, 3.85, 1.82); d.box(-2.03, 3.72, 1.785, -2.015, 3.85, 1.815); d.make('OviKahva', METAL)
+if not EX:
+    # ovi väärässä paikassa (irti lattiasta, uppoaa kattoon)
+    d = Quads(); d.box(-2.1, 3.1, .82, -2.075, 3.95, H); d.make('OviVäärässä', DOORM)
+    d = Quads(); d.box(-2.1, 3.04, .76, -2.05, 3.10, H); d.box(-2.1, 3.95, .76, -2.05, 4.01, H); d.box(-2.1, 3.04, .76, -2.05, 4.01, .82); d.make('OviKarmi', BASE)
+    d = Quads(); d.box(-2.075, 3.82, 1.78, -2.02, 3.85, 1.82); d.box(-2.03, 3.72, 1.785, -2.015, 3.85, 1.815); d.make('OviKahva', METAL)
 
 
 def chair(loc, rot):
@@ -228,71 +230,80 @@ def chair(loc, rot):
     o = c.make('Tuoli', WOOD); o.location = loc; o.rotation_euler = [math.radians(a) for a in rot]; return o
 
 
-chair((-3.45, 13.05, -.24), (13, -9, 205))            # uponnut mattoon
-chair((28.0, 17.75, 0), (0, 0, 80))
-chair((-15.55, 7.6, 1.15), (0, 90, 0))                # törröttää seinästä
+if not EX:
+    chair((-3.45, 13.05, -.24), (13, -9, 205))            # uponnut mattoon
+    chair((28.0, 17.75, 0), (0, 0, 80))
+    chair((-15.55, 7.6, 1.15), (0, 90, 0))                # törröttää seinästä
 
-# kirjoitus tapetissa
-M = Mat('Kirjoitus'); t = M.tex('scrawl', 1, False); s_ = M.n('ShaderNodeSeparateColor'); M.l(t.outputs[0], s_.inputs[0])
-a_ = M.n('ShaderNodeBsdfDiffuse'); a_.inputs[0].default_value = (.035, .016, .008, 1); tr = M.n('ShaderNodeBsdfTransparent')
-mx = M.n('ShaderNodeMixShader'); M.l(M.math('MULTIPLY', s_.outputs[0], .93), mx.inputs[0]); M.l(tr.outputs[0], mx.inputs[1]); M.l(a_.outputs[0], mx.inputs[2])
-xw = -5.1 + .003
-mesh('Kirjoitus', [(xw, 12.0, 1.0), (xw, 14.3, 1.0), (xw, 14.3, 2.15), (xw, 12.0, 2.15)], [(0, 1, 2, 3)], M.done(mx),
-     [(0, 0), (1, 0), (1, 1), (0, 1)])
+    # kirjoitus tapetissa
+    M = Mat('Kirjoitus'); t = M.tex('scrawl', 1, False); s_ = M.n('ShaderNodeSeparateColor'); M.l(t.outputs[0], s_.inputs[0])
+    a_ = M.n('ShaderNodeBsdfDiffuse'); a_.inputs[0].default_value = (.035, .016, .008, 1); tr = M.n('ShaderNodeBsdfTransparent')
+    mx = M.n('ShaderNodeMixShader'); M.l(M.math('MULTIPLY', s_.outputs[0], .93), mx.inputs[0]); M.l(tr.outputs[0], mx.inputs[1]); M.l(a_.outputs[0], mx.inputs[2])
+    xw = -5.1 + .003
+    mesh('Kirjoitus', [(xw, 12.0, 1.0), (xw, 14.3, 1.0), (xw, 14.3, 2.15), (xw, 12.0, 2.15)], [(0, 1, 2, 3)], M.done(mx),
+         [(0, 0), (1, 0), (1, 1), (0, 1)])
+else:                                                  # tuolihuone: kaikki kohti ovea, yksi katossa
+    for i in range(7):
+        for j in range(4):
+            if (i, j) == (3, 1): continue
+            chair((-4.6 + 1.35 * i + rng.uniform(-.06, .06), 12.1 + 1.2 * j + rng.uniform(-.06, .06), 0), (0, 0, 180 + rng.uniform(-5, 5)))
+    chair((-.55, 13.3, H), (180, 0, 0))
 
-# ---------------------------------------------------------------- kellari
-Y = T.CY
-K1 = textured('Betonilattia', 'concrete', 1 / 2.2, 1 / 4, .5, 1.0, .5)
-K2 = textured('MaalattuYlä', 'concrete', 1 / 3.1, 1 / 3, .95, 1.6, .5, tint=(1.0, .97, .86))
-K3 = textured('MaalattuAla', 'concrete', 1 / 3.1, 1 / 3, .9, 1.4, .6, tint=(.40, .56, .47))
-K4 = textured('Rimat', 'wood', 1 / .8, 1 / 1.7, .75, 1.15, .3)
-KP = flat('Putki', (.55, .52, .45), .5); KB = flat('Pahvi', (.32, .21, .11)); KG = emis('Hehkulamppu', (1, .74, .42), 22)
-a = Quads(); a.box(-2.6, Y - 8.2, -.1, 1.0, Y + 7, 0, 'Z'); a.make('KLattia', K1)
-a = Quads(); a.quad([(-2.6, Y + 7, 2.3), (1.0, Y + 7, 2.3), (1.0, Y - 8.2, 2.3), (-2.6, Y - 8.2, 2.3)], [(0, 15), (3.6, 15), (3.6, 0), (0, 0)])
-a.box(1.0, Y - 8.2, 1.22, 1.2, Y + 7, 2.3, 'x'); a.box(-2.8, Y + 7, 1.22, 1, Y + 7.2, 2.3, 'y'); a.box(-2.8, Y - 8.4, 0, 1, Y - 8.2, 2.3, 'Y')
-a.box(-2.8, Y - 8.2, 0, -2.6, Y + 7, 2.3, 'X')
-for k in range(5): a.box(-2.6, Y - 8.2 + 3.04 * k + 2.9, 0, -1.02, Y - 8.2 + 3.04 * k + 2.96, 2.3, 'yY')
-a.make('KSeinät', K2)
-a = Quads(); a.box(1.0, Y - 8.2, 0, 1.2, Y + 7, 1.22, 'x'); a.box(-2.8, Y + 7, 0, 1, Y + 7.2, 1.22, 'y'); a.make('KAla', K3)
-a = Quads(); y = Y - 8.2; k = 0
-while y < Y + 7:
-    m = len(a.u); a.box(-.975, y, .04, -.95, y + .086, 2.06); du = rng.random(2) * .8; a.u[m:] = [(p + du[0], w_ + du[1]) for p, w_ in a.u[m:]]; y += .124; k += 1
-for z in (.25, 1.15, 1.9): a.box(-1.02, Y - 8.2, z, -.975, Y + 7, z + .09)
-a.box(-1.0, Y - 8.2, 2.04, -.93, Y + 7, 2.13)
-for k in range(10): a.box(-1.0, Y - 8.2 + 1.52 * k, 0, -.925, Y - 8.14 + 1.52 * k, 2.3)
-a.make('KRimat', K4)
-a = Quads(); b = Quads()
-for k in range(10):
-    yy = Y - 7.6 + 1.52 * k; a.box(-.95, yy, 1.62, -.946, yy + .16, 1.71); b.box(-.945, yy + .75, 1.02, -.92, yy + .80, 1.08)
-b.box(-.45, Y + 6.96, 0, .5, Y + 7, 2.05); a.make('KNumerolaput', PLA); b.make('KLukot', METAL)
-a = Quads()
-for k in range(26):
-    x, yy, w, h = -2.4 + rng.random() * .9, Y - 8 + rng.random() * 14.2, .25 + rng.random() * .3, .25 + rng.random() * .5
-    z = rng.choice([0, 0, .5]); a.box(x, yy, 0, x + w, yy + w, z + h)
-a.make('KLaatikot', KB)
+if not EX:
+    # ---------------------------------------------------------------- kellari
+    Y = T.CY
+    K1 = textured('Betonilattia', 'concrete', 1 / 2.2, 1 / 4, .5, 1.0, .5)
+    K2 = textured('MaalattuYlä', 'concrete', 1 / 3.1, 1 / 3, .95, 1.6, .5, tint=(1.0, .97, .86))
+    K3 = textured('MaalattuAla', 'concrete', 1 / 3.1, 1 / 3, .9, 1.4, .6, tint=(.40, .56, .47))
+    K4 = textured('Rimat', 'wood', 1 / .8, 1 / 1.7, .75, 1.15, .3)
+    KP = flat('Putki', (.55, .52, .45), .5); KB = flat('Pahvi', (.32, .21, .11)); KG = emis('Hehkulamppu', (1, .74, .42), 22)
+    a = Quads(); a.box(-2.6, Y - 8.2, -.1, 1.0, Y + 7, 0, 'Z'); a.make('KLattia', K1)
+    a = Quads(); a.quad([(-2.6, Y + 7, 2.3), (1.0, Y + 7, 2.3), (1.0, Y - 8.2, 2.3), (-2.6, Y - 8.2, 2.3)], [(0, 15), (3.6, 15), (3.6, 0), (0, 0)])
+    a.box(1.0, Y - 8.2, 1.22, 1.2, Y + 7, 2.3, 'x'); a.box(-2.8, Y + 7, 1.22, 1, Y + 7.2, 2.3, 'y'); a.box(-2.8, Y - 8.4, 0, 1, Y - 8.2, 2.3, 'Y')
+    a.box(-2.8, Y - 8.2, 0, -2.6, Y + 7, 2.3, 'X')
+    for k in range(5): a.box(-2.6, Y - 8.2 + 3.04 * k + 2.9, 0, -1.02, Y - 8.2 + 3.04 * k + 2.96, 2.3, 'yY')
+    a.make('KSeinät', K2)
+    a = Quads(); a.box(1.0, Y - 8.2, 0, 1.2, Y + 7, 1.22, 'x'); a.box(-2.8, Y + 7, 0, 1, Y + 7.2, 1.22, 'y'); a.make('KAla', K3)
+    a = Quads(); y = Y - 8.2; k = 0
+    while y < Y + 7:
+        m = len(a.u); a.box(-.975, y, .04, -.95, y + .086, 2.06); du = rng.random(2) * .8; a.u[m:] = [(p + du[0], w_ + du[1]) for p, w_ in a.u[m:]]; y += .124; k += 1
+    for z in (.25, 1.15, 1.9): a.box(-1.02, Y - 8.2, z, -.975, Y + 7, z + .09)
+    a.box(-1.0, Y - 8.2, 2.04, -.93, Y + 7, 2.13)
+    for k in range(10): a.box(-1.0, Y - 8.2 + 1.52 * k, 0, -.925, Y - 8.14 + 1.52 * k, 2.3)
+    a.make('KRimat', K4)
+    a = Quads(); b = Quads()
+    for k in range(10):
+        yy = Y - 7.6 + 1.52 * k; a.box(-.95, yy, 1.62, -.946, yy + .16, 1.71); b.box(-.945, yy + .75, 1.02, -.92, yy + .80, 1.08)
+    b.box(-.45, Y + 6.96, 0, .5, Y + 7, 2.05); a.make('KNumerolaput', PLA); b.make('KLukot', METAL)
+    a = Quads()
+    for k in range(26):
+        x, yy, w, h = -2.4 + rng.random() * .9, Y - 8 + rng.random() * 14.2, .25 + rng.random() * .3, .25 + rng.random() * .5
+        z = rng.choice([0, 0, .5]); a.box(x, yy, 0, x + w, yy + w, z + h)
+    a.make('KLaatikot', KB)
 
 
-def cyl(name, x, z, r, y0, y1, mat):
-    vs, fs = [], []; n = 12
-    for yy in (y0, y1):
-        for i in range(n): vs.append((x + r * math.cos(i / n * 6.2832), yy, z + r * math.sin(i / n * 6.2832)))
-    for i in range(n): fs.append((i, (i + 1) % n, n + (i + 1) % n, n + i))
-    mesh(name, vs, fs, mat, smooth=True)
+    def cyl(name, x, z, r, y0, y1, mat):
+        vs, fs = [], []; n = 12
+        for yy in (y0, y1):
+            for i in range(n): vs.append((x + r * math.cos(i / n * 6.2832), yy, z + r * math.sin(i / n * 6.2832)))
+        for i in range(n): fs.append((i, (i + 1) % n, n + (i + 1) % n, n + i))
+        mesh(name, vs, fs, mat, smooth=True)
 
 
-cyl('Putki1', .84, 2.12, .055, Y - 8, Y + 7, KP); cyl('Putki2', .70, 2.17, .025, Y - 8, Y + 7, METAL); cyl('Putki3', -.80, 2.20, .035, Y - 8, Y + 7, METAL)
-for k in range(8): cyl('Panta', .84, 2.12, .062, Y - 7 + 1.9 * k, Y - 6.95 + 1.9 * k, METAL)
-for x, l_ in ((.93, 1.95), (.90, 1.9)):                # sukset seinää vasten
-    s2 = Quads(); s2.box(-.035, -.006, 0, .035, .006, l_); o = s2.make('Suksi', flat('Suksi', (.45, .08, .05), .3))
-    o.location = (x - .22, Y + 2.2 + (x - .9) * 3, 0); o.rotation_euler = (0, math.radians(6.5), math.radians(80))
-KL = []
-for k, yy in enumerate((Y - 5.2, Y - .4, Y + 4.4)):
-    bpy.ops.mesh.primitive_uv_sphere_add(segments=16, ring_count=10, radius=.055, location=(0, yy, 2.2)); o = bpy.context.object; o.data.materials.append(KG); o.color = (1, 1, 1, 1)
-    ld = bpy.data.lights.new('KValo', 'POINT'); ld.energy = 26; ld.color = (1, .70, .40); ld.shadow_soft_size = .05
-    la = bpy.data.objects.new('KValo', ld); COL.objects.link(la); la.location = (0, yy, 2.12); la.visible_camera = False; KL.append((o, la))
+    cyl('Putki1', .84, 2.12, .055, Y - 8, Y + 7, KP); cyl('Putki2', .70, 2.17, .025, Y - 8, Y + 7, METAL); cyl('Putki3', -.80, 2.20, .035, Y - 8, Y + 7, METAL)
+    for k in range(8): cyl('Panta', .84, 2.12, .062, Y - 7 + 1.9 * k, Y - 6.95 + 1.9 * k, METAL)
+    for x, l_ in ((.93, 1.95), (.90, 1.9)):                # sukset seinää vasten
+        s2 = Quads(); s2.box(-.035, -.006, 0, .035, .006, l_); o = s2.make('Suksi', flat('Suksi', (.45, .08, .05), .3))
+        o.location = (x - .22, Y + 2.2 + (x - .9) * 3, 0); o.rotation_euler = (0, math.radians(6.5), math.radians(80))
+    KL = []
+    for k, yy in enumerate((Y - 5.2, Y - .4, Y + 4.4)):
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=16, ring_count=10, radius=.055, location=(0, yy, 2.2)); o = bpy.context.object; o.data.materials.append(KG); o.color = (1, 1, 1, 1)
+        ld = bpy.data.lights.new('KValo', 'POINT'); ld.energy = 26; ld.color = (1, .70, .40); ld.shadow_soft_size = .05
+        la = bpy.data.objects.new('KValo', ld); COL.objects.link(la); la.location = (0, yy, 2.12); la.visible_camera = False; KL.append((o, la))
 
 # ---------------------------------------------------------------- hahmo
-cam_tracks = T.camera()
+cam_tracks = T.camera_extra() if EX else T.camera()
+BASE_F = (T.NTOT, T.NTOT + T.N1) if EX else (0, T.NC); F0, F1 = (T.NTOT, T.NTOT + T.NX) if EX else (0, T.NTOT)
 SEG = {}; seg0, _ = CR.pose(0, 0, 0)
 for i, n in enumerate(seg0):
     r0, r1 = CR.radii(n); vs, fs = CR.strand_mesh(r0, r1, 1, 100 + i)
@@ -319,10 +330,10 @@ def set_interp(id_, mode):
 
 
 prev = {}; vis = None
-for f in range(T.NTOT):
-    i = f - T.NC; t = i / T.FPS; r = None
+for f in range(F0, F1):
+    i = f - BASE_F[1]; t = i / T.FPS; r = None
     if i >= 0:
-        cp = cam_tracks[1][0][i]; r = CR.at(t, tuple(cp))
+        cp = cam_tracks[1][0][i]; r = (CR.at_extra if EX else CR.at)(t, tuple(cp))
     if (r is not None) != vis:
         vis = r is not None
         for o in ALL: o.hide_render = not vis; o.keyframe_insert('hide_render', frame=f)
@@ -345,24 +356,25 @@ for o in ALL:
 # ---------------------------------------------------------------- valojen avaimet
 for idx, x, y, k, o, la in LIGHTS:
     last = None
-    for i in range(0, T.NB):
-        v = float(T.lamp_level(x, y, i / T.FPS, idx))
+    for i in range(0, T.NX if EX else T.NB):
+        v = float(T.lamp_extra(x, y, i, idx) if EX else T.lamp_level(x, y, i / T.FPS, idx))
         if v != last:
-            c = k * max(v, .004); o.color = (c, c, c, 1); o.keyframe_insert('color', frame=i + T.NC)
-            if la: la.data.energy = 34 * k * v; la.data.keyframe_insert('energy', frame=i + T.NC)
+            c = k * max(v, .004); o.color = (c, c, c, 1); o.keyframe_insert('color', frame=i + (T.NTOT if EX else T.NC))
+            if la: la.data.energy = 34 * k * v; la.data.keyframe_insert('energy', frame=i + (T.NTOT if EX else T.NC))
             last = v
     set_interp(o, 'CONSTANT')
     if la: set_interp(la.data, 'CONSTANT')
-r7 = np.random.default_rng(2)                           # kellarin keskilamppu nykii
-for f in range(0, T.NC):
-    t = f / T.FPS; v = 1.0 if t < 5.2 else float(r7.choice([1, 1, .75, .25, .05]) if t < 8.4 else .12)
-    o, la = KL[1]; o.color = (v, v, v, 1); o.keyframe_insert('color', frame=f); la.data.energy = 26 * v; la.data.keyframe_insert('energy', frame=f)
-set_interp(KL[1][0], 'CONSTANT'); set_interp(KL[1][1].data, 'CONSTANT')
+if not EX:
+    r7 = np.random.default_rng(2)                           # kellarin keskilamppu nykii
+    for f in range(0, T.NC):
+        t = f / T.FPS; v = 1.0 if t < 5.2 else float(r7.choice([1, 1, .75, .25, .05]) if t < 8.4 else .12)
+        o, la = KL[1]; o.color = (v, v, v, 1); o.keyframe_insert('color', frame=f); la.data.energy = 26 * v; la.data.keyframe_insert('energy', frame=f)
+    set_interp(KL[1][0], 'CONSTANT'); set_interp(KL[1][1].data, 'CONSTANT')
 
 # ---------------------------------------------------------------- kamera
 cd = bpy.data.cameras.new('Videokamera'); cam = bpy.data.objects.new('Videokamera', cd); COL.objects.link(cam); S.camera = cam
 cd.sensor_width = 36; cd.clip_start = .02; cd.clip_end = 200; cam.rotation_mode = 'QUATERNION'; pq = None
-for base, (pos, ang, fov, _) in zip((0, T.NC), cam_tracks):
+for base, (pos, ang, fov, _) in zip(BASE_F, cam_tracks):
     for i in range(len(pos)):
         yw, pt, rl = np.radians(ang[i])
         qn = (Matrix.Rotation(yw, 4, 'Z') @ Matrix.Rotation(math.pi / 2 + pt, 4, 'X') @ Matrix.Rotation(rl, 4, 'Z')).to_quaternion()
@@ -371,7 +383,7 @@ for base, (pos, ang, fov, _) in zip((0, T.NC), cam_tracks):
         cam.keyframe_insert('location', frame=fr); cam.keyframe_insert('rotation_quaternion', frame=fr); cd.keyframe_insert('lens', frame=fr)
 set_interp(cam, 'LINEAR'); set_interp(cd, 'LINEAR')
 for fc in fcurves(cam):                                 # leikkaus kellari -> takahuoneet
-    fc.keyframe_points[T.NC - 1].interpolation = 'CONSTANT'
+    fc.keyframe_points[BASE_F[1] - BASE_F[0] - 1].interpolation = 'CONSTANT'
 
 # ---------------------------------------------------------------- renderöinti
 w = bpy.data.worlds.new('Tyhjyys'); S.world = w; w.use_nodes = True
@@ -379,7 +391,7 @@ for n in w.node_tree.nodes:
     if n.type == 'BACKGROUND': n.inputs[0].default_value = (0, 0, 0, 1); n.inputs[1].default_value = 0
 R = S.render; R.engine = 'CYCLES'; cy = S.cycles; cy.device = 'CPU'
 R.resolution_x, R.resolution_y, R.resolution_percentage = 560, 420, 100
-R.fps = T.FPS; S.frame_start, S.frame_end = 0, T.NTOT - 1
+R.fps = T.FPS; S.frame_start, S.frame_end = F0, F1 - 1
 cy.samples = 4; cy.use_adaptive_sampling = False; cy.light_sampling_threshold = .05
 cy.use_light_tree = True; cy.max_bounces = 3; cy.diffuse_bounces = 3; cy.glossy_bounces = 1; cy.transmission_bounces = 0; cy.transparent_max_bounces = 3
 cy.sample_clamp_indirect = 4; cy.caustics_reflective = cy.caustics_refractive = False; cy.blur_glossy = 1

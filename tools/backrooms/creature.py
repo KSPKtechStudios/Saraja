@@ -184,3 +184,10 @@ def at(t, cam):
                     hands={'L': V(x + .52, y - .85, .10), 'R': hr},
                     feet={'L': V(x + .34, y + .25, .06), 'R': V(x - .34, y + .2, .06)}, spread=.6, curl=.12)
     return None
+
+
+def at_extra(t, cam):
+    """Toinen lisäotos: juoksee käytävää pitkin oviaukon ohi."""
+    from timeline import CROSS
+    d = (t - CROSS + .9) * 6.0
+    return gait(24.7, 7.4 - d, 180, d, None) if 0 <= d < 14 else None

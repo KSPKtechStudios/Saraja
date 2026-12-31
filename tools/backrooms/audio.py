@@ -6,7 +6,7 @@ from scipy.signal import butter, sosfilt, fftconvolve
 from scipy.io import wavfile
 import edit as E, timeline as T
 
-SR = 48000; N = int(E.T_TOTAL * SR); tt = np.arange(N) / SR
+SR = 48000; N = int(E.T_BASE * SR); tt = np.arange(N) / SR
 rng = np.random.default_rng(1996)
 nz = lambda n: rng.standard_normal(int(n))
 def bp(x, a, b, o=2): return sosfilt(butter(o, [a, b], 'band', fs=SR, output='sos'), x)
@@ -21,7 +21,7 @@ def put(buf, x, t, g=1.0):
     if m > a: buf[i + a:i + m] += x[a:m] * g
 
 
-def curve(pts, t=tt): p = np.array(pts, float); return np.interp(t, p[:, 0], p[:, 1])
+def curve(pts, t=None): t = tt if t is None else t; p = np.array(pts, float); return np.interp(t, p[:, 0], p[:, 1])
 
 
 C, G, B, Z = E.T_CELL, E.T_GAP, E.T_BACK, E.T_END
@@ -158,18 +158,44 @@ n = int(.7 * SR); put(dry, bp(nz(n), 1200, 6000) * np.linspace(0, 1, n) ** 2 * n
 # korvien soiminen putoamisen jälkeen
 dry += np.sin(6.283 * 3150 * tt) * .012 * curve([(B + 56, 0), (B + 56.3, 1), (B + 59.5, 0)])
 
-# --- kaiku: pitkä, tumma huone
+# --- kaiku, kameran mikrofoni ja nauha
 n = int(1.9 * SR); ir = nz(n) * np.exp(-np.arange(n) / SR / .36); ir = lp(ir, 2600, 1); ir[:int(.012 * SR)] = 0; ir /= np.sqrt((ir ** 2).sum())
-mix = dry + hum + wet * .35 + fftconvolve(wet, ir)[:N] * .8
-# kameran mikrofoni: kaista, automaattinen tasonsäätö, leikkautuminen
-mix = hp(lp(mix, 7200, 2), 65, 2); lev = np.sqrt(lp(mix ** 2, 2.2, 1).clip(1e-9)); mix *= np.clip((.085 / (lev + .012)) ** .5, .45, 1.7)
-mix = np.tanh(mix * 2.3) / 1.5
-tape_on = curve([(2.3, 0), (2.6, 1), (Z, 1), (Z + .02, 0)]); 
-mix *= curve([(0, 1), (B + 38, 1), (B + 43, 1.15), (B + 45, 1.5), (B + 55.5, 1.6), (B + 57, 1.1), (B + 62.6, 1.2), (B + 63.3, 1.9), (B + 64.0, 2.4), (Z, 3.2)])
-mix = mix * tape_on + hiss
-# huojunta ja nauhan pysähtyminen lopussa
-wow = .0011 * np.sin(6.283 * .7 * tt) + .00035 * np.sin(6.283 * 6.1 * tt); pos = np.arange(N) + wow * SR * .25
-mix = np.interp(pos, np.arange(N), mix) + vcr * .45
-pk = np.sqrt(lp(mix ** 2, 8, 1).clip(1e-9)); mix *= 2.6 * np.clip(.20 / (pk * 2.6 + 1e-6), 0, 1) ** .55     # kevyt limitteri
-mix = np.tanh(mix * 1.1) * .92
-wavfile.write(sys.argv[1], SR, (mix * 32767).astype(np.int16)); print('ääni', round(N / SR, 2), 's')
+def master(dry, hum, wet, gain, hiss, vcr):
+    m = len(dry); t = np.arange(m) / SR
+    x = dry + hum + wet * .35 + fftconvolve(wet, ir)[:m] * .8
+    x = hp(lp(x, 7200, 2), 65, 2); lev = np.sqrt(lp(x ** 2, 2.2, 1).clip(1e-9)); x *= np.clip((.085 / (lev + .012)) ** .5, .45, 1.7)
+    x = np.tanh(x * 2.3) / 1.5 * gain + hiss
+    x = np.interp(np.arange(m) + (.0011 * np.sin(6.283 * .7 * t) + .00035 * np.sin(6.283 * 6.1 * t)) * SR * .25, np.arange(m), x) + vcr * .45
+    pk = np.sqrt(lp(x ** 2, 8, 1).clip(1e-9)); x *= 2.6 * np.clip(.20 / (pk * 2.6 + 1e-6), 0, 1) ** .55
+    return np.tanh(x * 1.1) * .92
+gain = curve([(2.3, 0), (2.6, 1), (B + 38, 1), (B + 43, 1.15), (B + 45, 1.5), (B + 55.5, 1.6), (B + 57, 1.1), (B + 62.6, 1.2), (B + 63.3, 1.9), (B + 64.0, 2.4), (Z, 3.2), (Z + .02, 0)])
+base = master(dry, hum, wet, gain, hiss, vcr)
+
+# --- lisäotokset: samat soittimet, oma aikajana (0 = ensimmäisen lisäotoksen alku)
+D1, D2 = E.T_X1, E.T_X2; N = int(round((D1 + D2) * SR)); tt = np.arange(N) / SR; dry, wet = np.zeros(N), np.zeros(N)
+ex = T.camera_extra(); X = D1
+lx = np.interp(tt, [0, 7, 9, 12, 16, D1, D1 + .01, D1 + 4, D1 + 9.1, D1 + 9.2, D1 + 14.3, D1 + 16, D1 + D2], [.9, 1, .9, 1, .8, .8, .55, .22, .20, .07, .07, .9, 1])
+hum = (tube(100.0) + .5 * tube(100.35)) * lp(lx, 25, 1) * (1 + .16 * np.sin(6.283 * .31 * tt)) * .030 + lp(nz(N), 160) * .13
+for off, c, m in ((0, ex[0], D1), (X, ex[1], D2)):
+    for t, r in c[3]:
+        if t < m: s = step(r, False); g = rng.uniform(.85, 1.1) * (.16 + .30 * r); put(dry, s, off + t, g); put(wet, s, off + t, g * .35)
+    k = int(m * T.FPS); mv = np.interp(tt, off + np.arange(k) / T.FPS, motion(c)[:k], left=0, right=0)
+    dry += bp(nz(N), 900, 4200, 1) * lp(mv, 6, 1) * (.4 + np.abs(lp(nz(N), 9)) * 18) * .016
+    z = lp(np.interp(tt, off + np.arange(k) / T.FPS, np.clip(np.abs(np.gradient(c[2])) * T.FPS / 12, 0, 1)[:k], left=0, right=0), 12, 1) * (tt < X + 13.4)
+    dry += (np.sin(6.283 * 410 * tt + 2 * np.sin(6.283 * 33 * tt)) * .6 + bp(nz(N), 1800, 3500, 1) * .25) * z * .020
+breathe(.4, 14.6, 2.6, .045); put(dry, breath(.35, True, .10), 15.0); breathe(16.6, D1 - .4, 2.0, .05)
+put(wet, groan(4.0, 150, 118, 21), 6.4, .035); put(wet, groan(3.0, 190, 230, 22), 17.4, .045)
+def scrape(d, seed):                                                                               # tuoli raahautuu jossain
+    r = np.random.default_rng(seed); n = int(d * SR); f = 620 * (1 + .25 * lp(r.standard_normal(n), 5) / .015 * .3); p = np.cumsum(f) / SR
+    y = bp(((p % 1) * 2 - 1) + .8 * ((p * 1.51 % 1) * 2 - 1), 500, 3200, 1) * (.4 + np.abs(lp(r.standard_normal(n), 14)) * 20); return y / np.abs(y).max() * np.sin(np.linspace(0, math.pi, n)) ** .6
+put(wet, scrape(1.1, 5), 20.7, .16)
+breathe(X + .3, X + 8.6, 2.2, .055); put(wet, boom(52, .5), X + 9.15, .34); put(dry, clunk(1.4), X + 9.15, .06); put(dry, breath(.3, True, .13), X + 9.35)
+for i, t in enumerate(np.arange(10.2, 13.2, .158)):                                                # ohi juokseva
+    near = float(np.exp(-((t - T.CROSS - .1) / .75) ** 2)); s = step(1, False); put(wet, s, X + t, .06 + .62 * near); put(dry, s, X + t, .22 * near)
+put(wet, croak(1.3, 26, 15, 23), X + 10.6, .26); put(dry, breath(.32, True, .2, .3), X + 11.65); breathe(X + 12.4, X + 14.2, .85, .08); breathe(X + 14.4, X + D2, .62, .17, .16)
+hiss = hp(nz(N), 2500, 1) * .012 + bp(nz(N), 400, 9000, 1) * .16 * curve([(0, 1), (.10, .9), (.3, 0), (X - .2, 0), (X - .06, .9), (X + .08, .9), (X + .28, 0), (X + 10.8, 0), (X + 10.85, .3), (X + 11.7, .3), (X + 11.75, 0), (X + D2 - .2, 0), (X + D2 - .06, 1), (X + D2, 1)], tt)
+xtra = master(dry, hum, wet, curve([(0, 1), (X + 10, 1.05), (X + 11, 1.4), (X + 13, 1.05), (X + 14.4, 1.4), (X + D2, 1.5)], tt), hiss, np.zeros(N))
+k = int(round(E.T_SPLIT * SR)); f = int(.2 * SR); burst = bp(nz(2 * f), 400, 9000, 1) * .3 * np.hanning(2 * f)
+base[k - f:k + f] += burst; mix = np.concatenate([base[:k], xtra, base[k:]])
+for j in (k, k + len(xtra)): mix[j - 60:j + 60] *= 1 - np.hanning(120)
+wavfile.write(sys.argv[1], SR, (np.clip(mix, -.98, .98) * 32767).astype(np.int16)); print('ääni', round(len(mix) / SR, 2), 's; kuva', E.T_TOTAL, 's')

@@ -120,15 +120,24 @@ GAIN = None
 
 def frame(n):
     rng = np.random.default_rng(1000 + n); part, t, src = E.source(n); tr = 0.0; noise = 1.0
-    if part in ('cellar', 'back'):
+    if src is not None:
         blur = 0.0
         if part == 'back':
             for a, b, k in FOCUS:
                 if a < t < b: q = (t - a) / (b - a); blur = max(blur, k * abs(math.sin(q * math.pi * 2.5)) * (1 - q) ** .7 * 1.7)
             tr = max([k * pulse(t, a, b) for a, b, k in TRACK] + [0])
+            tr = max(tr, float(np.clip(1 - abs(t - E.SPLIT) / .22, 0, 1)))       # nauhan katkos lisäotosten molemmin puolin
+        elif part in ('ex1', 'ex2'):
+            le = E.T_X1 if part == 'ex1' else E.T_X2; tr = max(float(np.clip(1 - min(t, le - t) / .28, 0, 1)), 0)
+            if part == 'ex1': fo = [(18.7, 20.9, 2.2), (0, 1.0, 1.5)]
+            else: fo = [(9.3, 10.9, 2.4)]; tr = max(tr, .75 * pulse(t, 10.8, 11.75))
+            for a, b, k in fo:
+                if a < t < b: q = (t - a) / (b - a); blur = max(blur, k * abs(math.sin(q * math.pi * 2.5)) * (1 - q) ** .7 * 1.7)
         else: tr = max(.55 * (1 - t / 1.1), .15 * pulse(t, 5.1, 5.6), .9 * float(np.clip((t - 8.45) / .6, 0, 1)), 0)
         g, gn = GAIN[src]; im = camera(src, g, blur, rng, gn); noise = 1 + 1.3 * gn
         if part == 'cellar': d = f'13.10.1996 23:47:{11 + int(t):02d}'
+        elif part == 'ex1': d = f'14.10.1996 02:31:{8 + int(t):02d}'
+        elif part == 'ex2': d = f'14.10.1996 05:58:{40 + int(t):02d}'
         else:                                        # kello seisoo, sitten käy taaksepäin
             s = 20 if t < 13 else 20 - int((t - 13) * (1 if t < 44 else 3) ) % 60
             d = f'13.10.1996 23:47:{s % 60:02d}' if t < 44 else f'--.--.---- {(23 - int((t - 44) * 2.3)) % 24:02d}:{int(rng.integers(0, 60)) if t > 55 else (47 - int((t - 44) * 7)) % 60:02d}:{s % 60:02d}'
@@ -160,9 +169,9 @@ def frame(n):
 
 
 def exposure(pool):
-    L = np.array(pool.map(meter, range(T.NTOT), chunksize=32)); out = []
-    for a, b in ((0, T.NC), (T.NC, T.NTOT)):
-        ref = max(np.median(L[a:b]), .02); g = None
+    L = np.array(pool.map(meter, range(T.NTOT + T.NX), chunksize=32)); out = []
+    for a, b in ((0, T.NC), (T.NC, T.NTOT), (T.NTOT, T.NTOT + T.N1), (T.NTOT + T.N1, T.NTOT + T.NX)):
+        ref = max(np.median(L[a:b]) if a <= T.NTOT else np.median(L[T.NC:T.NTOT]), .02); g = None
         for l in L[a:b]:                             # automaattivalotus: hidas, rajallinen vahvistus
             want = np.clip((.36 / max(l, 1e-3)) ** .75 * (.36 / ref) ** .25, .25 * .36 / ref, 2.6 * .36 / ref)
             g = want if g is None else g + (want - g) * (.05 if want > g else .14); out.append((float(g), float(np.clip((g * ref / .36 - 1) / 1.6, 0, 1))))

@@ -107,8 +107,27 @@ class Level:
         return not s.occ[a, b].any()
 
 
+class Extra(Level):
+    """Lisäotosten alue: lähtöhuone, pylväshalli, tuolihuone, pimeä huone ja sen takainen käytävä."""
+    def __init__(s): super().__init__(seed=19)
+
+    def design(s):
+        W, B, D, K = s.wall, s.block, s.door, s.clear
+        def room(x0, y0, x1, y1):
+            K(x0, y0, x1, y1); W(x0 - C, y0 - C, x1, y0 - C); W(x0 - C, y1, x1, y1); W(x0 - C, y0 - C, x0 - C, y1); W(x1, y0 - C, x1, y1)
+        room(22.8, -9.0, 26.4, 12.0); room(9.3, -4.2, 22.5, 7.2)
+        room(-6.0, -14.1, 4.2, -4.5); room(-9.0, -4.2, 9.0, 8.1); room(-6.0, 8.4, 5.1, 17.4)
+        K(-1.8, -4.5, .9, -4.2); D(-1.8, 8.1, .9, 8.4); K(9.0, .3, 9.3, 2.7); D(22.5, .3, 22.8, 2.7)
+        K(4.2, -11.1, 4.5, -8.4); D(-6.3, -9.0, -6.0, -6.6); K(-9.3, 3.0, -9.0, 5.7); D(-6.3, 10.5, -6.0, 12.6)
+        W(1.8, -9.0, 4.2, -9.0); B(-4.2, -9.9, -3.3, -9.0); W(-6.0, -12.3, -3.6, -12.3)
+        for x in (-6.9, -4.5, -2.1, .9, 3.3, 5.7):
+            for y in (-2.4, 0, 2.4, 4.8): B(x, y, x + .3, y + .3)
+        B(12.0, 5.1, 12.9, 6.0); B(18.9, -2.4, 19.8, -1.5)
+
+
 if __name__ == '__main__':
     import timeline as T
+    X = Extra(); print('lisäotokset, liian lähellä:', [(k, round(i / 25, 1), *np.round(q, 1)) for k, c in enumerate(T.camera_extra()) for i, q in enumerate(c[0]) if not X.free(q[0], q[1], .25)][::8])
     L = Level(); p = T.camera()[1][0]
     bad = [(round(i / 25, 2), *np.round(q, 2)) for i, q in enumerate(p) if not L.free(q[0], q[1], .3)]
     print('liian lähellä seinää:', bad[::5])
