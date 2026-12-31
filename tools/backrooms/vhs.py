@@ -194,6 +194,7 @@ if __name__ == '__main__':
         ST = int(os.environ.get('STEP', 1))         # esikatseluun joka n:s ruutu
         ff = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', '1440x1080', '-r', str(T.FPS / ST), '-i', '-',
                                '-ss', str(a / T.FPS), '-i', wav, '-c:v', 'libx264', '-preset', 'medium', '-crf', os.environ.get('CRF', '22'), '-pix_fmt', 'yuv420p',
+                               '-maxrate', os.environ.get('RATE', '5500k'), '-bufsize', '11M',
                                '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', out], stdin=subprocess.PIPE)
         for im in p.imap(frame, range(a, b, ST), chunksize=4): ff.stdin.write(im.tobytes())
         ff.stdin.close(); ff.wait(); print(out, os.path.getsize(out) // 1024, 'kt')
