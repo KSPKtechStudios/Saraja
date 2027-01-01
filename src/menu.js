@@ -16,7 +16,8 @@ export const fontsReady = Promise.all(FONTS.map(([n, u, d]) => {
 // Valikon taidepikseli laitepikseleinä: 2, kun näyttö on 1920 x 1080, ja isommalla näytöllä samassa suhteessa. Kivilogo, liekki
 // ja kuvakkeet käyttävät samaa kokoa (--px).
 export const pikseli = () => Math.max(pxDev(), Math.round((devicePixelRatio || 1) * Math.min(innerHeight / 540, innerWidth / 960)));
-const mitta = () => document.documentElement.style.setProperty('--px', pikseli() / (devicePixelRatio || 1) + 'px');
+// --pxk: saavutusten ison kuvan pikseli (8, kun näyttö on 1920 x 1080), pyöristetään alaspäin, jotta sivu mahtuu aina ruudulle.
+const mitta = () => { const s = devicePixelRatio || 1, t = document.documentElement.style; t.setProperty('--px', pikseli() / s + 'px'); t.setProperty('--pxk', Math.max(1, Math.floor(s * Math.min(innerHeight / 135, innerWidth / 240) + 1e-6)) / s + 'px'); };
 mitta(); addEventListener('resize', mitta);
 
 // Kirjaimissa on ennen ensimmäistä pystyviivaa eri määrä tyhjää (Cinzel 600, em). Otsikot siirretään sen verran vasemmalle, jotta

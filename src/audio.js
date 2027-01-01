@@ -4,7 +4,6 @@ import huminaMp3 from '../assets/audio/humina.mp3';
 import napsWav from '../assets/audio/valikko_naps.wav';
 import uusiAlueMp3 from '../assets/audio/uusi_alue.mp3';   // uusi biomi löytyi (ohje 555), nauha sellaisenaan
 import saavutusMp3 from '../assets/audio/saavutus.mp3';   // käyttäjän antama saavutusääni
-import musiikkiMp3 from '../assets/audio/valikko_musiikki.mp3';
 import reppuAukiMp3 from '../assets/audio/reppu_auki.mp3';     // käyttäjän antama pussiääni: alun hiljainen rapina
 import reppuKiinniMp3 from '../assets/audio/reppu_kiinni.mp3';
 import valmRasahdusMp3 from '../assets/audio/valmistus_rasahdus.mp3';   // käyttäjän antamat valmistusäänet (2 s), soivat päällekkäin
@@ -48,7 +47,7 @@ import { A, aseta, onAsetus } from './asetukset.js';
 
 // Valikon äänitasot (master 0.5 päälle). Musiikki noin -35 dBFS RMS (huiput -25), painalluksen huippu noin -16 dBFS.
 // Hover on vieno (huippu noin -25 dBFS), koska se toistuu hiirtä liikutellessa. Ks. LOKI v0.30.15-16.
-export const MENU_VOL = { music: 0.35, tausta: 0.26, hover: 0.07, press: 0.17, setting: 0.17, bagOpen: 0.67, bagClose: 0.42, craft: 0.6, saw: 0.9, map: 0.17, alue: 1 };   // valmistus (rasahdus ja sahaus): huiput noin -12 / -9 dBFS, samaa tasoa kuin vasara ja ovi   // reppu: huiput n. -26 / -22 dBFS
+export const MENU_VOL = { music: 0.25, tausta: 0.26, hover: 0.07, press: 0.17, setting: 0.17, bagOpen: 0.67, bagClose: 0.42, craft: 0.6, saw: 0.9, map: 0.17, alue: 1 };   // valmistus (rasahdus ja sahaus): huiput noin -12 / -9 dBFS, samaa tasoa kuin vasara ja ovi   // reppu: huiput n. -26 / -22 dBFS
 // Nyrkin iskut: 16 ääntä samassa tiedostossa 0,3 s:n välein, 0-7 tummia (elävään), 8-15 kirkkaita (myös puuhun ja kiveen)
 const ISKU = { jako: 0.3, kesto: 0.27, n: 16, kirkas: 8 };
 export class Sfx {
@@ -125,31 +124,17 @@ export class Sfx {
     s.connect(g); g.connect(this.uiV); s.start(t, auki ? i * 0.95 : 4.75 + i * 0.45, auki ? 0.95 : 0.45);
   }
 
-  // Valikkomusiikki: soitetaan audio-elementistä (suoratoisto: koko kappaleen purku veisi ~70 Mt muistia),
-  // ohjataan äänikontekstin kautta, jotta äänenvoimakkuus ja mykistys toimivat kaikilla laitteilla.
+  // Valikkomusiikki: oma tiedosto pelin vieressä (saraja-valikko.mp3). Jatkuu siitä, mihin se viimeksi jäi.
   menuMusic(on) {
     if (on) this.taustaMusiikki(false, false, 1.2);
     if (this.worldOn) { const t = this.ctx.currentTime, g = this.worldG.gain; g.cancelScheduledValues(t); g.setTargetAtTime(on ? 0 : 1, t, 0.4); }   // päävalikossa maailma ei kuulu
     if (on) {
       if (!this.ctx || this.musOn) return;
-      if (!this.musEl) {
-        this.musEl = new Audio(URL.createObjectURL(new Blob([musiikkiMp3], { type: 'audio/mpeg' })));
-        this.musEl.loop = true;
-        this.musGain = this.ctx.createGain(); this.musGain.gain.value = 0;
-        try { this.ctx.createMediaElementSource(this.musEl).connect(this.musGain); } catch { return; }
-        this.musGain.connect(this.musV);
-      }
-      this.musOn = true;
-      clearTimeout(this.musStop);
-      this.musEl.play().catch(() => { this.musOn = false; });
-      this.ramp(this.musGain, MENU_VOL.music, 2.5);
-    } else {
-      if (!this.musEl || !this.musOn) return;
-      this.musOn = false;
-      this.ramp(this.musGain, 0, 1.5);
-      clearTimeout(this.musStop);
-      this.musStop = setTimeout(() => { if (!this.musOn) this.musEl.pause(); }, 1700);
-    }
+      if (!this.musEl) { this.musEl = new Audio('saraja-valikko.mp3'); this.musEl.loop = true; }
+      this.musOn = true; this.taustaTaso(); this.musEl.play().catch(() => { this.musOn = false; });
+    } else { if (!this.musOn) return; this.musOn = false; }
+    const alku = this.musW || 0, loppu = on ? 1 : 0, t0 = performance.now(); clearInterval(this.musI);
+    this.musI = setInterval(() => { const u = Math.min(1, (performance.now() - t0) / (on ? 2500 : 1500)); this.musW = alku + (loppu - alku) * u; this.taustaTaso(); if (u === 1) { clearInterval(this.musI); if (!on) this.musEl.pause(); } }, 50);
   }
   // Pelin taustamusiikki: oma tiedosto pelin vieressä (saraja-aarnimetsa.mp3), ladataan vasta, kun sitä tarvitaan. Ei kulje äänikontekstin
   // kautta, koska selain mykistäisi koneelta avatun tiedoston; voimakkuus lasketaan samoista säätimistä. Palauttaa, alkoiko kappale.
@@ -165,8 +150,9 @@ export class Sfx {
     return true;
   }
   taustaTaso() {
-    if (!this.tauEl) return; const k = (v, n) => Math.pow(v / n, 1.7), pois = !A.aanet || (A.tausta && this.taustalla);
-    this.tauEl.volume = pois ? 0 : Math.min(1, 0.5 * k(A.paa, 100) * k(A.musiikki, 70) * MENU_VOL.tausta * (this.tauW || 0) * (this.hilj ?? 1));
+    const k = (v, n) => Math.pow(v / n, 1.7), m = !A.aanet || (A.tausta && this.taustalla) ? 0 : 0.5 * k(A.paa, 100) * k(A.musiikki, 70);
+    if (this.musEl) this.musEl.volume = Math.min(1, m * MENU_VOL.music * (this.musW || 0));
+    if (this.tauEl) this.tauEl.volume = Math.min(1, m * MENU_VOL.tausta * (this.tauW || 0) * (this.hilj ?? 1));
   }
   ramp(gain, v, sec) {
     const t = this.ctx.currentTime, g = gain.gain;

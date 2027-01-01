@@ -381,7 +381,7 @@ class Game {
     else this.showLoading(true, wake);
     this.ui.toast(cont ? `Tervetuloa takaisin. Päivä ${this.sky.day}.` : `Etsi viisi seitakiveä. (Siemen ${this.world.seed})`, 'myth');
     if (!cont) setTimeout(() => this.ui.toast('Kerää puuta ja kiveä. Tee vasara ja rakenna nuotio ennen yötä.'), 1500);
-    this.welcomeT = 0;   // Tervetuloa-saavutus, kun peliä on pyörinyt 1,5 s (ei seinäkellolla: maailman luonti voi viedä sen ajan)
+    this.welcomeT = 0;   // Tervetuloa-saavutus, kun on herätty ja peliä on pyörinyt 1,5 s (ei latauksen aikana, ohje 653)
     this.save();
   }
 
@@ -1607,7 +1607,7 @@ class Game {
     if (this.sky) this.updateWind(dt);
     this.trail = trail;   // kehitystyökaluille
     if (this.player) updateTrail(this.player.pos.x, this.player.pos.y, this.player.pos.z, this.paused ? 0 : dt, this.player.onGround || this.player.swimming);
-    if (this.welcomeT >= 0 && !this.paused && this.player) { this.welcomeT += Math.min(dt, 0.1); if (this.welcomeT > 1.5) { this.welcomeT = -1; this.ach.unlock('tervetuloa'); } }
+    if (this.welcomeT >= 0 && this.state === 'play' && !this.paused && this.player) { this.welcomeT += Math.min(dt, 0.1); if (this.welcomeT > 1.5) { this.welcomeT = -1; this.ach.unlock('tervetuloa'); } }
     if (this.player) updateTrample(this.player.pos.x, this.player.pos.z, this.paused ? 0 : dt, this.player.onGround || this.player.swimming);
     const playing = this.state === 'play' && !this.paused, seis = this.paused || this.state === 'menu';
     if (this.invOpen && !playing) this.toggleInventory(false);   // kuolema tai tauko sulkee repun

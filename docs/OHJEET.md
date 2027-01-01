@@ -1072,3 +1072,6 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
 650. "julkista'" (0.128.2)
 651. "en pysty parrytaa?"
 652. "ainaki sarvikilpi ni ei parryta"
+653. "fixaas pitkäaikainen bugi että toi eka saavutus tulee jo loading screenissä ja toisekseen teeppäs nyt tolle achievements menulle pikku overhauli, se on tosi tympee tälhektel"
+654. (liitteenä Soolettava_Huru_1.mp3) "ja menumusiikista tullu "v2" parempi versio ni korvaa se menumusa tällä"
+655. "ja mitä tulee tohon saavutusvalikkoon ni sori vaan mut toi lähestymistapa ei toimi" (kalliomaalaus)

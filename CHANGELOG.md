@@ -4,7 +4,12 @@ Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytä
 
 ## [Julkaisematon]
 
+### Muutettu
+- Päävalikon musiikki on uusi versio samasta kappaleesta, ja sen äänenlaatu on parempi.
+- Saavutukset näkyvät isoina kuvina. Avatut ovat ensin, ja valitun nimi, teksti ja päivä näkyvät kuvien alla.
+
 ### Korjattu
+- Ensimmäinen saavutus tulee vasta, kun hahmo on herännyt, eikä enää latausnäytön aikana.
 - Ajoitettu torjunta onnistuu, vaikka kilpi olisi ollut jo ylhäällä: sen voi laskea ja nostaa heti uudestaan iskun osuessa.
 - Torjunnan ajoitus on hieman väljempi molemmilla kilvillä, sarvikilvellä eniten.
 

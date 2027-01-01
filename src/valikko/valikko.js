@@ -103,10 +103,10 @@ export class Menu {
   // Jokainen näkymä palauttaa otsikon, sisällön (osat), valintalistan ja alarivin. Alkunäkymässä otsikon paikalla on kivilogo.
   avaa(n) {
     this.lista?.pois(); if (this.nakyma && this.nakyma !== 'alku') this.muisti = this.nakyma;
-    this.nakyma = n; const { otsikko = '', osat = [], lista, alarivi = [], pieni, alku, nimi, vierita } = this[n]();
+    this.nakyma = n; const { otsikko = '', osat = [], lista, alarivi = [], pieni, alku, nimi, vierita, sarakkeita, muuttui } = this[n]();
     this.palsta.className = 'palsta ' + n; linjaan(this.otsikko, otsikko).textContent = otsikko; this.sisus.replaceChildren(...osat); this.ali.replaceChildren(...(pieni ? [pieni] : []));
     this.lista = new Lista({ kohdat: [...(lista || []), ...alarivi.map((k) => ({ ...k, paikka: this.ali }))], alku, nimi: nimi || otsikko, esc: n === 'alku' ? null : () => this.avaa(n === 'lisenssit' ? 'tekijat' : 'alku'), paalla: () => this.active && !this.lahdossa && !this.g.ui.asetukset.auki, aani: this.aani });
-    this.lista.vierita = vierita; if (lista) this.sisus.append(this.lista.el); this.lista.kohdista(); this.tausta();
+    Object.assign(this.lista, { vierita, sarakkeita, muuttui }); if (lista && !sarakkeita) this.sisus.append(this.lista.el); muuttui?.(this.lista.valittu); this.lista.kohdista(); this.tausta();
   }
   get takaisin() { return { id: 'takaisin', nimi: 'Takaisin', aja: () => this.avaa('alku') }; }
   alku() {
@@ -134,13 +134,15 @@ export class Menu {
         { id: 'aloita', nimi: t ? 'Poista vanha ja aloita' : 'Aloita', aja: () => this.lahde(false, k.value) },
       ], alarivi: [this.takaisin] };
   }
+  // Saavutukset (ohje 653): isot kuvalaatat, ja valitun nimi, teksti ja päivä niiden alla. Avatut ovat ensin.
   saavutukset() {
-    const ach = this.g.ach; let varma = false;
-    const ul = osa('ul', 'saav', ...ACHIEVEMENTS.map((a) => {
-      const p = ach.got[a.id]; return osa('li', p ? '' : 'lukossa', saavutusKuva(a.id, !!p), osa('div', '', osa('b', '', a.name), osa('p', '', p ? `${a.desc} ${new Date(p).toLocaleDateString('fi-FI')}` : 'Ei vielä avattu.')));
-    }));
+    const ach = this.g.ach, avattuja = ACHIEVEMENTS.filter((a) => ach.got[a.id]).length, kaikki = [...ACHIEVEMENTS].sort((a, b) => !ach.got[a.id] - !ach.got[b.id]); let varma = false;
     const nollaa = (r) => { if (varma) { ach.reset(); this.avaa('saavutukset'); return; } varma = true; r.t.textContent = 'Nollataanko varmasti?'; };   // toinen painallus nollaa
-    return { otsikko: 'Saavutukset', alku: 'takaisin', osat: [ul], alarivi: [this.takaisin, ...(Object.keys(ach.got).length ? [{ id: 'nollaa', nimi: 'Nollaa saavutukset', aja: nollaa }] : [])] };
+    const nimi = osa('b'), teksti = osa('p'), laatat = osa('div', 'laatat');
+    return { otsikko: 'Saavutukset', alku: kaikki[0].id, osat: [osa('p', 'maara', `${avattuja} / ${ACHIEVEMENTS.length} avattu`), laatat, osa('div', 'valittu', nimi, teksti)], sarakkeita: 3,
+      muuttui: (r) => { const a = ACHIEVEMENTS.find((q) => q.id === r.id), p = a && ach.got[a.id]; if (!a) return; nimi.textContent = a.name; teksti.replaceChildren(p ? a.desc : 'Ei vielä avattu.', p ? osa('span', '', new Date(p).toLocaleDateString('fi-FI')) : ''); },
+      lista: kaikki.map((a) => ({ id: a.id, nimi: a.name, kuva: saavutusKuva(a.id, !!ach.got[a.id]), luokka: ach.got[a.id] ? 'laatta' : 'lukossa', laatikko: laatat })),
+      alarivi: [this.takaisin, ...(avattuja ? [{ id: 'nollaa', nimi: 'Nollaa saavutukset', aja: nollaa }] : [])] };
   }
   uutiset() {   // kaikki jutut allekkain, alussa se, jota napsautettiin
     const jutut = UUTISET.map(juttu), el = osa('div', 'jutut', ...jutut); requestAnimationFrame(() => { el.scrollTop = jutut[this.sivulla].offsetTop - jutut[0].offsetTop; });

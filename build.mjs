@@ -19,4 +19,5 @@ fs.mkdirSync('dist', { recursive: true });
 fs.writeFileSync('dist/saraja.html', html);
 fs.copyFileSync('assets/video/alkuanimaatio.mp4', 'dist/saraja-intro.mp4');   // omana tiedostonaan, jotta se alkaa soida ennen kuin peli on latautunut
 fs.copyFileSync('assets/audio/aarnimetsa.mp3', 'dist/saraja-aarnimetsa.mp3');   // taustamusiikki, ladataan vasta aarnimetsässä
+fs.copyFileSync('assets/audio/valikko_musiikki.mp3', 'dist/saraja-valikko.mp3');   // valikkomusiikki
 console.log(`dist/saraja.html ${(html.length / 1024).toFixed(0)} KB`);

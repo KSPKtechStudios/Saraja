@@ -53,9 +53,12 @@
   .vp .rivi.kentta { cursor:text; padding-right:0; margin-bottom:calc(var(--v) * 20); } .rivi.kentta .t { width:var(--s2); font:400 calc(var(--v) * 23)/1 var(--kirja); }
   .vp .kentta input { width:calc(var(--s3) + var(--s4)); padding-bottom:calc(var(--v) * 8); font:400 calc(var(--v) * 23)/1.2 var(--kirja); color:var(--luu); box-shadow:0 var(--px) 0 var(--reuna); caret-color:var(--tuli); }
   .vp .kentta input::placeholder { color:var(--hilja); opacity:.65; } .kentta.on input { box-shadow:0 var(--px) 0 var(--hiillos); }
-  .saav { display:grid; gap:calc(var(--v) * 30); }
-  .saav li { display:grid; grid-template-columns:calc(var(--v) * 80) auto; align-items:center; } .saav .kuvake { width:calc(var(--px) * 24); height:calc(var(--px) * 24); filter:drop-shadow(0 1px 2px rgba(0,0,0,.6)); }
-  .saav b { display:block; font:600 calc(var(--v) * 26)/1.15 var(--kivi); } .saav p { margin-top:calc(var(--v) * 3); color:var(--hilja); } .saav .lukossa > div { opacity:.55; }
+  /* saavutukset: kuvalaatat ruudukossa, valitun tiedot niiden alla */
+  #menu .saavutukset .sisus { margin-top:calc(var(--v) * 16); } #menu .saavutukset .maara { margin-bottom:calc(var(--v) * 40); }
+  .laatat { --k:calc(var(--pxk) * 24); display:grid; grid-template-columns:repeat(3, calc(var(--k) + var(--v) * 44)); gap:calc(var(--v) * 14); }
+  .laatat .rivi { display:grid; place-items:center; width:auto; height:calc(var(--k) + var(--v) * 44); padding:0; background:rgba(44,36,30,.74); transition:background .16s; }
+  .laatat .kuvake { width:var(--k); height:var(--k); } .laatat .lukossa { background:rgba(14,13,12,.5); } .laatat .rivi.on { background:rgba(88,68,49,.86); } .laatat .lukossa:not(.on) .kuvake { opacity:.7; }
+  .valittu { margin-top:calc(var(--v) * 34); } .valittu b { display:block; font:600 calc(var(--v) * 36)/1.1 var(--kivi); color:var(--tuli); } .valittu p { margin-top:calc(var(--v) * 8); } .valittu span { margin-left:1em; color:var(--hilja); opacity:.75; }
   #menu dl { display:grid; grid-template-columns:var(--s2) auto; row-gap:calc(var(--v) * 14); } #menu dt { color:var(--hilja); } #menu .tekija { font:600 calc(var(--v) * 44)/1.1 var(--kivi); }
   .seloste { position:absolute; right:calc(var(--v) * 48); top:calc(var(--v) * 44); width:calc(var(--v) * 460); text-align:right; font-size:calc(var(--v) * 23); opacity:0; transition:opacity .9s ease; pointer-events:none; }
   .seloste.esilla { opacity:1; transition:opacity 1.8s ease .4s; } .seloste b { display:block; margin-top:-.099em; font:600 calc(var(--v) * 27)/1 var(--kivi); text-indent:0 !important; } .seloste p { text-wrap:balance; margin-top:calc(var(--v) * 10); color:var(--hilja); } .seloste span { white-space:nowrap; }

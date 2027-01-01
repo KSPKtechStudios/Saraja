@@ -14,7 +14,7 @@ tekstuurit. Tunnelman luovat valonsäteet, usva, pehmeät varjot, tiheä tuuless
 **Pelaa heti:** https://rawcdn.githack.com/KSPKtechStudios/Saraja/0e6d7a5c43baa45bb248448c368143a96126e9a6/dist/saraja.html
 (linkki osoittaa aina tiettyyn committiin, joten se ei jää välimuistiin vanhaksi; versionumero näkyy päävalikossa. Jos selain silti näyttää vanhaa, paina Ctrl+F5).
 
-Voit myös ladata tiedoston `dist/saraja.html` ja avata sen selaimessa. Alkuanimaatio näkyy, kun `dist/saraja-intro.mp4` on samassa kansiossa. Tiedosto on täysin itsenäinen eikä tarvitse verkkoyhteyttä tai
+Voit myös ladata tiedoston `dist/saraja.html` ja avata sen selaimessa. Alkuanimaatio ja musiikki toimivat, kun `dist/saraja-intro.mp4`, `dist/saraja-valikko.mp3` ja `dist/saraja-aarnimetsa.mp3` ovat samassa kansiossa. Tiedosto on täysin itsenäinen eikä tarvitse verkkoyhteyttä tai
 palvelinta. Peli tallentuu automaattisesti selaimen `localStorage`en.
 
 | Näppäin | Toiminto |
