@@ -2,7 +2,7 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
-## [Julkaisematon]
+## [0.129.0] — 2027-01-01
 
 ### Muutettu
 - Päävalikon musiikki on uusi versio samasta kappaleesta, ja sen äänenlaatu on parempi.

@@ -2,13 +2,13 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
-## Saavutussivu ja valikkomusiikki (julkaisematta, ohjeet 653-655)
+## Saavutussivu ja valikkomusiikki (v0.129.0, ohjeet 653-655)
 - `welcomeT` laski aikaa myös tilassa `intro` eli alkuvideon ja latausnäytön aikana. Nyt se kulkee vain tilassa `play`.
 - Saavutussivu: kuvalaatat kolmessa sarakkeessa (24 x 24 kuva, pikseli `--pxk`), valitun tiedot alla. `Lista` osaa nyt ruudukon (`sarakkeita`, `laatikko`, `kuva`).
 - **Hylätty (655):** kalliomaalaus, jossa saavutukset olivat maalauksina ison lohkareen kyljessä ja soihdun valo seurasi valittua.
 - Valikkomusiikki on käyttäjän kappaleen v2 (3.17). Se on omana tiedostonaan `dist/saraja-valikko.mp3` alkuperäisessä laadussa, koska saraja.html oli lähellä 32 Mt:n rajaa. **Se pitää viedä pelin viereen joka julkaisussa** niin kuin `saraja-aarnimetsa.mp3`. Kappale on 2,9 LU edellistä kovempi, joten `MENU_VOL.music` on 0,25 (oli 0,35) ja kuultu taso pysyy samana. Tiedostosta poistettiin kansikuva ja tekijätiedot.
 
-## Torjunta kilpi ylhäältä (julkaisematta, ohje 651)
+## Torjunta kilpi ylhäältä (v0.129.0, ohje 651)
 - Suojan piti olla alhaalla 0,7 s ennen kuin uusi nosto kelpasi torjunnaksi, mutta hiiden isku osuu noin 0,7 s alkamisestaan. Kilpi ylhäällä odottava ei siis ehtinyt torjua. Nyt edellisestä nostosta on oltava 0,9 s (`PARRY_VALI`).
 - Näpyttelijälle ikkuna on auki 0-1 % ajasta. Kahden käden aseella kilpi on selässä, joten torjunta vaatii yhden käden aseen.
 - Torjuntaikkuna: puukilpi 0,22 -> 0,27 s, sarvikilpi 0,18 -> 0,24 s (ohje 652). Sarvikilpi torjui jo ennen tätä kummassakin kädessä, mutta ikkuna oli liian tiukka.
