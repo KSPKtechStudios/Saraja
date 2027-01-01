@@ -1075,3 +1075,4 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
 653. "fixaas pitkäaikainen bugi että toi eka saavutus tulee jo loading screenissä ja toisekseen teeppäs nyt tolle achievements menulle pikku overhauli, se on tosi tympee tälhektel"
 654. (liitteenä Soolettava_Huru_1.mp3) "ja menumusiikista tullu "v2" parempi versio ni korvaa se menumusa tällä"
 655. "ja mitä tulee tohon saavutusvalikkoon ni sori vaan mut toi lähestymistapa ei toimi" (kalliomaalaus)
+656. "semmone homma nyt tosissaan että tuo combatti on musta edelleen liian helppoa, kun pystyn esim hiisiä vaan kombottamaa jatkuvasti kuoliaaks puuaseillakin. Mutta tässä on nyt aikas monta muuttujaa, nii kysytääs näi että mistä sää lähtisit purkamaa tätä hommaa? et mitä fiksattaisi ekana? mobien hp, niiden tuottama damage, staminan määrä kombotuksessa, jotai muuta?"

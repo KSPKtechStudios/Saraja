@@ -426,6 +426,13 @@ Kuu on kalevalainen tulkinta: kultainen tai hopeinen, "kumottava" elävä kiekko
 
 **Vaihe 5: aseiden erot (tehty, ohje 427).** Neljä mittaria ja valtit pysyvät. Nuija horjauttaa, miekka torjuu ja vastaa, keihäs yltää kauas, puukko on nopea ja paras selän takaa. Kirveet ovat työkaluja, eivätkä ne saa olla parhaita aseita.
 
+**Mittaus: miksi hiisi kaatuu kombottamalla (ohje 656, ehdotus, ei päätetty).** Botti, puumiekka, 50 elinvoimaa ja 75 kestävyyttä:
+- Nappi pohjassa häviää 10/10. Kun botti astuu puoli sekuntia taakse jokaisen iskun alta ja lyö sitten sarjan, se voittaa 10/10 noin 7 sekunnissa menettämättä elinvoimaa.
+- Aukko (0,95-1,4 s, vahinko 1,5-kertainen) riittää koko kolmen iskun sarjaan: 94 vahinkoa hiiden 120:stä.
+- Samaa pelitapaa ei estänyt mikään näistä: hiiden elinvoima x2, vahinko x2, iskujen kestävyyshinta x1,7, ohi menneen iskun perään toinen isku, lyhyempi aukko (8/8 voittoa, ei menetyksiä).
+- Perääntyjän kiinni ottava 2,2 m:n syöksy: puolessa iskuista 8/8 voittoa ja 10 elinvoiman menetys, kaikissa iskuissa 1/8 voittoa.
+- Ehdotettu järjestys: hiiden iskut (takaa-ajava syöksy, joka väistetään sivulle tai torjutaan) -> aukon pituus ja kerroin -> kestävyys -> elinvoima ja vahinko.
+
 **Järjestys:** vaiheet 1 ja 2 ensin yhtenä testiversiona (ohjaus on suurin vika), sitten 3 ja 4 susi edellä, hiisi, maahinen ja Valvottaja perässä.
 
 ## Taistelu: sarja ja huti (ohje 324)
