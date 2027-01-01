@@ -1077,3 +1077,4 @@ mitä on pyydetty. Uusimmat merkinnät ovat alimpana.
 655. "ja mitä tulee tohon saavutusvalikkoon ni sori vaan mut toi lähestymistapa ei toimi" (kalliomaalaus)
 656. "semmone homma nyt tosissaan että tuo combatti on musta edelleen liian helppoa, kun pystyn esim hiisiä vaan kombottamaa jatkuvasti kuoliaaks puuaseillakin. Mutta tässä on nyt aikas monta muuttujaa, nii kysytääs näi että mistä sää lähtisit purkamaa tätä hommaa? et mitä fiksattaisi ekana? mobien hp, niiden tuottama damage, staminan määrä kombotuksessa, jotai muuta?"
 657. "julkaise" (0.129.0)
+658. "ainaki puumiekan ja sarvikilven kans pvp on edelleen liian helppoa mun mielestä?"

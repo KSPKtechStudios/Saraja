@@ -465,6 +465,7 @@ export class Sfx {
       s.buffer = this.arahdysB; s.playbackRate.value = 0.94 + Math.random() * 0.14; g.gain.value = 0.85 * v; s.connect(g); g.connect(this.out); s.start(this.ctx.currentTime, i * 0.6, 0.58);
     } else if (laji === 'susi') { for (let i = 0; i < 4; i++) this.tone(104 + (i % 2) * 11, 0.13, 'sawtooth', 0.09 * v, 84, i * 0.09); this.noise(0.42, 620, 1.2, 0.34 * v); }
     else if (laji === 'hiisi') { this.tone(66, 0.55, 'sawtooth', 0.15 * v, 96); this.tone(99, 0.5, 'sawtooth', 0.07 * v, 138, 0.04); this.noise(0.55, 460, 1, 0.4 * v); }
+    else if (laji === 'loikka') { this.tone(52, 0.62, 'sawtooth', 0.17 * v, 128); this.tone(78, 0.58, 'sawtooth', 0.09 * v, 190, 0.04); this.noise(0.7, 360, 1.1, 0.5 * v); }   // nouseva murahdus: matalampi ja pidempi kuin kynsäisyn
     else if (laji === 'maahinen') { this.noise(0.3, 3600, 2, 0.22 * v); this.tone(720, 0.16, 'triangle', 0.08 * v, 1080, 0.08); }
     else { this.noise(0.5, 1300, 1.8, 0.4 * v); this.tone(420, 0.45, 'sine', 0.12 * v, 640); }
   }

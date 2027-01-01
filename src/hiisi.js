@@ -27,12 +27,17 @@ const AARNI_YO = { enint: 7, nerve: 17, lose: 52, vauhti: 4.6, rynta: 4.5 };
 // Raskas liike (ohje 322): rate = iskun nopeus mallin omaan verrattuna, TURN = suurin kääntymisnopeus (rad/s)
 const TURN = 2.6, TURN_ATK = 2.4, TURN_PANIC = 4.5;
 // hit = osumahetki (s mallin omaa aikaa, mitattu kynsien radasta), reach = ulottuvuus, arc = osumakeilan kosini
-const HP = 120;   // noin viisi nuijan tai kirveen osumaa (ohje 325)
+const HP = 160;   // kaksi hyvin käytettyä aukkoa (ohje 658), viisi nuijan osumaa avoimeen
+// raskas = kuinka paljon enemmän torjuminen vie kestävyyttä; lukko = milloin suunta lukittuu (s ennen osumahetkeä mallin aikaa)
+// Loikka (ohje 658): kyyristyy, murahtaa ja loikkaa. Ottaa kiinni suoraan perääntyvän, menee ohi sivulle astuvasta. alku = kyyristymisen nopeus, hyppy = korkeus (m)
 const ATTACKS = {
-  Attack_Swipe: { hit: 0.58, reach: 2.25, arc: 0.5, dmg: 12, aukko: 0.95, pause: 0.35, rate: 0.8 },
-  Attack_Slam: { hit: 0.86, reach: 2.25, arc: 0.6, dmg: 16, aukko: 1.4, pause: 0.5, rate: 0.82 },
+  Attack_Swipe: { hit: 0.58, reach: 2.25, arc: 0.5, dmg: 13, aukko: 0.75, pause: 0.35, rate: 0.8, raskas: 1, lukko: 0.22 },
+  Attack_Slam: { hit: 0.86, reach: 2.25, arc: 0.6, dmg: 19, aukko: 1.2, pause: 0.5, rate: 0.82, raskas: 1.8, lukko: 0.22 },
+  Loikka: { hit: 0.58, reach: 2.25, arc: 0.86, dmg: 17, aukko: 1.25, pause: 0.5, rate: 0.95, alku: 0.5, raskas: 1.8, lukko: 0.3, hyppy: 0.42 },
 };
-const RAJA = 105, RYNNISTYS = 2.8, SYOKSY = 1.4;   // horjahdusmittari (horjahdus.js); RYNNISTYS = mistä asti hiisi lähtee iskuun (m); SYOKSY = pisin syöksähdys (m), matka lukitaan syöksyn alussa eikä seuraa väistäjää (ohje 460); aukko = kuinka kauan hiisi on avoin osumahetken jälkeen (s)
+const LOIKKA = { matka: 3.2, kauas: 4.2, yleensa: 0.28, oppi: 0.32, enint: 0.85, toisto: 0.3 };   // pisin loikka ja lähtöetäisyys (m); todennäköisyys aluksi, lisä jokaisesta taakse astumalla väistetystä iskusta, yläraja ja kerroin heti edellisen loikan perään
+const KETJU = 0.45, KETJU_ALKU = 0.25;   // kynsäisyn perään tulee näin usein heti jysäytys; kohta, josta sen liike alkaa (s)
+const RAJA = 140, RYNNISTYS = 2.8, SYOKSY = 1.4;   // horjahdusmittari (horjahdus.js); RYNNISTYS = mistä asti hiisi lähtee iskuun (m); SYOKSY = pisin syöksähdys (m), matka lukitaan syöksyn alussa eikä seuraa väistäjää (ohje 460); aukko = kuinka kauan hiisi on avoin osumahetken jälkeen (s)
 const DEATH_T = 1.87, SMOKE_T = 0.9;
 
 const _v = new THREE.Vector3(), _qy = new THREE.Quaternion(), _up = new THREE.Vector3(0, 1, 0);
@@ -121,9 +126,16 @@ export class HiisiManager {
 
   // Horjahdus: hyökkäys katkeaa, ja hiisi on hetken puolustuskyvytön
   stun(h, T) {
-    const a = h.act.Hit; h.atk = null; h.busy = T; h.atkCd = Math.max(h.atkCd, T + 0.35); h.reel = { t: 0, T }; h.speed *= 0.3;
+    const a = h.act.Hit; h.atk = null; h.ilma = 0; h.busy = T; h.atkCd = Math.max(h.atkCd, T + 0.35); h.reel = { t: 0, T }; h.speed *= 0.3;
     if (h.cur === 'Hit') a.reset().play(); else play(h, 'Hit', 0.08);
     a.timeScale = Math.max(0.5, Math.min(1, a.getClip().duration / T));
+  }
+  // Aloittaa iskun. alku = kohta, josta liike alkaa (ketjun jälkimmäinen isku)
+  isku(h, name, alku = 0) {
+    const A = ATTACKS[name], a = h.act[name];
+    h.atk = { name, A, t: alku, done: false, jatko: alku > 0, tahti: A.hyppy ? 1 : 0.86 + Math.random() * 0.28 };   // tahti vaihtelee, joten ajoitusta ei voi opetella ulkoa h.edel = name; h.arpa = null;
+    if (h.cur === name) a.reset().play(); else play(h, name, alku ? 0.16 : 0.12);
+    a.time = alku; a.timeScale = A.alku || A.rate * h.atk.tahti; this.sfx.paikasta(h.pos).uhka(name === 'Loikka' ? 'loikka' : 'hiisi', 1);
   }
   // Pelaaja torjui iskun juuri oikealla hetkellä
   parried(h, player) {
@@ -135,7 +147,8 @@ export class HiisiManager {
   // Yksi isku ei keskeytä hiiden omaa lyöntiä, täysi horjahdusmittari keskeyttää (ohje 422). Lyöty hiisi lyö takaisin eikä jää kiertelemään.
   damage(h, amount, kx, kz) {
     if (h.dead) return;
-    amount *= avoimuus(h, !h.noticed || h.lost > 0 || h.busy > 0 || !!h.reel || !!h.panic || !!h.fire || (!!h.atk?.done && !h.atk.osui), kx, kz);
+    if (h.atk?.done && h.atk.suoja && !(h.busy > 0)) osuma.puoli = true;   // suojaan jäänyt isku: pieni aukko, ei täyttä (ohje 658)
+    amount *= avoimuus(h, !h.noticed || h.lost > 0 || h.busy > 0 || !!h.reel || !!h.panic || !!h.fire || (!!h.atk?.done && !h.atk.osui && !h.atk.suoja), kx, kz);
     h.hp -= amount;
     h.lost = 0; h.lostT = 0;
     if (h.stalk) { h.stalk = false; h.noticed = true; }   // paljastui: vaaniminen loppuu
@@ -439,7 +452,16 @@ export class HiisiManager {
       }
       const dirX = Math.sin(h.mvA || 0), dirZ = Math.cos(h.mvA || 0);
       let vx = dirX * h.speed, vz = dirZ * h.speed;
-      if (h.atk) { const K = h.atk, u = K.A.hit - K.t; if (u > 0 && u < 0.3) { K.syoksy ??= Math.max(0, Math.min(SYOKSY, d - 1.6)); const v = d > 1.4 ? K.syoksy / (0.3 / K.A.rate) : 0; vx = Math.sin(h.facing) * v; vz = Math.cos(h.facing) * v; } }   // syöksähdys iskuun
+      h.ilma = 0;
+      if (h.atk) {   // syöksähdys iskuun; loikka ennakoi, kuinka kauas suoraan perääntyvä ehtii
+        const K = h.atk, u = K.A.hit - K.t;
+        if (u > 0 && u < 0.3) {
+          const T0 = 0.3 / (K.A.rate * K.tahti), pois = Math.max(0, (player.vel.x * dx + player.vel.z * dz) / d);
+          K.syoksy ??= K.A.hyppy ? Math.max(0, Math.min(LOIKKA.matka, d + pois * T0 - 1.55)) : Math.max(0, Math.min(SYOKSY, d - 1.6));
+          const v = d > (K.A.hyppy ? 1.45 : 1.4) ? K.syoksy / T0 : 0; vx = Math.sin(h.facing) * v; vz = Math.cos(h.facing) * v;
+          if (K.A.hyppy) h.ilma = Math.sin(Math.PI * (1 - u / 0.3)) * K.A.hyppy * Math.min(1, K.syoksy / 1.5);
+        }
+      }
       for (const o of this.list) {   // hiidet eivät kulje toistensa sisällä
         if (o === h || o.dead) continue;
         const ox = h.pos.x - o.pos.x, oz = h.pos.z - o.pos.z, od = Math.hypot(ox, oz) || 0.01;
@@ -466,29 +488,35 @@ export class HiisiManager {
       let target = h.speed > 0.4 && ml > 0.05 && !h.noticed ? move : h.panic || h.fire || h.rest > 0 ? move : h.noticed || (h.stalk && d < 45) ? face : h.facing;
       if (mixFace && h.speed > 0.4) target = face + wrapAngle(move - face) * mixFace;
       // iskun alussa kääntyy vielä perässä, juuri ennen osumaa suunta lukittuu: sivulle ehtii väistää
-      const turn = h.atk ? (h.atk.t < h.atk.A.hit - 0.22 ? 4 : 0) : h.panic || h.fire ? 7 : 4, tm = dt * (h.atk ? TURN_ATK : h.panic || h.fire ? TURN_PANIC : TURN);
+      const turn = h.atk ? (h.atk.t < h.atk.A.hit - h.atk.A.lukko ? 4 : 0) : h.panic || h.fire ? 7 : 4, tm = dt * (h.atk ? TURN_ATK : h.panic || h.fire ? TURN_PANIC : TURN);
       h.facing += Math.max(-tm, Math.min(tm, wrapAngle(target - h.facing) * Math.min(1, dt * turn)));
 
       if (h.atk) {
-        const K = h.atk; K.t += dt * K.A.rate;
+        const K = h.atk, nop = K.A.alku && K.t < K.A.hit - 0.3 ? K.A.alku : K.A.rate * K.tahti; K.t += dt * nop; h.act[K.name].timeScale = nop;
         if (!K.done && K.t >= K.A.hit) {
           K.done = true;
           const front = (dx * Math.sin(h.facing) + dz * Math.cos(h.facing)) / d;
-          if (d < K.A.reach * h.s && front > K.A.arc && Math.abs(player.pos.y - h.pos.y) < 2 && player.alive && !game.builds?.wallBetween(h.pos, player.pos)) { const hp = player.hp; player.damage(K.A.dmg, game, h.pos, () => this.parried(h, player), (n, x, z) => this.damage(h, n, x, z)); kimpoa(h, player, 0.9); K.osui = player.hp < hp && !player.blocking; }
-          if (K.name === 'Attack_Slam') {
-            this.sfx.paikasta(h.pos).slam(Math.max(0.2, 1 - d / 30));
+          if (d < K.A.reach * h.s && front > K.A.arc && Math.abs(player.pos.y - h.pos.y) < 2 && player.alive && !game.builds?.wallBetween(h.pos, player.pos)) { const hp = player.hp; player.damage(K.A.dmg, game, h.pos, () => this.parried(h, player), (n, x, z) => this.damage(h, n, x, z), K.A.raskas); K.suoja = h.atk === K && player.torjuttu > 0; kimpoa(h, player, 0.9); K.osui = player.hp < hp && !K.suoja; }
+          // taakse astumalla väistetty isku opettaa loikkaamaan perään; loikka kuluttaa oppia, ja ohi mennyt loikka nollaa sen
+          if (K.A.hyppy) h.oppi = K.osui || K.suoja ? Math.max(0, (h.oppi || 0) - 1.5) : 0; else if (!K.osui && !K.suoja && h.atk === K && front > 0.5 && d > K.A.reach) h.oppi = (h.oppi || 0) + 1;
+          if (K.name !== 'Attack_Swipe') {
+            this.sfx.paikasta(h.pos).slam(Math.max(0.2, 1 - d / 30) * (K.A.hyppy ? 0.6 : 1));
             this.particles.emit(h.pos.x + Math.sin(h.facing) * 1.1, h.pos.y + 0.15, h.pos.z + Math.cos(h.facing) * 1.1, 16, 0x4a3a26, { speed: 2.6, up: 1.8 });
           }
         }
-        if (h.atk && K.t >= h.act[K.name].getClip().duration - 0.12) {
-          h.busy = Math.max(0, (K.osui ? 0.3 : K.A.aukko) - (K.t - K.A.hit) / K.A.rate); h.atkCd = h.busy + (K.osui ? 0.15 : K.A.pause); h.atk = null; if (h.busy > 0) play(h, 'Idle', 0.3);   // osuma ei jätä aukkoa: ohi mennyt tai torjuttu jättää
+        if (h.atk && K.t >= h.act[K.name].getClip().duration - 0.12 && K.name === 'Attack_Swipe' && d < 3.4 && player.alive && !h.fire && Math.random() < KETJU) this.isku(h, 'Attack_Slam', KETJU_ALKU);
+        else if (h.atk && K.t >= h.act[K.name].getClip().duration - 0.12) {
+          const ei = K.osui || K.suoja;   // osuma ja suojaan jäänyt isku eivät jätä aukkoa: ohi mennyt ja ajoissa torjuttu jättävät
+          h.busy = Math.max(0, (ei ? 0.3 : K.A.aukko) - (K.t - K.A.hit) / K.A.rate); h.atkCd = h.busy + (ei ? 0.15 : K.A.pause); h.atk = null; if (h.busy > 0) play(h, 'Idle', 0.3);
           const q = Math.random();   // iskun jälkeen: perääntyy, kiertää tai jatkaa heti päälle
-          this.pick(h, K.osui && q < 0.75 ? 'charge' : q < 0.45 ? 'back' : q < 0.7 ? 'circle' : 'charge');
+          this.pick(h, ei && q < 0.75 ? 'charge' : q < 0.45 ? 'back' : q < 0.7 ? 'circle' : 'charge');
         }
-      } else if (d < RYNNISTYS * h.s && h.atkCd <= 0 && h.busy <= 0 && !h.stalk && !h.panic && !h.fire && !(h.rest > 0) && h.tac !== 'back' && player.alive && game.state === 'play') {
-        const name = Math.random() < 0.3 ? 'Attack_Slam' : 'Attack_Swipe';
-        h.atk = { name, A: ATTACKS[name], t: 0, done: false }; play(h, name, 0.12); this.sfx.paikasta(h.pos).uhka('hiisi', 1);
-      }
+      } else if (d < LOIKKA.kauas * h.s && h.atkCd <= 0 && h.busy <= 0 && !h.stalk && !h.panic && !h.fire && !(h.rest > 0) && h.tac !== 'back' && player.alive && game.state === 'play') {
+        // loikka arvotaan kerran lähestymistä kohti
+        const l = (h.arpa ??= Math.random()) < Math.min(LOIKKA.enint, LOIKKA.yleensa + LOIKKA.oppi * (h.oppi || 0)) * (h.edel === 'Loikka' ? LOIKKA.toisto : 1);
+        const edessa = (dx * Math.sin(h.facing) + dz * Math.cos(h.facing)) / d > 0.9;
+        if (d < RYNNISTYS * h.s) this.isku(h, l && edessa ? 'Loikka' : Math.random() < 0.3 ? 'Attack_Slam' : 'Attack_Swipe'); else if (l && edessa && h.tac === 'charge') this.isku(h, 'Loikka');
+      } else if (d > 5) h.arpa = null;
 
       // liike: askelten tahti seuraa todellista vauhtia, joten jalat eivät luista
       if (!h.atk && h.busy <= 0) play(h, h.speed > (h.cur === 'Run' ? 2.3 : 2.6) ? 'Run' : h.speed > (h.cur === 'Walk' ? 1.3 : 1.1) ? 'Prowl' : h.speed > 0.12 ? 'Walk' : 'Idle', 0.3);
@@ -496,8 +524,10 @@ export class HiisiManager {
       unlook(h); h.mixer.update(dt);
       lookAt(h, !h.atk && h.busy <= 0 && !h.panic && !h.fire && !(h.lost > 0) && (h.noticed || h.stalk) && d < 45 ? wrapAngle(face - h.facing) : 0, dt);
       if (h.flash > 0) { h.flash -= dt; h.skin.color.setRGB(2.2, 0.9, 0.7); } else if (h.burn > 0) { const k = Math.min(1, h.burn) * (0.75 + 0.25 * Math.sin(h.burn * 23)); h.skin.color.setRGB(1 + 1.3 * k, 1 + 0.25 * k, 1 - 0.3 * k); } else h.skin.color.setScalar(charK(h));
-      h.group.position.copy(h.pos);
+      h.group.position.copy(h.pos); h.group.position.y += h.ilma;
       let [tx, tz] = horjuAika(h, dt);
+      // loikan ennakossa silmät leimahtavat: sen erottaa muista iskuista pimeässäkin
+      h.hehku = (h.hehku || 0) + ((h.atk?.A.hyppy && !h.atk.done ? 1 : 0) - (h.hehku || 0)) * Math.min(1, dt * 9); h.skin.emissiveIntensity = EYE * (1 + 2.5 * h.hehku);
       if (h.reel) {   // ruho kallistuu taakse ja huojuu
         const R = h.reel; R.t += dt;
         const u = R.t / R.T, s01 = (x) => { const q = Math.min(1, Math.max(0, x)); return q * q * (3 - 2 * q); }, e = s01(R.t / 0.2) * (1 - s01((u - 0.45) / 0.55));

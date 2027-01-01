@@ -2,6 +2,15 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
+## Hiisi vaikeammaksi (julkaisematta, ohjeet 656 ja 658)
+- **Mitattu ennen (puumiekka ja sarvikilpi, 50 elinvoimaa):** kilpi aina ylhäällä ja lyönti torjutun iskun jälkeen 12/12 voittoa 5,5 sekunnissa, menetys 2. Yksi ajoitettu torjunta tappoi hiiden 3,5 sekunnissa. Taakse astuminen ja sarja 10/10.
+- **Loikka** (`ATTACKS.Loikka`, liike lasketaan `hiisigait.js`:ssä): ennakoi perääntyvän vauhdin, suunta lukittuu ponnistuksessa, enintään 3,2 m, lähtee 4,2 metristä asti. Todennäköisyys 0,28 + 0,32 jokaisesta taakse astumalla väistetystä iskusta (`h.oppi`).
+- **Ketju:** kynsäisyn perään 45 % todennäköisyydellä jysäytys. Iskun tahti vaihtelee 0,86-1,14-kertaiseksi.
+- **Suojaan jäänyt isku** antaa vain kertoimen 0,7 (`PUOLI_K`), ei 1,5. Jysäytys ja loikka vievät suojasta 1,8-kertaisen kestävyyden.
+- Elinvoima 120 -> 160, horjahdusraja 105 -> 140, vahingot 12/16 -> 13/19, loikka 17. Aukot 0,95/1,4 -> 0,75/1,2 s.
+- **Mitattu jälkeen (12 ottelua, ajoituksessa ihmismäinen hajonta; 50 / 90 elinvoimaa):** nappi pohjassa 0 voittoa; taakse astuminen 7 / 10; kilpi aina ylhäällä 8 voittoa 18 sekunnissa ja menetys 30; sivuväistö 12 / 12 noin 10 sekunnissa; ajoitettu torjunta 12 / 12 noin 6 sekunnissa (kaksi torjuntaa). Nuijalla ja keihäällä ilman kilpeä nappi pohjassa 0/12, sivuväistö 12/12 ja 9/12.
+- Sutta ei ole mitattu samalla tavalla eikä muutettu.
+
 ## Saavutussivu ja valikkomusiikki (v0.129.0, ohjeet 653-655)
 - `welcomeT` laski aikaa myös tilassa `intro` eli alkuvideon ja latausnäytön aikana. Nyt se kulkee vain tilassa `play`.
 - Saavutussivu: kuvalaatat kolmessa sarakkeessa (24 x 24 kuva, pikseli `--pxk`), valitun tiedot alla. `Lista` osaa nyt ruudukon (`sarakkeita`, `laatikko`, `kuva`).

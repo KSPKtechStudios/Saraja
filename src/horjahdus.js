@@ -12,12 +12,13 @@ export function horju(o, raja) {
 }
 // Valmiina oleva vihollinen kestää iskut: vahingosta jää alle kolmannes, samoin horjutuksesta. Avoinna (oman iskun jälkeen, horjuessa, selin tai tietämättä)
 // osuma on puolitoistakertainen. Hakkaaminen ei siis voita, vaan oikea hetki (ohje 426). Palauttaa vahingon kertoimen.
-export const VALMIS_K = 0.3, AUKI_K = 1.5;
+export const VALMIS_K = 0.3, AUKI_K = 1.5, PUOLI_K = 0.7;   // puoli = vihollisen isku jäi suojaan: ehtii lyödä kerran, mutta täysi aukko vaatii ajoituksen (ohje 658)
 export function avoimuus(o, auki, kx, kz) {
-  osuma.heikko = false; if (!osuma.paino) return 1;
+  const puoli = osuma.puoli; osuma.puoli = false; osuma.heikko = false; if (!osuma.paino) return 1;
   const l = Math.hypot(kx, kz) || 1; if ((kx * Math.sin(o.facing) + kz * Math.cos(o.facing)) / l > 0.35) auki = true;   // isku tulee takaa
   if (auki) return AUKI_K;
   if (osuma.nuoli) return 1;   // nuoli lävistää valmiinkin
+  if (puoli) return PUOLI_K;
   osuma.heikko = true; osuma.paino *= 0.3; return VALMIS_K;
 }
 // Pieni nytkähdys jokaisesta osumasta iskun suuntaan (kx, kz = maailman suunta)

@@ -2,6 +2,17 @@
 
 Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytäntöä.
 
+## [Julkaisematon]
+
+### Lisätty
+- Hiisi osaa loikata. Se kyyristyy, silmät leimahtavat, ja hyppy ottaa kiinni suoraan taaksepäin perääntyvän. Sivulle väistämällä tai kilvellä ajoissa torjumalla siitä selviää. Mitä useammin sen iskut väistää taakse astumalla, sitä useammin se loikkaa.
+- Kynsäisyn perään voi tulla heti jysäytys.
+
+### Muutettu
+- Hiisi kestää enemmän ja lyö hieman kovempaa, ja sen iskujen tahti vaihtelee.
+- Pelkkä kilven takana odottaminen ei enää avaa hiittä koko sarjalle. Täyden aukon saa ajoitetusta torjunnasta tai väistöstä.
+- Jysäytyksen ja loikan torjuminen vie enemmän kestävyyttä.
+
 ## [0.129.0] — 2027-01-01
 
 ### Muutettu

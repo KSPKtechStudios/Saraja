@@ -752,8 +752,9 @@ export class Player {
 
   // from = hyökkääjän paikka: suojassa edestä tuleva isku vaimenee aseen mukaan (WEAPONS.suoja) ja vie kestävyyttä; hahmo säpsähtää
   // parried = kutsutaan, kun suoja nousi juuri oikealla hetkellä (hyökkääjä horjahtaa)
+  // raskas = kuinka paljon tavallista enemmän iskun torjuminen vie kestävyyttä
   // by = (vahinko, x, z) satuttaa hyökkääjää: hirvensarvikilven sarvet (WEAPONS.piikit)
-  damage(amount, game, from = null, parried = null, by = null) {
+  damage(amount, game, from = null, parried = null, by = null, raskas = 1) {
     this.torjuttu = 0; if (!this.alive || game.dev?.god) return;
     if (from && this.dodge && this.dodge.t < DODGE_SAFE) { this.vaistoT = this.time; return; }   // väistetty: puumiekan vastaisku (valtti.js)
     if (this.blocking && from) {
@@ -770,7 +771,7 @@ export class Player {
           return;
         }
         // Torjuttu isku vie kestävyyttä. Kun se ei riitä, suoja pysyy ylhäällä löysänä ja iso osa vahingosta tulee läpi (ohje 522).
-        const hinta = W.suojaSt ?? SUOJA_ST, vasynyt = this.stamina < hinta; amount *= vasynyt ? Math.max(W.suoja ?? 0.8, kilpi ? LOYSA[0] : LOYSA[1]) : W.suoja ?? 0.8;
+        const hinta = (W.suojaSt ?? SUOJA_ST) * raskas, vasynyt = this.stamina < hinta; amount *= vasynyt ? Math.max(W.suoja ?? 0.8, kilpi ? LOYSA[0] : LOYSA[1]) : W.suoja ?? 0.8;
         this.stamina = Math.max(0, this.stamina - hinta); this.stDelay = 0.4; if (vasynyt) this.loysa = true;
         this.torjuttu = kilpi ? (W.piikit ? 3.4 : 4) : 1.6;   // kilpi työntää lyöjän kauemmas kuin ase
         if (this.model?.rp) { this.model.rp.flinch = 1; this.model.rp.taraT = 0; }   // kilpi tai ase antaa periksi ja jää tärisemään

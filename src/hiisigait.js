@@ -42,6 +42,23 @@ export function bakeHiisiGaits(scene, idle) {
     out[name] = new THREE.AnimationClip(name, dur, [...bones.map((b, k) => new THREE.QuaternionKeyframeTrack(`${b.name}.quaternion`, times, Q[k])), new THREE.VectorKeyframeTrack('hips.position', times, P)]);
   };
 
+  // jalkaterä paikoilleen (päkiän paikka, kannan nousu r) ja polvi sen mukaan; käsi olkavarren (ua) ja kyynärvarren (fa) kulmasta, e = sivulle
+  const jalka = (s, x, y, z, r, ilmassa) => {
+    const m = s === 'L' ? 1 : -1, p = Math.max(0, r), toe = new THREE.Vector3(x, y, z);
+    const ankle = new THREE.Vector3(toe.x - m * 0.02, toe.y + 0.25 * Math.sin(p) + 0.12 * Math.cos(p), toe.z - 0.25 * Math.cos(p) + 0.12 * Math.sin(p));
+    const th = B['thigh' + s], sh = B['shin' + s], ft = B['foot' + s], A = th.getWorldPosition(new THREE.Vector3()), v = ankle.clone().sub(A), d = Math.min(v.length(), (L1 + L2) * 0.995);
+    v.normalize();
+    const c = (L1 * L1 + d * d - L2 * L2) / (2 * L1 * d), pole = new THREE.Vector3(m * 0.16, 0, 1); pole.addScaledVector(v, -pole.dot(v)).normalize();
+    const knee = A.clone().addScaledVector(v, L1 * c).addScaledVector(pole, L1 * Math.sqrt(Math.max(0, 1 - c * c)));
+    aim(th, sh, knee.clone().sub(A)); aim(sh, ft, A.clone().addScaledVector(v, d).sub(knee));
+    face(ft, rot(X, r).multiply(F[s])); face(B['toe' + s], rot(X, r > 0 ? (ilmassa ? r * 0.5 : 0) : r).multiply(T[s]));
+  };
+  const kasi = (s, ua, fa, e) => {
+    const m = s === 'L' ? 1 : -1;
+    aim(B['upper_arm' + s], B['forearm' + s], _c.set(m * Math.sin(e), -Math.cos(ua) * Math.cos(e), Math.sin(ua) * Math.cos(e)).clone());
+    aim(B['forearm' + s], B['hand' + s], new THREE.Vector3(-m * 0.05, -Math.cos(fa), Math.sin(fa)));
+  };
+
   for (const name in GAITS) {
     const o = GAITS[name], mid = o.duty / 2;
     record(name, o.dur, 32, (u) => {
@@ -61,18 +78,10 @@ export function bakeHiisiGaits(scene, idle) {
         let z, y = 0, a;
         if (ph < o.duty) { const k = ph / o.duty; z = o.S * (0.5 - k); a = k < 0.12 ? -10 * (1 - k / 0.12) : o.off * smooth(Math.max(0, (k - 0.62) / 0.38)); }
         else { const k = (ph - o.duty) / (1 - o.duty); z = o.S * (smooth(k) - 0.5) + Math.sin(k * Math.PI) * 0.03; y = o.lift * Math.sin(Math.PI * Math.pow(k, 0.8)); a = o.off * (1 - smooth(Math.min(1, k / 0.75))) - 10 * smooth(Math.max(0, (k - 0.6) / 0.4)); }
-        const r = a * D, p = Math.max(0, r), toe = new THREE.Vector3(m * 0.2, 0.05 + y, z + 0.17);
-        const ankle = new THREE.Vector3(toe.x - m * 0.02, toe.y + 0.25 * Math.sin(p) + 0.12 * Math.cos(p), toe.z - 0.25 * Math.cos(p) + 0.12 * Math.sin(p));
-        const th = B['thigh' + s], sh = B['shin' + s], ft = B['foot' + s], A = th.getWorldPosition(new THREE.Vector3()), v = ankle.clone().sub(A), d = Math.min(v.length(), (L1 + L2) * 0.995);
-        v.normalize();
-        const c = (L1 * L1 + d * d - L2 * L2) / (2 * L1 * d), pole = new THREE.Vector3(m * 0.16, 0, 1); pole.addScaledVector(v, -pole.dot(v)).normalize();
-        const knee = A.clone().addScaledVector(v, L1 * c).addScaledVector(pole, L1 * Math.sqrt(Math.max(0, 1 - c * c)));
-        aim(th, sh, knee.clone().sub(A)); aim(sh, ft, A.clone().addScaledVector(v, d).sub(knee));
-        face(ft, rot(X, r).multiply(F[s])); face(B['toe' + s], rot(X, r > 0 ? (y > 0 ? r * 0.5 : 0) : r).multiply(T[s]));
+        jalka(s, m * 0.2, 0.05 + y, z + 0.17, a * D, y > 0);
         // käsi: vastakkaisen jalan tahdissa, kyynärvarsi laahaa hieman perässä
         const sw = -m * Math.cos(TAU * (u - 0.05)), lag = -m * Math.cos(TAU * (u - 0.14)), ua = (o.arm + o.swing * sw) * D, fa = ua + (o.bend + o.flex * lag) * D, e = o.out * D;
-        aim(B['upper_arm' + s], B['forearm' + s], _c.set(m * Math.sin(e), -Math.cos(ua) * Math.cos(e), Math.sin(ua) * Math.cos(e)).clone());
-        aim(B['forearm' + s], B['hand' + s], new THREE.Vector3(-m * 0.05, -Math.cos(fa), Math.sin(fa)));
+        kasi(s, ua, fa, e);
       }
       const fw = Math.abs(st);
       turn(B.cloth_f, rot(X, (-o.lean * 0.6 - 7 * fw) * D)); turn(B.cloth_b, rot(X, (o.lean * 0.3 + 6 * fw) * D));
@@ -83,6 +92,22 @@ export function bakeHiisiGaits(scene, idle) {
     at(Math.min(u * idle.duration, idle.duration - 0.001));
     for (const s of ['L', 'R']) for (const [a, b, k] of [['upper_arm', 'forearm', 0.5], ['forearm', 'hand', 0.1]]) {
       const v = B[b + s].getWorldPosition(new THREE.Vector3()).sub(B[a + s].getWorldPosition(_b)); v.x *= k; aim(B[a + s], B[b + s], v);
+    }
+  });
+  // Loikka (ohje 658): kyykky kädet takana, ponnistus kynnet koholla, isku alastullessa (0,58 s) ja nousu. Korkeus ja matka tulevat hiisi.js:stä.
+  const V = (t, ...k) => { let i = 0; while (i < k.length - 2 && k[i + 1][0] < t) i++; const [a, x] = k[i], [b, y] = k[i + 1]; return x + (y - x) * smooth(Math.max(0, Math.min(1, (t - a) / (b - a)))); };
+  const K = 1.12; record('Loikka', K, 34, (u) => {
+    const t = u * K; bones.forEach((b, i) => b.quaternion.copy(base[i]));
+    B.hips.position.set(hip0.x, 0.925 + V(t, [0, 0], [0.2, -0.27], [0.28, -0.3], [0.37, 0.01], [0.5, 0], [0.64, -0.24], [0.82, -0.15], [K, 0]), hip0.z + V(t, [0, 0], [0.24, -0.12], [0.38, 0.08], [0.62, 0.06], [K, 0])); rig.updateMatrixWorld(true);
+    const l = V(t, [0, 5], [0.24, 50], [0.36, 26], [0.47, 8], [0.6, 36], [0.72, 38], [K, 6]), kierto = V(t, [0, 0], [0.24, 10], [0.46, 14], [0.6, -14], [0.8, -8], [K, 0]);
+    turn(B.hips, rot(X, l * 0.35 * D)); turn(B.spine, rot(X, l * 0.35 * D).multiply(rot(Y, kierto * 0.5 * D))); turn(B.chest, rot(X, l * 0.3 * D).multiply(rot(Y, kierto * 0.5 * D)));
+    face(B.head, rot(X, V(t, [0, 0], [0.24, 6], [0.5, -4], [0.62, 14], [K, 0]) * D).multiply(H)); turn(B.jaw, rot(X, V(t, [0, 0], [0.22, 12], [0.34, 26], [0.6, 24], [K, 0]) * D));
+    for (const s of ['L', 'R']) {
+      const v = s === 'L', m = v ? 1 : -1, y = V(t, [0.3, 0], [0.44, v ? 0.16 : 0.1], [0.58, 0], [K, 0]);
+      jalka(s, m * V(t, [0, 0.2], [0.24, 0.27], [0.44, 0.19], [0.62, 0.27], [K, 0.2]), 0.05 + y, 0.17 + (v ? V(t, [0, 0.06], [0.24, 0.1], [0.44, 0.34], [0.58, 0.3], [0.85, 0.24], [K, 0.06]) : V(t, [0, -0.06], [0.24, -0.16], [0.44, -0.4], [0.58, -0.28], [0.85, -0.22], [K, -0.06])),
+        D * (v ? V(t, [0, 0], [0.24, 22], [0.33, 48], [0.46, 6], [0.58, 0], [K, 0]) : V(t, [0, 0], [0.24, 30], [0.33, 56], [0.46, 52], [0.6, 30], [0.85, 22], [K, 0])), y > 0);
+      const ua = V(t, [0, -3], [0.24, -58], [0.34, 10], [0.47, v ? 118 : 138], [0.53, v ? 112 : 130], [0.6, 42], [0.68, 8], [0.85, 6], [K, -3]), b = V(t, [0, 24], [0.24, 34], [0.47, 44], [0.6, 18], [0.85, 30], [K, 24]);
+      kasi(s, ua * D, (ua + b) * D, V(t, [0, 9], [0.24, 26], [0.47, 24], [0.6, 4], [0.85, 12], [K, 9]) * D);
     }
   });
   return out;
