@@ -735,7 +735,7 @@ export class Player {
   startDodge(mx, mz, len, game) {
     if (this.dodge || !this.irrotettavissa || !this.onGround || this.swimming || this.stamina < DODGE_ST || this.time < (this.dodgeCd || 0) || !this.alive || this.knockT > 0) return;
     let face = this.facing, bd = 7;
-    for (const M of [game.hiisi, game.wolves, game.maahiset, game.valvottaja]) for (const o of M?.list || []) {
+    for (const M of [game.hiisi, game.wolves, game.maahiset, game.valvottaja, game.pyoveli]) for (const o of M?.list || []) {
       const d = o.dead ? 99 : Math.hypot(o.pos.x - this.pos.x, o.pos.z - this.pos.z);
       if (d < bd) { bd = d; face = Math.atan2(o.pos.x - this.pos.x, o.pos.z - this.pos.z); }
     }

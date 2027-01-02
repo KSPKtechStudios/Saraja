@@ -19,6 +19,7 @@ import { makeWolf } from './wolves.js';
 import { maahisenKuva } from './maahinen.js';
 import { janiksenKuva } from './hares.js';
 import { valvottajanKuva } from './valvottaja.js';
+import { pyovelinKuva } from './pyoveli.js';
 import { makeBird } from './wildbirds.js';
 
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
@@ -30,7 +31,7 @@ const MUISTI = 'saraja-kehittaja';
 
 // olentojen kuvat otetaan pelin omista malleista: [malli, asento]
 const OLENNOT = {
-  hiisi: [() => makeHiisi().group, [0.05, 0.45, 0]], susi: [() => makeWolf().group, [0.1, 0.95, 0]], maahinen: [maahisenKuva, [0.05, 0.45, 0]], valvottaja: [valvottajanKuva, [0, 0.4, 0]],
+  hiisi: [() => makeHiisi().group, [0.05, 0.45, 0]], susi: [() => makeWolf().group, [0.1, 0.95, 0]], maahinen: [maahisenKuva, [0.05, 0.45, 0]], valvottaja: [valvottajanKuva, [0, 0.4, 0]], pyoveli: [() => pyovelinKuva('Valmis', 1.1), [0, 0.35, 0]],
   hirvi: [() => makeAnimal('hirvi').group, [0.08, 0.95, 0]], peura: [() => makeAnimal('peura').group, [0.08, 0.95, 0]], valkoporo: [() => { const m = makeAnimal('valkoporo'); m.group.children.filter((c) => c !== m.inner).forEach((c) => m.group.remove(c)); return m.group; }, [0.08, 0.95, 0]], janis: [janiksenKuva, [0.1, 0.95, 0]],
   ...Object.fromEntries(['harakka', 'varis', 'korppi', 'kuukkeli', 'teeri', 'rastas'].map((k) => [k, [() => makeBird(k).group, [0.1, 0.95, 0]]])),
 };
@@ -270,7 +271,7 @@ export class DevTools {
   // ---------- apurit työkaluille ----------
   katse() { const v = this.g.camera.getWorldDirection(new THREE.Vector3()).setY(0); return v.lengthSq() > 1e-6 ? v.normalize() : v.set(0, 0, 1); }
   lahin(L) { const p = this.g.player.pos; return L.sort((a, b) => Math.hypot(a.x - p.x, a.z - p.z) - Math.hypot(b.x - p.x, b.z - p.z))[0]; }
-  poistaViholliset() { const g = this.g; g.hiisi.clearAll(); g.wolves?.clear(); g.maahiset?.clear(); g.valvottaja?.clear(); }
+  poistaViholliset() { const g = this.g; g.hiisi.clearAll(); g.wolves?.clear(); g.maahiset?.clear(); g.valvottaja?.clear(); g.pyoveli?.clear(); }
   vihollisetPois(v) { this.noFoes = v; if (v) this.poistaViholliset(); else if (this.g.hiisi) this.g.hiisi.spawnT = Math.min(this.g.hiisi.spawnT, 40); }
   kohti(x, z) { const g = this.g, p = g.player, dx = x - p.pos.x, dz = z - p.pos.z; p.facing = Math.atan2(dx, dz); g.camYaw = Math.atan2(-dx, -dz); }
 

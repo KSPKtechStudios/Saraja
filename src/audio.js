@@ -432,6 +432,20 @@ export class Sfx {
   slam(v) { this.tone(58, 0.35, 'sine', 0.6 * v, 28); this.noise(0.25, 260, 0.7, 0.8 * v, 'lowpass'); }
   // valvottaja: kylmä, ohut ulahdus ja pitkä haukotus (väliaikaiset äänet)
   haamuhuuto(v) { this.tone(510, 1.6, 'sine', 0.13 * v, 350); this.tone(522, 1.7, 'sine', 0.11 * v, 338, 0.04); this.tone(260, 1.4, 'triangle', 0.06 * v, 170, 0.2); this.noise(1.9, 1500, 2.4, 0.2 * v, 'bandpass'); }
+  // pyöveli (väliaikaiset äänet): ei karju, vaan hengittää hupun läpi. Kirves raahautuu, soi ja kumahtaa maahan.
+  pyoveli(laji, v) {
+    const f = { raahaus: () => { const r = 0.9 + Math.random() * 0.2; this.noise(0.5, 2500 * r, 5, 0.085 * v); this.noise(0.55, 520 * r, 1.3, 0.15 * v); },
+      askel: () => { this.tone(50, 0.13, 'sine', 0.15 * v, 34); this.noise(0.1, 210, 0.8, 0.2 * v, 'lowpass'); },
+      nosto: () => { this.noise(0.18, 900, 1, 0.3 * v, 'lowpass'); this.tone(1480, 0.7, 'triangle', 0.045 * v, 1455); this.tone(2310, 0.5, 'sine', 0.028 * v, 2290); this.noise(0.9, 460, 2.2, 0.3 * v, 'bandpass', 0.35); },
+      Mestaus: () => { this.noise(0.95, 430, 2, 0.42 * v); this.tone(56, 0.9, 'sawtooth', 0.09 * v, 88); },
+      Pyyhkaisy: () => { this.noise(0.5, 640, 1.8, 0.4 * v); this.tone(92, 0.4, 'sawtooth', 0.08 * v, 66); },
+      Tyonto: () => { this.noise(0.2, 820, 1.7, 0.42 * v); this.tone(118, 0.18, 'sawtooth', 0.08 * v, 84); },
+      viuhu: () => { this.noise(0.26, 620, 1.3, 0.55 * v); this.noise(0.16, 1500, 1.6, 0.22 * v, 'bandpass', 0.05); }, tuuppaus: () => this.noise(0.14, 480, 1, 0.35 * v),
+      maahan: () => { this.slam(0.8 * v); this.tone(690, 0.22, 'triangle', 0.05 * v, 610); this.noise(0.12, 1500, 1.4, 0.2 * v); },
+      horjahdus: () => { this.noise(0.5, 560, 1.8, 0.4 * v); this.tone(1320, 0.5, 'triangle', 0.05 * v, 1290); this.tone(104, 0.3, 'sawtooth', 0.08 * v, 58); },
+      kuolee: () => { this.noise(1.4, 400, 1.8, 0.45 * v); this.tone(84, 1.2, 'sawtooth', 0.08 * v, 42); this.tone(980, 0.5, 'triangle', 0.05 * v, 940, 0.9); this.noise(0.12, 1300, 1.2, 0.22 * v, 'bandpass', 0.9); },
+      rojahdus: () => this.slam(0.6 * v) }[laji]; f?.();
+  }
   haukotus(v) { this.noise(1.7, 620, 2.2, 0.42 * v, 'bandpass'); this.noise(1.1, 330, 1.4, 0.4 * v, 'bandpass', 0.9); this.tone(150, 0.8, 'triangle', 0.1 * v, 210); this.tone(210, 1.4, 'triangle', 0.1 * v, 88, 0.75); }
   growl() { this.tone(75, 0.8, 'sawtooth', 0.14, 48); this.tone(110, 0.6, 'sawtooth', 0.06, 60, 0.1); }
   // susi: ulvonta, murina, leukojen naksahdus ja vinkaisu

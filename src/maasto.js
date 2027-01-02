@@ -127,7 +127,7 @@ export class Lapiotyo {
   // Vihollinen lähellä: lapio on hätäase, ja hiiren napit lyövät ja suojaavat tavalliseen tapaan
   vihollinen() {
     const g = this.g, p = g.player.pos;
-    return [g.hiisi, g.wolves, g.maahiset, g.valvottaja].some((M) => M.list.some((o) => !o.dead && o.st !== 'mound' && Math.hypot(o.pos.x - p.x, o.pos.z - p.z) < 8 && Math.abs(o.pos.y - p.y) < 4));
+    return [g.hiisi, g.wolves, g.maahiset, g.valvottaja, g.pyoveli].some((M) => M.list.some((o) => !o.dead && o.st !== 'mound' && Math.hypot(o.pos.x - p.x, o.pos.z - p.z) < 8 && Math.abs(o.pos.y - p.y) < 4));
   }
 
   update(dt, inp, esine) {

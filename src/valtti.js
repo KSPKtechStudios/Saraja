@@ -18,7 +18,7 @@ const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 const away = (o, p) => Math.abs(wrap(Math.atan2(o.pos.x - p.x, o.pos.z - p.z) - (o.facing ?? 1e3))) < 1.3;
 const unaware = (kind, o) => ({
   hiisi: !o.noticed, wolf: o.pack?.mood === 'roam', animal: o.state !== 'flee' && !o.seen,
-  hare: o.state !== 'flee', bird: o.state === 'ground', maahinen: o.st === 'mound',
+  hare: o.state !== 'flee', bird: o.state === 'ground', maahinen: o.st === 'mound', pyoveli: !o.noticed,
 })[kind];
 
 // Lisävahinko tästä osumasta (0 = valtti ei osunut kohdalleen). d = etäisyys vaakasuunnassa (m)

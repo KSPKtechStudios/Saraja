@@ -35,7 +35,7 @@ const ATTACKS = {
   Attack_Slam: { hit: 0.86, reach: 2.25, arc: 0.6, dmg: 19, aukko: 1.2, pause: 0.5, rate: 0.82, raskas: 1.8, lukko: 0.22 },
   Loikka: { hit: 0.58, reach: 2.25, arc: 0.86, dmg: 17, aukko: 1.25, pause: 0.5, rate: 0.95, alku: 0.5, raskas: 1.8, lukko: 0.3, hyppy: 0.42 },
 };
-const LOIKKA = { matka: 3.2, kauas: 4.2, yleensa: 0.28, oppi: 0.32, enint: 0.85, toisto: 0.3 };   // pisin loikka ja lähtöetäisyys (m); todennäköisyys aluksi, lisä jokaisesta taakse astumalla väistetystä iskusta, yläraja ja kerroin heti edellisen loikan perään
+const LOIKKA = { matka: 3.2, kauas: 4.2, yleensa: 0.34, oppi: 0.38, enint: 0.85, toisto: 0.3 };   // pisin loikka ja lähtöetäisyys (m); todennäköisyys aluksi, lisä jokaisesta taakse astumalla väistetystä iskusta, yläraja ja kerroin heti edellisen loikan perään
 const KETJU = 0.45, KETJU_ALKU = 0.25;   // kynsäisyn perään tulee näin usein heti jysäytys; kohta, josta sen liike alkaa (s)
 const RAJA = 140, RYNNISTYS = 2.8, SYOKSY = 1.4;   // horjahdusmittari (horjahdus.js); RYNNISTYS = mistä asti hiisi lähtee iskuun (m); SYOKSY = pisin syöksähdys (m), matka lukitaan syöksyn alussa eikä seuraa väistäjää (ohje 460); aukko = kuinka kauan hiisi on avoin osumahetken jälkeen (s)
 const DEATH_T = 1.87, SMOKE_T = 0.9;
@@ -133,7 +133,8 @@ export class HiisiManager {
   // Aloittaa iskun. alku = kohta, josta liike alkaa (ketjun jälkimmäinen isku)
   isku(h, name, alku = 0) {
     const A = ATTACKS[name], a = h.act[name];
-    h.atk = { name, A, t: alku, done: false, jatko: alku > 0, tahti: A.hyppy ? 1 : 0.86 + Math.random() * 0.28 };   // tahti vaihtelee, joten ajoitusta ei voi opetella ulkoa h.edel = name; h.arpa = null;
+    h.atk = { name, A, t: alku, done: false, jatko: alku > 0, tahti: A.hyppy ? 1 : 0.86 + Math.random() * 0.28 };   // tahti vaihtelee, joten ajoitusta ei voi opetella ulkoa
+    h.edel = name; h.arpa = null;
     if (h.cur === name) a.reset().play(); else play(h, name, alku ? 0.16 : 0.12);
     a.time = alku; a.timeScale = A.alku || A.rate * h.atk.tahti; this.sfx.paikasta(h.pos).uhka(name === 'Loikka' ? 'loikka' : 'hiisi', 1);
   }

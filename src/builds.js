@@ -635,7 +635,7 @@ export class BuildSystem {
     if (!L.length || kiinnike(id)) return null;
     const osuu = (p, r, kork) => { if (Math.abs(p.x - S.x) > R || Math.abs(p.z - S.z) > R) return false; const [u, v] = sisaan(S, p.x, p.z), y = p.y - S.y; return L.some(([x0, y0, z0, x1, y1, z1]) => y1 > y + STEP_UP && y0 < y + kork && Math.hypot(u - Math.max(x0, Math.min(x1, u)), v - Math.max(z0, Math.min(z1, v))) < r); };
     if (g.player.alive && osuu(g.player.pos, 0.25, 1.7)) return 'pelaaja';
-    for (const [k, r, h] of [['hiisi', 0.4, 2], ['wolves', 0.35, 0.9], ['maahiset', 0.25, 1], ['animals', 0.4, 1.5], ['hares', 0.15, 0.3]]) for (const o of g[k]?.list || []) if (!o.dead && o.pos && osuu(o.pos, r * (o.s || 1), h * (o.s || 1))) return 'otus';
+    for (const [k, r, h] of [['hiisi', 0.4, 2], ['wolves', 0.35, 0.9], ['maahiset', 0.25, 1], ['animals', 0.4, 1.5], ['hares', 0.15, 0.3], ['pyoveli', 0.4, 2]]) for (const o of g[k]?.list || []) if (!o.dead && o.pos && osuu(o.pos, r * (o.s || 1), h * (o.s || 1))) return 'otus';
     const W = g.world, esineet = W.nearbyItems(S.x, S.z, R).filter((it) => it.r && !it.pass), kalliot = W.crags(S.x, S.z, R), kivet = esineet.filter((it) => it.s || it.cyl || it.log);
     for (const it of esineet) if (!it.s && !it.cyl && !it.log && osuu({ x: it.x, y: it.y ?? S.y, z: it.z }, it.r * 0.6, 6)) return 'puu';
     if (!kivet.length && !kalliot.length) return null;

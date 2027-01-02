@@ -5,6 +5,7 @@ import { makeWolf } from './wolves.js';
 import { makeHiisi } from './hiisi.js';
 import { maahisenKuva } from './maahinen.js';
 import { valvottajanKuva } from './valvottaja.js';
+import { pyovelinKuva } from './pyoveli.js';
 import { makeBird, SPECIES as LINNUT } from './wildbirds.js';
 import { janiksenKuva } from './hares.js';
 import { ITEMS } from './inventory.js';
@@ -39,7 +40,7 @@ export class Valmistelu {
     }
     yield () => { const o = new THREE.Group(), G = g.grass; o.add(inst(G.geo, G.mat), inst(G.fernGeo, G.fernMat), inst(G.geo, G.cottonMat)); o.children[2].instanceColor = null; return o; };
     for (const k in ELAIMET) yield () => makeAnimal(k).group;
-    yield () => makeWolf().group; yield () => makeHiisi().group; yield () => maahisenKuva(); yield () => valvottajanKuva(); yield () => janiksenKuva();
+    yield () => makeWolf().group; yield () => makeHiisi().group; yield () => maahisenKuva(); yield () => valvottajanKuva(); yield () => pyovelinKuva(); yield () => janiksenKuva();
     for (const k in LINNUT) yield () => makeBird(k).group;
     for (const k in ITEMS) yield () => groundModel(k, 1);
     yield () => makeTorch(true); yield () => { const h = makeHearth(); return h.isObject3D ? h : h.group || h.g || h.m; };

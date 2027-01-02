@@ -52,6 +52,7 @@ export class Plates {
     if (kind === 'bird') return { name: 'Lintu', y: o.pos.y + 0.34 * o.s, hp: o.hp, max: o.max, seen: o.state === 'fly' || o.fear >= 0, sus: false };
     if (kind === 'maahinen') return { name: 'Maahinen', y: o.pos.y + 1.04 * o.s, hp: o.hp, max: MAAHINEN_HP, seen: false, sus: false };
     if (kind === 'valvottaja') return { name: 'Valvottaja', y: o.pos.y + 3.2, hp: o.hp, max: o.maxHp, seen: true, sus: false };
+    if (kind === 'pyoveli') return { name: 'Pyöveli', y: o.pos.y + 2.75, hp: o.hp, max: o.maxHp, seen: o.noticed, sus: false };
     if (kind === 'wolf') return { name: 'Susi', y: o.pos.y + 1.3 * o.s, hp: o.hp, max: o.maxHp, seen: o.pack.mood === 'hunt', sus: o.pack.mood === 'stalk' || o.pack.mood === 'watch' };
     return { name: 'Hiisi', y: o.pos.y + 3.15 * o.s, hp: o.hp, max: o.maxHp, seen: o.noticed, sus: false };
   }
@@ -94,6 +95,7 @@ export class Plates {
     for (const b of g.wild?.list || []) consider('bird', b, b.pos.y + 0.12 * b.s, 0.3 * b.s);
     for (const m of g.maahiset?.list || []) if (m.st !== 'mound' && m.st !== 'hide' && m.st !== 'dive') consider('maahinen', m, m.pos.y + 0.46 * m.s, 0.34 * m.s);
     for (const o of g.valvottaja?.list || []) if (o.st !== 'nousu') consider('valvottaja', o, o.pos.y + 1.6, 0.8);
+    for (const o of g.pyoveli?.list || []) consider('pyoveli', o, o.pos.y + 1.2, 0.7);
     for (const h of g.hiisi?.list || []) if (!h.stalk) consider('hiisi', h, h.pos.y + 1.15 * h.s, 0.75 * h.s);
     return best;
   }

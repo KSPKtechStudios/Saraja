@@ -15,7 +15,7 @@ export function kohde(game, p, dir, reach, nyt = null) {
       if (k < paras && !game.builds?.wallBetween?.(p, o.pos, 1.1, h)) { paras = k; best = { o, dir: Math.atan2(dx, dz), vihu }; }
     }
   };
-  kay(game.hiisi, true, 1.2); kay(game.wolves, true, 0.7); kay(game.maahiset, true, 0.6); kay(game.valvottaja, true, 1.2);
+  kay(game.hiisi, true, 1.2); kay(game.wolves, true, 0.7); kay(game.maahiset, true, 0.6); kay(game.valvottaja, true, 1.2); kay(game.pyoveli, true, 1.2);
   kay(game.animals, false, 1); kay(game.hares, false, 0.4);
   return best;
 }

@@ -716,3 +716,11 @@ Halla vie sadot pelaajan kotona etelässä. Hän lähtee laivalla pohjoiseen ott
   8. Pitkä yö: ei unta lainkaan, vain pimeä ja siipien ääni.
   9. Louhi voitettu: kotipelto vihreänä.
 - **[AUKI]** Mitä Sarajan väelle kävi: kuolivat hallaan, lähtivät etelään vai muuttuivat hiisiksi?
+
+## Pyöveli (ohje 659) [tehty, tarkoitus auki]
+Käyttäjä halusi pelin viholliseksi pyövelin, mutta ei vielä tiennyt, mihin tarkoitukseen. Siksi se ei ilmesty maailmaan itsestään eikä pudota mitään. Sen voi kutsua kehittäjätyökaluista.
+- **Ulkoasu:** säkkikankainen huppu, jossa on epätasaiset silmänreiät, paikka poskessa ja köysi kaulassa. Nahkainen hartiasuoja ja pitkä esiliina, jonka rintaan on piirretty tukkimiehen kirjanpito. Köysikieppi vyöllä, säärikääreet, pitkävartinen mestauskirves.
+- **Luonne:** ei karju eikä juokse. Seisoo kirveeseensä nojaten, ja pää kääntyy pelaajan perään ennen kuin mies liikkuu. Raahaa kirvestä perässään, ja raapiva ääni kuuluu ennen kuin hänet näkee.
+- **Taistelu:** kolme iskua, joista jokaiseen on oma vastaus. Mestaukseen sivuaskel (kirves jää maahan kiinni, pisin aukko), pyyhkäisyyn väistö tai ajoitettu torjunta, tuuppaukseen liikkeellä pysyminen.
+- **Ehdotuksia tarkoitukseksi (käyttäjä ei ole valinnut):** 1) vanhan kylän raunioiden vartija, joka liittyy siihen, mitä Sarajan ihmisille kävi; kirjanpito esiliinassa kertoo, kuinka monta. 2) Pohjolan portin vartija ennen Louhea.
+

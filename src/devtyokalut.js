@@ -65,13 +65,14 @@ export function tyokalut(dev) {
     ] },
     { id: 'olennot', nm: 'Olennot', ku: 'olennot', osat: [
       [null, [
-        { t: 'valinta', nm: 'Kerralla kutsuttavia', v: [[1, '1'], [2, '2'], [3, '3'], [5, '5']], sel: 'Koskee hiisiä, susia, maahisia, peuroja, hirviä, jäniksiä ja lintuja.', haku: 'määrä', get: () => dev.maara, set: (v) => { dev.maara = v; } },
+        { t: 'valinta', nm: 'Kerralla kutsuttavia', v: [[1, '1'], [2, '2'], [3, '3'], [5, '5']], sel: 'Koskee hiisiä, susia, maahisia, pyöveleitä, peuroja, hirviä, jäniksiä ja lintuja.', haku: 'määrä', get: () => dev.maara, set: (v) => { dev.maara = v; } },
       ]],
       ['Viholliset', [
         { t: 'laatta', nm: 'Hiisi', el: 'hiisi', sel: 'Ilmestyy kymmenen metrin päähän.', haku: 'kutsu vihollinen', tee: vihollinen(kutsu('Hiisi', 10, (x, z) => { const L = g.hiisi.list, n = L.length; g.hiisi.spawn(P().pos.x, P().pos.z, []); if (L.length === n) return false; L[n].pos.set(x, g.world.terrain.height(x, z), z); })) },
         { t: 'laatta', nm: 'Susi', el: 'susi', sel: 'Useampi kerralla on yksi lauma.', haku: 'susilauma kutsu vihollinen', tee: vihollinen(() => { const [x, z, a] = edessa(24); g.wolves.spawnPack(x, z, dev.maara, a + Math.PI); return dev.maara > 1 ? `Susilauma, ${dev.maara} sutta, 24 metrin päässä edessä.` : 'Yksinäinen susi 24 metrin päässä edessä.'; }) },
         { t: 'laatta', nm: 'Maahinen', el: 'maahinen', sel: 'Odottaa mättäänä, kunnes menet lähelle.', haku: 'mätäs kutsu vihollinen', tee: vihollinen(kutsu('Maahinen mättäänä', 7, (x, z) => { g.maahiset.calm = 0; return g.maahiset.spawn(x, z) ? undefined : false; })) },
         { t: 'laatta', nm: 'Valvottaja', el: 'valvottaja', sel: 'Tulee vain yöllä, joten päivä vaihtuu yöksi.', haku: 'haamu kutsu vihollinen', tee: vihollinen(() => { const V = g.valvottaja; V.clear(); V.valve = 3; V.ohi = 0; if (!g.sky.isNight) g.sky.t = 0.86; g.sky.isNight = true; V.spawn(P().pos); return 'Valvottaja on lähistöllä. Katso puiden latvoihin.'; }) },
+        { t: 'laatta', nm: 'Pyöveli', el: 'pyoveli', sel: 'Seisoo 20 metrin päässä kirveeseensä nojaten ja vartioi paikkaansa.', haku: 'kirves mestaaja kutsu vihollinen', tee: vihollinen(kutsu('Pyöveli', 20, (x, z) => { const p = P().pos; g.pyoveli.spawn(x, z, Math.atan2(p.x - x, p.z - z) + 0.9); })) },
         { t: 'kytkin', k: 'noFoes', nm: 'Ei vihollisia', sel: 'Poistaa viholliset ja estää uusien tulon.', haku: 'rauha peaceful hiidet pois', get: () => !!dev.noFoes, set: (v) => dev.vihollisetPois(v) },
       ]],
       ['Eläimet', [
@@ -90,7 +91,7 @@ export function tyokalut(dev) {
         { t: 'laatta', nm: 'Ukko', ku: 'ukko', sel: 'Näkyy taivaalla salamoiden välähtäessä.', haku: 'kutsu haltija', tee: ilm('ukko', 'Ukko', '') },
       ]],
       ['Siivous', [
-        { t: 'laatta', nm: 'Poista viholliset', haku: 'tyhjennä', sel: 'Hiidet, sudet, maahiset ja valvottaja.', tee: () => { dev.poistaViholliset(); return 'Viholliset poistettiin.'; } },
+        { t: 'laatta', nm: 'Poista viholliset', haku: 'tyhjennä', sel: 'Hiidet, sudet, maahiset, valvottaja ja pyövelit.', tee: () => { dev.poistaViholliset(); return 'Viholliset poistettiin.'; } },
         { t: 'laatta', nm: 'Poista eläimet', haku: 'tyhjennä', sel: 'Hirvet, peurat, jänikset ja linnut.', tee: () => { g.animals.clear(); g.hares?.clear(); g.wild?.clear(); return 'Eläimet poistettiin.'; } },
       ]],
     ] },
@@ -124,7 +125,7 @@ export function tiedot(dev) {
     ['Paikka', [['Koordinaatit', `${p.x.toFixed(0)} ${p.z.toFixed(0)}`], ['Korkeus', `${des(p.y, 1)} m`], ['Biomi', BIOME_NAMES[g.biome]], ['Maailman siemen', g.world.seed]]],
     ['Tilanne', [
       ['Päivä ja kello', `${g.sky.day}. päivä, ${kello(g.sky.t)}`], ['Sää', PRESETS[g.weather.target].name + (g.weather.mode === 'auto' ? ', vaihtuva' : '')], ['Tuuli', des(g.windCtl?.strength || 0)],
-      ['Vihollisia', g.hiisi.list.length + g.wolves.list.length + g.maahiset.list.length + g.valvottaja.list.length], ['Eläimiä', g.animals.list.length + g.hares.list.length + g.wild.list.length],
+      ['Vihollisia', g.hiisi.list.length + g.wolves.list.length + g.maahiset.list.length + g.valvottaja.list.length + g.pyoveli.list.length], ['Eläimiä', g.animals.list.length + g.hares.list.length + g.wild.list.length],
     ]],
   ];
 }

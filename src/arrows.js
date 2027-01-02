@@ -142,6 +142,9 @@ export class Arrows {
     for (const o of game.valvottaja.list) {
       if (!o.dead && (p.x - o.pos.x) ** 2 + (p.z - o.pos.z) ** 2 < 0.55 * 0.55 && p.y > o.pos.y + 0.2 && p.y < o.pos.y + 2.6) { const l = Math.hypot(a.vel.x, a.vel.z) || 1; osui('valvottaja', o, (n) => game.valvottaja.damage(o, n, a.vel.x / l, a.vel.z / l, game)); return 'gone'; }
     }
+    for (const o of game.pyoveli.list) {
+      if (!o.dead && (p.x - o.pos.x) ** 2 + (p.z - o.pos.z) ** 2 < 0.42 * 0.42 && p.y > o.pos.y && p.y < o.pos.y + 2.25) { const l = Math.hypot(a.vel.x, a.vel.z) || 1; osui('pyoveli', o, (n) => game.pyoveli.damage(o, n, a.vel.x / l, a.vel.z / l, game)); return 'gone'; }
+    }
     for (const h of game.hiisi.list) {
       if (h.dead) continue;
       if ((p.x - h.pos.x) ** 2 + (p.z - h.pos.z) ** 2 < 0.6 * 0.6 && p.y > h.pos.y && p.y < h.pos.y + 2.3 * h.s) {

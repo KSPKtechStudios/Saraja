@@ -2,6 +2,17 @@
 
 Tähän kirjataan, mitä kussakin sessiossa tehtiin, mitä päätettiin ja miksi.
 
+## Pyöveli ja torjunnan ajoitus (julkaisematta, ohje 659)
+- **Torjuntaikkuna:** puukilpi 0,27 -> 0,24 s, sarvikilpi 0,24 -> 0,21 s. Ennen ohjetta 652 ne olivat 0,22 ja 0,18, jotka käyttäjä koki liian tiukoiksi. Nyt ollaan suunnilleen puolivälissä.
+- **Korjattu virhe hiidessä:** `isku()`-metodin `h.edel = name; h.arpa = null;` oli jäänyt kommentin perään, joten loikkaa ei arvottu uudestaan jokaiselle lähestymiselle. `LOIKKA.yleensa` 0,34, `oppi` 0,38.
+- **Tiedostot:** `pyovelimalli.js` (luut, verkko, pikselipinta 256 x 320, 3700 kolmiota), `pyoveliliike.js` (liikkeet), `pyoveli.js` (käytös). Ei ulkoista mallia, joten paketti kasvoi 44 kt.
+- **Liikkeet lasketaan:** jokainen asento on 47 lukua (lantio, rinta, pää, kirves, otteet, jalat), ja `ratkaise` laskee niistä luut. Jalat pysyvät maassa ja kädet varressa myös siirtymissä, koska siirtymä sekoittaa luvut eikä luita. Jalat ja kirveen terä seuraavat maan muotoa. Ranteen kääntyminen on rajattu (`RANNE` 30 rad/s), koska käden suunta vaihtaa puolta, kun kyynärvarsi kulkee varren suunnan ohi, ja iskun katketessa kämmen kääntyi muuten ympäri yhdessä kuvassa.
+- **Iskut** (`ISKUT`): mestaus 30 (osuma 1,36 s, leveys 0,58 m, kirves jää maahan kiinni noin sekunniksi), pyyhkäisy 21, tuuppaus 7 ja suojasta 2,6-kertainen kestävyys. Kirves pysyy ylhäällä vaihtelevan hetken (`pito`). Suunta lukittuu 0,2 s ennen osumaa.
+- Elinvoima 380, horjahdusraja 220, kävelyvauhti jahdissa 1,95 m/s. Ei juokse. Huomaa 16 metristä, hiipivän 8 metristä, palaa vartiopaikalleen, kun pelaaja on yli 34 metrin päässä.
+- **Mitattu (puumiekka ja sarvikilpi, 6 ottelua, ajoituksessa ihmismäinen hajonta):** 50 elinvoimalla nappi pohjassa 0/6, pelkkä kilven takana odottaminen 0/6, sivuväistö 4/6 noin 24 sekunnissa, ajoitettu torjunta 6/6 noin 10 sekunnissa (kolme torjuntaa). 90 elinvoimalla taakse astuminen 6/6 noin 24 sekunnissa, kilven takana odottaminen 0/6. Hiisi uudella ikkunalla (10–12 ottelua, 50 elinvoimaa): torjunta 10/10 noin 5 sekunnissa, sivuväistö 10/10 noin 9 sekunnissa, kilpi aina ylhäällä 6/10, nappi pohjassa 0/12, taakse astuminen 11/12 ja menetys 21.
+- Mestauksen alta ehtii kävellä sivulle (0 osumaa 23 yrityksestä), pyyhkäisy osuu kävelevään mutta ei sivuväistöön.
+- Testi `pk_yhteis.cjs` aloitti välillä pelin ennen kuin valikon kuva oli latautunut ja jäi jumiin. Pelaajalle niin ei voi käydä, koska latausnäyttö on edessä.
+
 ## Hiisi vaikeammaksi (julkaisematta, ohjeet 656 ja 658)
 - **Mitattu ennen (puumiekka ja sarvikilpi, 50 elinvoimaa):** kilpi aina ylhäällä ja lyönti torjutun iskun jälkeen 12/12 voittoa 5,5 sekunnissa, menetys 2. Yksi ajoitettu torjunta tappoi hiiden 3,5 sekunnissa. Taakse astuminen ja sarja 10/10.
 - **Loikka** (`ATTACKS.Loikka`, liike lasketaan `hiisigait.js`:ssä): ennakoi perääntyvän vauhdin, suunta lukittuu ponnistuksessa, enintään 3,2 m, lähtee 4,2 metristä asti. Todennäköisyys 0,28 + 0,32 jokaisesta taakse astumalla väistetystä iskusta (`h.oppi`).

@@ -5,6 +5,7 @@ Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytä
 ## [Julkaisematon]
 
 ### Lisätty
+- Uusi vihollinen: pyöveli. Säkkihuppuinen mies raahaa pitkävartista kirvestä perässään, kävelee hitaasti kohti ja lyö raskaasti. Mestausiskun alta ehtii astua sivuun, pyyhkäisyn alta pitää väistää, ja kilven takana kyyhöttävän se tuuppaa pois tasapainosta. Toistaiseksi sen voi kutsua vain kehittäjätyökaluista.
 - Hiisi osaa loikata. Se kyyristyy, silmät leimahtavat, ja hyppy ottaa kiinni suoraan taaksepäin perääntyvän. Sivulle väistämällä tai kilvellä ajoissa torjumalla siitä selviää. Mitä useammin sen iskut väistää taakse astumalla, sitä useammin se loikkaa.
 - Kynsäisyn perään voi tulla heti jysäytys.
 
@@ -12,6 +13,7 @@ Muoto mukailee [Keep a Changelog](https://keepachangelog.com/fi/1.1.0/) -käytä
 - Hiisi kestää enemmän ja lyö hieman kovempaa, ja sen iskujen tahti vaihtelee.
 - Pelkkä kilven takana odottaminen ei enää avaa hiittä koko sarjalle. Täyden aukon saa ajoitetusta torjunnasta tai väistöstä.
 - Jysäytyksen ja loikan torjuminen vie enemmän kestävyyttä.
+- Ajoitettu torjunta vaatii hieman tarkemman hetken molemmilla kilvillä.
 
 ## [0.129.0] — 2027-01-01
 

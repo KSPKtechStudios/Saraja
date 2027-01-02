@@ -64,7 +64,7 @@ export class Uni {
     if (this.t >= 0) return true;
     if (!this.vasynyt) { g.ui.toast('Heräät nyt tästä. Nukkua voi illalla.', 'good'); return false; }
     const lahi = (L, r) => (L?.list || []).some((o) => !o.dead && Math.hypot(o.pos.x - p.x, o.pos.z - p.z) < r);
-    if (lahi(g.hiisi, 16) || lahi(g.wolves, 16) || lahi(g.valvottaja, 9)) { g.ui.toast('Et saa unta, kun jokin vaanii näin lähellä.', 'bad'); return false; }
+    if (lahi(g.hiisi, 16) || lahi(g.wolves, 16) || lahi(g.valvottaja, 9) || lahi(g.pyoveli, 16)) { g.ui.toast('Et saa unta, kun jokin vaanii näin lähellä.', 'bad'); return false; }
     this.t = 0; this.r = -1; this.hp = pl.hp; this.nukkui = this.vapaa = false; this.S = { x: S.x, y: S.y, z: S.z, r: S.rot * Math.PI / 180 };
     // vapaa laita: ensin pelaajan puoli, toinen puoli jos seinä tai kaluste on tiellä
     const c = Math.cos(this.S.r), s = Math.sin(this.S.r), oma = (p.x - S.x) * s + (p.z - S.z) * c >= 0 ? 1 : -1;
@@ -88,7 +88,7 @@ export class Uni {
     if (g.builds) { g.builds.pv += d; g.builds.sade += d * Math.min(1, W.rain); }
     for (const b of p.buffs || []) b.t = Math.max(0.05, b.t - s);
     p.hp = p.maxHp; p.stamina = p.maxSt;
-    g.hiisi.clearAll(); g.wolves.clear(); g.valvottaja.clear();
+    g.hiisi.clearAll(); g.wolves.clear(); g.valvottaja.clear(); g.pyoveli.clear();
   }
 
   // kesken jäävä nukahtaminen: hahmo nousee siitä asennosta, johon ehti

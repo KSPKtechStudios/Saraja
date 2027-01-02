@@ -21,7 +21,7 @@ export const KONEET = {
 };
 const LAUKAISU = { salpa: 1, tukki: 0 };
 export const onKone = (id) => !!KONEET[id];
-const PAINO = { player: 80, hiisi: 110, wolves: 40, maahiset: 30, hares: 4, valvottaja: 60 };
+const PAINO = { player: 80, hiisi: 110, wolves: 40, maahiset: 30, hares: 4, valvottaja: 60, pyoveli: 130 };
 
 export class Koneet {
   constructor(B) { this.B = B; this.g = B.g; this.koydet = []; this.alku = null; this.merkit = null; this.muuttui = true; }
@@ -68,7 +68,7 @@ export class Koneet {
     const g = this.g; for (const b of laudat) b.uusi = 0;
     const lisaa = (o, kg) => { for (const b of laudat) { if (Math.abs(o.x - b.x) > 1.2 || Math.abs(o.z - b.z) > 1.2 || Math.abs(o.y - b.y) > 0.5) continue; const [u, v] = sisaan(b, o.x, o.z); if (Math.abs(u) < 0.58 && Math.abs(v) < 0.58) b.uusi += kg; } };
     if (g.player.alive) lisaa(g.player.pos, PAINO.player);
-    for (const k of ['hiisi', 'wolves', 'maahiset', 'hares', 'valvottaja']) for (const o of g[k]?.list || []) if (!o.dead || k === 'hares') lisaa(o.pos, PAINO[k] * (o.s || 1));
+    for (const k of ['hiisi', 'wolves', 'maahiset', 'hares', 'valvottaja', 'pyoveli']) for (const o of g[k]?.list || []) if (!o.dead || k === 'hares') lisaa(o.pos, PAINO[k] * (o.s || 1));
     for (const a of g.animals?.list || []) lisaa(a.pos, (a.S?.hp > 80 ? 300 : 90) * (a.s || 1));
     for (const b of laudat) b.kuorma = b.uusi;
   }

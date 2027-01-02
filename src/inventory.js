@@ -77,9 +77,9 @@ export const WEAPONS = {
   // puukilpi: työntö paljain käsin (push = kuinka paljon kauemmas kohde lentää);
   // parry = ajoitetun torjunnan aika (s), vain kilvillä (ohjeet 536 ja 630)
   // suojaSt = torjutun iskun kestävyys (muilla 10, player.js SUOJA_ST)
-  puukilpi: { dmg: 8, paino: 40, reach: 2.2, chop: 1, mine: 1, t: 0.58, st: 13, tree: 0.01, huti: 0.4, push: 2.4, suoja: 0.08, suojaSt: 9, parry: 0.27 },
+  puukilpi: { dmg: 8, paino: 40, reach: 2.2, chop: 1, mine: 1, t: 0.58, st: 13, tree: 0.01, huti: 0.4, push: 2.4, suoja: 0.08, suojaSt: 9, parry: 0.24 },
   // hirvensarvikilpi: raskas ja hidas; piikit = vahinko lyöjälle, kun isku osuu kilpeen; sivu = kuinka sivulta kilpi vielä peittää
-  sarvikilpi: { dmg: 14, paino: 46, reach: 2.3, chop: 1, mine: 1, t: 0.8, st: 17, tree: 0.02, huti: 0.55, push: 1.5, suoja: 0.1, suojaSt: 11, parry: 0.24, piikit: 10, sivu: -0.35 },
+  sarvikilpi: { dmg: 14, paino: 46, reach: 2.3, chop: 1, mine: 1, t: 0.8, st: 17, tree: 0.02, huti: 0.55, push: 1.5, suoja: 0.1, suojaSt: 11, parry: 0.21, piikit: 10, sivu: -0.35 },
   // dig = maan työkalu: isku maahan ei ole huti
   kivilapio: { dmg: 14, paino: 26, reach: 2.6, suoja: 0.72, chop: 1, mine: 1, t: 0.86, huti: 0.6, st: 7, tree: 0.02, dig: true },
   kivikuokka: { dmg: 18, paino: 28, reach: 2.5, suoja: 0.75, chop: 1, mine: 1, t: 0.88, huti: 0.6, st: 8, tree: 0.03, dig: true },

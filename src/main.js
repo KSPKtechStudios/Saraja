@@ -25,6 +25,7 @@ import { WildBirds, loadBirdModel } from './wildbirds.js';
 import { Drops, REACH } from './drops.js';
 import { Maahiset, loadMaahinenModel } from './maahinen.js';
 import { Valvottaja, loadValvottajaModel } from './valvottaja.js';
+import { Pyovelit } from './pyoveli.js';
 import { Ilmestykset } from './ilmestykset.js';
 import { Biomit } from './biomit.js';
 import { Uni } from './uni.js';
@@ -60,7 +61,7 @@ import { TYOKALUT, tylsa, teho } from './tyokalut.js';
 
 // inventaarion ollessa auki pelaajan ohjaus on vapaa (ukko seisoo paikallaan, maailma jatkaa)
 const NULL_INPUT = { down: () => false, consume: () => false, moveX: 0, moveZ: 0, moveMag: 0 };
-const LYONTI_KOKO = { hiisi: 0.86, animal: 0.92, wolf: 1, maahinen: 1.05, valvottaja: 0.9, hare: 1.14, bird: 1.2 };   // nyrkin osumaäänen korkeus kohteen koon mukaan
+const LYONTI_KOKO = { hiisi: 0.86, animal: 0.92, wolf: 1, maahinen: 1.05, valvottaja: 0.9, pyoveli: 0.9, hare: 1.14, bird: 1.2 };   // nyrkin osumaäänen korkeus kohteen koon mukaan
 const LOAD_TIPS = [
   'Ruokaa ei ole pakko syödä, mutta syöneenä olet vahvempi. Kolme eri ruokaa vaikuttaa kerralla.',
   'Marjoilla jaksaa juosta, lihalla kestää iskuja.',
@@ -309,6 +310,7 @@ class Game {
     this.maahiset = new Maahiset(this.scene, this.world, this.particles, this.sfx, this.drops, this.grass);
     this.maahiset.stash = (Array.isArray(save?.stash) ? save.stash : []).filter((s) => ITEMS[s[0]] && s[1] > 0);
     this.valvottaja = new Valvottaja(this.scene, this.world, this.particles, this.sfx);
+    this.pyoveli = new Pyovelit(this.scene, this.world, this.particles, this.sfx);
     if (Array.isArray(save?.valve)) [this.valvottaja.valve, this.valvottaja.ohi] = save.valve;   // valvotut yöt
     this.uni ||= new Uni(this); this.uni.alku(save?.day ?? 1);
     this.plates = new Plates(this);
@@ -670,7 +672,7 @@ class Game {
   // (puun kaatuessa viimeinen isku menee usein tyhjään).
   missed(fist, W, reach, fx, fz) {
     const p = this.player.pos; let near = false;
-    for (const M of [this.hiisi, this.animals, this.hares, this.wolves, this.maahiset, this.valvottaja, this.wild]) for (const o of M.list) {
+    for (const M of [this.hiisi, this.animals, this.hares, this.wolves, this.maahiset, this.valvottaja, this.pyoveli, this.wild]) for (const o of M.list) {
       const dx = o.pos.x - p.x, dz = o.pos.z - p.z, d = Math.hypot(dx, dz);
       if (o.dead) { if (d < reach + 0.8 && (dx * fx + dz * fz) / Math.max(d, 0.01) > 0) return false; } else if (d < 10) near = true;
     }
@@ -738,6 +740,11 @@ class Game {
       if (o.dead || o.pos.y > p.pos.y + 2.2 || wall(o, 1.2)) continue;
       const dx = o.pos.x - p.pos.x, dz = o.pos.z - p.pos.z, d = Math.hypot(dx, dz);
       if (d < reach + 0.3 && (dx * fx + dz * fz) / Math.max(d, 0.01) > 0.35) { lyo('valvottaja', o, d, (n) => this.valvottaja.damage(o, n, fx * push, fz * push, this)); return 'osuma'; }
+    }
+    for (const o of et(this.pyoveli.list)) {
+      if (o.dead || wall(o, 1.2)) continue;
+      const dx = o.pos.x - p.pos.x, dz = o.pos.z - p.pos.z, d = Math.hypot(dx, dz);
+      if (d < reach + 0.3 && (dx * fx + dz * fz) / Math.max(d, 0.01) > 0.35) { lyo('pyoveli', o, d, (n) => this.pyoveli.damage(o, n, fx * push, fz * push, this)); return 'osuma'; }
     }
     for (const b of this.wild.list) {
       if (b.dead || b.pos.y > p.pos.y + 2.6) continue;
@@ -1147,7 +1154,7 @@ class Game {
   // Lyödäänkö kirveellä tai hakulla puuta tai kiveä (hidas työisku) vai taistellaanko: elävä kohde edessä menee edelle
   workTarget(dir) {
     const p = this.player.pos, fx = Math.sin(dir), fz = Math.cos(dir);
-    for (const M of [this.hiisi, this.animals, this.hares, this.wolves, this.maahiset, this.valvottaja]) for (const o of M.list) {
+    for (const M of [this.hiisi, this.animals, this.hares, this.wolves, this.maahiset, this.valvottaja, this.pyoveli]) for (const o of M.list) {
       const dx = o.pos.x - p.x, dz = o.pos.z - p.z, d = Math.hypot(dx, dz);
       if (!o.dead && d < 3.6 && (dx * fx + dz * fz) / Math.max(d, 0.01) > 0.3) return false;
     }
@@ -1282,6 +1289,7 @@ class Game {
       this.wild.update(dt, p, this.sky, this.camYaw);
       if (this.dev?.noFoes) this.maahiset.clear(); else this.maahiset.update(dt, p, this);
       if (this.dev?.noFoes) this.valvottaja.clear(); else this.valvottaja.update(dt, p, this);
+      if (this.dev?.noFoes) this.pyoveli.clear(); else this.pyoveli.update(dt, p, this);
       this.palo.update(dt);
       this.birds.update(dt, p, this.sky, this.weather.cur, this.biome);
     } else this.hiisi.dread = 0;
@@ -1614,7 +1622,7 @@ class Game {
     if (this.buildOpen && !playing) this.toggleBuild(false);
     if (this.mapOpen && !playing) this.toggleMap(false);
     if (playing) this.updateGame(dt);
-    else if (this.state === 'dead') { this.player.ragdollTick(dt, this); this.vartioiPaikka(); this.hiisi.update(dt, this.player, this.sky.isNight, this.campfires.lit, this); this.wolves.update(dt, this.player, this); this.animals.update(dt, this.player, this.camera, this); this.palo.update(dt); }
+    else if (this.state === 'dead') { this.player.ragdollTick(dt, this); this.vartioiPaikka(); this.hiisi.update(dt, this.player, this.sky.isNight, this.campfires.lit, this); this.wolves.update(dt, this.player, this); this.pyoveli.update(dt, this.player, this); this.animals.update(dt, this.player, this.camera, this); this.palo.update(dt); }
     const cave = this.world.caves;
     cave.update(seis ? 0 : dt, this.player.pos, this.particles);
     this.sky.cave = this.post.cave = cave.k;
